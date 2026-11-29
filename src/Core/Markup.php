@@ -85,8 +85,13 @@ final class Markup {
 	 * @return list<string>
 	 */
 	public function aoml(string|Content|Document $message, bool $renderColors=true): array {
+		// if (is_string($message)) {
+		// 	echo($message);
+		// }
 		$exporter = new AomlExporter();
 		$document = $this->document($message);
+		// $aoXML = (new \AO\Markup\Export\AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])));
+		// echo($aoXML . "\n");
 		$context = $this->context(colorless: !$renderColors);
 		$pageSize = $this->settingManager->getInt('max_blob_size') ?? 0;
 		if ($pageSize <= 0) {
@@ -167,6 +172,8 @@ final class Markup {
 			logger: $this->logger,
 			botName: $this->config->main->character,
 			symbol: $this->settingManager->getString('symbol') ?? '!',
+			detectLists: true,
+			detectTables: true,
 		);
 	}
 }
