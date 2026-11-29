@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\WHOIS_MODULE;
 
+use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -12,10 +14,8 @@ use Nadybot\Core\{
 	Modules\PLAYER_LOOKUP\PlayerHistory,
 	Modules\PLAYER_LOOKUP\PlayerHistoryManager,
 	ParamClass\PCharacter,
-	Text,
 	Types\AccessLevel,
 	Types\Dimension,
-	Types\Faction,
 };
 
 /**
@@ -51,7 +51,10 @@ class PlayerHistoryController extends ModuleInstance {
 		$dimension ??= $this->config->main->dimension;
 
 		if (!$this->directoryRegistry->supports(DirectoryFeature::History, $dimension)) {
-			$context->reply('There is no character history for ' . Dimension::nameOf($dimension) . '.');
+			$context->reply(B::format(
+				'There is no character history for {dimension}.',
+				dimension: Dimension::nameOf($dimension),
+			));
 			return;
 		}
 		$history = $this->playerHistoryManager->lookup($name, $dimension);
@@ -59,46 +62,47 @@ class PlayerHistoryController extends ModuleInstance {
 		$context->reply($msg);
 	}
 
-	private function renderPlayerHistory(?PlayerHistory $history, string $name, int $dimension): string {
+	private function renderPlayerHistory(?PlayerHistory $history, string $name, int $dimension): Content|Document {
 		if ($history === null) {
-			return "Could not get history of {$name} on " . Dimension::nameOf($dimension) . '.';
+			return B::format(
+				'Could not get history of {name} on {dimension}.',
+				name: $name,
+				dimension: Dimension::nameOf($dimension),
+			);
 		}
-		$blob = '';
-		$header = "Date            Level    AI    Faction    Breed     Guild (rank)\n".
-			"<highlight>_________________________________________________________________<end>\n";
+		$table = B::table(border: true)->addHeaderRow(
+			'Date',
+			B::th('Level', align: Align::Right),
+			B::th('AI', align: Align::Right),
+			'Faction',
+			'Breed',
+			'Guild (rank)',
+		);
 		foreach ($history->data as $entry) {
-			$date = $entry->last_changed->format('Y-m-d');
+			$date = B::date($entry->last_changed);
 
 			if ($entry->deleted) {
-				$blob .= "{$date} <highlight>|<end>   <red>DELETED<end>\n";
+				$table->addRow($date, B::td(B::red('DELETED'), colspan: 5));
 				continue;
 			}
-			$ailevel = $entry->defender_rank;
-			$ailevel = Text::alignNumber($ailevel, 2, 'green');
-
-			if ($entry->faction === Faction::Omni) {
-				$faction = $entry->faction->inColor() . '    ';
-			} elseif ($entry->faction === Faction::Clan) {
-				$faction = $entry->faction->inColor() . '     ';
-			} else {
-				$faction = $entry->faction->inColor() . '  ';
-			}
-
 			if (!isset($entry->guild_name) || $entry->guild_name === '') {
 				$guild = 'Not in a guild';
+			} elseif (isset($entry->guild_rank_name) && strlen($entry->guild_rank_name)) {
+				$guild = B::text($entry->guild_name, ' (', B::strong($entry->guild_rank_name), ')');
 			} else {
 				$guild = $entry->guild_name;
-				if (isset($entry->guild_rank_name) && strlen($entry->guild_rank_name)) {
-					$guild .= " (<highlight>{$entry->guild_rank_name}<end>)";
-				}
 			}
-			$level = Text::alignNumber($entry->level, 3);
-
-			$blob .= "{$date} <highlight>|<end>  {$level}  <highlight>|<end> {$ailevel} <highlight>|<end> {$faction} <highlight>|<end> {$entry->breed} <highlight>|<end> {$guild}\n";
+			$table->addRow(
+				$date,
+				B::td(B::strong($entry->level), align: Align::Right),
+				B::td(B::green($entry->defender_rank), align: Align::Right),
+				B::style($entry->faction->lower(), $entry->faction->value),
+				$entry->breed,
+				$guild,
+			);
 		}
-		$blob .= "\nHistory provided by Auno.org, Chrisax, and Athen Paladins";
-		$msg = Text::makeBlob("History of {$name} for " . Dimension::nameOf($dimension), $blob, null, $header);
-
-		return $msg;
+		return B::window("History of {$name} for " . Dimension::nameOf($dimension))
+			->add($table, B::footer('History provided by Auno.org, Chrisax, and Athen Paladins'))
+			->asDocument();
 	}
 }
