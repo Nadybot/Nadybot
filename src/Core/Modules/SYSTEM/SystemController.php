@@ -14,7 +14,6 @@ use Nadybot\Core\{
 	BotRunner,
 	BuddylistManager,
 	CmdContext,
-	Collection,
 	CommandAlias,
 	CommandManager,
 	Config\BotConfig,
@@ -39,7 +38,6 @@ use Nadybot\Core\{
 	Safe,
 	SettingManager,
 	SubcommandManager,
-	Text,
 	Types\AccessLevel,
 	Types\MessageEmitter,
 	Types\SettingMode,
@@ -200,9 +198,13 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 			return;
 		}
 		$msg = new RoutableMessage(
-			"The bot's buddylist is full ({$numBuddies}/{$maxBuddies}). ".
-			'You need to setup AOChatProxy (https://github.com/Nadybot/aochatproxy) '.
-			'to support more than 1000 buddies.'
+			B::format(
+				"The bot's buddylist is full ({used}/{max}). ".
+				'You need to setup AOChatProxy ({url}) to support more than 1000 buddies.',
+				used: $numBuddies,
+				max: $maxBuddies,
+				url: B::url('https://github.com/Nadybot/aochatproxy'),
+			)
 		);
 		$msg->appendPath(new Source(Source::SYSTEM, 'status'));
 		$this->messageHub->handle($msg);
@@ -217,7 +219,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	#[NCA\Help\Group('restart')]
 	#[NCA\Untestable]
 	public function restartCommand(CmdContext $context): void {
-		$msg = 'Bot is restarting.';
+		$msg = B::format('Bot is restarting.');
 		$this->chatBot->sendTell($msg, $context->char->name);
 		$rMsg = new RoutableMessage($msg);
 		$rMsg->appendPath(new Source(Source::SYSTEM, 'status'));
@@ -231,7 +233,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	#[NCA\Help\Group('restart')]
 	#[NCA\Untestable]
 	public function shutdownCommand(CmdContext $context): void {
-		$msg = 'The Bot is shutting down.';
+		$msg = B::format('The Bot is shutting down.');
 		$this->chatBot->sendTell($msg, $context->char->name);
 		$rMsg = new RoutableMessage($msg);
 		$rMsg->appendPath(new Source(Source::SYSTEM, 'status'));
@@ -337,80 +339,87 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	public function systemCommand(CmdContext $context): void {
 		$info = $this->getSystemInfo();
 
-		$blob = "<header2>Basic Info<end>\n";
-		$blob .= "<tab>Name: <highlight>{$info->basic->bot_name}<end>\n";
+		$basic = B::dl()->addField('Name', $info->basic->bot_name);
 		if (count($info->basic->workers)) {
-			$blob .= '<tab>Workers: <highlight>'.
-				(new Collection($info->basic->workers))->join('<end>, <highlight>', '<end> and <highlight>').
-				"<end>\n";
+			$basic->addField('Workers', B::join($info->basic->workers, ', ', ' and '));
 		}
-		if (!count($info->basic->superadmins)) {
-			$blob .= "<tab>SuperAdmin: - <highlight>none<end> -\n";
-		} else {
-			$blob .= '<tab>SuperAdmin: <highlight>'.
-				(new Collection($info->basic->superadmins))->join('<end>, <highlight>', '<end> and <highlight>').
-				"<end>\n";
-		}
+		$basic->addField(
+			'SuperAdmin',
+			count($info->basic->superadmins)
+				? B::join($info->basic->superadmins, ', ', ' and ')
+				: 'none'
+		);
 		if (isset($info->basic->org)) {
-			if (!isset($info->basic->org_id)) {
-				$blob .= "<tab>Guild: <highlight>'{$info->basic->org}'<end> is set, but not a member\n";
-			} else {
-				$blob .= "<tab>Guild: <highlight>'{$info->basic->org}' ({$info->basic->org_id})<end>\n";
-			}
+			$basic->addField('Guild', B::text(
+				"'{$info->basic->org}'",
+				isset($info->basic->org_id) ? " ({$info->basic->org_id})" : ' is set, but not a member',
+			));
 		} else {
-			$blob .= "<tab>Guild: - <highlight>none<end> -\n";
+			$basic->addField('Guild', 'none');
 		}
+		$basic
+			->addField('Nadybot', $info->basic->bot_version)
+			->addField('PHP', $info->basic->php_version)
+			->addField('Event loop', "Amp {$info->basic->event_loop} using {$info->basic->fs} filesystem")
+			->addField('OS', $info->basic->os)
+			->addField('Endianness', $info->basic->endianness->value)
+			->addField('Database', $info->basic->db_type->name);
 
-		$blob .= "<tab>Nadybot: <highlight>{$info->basic->bot_version}<end>\n";
-		$blob .= "<tab>PHP: <highlight>{$info->basic->php_version}<end>\n";
-		$blob .= "<tab>Event loop: <highlight>Amp {$info->basic->event_loop}<end> using ".
-			"<highlight>{$info->basic->fs}<end> filesystem\n";
-		$blob .= "<tab>OS: <highlight>{$info->basic->os}<end>\n";
-		$blob .= "<tab>Endianness: <highlight>{$info->basic->endianness->value}<end>\n";
-		$blob .= "<tab>Database: <highlight>{$info->basic->db_type->name}<end>\n\n";
+		$memory = B::dl()
+			->addField('Available Memory for PHP', Util::bytesConvert($info->memory->available))
+			->addField('Current Memory Usage', Util::bytesConvert($info->memory->current_usage))
+			->addField('Current Memory Usage (Real)', Util::bytesConvert($info->memory->current_usage_real))
+			->addField('Peak Memory Usage', Util::bytesConvert($info->memory->peak_usage))
+			->addField('Peak Memory Usage (Real)', Util::bytesConvert($info->memory->peak_usage_real));
 
-		$blob .= "<header2>Memory<end>\n";
-		$blob .= '<tab>Available Memory for PHP: <highlight>' . Util::bytesConvert($info->memory->available) . "<end>\n";
-		$blob .= '<tab>Current Memory Usage: <highlight>' . Util::bytesConvert($info->memory->current_usage) . "<end>\n";
-		$blob .= '<tab>Current Memory Usage (Real): <highlight>' . Util::bytesConvert($info->memory->current_usage_real) . "<end>\n";
-		$blob .= '<tab>Peak Memory Usage: <highlight>' . Util::bytesConvert($info->memory->peak_usage) . "<end>\n";
-		$blob .= '<tab>Peak Memory Usage (Real): <highlight>' . Util::bytesConvert($info->memory->peak_usage_real) . "<end>\n\n";
+		$misc = B::dl()
+			->addField('Using Chat Proxy', $info->misc->using_chat_proxy ? 'enabled' : 'disabled')
+			->addField('Bot Uptime', Util::unixtimeToReadable($info->misc->uptime));
 
-		$blob .= "<header2>Misc<end>\n";
-		$dateString = Util::unixtimeToReadable($info->misc->uptime);
-		$blob .= '<tab>Using Chat Proxy: <highlight>' . ($info->misc->using_chat_proxy ? 'enabled' : 'disabled') . "<end>\n";
-		$blob .= "<tab>Bot Uptime: <highlight>{$dateString}<end>\n\n";
-
-		$blob .= "<header2>Configuration<end>\n";
+		$configStats = B::dl();
 		foreach ($info->config->active_commands as $cmdChannelStats) {
-			$blob .= "<tab>Active {$cmdChannelStats->name} commands: <highlight>{$cmdChannelStats->active_commands}<end>\n";
+			$configStats->addField(
+				"Active {$cmdChannelStats->name} commands",
+				$cmdChannelStats->active_commands
+			);
 		}
-		$blob .= "<tab>Active subcommands: <highlight>{$info->config->active_subcommands}<end>\n";
-		$blob .= "<tab>Active command aliases: <highlight>{$info->config->active_aliases}<end>\n";
-		$blob .= "<tab>Active events: <highlight>{$info->config->active_events}<end>\n";
-		$blob .= "<tab>Active help commands: <highlight>{$info->config->active_help_commands}<end>\n\n";
+		$configStats
+			->addField('Active subcommands', $info->config->active_subcommands)
+			->addField('Active command aliases', $info->config->active_aliases)
+			->addField('Active events', $info->config->active_events)
+			->addField('Active help commands', $info->config->active_help_commands);
 
-		$blob .= "<header2>Stats<end>\n";
-		$blob .= "<tab>Characters on the buddy list: <highlight>{$info->stats->buddy_list_size}<end>\n";
-		$blob .= "<tab>Maximum buddy list size: <highlight>{$info->stats->max_buddy_list_size}<end>\n";
-		$blob .= "<tab>Characters in the private channel: <highlight>{$info->stats->priv_channel_size}<end>\n";
-		$blob .= "<tab>Guild members: <highlight>{$info->stats->org_size}<end>\n";
-		$blob .= "<tab>Character infos in cache: <highlight>{$info->stats->charinfo_cache_size}<end>\n";
-		$blob .= "<tab>Messages in the chat queue: <highlight>{$info->stats->chatqueue_length}<end>\n\n";
+		$stats = B::dl()
+			->addField('Characters on the buddy list', $info->stats->buddy_list_size)
+			->addField('Maximum buddy list size', $info->stats->max_buddy_list_size)
+			->addField('Characters in the private channel', $info->stats->priv_channel_size)
+			->addField('Guild members', $info->stats->org_size)
+			->addField('Character infos in cache', $info->stats->charinfo_cache_size)
+			->addField('Messages in the chat queue', $info->stats->chatqueue_length);
 
-		$blob .= "<header2>Public Channels<end>\n";
 		usort($info->channels, static function (ChannelInfo $c1, ChannelInfo $c2): int {
 			if ($c1->class === $c2->class) {
 				return $c1->id <=> $c2->id;
 			}
 			return $c1->class <=> $c2->class;
 		});
+		$channels = B::ul();
 		foreach ($info->channels as $channel) {
-			$blob .= "<tab><highlight>{$channel->name}<end> ({$channel->class}:{$channel->id})\n";
+			$channels->addItem(B::strong($channel->name), " ({$channel->class}:{$channel->id})");
 		}
 
-		$msg = Text::makeBlob('System Info', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('System Info')
+				->add(
+					B::section('Basic Info')->add($basic),
+					B::section('Memory')->add($memory),
+					B::section('Misc')->add($misc),
+					B::section('Configuration')->add($configStats),
+					B::section('Stats')->add($stats),
+					B::section('Public Channels')->add($channels),
+				)
+				->asDocument()
+		);
 	}
 
 	/** Show which access level you currently have */
@@ -427,9 +436,9 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		if (isset($context->char->id)) {
 			if ($this->banController->isOnBanlist($context->char->id)) {
 				if ($this->banController->isBanned($context->char->id)) {
-					$msg = B::text($msg, ' You are <red>banned</red> on this bot.');
+					$msg = B::text($msg, ' You are ', B::red('banned'), ' on this bot.');
 				} else {
-					$msg = B::text($msg, ' Your org is <red>banned</red> on this bot.');
+					$msg = B::text($msg, ' Your org is ', B::red('banned'), ' on this bot.');
 				}
 			}
 		}
@@ -441,16 +450,24 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	public function checkaccessOtherCommand(CmdContext $context, PCharacter $character): void {
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
-			$context->reply("Character <highlight>{$character}<end> does not exist.");
+			$context->reply(B::format(
+				'Character <strong>{name}</strong> does not exist.',
+				name: (string)$character
+			));
 			return;
 		}
 		$accessLevel = $this->accessManager->getAccessLevelForCharacter($character());
-		$msg = "Access level for <highlight>{$character}<end> (ID {$uid}) is <highlight>{$accessLevel->displayName()}<end>.";
+		$msg = B::format(
+			'Access level for <strong>{name}</strong> (ID {uid}) is <strong>{level}</strong>',
+			name: (string)$character,
+			uid: $uid,
+			level: $accessLevel->displayName()
+		);
 		if ($this->banController->isOnBanlist($uid)) {
 			if ($this->banController->isBanned($uid)) {
-				$msg .= " {$character} is <red>banned<end> on this bot.";
+				$msg = B::text($msg, " {$character} is ", B::red('banned'), ' on this bot.');
 			} else {
-				$msg .= " {$character}'s org is <red>banned<end> on this bot.";
+				$msg = B::text($msg, " {$character}'s org is ", B::red('banned'), ' on this bot.');
 			}
 		}
 		$context->reply($msg);
@@ -469,7 +486,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 
 		$context->reply("Chat queue has been cleared of <highlight>{$numDeleted}<end> messages.");
 		*/
-		$context->reply('This command is currently unsupported');
+		$context->reply(B::format('This command is currently unsupported'));
 	}
 
 	/** Execute multiple commands at once, separated by pipes. */
@@ -501,15 +518,20 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		// send Admin(s) a tell that the bot is online
 		foreach ($this->adminManager->getAdmins() as $name => $adminLevel) {
 			if ($adminLevel === 4 && $this->buddylistManager->isOnline($name) === true) {
-				$this->chatBot->sendTell('<myname> is now <on>online<end>.', $name);
+				$this->chatBot->sendTell(
+					B::format('<myname/> is now <on>online</on>.'),
+					$name
+				);
 			}
 		}
 
-		$version = BotRunner::getVersion();
-		$msg = "Nadybot <highlight>{$version}<end> is now <on>online<end>.";
-
 		// send a message to guild channel
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = new RoutableMessage(
+			B::format(
+				'Nadybot <strong>{version}</strong> is now <on>online</on>.',
+				version: BotRunner::getVersion(),
+			)
+		);
 		$rMsg->appendPath(new Source(Source::SYSTEM, 'status'));
 		EventLoop::queue($this->messageHub->handle(...), $rMsg);
 	}
@@ -524,7 +546,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		$name = $name();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$context->reply("Character <highlight>{$name}<end> does not exist.");
+			$context->reply(B::format('Character <strong>{name}</strong> does not exist.', name: $name));
 			return;
 		}
 
@@ -539,7 +561,11 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		);
 		$this->commandManager->syncProcessCmd($newContext);
 
-		$context->reply("Command <highlight>{$cmd}<end> has been sent to <highlight>{$name}<end>.");
+		$context->reply(B::format(
+			'Command <strong>{cmd}</strong> has been sent to <strong>{name}</strong>.',
+			cmd: $cmd,
+			name: $name,
+		));
 	}
 
 	/** Show your current config file with sensitive information removed */
@@ -551,7 +577,9 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 
 		$json = JSON::export($config, \JSON_PRETTY_PRINT);
 		$context->reply(
-			Text::makeBlob('Your config', $json)
+			B::window('Your config')
+				->add($json)
+				->asDocument()
 		);
 	}
 
@@ -559,7 +587,9 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	#[NCA\HandlesCommand('upgradeconfig')]
 	public function upgradeConfigCommand(CmdContext $context): void {
 		if (!$context->isDM()) {
-			$context->reply('For security reasons, this command only works in tells');
+			$context->reply(B::format(
+				'For security reasons, this command only works in tells'
+			));
 			return;
 		}
 		Confidential::$active = false;
@@ -573,15 +603,19 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		$toml = TOML::export($vars);
 		$oldFilePath = $this->config->getFilePath();
 		$newFilePath = Safe::pregReplace('/\.[^.]+$/', '', $oldFilePath) . '.toml';
+		$window = B::window('Your new configuration')->add(
+			B::text(
+				'Copy the following and save it as ',
+				B::strong($newFilePath),
+				".\n",
+				'Make sure to use ',
+				B::strong($newFilePath),
+				' as your new config file from then on:'
+			),
+			B::strong(trim($toml)),
+		);
 		$context->reply(
-			'Your upgraded config for '.
-			Text::makeBlob(
-				$newFilePath,
-				"Copy the following and save it as <highlight>{$newFilePath}<end>.\n".
-				"Make sure to use <highlight>{$newFilePath}<end> as your new config ".
-				"file from then on:\n\n<highlight>" . trim($toml) . '<end>',
-				'Your new configuration'
-			)
+			B::document('Your upgraded config for ', $window->link($newFilePath))
 		);
 	}
 
