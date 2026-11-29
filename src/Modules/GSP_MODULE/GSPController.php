@@ -300,7 +300,7 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 			throw new Exception('No content received');
 		}
 		if ($response->getStatus() !== 200) {
-			throw new Exception('Recdeiced a ' . $response->getStatus() . '.');
+			throw new Exception('Received a ' . $response->getStatus() . '.');
 		}
 		try {
 			$show = Hydrator::hydrateString(Show::class, $body);
