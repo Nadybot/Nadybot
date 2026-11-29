@@ -3,6 +3,8 @@
 namespace Nadybot\Modules\GSP_MODULE;
 
 use Amp\Http\Client\{HttpClientBuilder, Request, Response};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Builder\{PopupBuilder, TableBuilder};
 use DateTimeZone;
 use Exception;
 use Nadybot\Core\{
@@ -11,6 +13,7 @@ use Nadybot\Core\{
 	EventManager,
 	Events\LogonEvent,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	MyOrg,
@@ -18,7 +21,6 @@ use Nadybot\Core\{
 	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\MessageEmitter,
 };
@@ -70,6 +72,9 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 	#[NCA\Inject]
 	private MyOrg $myOrg;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	public function getChannelName(): string {
 		return Source::SYSTEM . '(gsp)';
 	}
@@ -93,13 +98,13 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 	}
 
 	/** Create a message about the currently running GSP show */
-	public function getNotificationMessage(): string {
-		$msg = sprintf(
-			"GSP is now running <highlight>%s<end>.\nLocation: <highlight>%s<end>.",
-			$this->showName,
-			$this->showLocation
+	public function getNotificationMessage(): Content {
+		return B::format(
+			'GSP is now running <strong>{name}</strong>.'."\n".
+			'Location: <strong>{location}</strong>.',
+			name: $this->showName,
+			location: $this->showLocation,
 		);
-		return $msg;
 	}
 
 	/** Announce if a new show has just started */
@@ -132,12 +137,11 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		}
 		$event = new GSPShowStartEvent(show: $show);
 		$this->eventManager->dispatch($event);
-		$specialDelimiter = '<yellow>-----------------------------<end>';
-		$msg = "\n".
-			$specialDelimiter . "\n".
-			$this->getNotificationMessage(). "\n".
-			$specialDelimiter;
-		$r = new RoutableMessage($msg);
+		$r = new RoutableMessage(B::document(
+			B::hr(),
+			$this->getNotificationMessage(),
+			B::hr(),
+		));
 		$r->prependPath(new Source(Source::SYSTEM, 'gsp'));
 		$this->messageHub->handle($r);
 	}
@@ -184,69 +188,71 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		return gmdate('G:i:s', (int)round($milliSecs/1_000));
 	}
 
-	/** Render a blob how players can tune into GSP */
-	public function renderTuneIn(Show $show): string {
+	/** Render how players can tune into GSP */
+	public function renderTuneIn(Show $show): ?PopupBuilder {
 		if (!count($show->stream)) {
-			return '';
+			return null;
 		}
-
-		/** @var list<string> */
-		$streams = [];
-		$blob = "<header2>Available qualities<end>\n<tab>";
+		$window = B::window('Choose your stream quality')
+			->add(B::h2('Available qualities'));
 		foreach ($show->stream as $stream) {
-			$streams []= sprintf(
-				'%s: %s',
-				$stream->id,
-				Text::makeChatcmd('tune in', '/start '.$stream->url)
-			);
+			$window->add(B::text($stream->id.': ', B::client('/start '.$stream->url, 'tune in')));
 		}
-		$blob .= implode("\n<tab>", $streams);
-		return ' - ' . Text::makeBlob('tune in', $blob, 'Choose your stream quality');
+		return $window->link('tune in');
 	}
 
 	/** Get a line describing what GSP is currently playing */
-	public function getCurrentlyPlaying(Show $show, Song $song): string {
-		$msg = sprintf(
-			'Currently playing on %s: <highlight>%s<end> - <highlight>%s<end>',
-			($show->live === 1 && $show->name) ? '<yellow>'.$show->name.'<end>' : 'GSP',
-			$song->artist ?? '<unknown artist>',
-			$song->title ?? '<unknown song>'
-		);
+	public function getCurrentlyPlaying(Show $show, Song $song): Content {
 		if (isset($song->duration) && $song->duration > 0) {
-			$duration = $this->msToTime($song->duration);
+			$duration = $song->duration;
 			$startTime = DateTimeImmutable::createFromFormat('Y-m-d*H:i:sT', $song->date)->setTimezone(new DateTimeZone('UTC'));
 			$time = DateTimeImmutable::createFromFormat('Y-m-d*H:i:sT', $show->date)->setTimezone(new DateTimeZone('UTC'));
 			$diff = $time->diff($startTime, true);
-			$msg .= ' ['.$diff->format('%i:%S').'/'.$duration.']';
+			$durationText = B::text(' [', $diff->format('%i:%S'), '/', $this->msToTime($duration), ']');
+		} else {
+			$durationText = null;
 		}
-		return $msg;
+		return B::format(
+			'Currently playing on {show}: <strong>{artist}</strong> - <strong>{title}</strong>{duration}',
+			show: ($show->live === 1 && $show->name) ? B::yellow($show->name) : 'GSP',
+			artist: $song->artist,
+			title: $song->title,
+			duration: $durationText,
+		);
 	}
 
 	/** Create a message with information about what's currently playing on GSP */
-	public function renderPlaylist(Response $response, string $body): string {
+	public function renderPlaylist(Response $response, string $body): Content|Document {
 		if ($body === '' || $response->getStatus() !== 200) {
-			return 'GSP seems to have problems with their service. Please try again later.';
+			return B::format('GSP seems to have problems with their service. Please try again later.');
 		}
 		try {
 			$show = Hydrator::hydrateString(Show::class, $body);
-		} catch (\Throwable $e) {
-			return 'GSP seems to have problems with their service. Please try again later.';
+		} catch (\Throwable) {
+			return B::format('GSP seems to have problems with their service. Please try again later.');
 		}
 		if (!count($show->history)) {
-			return 'GSP is currently not playing any music.';
+			return B::format('GSP is currently not playing any music.');
 		}
 		$song = array_shift($show->history);
 		$currentlyPlaying = $this->getCurrentlyPlaying($show, $song);
 
-		$songs = $this->getPlaylistInfos($show->history);
+		$songTable = $this->getPlaylistInfos($show->history);
 		$showInfos = $this->getShowInfos($show);
-		$lastSongsPage = Text::makeBlob(
-			'last songs',
-			$showInfos."<header2><u>Time         Song                                                                     </u><end>\n".implode("\n", $songs),
-			'Last played songs (all times in UTC)',
-		);
-		$msg = $currentlyPlaying.' - '.$lastSongsPage.$this->renderTuneIn($show);
-		return $msg;
+		$lastSongsWindow = B::window('Last played songs (all times in UTC)');
+		if (isset($showInfos)) {
+			$lastSongsWindow->add($showInfos);
+		}
+		$lastSongsWindow->add($songTable);
+
+		/** @var list<string|InlineContent> */
+		$message = [$currentlyPlaying, ' - ', $lastSongsWindow->link('last songs')];
+		$tuneIn = $this->renderTuneIn($show);
+		if (isset($tuneIn)) {
+			$message []= ' - ';
+			$message []= $tuneIn;
+		}
+		return B::document(...$message);
 	}
 
 	#[
@@ -261,9 +267,7 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		if (!$this->showRunning) {
 			return null;
 		}
-		$msg = "<header2>GSP<end>\n".
-			'<tab>' . $this->getNotificationMessage();
-		return $msg;
+		return '<header2>GSP<end>' . "\n" . '<tab>' . $this->markup->bbml($this->getNotificationMessage())[0];
 	}
 
 	#[
@@ -284,13 +288,14 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 			$response = $client->request(new Request(self::GSP_URL));
 			$body = $response->getBody()->buffer();
 			$msg = $this->renderForGspTile($response, $body);
-		} catch (Throwable $e) {
-			$msg = null;
+		} catch (Throwable) {
+			return null;
 		}
-		return $msg;
+		$tile = $this->markup->bbml($msg)[0];
+		return '<header2>GSP<end>' . "\n" . '<tab>' . str_replace("\n", "\n<tab>", $tile);
 	}
 
-	public function renderForGspTile(Response $response, string $body): string {
+	public function renderForGspTile(Response $response, string $body): Content|Document {
 		if ($body === '') {
 			throw new Exception('No content received');
 		}
@@ -300,19 +305,17 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		try {
 			$show = Hydrator::hydrateString(Show::class, $body);
 		} catch (\Throwable) {
-			return 'GSP seems to have problems with their service. Please try again later.';
+			return B::format('GSP seems to have problems with their service. Please try again later.');
 		}
-		$blob = "<header2>GSP<end>\n<tab>";
 		if (!count($show->history)) {
-			return $blob . 'GSP is currently not playing any music.';
+			return B::format('GSP is currently not playing any music.');
 		}
 		$song = array_shift($show->history);
 		$currentlyPlaying = $this->getCurrentlyPlaying($show, $song);
 		$showInfos = $this->getShowInfos($show);
-		if (strlen($showInfos)) {
-			$showInfos = "\n<tab>" . implode("\n<tab>", explode("\n", $showInfos));
-		}
-		return "{$blob}{$currentlyPlaying}{$showInfos}";
+		return isset($showInfos)
+			? B::document($currentlyPlaying, "\n", $showInfos)
+			: B::document($currentlyPlaying);
 	}
 
 	/**
@@ -358,45 +361,48 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 	}
 
 	/**
-	 * Get an array of song descriptions
+	 * Get a table of the songs played before the current one
 	 *
 	 * @param iterable<Song> $history The history (playlist) as an array of songs
-	 *
-	 * @return list<string> Rendered song information about the playlist
 	 */
-	protected function getPlaylistInfos(iterable $history): array {
-		/** @var list<string> */
-		$songs = [];
+	protected function getPlaylistInfos(iterable $history): TableBuilder {
+		$table = B::table()->addHeaderRow('Time', 'Song');
 		foreach ($history as $song) {
 			$time = DateTimeImmutable::createFromFormat(
 				'Y-m-d*H:i:sT',
 				$song->date,
 				new DateTimeZone('UTC')
 			);
-			$info = sprintf(
-				'%s   <highlight>%s<end> - %s',
-				$time->format('H:i:s'),
-				$song->artist ?? 'Unknown Artist',
-				$song->title ?? 'Unknown Song',
-			);
-			if (isset($song->duration) && $song->duration > 0) {
-				$info .= ' ['.$this->msToTime($song->duration).']';
+
+			/** @var list<string|InlineContent> */
+			$songInfo = [B::strong($song->artist), ' - ', $song->title];
+			$duration = $song->duration;
+			if (isset($duration) && $duration > 0) {
+				$songInfo = [
+					...$songInfo,
+					' [',
+					$this->msToTime($duration),
+					']',
+				];
 			}
-			$songs []= $info;
+			$table->addRow($time->format('H:i:s'), B::text(...$songInfo));
 		}
-		return $songs;
+		return $table;
 	}
 
 	/** Get information about the currently running GSP show */
-	protected function getShowInfos(Show $show): string {
+	protected function getShowInfos(Show $show): ?InlineContent {
 		if ($show->live !== 1 || !strlen($show->name)) {
-			return '';
+			return null;
 		}
-		$showInfos = 'Current show: <highlight>'.$show->name."<end>\n";
+
+		/** @var list<string|InlineContent> */
+		$showInfo = ['Current show: ', B::strong($show->name)];
 		if (strlen($show->info)) {
-			$showInfos .= 'Location: <highlight>'.$show->info."<end>\n";
+			$showInfo []= "\n";
+			$showInfo []= 'Location: ';
+			$showInfo []= B::strong($show->info);
 		}
-		$showInfos .= "\n";
-		return $showInfos;
+		return B::text(...$showInfo);
 	}
 }
