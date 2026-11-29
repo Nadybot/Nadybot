@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\HELPBOT_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Exception;
 use MathParser\Exceptions\UnknownVariableException;
 use MathParser\Interpreting\Evaluator;
@@ -17,7 +18,6 @@ use Nadybot\Core\{
 	DB,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Throwable;
@@ -94,15 +94,20 @@ class FormulaController extends ModuleInstance {
 			$printer = new AOPrinter($this);
 			$formula = (string)$tree->accept($printer);
 		} catch (UnknownVariableException) {
-			$context->reply('Variables are not supported. Use <highlight><symbol>formula<end> for variables.');
+			$context->reply(B::format(
+				'Variables are not supported. Use <strong><symbol/>formula</strong> for variables.'
+			));
 			return;
 		} catch (Exception $e) {
-			$context->reply("Cannot compute: {$e->getMessage()}");
+			$context->reply(B::format(
+				'Cannot compute: {error}',
+				error: $e->getMessage(),
+			));
 			return;
 		}
 		$result = $this->resultToString($result);
 
-		$context->reply("{$formula} = <highlight>{$result}<end>");
+		$context->reply(B::format("{$formula} = <strong>{$result}</strong>"));
 	}
 
 	/** Store a new formula */
@@ -115,11 +120,14 @@ class FormulaController extends ModuleInstance {
 		string $formula
 	): void {
 		if (strlen($name) > 20) {
-			$context->reply('The maximum length of a formula\'s length is 20 characters.');
+			$context->reply(B::format('The maximum length of a formula\'s length is 20 characters.'));
 			return;
 		}
 		if ($this->db->table(Formula::getTable())->where('name', $name)->exists()) {
-			$context->reply("A formula with the name <highlight>{$name}<end> already exists.");
+			$context->reply(B::format(
+				'A formula with the name <strong>{name}</strong> already exists.',
+				name: $name,
+			));
 			return;
 		}
 		$parser = new StdMathParser();
@@ -141,10 +149,15 @@ class FormulaController extends ModuleInstance {
 			name: $name,
 			formula: $formula
 		));
-		$context->reply(
-			"New formula <highlight>{$prettyPrint}<end> added as <highlight>{$name}<end>.\n".
-			"Use <highlight><symbol>formula solve {$name}<end> to solve it."
-		);
+		$context->reply(B::document(
+			'New formula ',
+			B::format($prettyPrint),
+			B::format(
+				' added as <strong>{name}</strong>.'."\n".
+				'Use <strong><symbol/>formula solve {name}</strong> to solve it.',
+				name: $name,
+			),
+		));
 	}
 
 	/** Solve a stored formula */
@@ -167,11 +180,13 @@ class FormulaController extends ModuleInstance {
 		}
 		$variableList = Safe::removeNull(array_values($variables));
 		$variables = [];
+
+		/** @var list<InlineContent> */
 		$paramList = [];
 		foreach ($variableList as $variablePair) {
 			[$key, $value] = explode('=', $variablePair);
 			$variables[$key] = $value;
-			$paramList []= "<cyan>{$key}<end>=<highlight>{$value}<end>";
+			$paramList []= B::text(B::cyan($key), '=', B::strong($value));
 		}
 		$parser = new StdMathParser();
 		$parser->parser = new Parser(new AONodeFactory());
@@ -185,22 +200,35 @@ class FormulaController extends ModuleInstance {
 			$printer = new AOPrinter($this);
 			$prettyPrint = (string)$tree->accept($printer);
 		} catch (UnknownVariableException $e) {
-			$context->reply(
-				"Missing variable <highlight>{$e->getVariable()}<end>. ".
-				"Please specify with <highlight><symbol>{$context->message} {$e->getVariable()}=&lt;value&gt;<end>."
-			);
+			$context->reply(B::format(
+				'Missing variable <strong>{variable}</strong>. '.
+				'Please specify with <strong><symbol/>{message} {variable}={usage}</strong>.',
+				variable: $e->getVariable(),
+				message: $context->message,
+				usage: '<value>',
+			));
 			return;
 		} catch (Exception $e) {
-			$context->reply('Cannot compute: ' . $e->getMessage());
+			$context->reply(B::format(
+				'Cannot compute: {error}',
+				error: $e->getMessage(),
+			));
 			return;
 		}
 		$result = $this->resultToString($result);
 
-		$reply = "{$prettyPrint} = <highlight>{$result}<end>";
 		if (count($paramList) > 0) {
-			$reply .= "\nFor " . Text::enumerate(...$paramList) . '.';
+			$context->reply(B::document(
+				B::format("{$prettyPrint} = <strong>{$result}</strong>"),
+				"\n",
+				B::format(
+					'For {parameters}.',
+					parameters: B::join($paramList, separator: ', ', last: ' and '),
+				),
+			));
+			return;
 		}
-		$context->reply($reply);
+		$context->reply(B::format("{$prettyPrint} = <strong>{$result}</strong>"));
 	}
 
 	/** Remove a stored new formula */
@@ -215,10 +243,16 @@ class FormulaController extends ModuleInstance {
 			->where('name', $name)
 			->delete();
 		if ($numDeleted === 0) {
-			$context->reply("No formula <highlight>{$name}<end> found.");
+			$context->reply(B::format(
+				'No formula <strong>{name}</strong> found.',
+				name: $name,
+			));
 			return;
 		}
-		$context->reply("Formula <highlight>{$name}<end> deleted.");
+		$context->reply(B::format(
+			'Formula <strong>{name}</strong> deleted.',
+			name: $name,
+		));
 	}
 
 	/** List all stored formulas */
@@ -231,20 +265,20 @@ class FormulaController extends ModuleInstance {
 			->asObj(Formula::class)
 			->map($this->renderFormula(...));
 		if ($formulas->isEmpty()) {
-			$context->reply('No formulas found.');
+			$context->reply(B::format('No formulas found.'));
 			return;
 		}
-		$blob = Text::makeBlob(
-			name: "Formulas ({$formulas->count()})",
-			content: "<header2>Stored Formulas<end>\n<tab>".
-				$formulas->join("\n<tab>")."\n\n".
-				'<i>To solve a formula, use <highlight><symbol>formula solve &lt;name&gt;<end>.</i>'
-		);
-		$context->reply($blob);
+		$window = B::window('Formulas (' . $formulas->count() . ')')
+			->add(B::h2('Stored Formulas'), ...$formulas->toList())
+			->add(B::footer(B::format(
+				'To solve a formula, use <strong><symbol/>formula solve {name}</strong>.',
+				name: '<name>',
+			)));
+		$context->reply($window->asDocument());
 	}
 
 	/** Render a formula pretty (if possible) */
-	private function renderFormula(Formula $formula): string {
+	private function renderFormula(Formula $formula): InlineContent {
 		$parser = new StdMathParser();
 		$parser->parser = new Parser(new AONodeFactory());
 		$parser->setSimplifying(true);
@@ -252,10 +286,14 @@ class FormulaController extends ModuleInstance {
 			$tree = $parser->parse($formula->formula);
 			$printer = new AOPrinter($this);
 			$prettyPrint = (string)$tree->accept($printer);
+			$pretty = B::format($prettyPrint);
 		} catch (Throwable) {
-			$prettyPrint = $formula->formula;
+			$pretty = B::text($formula->formula);
 		}
-		return "<highlight>{$formula->name}<end>: {$prettyPrint}";
+		return B::text(
+			B::format('<strong>{name}</strong>: ', name: $formula->name),
+			$pretty,
+		);
 	}
 
 	private function resultToString(float $result): string {
@@ -263,6 +301,6 @@ class FormulaController extends ModuleInstance {
 			return '∞';
 		}
 		$result = Safe::pregReplace("/\.?0+$/", '', number_format(round($result, 4), 4));
-		return str_replace(',', '<end>,<highlight>', $result);
+		return str_replace(',', '</strong>,<strong>', $result);
 	}
 }

@@ -193,12 +193,18 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		if (!count($show->stream)) {
 			return null;
 		}
-		$window = B::window('Choose your stream quality')
-			->add(B::h2('Available qualities'));
+
+		/** @var list<int|string|InlineContent> */
+		$streams = [];
 		foreach ($show->stream as $stream) {
-			$window->add(B::text($stream->id.': ', B::client('/start '.$stream->url, 'tune in')));
+			if (count($streams)) {
+				$streams []= "\n";
+			}
+			$streams []= B::text($stream->id.': ', B::client('/start '.$stream->url, 'tune in'));
 		}
-		return $window->link('tune in');
+		return B::window('Choose your stream quality')
+			->add(B::section('Available qualities')->add(B::text(...$streams)))
+			->link('tune in');
 	}
 
 	/** Get a line describing what GSP is currently playing */

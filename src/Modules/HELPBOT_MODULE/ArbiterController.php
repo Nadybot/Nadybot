@@ -3,6 +3,7 @@
 namespace Nadybot\Modules\HELPBOT_MODULE;
 
 use function Safe\strtotime;
+use AO\Markup\{Build as B, InlineContent};
 use DateInterval;
 use DateTimeZone;
 use Exception;
@@ -11,7 +12,6 @@ use Nadybot\Core\{
 	CmdContext,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Util,
 };
@@ -168,24 +168,24 @@ class ArbiterController extends ModuleInstance {
 			}
 		} catch (Exception $e) {
 			$this->db->rollback();
-			$context->reply(
-				'Error saving the new dates into the database: '.
-				$e->getMessage()
-			);
+			$context->reply(B::format(
+				'Error saving the new dates into the database: {error}',
+				error: $e->getMessage(),
+			));
 			return;
 		}
 		$this->db->commit();
 		if ($startsSunday) {
-			$context->reply(
-				'New times saved. It will be <highlight>'.
-				strtoupper($setWeek) . '<end> on Sunday.'
-			);
+			$context->reply(B::format(
+				'New times saved. It will be <strong>{week}</strong> on Sunday.',
+				week: strtoupper($setWeek),
+			));
 			return;
 		}
-		$context->reply(
-			"New times saved. It's currently <highlight>".
-			strtoupper($setWeek) . '<end> week.'
-		);
+		$context->reply(B::format(
+			"New times saved. It's currently <strong>{week}</strong> week.",
+			week: strtoupper($setWeek),
+		));
 	}
 
 	/** Check what's the current mission from Arbiter Vincenzo Palmiero */
@@ -199,7 +199,10 @@ class ArbiterController extends ModuleInstance {
 			try {
 				$time = strtotime($timeGiven);
 			} catch (DatetimeException) {
-				$context->reply("Unable to parse <highlight>{$timeGiven}<end> into a date.");
+				$context->reply(B::format(
+					'Unable to parse {time} into a date.',
+					time: $timeGiven,
+				));
 				return;
 			}
 		}
@@ -219,42 +222,64 @@ class ArbiterController extends ModuleInstance {
 		);
 
 		/** @psalm-var non-empty-list<ArbiterEvent> $upcomingEvents */
-		$blob = '';
-		if ($upcomingEvents[0]->isActiveOn($time)) {
+		$window = B::window('Upcoming arbiter events');
+		$isCurrent = $upcomingEvents[0]->isActiveOn($time);
+		$date = (new DateTimeImmutable("@{$time}"))->format('d-M-Y');
+		if ($isCurrent) {
 			$currentEvent = array_shift($upcomingEvents);
-			$currently = "<highlight>{$currentEvent->longName}<end> for ".
-				'<highlight>' . $this->niceTimeWithoutSecs($currentEvent->end - $time) . '<end>';
-			$blob .= "Currently: {$currently}\n\n";
+			$currently = B::format(
+				'<strong>{event}</strong> for <strong>{time}</strong>',
+				event: $currentEvent->longName,
+				time: $this->niceTimeWithoutSecs($currentEvent->end - $time),
+			);
+			$window->add(B::text('Currently: ', $currently));
+
+			/** @var list<string|InlineContent> */
+			$msg = [];
 			if (isset($timeGiven)) {
-				$msg = 'On ' . ((new DateTimeImmutable("@{$time}"))->format('d-M-Y')).
-					", it's <highlight>{$currentEvent->longName}<end>.";
+				$msg []= B::format("On {date}, it's <strong>{event}</strong>.", date: $date, event: $currentEvent->longName);
 			} else {
-				$msg = "It's currently {$currently}.";
+				$msg []= "It's currently ";
+				$msg []= $currently;
+				$msg []= '.';
 			}
 			$currentEvent->start += static::CYCLE_LENGTH;
 			$currentEvent->end += static::CYCLE_LENGTH;
 			$upcomingEvents []= $currentEvent;
 		} else {
+			$window->add(B::text('Currently: ', B::strong('-')));
+
+			/** @var list<string|InlineContent> */
+			$msg = [];
 			if (isset($timeGiven)) {
-				$msg = 'On ' . ((new DateTimeImmutable("@{$time}"))->format('d-M-Y')) . ', the arbiter is not here.';
+				$msg []= B::format('On {date}, the arbiter is not here.', date: $date);
 			} else {
-				$msg = 'The arbiter is currently not here.';
+				$msg []= B::format('The arbiter is currently not here.');
 			}
-			$blob .= "Currently: <highlight>-<end>\n\n";
 		}
 		foreach ($upcomingEvents as $event) {
-			$blob .= Util::date($event->start) . ": <highlight>{$event->longName}<end>\n";
+			$window->add(B::text(
+				B::datetime($event->start),
+				': ',
+				B::strong($event->longName),
+			));
 		}
-		$blob .= "\n\n<i>All arbiter weeks last for 8 days (Sunday 00:00 to Sunday 23:59)</i>";
-		if ($upcomingEvents[0]->isActiveOn($time)) {
-			$msg .= ' ' . Text::makeBlob('Upcoming arbiter events', $blob);
+		$window->add(B::footer(B::i(
+			'All arbiter weeks last for 8 days (Sunday 00:00 to Sunday 23:59)'
+		)));
+
+		$msg []= ' ';
+		if ($isCurrent) {
+			$msg []= $window->link('Upcoming arbiter events');
 		} else {
-			$msg .= ' '.
-				Text::makeBlob('Next arbiter event', $blob, 'Upcoming arbiter events').
-				' is ' . $upcomingEvents[0]->longName . ' in '.
-				$this->niceTimeWithoutSecs($upcomingEvents[0]->start - $time) . '.';
+			$msg []= $window->link('Next arbiter event');
+			$msg []= ' is ';
+			$msg []= $upcomingEvents[0]->longName;
+			$msg []= ' in ';
+			$msg []= $this->niceTimeWithoutSecs($upcomingEvents[0]->start - $time);
+			$msg []= '.';
 		}
-		$context->reply($msg);
+		$context->reply(B::document(...$msg));
 	}
 
 	#[

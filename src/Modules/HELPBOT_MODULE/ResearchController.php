@@ -2,12 +2,12 @@
 
 namespace Nadybot\Modules\HELPBOT_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -37,7 +37,7 @@ class ResearchController extends ModuleInstance {
 	#[NCA\HandlesCommand('research')]
 	public function researchSingleCommand(CmdContext $context, int $level): void {
 		if ($level < 1 || $level > 10) {
-			$context->reply('Valid values are 1-10.');
+			$context->reply(B::format('Valid values are 1-10.'));
 			return;
 		}
 
@@ -54,26 +54,32 @@ class ResearchController extends ModuleInstance {
 		$xp = number_format($xp);
 		$sk = number_format($sk);
 
-		$blob = "You must be <highlight>Level {$levelcap}<end> to reach <highlight>Research Level {$level}<end>.\n";
-		$blob .= "You need <highlight>{$sk} SK<end> to reach <highlight>Research Level {$level}<end> per research line.\n\n";
-		$blob .= "This equals <highlight>{$xp} XP<end>.\n\n";
-		$blob .= "Your research will cap at <highlight>~{$capXP} XP<end> or <highlight>~{$capSK} SK<end>.";
-		$msg = Text::makeBlob("Research Level {$level}", $blob);
-
-		$context->reply($msg);
+		$window = B::window("Research Level {$level}")->add(B::format(
+			'You must be <strong>Level {levelcap}</strong> to reach <strong>Research Level {level}</strong>.'."\n".
+			'You need <strong>{sk} SK</strong> to reach <strong>Research Level {level}</strong> per research line.'."\n\n".
+			'This equals <strong>{xp} XP</strong>.'."\n\n".
+			'Your research will cap at <strong>~{capXP} XP</strong> or <strong>~{capSK} SK</strong>.',
+			levelcap: $levelcap,
+			level: $level,
+			sk: $sk,
+			xp: $xp,
+			capXP: $capXP,
+			capSK: $capSK,
+		));
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the amount of SK needed from one research level to another */
 	#[NCA\HandlesCommand('research')]
 	public function researchDoubleCommand(CmdContext $context, int $from, int $to): void {
 		if ($from < 1 || $from > 10 || $to < 1 || $to > 10) {
-			$context->reply('Valid values are 1-10.');
+			$context->reply(B::format('Valid values are 1-10.'));
 			return;
 		}
 		$loLevel = min($from, $to);
 		$hiLevel = max($from, $to);
 		if ($hiLevel <= $loLevel) {
-			$context->reply('No research is needed to stay on your current level.');
+			$context->reply(B::format('No research is needed to stay on your current level.'));
 			return;
 		}
 		$query = $this->db->table(Research::getTable())
@@ -85,19 +91,23 @@ class ResearchController extends ModuleInstance {
 		/** @var ?ResearchResult */
 		$row = $query->firstObj(ResearchResult::class);
 		if (!isset($row) || $loLevel === $hiLevel) {
-			$msg = "That doesn't make any sense.";
-			$context->reply($msg);
+			$context->reply(B::format("That doesn't make any sense."));
 			return;
 		}
 
 		$xp = number_format($row->totalsk * 1_000);
 		$sk = number_format($row->totalsk);
 
-		$blob = "You must be <highlight>Level {$row->levelcap}<end> to reach Research Level <highlight>{$hiLevel}.<end>\n";
-		$blob .= "It takes <highlight>{$sk} SK<end> to go from Research Level <highlight>{$loLevel}<end> to Research Level <highlight>{$hiLevel}<end> per research line.\n\n";
-		$blob .= "This equals <highlight>{$xp} XP<end>.";
-		$msg = Text::makeBlob("Research Levels {$loLevel} - {$hiLevel}", $blob);
-
-		$context->reply($msg);
+		$window = B::window("Research Levels {$loLevel} - {$hiLevel}")->add(B::format(
+			'You must be <strong>Level {levelcap}</strong> to reach Research Level <strong>{hiLevel}.</strong>'."\n".
+			'It takes <strong>{sk} SK</strong> to go from Research Level <strong>{loLevel}</strong> to Research Level <strong>{hiLevel}</strong> per research line.'."\n\n".
+			'This equals <strong>{xp} XP</strong>.',
+			levelcap: $row->levelcap,
+			hiLevel: $hiLevel,
+			sk: $sk,
+			loLevel: $loLevel,
+			xp: $xp,
+		));
+		$context->reply($window->asDocument());
 	}
 }

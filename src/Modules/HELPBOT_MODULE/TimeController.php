@@ -3,11 +3,11 @@
 namespace Nadybot\Modules\HELPBOT_MODULE;
 
 use function Safe\date;
+use AO\Markup\{Build as B, Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Util,
 };
@@ -28,72 +28,123 @@ class TimeController extends ModuleInstance {
 	/** Show the current time in a list of time zones */
 	#[NCA\HandlesCommand('time')]
 	public function timeListCommand(CmdContext $context): void {
-		$link  = "<header2>Australia<end>\n";
-		$link .= "<tab><highlight>Western Australia<end>\n";
-		$link .= '<tab><tab>Standard Time (AWST = UTC +8:00): ' . $this->safeGetTimezone('AWST')->time . "\n";
-		$link .= "<tab><highlight>Northern Territory/South Australia<end>\n";
-		$link .= '<tab><tab>Standard Time (ACST = UTC+9:30): ' . $this->safeGetTimezone('ACST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (ACDT = UTC+10:30): ' . $this->safeGetTimezone('ACDT')->time . "\n";
-		$link .= "<tab><highlight>Queensland/Victoria/Tasmania<end>\n";
-		$link .= '<tab><tab>Standard Time (AEST = UTC+10): ' . $this->safeGetTimezone('AEST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (AEDT = UTC+11): ' . $this->safeGetTimezone('AEDT')->time . "\n\n";
-
-		$link .= "<header2>Asia<end>\n";
-		$link .= "<tab><highlight>Thailand/Vietnam/Kambodscha<end>\n";
-		$link .= '<tab><tab>Standard Time (ICT = UTC+7): ' . $this->safeGetTimezone('ICT')->time . "\n";
-		$link .= "<tab><highlight>China/Malaysia/Singapur/Indonesien<end>\n";
-		$link .= '<tab><tab>Standard Time (CST = UTC+8): ' . $this->safeGetTimezone('CCST')->time . "\n";
-		$link .= "<tab><highlight>Japan/Korea<end>\n";
-		$link .= '<tab><tab>Standard Time (JST = UTC+9): ' . $this->safeGetTimezone('JST')->time . "\n\n";
-
-		$link .= "<header2>Europe<end>\n";
-		$link .= "<tab><highlight>England/Portugal<end>\n";
-		$link .= '<tab><tab>Standard Time (UTC = UTC): ' . $this->safeGetTimezone('UTC')->time . "\n";
-		$link .= '<tab><tab>Summer Time (BST = UTC+1): ' . $this->safeGetTimezone('BST')->time . "\n";
-		$link .= "<tab><highlight>France/Germany/Italy/Netherlands/Norway/Spain<end>\n";
-		$link .= '<tab><tab>Standard Time (CET = UTC+1): ' . $this->safeGetTimezone('CET')->time . "\n";
-		$link .= '<tab><tab>Summer Time (CEST = UTC+2): ' . $this->safeGetTimezone('CEST')->time . "\n";
-		$link .= "<tab><highlight>Egypt/Bulgary/Finland/Greece<end>\n";
-		$link .= '<tab><tab>Standard Time (EET = UTC+2): ' . $this->safeGetTimezone('EET')->time . "\n";
-		$link .= '<tab><tab>Summer Time (EEST/EEDT = UTC+3): ' . $this->safeGetTimezone('EEST')->time . "\n";
-		$link .= "<tab><highlight>Bahrain/Iraq/Russia/Saudi Arabia<end>\n";
-		$link .= '<tab><tab>Standard Time (MSK = UTC+3): ' . $this->safeGetTimezone('MSK')->time . "\n";
-		$link .= '<tab><tab>Summer Time (MSD = UTC+4): ' . $this->safeGetTimezone('MSD')->time . "\n\n";
-
-		$link .= "<header2>West Asia<end>\n";
-		$link .= '<tab><highlight>India (UTC+5:30)<end>: ' . $this->safeGetTimezone('IST')->time . "\n";
-		$link .= '<tab><highlight>Iran (UTC+3:30)<end>: ' . $this->safeGetTimezone('IRT')->time . "\n\n";
-
-		$link .= "<header2>North America<end>\n";
-		$link .= "<tab><highlight>Newfoundland<end>\n";
-		$link .= '<tab><tab>Standard Time (NST = UTC-3:30): ' . $this->safeGetTimezone('NST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (NDT = UTC-2:30): ' . $this->safeGetTimezone('NDT')->time . "\n";
-		$link .= "<tab><highlight>Toronto<end>\n";
-		$link .= '<tab><tab>Standard Time (EDT = UTC-4): ' . $this->safeGetTimezone('EDT')->time . "\n";
-		$link .= '<tab><tab>Summer Time (AST = UTC-3): ' . $this->safeGetTimezone('AST')->time . "\n";
-		$link .= "<tab><highlight>Florida/Indiana/New York/Maine/New Jersey/Washington D.C./Winnipeg<end>\n";
-		$link .= '<tab><tab>Standard Time (EST = UTC-5): ' . $this->safeGetTimezone('EST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (EDT = UTC-4): ' . $this->safeGetTimezone('EDT')->time . "\n";
-		$link .= "<tab><highlight>Alaska<end>\n";
-		$link .= '<tab><tab>Standard Time (AKST = UTC-9): ' . $this->safeGetTimezone('AKST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (AKDT = UTC-8): ' . $this->safeGetTimezone('AKDT')->time . "\n";
-		$link .= "<tab><highlight>California/Nevada/Washington<end>\n";
-		$link .= '<tab><tab>Standard Time (PST = UTC-8): ' . $this->safeGetTimezone('PST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (PDT = UTC-7): ' . $this->safeGetTimezone('PDT')->time . "\n";
-		$link .= "<tab><highlight>Colorado/Montana/New Mexico/Utah/Vancouver<end>\n";
-		$link .= '<tab><tab>Standard Time (MST = UTC-7): ' . $this->safeGetTimezone('MST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (MDT = UTC-6): ' . $this->safeGetTimezone('MDT')->time . "\n";
-		$link .= "<tab><highlight>Alabama/Illinois/Iowa/Michigan/Minnesota/Oklahoma/Edmonton<end>\n";
-		$link .= '<tab><tab>Standard Time (CST = UTC-6): ' . $this->safeGetTimezone('CST')->time . "\n";
-		$link .= '<tab><tab>Summer Time (CDT = UTC-5): ' . $this->safeGetTimezone('CDT')->time . "\n\n";
-
-		$link .= "<header2>Unix time<end>\n";
-		$link .= '<tab><tab>' . time() . "\n";
-
-		$msg = '<highlight>'.Util::date(time()).'<end>';
-		$context->reply(
-			"{$msg} " . Text::makeBlob('All Timezones', $link)
+		/** @var list<Content> */
+		$lines = [];
+		$lines []= B::section('Australia')->add(
+			B::strong('Western Australia'),
+			B::indent(B::text('Standard Time (AWST = UTC +8:00): ' . $this->safeGetTimezone('AWST')->time)),
+			B::strong('Northern Territory/South Australia'),
+			B::indent(B::text(
+				'Standard Time (ACST = UTC+9:30): ' . $this->safeGetTimezone('ACST')->time,
+				"\n",
+				'Summer Time (ACDT = UTC+10:30): ' . $this->safeGetTimezone('ACDT')->time,
+			)),
+			B::strong('Queensland/Victoria/Tasmania'),
+			B::indent(B::text(
+				'Standard Time (AEST = UTC+10): ' . $this->safeGetTimezone('AEST')->time,
+				"\n",
+				'Summer Time (AEDT = UTC+11): ' . $this->safeGetTimezone('AEDT')->time,
+			)),
 		);
+
+		$lines []= B::section('Asia')->add(
+			B::strong('Thailand/Vietnam/Kambodscha'),
+			B::indent(B::text('Standard Time (ICT = UTC+7): ' . $this->safeGetTimezone('ICT')->time)),
+			B::strong('China/Malaysia/Singapur/Indonesien'),
+			B::indent(B::text('Standard Time (CST = UTC+8): ' . $this->safeGetTimezone('CCST')->time)),
+			B::strong('Japan/Korea'),
+			B::indent(B::text('Standard Time (JST = UTC+9): ' . $this->safeGetTimezone('JST')->time)),
+		);
+
+		$lines []= B::section('Europe')->add(
+			B::strong('England/Portugal'),
+			B::indent(B::text(
+				'Standard Time (UTC = UTC): ' . $this->safeGetTimezone('UTC')->time,
+				"\n",
+				'Summer Time (BST = UTC+1): ' . $this->safeGetTimezone('BST')->time,
+			)),
+			B::strong('France/Germany/Italy/Netherlands/Norway/Spain'),
+			B::indent(B::text(
+				'Standard Time (CET = UTC+1): ' . $this->safeGetTimezone('CET')->time,
+				"\n",
+				'Summer Time (CEST = UTC+2): ' . $this->safeGetTimezone('CEST')->time,
+			)),
+			B::strong('Egypt/Bulgary/Finland/Greece'),
+			B::indent(B::text(
+				'Standard Time (EET = UTC+2): ' . $this->safeGetTimezone('EET')->time,
+				"\n",
+				'Summer Time (EEST/EEDT = UTC+3): ' . $this->safeGetTimezone('EEST')->time,
+			)),
+			B::strong('Bahrain/Iraq/Russia/Saudi Arabia'),
+			B::indent(B::text(
+				'Standard Time (MSK = UTC+3): ' . $this->safeGetTimezone('MSK')->time,
+				"\n",
+				'Summer Time (MSD = UTC+4): ' . $this->safeGetTimezone('MSD')->time,
+			)),
+		);
+
+		$lines []= B::section('West Asia')->add(
+			B::text(
+				B::strong('India (UTC+5:30)'),
+				': ' . $this->safeGetTimezone('IST')->time,
+				"\n",
+				B::strong('Iran (UTC+3:30)'),
+				': ' . $this->safeGetTimezone('IRT')->time,
+			),
+		);
+
+		$lines []= B::section('North America')->add(
+			B::strong('Newfoundland'),
+			B::indent(B::text(
+				'Standard Time (NST = UTC-3:30): ' . $this->safeGetTimezone('NST')->time,
+				"\n",
+				'Summer Time (NDT = UTC-2:30): ' . $this->safeGetTimezone('NDT')->time,
+			)),
+			B::strong('Toronto'),
+			B::indent(B::text(
+				'Standard Time (EDT = UTC-4): ' . $this->safeGetTimezone('EDT')->time,
+				"\n",
+				'Summer Time (AST = UTC-3): ' . $this->safeGetTimezone('AST')->time,
+			)),
+			B::strong('Florida/Indiana/New York/Maine/New Jersey/Washington D.C./Winnipeg'),
+			B::indent(B::text(
+				'Standard Time (EST = UTC-5): ' . $this->safeGetTimezone('EST')->time,
+				"\n",
+				'Summer Time (EDT = UTC-4): ' . $this->safeGetTimezone('EDT')->time,
+			)),
+			B::strong('Alaska'),
+			B::indent(B::text(
+				'Standard Time (AKST = UTC-9): ' . $this->safeGetTimezone('AKST')->time,
+				"\n",
+				'Summer Time (AKDT = UTC-8): ' . $this->safeGetTimezone('AKDT')->time,
+			)),
+			B::strong('California/Nevada/Washington'),
+			B::indent(B::text(
+				'Standard Time (PST = UTC-8): ' . $this->safeGetTimezone('PST')->time,
+				"\n",
+				'Summer Time (PDT = UTC-7): ' . $this->safeGetTimezone('PDT')->time,
+			)),
+			B::strong('Colorado/Montana/New Mexico/Utah/Vancouver'),
+			B::indent(B::text(
+				'Standard Time (MST = UTC-7): ' . $this->safeGetTimezone('MST')->time,
+				"\n",
+				'Summer Time (MDT = UTC-6): ' . $this->safeGetTimezone('MDT')->time,
+			)),
+			B::strong('Alabama/Illinois/Iowa/Michigan/Minnesota/Oklahoma/Edmonton'),
+			B::indent(B::text(
+				'Standard Time (CST = UTC-6): ' . $this->safeGetTimezone('CST')->time,
+				"\n",
+				'Summer Time (CDT = UTC-5): ' . $this->safeGetTimezone('CDT')->time,
+			)),
+		);
+
+		$lines []= B::section('Unix time')->add(B::text((string)time()));
+
+		$context->reply(B::document(
+			B::strong(Util::date(time())),
+			' ',
+			B::window('All Timezones')->add(...$lines)->link('All Timezones'),
+		));
 	}
 
 	/** Show the current time in a given time zones */
@@ -104,9 +155,13 @@ class TimeController extends ModuleInstance {
 		$timeZone = strtoupper($timeZone);
 		$timeZone = $this->getTimezone($timeZone);
 		if ($timeZone !== null) {
-			$msg = "{$timeZone->name} is <highlight>{$timeZone->time}<end>";
+			$msg = B::format(
+				'{timezone} is <strong>{time}</strong>',
+				timezone: $timeZone->name,
+				time: $timeZone->time,
+			);
 		} else {
-			$msg = 'Unknown timezone.';
+			$msg = B::format('Unknown timezone.');
 		}
 
 		$context->reply($msg);
