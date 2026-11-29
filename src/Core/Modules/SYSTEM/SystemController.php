@@ -5,6 +5,7 @@ namespace Nadybot\Core\Modules\SYSTEM;
 use function Safe\{ini_get, unpack};
 
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	AccessManager,
 	AdminManager,
@@ -417,15 +418,18 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	public function checkaccessSelfCommand(CmdContext $context): void {
 		$accessLevel = $this->accessManager->getAccessLevelForCharacter($context->char->name);
 
-		$msg = "Access level for <highlight>{$context->char->name}<end> (".
-			(isset($context->char->id) ? "ID {$context->char->id}" : 'No ID').
-			") is <highlight>{$accessLevel->displayName()}<end>.";
+		$msg = B::format(
+			'Access level for <strong>{name}</strong> ({id}) is <strong>{level}</strong>',
+			name: $context->char->name,
+			id: (isset($context->char->id) ? "ID {$context->char->id}" : 'No ID'),
+			level: $accessLevel->displayName()
+		);
 		if (isset($context->char->id)) {
 			if ($this->banController->isOnBanlist($context->char->id)) {
 				if ($this->banController->isBanned($context->char->id)) {
-					$msg .= ' You are <red>banned<end> on this bot.';
+					$msg = B::text($msg, ' You are <red>banned</red> on this bot.');
 				} else {
-					$msg .= ' Your org is <red>banned<end> on this bot.';
+					$msg = B::text($msg, ' Your org is <red>banned</red> on this bot.');
 				}
 			}
 		}

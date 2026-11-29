@@ -9,10 +9,11 @@ namespace Nadybot\Modules\AI_MODULE;
 use function Safe\json_encode;
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\Http\Client\{BufferedContent, HttpClientBuilder, Request, TimeoutException};
+use AO\Markup\{Content, Document};
 use BackedEnum;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
-use Nadybot\Core\{Attributes as NCA, CmdContext, CommandManager, Hydrator, ModuleInstance, Registry, Safe, Text};
+use Nadybot\Core\{Attributes as NCA, CmdContext, CommandManager, Hydrator, Markup, ModuleInstance, Registry, Safe, Text};
 use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\Exceptions\{StopExecutionException, UserException};
 use Nadybot\Core\Routing\Source;
@@ -479,12 +480,16 @@ class AIController extends ModuleInstance {
 			public function __construct(private ?CommandReply $orig) {
 			}
 
-			/** @param string|list<string> $msg */
-			public function reply(string|array $msg): void {
+			/** @param string|Content|Document|list<string|Content|Document> $msg */
+			public function reply(string|array|Content|Document $msg): void {
 				if (isset($this->orig)) {
 					// $this->orig->reply($msg);
 				}
-				foreach ((array)$msg as $chunk) {
+				$markup = Registry::getInstance(Markup::class);
+				foreach (is_array($msg) ? $msg : [$msg] as $chunk) {
+					if ($chunk instanceof Content || $chunk instanceof Document) {
+						$chunk = $markup->bbml($chunk)[0];
+					}
 					$this->output .= $chunk . "\n";
 				}
 			}

@@ -2,13 +2,19 @@
 
 namespace Nadybot\Core\Modules\PROFILE;
 
-use Nadybot\Core\Types\CommandReply;
+use AO\Markup\{Content, Document};
+use Nadybot\Core\{Markup, Registry, Types\CommandReply};
 
 class ProfileCommandReply implements CommandReply {
 	public string $result = '';
 
-	public function reply(string|array $msg): void {
-		foreach ((array)$msg as $chunk) {
+	/** {@inheritDoc} */
+	public function reply(string|array|Content|Document $msg): void {
+		$markup = Registry::getInstance(Markup::class);
+		foreach (is_array($msg) ? $msg : [$msg] as $chunk) {
+			if ($chunk instanceof Content || $chunk instanceof Document) {
+				$chunk = $markup->bbml($chunk)[0];
+			}
 			$this->result .= $chunk . "\n";
 		}
 	}

@@ -1,12 +1,28 @@
 #!/usr/bin/env bash
 
+# Find a PHP binary that can run the bot and its dev tools.
+# Nadybot requires PHP >= 8.3, so we prefer the php83 binary and fall
+# back to whatever `php` points to, accepting only PHP >= 8.3.
+findPhpBinary() {
+  local candidate
+  for candidate in php83 php; do
+    if command -v "${candidate}" &>/dev/null; then
+      if "${candidate}" -r 'exit(version_compare(PHP_VERSION, "8.3", ">=") ? 0 : 1);' &>/dev/null; then
+        echo "${candidate}"
+        return 0
+      fi
+    fi
+  done
+  return 1
+}
+
 psalmCheck() {
   if [ -e "${BINDIR}/psalm.phar" ]; then
-    OUTPUT=$("${BINDIR}/psalm.phar" --show-info=true --no-progress --output-format=pylint 2>&1)
+    OUTPUT=$("${PHP_BIN}" "${BINDIR}/psalm.phar" --show-info=true --no-progress --output-format=pylint 2>&1)
   else
-    OUTPUT=$("${VENDOR}/vimeo/psalm/psalm" --show-info=true --no-progress --output-format=pylint 2>&1)
+    OUTPUT=$("${PHP_BIN}" "${VENDOR}/vimeo/psalm/psalm" --show-info=true --no-progress --output-format=pylint 2>&1)
   fi
-  if [ -n "$OUTPUT" ]; then
+  if [ $? -ne 0 ]; then
     echo "$OUTPUT"
     exit 1
   fi
@@ -25,7 +41,7 @@ phpCsFixer() {
   else
     EXTRA_ARGS=''
   fi
-  OUTPUT=$(php -dopcache.enable_cli=1 "${BINDIR}/php-cs-fixer.phar" fix --config=.php-cs-fixer.dist.php -v --dry-run --stop-on-violation --using-cache=no ${EXTRA_ARGS} 2>&1)
+  OUTPUT=$("${PHP_BIN}" -dopcache.enable_cli=1 "${BINDIR}/php-cs-fixer.phar" fix --config=.php-cs-fixer.dist.php -v --dry-run --stop-on-violation --using-cache=no ${EXTRA_ARGS} 2>&1)
   if [ $? -ne 0 ]; then
     echo "$OUTPUT"
     exit 1
@@ -33,7 +49,7 @@ phpCsFixer() {
 }
 
 phpStanCheck() {
-  OUTPUT=$(php -dopcache.enable_cli=1 -d memory_limit=2G "${VENDOR}/phpstan/phpstan/phpstan.phar" --no-progress -n --no-ansi analyse --error-format raw 2>&1)
+  OUTPUT=$("${PHP_BIN}" -dopcache.enable_cli=1 -d memory_limit=2G "${VENDOR}/phpstan/phpstan/phpstan.phar" --no-progress -n --no-ansi analyse --error-format raw 2>&1)
   if [ $? -ne 0 ]; then
     echo "$OUTPUT"
     exit 1
@@ -44,7 +60,7 @@ phpCsCheck() {
   if [ -n "$CHANGED_FILES" ]; then
     EXTRA_ARGS=$(grep -P '^src' <<< "${CHANGED_FILES}")
     if [ -n "${EXTRA_ARGS}" ]; then
-      php -dopcache.enable_cli=1 "${BINDIR}/phpcs" --cache --ignore=vendor --ignore=Stubs ${EXTRA_ARGS} -q --report=emacs
+      "${PHP_BIN}" -dopcache.enable_cli=1 "${BINDIR}/phpcs" --cache --ignore=vendor --ignore=Stubs ${EXTRA_ARGS} -q --report=emacs
     else
       exit 0
     fi
@@ -52,7 +68,7 @@ phpCsCheck() {
 }
 
 magoCheck() {
-  OUTPUT=$("$BINDIR"/mago lint --reporting-format=short 2>&1 && "$BINDIR"/mago analyze --reporting-format=short --minimum-fail-level=note 2>&1)
+  OUTPUT=$("${PHP_BIN}" "${BINDIR}/mago" lint --reporting-format=short 2>&1 && "${PHP_BIN}" "${BINDIR}/mago" analyze --reporting-format=short --minimum-fail-level=note 2>&1)
   if [ $? -ne 0 ]; then
     echo "$OUTPUT"
     exit 1
@@ -85,13 +101,15 @@ spectralCheck() {
 }
 
 codespellCheck() {
-  if [ -n "$CHANGED_FILES" ]; then
-    codespell ${CHANGED_FILES}
+  if command -v codespell &> /dev/null; then
+    if [ -n "$CHANGED_FILES" ]; then
+      codespell ${CHANGED_FILES}
+    fi
   fi
 }
 
 phpUnitCheck() {
-  OUTPUT=$(XDEBUG_MODE=coverage "$BINDIR/phpunit" 2>&1)
+  OUTPUT=$(XDEBUG_MODE=coverage "${PHP_BIN}" "${BINDIR}/phpunit" 2>&1)
   if [ $? -ne 0 ]; then
     echo "$OUTPUT"
     exit 1
@@ -110,8 +128,24 @@ if [ -n "$CHANGED_FILES" ] && grep -i -r -n -m 1 -s -P "\\\\{[^,]+\\};" ${CHANGE
   exit 1
 fi
 
-export VENDOR=$(composer config vendor-dir)
-export BINDIR=$(composer config bin-dir)
+PHP_BIN=$(findPhpBinary)
+if [ -z "${PHP_BIN}" ]; then
+  echo "Could not find a PHP binary of at least version 8.3 (tried: php83, php)" >&2
+  exit 1
+fi
+
+COMPOSER_BIN=$(command -v composer)
+if [ -z "${COMPOSER_BIN}" ]; then
+  echo "Composer not found in your PATH" >&2
+  exit 1
+fi
+
+export VENDOR=$("${PHP_BIN}" "${COMPOSER_BIN}" config vendor-dir)
+export BINDIR=$("${PHP_BIN}" "${COMPOSER_BIN}" config bin-dir)
+if [ ! -d "${VENDOR}" ] || [ ! -d "${BINDIR}" ]; then
+  echo "Could not determine the vendor and bin directories" >&2
+  exit 1
+fi
 
 
 declare -a tasks

@@ -5,9 +5,12 @@ namespace Nadybot\Modules\DEV_MODULE;
 use function Amp\async;
 use function Safe\json_encode;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Filesystem,
+	Markup,
+	Registry,
 	Safe,
 	Types\CommandReply
 };
@@ -59,9 +62,13 @@ class MockCommandReply implements CommandReply {
 		)->ignore();
 	}
 
-	/** @param string|list<string> $msg */
-	public function reply(string|array $msg): void {
-		foreach ((array)$msg as $result) {
+	/** @param string|Content|Document|list<string|Content|Document> $msg */
+	public function reply(string|array|Content|Document $msg): void {
+		$markup = Registry::getInstance(Markup::class);
+		foreach (is_array($msg) ? $msg : [$msg] as $result) {
+			if ($result instanceof Content || $result instanceof Document) {
+				$result = $markup->bbml($result)[0];
+			}
 			if (isset($this->logger)) {
 				$this->logger->notice('{result}', ['result' => $result]);
 			}

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\EventModifier;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Routing\Events\Base,
@@ -44,6 +45,11 @@ class RemovePopups implements EventModifier {
 			return $modifiedEvent;
 		}
 		$message = $event->getData();
+		if ($message instanceof Content || $message instanceof Document) {
+			// Popups cannot be removed from markup without a full rebuild,
+			// so keep the document as it is
+			return $event;
+		}
 		if (!isset($message) || !is_string($message)) {
 			return null;
 		}

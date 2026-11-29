@@ -2,7 +2,8 @@
 
 namespace Nadybot\Core\Routing;
 
-use Nadybot\Core\Attributes\Event;
+use AO\Markup\{Content, Document};
+use Nadybot\Core\{Attributes\Event, Markup, Registry};
 
 /**
  * A routable message is a message that can be routed via the message hub
@@ -10,15 +11,16 @@ use Nadybot\Core\Attributes\Event;
 #[Event(mask: 'message')]
 class RoutableMessage extends RoutableEvent {
 	/**
-	 * @param string         $message       The message in text form
-	 * @param list<Source>   $path          The hops this message has travelled so far
-	 * @param bool           $routeSilently Whether to route the event
-	 *                                      without displaying anything
-	 * @param null|Character $char          The character who triggered the event,
-	 *                                      or `null` for system events
+	 * @param string|Content|Document $message       The message: a BBML string, a document,
+	 *                                               or inline markup to be built
+	 * @param list<Source>            $path          The hops this message has travelled so far
+	 * @param bool                    $routeSilently Whether to route the event
+	 *                                               without displaying anything
+	 * @param null|Character          $char          The character who triggered the event,
+	 *                                               or `null` for system events
 	 */
 	public function __construct(
-		string $message,
+		string|Content|Document $message,
 		array $path=[],
 		bool $routeSilently=false,
 		?Character $char=null,
@@ -32,8 +34,20 @@ class RoutableMessage extends RoutableEvent {
 		);
 	}
 
-	/** Get the routed message string */
+	/**
+	 * Get the routed message as a BBML string, for code that renders strings
+	 *
+	 * A document is exported with the bot's context, its styles kept as names to
+	 * apply the theme of the target that renders it.
+	 */
 	public function getData(): string {
-		return (string)parent::getData();
+		$data = parent::getData();
+		if ($data instanceof Content || $data instanceof Document) {
+			return Registry::getInstance(Markup::class)->bbml($data)[0];
+		}
+		if (is_string($data)) {
+			return $data;
+		}
+		return '';
 	}
 }

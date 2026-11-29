@@ -2,9 +2,12 @@
 
 namespace Nadybot\Modules\MASSMSG_MODULE;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
+	Markup,
 	Nadybot,
+	Registry,
 	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\Source,
@@ -34,7 +37,14 @@ class MassMsgReceiver implements MessageReceiver {
 			}
 			$msg = $baseEvent->message;
 		} else {
-			$msg = (string)$event->getData();
+			$data = $event->getData();
+			if ($data instanceof Content || $data instanceof Document) {
+				$data = Registry::getInstance(Markup::class)->bbml($data)[0];
+			}
+			if (!is_string($data)) {
+				return false;
+			}
+			$msg = $data;
 		}
 		$ctrl = $this->massMsgCtrl;
 		if (($ctrl->massMsgRateLimitCheck()) !== null) {

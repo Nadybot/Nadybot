@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core;
 
+use AO\Markup\{Content, Document};
 use Closure;
 use Nadybot\Core\{
 	DBSchema\CmdPermSetMapping,
@@ -85,14 +86,10 @@ class CmdContext implements CommandReply {
 	/**
 	 * Send a reply back to the source of this command
 	 *
-	 * @param string|list<string> $msg
+	 * @param string|Content|Document|list<string|Content|Document> $msg
 	 */
-	public function reply(string|array $msg): void {
-		if (isset($this->mapping)) {
-			/** @psalm-suppress PossiblyInvalidArgument */
-			$msg = str_replace('<symbol>', $this->mapping->symbol, $msg);
-		}
-		$this->sendto?->reply($msg);
+	public function reply(string|array|Content|Document $msg): void {
+		$this->sendto?->reply($this->replaceSymbol($msg));
 	}
 
 	/** Check if we received this from a direct message of any form */
@@ -108,5 +105,32 @@ class CmdContext implements CommandReply {
 	/** Get the base command for this context */
 	public function getCommand(): string {
 		return strtolower(explode(' ', $this->message)[0]);
+	}
+
+	/**
+	 * Replace `<symbol>` in all strings, keeping documents and content as they are
+	 *
+	 * A symbol inside markup is `<symbol/>` and gets resolved by the render context
+	 * of the target that renders the markup.
+	 *
+	 * @param string|Content|Document|list<string|Content|Document> $msg
+	 *
+	 * @return string|Content|Document|list<string|Content|Document>
+	 */
+	private function replaceSymbol(string|array|Content|Document $msg): string|array|Content|Document {
+		if (!isset($this->mapping) || $msg instanceof Content || $msg instanceof Document) {
+			return $msg;
+		}
+		if (is_string($msg)) {
+			return str_replace('<symbol>', $this->mapping->symbol, $msg);
+		}
+		$result = [];
+		foreach ($msg as $part) {
+			if (is_string($part)) {
+				$part = str_replace('<symbol>', $this->mapping->symbol, $part);
+			}
+			$result []= $part;
+		}
+		return $result;
 	}
 }

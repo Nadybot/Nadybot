@@ -4,6 +4,7 @@ namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use function Safe\{json_decode, json_encode};
 
+use AO\Markup\{Content, Document};
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -11,6 +12,8 @@ use Nadybot\Core\{
 	EventManager,
 	Events\SyncEvent,
 	Hydrator,
+	Markup,
+	Registry,
 	Routing\Character,
 	Routing\Events\Base,
 	Routing\Events\Online,
@@ -78,6 +81,11 @@ class NadyNative implements RelayProtocolInterface {
 		$event = clone $event;
 		if (isset($event->data) && ($event->data instanceof Base)) {
 			$event->data->renderPath = true;
+		}
+		if ($event->data instanceof Content || $event->data instanceof Document) {
+			// A document doesn't survive the round trip as markup yet,
+			// so we send what a bot without AOMarkup would see
+			$event->data = Registry::getInstance(Markup::class)->bbml($event->data)[0];
 		}
 		if (is_string($event->data)) {
 			$event->data = str_replace('<myname>', $this->config->main->character, $event->data);

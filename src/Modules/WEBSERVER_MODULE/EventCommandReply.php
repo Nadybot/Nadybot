@@ -2,10 +2,13 @@
 
 namespace Nadybot\Modules\WEBSERVER_MODULE;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	EventManager,
+	Markup,
+	Registry,
 	Types\CommandReply,
 };
 
@@ -22,10 +25,13 @@ class EventCommandReply implements CommandReply {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array $msg): void {
+	public function reply(string|array|Content|Document $msg): void {
+		$markup = Registry::getInstance(Markup::class);
 		$msg = array_map(
-			static fn (string $text): string => Blob::create($text)->getText(),
-			(array)$msg
+			static fn (string|Content|Document $text): string => is_string($text)
+				? Blob::create($text)->getText()
+				: $markup->bbml($text)[0],
+			is_array($msg) ? $msg : [$msg]
 		);
 		$event = new CommandReplyEvent(
 			msgs: $this->webChatConverter->convertMessages($msg),

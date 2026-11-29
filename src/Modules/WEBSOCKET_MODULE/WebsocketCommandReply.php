@@ -2,11 +2,14 @@
 
 namespace Nadybot\Modules\WEBSOCKET_MODULE;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	EventManager,
+	Markup,
 	MessageHub,
 	Nadybot,
+	Registry,
 	Routing\Character,
 	Routing\RoutableMessage,
 	Routing\Source,
@@ -48,9 +51,9 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array $msg): void {
+	public function reply(string|array|Content|Document $msg): void {
 		$color = null;
-		$msg = (array)$msg;
+		$msg = is_array($msg) ? $msg : [$msg];
 		if (!count($msg)) {
 			return;
 		}
@@ -68,7 +71,13 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 		}
 
 		assert(isset($rMessage));
-		$xmlMsgs = $this->webChatConverter->convertMessages($msg);
+		$markup = Registry::getInstance(Markup::class);
+		$xmlMsgs = $this->webChatConverter->convertMessages(array_map(
+			static fn (string|Content|Document $text): string => is_string($text)
+				? $text
+				: $markup->bbml($text)[0],
+			$msg
+		));
 		foreach ($xmlMsgs as $xmlMsg) {
 			$path = new WebSource(type: Source::WEB, name: 'Web', color: '');
 			$path->renderAs = $path->render(null);

@@ -2,9 +2,10 @@
 
 namespace Nadybot\Core\EventModifier;
 
+use AO\Markup\{Content, Document};
 use ErrorException;
-use Exception;
 
+use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Routing\Events\Base,
@@ -70,11 +71,16 @@ class ChangeMessage implements EventModifier {
 			}
 			return $modifiedEvent;
 		}
-		$message = $event->getData();
-		if (!isset($message) || !is_string($message)) {
+		$data = $event->getData();
+		if ($data instanceof Content || $data instanceof Document) {
+			// A document cannot be altered by text, so keep it as markup;
+			// the prefix is only added to and searched in strings
+			return $event;
+		}
+		if (!isset($data) || !is_string($data)) {
 			return null;
 		}
-		$message = $this->alterMessage($message);
+		$message = $this->alterMessage($data);
 		$modifiedEvent = clone $event;
 		$modifiedEvent->setData($message);
 		return $modifiedEvent;

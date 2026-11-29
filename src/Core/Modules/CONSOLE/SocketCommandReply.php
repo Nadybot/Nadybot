@@ -3,10 +3,13 @@
 namespace Nadybot\Core\Modules\CONSOLE;
 
 use Amp\Socket\ResourceSocket;
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Config\BotConfig,
+	Markup,
+	Registry,
 	Safe,
 	Types\CommandReply,
 };
@@ -21,9 +24,13 @@ class SocketCommandReply implements CommandReply {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array $msg): void {
-		foreach ((array)$msg as $text) {
-			$text = $this->formatMsg(Blob::create($text)->getText());
+	public function reply(string|array|Content|Document $msg): void {
+		foreach (is_array($msg) ? $msg : [$msg] as $text) {
+			if ($text instanceof Content || $text instanceof Document) {
+				$text = Registry::getInstance(Markup::class)->ansi($text);
+			} else {
+				$text = $this->formatMsg(Blob::create($text)->getText());
+			}
 			try {
 				$this->socket->write("{$text}\n");
 			} catch (Throwable) {

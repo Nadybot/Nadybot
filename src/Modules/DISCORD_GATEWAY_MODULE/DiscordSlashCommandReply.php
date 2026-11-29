@@ -2,20 +2,24 @@
 
 namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Config\BotConfig,
+	Markup,
 	MessageHub,
 	Modules\DISCORD\DiscordAPIClient,
 	Modules\DISCORD\DiscordChannel,
 	Modules\DISCORD\DiscordController,
 	Nadybot,
+	Registry,
 	Routing\Character,
 	Routing\RoutableMessage,
 	Routing\Source,
 	Types\CommandReply,
 };
+use Nadybot\Core\Markup\PlaceholderLinkResolver;
 
 use Nadybot\Modules\DISCORD_GATEWAY_MODULE\Model\{
 	InteractionCallbackData,
@@ -79,10 +83,8 @@ class DiscordSlashCommandReply implements CommandReply {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array $msg): void {
-		if (!is_array($msg)) {
-			$msg = [$msg];
-		}
+	public function reply(string|array|Content|Document $msg): void {
+		$msg = is_array($msg) ? $msg : [$msg];
 		if (!count($msg)) {
 			return;
 		}
@@ -102,7 +104,7 @@ class DiscordSlashCommandReply implements CommandReply {
 	}
 
 	/** Route the message to the MessageHub */
-	protected function routeToHub(DiscordChannel $channel, string $message): void {
+	protected function routeToHub(DiscordChannel $channel, string|Content|Document $message): void {
 		$rMessage = new RoutableMessage($message);
 		$rMessage->setCharacter(
 			new Character($this->config->main->character, $this->chatBot->char?->id)
@@ -118,10 +120,24 @@ class DiscordSlashCommandReply implements CommandReply {
 		$this->messageHub->handle($rMessage);
 	}
 
-	/** Send the given message-chunks to Discord via Webhook */
-	private function sendReplyToDiscord(string ...$msg): void {
+	/** Send the given message or parts of it to Discord via Webhook */
+	private function sendReplyToDiscord(string|Content|Document ...$msg): void {
 		for ($i = 0; $i < count($msg); $i++) {
 			$msgPack = $msg[$i];
+			if ($msgPack instanceof Content || $msgPack instanceof Document) {
+				$linkResolver = new PlaceholderLinkResolver(
+					Registry::getInstance(DiscordController::class)->itemWebsite
+				);
+				foreach (Registry::getInstance(Markup::class)->discord($msgPack, $linkResolver) as $message) {
+					EventLoop::queue(
+						$this->discordAPIClient->queueToWebhook(...),
+						$this->applicationId,
+						$this->interactionToken,
+						DiscordAPIClient::encode($message),
+					);
+				}
+				continue;
+			}
 			$messageObj = $this->discordController->formatMessage(
 				Blob::create($msgPack)->getText(),
 				$this->gw->getChannelGuild($this->channelId)

@@ -5,7 +5,6 @@ namespace Nadybot\Core\Channels;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
-	Blob,
 	BuddylistManager,
 	MessageHub,
 	Nadybot,
@@ -56,7 +55,7 @@ class PrivateMessage extends AbstractChannel {
 		if (!isset($eventMessage)) {
 			return false;
 		}
-		$messages = (array)Blob::create($eventMessage)->render();
+		$messages = $this->chatBot->aomlPages($eventMessage, renderColors: true);
 		$groupAL = AccessLevel::tryFrom($group);
 		if (!isset($groupAL)) {
 			return false;

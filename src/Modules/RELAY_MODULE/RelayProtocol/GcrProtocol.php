@@ -2,12 +2,15 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
+use AO\Markup\{Content, Document};
 use Closure;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	DBSchema\Player,
+	Markup,
 	Modules\PLAYER_LOOKUP\PlayerManager,
+	Registry,
 	Routing\Character,
 	Routing\Events\Online,
 	Routing\RoutableEvent,
@@ -94,7 +97,14 @@ class GcrProtocol implements RelayProtocolInterface {
 		if (isset($character) && Util::isValidSender($character->name)) {
 			$senderLink = "##relay_name##{$character->name}:##end##";
 		}
-		$pages = (array)Blob::create((string)$event->getData())->render(formatMessage: true);
+		$data = $event->getData();
+		if ($data instanceof Content || $data instanceof Document) {
+			$data = Registry::getInstance(Markup::class)->bbml($data)[0];
+		}
+		if (!is_string($data)) {
+			return [];
+		}
+		$pages = (array)Blob::create($data)->render(formatMessage: true);
 		return array_map(
 			fn (string $page): string => $this->prefix.$this->command . ' '.
 				implode(' ', $hops) . " {$senderLink} ". '##relay_message##'.

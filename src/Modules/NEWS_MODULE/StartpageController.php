@@ -7,6 +7,7 @@ use function Amp\Future\await;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\{Content, Document};
 use Closure;
 use DateInterval;
 use DateTimeZone;
@@ -17,7 +18,6 @@ use Nadybot\Core\{
 	Attributes\Parameter\Remove,
 	Attributes\Parameter\Str,
 	Attributes\Parameter\StrChoice,
-	Blob,
 	CmdContext,
 	Collection,
 	Events\JoinMyPrivEvent,
@@ -489,9 +489,10 @@ class StartpageController extends ModuleInstance {
 			public string $receiver;
 
 			/** {@inheritDoc} */
-			public function reply(string|array $msg): void {
-				$msg = Blob::renderMulti(text: $msg, formatMessage: false);
-				$this->chatBot->sendMassTell($msg, $this->receiver);
+			public function reply(string|array|Content|Document $msg): void {
+				foreach (is_array($msg) ? $msg : [$msg] as $part) {
+					$this->chatBot->sendMassTell($part, $this->receiver);
+				}
 			}
 		};
 		$sendto->chatBot = $this->chatBot;

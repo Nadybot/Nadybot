@@ -3,12 +3,15 @@
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use function Safe\json_encode;
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Config\BotConfig,
 	Hydrator,
+	Markup,
 	Nadybot,
+	Registry,
 	Routing\Character,
 	Routing\Events\Online,
 	Routing\RoutableEvent,
@@ -189,6 +192,9 @@ class Tyrbot implements RelayProtocolInterface {
 			'message' => $event,
 		]);
 		$event = clone $event;
+		if ($event->data instanceof Content || $event->data instanceof Document) {
+			$event->data = Registry::getInstance(Markup::class)->bbml($event->data)[0];
+		}
 		if (is_string($event->data)) {
 			$event->data = str_replace('<myname>', $this->config->main->character, $event->data);
 		} elseif (($event->data instanceof stdClass) && property_exists($event->data, 'message') && is_string($event->data->message)) {

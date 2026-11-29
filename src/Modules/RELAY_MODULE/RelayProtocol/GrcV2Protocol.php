@@ -2,9 +2,12 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
+	Markup,
+	Registry,
 	Routing\Character,
 	Routing\Events\Base,
 	Routing\RoutableEvent,
@@ -85,6 +88,9 @@ class GrcV2Protocol implements RelayProtocolInterface {
 			$msgColor = '<relay_bot_color>';
 		}
 		$data = $event->getData();
+		if ($data instanceof Content || $data instanceof Document) {
+			$data = Registry::getInstance(Markup::class)->bbml($data)[0];
+		}
 		if (!is_string($data)) {
 			return [];
 		}

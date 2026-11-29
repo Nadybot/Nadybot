@@ -1,0 +1,202 @@
+<?php declare(strict_types=1);
+
+namespace Nadybot\Tests\Core;
+
+use AO\Markup\Build as B;
+use AO\Markup\Document;
+use Nadybot\Core\Config\{BotConfig, Credentials, Database, General, Paths};
+use Nadybot\Core\DB\DBType;
+use Nadybot\Core\Markup;
+use Nadybot\Core\Modules\COLORS\ColorsController;
+use Nadybot\Core\SettingManager;
+use PHPUnit\Framework\Attributes\{CoversClass, Test};
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+
+#[CoversClass(Markup::class)]
+class MarkupTest extends TestCase {
+	private const SETTINGS = [
+		'symbol' => '!',
+		'max_blob_size' => 800,
+		'default_priv_color' => "<font color='#89D2E8'>",
+		'default_tell_color' => "<font color='#89D2E8'>",
+		'default_window_color' => "<font color='#89D2E8'>",
+	];
+
+	private Markup $markup;
+
+	protected function setUp(): void {
+		$this->markup = $this->createMarkup(self::SETTINGS);
+	}
+
+	/**
+	 * @param array<string,null|int|string> $values
+	 */
+	private function createMarkup(array $values=[]): Markup {
+		$settingManager = new class ($values) extends SettingManager {
+			/** @param array<string,null|int|string> $values */
+			public function __construct(private array $values) {
+			}
+
+			public function getInt(string $name): ?int {
+				$value = $this->values[$name] ?? null;
+				return is_int($value) ? $value : null;
+			}
+
+			public function getString(string $name): ?string {
+				$value = $this->values[$name] ?? null;
+				return is_string($value) ? $value : null;
+			}
+		};
+		$colors = new ColorsController();
+		$colors->defaultHeaderColor = "<font color='#FFFF00'>";
+		$colors->defaultHeader2Color = "<font color='#FCA712'>";
+		$colors->defaultHighlightColor = "<font color='#FFFFFF'>";
+		$colors->defaultWindowColor = "<font color='#89D2E8'>";
+		$config = new BotConfig(
+			filePath: '/tmp/bot.ini',
+			orgId: null,
+			database: new Database(type: DBType::SQLite, host: ':memory:'),
+			paths: new Paths(
+				cache: '/tmp/opencode/cache',
+				html: '/tmp/opencode/html',
+				data: '/tmp/opencode/data',
+				logs: '/tmp/opencode/logs',
+				modules: []
+			),
+			main: new Credentials(login: 'x', password: 'y', character: 'Nadybot', dimension: 5),
+			general: new General(orgName: 'Org', superAdmins: []),
+		);
+		$markup = new Markup();
+		$this->setProperties($markup, [
+			'logger' => new NullLogger(),
+			'settingManager' => $settingManager,
+			'colors' => $colors,
+			'config' => $config,
+		]);
+		return $markup;
+	}
+
+	/**
+	 * Set the values of private properties, like `#[NCA\Inject]` would
+	 *
+	 * @param array<string,object> $values
+	 */
+	private function setProperties(object $instance, array $values): void {
+		foreach ($values as $name => $value) {
+			$property = new \ReflectionProperty($instance::class, $name);
+			$property->setValue($instance, $value);
+		}
+	}
+
+	// ─── document() ──────────────────────────────────────────────
+
+	#[Test]
+	public function documentImportsBbmlStrings(): void {
+		$bbml = '<a href="text://<header>Title<end>' . "\n\n" . 'Some <highlight>content<end>">Title</a>';
+		$document = $this->markup->document($bbml);
+		$this->assertInstanceOf(Document::class, $document);
+		$this->assertCount(1, $document->windows);
+		$this->assertSame('Title', $document->getWindow('window1')?->title);
+	}
+
+	#[Test]
+	public function documentKeepsDocuments(): void {
+		$original = B::window('Title')->asDocument();
+		$document = $this->markup->document($original);
+		$this->assertSame($original, $document);
+	}
+
+	#[Test]
+	public function documentWrapsInlineContent(): void {
+		$document = $this->markup->document(B::strong('Hello'));
+		$this->assertInstanceOf(Document::class, $document);
+		$this->assertCount(0, $document->windows);
+		$this->assertCount(1, $document->body->children);
+	}
+
+	// ─── aoml() ─────────────────────────────────────────────────
+
+	#[Test]
+	public function aomlExportsBbmlPopupWithWindowColor(): void {
+		$bbml = '<a href="text://<header>Title<end>' . "\n\n" . 'Some <highlight>content<end>">Title</a>';
+		$pages = $this->markup->aoml($bbml);
+		$this->assertCount(1, $pages);
+		$this->assertStringContainsString('<a href="text://', $pages[0]);
+		$this->assertStringContainsString('<font color=#89D2E8>', $pages[0]);
+		$this->assertStringContainsString('<font color=#FFFF00>Title</font>', $pages[0]);
+	}
+
+	#[Test]
+	public function aomlExportsInlineContentWithoutWindow(): void {
+		$pages = $this->markup->aoml(B::text('Hello ', B::strong('world')));
+		$this->assertCount(1, $pages);
+		$this->assertSame('Hello <font color=#FFFFFF>world</font>', $pages[0]);
+	}
+
+	#[Test]
+	public function aomlPaginatesLongWindows(): void {
+		$markup = $this->createMarkup(['max_blob_size' => 120]);
+		$window = B::window('Banlist');
+		foreach (range(0, 39) as $i) {
+			$window->add("Ban by Nady of character number {$i}, that is a longer line of text");
+		}
+		$pages = $markup->aoml($window->asDocument());
+		$this->assertGreaterThan(1, count($pages));
+		$this->assertStringContainsString('Banlist (Page 1 / ' . count($pages) . ')', $pages[0]);
+		$this->assertStringContainsString('(Page ' . count($pages) . ' / ' . count($pages) . ')', $pages[count($pages)-1]);
+	}
+
+	#[Test]
+	public function aomlHonoursPagebreakHints(): void {
+		$markup = $this->createMarkup(['max_blob_size' => 120]);
+		$lines = array_map(
+			static fn (int $i): string => "Ban by Nady of character number {$i} with a long line of text",
+			range(0, 19)
+		);
+		$window = B::window('Parts')->add(
+			...[...array_slice($lines, 0, 10), B::pagebreak(), ...array_slice($lines, 10)],
+		);
+		$pages = $markup->aoml($window->asDocument());
+		$this->assertCount(2, $pages);
+		$this->assertStringContainsString($lines[0], $pages[0]);
+		$this->assertStringNotContainsString($lines[19], $pages[0]);
+		$this->assertStringContainsString($lines[19], $pages[1]);
+		$this->assertStringNotContainsString($lines[0], $pages[1]);
+	}
+
+	// ─── bbml() ─────────────────────────────────────────────────
+
+	#[Test]
+	public function bbmlKeepsStylesAsNames(): void {
+		$bbml = $this->markup->bbml(B::strong('Hello'))[0];
+		$this->assertStringContainsString('<highlight>Hello<end>', $bbml);
+	}
+
+	// ─── discord() ──────────────────────────────────────────────
+
+	#[Test]
+	public function discordRendersWindowsAsEmbeds(): void {
+		$document = B::window('Banlist')
+			->add(B::section('Ban')->add(
+				B::dl()->addField('Reason', 'spam')
+			))
+			->asDocument();
+		$messages = $this->markup->discord($document);
+		$this->assertCount(1, $messages);
+		$this->assertSame('Banlist', $messages[0]['embeds'][0]['title']);
+		$this->assertSame('Ban', $messages[0]['embeds'][0]['fields'][0]['name']);
+	}
+
+	// ─── parse() ────────────────────────────────────────────────
+
+	#[Test]
+	public function parseReadsAoXml(): void {
+		$document = $this->markup->parse(
+			'Text with <strong>markup</strong> outside'."\n\n"
+			. "<window id=\"win1\" title=\"The title\">\n\tInside\n</window>"
+		);
+		$this->assertInstanceOf(Document::class, $document);
+		$this->assertSame('The title', $document->getWindow('win1')?->title);
+	}
+}

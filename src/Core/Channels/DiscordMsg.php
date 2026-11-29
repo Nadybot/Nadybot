@@ -4,15 +4,18 @@ namespace Nadybot\Core\Channels;
 
 use function Amp\async;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
 	Blob,
+	Markup,
 	MessageHub,
 	Modules\DISCORD\DiscordAPIClient,
 	Modules\DISCORD\DiscordAllowedMentionType,
 	Modules\DISCORD\DiscordAllowedMentions,
 	Modules\DISCORD\DiscordController,
+	Registry,
 	Routing\Events\Base,
 	Routing\Events\Online,
 	Routing\RoutableEvent,
@@ -63,8 +66,13 @@ class DiscordMsg implements MessageReceiver {
 				$msg = Text::removePopups($msg);
 			}
 		} else {
-			/** @var string */
 			$msg = $event->getData();
+			if ($msg instanceof Content || $msg instanceof Document) {
+				$msg = Registry::getInstance(Markup::class)->bbml($msg)[0];
+			}
+			if (!is_string($msg)) {
+				return false;
+			}
 		}
 		$msg = Blob::create($msg)->getText();
 		$pathText = '';

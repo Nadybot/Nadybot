@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
+use AO\Markup\{Content, Document};
 use Nadybot\Core\{Safe, Types\CommandReply};
 
 class DemoResponseCommandReply implements CommandReply {
@@ -12,23 +13,24 @@ class DemoResponseCommandReply implements CommandReply {
 	) {
 	}
 
-	/** @param string|list<string> $msg */
-	public function reply(string|array $msg): void {
-		if ($this->source === 'aopriv') {
-			/** @psalm-suppress PossiblyInvalidArgument */
-			$msg = str_replace("chatcmd:///tell {$this->botname} ", 'chatcmd:///g <myname> <symbol>demo ', $msg);
-			$msg = str_replace('chatcmd:///tell <myname> ', 'chatcmd:///g <myname> <symbol>demo ', $msg);
-		} elseif (count($matches = Safe::pregMatch("/^aopriv\((.+)\)$/", $this->source))) {
-			/** @psalm-suppress PossiblyInvalidArgument */
-			$msg = str_replace("chatcmd:///tell {$this->botname} ", "chatcmd:///g {$matches[1]} <symbol>demo ", $msg);
-			$msg = str_replace('chatcmd:///tell <myname> ', "chatcmd:///g {$matches[1]} <symbol>demo ", $msg);
-		} elseif ($this->source === 'aoorg') {
-			/** @psalm-suppress PossiblyInvalidArgument */
-			$msg = str_replace("chatcmd:///tell {$this->botname} ", 'chatcmd:///o <symbol>demo ', $msg);
-			$msg = str_replace('chatcmd:///tell <myname> ', 'chatcmd:///o <symbol>demo ', $msg);
+	/** @param string|Content|Document|list<string|Content|Document> $msg */
+	public function reply(string|array|Content|Document $msg): void {
+		foreach (is_array($msg) ? $msg : [$msg] as $page) {
+			if ($page instanceof Content || $page instanceof Document) {
+				$this->sendto->reply($page);
+				continue;
+			}
+			if ($this->source === 'aopriv') {
+				$page = str_replace("chatcmd:///tell {$this->botname} ", 'chatcmd:///g <myname> <symbol>demo ', $page);
+				$page = str_replace('chatcmd:///tell <myname> ', 'chatcmd:///g <myname> <symbol>demo ', $page);
+			} elseif (count($matches = Safe::pregMatch("/^aopriv\((.+)\)$/", $this->source))) {
+				$page = str_replace("chatcmd:///tell {$this->botname} ", "chatcmd:///g {$matches[1]} <symbol>demo ", $page);
+				$page = str_replace('chatcmd:///tell <myname> ', "chatcmd:///g {$matches[1]} <symbol>demo ", $page);
+			} elseif ($this->source === 'aoorg') {
+				$page = str_replace("chatcmd:///tell {$this->botname} ", 'chatcmd:///o <symbol>demo ', $page);
+				$page = str_replace('chatcmd:///tell <myname> ', 'chatcmd:///o <symbol>demo ', $page);
+			}
+			$this->sendto->reply($page);
 		}
-
-		/** @var string|list<string> $msg */
-		$this->sendto->reply($msg);
 	}
 }

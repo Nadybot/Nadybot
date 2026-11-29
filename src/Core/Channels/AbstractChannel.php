@@ -2,7 +2,8 @@
 
 namespace Nadybot\Core\Channels;
 
-use Nadybot\Core\MessageHub;
+use AO\Markup\{Content, Document};
+use Nadybot\Core\{Markup, MessageHub, Registry};
 use Nadybot\Core\Routing\Events\Base as EventsBase;
 use Nadybot\Core\Routing\RoutableEvent;
 use Nadybot\Core\Types\MessageReceiver;
@@ -15,7 +16,12 @@ abstract class AbstractChannel implements MessageReceiver {
 	/** The name of this channel */
 	abstract public function getChannelName(): string;
 
-	/** Get the rendered message */
+	/**
+	 * Get the rendered message
+	 *
+	 * A message that travels as a document or content is exported to BBML here,
+	 * because the path and colour that are part of the message are markup strings.
+	 */
 	protected function getEventMessage(RoutableEvent $event, MessageHub $hub, ?string $channelName=null): ?string {
 		$renderPath = true;
 		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
@@ -26,8 +32,14 @@ abstract class AbstractChannel implements MessageReceiver {
 			$msg = $baseEvent->message;
 			$renderPath = $baseEvent->renderPath;
 		} else {
-			/** @var string */
 			$msg = $event->getData();
+			if (is_string($msg)) {
+				// the message is BBML already
+			} elseif ($msg instanceof Content || $msg instanceof Document) {
+				$msg = Registry::getInstance(Markup::class)->bbml($msg)[0];
+			} else {
+				return null;
+			}
 		}
 		$channelName ??= $this->getChannelName();
 		$msgColor = $hub->getTextColor($event, $channelName);
