@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\BUDDYLIST;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Remove,
@@ -13,7 +14,6 @@ use Nadybot\Core\{
 	Nadybot,
 	ParamClass\PCharacter,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -40,15 +40,14 @@ class BuddylistController extends ModuleInstance {
 	/** Show all characters currently on the buddylist */
 	#[NCA\HandlesCommand('buddylist')]
 	public function buddylistShowCommand(CmdContext $context): void {
-		$orphanCount = 0;
-		$dupeCount = 0;
 		if ($this->buddylistManager->getSize() === 0) {
-			$msg = 'There are no players on the buddy list.';
-			$context->reply($msg);
+			$context->reply(B::format('There are no players on the buddy list.'));
 			return;
 		}
+		$orphanCount = 0;
+		$dupeCount = 0;
+		$buddies = B::ul();
 		$count = 0;
-		$blob = '';
 		foreach ($this->getSortedBuddyList() as $value) {
 			if (!$value->known) {
 				// skip the characters that have been added but the server hasn't sent back an update yet
@@ -56,33 +55,27 @@ class BuddylistController extends ModuleInstance {
 			}
 
 			$count++;
-			$removed = '';
 			if (count($value->types ?? []) === 0) {
 				$orphanCount++;
 			}
 			if (count($value->worker) > 1) {
 				$dupeCount++;
 			}
-			$blob .= $this->renderBuddyLine($value, $removed);
+			$buddies->addItem($this->renderBuddyLine($value));
 		}
 
-		$blob .= "\n";
+		$window = B::window("Buddy list ({$count})")->add($buddies);
+		$actions = [];
 		if ($orphanCount > 0) {
-			$blob .= "\nUnknown: {$orphanCount} [";
-			$blob .= Text::makeChatcmd(
-				'remove orphans',
-				'/tell <myname> <symbol>buddylist clean'
-			) . ']';
+			$actions []= B::text("Unknown: {$orphanCount} [", B::cmd('buddylist clean', 'remove orphans'), ']');
 		}
 		if ($dupeCount > 0) {
-			$blob .= "\nDuplicates: {$dupeCount} [";
-			$blob .= Text::makeChatcmd(
-				'remove duplicates',
-				'/tell <myname> <symbol>buddylist rebalance'
-			) . ']';
+			$actions []= B::text("Duplicates: {$dupeCount} [", B::cmd('buddylist rebalance', 'remove duplicates'), ']');
 		}
-		$msg = Text::makeBlob("Buddy list ({$count})", $blob);
-		$context->reply($msg);
+		if (count($actions)) {
+			$window->add(B::p(B::join($actions, separator: B::br())));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Remove unneeded players from the buddy list */
@@ -91,38 +84,40 @@ class BuddylistController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('clear', 'clean')] string $action
 	): void {
-		$orphanCount = 0;
 		if ($this->buddylistManager->getSize() === 0) {
-			$msg = 'There are no players on the buddy list.';
-			$context->reply($msg);
+			$context->reply(B::format('There are no players on the buddy list.'));
 			return;
 		}
+		$orphanCount = 0;
+		$buddies = B::ul();
 		$count = 0;
-		$blob = '';
 		foreach ($this->getSortedBuddyList() as $value) {
 			if (!$value->known) {
 				// skip the characters that have been added but the server hasn't sent back an update yet
 				continue;
 			}
 
-			$count++;
-			$removed = '';
+			$removed = null;
 			if (count($value->types ?? []) === 0) {
 				$orphanCount++;
 				$this->buddylistManager->remove($value->name);
-				$removed = ' <off>REMOVED<end>';
-
+				$removed = B::text(' ', B::off('REMOVED'));
+			} else {
 				// don't count removed characters
-				$count--;
+				$count++;
 			}
-			$blob .= $this->renderBuddyLine($value, $removed);
+			$buddies->addItem($this->renderBuddyLine($value, $removed));
 		}
 
-		$blob .="\n\nRemoved: ({$orphanCount})";
-
-		$context->reply("Removed {$orphanCount} characters from the buddy list.");
-		$msg = Text::makeBlob("Buddy list ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(B::format(
+			'Removed {count} characters from the buddy list.',
+			count: $orphanCount,
+		));
+		$context->reply(
+			B::window("Buddy list ({$count})")
+				->add($buddies, B::p("Removed: ({$orphanCount})"))
+				->asDocument()
+		);
 	}
 
 	/**
@@ -140,12 +135,10 @@ class BuddylistController extends ModuleInstance {
 		$name = $who();
 
 		if (true === $this->buddylistManager->addName($name, $type)) {
-			$msg = "<highlight>{$name}<end> added to the buddy list successfully.";
+			$context->reply(B::format('<strong>{name}</strong> added to the buddy list successfully.', name: $name));
 		} else {
-			$msg = "Could not add <highlight>{$name}<end> to the buddy list.";
+			$context->reply(B::format('Could not add <strong>{name}</strong> to the buddy list.', name: $name));
 		}
-
-		$context->reply($msg);
 	}
 
 	/** Remove all characters from the buddylist. Use with caution. */
@@ -162,8 +155,7 @@ class BuddylistController extends ModuleInstance {
 			$this->chatBot->aoClient->buddyRemove($uid);
 		}
 
-		$msg = 'All characters have been removed from the buddy list.';
-		$context->reply($msg);
+		$context->reply(B::format('All characters have been removed from the buddy list.'));
 	}
 
 	/**
@@ -181,29 +173,28 @@ class BuddylistController extends ModuleInstance {
 		$name = $who();
 
 		if ($this->buddylistManager->remove($name, $type)) {
-			$msg = "<highlight>{$name}<end> removed from the buddy list successfully.";
+			$context->reply(B::format('<strong>{name}</strong> removed from the buddy list successfully.', name: $name));
 		} else {
-			$msg = "Could not remove <highlight>{$name}<end> from the buddy list.";
+			$context->reply(B::format('Could not remove <strong>{name}</strong> from the buddy list.', name: $name));
 		}
-
-		$context->reply($msg);
 	}
 
-	/** Render a BuddylistEntry as a string */
-	public function renderBuddyLine(BuddylistEntry $entry, string $suffix=''): string {
-		$blob = $entry->name . $suffix;
-		if (count($entry->types ?? [])) {
-			$blob .= ' [' . implode(', ', array_keys($entry->types)) . ']';
-		} else {
-			$blob .= ' [-]';
-		}
-		if (count($entry->worker) > 1) {
-			$blob .= ' {' . implode(', ', array_keys($entry->worker)) . '}';
-		}
-		if ($entry->known && $entry->online) {
-			$blob .= ' <on>Online<end>';
-		}
-		return "{$blob}\n";
+	/**
+	 * Render a BuddylistEntry as one line
+	 *
+	 * The line is the name, $suffix, the reasons for being on the buddy list
+	 * in square brackets, the workers in curly braces if there are several,
+	 * and whether the character is online.
+	 */
+	public function renderBuddyLine(BuddylistEntry $entry, ?InlineContent $suffix=null): InlineContent {
+		$types = count($entry->types) ? implode(', ', array_keys($entry->types)) : '-';
+		return B::text(
+			$entry->name,
+			$suffix,
+			" [{$types}]",
+			(count($entry->worker) > 1) ? ' {' . implode(', ', array_keys($entry->worker)) . '}' : null,
+			($entry->known && $entry->online) ? B::text(' ', B::on('Online')) : null,
+		);
 	}
 
 	/** Search for characters on the buddylist containing &lt;search&gt; */
@@ -214,26 +205,31 @@ class BuddylistController extends ModuleInstance {
 		string $search
 	): void {
 		if ($this->buddylistManager->getSize() === 0) {
-			$msg = 'There are no characters on the buddy list.';
-			$context->reply($msg);
+			$context->reply(B::format('There are no characters on the buddy list.'));
 			return;
 		}
 		$count = 0;
-		$blob = "Buddy list Search: '{$search}'\n\n";
+		$buddies = B::ul();
 		$quotedSearch = preg_quote($search, '/');
 		foreach ($this->getSortedBuddyList() as $value) {
 			if (Safe::pregMatches("/{$quotedSearch}/i", $value->name)) {
 				$count++;
-				$blob .= $this->renderBuddyLine($value);
+				$buddies->addItem($this->renderBuddyLine($value));
 			}
 		}
 
-		if ($count > 0) {
-			$msg = Text::makeBlob("Buddy List Search ({$count})", $blob);
-		} else {
-			$msg = "No characters on the buddy list found containing '{$search}'";
+		if ($count === 0) {
+			$context->reply(B::format(
+				"No characters on the buddy list found containing '{search}'",
+				search: $search,
+			));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(
+			B::window("Buddy List Search ({$count})")
+				->add(B::format("Buddy list Search: '{search}'", search: $search), $buddies)
+				->asDocument()
+		);
 	}
 
 	/** Re-balance the buddies on the workers by removing and re-adding all of them */
@@ -246,17 +242,18 @@ class BuddylistController extends ModuleInstance {
 		#[Str('rebalance')] string $action,
 	): void {
 		if ($this->buddylistManager->getSize() === 0) {
-			$context->reply('There are no characters on the buddy list.');
+			$context->reply(B::format('There are no characters on the buddy list.'));
 			return;
 		}
 		if ($this->buddylistManager->isRebalancing()) {
-			$context->reply('There is already a rebalance in progress.');
+			$context->reply(B::format('There is already a rebalance in progress.'));
 			return;
 		}
 		$this->buddylistManager->rebalance($context);
-		$context->reply(
-			"Rebalancing all {$this->buddylistManager->getSize()} buddies..."
-		);
+		$context->reply(B::format(
+			'Rebalancing all {count} buddies...',
+			count: $this->buddylistManager->getSize(),
+		));
 	}
 
 	/**

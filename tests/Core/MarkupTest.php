@@ -221,6 +221,22 @@ class MarkupTest extends TestCase {
 		$this->assertSame($message, $this->markup->prependBbml($message, ' '));
 	}
 
+	// ─── dates ──────────────────────────────────────────────────
+
+	#[Test]
+	public function datesUseTheFormatsAndTimeZoneOfTheBot(): void {
+		$timezone = date_default_timezone_get();
+		date_default_timezone_set('Europe/Berlin');
+		try {
+			$this->assertSame(
+				['01-Jan-1970 01:00 CET, 01-Jan-1970'],
+				$this->markup->aoml(B::text(B::datetime(1), ', ', B::date(1)))
+			);
+		} finally {
+			date_default_timezone_set($timezone);
+		}
+	}
+
 	// ─── parse() ────────────────────────────────────────────────
 
 	#[Test]

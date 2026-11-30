@@ -4,6 +4,8 @@ namespace Nadybot\Modules\RAID_MODULE;
 
 use function Amp\async;
 
+use AO\Markup\Build as B;
+
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -16,6 +18,7 @@ use Nadybot\Core\{
 	DB,
 	DBSchema\Audit,
 	Events\ConnectEvent,
+	Markup,
 	ModuleInstance,
 	Modules\ADMIN\AdminController,
 	Modules\ALTS\AltsController,
@@ -104,6 +107,9 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private SettingManager $settingManager;
@@ -381,7 +387,8 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 		}
 
 		if (count($adminLines)) {
-			$blob .= implode("\n", $adminLines) . "\n";
+			// The admin list is markup already, this list is still BBML
+			$blob .= $this->markup->bbml(B::document(...$adminLines))[0] . "\n\n";
 		}
 
 		$raidStats = $this->getRaidsByStarter();

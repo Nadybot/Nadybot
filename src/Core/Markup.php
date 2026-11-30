@@ -3,7 +3,7 @@
 namespace Nadybot\Core;
 
 use AO\Markup\{Build as B, Content, Document};
-use AO\Markup\Context\{ArrayPlaceholderProvider, LinkResolver, PlaceholderProvider, RenderContext, TemplateLinkResolver};
+use AO\Markup\Context\{ArrayPlaceholderProvider, DefaultTimeFormatter, LinkResolver, PlaceholderProvider, RenderContext, TemplateLinkResolver};
 use AO\Markup\Export\{
 	AnsiExporter,
 	AomlExporter,
@@ -16,6 +16,7 @@ use AO\Markup\Node\{Fragment, Paragraph, Preformatted};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Transform\Paginator;
 use AO\Markup\Widget\WidgetRegistry;
+use DateTimeZone;
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\{Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage};
@@ -273,6 +274,21 @@ final class Markup {
 			theme: new SettingTheme($this->colors, colorless: $colorless),
 			links: $links ?? new TemplateLinkResolver(),
 			logger: $this->logger,
+			time: self::timeFormatter(),
+		);
+	}
+
+	/**
+	 * Show dates and times in the bot's time zone, like Util::date() does
+	 *
+	 * The bot sets PHP's default time zone from its timezone setting.
+	 */
+	private static function timeFormatter(): DefaultTimeFormatter {
+		return new DefaultTimeFormatter(
+			timezone: new DateTimeZone(date_default_timezone_get()),
+			dateTimeFormat: Util::DATETIME,
+			dateFormat: Util::DATE,
+			timeFormat: 'H:i T',
 		);
 	}
 

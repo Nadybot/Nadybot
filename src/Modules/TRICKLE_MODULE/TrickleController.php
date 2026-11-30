@@ -191,6 +191,8 @@ class TrickleController extends ModuleInstance {
 	/**
 	 * One section per skill group, with how much each skill increases
 	 *
+	 * The amounts come first, aligned, followed by the skill.
+	 *
 	 * @param iterable<Trickle> $results
 	 *
 	 * @return list<Content>
@@ -199,7 +201,7 @@ class TrickleController extends ModuleInstance {
 		/** @var array<string,\AO\Markup\Builder\DlBuilder> */
 		$groups = [];
 		foreach ($results as $result) {
-			$groups[$result->groupName] ??= B::dl();
+			$groups[$result->groupName] ??= B::dl()->ddFirst();
 			$groups[$result->groupName]->addField(
 				B::skill($result->skill->value, $result->skill->inGame()),
 				number_format(($result->amount ?? 0) / 4, 2),

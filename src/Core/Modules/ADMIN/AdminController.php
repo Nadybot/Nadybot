@@ -2,6 +2,8 @@
 
 namespace Nadybot\Core\Modules\ADMIN;
 
+use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Builder\{ContainerBuilder, ListBuilder};
 use Nadybot\Core\{
 	AccessManager,
 	AdminManager,
@@ -24,7 +26,6 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\Status,
-	Util,
 };
 use Nadybot\Core\Modules\ALTS\AltNewMainEvent;
 use Psr\Log\LoggerInterface;
@@ -150,14 +151,15 @@ class AdminController extends ModuleInstance {
 	#[NCA\HandlesCommand('adminlist')]
 	#[NCA\Help\Group('ranks')]
 	public function adminlistCommand(CmdContext $context, #[Str('all')] ?string $all): void {
-		$blobs = $this->getLeaderList(isset($all));
-
-		$link = Text::makeBlob('Bot administrators', implode("\n", $blobs));
-		$context->reply($link);
+		$context->reply(
+			B::window('Bot administrators')
+				->add(...$this->getLeaderList(isset($all)))
+				->asDocument()
+		);
 	}
 
 	/**
-	 * Get a list of rendered blobs for
+	 * Get one section each for
 	 * * Superadmins
 	 * * Admins
 	 * * Mods
@@ -169,15 +171,13 @@ class AdminController extends ModuleInstance {
 	 *                              often, they don't act as such and only
 	 *                              focus on technical administration.
 	 *
-	 * @return list<string> A list of rendered blobs. If one of the admin
-	 *                      access levels is empty, then it
-	 *                      will be omitted from the list.
+	 * @return list<ContainerBuilder> The sections, each with a list of the characters
+	 *                                and their alts. If one of the admin access
+	 *                                levels is empty, then it is omitted.
 	 */
 	public function getLeaderList(bool $showOfflineAlts, bool $showSuperAdmins=true): array {
-		$superadmins = [];
-		$admins = [];
-		$mods = [];
-		$blobs = [];
+		/** @var array<string,list<list<null|InlineContent|ListBuilder>>> */
+		$items = [];
 		foreach ($this->adminManager->getAdmins() as $who => $adminRank) {
 			if ($who === '') {
 				continue;
@@ -187,40 +187,34 @@ class AdminController extends ModuleInstance {
 				continue;
 			}
 			$nick = $this->nickController->getNickname($who);
-			if (isset($nick)) {
-				$line = "<tab>{$nick} ({$who})";
-			} else {
-				$line = "<tab>{$who}";
+			$accessLevel = match (true) {
+				$isSuperAdmin => AccessLevel::Superadmin,
+				$adminRank === 4 => AccessLevel::Admin,
+				$adminRank === 3 => AccessLevel::Mod,
+				default => null,
+			};
+			if (!isset($accessLevel)) {
+				continue;
 			}
-			$line .= $this->getOnlineStatus($who, true) . "\n".
-				$this->getAltAdminInfo($who, $showOfflineAlts);
-			if ($isSuperAdmin) {
-				$superadmins []= $line;
-			} elseif ($adminRank === 4) {
-				$admins []= $line;
-			} elseif ($adminRank === 3) {
-				$mods []= $line;
+			$items[$accessLevel->value] ??= [];
+			$items[$accessLevel->value] []= [
+				B::text(isset($nick) ? "{$nick} ({$who})" : $who, $this->getOnlineStatus($who, true)),
+				$this->getAltAdminInfo($who, $showOfflineAlts),
+			];
+		}
+
+		$sections = [];
+		foreach ([AccessLevel::Superadmin, AccessLevel::Admin, AccessLevel::Mod] as $accessLevel) {
+			if (!isset($items[$accessLevel->value])) {
+				continue;
 			}
+			$list = B::ul();
+			foreach ($items[$accessLevel->value] as $item) {
+				$list->addItem(...$item);
+			}
+			$sections []= B::section(ucfirst($accessLevel->displayName()) . 's')->add($list);
 		}
-		if (count($superadmins)) {
-			$blobs []= '<header2>'.
-				ucfirst(AccessLevel::Superadmin->displayName()).
-				"s<end>\n".
-				implode('', $superadmins);
-		}
-		if (count($admins)) {
-			$blobs []= '<header2>'.
-				ucfirst(AccessLevel::Admin->displayName()).
-				"s<end>\n".
-				implode('', $admins);
-		}
-		if (count($mods)) {
-			$blobs []= '<header2>'.
-				ucfirst(AccessLevel::Mod->displayName()).
-				"s<end>\n".
-				implode('', $mods);
-		}
-		return $blobs;
+		return $sections;
 	}
 
 	/** Add administrators and moderators to the buddy list */
@@ -277,24 +271,29 @@ class AdminController extends ModuleInstance {
 	 */
 	private function remove(string $who, string $sender, CommandReply $sendto, int $intlevel, string $rank): bool {
 		if (!$this->adminManager->checkExisting($who, $intlevel)) {
-			$sendto->reply("<highlight>{$who}<end> is not {$rank}.");
+			$sendto->reply(B::format('<strong>{who}</strong> is not {rank}.', who: $who, rank: $rank));
 			return false;
 		}
 
 		if (!$this->checkAccessLevel($sender, $who)) {
-			$sendto->reply("You must have a higher access level than <highlight>{$who}<end> in order to change his access level.");
+			$sendto->reply($this->accessLevelTooLow($who));
 			return false;
 		}
 
 		$this->adminManager->removeFromLists($who, $sender);
 
 		if (!$this->checkAltsInheritAdmin($who)) {
-			$msg = "<red>WARNING<end>: {$who} is not a main.  This command did NOT affect {$who}'s access level.";
-			$sendto->reply($msg);
+			$sendto->reply(B::format(
+				"<red>WARNING</red>: {who} is not a main. This command did NOT affect {who}'s access level.",
+				who: $who,
+			));
 		}
 
-		$sendto->reply("<highlight>{$who}<end> has been removed as {$rank}.");
-		$this->chatBot->sendTell("You have been removed as {$rank} by <highlight>{$sender}<end>.", $who);
+		$sendto->reply(B::format('<strong>{who}</strong> has been removed as {rank}.', who: $who, rank: $rank));
+		$this->chatBot->sendTell(
+			B::format('You have been removed as {rank} by <strong>{sender}</strong>.', rank: $rank, sender: $sender),
+			$who
+		);
 		return true;
 	}
 
@@ -315,49 +314,71 @@ class AdminController extends ModuleInstance {
 	 */
 	private function add(string $who, string $sender, CommandReply $sendto, int $intlevel, string $rank): bool {
 		if ($this->chatBot->getUid($who) === null) {
-			$sendto->reply("Character <highlight>{$who}<end> does not exist.");
+			$sendto->reply(B::format('Character <strong>{who}</strong> does not exist.', who: $who));
 			return false;
 		}
 
 		if ($this->adminManager->checkExisting($who, $intlevel)) {
-			$sendto->reply("<highlight>{$who}<end> is already {$rank}.");
+			$sendto->reply(B::format('<strong>{who}</strong> is already {rank}.', who: $who, rank: $rank));
 			return false;
 		}
 
 		if (!$this->checkAccessLevel($sender, $who)) {
-			$sendto->reply("You must have a higher access level than <highlight>{$who}<end> in order to change his access level.");
+			$sendto->reply($this->accessLevelTooLow($who));
 			return false;
 		}
 
 		if (!$this->checkAltsInheritAdmin($who)) {
-			$msg = "<red>WARNING<end>: {$who} is not a main.  This command did NOT affect {$who}'s access level and no action was performed.";
-			$sendto->reply($msg);
+			$sendto->reply(B::format(
+				"<red>WARNING</red>: {who} is not a main. This command did NOT affect {who}'s access level ".
+				'and no action was performed.',
+				who: $who,
+			));
 			return false;
 		}
 
 		$action = $this->adminManager->addToLists($who, $intlevel, $sender);
 
-		$sendto->reply("<highlight>{$who}<end> has been {$action->value} to {$rank}.");
-		$this->chatBot->sendTell("You have been {$action->value} to {$rank} by <highlight>{$sender}<end>.", $who);
+		$sendto->reply(B::format(
+			'<strong>{who}</strong> has been {action} to {rank}.',
+			who: $who,
+			action: $action->value,
+			rank: $rank,
+		));
+		$this->chatBot->sendTell(
+			B::format(
+				'You have been {action} to {rank} by <strong>{sender}</strong>.',
+				action: $action->value,
+				rank: $rank,
+				sender: $sender,
+			),
+			$who
+		);
 		return true;
 	}
 
+	/** The reply if $who has at least the access level of the one changing it */
+	private function accessLevelTooLow(string $who): InlineContent {
+		return B::format(
+			'You must have a higher access level than <strong>{who}</strong> in order to change his access level.',
+			who: $who,
+		);
+	}
+
 	/**
-	 * Get the string of the online status
+	 * Get the online status, like " (Online)"
 	 *
 	 * @param string $who          name of the character
 	 * @param bool   $showLastSeen If `$who` is offline, add when they were last seen
-	 *
-	 * @return string `' (<on>online<end>)'` and so on
 	 */
-	private function getOnlineStatus(string $who, bool $showLastSeen=false): string {
+	private function getOnlineStatus(string $who, bool $showLastSeen=false): InlineContent {
 		if ($this->buddylistManager->isOnline($who) === true && $this->chatBot->inChatlist($who)) {
-			return ' (<on>Online and in chat<end>)';
+			return B::text(' (', B::on('Online and in chat'), ')');
 		} elseif ($this->buddylistManager->isOnline($who)) {
-			return ' (<on>Online<end>)';
+			return B::text(' (', B::on('Online'), ')');
 		}
 		if (!$showLastSeen) {
-			return ' (<off>Offline<end>)';
+			return B::text(' (', B::off('Offline'), ')');
 		}
 		$main = $this->altsController->getMainOf($who);
 
@@ -366,32 +387,37 @@ class AdminController extends ModuleInstance {
 			->orderByDesc('dt')
 			->firstObj(LastOnline::class);
 		if (!isset($lastSeen)) {
-			return ' (<off>Offline<end>)';
+			return B::text(' (', B::off('Offline'), ')');
 		}
-		return ' (<off>Offline<end>, last seen '.
-			Util::date($lastSeen->dt, false).
-			" on {$lastSeen->name})";
+		return B::text(
+			' (',
+			B::off('Offline'),
+			', last seen ',
+			B::date($lastSeen->dt),
+			" on {$lastSeen->name})",
+		);
 	}
 
 	/**
-	 * Get all lines as a blob for a character in the admin list display,
-	 * including all their currently online alts.
+	 * Get the alts of an admin for the admin list
 	 *
 	 * @param string $who             Name of the admin character
 	 * @param bool   $showOfflineAlts Include the offline alts as well
 	 *
-	 * @return string The rendered blob
+	 * @return null|ListBuilder The list of alts, or `null` if there are none to show
 	 */
-	private function getAltAdminInfo(string $who, bool $showOfflineAlts): string {
-		$blob = '';
+	private function getAltAdminInfo(string $who, bool $showOfflineAlts): ?ListBuilder {
 		$altInfo = $this->altsController->getAltInfo($who);
-		if ($altInfo->main === $who) {
-			foreach ($altInfo->getAllValidatedAlts() as $alt) {
-				if ($showOfflineAlts || $this->buddylistManager->isOnline($alt) === true) {
-					$blob .= "<tab><tab>{$alt}" . $this->getOnlineStatus($alt) . "\n";
-				}
+		if ($altInfo->main !== $who) {
+			return null;
+		}
+		$alts = null;
+		foreach ($altInfo->getAllValidatedAlts() as $alt) {
+			if ($showOfflineAlts || $this->buddylistManager->isOnline($alt) === true) {
+				$alts ??= B::ul();
+				$alts->addItem(B::text($alt, $this->getOnlineStatus($alt)));
 			}
 		}
-		return $blob;
+		return $alts;
 	}
 }
