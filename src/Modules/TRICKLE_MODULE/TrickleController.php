@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\TRICKLE_MODULE;
 
+use AO\Markup\{Build as B, Content, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -9,7 +10,6 @@ use Nadybot\Core\{
 	DB,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\Ability,
 	Types\AccessLevel,
 	Types\Skill,
@@ -76,8 +76,10 @@ class TrickleController extends ModuleInstance {
 			[$abilityName, $amount] = Safe::pregSplit("/\s+/", $pair);
 			$ability = Ability::tryFromShort($abilityName);
 			if ($ability === null) {
-				$msg = "Unknown ability <highlight>{$abilityName}<end>.";
-				$context->reply($msg);
+				$context->reply(B::format(
+					'Unknown ability <strong>{ability}</strong>.',
+					ability: $abilityName,
+				));
 				return true;
 			}
 
@@ -106,8 +108,10 @@ class TrickleController extends ModuleInstance {
 			[$amount, $abilityName] = Safe::pregSplit("/\s+/", $pair);
 			$ability = Ability::tryFromShort($abilityName);
 			if ($ability === null) {
-				$msg = "Unknown ability <highlight>{$abilityName}<end>.";
-				$context->reply($msg);
+				$context->reply(B::format(
+					'Unknown ability <strong>{ability}</strong>.',
+					ability: $abilityName,
+				));
 				return;
 			}
 
@@ -128,20 +132,29 @@ class TrickleController extends ModuleInstance {
 			->asObj(Trickle::class);
 		$count = $data->count();
 		if ($count === 0) {
-			$msg = "Could not find any skills for search '{$skill}'";
-		} elseif ($count === 1) {
-			$msg = "To trickle 1 skill point into <highlight>{$data[0]->skill->fullName()}<end>, ".
-				'you need ' . $this->getTrickleAmounts($data[0]);
-		} else {
-			$blob = "<header2>Required to increase skill by 1<end>\n";
-			foreach ($data as $row) {
-				$blob .= "<tab><highlight>{$row->skill->fullName()}<end>: ".
-					$this->getTrickleAmounts($row) . "\n";
-			}
-			$msg = Text::makeBlob("Trickle Info: {$skill}", $blob);
+			$context->reply(B::format(
+				"Could not find any skills for search '{search}'",
+				search: $skill,
+			));
+			return;
 		}
-
-		$context->reply($msg);
+		if ($count === 1) {
+			$context->reply(B::format(
+				'To trickle 1 skill point into <strong>{skill}</strong>, you need {amounts}',
+				skill: $data[0]->skill->fullName(),
+				amounts: $this->getTrickleAmounts($data[0]),
+			));
+			return;
+		}
+		$amounts = B::dl();
+		foreach ($data as $row) {
+			$amounts->addField($row->skill->fullName(), $this->getTrickleAmounts($row));
+		}
+		$context->reply(
+			B::window("Trickle Info: {$skill}")
+				->add(B::section('Required to increase skill by 1')->add($amounts))
+				->asDocument()
+		);
 	}
 
 	public function getTrickleAmounts(Trickle $row): string {
@@ -175,28 +188,32 @@ class TrickleController extends ModuleInstance {
 			});
 	}
 
-	/** @param iterable<Trickle> $results */
-	public function formatOutput(iterable $results): string {
-		$msg = '';
-		$groupName = '';
+	/**
+	 * One section per skill group, with how much each skill increases
+	 *
+	 * @param iterable<Trickle> $results
+	 *
+	 * @return list<Content>
+	 */
+	public function formatOutput(iterable $results): array {
+		/** @var array<string,\AO\Markup\Builder\DlBuilder> */
+		$groups = [];
 		foreach ($results as $result) {
-			if ($result->groupName !== $groupName) {
-				$groupName = $result->groupName;
-				$msg .= "\n<header2>{$groupName}<end>\n";
-			}
-
-			$amount = ($result->amount??0) / 4;
-			$amountInt = (int)floor($amount);
-			$msg .= '<tab>' . Text::alignNumber($amountInt, 3, 'highlight').
-				'.<highlight>' . substr(number_format($amount-$amountInt, 2), 2) . '<end> '.
-				"<a href=skillid://{$result->skill->value}>{$result->skill->inGame()}</a>\n";
+			$groups[$result->groupName] ??= B::dl();
+			$groups[$result->groupName]->addField(
+				B::skill($result->skill->value, $result->skill->inGame()),
+				number_format(($result->amount ?? 0) / 4, 2),
+			);
 		}
 
-		return $msg;
+		$sections = [];
+		foreach ($groups as $groupName => $skills) {
+			$sections []= B::section($groupName)->add($skills);
+		}
+		return $sections;
 	}
 
-	private function processAbilities(AbilityConfig $abilities): string {
-		$headerParts = [];
+	private function processAbilities(AbilityConfig $abilities): Document {
 		$msgParts = [];
 
 		/** @var array<string,int> */
@@ -205,18 +222,13 @@ class TrickleController extends ModuleInstance {
 			if ($bonus > 0) {
 				$abiLong = Ability::tryFromShort($short)->name ?? 'Unknown ability';
 				$msgParts []= "{$abiLong}: {$bonus}";
-				$headerParts []= "{$abiLong}: <highlight>{$bonus}<end>";
 			}
 		}
-		$abilitiesHeader = implode(', ', $headerParts);
+		$title = 'Trickle Results for ' . implode(', ', $msgParts);
 
-		$results = $this->getTrickleResults($abilities);
-		$blob = $this->formatOutput($results);
-		$blob .= "\nBy Tyrence (RK2), inspired by the Bebot command of the same name";
-		return Text::makeBlob(
-			'Trickle Results for ' . implode(', ', $msgParts),
-			$blob,
-			"Trickle Results for {$abilitiesHeader}",
-		);
+		return B::window($title)
+			->add(...$this->formatOutput($this->getTrickleResults($abilities)))
+			->add(B::footer('By Tyrence (RK2), inspired by the Bebot command of the same name'))
+			->asDocument();
 	}
 }
