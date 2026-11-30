@@ -212,12 +212,30 @@ final class Markup {
 	/**
 	 * One message as ANSI, e.g. for the console
 	 *
-	 * @param string|Content    $message The message to export
-	 * @param null|LinkResolver $links   Where to link items and nanos to,
-	 *                                   or `null` for the default item database
+	 * @param string|Content    $message         The message to export
+	 * @param null|LinkResolver $links           Where to link items and nanos to,
+	 *                                           or `null` for the default item database
+	 * @param bool              $colors          Set to `false` for no colours at all
+	 * @param bool              $blackBackground Set to `false` to keep the terminal's background
+	 * @param bool              $consoleLayout   Set to `true` to lay out windows like Nadybot's
+	 *                                           console always did: after a separator line,
+	 *                                           indented, and with a divider between them
 	 */
-	public function ansi(string|Content $message, ?LinkResolver $links=null): string {
-		return (new AnsiExporter(blackBackground: true))->export($this->document($message), $this->context($links));
+	public function ansi(
+		string|Content $message,
+		?LinkResolver $links=null,
+		bool $colors=true,
+		bool $blackBackground=true,
+		bool $consoleLayout=false,
+	): string {
+		$exporter = new AnsiExporter(
+			colors: $colors,
+			blackBackground: $blackBackground,
+			windowSeparator: $consoleLayout,
+			windowIndent: $consoleLayout ? ' ' : '',
+			windowDivider: $consoleLayout ? str_repeat('-', 75) : null,
+		);
+		return $exporter->export($this->document($message), $this->context($links));
 	}
 
 	/** One message as HTML */

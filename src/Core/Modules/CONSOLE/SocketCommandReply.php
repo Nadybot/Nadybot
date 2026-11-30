@@ -27,7 +27,7 @@ class SocketCommandReply implements CommandReply {
 	public function reply(string|array|Content $msg): void {
 		foreach (is_array($msg) ? $msg : [$msg] as $text) {
 			if ($text instanceof Content) {
-				$text = Registry::getInstance(Markup::class)->ansi($text);
+				$text = Registry::getInstance(Markup::class)->ansi($text, consoleLayout: true);
 			} else {
 				$text = $this->formatMsg(Blob::create($text)->getText());
 			}

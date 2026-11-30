@@ -557,16 +557,36 @@ class ConsoleCommandReply implements CommandReply, MessageEmitter {
 	/** Print one message on the console */
 	private function echo(string|Content $text): void {
 		if ($text instanceof Content) {
-			$text = rtrim($this->markup->ansi($text, $this->linkResolver()));
+			$colors = $this->consoleController->consoleColor;
+			$background = $colors && $this->consoleController->consoleBGColor;
+			$text = rtrim($this->markup->ansi(
+				$text,
+				$this->linkResolver(),
+				colors: $colors,
+				blackBackground: $background,
+				consoleLayout: true,
+			));
+			if ($background) {
+				// Fill every line with the background, like the BBML output does
+				$text = str_replace("\n", "\e[K\n", $text);
+			}
 		} else {
 			$text = $this->formatMsg(Blob::create($text)->getText());
 		}
 		echo("{$this->config->main->character}: {$text}\n");
 	}
 
-	/** The link resolver for the console's item and nano URLs */
+	/**
+	 * The link resolver for the console's item and nano URLs
+	 *
+	 * With the "placeholders" setting, items and nanos are not linked at all.
+	 */
 	private function linkResolver(): PlaceholderLinkResolver {
-		return new PlaceholderLinkResolver($this->consoleController->consoleItemDisplay);
+		$template = $this->consoleController->consoleItemDisplay;
+		if ($template === ConsoleController::PLACEHOLDERS) {
+			$template = '';
+		}
+		return new PlaceholderLinkResolver($template);
 	}
 
 	/**

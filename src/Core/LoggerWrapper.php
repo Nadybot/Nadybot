@@ -5,6 +5,7 @@ namespace Nadybot\Core;
 use function Safe\ini_get;
 
 use Amp\File\FilesystemException;
+use AO\Markup\Build as B;
 use Closure;
 use Exception;
 use Monolog\{DateTimeImmutable, Logger};
@@ -12,6 +13,7 @@ use Monolog\Processor\PsrLogMessageProcessor;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Config\BotConfig,
+	Routing\RoutableMessage,
 	Routing\Source,
 };
 use Psr\Log\LoggerInterface;
@@ -318,7 +320,8 @@ class LoggerWrapper implements LoggerInterface {
 					'datetime' => new DateTimeImmutable(false),
 					'extra' => [],
 				]);
-				$rMessage = Registry::getInstance(Markup::class)->routableMessage($renderedMessage['message']);
+				// Log messages are plain text, not markup
+				$rMessage = new RoutableMessage(B::document($renderedMessage['message']));
 				$rMessage->appendPath(
 					new Source(Source::LOG, $loggingCategory)
 				);
