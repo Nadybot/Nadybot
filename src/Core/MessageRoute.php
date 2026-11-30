@@ -5,6 +5,7 @@ namespace Nadybot\Core;
 use Nadybot\Core\{
 	Attributes as NCA,
 	DBSchema\Route,
+	DBSchema\RouteModifier,
 	Routing\RoutableEvent,
 	Types\EventModifier,
 };
@@ -118,6 +119,15 @@ class MessageRoute {
 			}
 		}
 		return $modifiedEvent;
+	}
+
+	/**
+	 * Get the configuration of the event modifiers of this route
+	 *
+	 * @return list<RouteModifier>
+	 */
+	public function getRouteModifiers(): array {
+		return $this->route->modifiers;
 	}
 
 	/**

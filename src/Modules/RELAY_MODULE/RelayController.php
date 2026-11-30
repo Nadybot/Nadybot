@@ -33,7 +33,8 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Attributes\Parameter\{NonNumberStr, NonNumberWord, Regexp, Remove, Str, WordStr};
-use Nadybot\Core\Routing\{Character, RoutableMessage, Source};
+use Nadybot\Core\DBSchema\RouteModifier;
+use Nadybot\Core\Routing\{Character, MarkupDependentModifiers, RoutableMessage, Source};
 use Nadybot\Modules\{
 	RELAY_MODULE\RelayProtocol\RelayProtocolInterface,
 	RELAY_MODULE\Transport\TransportInterface,
@@ -1668,6 +1669,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 				($live->treatOnlineAsGuest ? 'yes' : 'no') . "<end> [{$link}]\n";
 		}
 
+		$blob .= $this->renderMarkupDependentRoutes($relay);
 		$blob .= "<tab>Colors:\n";
 		$blob .= '<tab><tab>' . $this->getExampleMessage(
 			$relay,
@@ -1681,6 +1683,35 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			]
 		) . "\n";
 		return $blob;
+	}
+
+	/**
+	 * Render the routes from or to this relay that depend on formatting tags
+	 *
+	 * @return string The rendered routes with a warning, or an empty string
+	 */
+	private function renderMarkupDependentRoutes(RelayConfig $relay): string {
+		$relayName = Source::RELAY . "({$relay->name})";
+		$lines = [];
+		foreach ($this->messageHub->getRoutes() as $route) {
+			$touchesRelay = fnmatch($route->getSource(), $relayName, \FNM_CASEFOLD)
+				|| strcasecmp($route->getDest(), $relayName) === 0;
+			if (!$touchesRelay || !MarkupDependentModifiers::affects($route)) {
+				continue;
+			}
+			$modifiers = array_map(
+				static fn (RouteModifier $modifier): string => htmlspecialchars($modifier->toString()),
+				MarkupDependentModifiers::filter($route->getRouteModifiers())
+			);
+			$direction = $route->getTwoWay() ? '&lt;-&gt;' : '-&gt;';
+			$lines []= "<tab><tab><highlight>{$route->getSource()}<end> {$direction} ".
+				"<highlight>{$route->getDest()}<end> " . implode(' ', $modifiers);
+		}
+		if (!count($lines)) {
+			return '';
+		}
+		return '<tab><red>Warning:<end> ' . MarkupDependentModifiers::WARNING . "\n".
+			implode("\n", $lines) . "\n";
 	}
 
 	/**

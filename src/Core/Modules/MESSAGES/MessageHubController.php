@@ -28,6 +28,7 @@ use Nadybot\Core\{
 	ModuleInstance,
 	ParamClass\PColor,
 	ParamClass\PUuid,
+	Routing\MarkupDependentModifiers,
 	Routing\Source,
 	Safe,
 	SettingHandlers\ColorSettingHandler,
@@ -62,6 +63,9 @@ use Throwable;
 	)
 ]
 class MessageHubController extends ModuleInstance {
+	/** Marks routes whose modifiers depend on formatting tags */
+	public const string MARKUP_MARKER = '(<red>check modifiers<end>)';
+
 	/** How to render the sender's name of routed messages */
 	#[NCA\Setting\Template(
 		options: [
@@ -115,6 +119,7 @@ class MessageHubController extends ModuleInstance {
 				try {
 					$msgRoute = $this->messageHub->createMessageRoute($route);
 					$this->messageHub->addRoute($msgRoute);
+					$this->warnAboutMarkup($msgRoute);
 				} catch (Exception $e) {
 					$this->logger->error('{error}', [
 						'error' => $e->getMessage(),
@@ -123,6 +128,27 @@ class MessageHubController extends ModuleInstance {
 				}
 			});
 		$this->messageHub->setRoutingLoaded(true);
+	}
+
+	/** Log a warning if the route has modifiers that depend on formatting tags */
+	public function warnAboutMarkup(MessageRoute $route): void {
+		$modifiers = MarkupDependentModifiers::filter($route->getRouteModifiers());
+		if (!count($modifiers)) {
+			return;
+		}
+		$this->logger->warning(
+			'The route {source} -> {destination} uses modifiers that refer to formatting tags: {modifiers}. '.
+			'Message routing will soon work on AoXml, and filters will only see the plain text of a message. '.
+			'These modifiers will then stop working as intended.',
+			[
+				'source' => $route->getSource(),
+				'destination' => $route->getDest(),
+				'modifiers' => implode(' ', array_map(
+					static fn (RouteModifier $modifier): string => $modifier->toString(),
+					$modifiers
+				)),
+			]
+		);
 	}
 
 	/** Mute an existing route for a given period of time */
@@ -322,12 +348,14 @@ class MessageHubController extends ModuleInstance {
 			$this->db->commit();
 		}
 		$this->messageHub->addRoute($msgRoute);
-		$context->reply(
-			"Route added from <highlight>{$from}<end> ".
+		$msg = "Route added from <highlight>{$from}<end> ".
 			"to <highlight>{$to}<end>".
 			(count($modifiers) ? ' using ' : '').
-			implode(' ', $modifiers)  . '.'
-		);
+			implode(' ', $modifiers)  . '.';
+		if (MarkupDependentModifiers::affects($msgRoute)) {
+			$msg .= "\n<red>Warning:<end> " . MarkupDependentModifiers::WARNING;
+		}
+		$context->reply($msg);
 	}
 
 	/** List all route sources */
@@ -527,6 +555,7 @@ class MessageHubController extends ModuleInstance {
 		}
 		$blob = "<header2>Active routes<end>\n<tab>";
 		$blob .= implode("\n<tab>", $list);
+		$blob .= $this->renderMarkupWarning($routes);
 		$msg = Text::makeBlob('Message Routes (' . count($routes) . ')', $blob);
 		$context->reply($msg);
 	}
@@ -592,6 +621,7 @@ class MessageHubController extends ModuleInstance {
 				$result[$receiver][$routeName] ??= [];
 				$result[$receiver][$routeName] []= "<tab>{$arrow} [{$delLink}] [{$disableLink}] <highlight>{$routeName}<end> ".
 					implode(' ', $route->renderModifiers(true)).
+					(MarkupDependentModifiers::affects($route) ? ' ' . self::MARKUP_MARKER : '').
 					(
 						$isDisabled
 						? ' (<red>muted for ' . Util::unixtimeToReadable($disabledUntil - time()) . '<end>)'
@@ -610,6 +640,7 @@ class MessageHubController extends ModuleInstance {
 			$blobs []= $blob;
 		}
 		$blob = implode("\n", $blobs);
+		$blob .= $this->renderMarkupWarning($routes);
 		if (!isset($all)) {
 			$blob .= "\n\n".
 				"<i>This view does not include system messages.\n".
@@ -1123,6 +1154,22 @@ class MessageHubController extends ModuleInstance {
 		return null;
 	}
 
+	/**
+	 * Render the explanation for routes marked as depending on formatting tags
+	 *
+	 * @param iterable<MessageRoute> $routes
+	 *
+	 * @return string The explanation, or an empty string if no route is affected
+	 */
+	public function renderMarkupWarning(iterable $routes): string {
+		foreach ($routes as $route) {
+			if (MarkupDependentModifiers::affects($route)) {
+				return "\n\n" . self::MARKUP_MARKER . ' ' . MarkupDependentModifiers::WARNING;
+			}
+		}
+		return '';
+	}
+
 	/** Render the route $route into a single line of text */
 	public function renderRoute(MessageRoute $route): string {
 		$from = $route->getSource();
@@ -1131,6 +1178,9 @@ class MessageHubController extends ModuleInstance {
 
 		$routeString = "<highlight>{$from}<end> {$direction} <highlight>{$to}<end> ".
 			implode(' ', $route->renderModifiers(true));
+		if (MarkupDependentModifiers::affects($route)) {
+			$routeString .= ' ' . self::MARKUP_MARKER;
+		}
 		$disabledUntil = $route->getDisabled();
 		if (isset($disabledUntil) && $disabledUntil > time()) {
 			$routeString .= '(<red>muted for ' . Util::unixtimeToReadable($disabledUntil - time()) .'<end>)';
