@@ -4,25 +4,15 @@ namespace Nadybot\Core\Channels;
 
 use function Amp\async;
 
-use AO\Markup\{Content};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
-	Blob,
-	Markup,
-	MessageHub,
 	Modules\DISCORD\DiscordAPIClient,
 	Modules\DISCORD\DiscordAllowedMentionType,
 	Modules\DISCORD\DiscordAllowedMentions,
-	Modules\DISCORD\DiscordController,
-	Registry,
-	Routing\Events\Base,
-	Routing\Events\Online,
 	Routing\RoutableEvent,
 	Routing\Source,
-	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\MessageReceiver,
 };
@@ -37,10 +27,7 @@ class DiscordChannel implements MessageReceiver {
 	private DiscordGatewayController $discordGatewayController;
 
 	#[NCA\Inject]
-	private MessageHub $messageHub;
-
-	#[NCA\Inject]
-	private DiscordController $discordController;
+	private DiscordRouting $discordRouting;
 
 	#[NCA\Inject]
 	private AccessManager $accessManager;
@@ -63,66 +50,40 @@ class DiscordChannel implements MessageReceiver {
 	}
 
 	public function receive(RoutableEvent $event, string $destination): bool {
-		$renderPath = true;
-		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
-			$baseEvent = $event->data??null;
-			if (!isset($baseEvent) || !($baseEvent instanceof Base) || !isset($baseEvent->message)) {
-				return false;
-			}
-			$msg = $baseEvent->message;
-			$renderPath = $baseEvent->renderPath;
-			if ($baseEvent->type === Online::TYPE) {
-				$msg = Text::removePopups($msg);
-			}
-		} else {
-			$msg = $event->getData();
-			if ($msg instanceof Content) {
-				$msg = Registry::getInstance(Markup::class)->bbml($msg)[0];
-			}
-			if (!is_string($msg)) {
-				return false;
-			}
+		$messages = $this->discordRouting->messages(
+			event: $event,
+			where: $this->getChannelName(),
+			guild: $this->discordGatewayController->getChannelGuild($this->id),
+			mentions: $this->allowedMentions($event),
+		);
+		if (!count($messages)) {
+			return false;
 		}
-		$msg = Blob::create($msg)->getText();
-		$pathText = '';
-		if ($renderPath) {
-			$pathText = $this->messageHub->renderPath($event, $this->getChannelName());
+		foreach ($messages as $message) {
+			async($this->discordAPIClient->queueToChannel(...), $this->id, $message)->ignore();
 		}
-		if (isset($event->char)) {
-			$pathText = Safe::pregReplace("/<a\s[^>]*href=['\"]?user.*?>(.+)<\/a>/s", '<highlight>$1<end>', $pathText);
-			$pathText = Safe::pregReplace("/(\s)([^:\s]+): $/s", '$1<highlight>$2<end>: ', $pathText);
-		}
-		$message = $pathText.$msg;
-		$guild = $this->discordGatewayController->getChannelGuild($this->id);
-		$discordMsg = $this->discordController->formatMessage($message, $guild);
+		return true;
+	}
 
-		if (isset($event->char)) {
-			$minRankForMentions = AccessLevel::tryFrom(
-				$this->settingManager->getString('discord_relay_mention_rank') ?? 'xx'
-			) ?? AccessLevel::Superadmin;
-			$sendersRank = $this->accessManager->getAccessLevelForCharacter($event->char->name);
-			if ($sendersRank->atLeast($minRankForMentions)) {
-				$discordMsg->allowed_mentions = new DiscordAllowedMentions(
-					parse: [
-						DiscordAllowedMentionType::Users,
-						DiscordAllowedMentionType::Everyone,
-					],
-				);
-			}
-		} else {
-			$discordMsg->allowed_mentions = new DiscordAllowedMentions(
+	/** Which mentions Discord may notify about, or `null` for Discord's default */
+	private function allowedMentions(RoutableEvent $event): ?DiscordAllowedMentions {
+		if (!isset($event->char)) {
+			return new DiscordAllowedMentions(
 				parse: [DiscordAllowedMentionType::Everyone],
 			);
 		}
-
-		// Relay the message to the discord channel
-		foreach ($discordMsg->split() as $msgPart) {
-			async(
-				$this->discordAPIClient->queueToChannel(...),
-				$this->id,
-				$msgPart->toJSON()
-			)->ignore();
+		$minRankForMentions = AccessLevel::tryFrom(
+			$this->settingManager->getString('discord_relay_mention_rank') ?? 'xx'
+		) ?? AccessLevel::Superadmin;
+		$sendersRank = $this->accessManager->getAccessLevelForCharacter($event->char->name);
+		if (!$sendersRank->atLeast($minRankForMentions)) {
+			return null;
 		}
-		return true;
+		return new DiscordAllowedMentions(
+			parse: [
+				DiscordAllowedMentionType::Users,
+				DiscordAllowedMentionType::Everyone,
+			],
+		);
 	}
 }

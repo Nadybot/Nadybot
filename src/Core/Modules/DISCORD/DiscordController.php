@@ -19,6 +19,42 @@ use Nadybot\Modules\DISCORD_GATEWAY_MODULE\DiscordGatewayController;
  */
 #[NCA\Instance]
 class DiscordController extends ModuleInstance {
+	/**
+	 * Emojis for AO icons: the name of the guild's own emoji, and a standard one
+	 *
+	 * @var array<string,array{?string,string}>
+	 */
+	private const array ICON_EMOJIS = [
+		'GFX_GUI_ICON_PROFESSION_1' => ['soldier', '🔫'],
+		'GFX_GUI_ICON_PROFESSION_2' => ['martialartist', '🥋'],
+		'GFX_GUI_ICON_PROFESSION_3' => ['engineer', '⚙️'],
+		'GFX_GUI_ICON_PROFESSION_4' => ['fixer', '🔓'],
+		'GFX_GUI_ICON_PROFESSION_5' => ['agent', '🕵️'],
+		'GFX_GUI_ICON_PROFESSION_6' => ['adventurer', '🧭'],
+		'GFX_GUI_ICON_PROFESSION_7' => ['trader', '💵'],
+		'GFX_GUI_ICON_PROFESSION_8' => ['bureaucrat', '📎'],
+		'GFX_GUI_ICON_PROFESSION_9' => ['enforcer', '🗣️'],
+		'GFX_GUI_ICON_PROFESSION_10' => ['doctor', '🩹'],
+		'GFX_GUI_ICON_PROFESSION_11' => ['nanotechnician', '💥'],
+		'GFX_GUI_ICON_PROFESSION_12' => ['metaphysicist', '⚱️'],
+		'GFX_GUI_ICON_PROFESSION_14' => ['keeper', '🛡️'],
+		'GFX_GUI_ICON_PROFESSION_15' => ['shade', '🗡️'],
+		'GFX_GUI_WINDOW_QUESTIONMARK' => [null, '❓'],
+	];
+
+	/**
+	 * Emojis for styles: the name of the guild's own emoji, and a standard one
+	 *
+	 * @var array<string,array{string,string}>
+	 */
+	private const array STYLE_EMOJIS = [
+		'neutral' => ['neutral', '▪️'],
+		'clan' => ['clan', '🔸'],
+		'omni' => ['omni', '🔹'],
+		'on' => ['on', '🟢 '],
+		'off' => ['off', '🔴 '],
+	];
+
 	/** The Discord bot token to send messages with */
 	#[NCA\DefineSetting(
 		type: 'discord_bot_token',
@@ -206,28 +242,41 @@ class DiscordController extends ModuleInstance {
 		}
 	}
 
+	/**
+	 * The emoji for an AO icon, like GFX_GUI_ICON_PROFESSION_1
+	 *
+	 * This is the guild's own emoji if it has one, otherwise a standard emoji.
+	 *
+	 * @return null|string The emoji as Discord expects it, or `null` for icons without one
+	 */
+	public function iconEmoji(?Guild $guild, string $icon): ?string {
+		$emoji = self::ICON_EMOJIS[$icon] ?? null;
+		if (!isset($emoji)) {
+			return null;
+		}
+		return (isset($emoji[0]) ? $this->customEmoji($guild, $emoji[0]) : null) ?? $emoji[1];
+	}
+
+	/**
+	 * The emoji to put in front of text in a style, like "clan" or "on"
+	 *
+	 * This is the guild's own emoji if it has one, otherwise a standard emoji.
+	 *
+	 * @return null|string The emoji as Discord expects it, or `null` for styles without one
+	 */
+	public function styleEmoji(?Guild $guild, string $style): ?string {
+		$emoji = self::STYLE_EMOJIS[$style] ?? null;
+		if (!isset($emoji)) {
+			return null;
+		}
+		return $this->customEmoji($guild, $emoji[0]) ?? $emoji[1];
+	}
+
 	protected function aoIconsToEmojis(?Guild $guild, string $text): string {
-		$mapping = [
-			'GFX_GUI_ICON_PROFESSION_1' => $this->getEmoji($guild, 'soldier') ?? '🔫',
-			'GFX_GUI_ICON_PROFESSION_2' => $this->getEmoji($guild, 'martialartist') ?? '🥋',
-			'GFX_GUI_ICON_PROFESSION_3' => $this->getEmoji($guild, 'engineer') ?? '⚙️',
-			'GFX_GUI_ICON_PROFESSION_4' => $this->getEmoji($guild, 'fixer') ?? '🔓',
-			'GFX_GUI_ICON_PROFESSION_5' => $this->getEmoji($guild, 'agent') ?? '🕵️',
-			'GFX_GUI_ICON_PROFESSION_6' => $this->getEmoji($guild, 'adventurer') ?? '🧭',
-			'GFX_GUI_ICON_PROFESSION_7' => $this->getEmoji($guild, 'trader') ?? '💵',
-			'GFX_GUI_ICON_PROFESSION_8' => $this->getEmoji($guild, 'bureaucrat') ?? '📎',
-			'GFX_GUI_ICON_PROFESSION_9' => $this->getEmoji($guild, 'enforcer') ?? '🗣️',
-			'GFX_GUI_ICON_PROFESSION_10' => $this->getEmoji($guild, 'doctor') ?? '🩹',
-			'GFX_GUI_ICON_PROFESSION_11' => $this->getEmoji($guild, 'nanotechnician') ?? '💥',
-			'GFX_GUI_ICON_PROFESSION_12' => $this->getEmoji($guild, 'metaphysicist') ?? '⚱️',
-			'GFX_GUI_ICON_PROFESSION_14' => $this->getEmoji($guild, 'keeper') ?? '🛡️',
-			'GFX_GUI_ICON_PROFESSION_15' => $this->getEmoji($guild, 'shade') ?? '🗡️',
-			'GFX_GUI_WINDOW_QUESTIONMARK' => '❓',
-		];
 		$text = Safe::pregReplaceCallback(
 			"/<img src=['\"]?tdb:\/\/id:([A-Z0-9_]+)['\"]?>/",
-			static function (array $matches) use ($mapping): string {
-				return ($mapping[$matches[1]] ?? $matches[1]) . ' ';
+			function (array $matches) use ($guild): string {
+				return self::escapeEmoji($this->iconEmoji($guild, $matches[1]) ?? $matches[1]) . ' ';
 			},
 			$text
 		);
@@ -235,17 +284,10 @@ class DiscordController extends ModuleInstance {
 	}
 
 	protected function factionColorsToEmojis(?Guild $guild, string $text): string {
-		$mapping = [
-			'neutral' => $this->getEmoji($guild, 'neutral') ?? '▪️',
-			'clan' => $this->getEmoji($guild, 'clan') ?? '🔸',
-			'omni' => $this->getEmoji($guild, 'omni') ?? '🔹',
-			'on' => $this->getEmoji($guild, 'on') ?? '🟢 ',
-			'off' => $this->getEmoji($guild, 'off') ?? '🔴 ',
-		];
 		$text = Safe::pregReplaceCallback(
 			'/<(neutral|clan|omni|on|off)>(.+?)<end>/s',
-			static function (array $matches) use ($mapping): string {
-				return $mapping[$matches[1]] . $matches[2];
+			function (array $matches) use ($guild): string {
+				return self::escapeEmoji($this->styleEmoji($guild, $matches[1]) ?? '') . $matches[2];
 			},
 			$text
 		);
@@ -298,16 +340,22 @@ class DiscordController extends ModuleInstance {
 		return $embed;
 	}
 
-	private function getEmoji(?Guild $guild, string $name): ?string {
+	/** Escape an emoji for BBML, which stays HTML-escaped until the end */
+	private static function escapeEmoji(string $emoji): string {
+		return str_replace(['<', '>'], ['&lt;', '&gt;'], $emoji);
+	}
+
+	/** The guild's own emoji called $name, or `null` if it has none */
+	private function customEmoji(?Guild $guild, string $name): ?string {
 		if (!isset($guild) || !$this->discordCustomEmojis) {
 			return null;
 		}
 		foreach ($guild->emojis as $emoji) {
 			if ($emoji->name === $name) {
 				if ($emoji->animated) {
-					return "&lt;a:{$name}:{$emoji->id}&gt;";
+					return "<a:{$name}:{$emoji->id}>";
 				}
-				return "&lt;:{$name}:{$emoji->id}&gt;";
+				return "<:{$name}:{$emoji->id}>";
 			}
 		}
 		return null;

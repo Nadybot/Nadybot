@@ -5,7 +5,7 @@ namespace Nadybot\Core\Channels;
 use AO\Markup\{Build as B, Content, Document};
 use Nadybot\Core\{Markup, MessageHub, Registry, Safe};
 use Nadybot\Core\Routing\Events\Base as EventsBase;
-use Nadybot\Core\Routing\{RoutableEvent, RoutableMessage};
+use Nadybot\Core\Routing\{RoutableEvent};
 use Nadybot\Core\Types\MessageReceiver;
 
 /**
@@ -13,6 +13,8 @@ use Nadybot\Core\Types\MessageReceiver;
  * (endpoints where you can route messages to)
  */
 abstract class AbstractChannel implements MessageReceiver {
+	use RoutedMessage;
+
 	/** The name of this channel */
 	abstract public function getChannelName(): string;
 
@@ -23,22 +25,11 @@ abstract class AbstractChannel implements MessageReceiver {
 	 * literal windows. Only the strings of modifiers and events are imported.
 	 */
 	protected function getEventDocument(RoutableEvent $event, MessageHub $hub, ?string $channelName=null): ?Document {
-		$markup = Registry::getInstance(Markup::class);
-		$renderPath = true;
-		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
-			$baseEvent = $event->data ?? null;
-			if (!($baseEvent instanceof EventsBase) || !isset($baseEvent->message)) {
-				return null;
-			}
-			$message = $markup->document($baseEvent->message);
-			$renderPath = $baseEvent->renderPath;
-		} else {
-			$data = ($event instanceof RoutableMessage) ? $event->getMarkup() : $event->getData();
-			if (!is_string($data) && !($data instanceof Content)) {
-				return null;
-			}
-			$message = $markup->document($data);
+		$routed = $this->routedMessage($event);
+		if (!isset($routed)) {
+			return null;
 		}
+		[$message, $renderPath] = $routed;
 		$channelName ??= $this->getChannelName();
 		$textColor = $hub->getTextColor($event, $channelName);
 		if (count($matches = Safe::pregMatch('/#([0-9A-Fa-f]{6})/', $textColor))) {
@@ -47,7 +38,7 @@ abstract class AbstractChannel implements MessageReceiver {
 		if (!$renderPath) {
 			return $message;
 		}
-		return $markup->prependBbml($message, $hub->renderPath($event, $channelName));
+		return Registry::getInstance(Markup::class)->prependBbml($message, $hub->renderPath($event, $channelName));
 	}
 
 	/**
