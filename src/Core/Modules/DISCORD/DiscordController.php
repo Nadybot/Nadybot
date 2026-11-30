@@ -3,8 +3,11 @@
 namespace Nadybot\Core\Modules\DISCORD;
 
 use function Amp\async;
+
+use AO\Markup\Content;
 use Nadybot\Core\{
 	Attributes as NCA,
+	Channels\DiscordRouting,
 	Config\BotConfig,
 	ModuleInstance,
 	Safe,
@@ -98,7 +101,14 @@ class DiscordController extends ModuleInstance {
 	#[NCA\Inject]
 	private DiscordGatewayController $discordGatewayController;
 
-	/** Reformat a Nadybot message for sending to Discord */
+	#[NCA\Inject]
+	private DiscordRouting $discordRouting;
+
+	/**
+	 * Reformat a Nadybot message for sending to Discord
+	 *
+	 * @deprecated Nadybot renders messages for Discord with DiscordRouting::render()
+	 */
 	public function formatMessage(string $text, ?Guild $guild=null): DiscordMessageOut {
 		$text = $this->aoIconsToEmojis($guild, $text);
 		$text = $this->factionColorsToEmojis($guild, $text);
@@ -206,37 +216,36 @@ class DiscordController extends ModuleInstance {
 	}
 
 	/**
-	 * Send a message to the configured Discord channel (if configured)
+	 * Send a message to the configured Discord notification channel, if there is one
 	 *
-	 * @param string|list<string> $text
+	 * @param string|Content|list<string|Content> $text               The message, or several
+	 * @param bool                                $allowGroupMentions Set to `true` to let role
+	 *                                                                mentions, @everyone and
+	 *
+	 *                                                                @here notify people
 	 */
-	public function sendDiscord(string|array $text, bool $allowGroupMentions=false): void {
+	public function sendDiscord(string|array|Content $text, bool $allowGroupMentions=false): void {
 		if ($this->discordBotToken === '' || $this->discordBotToken === 'off') {
 			return;
 		}
 		if ($this->discordNotifyChannel === 'off') {
 			return;
 		}
-		if (!is_array($text)) {
-			$text = [$text];
+		// Discord only knows these 3 types, and "everyone" includes @here
+		$parse = [DiscordAllowedMentionType::Users->value];
+		if ($allowGroupMentions) {
+			$parse []= DiscordAllowedMentionType::Roles->value;
+			$parse []= DiscordAllowedMentionType::Everyone->value;
 		}
 		$guild = $this->discordGatewayController->getChannelGuild($this->discordNotifyChannel);
-		foreach ($text as $page) {
-			$message = $this->formatMessage($page, $guild);
-			$message->allowed_mentions = new DiscordAllowedMentions(
-				parse: [DiscordAllowedMentionType::Users],
-			);
-			if (!$allowGroupMentions) {
-				$message->allowed_mentions->parse []= DiscordAllowedMentionType::Roles;
-				$message->allowed_mentions->parse []= DiscordAllowedMentionType::Here;
-				$message->allowed_mentions->parse []= DiscordAllowedMentionType::Everyone;
-			}
-			foreach ($message->split() as $msgPart) {
+		foreach (is_array($text) ? $text : [$text] as $page) {
+			foreach ($this->discordRouting->render($page, $guild) as $message) {
+				$message['allowed_mentions'] = ['parse' => $parse];
 				// @todo Bad design, possibly distorting order, because unshifting
 				async(
 					$this->discordAPIClient->sendToChannel(...),
 					$this->discordNotifyChannel,
-					$msgPart->toJSON()
+					DiscordAPIClient::encode($message),
 				)->ignore();
 			}
 		}
