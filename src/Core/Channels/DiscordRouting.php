@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Channels;
 
+use AO\Markup\Content;
 use Nadybot\Core\{Attributes as NCA, Markup, MessageHub, Safe};
 use Nadybot\Core\Markup\{PlaceholderLinkResolver, WithoutPopups};
 use Nadybot\Core\Modules\DISCORD\{
@@ -16,7 +17,7 @@ use Nadybot\Core\Routing\Events\{Base, Online};
 use Nadybot\Core\Routing\RoutableEvent;
 
 /**
- * Render routed events as Discord messages
+ * Render routed events and replies as Discord messages
  *
  * This is not in the DISCORD module, because modules only register
  * module instances, not plain instances like this one.
@@ -56,23 +57,38 @@ class DiscordRouting {
 			return [];
 		}
 		[$message, $renderPath] = $routed;
-		$links = new PlaceholderLinkResolver($this->discordController->itemWebsite);
-		$context = $this->markup->context($links);
 		if ($event->data instanceof Base && $event->data->type === Online::TYPE) {
-			$message = (new WithoutPopups())->transform($message, $context);
+			$message = (new WithoutPopups())->transform($message, $this->markup->context());
 		}
 		if ($renderPath) {
 			$message = $this->markup->prependBbml($message, $this->renderPath($event, $where));
 		}
-		$message = (new DiscordEmojis($this->discordController, $guild))->transform($message, $context);
 		$result = [];
-		foreach ($this->markup->discord($message, $links) as $json) {
+		foreach ($this->render($message, $guild) as $json) {
 			if (isset($mentions)) {
 				$json['allowed_mentions'] = self::mentionsToJson($mentions);
 			}
 			$result []= DiscordAPIClient::encode($json);
 		}
 		return $result;
+	}
+
+	/**
+	 * A message as Discord messages, not yet encoded
+	 *
+	 * Strings are imported as Nadybot's BBML. Icons and faction styles become
+	 * the guild's emojis, and items link to the item website of the settings.
+	 *
+	 * @param string|Content $message The message to render
+	 * @param ?Guild         $guild   The guild whose emojis to use
+	 *
+	 * @return list<array<string,mixed>> JSON objects with `content`, `embeds` and `components`
+	 */
+	public function render(string|Content $message, ?Guild $guild): array {
+		$links = new PlaceholderLinkResolver($this->discordController->itemWebsite);
+		$document = (new DiscordEmojis($this->discordController, $guild))
+			->transform($this->markup->document($message), $this->markup->context($links));
+		return $this->markup->discord($document, $links);
 	}
 
 	/** The path of the event as BBML, with the sender's name highlighted instead of linked */

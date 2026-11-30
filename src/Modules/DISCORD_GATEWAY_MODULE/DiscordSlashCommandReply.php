@@ -5,20 +5,17 @@ namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
+	Channels\DiscordRouting,
 	Config\BotConfig,
 	Markup,
 	MessageHub,
 	Modules\DISCORD\DiscordAPIClient,
 	Modules\DISCORD\DiscordChannel,
-	Modules\DISCORD\DiscordController,
 	Nadybot,
-	Registry,
 	Routing\Character,
 	Routing\Source,
 	Types\CommandReply,
 };
-use Nadybot\Core\Markup\PlaceholderLinkResolver;
 
 use Nadybot\Modules\DISCORD_GATEWAY_MODULE\Model\{
 	InteractionCallbackData,
@@ -28,13 +25,13 @@ use Revolt\EventLoop;
 
 class DiscordSlashCommandReply implements CommandReply {
 	#[NCA\Inject]
+	private DiscordRouting $discordRouting;
+
+	#[NCA\Inject]
 	private Markup $markup;
 
 	#[NCA\Inject]
 	private DiscordAPIClient $discordAPIClient;
-
-	#[NCA\Inject]
-	private DiscordController $discordController;
 
 	#[NCA\Inject]
 	private DiscordGatewayController $gw;
@@ -122,36 +119,19 @@ class DiscordSlashCommandReply implements CommandReply {
 		$this->messageHub->handle($rMessage);
 	}
 
-	/** Send the given message or parts of it to Discord via Webhook */
+	/** Send the given messages to Discord via Webhook */
 	private function sendReplyToDiscord(string|Content ...$msg): void {
-		for ($i = 0; $i < count($msg); $i++) {
-			$msgPack = $msg[$i];
-			if ($msgPack instanceof Content) {
-				$linkResolver = new PlaceholderLinkResolver(
-					Registry::getInstance(DiscordController::class)->itemWebsite
-				);
-				foreach (Registry::getInstance(Markup::class)->discord($msgPack, $linkResolver) as $message) {
-					EventLoop::queue(
-						$this->discordAPIClient->queueToWebhook(...),
-						$this->applicationId,
-						$this->interactionToken,
-						DiscordAPIClient::encode($message),
-					);
+		$guild = $this->gw->getChannelGuild($this->channelId);
+		$ephemeral = $this->slashCtrl->discordSlashCommands === $this->slashCtrl::SLASH_EPHEMERAL;
+		foreach ($msg as $msgPack) {
+			foreach ($this->discordRouting->render($msgPack, $guild) as $message) {
+				if ($ephemeral) {
+					$message['flags'] = InteractionCallbackData::EPHEMERAL;
 				}
-				continue;
-			}
-			$messageObj = $this->discordController->formatMessage(
-				Blob::create($msgPack)->getText(),
-				$this->gw->getChannelGuild($this->channelId)
-			);
-			$messageObj->flags = $this->slashCtrl->discordSlashCommands === $this->slashCtrl::SLASH_EPHEMERAL
-				? InteractionCallbackData::EPHEMERAL
-				: null;
-			foreach ($messageObj->split() as $msgPart) {
 				$this->discordAPIClient->queueToWebhook(
 					$this->applicationId,
 					$this->interactionToken,
-					$this->discordAPIClient::encode($msgPart),
+					DiscordAPIClient::encode($message),
 				);
 			}
 		}

@@ -5,35 +5,32 @@ namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	Channels\DiscordChannel as ChannelsDiscordChannel,
+	Channels\DiscordRouting,
 	Config\BotConfig,
 	Markup,
 	MessageHub,
 	Modules\DISCORD\DiscordAPIClient,
 	Modules\DISCORD\DiscordChannel,
-	Modules\DISCORD\DiscordController,
 	Modules\DISCORD\DiscordMessageIn,
 	Nadybot,
-	Registry,
 	Routing\Character,
 	Routing\Source,
 	Types\CommandReply,
 	Types\MessageEmitter,
 };
-use Nadybot\Core\Markup\PlaceholderLinkResolver;
-use Nadybot\Core\Modules\DISCORD\{DiscordMessageOut, DiscordMessageReference, Guild};
+use Nadybot\Core\Modules\DISCORD\{Guild};
 use Revolt\EventLoop;
 
 class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
+	#[NCA\Inject]
+	private DiscordRouting $discordRouting;
+
 	#[NCA\Inject]
 	private Markup $markup;
 
 	#[NCA\Inject]
 	private DiscordAPIClient $discordAPIClient;
-
-	#[NCA\Inject]
-	private DiscordController $discordController;
 
 	#[NCA\Inject]
 	private DiscordGatewayController $discordGatewayController;
@@ -86,24 +83,18 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 			?? array_values($this->discordGatewayController->getGuilds())[0]
 			?? null;
 		foreach ($msg as $msgPack) {
-			if ($msgPack instanceof Content) {
-				$this->sendDocumentToDiscord($msgPack);
-				continue;
-			}
-			// @TODO: Move the logic of paging to formatMessage instead of hard-coding 3k
-			$msgParts = (array)Blob::renderMulti(text: $msgPack, pageSize: 3_000, formatMessage: false);
-			foreach ($msgParts as $msgPart) {
-				$messageObj = $this->discordController->formatMessage(
-					Blob::create($msgPart)->getText(),
-					$guild
-				);
+			foreach ($this->discordRouting->render($msgPack, $guild) as $message) {
 				if (isset($this->message)) {
-					$messageObj->message_reference = new DiscordMessageReference(
-						message_id: $this->message->id,
-						channel_id: $this->channelId,
-					);
+					$message['message_reference'] = [
+						'message_id' => $this->message->id,
+						'channel_id' => $this->channelId,
+					];
 				}
-				$this->sendParts($messageObj);
+				EventLoop::queue(
+					$this->discordAPIClient->queueToChannel(...),
+					$this->channelId,
+					DiscordAPIClient::encode($message)
+				);
 			}
 		}
 	}
@@ -122,44 +113,5 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 			isset($guild) ? (int)$guild->id : null
 		));
 		$this->messageHub->handle($rMessage);
-	}
-
-	/**
-	 * Send a message that travels as markup as native Discord messages
-	 *
-	 * @param Content $msgPack The message to export
-	 */
-	private function sendDocumentToDiscord(Content $msgPack): void {
-		$linkResolver = new PlaceholderLinkResolver(
-			Registry::getInstance(DiscordController::class)->itemWebsite
-		);
-		foreach (Registry::getInstance(Markup::class)->discord($msgPack, $linkResolver) as $message) {
-			if (isset($this->message)) {
-				$message['message_reference'] = [
-					'message_id' => $this->message->id,
-					'channel_id' => $this->channelId,
-				];
-			}
-			EventLoop::queue(
-				$this->discordAPIClient->queueToChannel(...),
-				$this->channelId,
-				DiscordAPIClient::encode($message)
-			);
-		}
-	}
-
-	/**
-	 * Queue every part of a formatted Discord message to this channel
-	 *
-	 * @param DiscordMessageOut $messageObj The formatted message
-	 */
-	private function sendParts(DiscordMessageOut $messageObj): void {
-		foreach ($messageObj->split() as $msgPart) {
-			EventLoop::queue(
-				$this->discordAPIClient->queueToChannel(...),
-				$this->channelId,
-				$msgPart->toJSON()
-			);
-		}
 	}
 }
