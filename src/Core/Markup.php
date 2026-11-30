@@ -88,19 +88,35 @@ final class Markup {
 		// if (is_string($message)) {
 		// 	echo($message);
 		// }
+		$pageSize = $this->settingManager->getInt('max_blob_size') ?? 0;
+		if ($pageSize <= 0) {
+			return [$this->aomlUnpaginated($message, renderColors: $renderColors)];
+		}
 		$exporter = new AomlExporter();
 		$document = $this->document($message);
 		// $aoXML = (new \AO\Markup\Export\AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])));
 		// echo($aoXML . "\n");
 		$context = $this->context(colorless: !$renderColors);
-		$pageSize = $this->settingManager->getInt('max_blob_size') ?? 0;
-		if ($pageSize <= 0) {
-			return [$exporter->export($document, $context)];
-		}
 		$paginator = new Paginator();
 		return array_map(
 			static fn (Document $page): string => $exporter->export($page, $context),
 			$paginator->paginate($document, $exporter, $context, $pageSize)
+		);
+	}
+
+	/**
+	 * One message as a single AOML string, no matter how long it is
+	 *
+	 * Use this to inspect a message, e.g. its size; the game client
+	 * needs the pages of aoml() instead.
+	 *
+	 * @param string|Content|Document $message      The message to export
+	 * @param bool                    $renderColors Set to `false` to remove colours
+	 */
+	public function aomlUnpaginated(string|Content|Document $message, bool $renderColors=true): string {
+		return (new AomlExporter())->export(
+			$this->document($message),
+			$this->context(colorless: !$renderColors)
 		);
 	}
 

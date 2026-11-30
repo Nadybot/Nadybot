@@ -428,7 +428,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		$accessLevel = $this->accessManager->getAccessLevelForCharacter($context->char->name);
 
 		$msg = B::format(
-			'Access level for <strong>{name}</strong> ({id}) is <strong>{level}</strong>',
+			'Access level for <strong>{name}</strong> ({id}) is <strong>{level}</strong>.',
 			name: $context->char->name,
 			id: (isset($context->char->id) ? "ID {$context->char->id}" : 'No ID'),
 			level: $accessLevel->displayName()
@@ -458,7 +458,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		}
 		$accessLevel = $this->accessManager->getAccessLevelForCharacter($character());
 		$msg = B::format(
-			'Access level for <strong>{name}</strong> (ID {uid}) is <strong>{level}</strong>',
+			'Access level for <strong>{name}</strong> (ID {uid}) is <strong>{level}</strong>.',
 			name: (string)$character,
 			uid: $uid,
 			level: $accessLevel->displayName()

@@ -6,6 +6,7 @@ use AO\Markup\{Build as B, InlineContent};
 use Exception;
 use MathParser\Exceptions\UnknownVariableException;
 use MathParser\Interpreting\Evaluator;
+use MathParser\Parsing\Nodes\Node;
 use MathParser\Parsing\Parser;
 use MathParser\StdMathParser;
 use Nadybot\Core\{
@@ -91,8 +92,7 @@ class FormulaController extends ModuleInstance {
 
 			/** @mago-ignore analysis:invalid-type-cast */
 			$result = (float)$tree->accept($evaluator);
-			$printer = new AOPrinter($this);
-			$formula = (string)$tree->accept($printer);
+			$prettyPrint = $this->prettyPrint($tree);
 		} catch (UnknownVariableException) {
 			$context->reply(B::format(
 				'Variables are not supported. Use <strong><symbol/>formula</strong> for variables.'
@@ -105,9 +105,11 @@ class FormulaController extends ModuleInstance {
 			));
 			return;
 		}
-		$result = $this->resultToString($result);
-
-		$context->reply(B::format("{$formula} = <strong>{$result}</strong>"));
+		$context->reply(B::format(
+			'{formula} = {result}',
+			formula: $prettyPrint,
+			result: $this->formatResult($result),
+		));
 	}
 
 	/** Store a new formula */
@@ -140,21 +142,19 @@ class FormulaController extends ModuleInstance {
 			return;
 		}
 		try {
-			$printer = new AOPrinter($this);
-			$prettyPrint = (string)$tree->accept($printer);
+			$prettyPrint = $this->prettyPrint($tree);
 		} catch (Throwable) {
-			$prettyPrint = $formula;
+			$prettyPrint = B::text($formula);
 		}
 		$this->db->insert(new Formula(
 			name: $name,
 			formula: $formula
 		));
 		$context->reply(B::document(
-			'New formula ',
-			B::format($prettyPrint),
 			B::format(
-				' added as <strong>{name}</strong>.'."\n".
+				'New formula {formula} added as <strong>{name}</strong>.'."\n".
 				'Use <strong><symbol/>formula solve {name}</strong> to solve it.',
+				formula: $prettyPrint,
 				name: $name,
 			),
 		));
@@ -197,8 +197,7 @@ class FormulaController extends ModuleInstance {
 
 			/** @mago-ignore analysis:invalid-type-cast */
 			$result = (float)$tree->accept($evaluator);
-			$printer = new AOPrinter($this);
-			$prettyPrint = (string)$tree->accept($printer);
+			$prettyPrint = $this->prettyPrint($tree);
 		} catch (UnknownVariableException $e) {
 			$context->reply(B::format(
 				'Missing variable <strong>{variable}</strong>. '.
@@ -215,11 +214,14 @@ class FormulaController extends ModuleInstance {
 			));
 			return;
 		}
-		$result = $this->resultToString($result);
-
+		$solution = B::format(
+			'{formula} = {result}',
+			formula: $prettyPrint,
+			result: $this->formatResult($result),
+		);
 		if (count($paramList) > 0) {
 			$context->reply(B::document(
-				B::format("{$prettyPrint} = <strong>{$result}</strong>"),
+				$solution,
 				"\n",
 				B::format(
 					'For {parameters}.',
@@ -228,7 +230,7 @@ class FormulaController extends ModuleInstance {
 			));
 			return;
 		}
-		$context->reply(B::format("{$prettyPrint} = <strong>{$result}</strong>"));
+		$context->reply($solution);
 	}
 
 	/** Remove a stored new formula */
@@ -283,10 +285,7 @@ class FormulaController extends ModuleInstance {
 		$parser->parser = new Parser(new AONodeFactory());
 		$parser->setSimplifying(true);
 		try {
-			$tree = $parser->parse($formula->formula);
-			$printer = new AOPrinter($this);
-			$prettyPrint = (string)$tree->accept($printer);
-			$pretty = B::format($prettyPrint);
+			$pretty = $this->prettyPrint($parser->parse($formula->formula));
 		} catch (Throwable) {
 			$pretty = B::text($formula->formula);
 		}
@@ -296,11 +295,21 @@ class FormulaController extends ModuleInstance {
 		);
 	}
 
-	private function resultToString(float $result): string {
+	/** Render a parsed formula as markup */
+	private function prettyPrint(Node $tree): InlineContent {
+		$printer = new AOPrinter($this);
+		return B::format((string)$tree->accept($printer));
+	}
+
+	/** Render a result highlighted, but with its thousands separators not */
+	private function formatResult(float $result): InlineContent {
 		if ($result === \INF) {
-			return '∞';
+			return B::strong('∞');
 		}
 		$result = Safe::pregReplace("/\.?0+$/", '', number_format(round($result, 4), 4));
-		return str_replace(',', '</strong>,<strong>', $result);
+		return B::join(
+			array_map(static fn (string $part): InlineContent => B::strong($part), explode(',', $result)),
+			separator: ',',
+		);
 	}
 }

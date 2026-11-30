@@ -1,0 +1,38 @@
+# Nadybot – notes for coding agents
+
+Nadybot is a chat bot for Anarchy Online: PHP >= 8.3, namespace `Nadybot\`, asynchronous
+(Revolt event loop, amphp); no blocking I/O.
+
+## Output: AOMarkup
+Output is moving from BBML strings to AOMarkup (`nadybot/aomarkup`, namespace `AO\Markup`),
+a separate, bot-agnostic library that parses AoXML into a document tree and exports it to
+the game (AOML), console (ANSI), web UI, Discord and relays.
+
+- Read before touching output, in `vendor/nadybot/aomarkup/`: `docs/Nadybot.md` (how Nadybot
+  uses the library), `docs/Builder.md` (building documents in code), `docs/AoXML.md` (the
+  format); real examples in `tests/Samples/`.
+- The Nadybot side is `Nadybot\Core\Markup` (`src/Core/Markup.php`, `src/Core/Markup/`): it
+  builds the `RenderContext` from settings and exports for each sink.
+- Modules build documents with the builder (`use AO\Markup\Build as B;`), or `B::format()`
+  for one-liners. BBML strings still work and are imported at the sink. Modules do not
+  paginate; they give `<pagebreak/>` hints, the sink splits by its own limits.
+- Already converted, use them as reference: HELPBOT_MODULE, `!history`, the GSP module.
+
+## vendor/ is read-only
+- Never change anything under `vendor/`, not with edit tools and not from the shell.
+  `vendor/nadybot/aomarkup` may be a symlink to the library's own repository, so a change
+  there changes the library itself.
+- If AOMarkup lacks something (a builder method, an exporter option) or behaves wrongly,
+  stop and describe it instead: what is missing, a code example of how Nadybot would use it,
+  and the output you expect. The library is changed in its own project.
+- Do not run `composer install` or `composer update` without asking: they replace that
+  symlink. Never delete anything under `vendor/nadybot/aomarkup`.
+
+## Checks
+- `composer test` (`src/Scripts/tests.sh`): PHPUnit, Psalm, PHPStan, phpcs, php-cs-fixer,
+  mago, and codespell/vale/spectral if installed. phpcs, php-cs-fixer and codespell only
+  check staged files (`git diff --cached`).
+- Style: `vendor/bin/php-cs-fixer.phar fix` (`.php-cs-fixer.dist.php`, nadystyle); tabs.
+
+## Conventions
+- Code, comments, docs and commit messages in English.

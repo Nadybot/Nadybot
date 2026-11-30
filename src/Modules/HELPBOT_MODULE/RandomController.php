@@ -341,8 +341,8 @@ class RandomController extends ModuleInstance {
 
 	/** Render the verification text for a roll */
 	private function renderRollVerify(Roll $roll): TextBuilder {
-		$options = isset($roll->options) ? explode('|', $roll->options) : ['&lt;none&gt;'];
-		$result = isset($roll->result) ? explode('|', $roll->result) : ['&lt;none&gt;'];
+		$options = isset($roll->options) ? explode('|', $roll->options) : ['<none>'];
+		$result = isset($roll->result) ? explode('|', $roll->result) : ['<none>'];
 		$time = 'an unknown time';
 		if (isset($roll->time)) {
 			$time = Util::unixtimeToReadable(time() - $roll->time);

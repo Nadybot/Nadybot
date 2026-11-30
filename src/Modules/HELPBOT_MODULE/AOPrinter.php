@@ -10,7 +10,8 @@ use Nadybot\Core\Safe;
 /**
  * Create AoXML markup for prettyprinting a mathematical expression
  *
- * Implementation of a Visitor, transforming an AST into a string
+ * Implementation of a Visitor, transforming an AST into a string. All names and
+ * signs are escaped, so the result can safely be parsed as AoXML.
  */
 class AOPrinter implements VisitorInterface {
 	public function __construct(
@@ -82,7 +83,7 @@ class AOPrinter implements VisitorInterface {
 				if ($leftValue === '7' && $rightValue === '8') {
 					return '⅞';
 				}
-				return "{$leftValue} {$this->fc->divisionSign} {$rightValue}";
+				return "{$leftValue} " . self::escape($this->fc->divisionSign) . " {$rightValue}";
 
 			case '*':
 				if (!isset($left) || !isset($right)) {
@@ -91,7 +92,7 @@ class AOPrinter implements VisitorInterface {
 				$leftValue = $this->parenthesize($left, $node, '', false);
 				$rightValue = $this->parenthesize($right, $node, '', true);
 				if (!$this->fc->simplifyFormula || $right instanceof NumericNode) {
-					return "{$leftValue} {$this->fc->multiplicationSign} {$rightValue}";
+					return "{$leftValue} " . self::escape($this->fc->multiplicationSign) . " {$rightValue}";
 				}
 				return "{$leftValue}{$rightValue}";
 
@@ -157,7 +158,7 @@ class AOPrinter implements VisitorInterface {
 	}
 
 	public function visitVariableNode(VariableNode $node): string {
-		return "<cyan>{$node->getName()}</cyan>";
+		return '<cyan>' . self::escape($node->getName()) . '</cyan>';
 	}
 
 	public function visitFunctionNode(FunctionNode $node): string {
@@ -176,7 +177,7 @@ class AOPrinter implements VisitorInterface {
 				$functionName = '√';
 		}
 
-		return "<cyan>{$functionName}</cyan>({$operand})";
+		return '<cyan>' . self::escape($functionName) . "</cyan>({$operand})";
 	}
 
 	public function visitConstantNode(ConstantNode $node): string {
@@ -189,7 +190,7 @@ class AOPrinter implements VisitorInterface {
 				$name = '∞';
 				break;
 		}
-		return "<cyan>{$name}</cyan>";
+		return '<cyan>' . self::escape($name) . '</cyan>';
 	}
 
 	public function parenthesize(Node $node, ExpressionNode $cutoff, string $prepend='', bool $conservative=false): string {
@@ -245,7 +246,7 @@ class AOPrinter implements VisitorInterface {
 		if (!isset($op)) {
 			throw new SyntaxErrorException();
 		}
-		$operand = $op->accept($this);
+		$operand = (string)$op->accept($this);
 
 		// Add parentheses most of the time.
 		if ($op instanceof NumberNode || $op instanceof IntegerNode || $op instanceof RationalNode) {
@@ -258,6 +259,11 @@ class AOPrinter implements VisitorInterface {
 			$operand = "({$operand})";
 		}
 
-		return "{$operand}{$functionName}";
+		return $operand . self::escape($functionName);
+	}
+
+	/** Escape text, so it is neither parsed as AoXML nor as a format slot */
+	private static function escape(string $text): string {
+		return str_replace('{', '{{', htmlspecialchars($text, \ENT_NOQUOTES | \ENT_XML1));
 	}
 }

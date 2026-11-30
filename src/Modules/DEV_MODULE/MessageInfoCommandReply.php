@@ -23,12 +23,12 @@ class MessageInfoCommandReply implements CommandReply {
 		$markup = Registry::getInstance(Markup::class);
 
 		foreach ($msg as $page) {
-			if ($page instanceof Content || $page instanceof Document) {
-				$page = $markup->aoml($page)[0];
-			}
+			$size = is_string($page)
+				? strlen($page)
+				: strlen($markup->aomlUnpaginated($page));
 			$elapsed = round(($endTime - $this->startTime)*1_000, 2);
 			$this->sendto->reply($page);
-			$this->sendto->reply('Size: ' . strlen($page) . ' characters');
+			$this->sendto->reply('Size: ' . $size . ' characters');
 			$this->sendto->reply("Time: {$elapsed} ms");
 		}
 	}
