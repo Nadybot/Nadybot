@@ -12,9 +12,9 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	Events\ConnectEvent,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -85,6 +85,9 @@ class MobController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private BotConfig $config;
@@ -208,7 +211,7 @@ class MobController extends ModuleInstance {
 				$blob,
 				"{$mob->name} waypoint",
 			) . '.';
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('mobs', "{$mob->type}-{$mob->key}-attacked"));
 		$this->msgHub->handle($rMsg);
 	}
@@ -227,7 +230,7 @@ class MobController extends ModuleInstance {
 				$blob,
 				"{$mob->name} waypoint",
 			) . '.';
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('mobs', "{$mob->type}-{$mob->key}-spawn"));
 		$this->msgHub->handle($rMsg);
 	}
@@ -250,7 +253,7 @@ class MobController extends ModuleInstance {
 			$msg .= ' Respawn will be in '.
 				Util::unixtimeToReadable($mob->respawn_timer) . '.';
 		}
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('mobs', "{$mob->type}-{$mob->key}-death"));
 		$this->msgHub->handle($rMsg);
 	}

@@ -16,12 +16,12 @@ use Nadybot\Core\{
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	MyOrg,
 	Nadybot,
 	ParamClass\PDuration,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -129,6 +129,9 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private HttpClientBuilder $builder;
@@ -265,7 +268,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function gaubuffcallback(Timer $timer, Alert $alert): void {
-		$rMsg = new RoutableMessage($alert->message);
+		$rMsg = $this->markup->routableMessage($alert->message);
 		$rMsg->appendPath(new Source(
 			Source::SYSTEM,
 			'gauntlet-buff'
@@ -377,7 +380,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		$msg = 'Gauntletbuff timer for ' . $event->faction->inColor() . ' has '.
 			'been set and expires at <highlight>' . $this->tmTime($event->expires).
 			'<end>.';
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->appendPath(new Source(
 			Source::SYSTEM,
 			'gauntlet-buff'

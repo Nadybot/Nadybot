@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
@@ -17,7 +17,6 @@ use Nadybot\Core\{
 	Nadybot,
 	Registry,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Types\CommandReply,
 	Types\MessageEmitter,
@@ -27,6 +26,9 @@ use Nadybot\Core\Modules\DISCORD\{DiscordMessageOut, DiscordMessageReference, Gu
 use Revolt\EventLoop;
 
 class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private DiscordAPIClient $discordAPIClient;
 
@@ -68,7 +70,7 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$msg = is_array($msg) ? $msg : [$msg];
 		if (!$this->isDirectMsg) {
 			$channel = $this->discordGatewayController->lookupChannel($this->channelId);
@@ -84,7 +86,7 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 			?? array_values($this->discordGatewayController->getGuilds())[0]
 			?? null;
 		foreach ($msg as $msgPack) {
-			if ($msgPack instanceof Content || $msgPack instanceof Document) {
+			if ($msgPack instanceof Content) {
 				$this->sendDocumentToDiscord($msgPack);
 				continue;
 			}
@@ -106,8 +108,8 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 		}
 	}
 
-	protected function routeToHub(DiscordChannel $channel, string|Content|Document $message): void {
-		$rMessage = new RoutableMessage($message);
+	protected function routeToHub(DiscordChannel $channel, string|Content $message): void {
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->setCharacter(
 			new Character($this->config->main->character, $this->chatBot->char?->id)
 		);
@@ -125,9 +127,9 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 	/**
 	 * Send a message that travels as markup as native Discord messages
 	 *
-	 * @param Content|Document $msgPack The message to export
+	 * @param Content $msgPack The message to export
 	 */
-	private function sendDocumentToDiscord(Content|Document $msgPack): void {
+	private function sendDocumentToDiscord(Content $msgPack): void {
 		$linkResolver = new PlaceholderLinkResolver(
 			Registry::getInstance(DiscordController::class)->itemWebsite
 		);

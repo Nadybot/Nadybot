@@ -2,11 +2,11 @@
 
 namespace Nadybot\Tests\Core;
 
-use AO\Markup\Build as B;
-use AO\Markup\Document;
+use AO\Markup\{Build as B, Document};
+use AO\Markup\Node\Preformatted;
+use Nadybot\Core\{Blob, Markup};
 use Nadybot\Core\Config\{BotConfig, Credentials, Database, General, Paths};
 use Nadybot\Core\DB\DBType;
-use Nadybot\Core\Markup;
 use Nadybot\Core\Modules\COLORS\ColorsController;
 use Nadybot\Core\SettingManager;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -24,70 +24,6 @@ class MarkupTest extends TestCase {
 	];
 
 	private Markup $markup;
-
-	protected function setUp(): void {
-		$this->markup = $this->createMarkup(self::SETTINGS);
-	}
-
-	/**
-	 * @param array<string,null|int|string> $values
-	 */
-	private function createMarkup(array $values=[]): Markup {
-		$settingManager = new class ($values) extends SettingManager {
-			/** @param array<string,null|int|string> $values */
-			public function __construct(private array $values) {
-			}
-
-			public function getInt(string $name): ?int {
-				$value = $this->values[$name] ?? null;
-				return is_int($value) ? $value : null;
-			}
-
-			public function getString(string $name): ?string {
-				$value = $this->values[$name] ?? null;
-				return is_string($value) ? $value : null;
-			}
-		};
-		$colors = new ColorsController();
-		$colors->defaultHeaderColor = "<font color='#FFFF00'>";
-		$colors->defaultHeader2Color = "<font color='#FCA712'>";
-		$colors->defaultHighlightColor = "<font color='#FFFFFF'>";
-		$colors->defaultWindowColor = "<font color='#89D2E8'>";
-		$config = new BotConfig(
-			filePath: '/tmp/bot.ini',
-			orgId: null,
-			database: new Database(type: DBType::SQLite, host: ':memory:'),
-			paths: new Paths(
-				cache: '/tmp/opencode/cache',
-				html: '/tmp/opencode/html',
-				data: '/tmp/opencode/data',
-				logs: '/tmp/opencode/logs',
-				modules: []
-			),
-			main: new Credentials(login: 'x', password: 'y', character: 'Nadybot', dimension: 5),
-			general: new General(orgName: 'Org', superAdmins: []),
-		);
-		$markup = new Markup();
-		$this->setProperties($markup, [
-			'logger' => new NullLogger(),
-			'settingManager' => $settingManager,
-			'colors' => $colors,
-			'config' => $config,
-		]);
-		return $markup;
-	}
-
-	/**
-	 * Set the values of private properties, like `#[NCA\Inject]` would
-	 *
-	 * @param array<string,object> $values
-	 */
-	private function setProperties(object $instance, array $values): void {
-		foreach ($values as $name => $value) {
-			$property = new \ReflectionProperty($instance::class, $name);
-			$property->setValue($instance, $value);
-		}
-	}
 
 	// ─── document() ──────────────────────────────────────────────
 
@@ -188,6 +124,103 @@ class MarkupTest extends TestCase {
 		$this->assertSame('Ban', $messages[0]['embeds'][0]['fields'][0]['name']);
 	}
 
+	// ─── imports ────────────────────────────────────────────────
+
+	#[Test]
+	public function importExternalKeepsForeignPopupsAsTheyAre(): void {
+		$aoml = 'Foreign: <a href="text://<font color=#FFFF00>Title</font>' . "\n\nx  y" . '">pop</a>';
+		$document = $this->markup->importExternal($aoml);
+		$this->assertTrue($document->getWindow('window1')?->literal);
+		$this->assertSame([$aoml], $this->markup->aoml($document));
+	}
+
+	#[Test]
+	public function importBbmlDecoratesOwnPopups(): void {
+		$bbml = '<a href="text://<header>Title<end>' . "\n\nx" . '">pop</a>';
+		$document = $this->markup->importBbml($bbml);
+		$this->assertFalse($document->getWindow('window1')?->literal);
+		$this->assertSame('Title', $document->getWindow('window1')?->title);
+	}
+
+	#[Test]
+	public function documentImportsLiteralStringsAsExternal(): void {
+		$aoml = 'Foreign: <a href="text://<font color=#FFFF00>Title</font>' . "\n\nx" . '">pop</a>';
+		$document = $this->markup->document(Blob::LITERAL . $aoml);
+		$this->assertTrue($document->getWindow('window1')?->literal);
+		$this->assertSame([$aoml], $this->markup->aoml($document));
+	}
+
+	#[Test]
+	public function importRelayedDetectsRenderedPopups(): void {
+		$rendered = 'x <a href="text://<font color=#FFFF00>Title</font>' . "\n\ny" . '">pop</a>';
+		$this->assertTrue($this->markup->importRelayed($rendered)->getWindow('window1')?->literal);
+
+		$bbml = 'x <a href="text://<header>Title<end>' . "\n\ny" . '">pop</a>';
+		$this->assertFalse($this->markup->importRelayed($bbml)->getWindow('window1')?->literal);
+	}
+
+	#[Test]
+	public function importBbmlUsesTheFidelitySetting(): void {
+		$bbml = "a  b\nc";
+		$exact = $this->markup->importBbml($bbml);
+		$this->assertInstanceOf(Preformatted::class, $exact->body->children[0] ?? null);
+		$this->assertSame(['a  b' . "\n" . 'c'], $this->markup->aoml($exact));
+
+		$structured = $this->createMarkup([...self::SETTINGS, 'markup_bbml_fidelity' => 'structured'])
+			->importBbml($bbml);
+		$this->assertNotInstanceOf(Preformatted::class, $structured->body->children[0] ?? null);
+	}
+
+	#[Test]
+	public function routableMessageImportsStrings(): void {
+		$message = $this->markup->routableMessage('Hello <highlight>world<end>');
+		$this->assertInstanceOf(Document::class, $message->getMarkup());
+		$this->assertSame(['Hello <highlight>world<end>'], $this->markup->bbml($message->getMarkup()));
+	}
+
+	#[Test]
+	public function routableMessageKeepsContent(): void {
+		$content = B::strong('Hello');
+		$this->assertSame($content, $this->markup->routableMessage($content)->getMarkup());
+	}
+
+	// ─── prependBbml() ──────────────────────────────────────────
+
+	#[Test]
+	public function prependBbmlPutsThePathOnTheFirstLine(): void {
+		$message = $this->markup->importExternal('Foreign: <a href="text://<font color=#FFFF00>T</font>' . "\n\nx" . '">pop</a>');
+		$document = $this->markup->prependBbml($message, '<font color=#FF0000>[Org]<end> <a href=user://Nady>Nady</a>: ');
+		$this->assertSame(
+			[
+				"<font color=#FF0000>[Org]</font> <a href='user://Nady'>Nady</a>: Foreign: ".
+				'<a href="text://<font color=#FFFF00>T</font>' . "\n\nx" . '">pop</a>',
+			],
+			$this->markup->aoml($document)
+		);
+	}
+
+	#[Test]
+	public function prependBbmlKeepsTintAndPreformattedText(): void {
+		$message = B::tint($this->markup->importBbml("a  b\n<tab>c"), '#00FF00');
+		$document = $this->markup->prependBbml($message, '[Org] ');
+		$this->assertSame(
+			["[Org] <font color=#00FF00>a  b</font>\n<font color=#00FF00>    c</font>"],
+			$this->markup->aoml($document)
+		);
+	}
+
+	#[Test]
+	public function prependBbmlWithoutSpaceDoesNotAddOne(): void {
+		$document = $this->markup->prependBbml($this->markup->importBbml('b'), 'a');
+		$this->assertSame(['ab'], $this->markup->aoml($document));
+	}
+
+	#[Test]
+	public function prependBbmlIgnoresAnEmptyPrefix(): void {
+		$message = $this->markup->importBbml('b');
+		$this->assertSame($message, $this->markup->prependBbml($message, ' '));
+	}
+
 	// ─── parse() ────────────────────────────────────────────────
 
 	#[Test]
@@ -198,5 +231,72 @@ class MarkupTest extends TestCase {
 		);
 		$this->assertInstanceOf(Document::class, $document);
 		$this->assertSame('The title', $document->getWindow('win1')?->title);
+	}
+
+	protected function setUp(): void {
+		$this->markup = $this->createMarkup(self::SETTINGS);
+	}
+
+	/** @param array<string,null|int|string|bool> $values */
+	private function createMarkup(array $values=[]): Markup {
+		$settingManager = new class ($values) extends SettingManager {
+			/** @param array<string,null|int|string|bool> $values */
+			public function __construct(private array $values) {
+			}
+
+			public function getBool(string $name): ?bool {
+				$value = $this->values[$name] ?? null;
+				return is_bool($value) ? $value : null;
+			}
+
+			public function getInt(string $name): ?int {
+				$value = $this->values[$name] ?? null;
+				return is_int($value) ? $value : null;
+			}
+
+			public function getString(string $name): ?string {
+				$value = $this->values[$name] ?? null;
+				return is_string($value) ? $value : null;
+			}
+		};
+		$colors = new ColorsController();
+		$colors->defaultHeaderColor = "<font color='#FFFF00'>";
+		$colors->defaultHeader2Color = "<font color='#FCA712'>";
+		$colors->defaultHighlightColor = "<font color='#FFFFFF'>";
+		$colors->defaultWindowColor = "<font color='#89D2E8'>";
+		$config = new BotConfig(
+			filePath: '/tmp/bot.ini',
+			orgId: null,
+			database: new Database(type: DBType::SQLite, host: ':memory:'),
+			paths: new Paths(
+				cache: '/tmp/opencode/cache',
+				html: '/tmp/opencode/html',
+				data: '/tmp/opencode/data',
+				logs: '/tmp/opencode/logs',
+				modules: []
+			),
+			main: new Credentials(login: 'x', password: 'y', character: 'Nadybot', dimension: 5),
+			general: new General(orgName: 'Org', superAdmins: []),
+		);
+		$markup = new Markup();
+		$this->setProperties($markup, [
+			'logger' => new NullLogger(),
+			'settingManager' => $settingManager,
+			'colors' => $colors,
+			'config' => $config,
+		]);
+		return $markup;
+	}
+
+	/**
+	 * Set the values of private properties, like `#[NCA\Inject]` would
+	 *
+	 * @param array<string,object> $values
+	 */
+	private function setProperties(object $instance, array $values): void {
+		foreach ($values as $name => $value) {
+			$property = new \ReflectionProperty($instance::class, $name);
+			$property->setValue($instance, $value);
+		}
 	}
 }

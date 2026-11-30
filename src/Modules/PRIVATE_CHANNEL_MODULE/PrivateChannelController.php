@@ -29,6 +29,7 @@ use Nadybot\Core\{
 	Events\LogonEvent,
 	Events\SyncEvent,
 	Filesystem,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltInfo,
@@ -44,7 +45,6 @@ use Nadybot\Core\{
 	Routing\Events\Base,
 	Routing\Events\Online,
 	Routing\RoutableEvent,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	SettingManager,
@@ -224,6 +224,9 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -976,7 +979,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			return;
 		}
 		$msg = 'Reminder: the private channel is currently <off>locked<end>!';
-		$rMessage = new RoutableMessage($msg);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source(Source::SYSTEM, 'lock-reminder'));
 		$this->messageHub->handle($rMessage);
 	}

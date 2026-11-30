@@ -13,11 +13,11 @@ use Nadybot\Core\{
 	DB,
 	EventManager,
 	Events\TimerEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	ParamClass\PDuration,
 	ParamClass\PUuid,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -57,6 +57,9 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 	public const int STATUS_15_MINUTES_LEFT = 3;
 	public const int STATUS_60_SECONDS_LEFT = 4;
 	public const int STATUS_ENDED = 9;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -169,7 +172,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			$msg []= Text::makeBlob($title, $blob);
 		}
 		if (count($msg)) {
-			$rMsg = new RoutableMessage(implode("\n", $msg));
+			$rMsg = $this->markup->routableMessage(implode("\n", $msg));
 			$rMsg->appendPath(new Source(Source::SYSTEM, 'votes'));
 			$this->messageHub->handle($rMsg);
 		}

@@ -12,7 +12,6 @@ use Monolog\Processor\PsrLogMessageProcessor;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Config\BotConfig,
-	Routing\RoutableMessage,
 	Routing\Source,
 };
 use Psr\Log\LoggerInterface;
@@ -319,7 +318,7 @@ class LoggerWrapper implements LoggerInterface {
 					'datetime' => new DateTimeImmutable(false),
 					'extra' => [],
 				]);
-				$rMessage = new RoutableMessage($renderedMessage['message']);
+				$rMessage = Registry::getInstance(Markup::class)->routableMessage($renderedMessage['message']);
 				$rMessage->appendPath(
 					new Source(Source::LOG, $loggingCategory)
 				);

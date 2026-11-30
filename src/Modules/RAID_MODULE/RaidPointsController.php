@@ -8,13 +8,13 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Nadybot,
 	ParamClass\PCharacter,
 	ParamClass\PUuid,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Text,
 	Types\AccessLevel,
@@ -108,6 +108,9 @@ class RaidPointsController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -837,7 +840,7 @@ class RaidPointsController extends ModuleInstance {
 	}
 
 	protected function routeMessage(string $type, string $message): void {
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source('raid', $type));
 		$this->messageHub->handle($rMessage);
 	}

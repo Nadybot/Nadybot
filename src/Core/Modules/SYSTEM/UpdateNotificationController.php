@@ -6,9 +6,9 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	BotRunner,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
-	Routing\RoutableMessage,
 	Routing\Source,
 	SemanticVersion,
 	Types\EventFeedHandler,
@@ -22,6 +22,9 @@ use Nadybot\Core\{
 ]
 class UpdateNotificationController extends ModuleInstance implements EventFeedHandler {
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private MessageHub $msgHub;
 
 	/** {@inheritDoc} */
@@ -32,7 +35,7 @@ class UpdateNotificationController extends ModuleInstance implements EventFeedHa
 			|| (isset($package->maxVersion) && $package->maxVersion->cmp($myVersion) < 0)) {
 			return;
 		}
-		$rMessage = new RoutableMessage(
+		$rMessage = $this->markup->routableMessage(
 			"\n".
 			'<yellow>' . str_repeat('-', 20) . '[<end> Maintainer Notice <yellow>]' . str_repeat('-', 20) . "\n".
 			"<tab>{$package->message}\n".

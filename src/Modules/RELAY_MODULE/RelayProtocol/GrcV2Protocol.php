@@ -2,12 +2,11 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Markup,
-	Registry,
 	Routing\Character,
 	Routing\Events\Base,
 	Routing\RoutableEvent,
@@ -35,6 +34,8 @@ class GrcV2Protocol implements RelayProtocolInterface {
 	protected static int $supportedFeatures = self::F_NONE;
 
 	protected Relay $relay;
+	#[NCA\Inject]
+	private Markup $markup;
 
 	/**
 	 * @param string $command The command we send with each packet
@@ -88,8 +89,8 @@ class GrcV2Protocol implements RelayProtocolInterface {
 			$msgColor = '<relay_bot_color>';
 		}
 		$data = $event->getData();
-		if ($data instanceof Content || $data instanceof Document) {
-			$data = Registry::getInstance(Markup::class)->bbml($data)[0];
+		if ($data instanceof Content) {
+			$data = $this->markup->bbml($data)[0];
 		}
 		if (!is_string($data)) {
 			return [];
@@ -112,28 +113,29 @@ class GrcV2Protocol implements RelayProtocolInterface {
 			return null;
 		}
 		$data = $matches[1];
-		$message = new RoutableMessage($data);
+		$path = [];
+		$char = null;
 		while (count($matches = Safe::pregMatch("/^<relay_(.+?)_tag_color>\[(.*?)\]<\/end>\s*(.*)/s", $data))) {
 			if (strlen($matches[2])) {
 				$type = ($matches[1] === 'guild') ? Source::ORG : Source::PRIV;
-				$message->appendPath(new Source($type, $matches[2], $matches[2]));
+				$path []= new Source($type, $matches[2], $matches[2]);
 			}
 			$data = $matches[3];
 		}
 		if (count($matches = Safe::pregMatch("/^<a href=user:\/\/(.+?)>.*?<\/a>\s*:?\s*(.*)/s", $data))) {
-			$message->setCharacter(new Character($matches[1]));
+			$char = new Character($matches[1]);
 			$data = $matches[2];
 		} elseif (count($matches = Safe::pregMatch("/^([^ :]+):\s*(.*)/s", $data))) {
-			$message->setCharacter(new Character($matches[1]));
+			$char = new Character($matches[1]);
 			$data = $matches[2];
 		}
 		if (Safe::pregMatches('/^<relay_bot_color>/s', $data)) {
-			$message->char = null;
+			$char = null;
 		}
 
 		$data = Safe::pregReplace('/^<relay_[a-z]+_color>(.*)$/s', '$1', $data);
 		$data = Safe::pregReplace("/<\/end>$/s", '', $data);
-		$message->setData(Blob::LITERAL . ltrim($data));
+		$message = new RoutableMessage($this->markup->importExternal(ltrim($data)), path: $path, char: $char);
 		return $message;
 	}
 

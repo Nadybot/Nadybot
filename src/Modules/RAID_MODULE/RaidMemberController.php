@@ -15,6 +15,7 @@ use Nadybot\Core\{
 	DBSchema\Player,
 	EventManager,
 	Events\LeaveMyPrivEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
@@ -22,7 +23,6 @@ use Nadybot\Core\{
 	Nadybot,
 	ParamClass\PCharacter,
 	RouteResult,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Text,
 	Types\AccessLevel,
@@ -72,6 +72,9 @@ class RaidMemberController extends ModuleInstance {
 		accessLevel: AccessLevel::RaidAdmin2,
 	)]
 	public int $raidAnnounceFull = 0;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -523,7 +526,7 @@ class RaidMemberController extends ModuleInstance {
 	}
 
 	protected function routeMessage(string $type, string $message): RouteResult {
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source('raid', $type));
 		return $this->messageHub->handle($rMessage);
 	}

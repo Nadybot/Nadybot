@@ -12,12 +12,12 @@ use Nadybot\Core\{
 	DB,
 	DBSchema\Player,
 	Events\OrgMsgChannelMsgEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	ParamClass\PDuration,
 	ParamClass\PTowerSite,
 	QueryBuilder,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -227,6 +227,9 @@ class AttacksController extends ModuleInstance {
 	private LoggerInterface $logger;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private SiteTrackerController $siteTracker;
 
 	#[NCA\Inject]
@@ -317,7 +320,7 @@ class AttacksController extends ModuleInstance {
 			$this->ownShieldDisabledFormat,
 			$tokens
 		);
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->appendPath(new Source('pvp', 'tower-shield-own'));
 		$this->msgHub->handle($rMsg);
 	}
@@ -409,7 +412,7 @@ class AttacksController extends ModuleInstance {
 			$tokens = array_merge($tokens, $site->getTokens());
 		}
 		$msg = Text::renderPlaceholders($this->ownTowerHitFormat, $tokens);
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->appendPath(new Source('pvp', 'tower-hit-own'));
 		$this->msgHub->handle($rMsg);
 	}
@@ -450,14 +453,14 @@ class AttacksController extends ModuleInstance {
 		$msg .= " [{$detailsLink}]";
 
 		if (isset($site->org_id) && $this->config->orgId === $site->org_id) {
-			$rMsg = new RoutableMessage($msg);
+			$rMsg = $this->markup->routableMessage($msg);
 			$rMsg->prependPath(new Source('pvp', 'tower-attack-own'));
 			$this->msgHub->handle($rMsg);
 		}
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('pvp', 'tower-attack'));
 		$this->msgHub->handle($rMsg);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'tower-attack');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'tower-attack');
 	}
 
 	/** Announce tower victories and abandoned sites */
@@ -500,14 +503,14 @@ class AttacksController extends ModuleInstance {
 		$msg .= " [{$detailsLink}]";
 
 		if (isset($site->org_id) && $this->config->orgId === $site->org_id) {
-			$rMsg = new RoutableMessage($msg);
+			$rMsg = $this->markup->routableMessage($msg);
 			$rMsg->prependPath(new Source('pvp', 'tower-outcome-own'));
 			$this->msgHub->handle($rMsg);
 		}
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('pvp', 'tower-outcome'));
 		$this->msgHub->handle($rMsg);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'tower-outcome');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'tower-outcome');
 	}
 
 	/** Show the last tower attack messages */

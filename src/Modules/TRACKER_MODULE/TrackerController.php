@@ -17,6 +17,7 @@ use Nadybot\Core\{
 	Events\LogoffEvent,
 	Events\LogonEvent,
 	Events\TimerEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\Guild,
@@ -24,7 +25,6 @@ use Nadybot\Core\{
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
 	ParamClass\PCharacter,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -166,6 +166,9 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -348,7 +351,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		$player = $this->playerManager->byName($eventObj->sender);
 
 		$msg = $this->getLogonMessage($player, $eventObj->sender);
-		$r = new RoutableMessage($msg);
+		$r = $this->markup->routableMessage($msg);
 		$r->appendPath(new Source(Source::SYSTEM, 'tracker'));
 		$this->messageHub->handle($r);
 	}
@@ -451,7 +454,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 
 		$player = $this->playerManager->byName($eventObj->sender);
 		$msg = $this->getLogoffMessage($player, $eventObj->sender);
-		$r = new RoutableMessage($msg);
+		$r = $this->markup->routableMessage($msg);
 		$r->appendPath(new Source(Source::SYSTEM, 'tracker'));
 		$this->messageHub->handle($r);
 	}

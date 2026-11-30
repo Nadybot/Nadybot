@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\MASSMSG_MODULE;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Markup,
@@ -38,7 +38,7 @@ class MassMsgReceiver implements MessageReceiver {
 			$msg = $baseEvent->message;
 		} else {
 			$data = $event->getData();
-			if ($data instanceof Content || $data instanceof Document) {
+			if ($data instanceof Content) {
 				$data = Registry::getInstance(Markup::class)->bbml($data)[0];
 			}
 			if (!is_string($data)) {

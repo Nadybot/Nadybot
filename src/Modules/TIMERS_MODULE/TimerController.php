@@ -13,6 +13,7 @@ use Nadybot\Core\{
 	DB,
 	EventManager,
 	Exceptions\SQLException,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\DISCORD\DiscordController,
@@ -21,7 +22,6 @@ use Nadybot\Core\{
 	ParamClass\PUuid,
 	Registry,
 	RouteResult,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -63,6 +63,9 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -206,7 +209,7 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 
 	public function sendAlertMessage(Timer $timer, Alert $alert): void {
 		$msg = $alert->message;
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->appendPath(new Source(Source::SYSTEM, 'timers'));
 		if (!isset($timer->mode) || $timer->mode === '') {
 			$delivered = false;

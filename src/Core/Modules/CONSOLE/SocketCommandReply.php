@@ -3,7 +3,7 @@
 namespace Nadybot\Core\Modules\CONSOLE;
 
 use Amp\Socket\ResourceSocket;
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
@@ -24,9 +24,9 @@ class SocketCommandReply implements CommandReply {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		foreach (is_array($msg) ? $msg : [$msg] as $text) {
-			if ($text instanceof Content || $text instanceof Document) {
+			if ($text instanceof Content) {
 				$text = Registry::getInstance(Markup::class)->ansi($text);
 			} else {
 				$text = $this->formatMsg(Blob::create($text)->getText());

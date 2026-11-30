@@ -7,7 +7,7 @@ use function Amp\Future\await;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Closure;
 use DateInterval;
 use DateTimeZone;
@@ -489,7 +489,7 @@ class StartpageController extends ModuleInstance {
 			public string $receiver;
 
 			/** {@inheritDoc} */
-			public function reply(string|array|Content|Document $msg): void {
+			public function reply(string|array|Content $msg): void {
 				foreach (is_array($msg) ? $msg : [$msg] as $part) {
 					$this->chatBot->sendMassTell($part, $this->receiver);
 				}

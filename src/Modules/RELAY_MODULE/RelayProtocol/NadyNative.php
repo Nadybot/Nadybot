@@ -13,11 +13,11 @@ use Nadybot\Core\{
 	Events\SyncEvent,
 	Hydrator,
 	Markup,
-	Registry,
 	Routing\Character,
 	Routing\Events\Base,
 	Routing\Events\Online,
 	Routing\RoutableEvent,
+	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	SettingManager,
@@ -48,6 +48,8 @@ class NadyNative implements RelayProtocolInterface {
 	protected static int $supportedFeatures = 3;
 
 	protected Relay $relay;
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
@@ -82,10 +84,10 @@ class NadyNative implements RelayProtocolInterface {
 		if (isset($event->data) && ($event->data instanceof Base)) {
 			$event->data->renderPath = true;
 		}
-		if ($event->data instanceof Content || $event->data instanceof Document) {
+		if ($event->data instanceof Content) {
 			// A document doesn't survive the round trip as markup yet,
 			// so we send what a bot without AOMarkup would see
-			$event->data = Registry::getInstance(Markup::class)->bbml($event->data)[0];
+			$event->data = $this->markup->bbml($event->data)[0];
 		}
 		if (is_string($event->data)) {
 			$event->data = str_replace('<myname>', $this->config->main->character, $event->data);
@@ -194,6 +196,14 @@ class NadyNative implements RelayProtocolInterface {
 			return null;
 		}
 		$event->data = $decoded;
+		if ($event->type === RoutableEvent::TYPE_MESSAGE && is_string($decoded)) {
+			$event = new RoutableMessage(
+				$this->markup->importRelayed($decoded),
+				path: $event->path,
+				routeSilently: $event->routeSilently,
+				char: $event->char,
+			);
+		}
 		$this->logger->debug('Received routable event for {relay}: {event}', [
 			'relay' => $this->relay->getName(),
 			'event' => $event,

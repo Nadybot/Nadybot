@@ -533,23 +533,18 @@ class Nadybot {
 	 *
 	 * Pagination happens here, in the sink, and not in the module that created
 	 * the message. A string is imported as a document first; strings that other
-	 * bots already rendered (marked with Blob::LITERAL) are kept as they are.
+	 * bots already rendered (marked with Blob::LITERAL) are imported as external
+	 * messages, so they look as they came in.
 	 *
-	 * @param string|Content|Document $message       The message to render
-	 * @param bool                    $renderColors  Set to `false` to strip the colours
-	 * @param bool                    $formatMessage Set to `false` to leave strings as they are
+	 * @param string|Content $message       The message to render
+	 * @param bool           $renderColors  Set to `false` to strip the colours
+	 * @param bool           $formatMessage Set to `false` to leave strings as they are
 	 *
 	 * @return list<string>
 	 */
-	public function aomlPages(string|Content|Document $message, bool $renderColors, bool $formatMessage=true): array {
-		if (is_string($message)) {
-			if (!$formatMessage) {
-				return [$message];
-			}
-			if (str_contains($message, Blob::LITERAL)) {
-				return (array)Blob::create(text: $message, settingManager: $this->settingManager)
-					->render(renderColors: $renderColors);
-			}
+	public function aomlPages(string|Content $message, bool $renderColors, bool $formatMessage=true): array {
+		if (is_string($message) && !$formatMessage) {
+			return [$message];
 		}
 		return $this->markup->aoml($message, renderColors: $renderColors);
 	}
@@ -557,13 +552,13 @@ class Nadybot {
 	/**
 	 * Send a message to a private channel
 	 *
-	 * @param string|Content|Document|iterable<string|Content|Document> $message      One or
-	 *                                                                                more messages
-	 *                                                                                to send
-	 * @param bool                                                      $disableRelay Set to true to disable relaying the message into the org/guild channel
-	 * @param ?string                                                   $group        Name of the private group to send message into or null for the bot's own
+	 * @param string|Content|iterable<string|Content> $message      One or
+	 *                                                              more messages
+	 *                                                              to send
+	 * @param bool                                    $disableRelay Set to true to disable relaying the message into the org/guild channel
+	 * @param ?string                                 $group        Name of the private group to send message into or null for the bot's own
 	 */
-	public function sendPrivate(string|Content|Document|iterable $message, bool $disableRelay=false, ?string $group=null, bool $addDefaultColor=true): void {
+	public function sendPrivate(string|Content|iterable $message, bool $disableRelay=false, ?string $group=null, bool $addDefaultColor=true): void {
 		if (is_iterable($message)) {
 			async(function () use ($message, $disableRelay, $group, $addDefaultColor): void {
 				foreach ($message as $page) {
@@ -605,7 +600,7 @@ class Nadybot {
 		);
 		$this->eventManager->dispatch($event);
 		if (!$disableRelay) {
-			$rMessage = new RoutableMessage($message);
+			$rMessage = $this->markup->routableMessage($message);
 			$rMessage->setCharacter(new Character($this->config->main->character, $this->char?->id));
 			$label = null;
 			if (strlen($this->config->general->orgName)) {
@@ -620,14 +615,14 @@ class Nadybot {
 	/**
 	 * Send one or more messages into the org/guild channel
 	 *
-	 * @param string|Content|Document|iterable<string|Content|Document> $message      One or
-	 *                                                                                more messages
-	 *                                                                                to send
-	 * @param bool                                                      $disableRelay Set to true to disable relaying the message into the bot's private channel
-	 * @param SendPriority                                              $priority     The priority of the message or medium if unset
+	 * @param string|Content|iterable<string|Content> $message      One or
+	 *                                                              more messages
+	 *                                                              to send
+	 * @param bool                                    $disableRelay Set to true to disable relaying the message into the bot's private channel
+	 * @param SendPriority                            $priority     The priority of the message or medium if unset
 	 */
 	public function sendGuild(
-		string|Content|Document|iterable $message,
+		string|Content|iterable $message,
 		bool $disableRelay=false,
 		SendPriority $priority=SendPriority::Medium,
 		bool $addDefaultColor=true
@@ -672,7 +667,7 @@ class Nadybot {
 		$this->eventManager->dispatch($event);
 
 		if (!$disableRelay) {
-			$rMessage = new RoutableMessage($message);
+			$rMessage = $this->markup->routableMessage($message);
 			$rMessage->setCharacter(new Character($this->config->main->character, $this->char?->id));
 			$abbr = $this->settingManager->getString('relay_guild_abbreviation');
 			$rMessage->prependPath(new Source(
@@ -730,15 +725,15 @@ class Nadybot {
 	/**
 	 * Send one or more messages to another player/bot
 	 *
-	 * @param string|Content|Document|iterable<string|Content|Document> $message       One or
-	 *                                                                                 more messages
-	 *                                                                                 to send
-	 * @param string                                                    $character     Name of the person to send the tell to
-	 * @param SendPriority                                              $priority      The priority of the message or medium if unset
-	 * @param bool                                                      $formatMessage If set, replace tags with their corresponding colors
+	 * @param string|Content|iterable<string|Content> $message       One or
+	 *                                                               more messages
+	 *                                                               to send
+	 * @param string                                  $character     Name of the person to send the tell to
+	 * @param SendPriority                            $priority      The priority of the message or medium if unset
+	 * @param bool                                    $formatMessage If set, replace tags with their corresponding colors
 	 */
 	public function sendTell(
-		string|Content|Document|iterable $message,
+		string|Content|iterable $message,
 		string $character,
 		SendPriority $priority=SendPriority::Medium,
 		bool $formatMessage=true
@@ -749,7 +744,7 @@ class Nadybot {
 				/**
 				 * @psalm-suppress MixedArgumentTypeCoercion
 				 *
-				 * @var Collection<int,string|Content|Document>
+				 * @var Collection<int,string|Content>
 				 */
 				$message = new Collection($message);
 			}
@@ -776,7 +771,7 @@ class Nadybot {
 			return;
 		}
 
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$tellColor = '';
 		$pages = $this->aomlPages($message, renderColors: $this->tellColors, formatMessage: $formatMessage);
 		if ($formatMessage) {
@@ -807,10 +802,10 @@ class Nadybot {
 	/**
 	 * Send a mass message to another player/bot via the worker bots
 	 *
-	 * @param string|Content|Document|list<string|Content|Document>|Collection<int,string|Content|Document> $message
+	 * @param string|Content|list<string|Content>|Collection<int,string|Content> $message
 	 */
 	public function sendMassTell(
-		string|Content|Document|array|Collection $message,
+		string|Content|array|Collection $message,
 		string $character,
 		SendPriority $priority=SendPriority::High,
 		bool $formatMessage=true,
@@ -823,7 +818,7 @@ class Nadybot {
 			$this->sendTell($message, $character, $priority, $formatMessage);
 			return;
 		}
-		if (!is_string($message) && !($message instanceof Content) && !($message instanceof Document)) {
+		if (!is_string($message) && !($message instanceof Content)) {
 			async(function () use ($message, $character, $priority, $formatMessage, $worker): void {
 				foreach ($message as $page) {
 					$this->sendMassTell(
@@ -875,13 +870,13 @@ class Nadybot {
 	/**
 	 * Send one or more messages into a public channel
 	 *
-	 * @param string|Content|Document|iterable<string|Content|Document> $message  One or more
-	 *                                                                            messages to send
-	 * @param string                                                    $channel  Name of the channel to send the message to
-	 * @param SendPriority                                              $priority The priority of the message or medium if unset
+	 * @param string|Content|iterable<string|Content> $message  One or more
+	 *                                                          messages to send
+	 * @param string                                  $channel  Name of the channel to send the message to
+	 * @param SendPriority                            $priority The priority of the message or medium if unset
 	 */
 	public function sendPublic(
-		string|Content|Document|iterable $message,
+		string|Content|iterable $message,
 		string $channel,
 		SendPriority $priority=SendPriority::Medium
 	): void {
@@ -904,7 +899,7 @@ class Nadybot {
 		$pages = $this->aomlPages($message, renderColors: true);
 		$guildColor = $this->settingManager->getString('default_guild_color')??'';
 
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->setCharacter(new Character(
 			$this->config->main->character,
 			$this->char?->id
@@ -1322,7 +1317,7 @@ class Nadybot {
 			return;
 		}
 
-		$rMsg = new RoutableMessage($message);
+		$rMsg = new RoutableMessage($this->markup->importExternal($message));
 		$rMsg->appendPath(new Source(Source::TELL, $sender));
 		$rMsg->setCharacter(new Character($sender, $senderId, $this->config->main->dimension));
 		if ($this->messageHub->handle($rMsg) !== RouteResult::Routed) {
@@ -1401,7 +1396,7 @@ class Nadybot {
 		if ($this->eventManager->dispatch($eventObj)) {
 			return;
 		}
-		$rMessage = new RoutableMessage($package->package->message);
+		$rMessage = new RoutableMessage($this->markup->importExternal($package->package->message));
 		$rMessage->setCharacter(new Character($sender, $senderId));
 		$label = null;
 		if (strlen($this->config->general->orgName)) {
@@ -1457,7 +1452,7 @@ class Nadybot {
 		// Route public messages not from the bot itself
 		if (Util::isValidSender($senderId) && $sender !== $this->config->main->character) {
 			if (!$isOrgMessage || $this->guildChannelStatus === true) {
-				$rMessage = new RoutableMessage($package->package->message);
+				$rMessage = new RoutableMessage($this->markup->importExternal($package->package->message));
 				if (isset($sender)) {
 					$rMessage->setCharacter(new Character($sender, $senderId));
 				}
@@ -1900,7 +1895,7 @@ class Nadybot {
 	}
 
 	/** The message of the Send events as a string: BBML for documents and content */
-	private function eventMessage(string|Content|Document $message): string {
+	private function eventMessage(string|Content $message): string {
 		return is_string($message) ? $message : $this->markup->bbml($message)[0];
 	}
 

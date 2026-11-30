@@ -45,7 +45,7 @@ class RemovePopups implements EventModifier {
 			return $modifiedEvent;
 		}
 		$message = $event->getData();
-		if ($message instanceof Content || $message instanceof Document) {
+		if ($message instanceof Content) {
 			// Popups cannot be removed from markup without a full rebuild,
 			// so keep the document as it is
 			return $event;

@@ -11,13 +11,14 @@ use AO\Markup\Export\{
 	DiscordExporter,
 	HtmlExporter,
 };
-use AO\Markup\Import\BbmlImporter;
+use AO\Markup\Import\{BbmlImporter, Fidelity};
+use AO\Markup\Node\{Fragment, Paragraph, Preformatted};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Transform\Paginator;
 use AO\Markup\Widget\WidgetRegistry;
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Config\BotConfig;
-use Nadybot\Core\{Markup\SettingTheme, Modules\COLORS\ColorsController};
+use Nadybot\Core\{Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage};
 use Psr\Log\LoggerInterface;
 
 /**
@@ -56,15 +57,90 @@ final class Markup {
 	/**
 	 * One message as a document: a string is BBML and is imported,
 	 * content is built and wrapped, a document is already one
+	 *
+	 * A string marked with Blob::LITERAL was rendered by someone else
+	 * and is imported like external messages.
 	 */
-	public function document(string|Content|Document $message): Document {
+	public function document(string|Content $message): Document {
 		if ($message instanceof Document) {
 			return $message;
 		}
 		if ($message instanceof Content) {
 			return B::document($message);
 		}
-		return $this->importer()->import($message);
+		if (str_contains($message, Blob::LITERAL)) {
+			return $this->importExternal(str_replace(Blob::LITERAL, '', $message));
+		}
+		return $this->importBbml($message);
+	}
+
+	/**
+	 * Import BBML that Nadybot wrote, with the configured fidelity
+	 *
+	 * This is for Nadybot's own strings, and for the ones other Nadybots relay.
+	 */
+	public function importBbml(string $bbml): Document {
+		return $this->importer(fidelity: $this->bbmlFidelity(), literal: false)->import($bbml);
+	}
+
+	/**
+	 * Import a message that someone else rendered, so it looks exactly as it came in
+	 *
+	 * This is for everything external: game chat, tradebots, Highnet and the
+	 * relays of other bots. Their popups are imported as literal windows, which
+	 * are neither decorated nor split into pages again.
+	 */
+	public function importExternal(string $aoml): Document {
+		return $this->importer(fidelity: Fidelity::Exact, literal: true)->import($aoml);
+	}
+
+	/**
+	 * Import a message that another Nadybot relayed as BBML
+	 *
+	 * Other Nadybots usually send BBML, but they also relay what they got
+	 * from others. Popups that are already rendered start with their colour,
+	 * like Blob always detected, and are imported as external messages.
+	 */
+	public function importRelayed(string $bbml): Document {
+		if (Safe::pregMatches("/<a href=[\"']text:\/\/<font color=/s", $bbml)) {
+			return $this->importExternal($bbml);
+		}
+		return $this->importBbml($bbml);
+	}
+
+	/**
+	 * Create a message to route from a BBML string, inline content or a document
+	 *
+	 * Strings are imported as Nadybot's own BBML; use importExternal() first
+	 * for messages that someone else rendered.
+	 */
+	public function routableMessage(string|Content $message): RoutableMessage {
+		return new RoutableMessage(is_string($message) ? $this->importBbml($message) : $message);
+	}
+
+	/**
+	 * Put a rendered BBML prefix, like the path of a route, in front of the first line of a message
+	 *
+	 * @param string $prefix BBML; if it ends with whitespace, there is a space
+	 *                       between the prefix and the message
+	 */
+	public function prependBbml(Document $message, string $prefix): Document {
+		$trimmed = rtrim($prefix);
+		if ($trimmed === '') {
+			return $message;
+		}
+		$separator = ($trimmed === $prefix) ? null : ' ';
+		$prefixDoc = $this->importBbml($trimmed);
+		$first = $prefixDoc->body->children[0] ?? null;
+		// A prefix that is more than one line of text, or that has windows,
+		// cannot be put in front of a line, so it becomes a block of its own
+		if (count($prefixDoc->body->children) !== 1
+			|| count($prefixDoc->windows) > 0
+			|| !($first instanceof Paragraph || $first instanceof Preformatted)
+		) {
+			return B::document($prefixDoc, $message);
+		}
+		return B::prepend($message, new Fragment(...$first->children), $separator);
 	}
 
 	/** Parse AoXML into a document */
@@ -78,13 +154,13 @@ final class Markup {
 	 * Messages that do not fit on one page are split at their `<pagebreak/>` hints, or
 	 * between blocks, into pages of the size of the `max_blob_size` setting.
 	 *
-	 * @param string|Content|Document $message      The message to export
-	 * @param bool                    $renderColors Set to `false` to remove colours
-	 *                                              from the exported pages
+	 * @param string|Content $message      The message to export
+	 * @param bool           $renderColors Set to `false` to remove colours
+	 *                                     from the exported pages
 	 *
 	 * @return list<string>
 	 */
-	public function aoml(string|Content|Document $message, bool $renderColors=true): array {
+	public function aoml(string|Content $message, bool $renderColors=true): array {
 		// if (is_string($message)) {
 		// 	echo($message);
 		// }
@@ -110,10 +186,10 @@ final class Markup {
 	 * Use this to inspect a message, e.g. its size; the game client
 	 * needs the pages of aoml() instead.
 	 *
-	 * @param string|Content|Document $message      The message to export
-	 * @param bool                    $renderColors Set to `false` to remove colours
+	 * @param string|Content $message      The message to export
+	 * @param bool           $renderColors Set to `false` to remove colours
 	 */
-	public function aomlUnpaginated(string|Content|Document $message, bool $renderColors=true): string {
+	public function aomlUnpaginated(string|Content $message, bool $renderColors=true): string {
 		return (new AomlExporter())->export(
 			$this->document($message),
 			$this->context(colorless: !$renderColors)
@@ -123,11 +199,11 @@ final class Markup {
 	/**
 	 * One message as BBML: markup keeps its names, so the receiving bot applies its own theme
 	 *
-	 * @param string|Content|Document $message The message to export
+	 * @param string|Content $message The message to export
 	 *
 	 * @return list<string>
 	 */
-	public function bbml(string|Content|Document $message): array {
+	public function bbml(string|Content $message): array {
 		return [
 			(new BbmlExporter())->export($this->document($message), $this->context()),
 		];
@@ -136,29 +212,29 @@ final class Markup {
 	/**
 	 * One message as ANSI, e.g. for the console
 	 *
-	 * @param string|Content|Document $message The message to export
-	 * @param null|LinkResolver       $links   Where to link items and nanos to,
-	 *                                         or `null` for the default item database
+	 * @param string|Content    $message The message to export
+	 * @param null|LinkResolver $links   Where to link items and nanos to,
+	 *                                   or `null` for the default item database
 	 */
-	public function ansi(string|Content|Document $message, ?LinkResolver $links=null): string {
+	public function ansi(string|Content $message, ?LinkResolver $links=null): string {
 		return (new AnsiExporter(blackBackground: true))->export($this->document($message), $this->context($links));
 	}
 
 	/** One message as HTML */
-	public function html(string|Content|Document $message): string {
+	public function html(string|Content $message): string {
 		return (new HtmlExporter())->export($this->document($message), $this->context());
 	}
 
 	/**
 	 * One message as Discord messages: JSON objects with `content`, `embeds` and `components`
 	 *
-	 * @param string|Content|Document $message The message to export
-	 * @param null|LinkResolver       $links   Where to link items and nanos to,
-	 *                                         or `null` for the default item database
+	 * @param string|Content    $message The message to export
+	 * @param null|LinkResolver $links   Where to link items and nanos to,
+	 *                                   or `null` for the default item database
 	 *
 	 * @return list<array<string,mixed>>
 	 */
-	public function discord(string|Content|Document $message, ?LinkResolver $links=null): array {
+	public function discord(string|Content $message, ?LinkResolver $links=null): array {
 		return (new DiscordExporter())->toMessages($this->document($message), $this->context($links));
 	}
 
@@ -182,14 +258,24 @@ final class Markup {
 		);
 	}
 
-	/** The importer that reads the BBML strings of the modules */
-	private function importer(): BbmlImporter {
+	/** The fidelity to import Nadybot's own BBML with, from the `markup_bbml_fidelity` setting */
+	private function bbmlFidelity(): Fidelity {
+		return ($this->settingManager->getString('markup_bbml_fidelity') === 'structured')
+			? Fidelity::Structured
+			: Fidelity::Exact;
+	}
+
+	/** The importer for BBML and AOML strings */
+	private function importer(Fidelity $fidelity, bool $literal): BbmlImporter {
+		$detectStructure = $this->settingManager->getBool('markup_detect_structure') ?? true;
 		return new BbmlImporter(
 			logger: $this->logger,
 			botName: $this->config->main->character,
 			symbol: $this->settingManager->getString('symbol') ?? '!',
-			detectLists: true,
-			detectTables: true,
+			detectTables: $detectStructure,
+			detectLists: $detectStructure,
+			fidelity: $fidelity,
+			literal: $literal,
 		);
 	}
 }

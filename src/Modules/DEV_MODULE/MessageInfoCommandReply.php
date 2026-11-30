@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{Markup, Registry, Types\CommandReply};
 
 class MessageInfoCommandReply implements CommandReply {
@@ -15,7 +15,7 @@ class MessageInfoCommandReply implements CommandReply {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$endTime = microtime(true);
 		if (!is_array($msg)) {
 			$msg = [$msg];

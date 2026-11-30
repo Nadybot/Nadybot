@@ -2,10 +2,10 @@
 
 namespace Nadybot\Core\Channels;
 
-use AO\Markup\{Content, Document};
-use Nadybot\Core\{Markup, MessageHub, Registry};
+use AO\Markup\{Build as B, Content, Document};
+use Nadybot\Core\{Markup, MessageHub, Registry, Safe};
 use Nadybot\Core\Routing\Events\Base as EventsBase;
-use Nadybot\Core\Routing\RoutableEvent;
+use Nadybot\Core\Routing\{RoutableEvent, RoutableMessage};
 use Nadybot\Core\Types\MessageReceiver;
 
 /**
@@ -17,10 +17,45 @@ abstract class AbstractChannel implements MessageReceiver {
 	abstract public function getChannelName(): string;
 
 	/**
-	 * Get the rendered message
+	 * Get the message as a document, with the path and text colour of the route
 	 *
-	 * A message that travels as a document or content is exported to BBML here,
-	 * because the path and colour that are part of the message are markup strings.
+	 * The message is used as it travels, so documents keep everything, like
+	 * literal windows. Only the strings of modifiers and events are imported.
+	 */
+	protected function getEventDocument(RoutableEvent $event, MessageHub $hub, ?string $channelName=null): ?Document {
+		$markup = Registry::getInstance(Markup::class);
+		$renderPath = true;
+		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
+			$baseEvent = $event->data ?? null;
+			if (!($baseEvent instanceof EventsBase) || !isset($baseEvent->message)) {
+				return null;
+			}
+			$message = $markup->document($baseEvent->message);
+			$renderPath = $baseEvent->renderPath;
+		} else {
+			$data = ($event instanceof RoutableMessage) ? $event->getMarkup() : $event->getData();
+			if (!is_string($data) && !($data instanceof Content)) {
+				return null;
+			}
+			$message = $markup->document($data);
+		}
+		$channelName ??= $this->getChannelName();
+		$textColor = $hub->getTextColor($event, $channelName);
+		if (count($matches = Safe::pregMatch('/#([0-9A-Fa-f]{6})/', $textColor))) {
+			$message = B::tint($message, '#' . $matches[1]);
+		}
+		if (!$renderPath) {
+			return $message;
+		}
+		return $markup->prependBbml($message, $hub->renderPath($event, $channelName));
+	}
+
+	/**
+	 * Get the rendered message as a BBML string
+	 *
+	 * This is for receivers that still render strings. A message that travels
+	 * as a document or content is exported to BBML here, because the path and
+	 * colour that are part of the message are markup strings.
 	 */
 	protected function getEventMessage(RoutableEvent $event, MessageHub $hub, ?string $channelName=null): ?string {
 		$renderPath = true;
@@ -35,7 +70,7 @@ abstract class AbstractChannel implements MessageReceiver {
 			$msg = $event->getData();
 			if (is_string($msg)) {
 				// the message is BBML already
-			} elseif ($msg instanceof Content || $msg instanceof Document) {
+			} elseif ($msg instanceof Content) {
 				$msg = Registry::getInstance(Markup::class)->bbml($msg)[0];
 			} else {
 				return null;

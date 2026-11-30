@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core\Channels;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
@@ -47,7 +47,7 @@ class WebChannel implements MessageReceiver {
 			return false;
 		}
 		$eventData = $event->getData();
-		if ($eventData instanceof Content || $eventData instanceof Document) {
+		if ($eventData instanceof Content) {
 			$eventData = Registry::getInstance(Markup::class)->bbml($eventData)[0];
 		}
 		if (!is_string($eventData)) {

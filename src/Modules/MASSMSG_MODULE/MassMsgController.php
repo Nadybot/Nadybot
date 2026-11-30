@@ -9,6 +9,7 @@ use Nadybot\Core\{
 	BuddylistManager,
 	CmdContext,
 	Config\BotConfig,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\BAN\BanController,
@@ -16,7 +17,6 @@ use Nadybot\Core\{
 	MyOrg,
 	Nadybot,
 	Registry,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Text,
 	Types\AccessLevel,
@@ -86,6 +86,9 @@ class MassMsgController extends ModuleInstance {
 
 	/** date and time when the last mass message was sent */
 	public ?DateTimeImmutable $lastMessage;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private AccessManager $accessManager;
@@ -165,7 +168,7 @@ class MassMsgController extends ModuleInstance {
 		}
 		$message = "<highlight>Message from {$context->char->name}<end>: ".
 			"{$this->massmsgColor}{$message}<end>";
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source(
 			Source::SYSTEM,
 			'mass-message',
@@ -199,7 +202,7 @@ class MassMsgController extends ModuleInstance {
 		}
 		$message = "<highlight>Invite from {$context->char->name}<end>: ".
 			"{$this->massmsgColor}{$message}<end>";
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source(
 			Source::SYSTEM,
 			'mass-invite',

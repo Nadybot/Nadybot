@@ -72,7 +72,7 @@ class ChangeMessage implements EventModifier {
 			return $modifiedEvent;
 		}
 		$data = $event->getData();
-		if ($data instanceof Content || $data instanceof Document) {
+		if ($data instanceof Content) {
 			// A document cannot be altered by text, so keep it as markup;
 			// the prefix is only added to and searched in strings
 			return $event;

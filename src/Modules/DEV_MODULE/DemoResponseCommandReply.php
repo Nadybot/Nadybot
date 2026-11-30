@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{Safe, Types\CommandReply};
 
 class DemoResponseCommandReply implements CommandReply {
@@ -13,10 +13,10 @@ class DemoResponseCommandReply implements CommandReply {
 	) {
 	}
 
-	/** @param string|Content|Document|list<string|Content|Document> $msg */
-	public function reply(string|array|Content|Document $msg): void {
+	/** @param string|Content|list<string|Content> $msg */
+	public function reply(string|array|Content $msg): void {
 		foreach (is_array($msg) ? $msg : [$msg] as $page) {
-			if ($page instanceof Content || $page instanceof Document) {
+			if ($page instanceof Content) {
 				$this->sendto->reply($page);
 				continue;
 			}

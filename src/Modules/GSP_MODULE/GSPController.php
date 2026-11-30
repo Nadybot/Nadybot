@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\GSP_MODULE;
 
 use Amp\Http\Client\{HttpClientBuilder, Request, Response};
-use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Builder\{PopupBuilder, TableBuilder};
 use DateTimeZone;
 use Exception;
@@ -228,7 +228,7 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 	}
 
 	/** Create a message with information about what's currently playing on GSP */
-	public function renderPlaylist(Response $response, string $body): Content|Document {
+	public function renderPlaylist(Response $response, string $body): Content {
 		if ($body === '' || $response->getStatus() !== 200) {
 			return B::format('GSP seems to have problems with their service. Please try again later.');
 		}
@@ -301,7 +301,7 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		return '<header2>GSP<end>' . "\n" . '<tab>' . str_replace("\n", "\n<tab>", $tile);
 	}
 
-	public function renderForGspTile(Response $response, string $body): Content|Document {
+	public function renderForGspTile(Response $response, string $body): Content {
 		if ($body === '') {
 			throw new Exception('No content received');
 		}

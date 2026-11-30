@@ -15,12 +15,12 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	Events\ConnectEvent,
 	Filesystem,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	Registry,
 	RouteResult,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Types\Status,
@@ -65,6 +65,9 @@ class ConsoleController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private CommandManager $commandManager;
@@ -248,7 +251,7 @@ class ConsoleController extends ModuleInstance {
 	private function processContext(CmdContext $context): void {
 		$uid = $this->chatBot->getUid($context->char->name);
 		$context->char->id = $uid;
-		$rMessage = new RoutableMessage($context->message);
+		$rMessage = $this->markup->routableMessage($context->message);
 		$rMessage->setCharacter($context->char);
 		$rMessage->prependPath(new Source(Source::CONSOLE, 'Console'));
 		if ($this->messageHub->handle($rMessage) !== RouteResult::Delivered) {

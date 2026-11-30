@@ -16,6 +16,7 @@ use Nadybot\Core\{
 	DBSchema\CmdCfg,
 	Exceptions\UserException,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
@@ -23,7 +24,6 @@ use Nadybot\Core\{
 	Registry,
 	RouteResult,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -76,6 +76,9 @@ class DiscordSlashCommandController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private CommandManager $cmdManager;
@@ -665,7 +668,7 @@ class DiscordSlashCommandController extends ModuleInstance {
 	 */
 	private function createAndRouteSlashCmdChannelMsg(DiscordChannel $channel, CmdContext $context, string $userId): RouteResult {
 		$this->logger->info('Create and route stub-message for slash-command');
-		$rMessage = new RoutableMessage('/' . substr($context->message, 1));
+		$rMessage = $this->markup->routableMessage('/' . substr($context->message, 1));
 		$rMessage->setCharacter(
 			new Character($userId, null, null)
 		);

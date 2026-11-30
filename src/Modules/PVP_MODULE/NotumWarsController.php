@@ -17,12 +17,12 @@ use Nadybot\Core\{
 	EventManager,
 	Events\ConnectEvent,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	ParamClass\PDuration,
 	ParamClass\PTowerSite,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -358,6 +358,9 @@ class NotumWarsController extends ModuleInstance {
 	private LoggerInterface $logger;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private HttpClientBuilder $http;
 
 	#[NCA\Inject]
@@ -406,7 +409,7 @@ class NotumWarsController extends ModuleInstance {
 				$announcement,
 				implode("\n\n", $unplantedSites),
 			) . ' for grab';
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('pvp', 'unplanted-sites'));
 		$this->msgHub->handle($rMsg);
 	}
@@ -730,10 +733,10 @@ class NotumWarsController extends ModuleInstance {
 		);
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
 		$msg = Text::renderPlaceholders($this->gasChangeFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "gas-change-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'gas-change');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'gas-change');
 
 		if ($newGas->gas === 75 && $oldGas?->gas !== 75 && isset($site->org_faction)) {
 			$source = "site-cold-{$site->org_faction->lower()}";
@@ -746,10 +749,10 @@ class NotumWarsController extends ModuleInstance {
 		} else {
 			return;
 		}
-		$rMessage = new RoutableMessage($msg);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', $source));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, $trackerSource);
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, $trackerSource);
 	}
 
 	/** Get the current gas for a site and information */
@@ -1550,10 +1553,10 @@ class NotumWarsController extends ModuleInstance {
 		);
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
 		$msg = Text::renderPlaceholders($this->sitePlantedFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "site-planted-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'site-planted');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'site-planted');
 	}
 
 	/** Handle whatever is necessary when a site gets destroyed */
@@ -1592,10 +1595,10 @@ class NotumWarsController extends ModuleInstance {
 		);
 		$color = ($oldSite->org_faction ?? Faction::Neutral)->lower();
 		$msg = Text::renderPlaceholders($this->siteDestroyedFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "site-destroyed-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'site-destroyed');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'site-destroyed');
 	}
 
 	/** Handle whatever is necessary when a site gets or loses a non-CT-tower */
@@ -1652,10 +1655,10 @@ class NotumWarsController extends ModuleInstance {
 		// Send "WW 6 conductors ±1 [details]"-message
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
 		$msg = Text::renderPlaceholders($this->siteTowerChangeFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "tower-{$subType}-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, "tower-{$subType}");
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, "tower-{$subType}");
 	}
 
 	/** Get the name of the plant timer for the given site */

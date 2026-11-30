@@ -4,7 +4,7 @@ namespace Nadybot\Core\Channels;
 
 use function Amp\async;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -76,7 +76,7 @@ class DiscordChannel implements MessageReceiver {
 			}
 		} else {
 			$msg = $event->getData();
-			if ($msg instanceof Content || $msg instanceof Document) {
+			if ($msg instanceof Content) {
 				$msg = Registry::getInstance(Markup::class)->bbml($msg)[0];
 			}
 			if (!is_string($msg)) {

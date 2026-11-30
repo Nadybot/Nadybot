@@ -24,6 +24,7 @@ use Nadybot\Core\{
 	EventManager,
 	Highway,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
@@ -118,6 +119,9 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -317,7 +321,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		$msg = $message->message . ' ['.
 			Text::makeBlob('details', $popup, 'Message details').
 			']';
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = new RoutableMessage($this->markup->importExternal($msg));
 		$rMsg->setCharacter(new Character(
 			name: $message->sender_name,
 			id: $message->sender_uid,
@@ -867,7 +871,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 
 	/** Create a RoutableMessage from a Highnet message for internal routing only */
 	private function nnMessageToRoutableMessage(Message $message): RoutableMessage {
-		$rMsg = new RoutableMessage($message->message);
+		$rMsg = new RoutableMessage($this->markup->importExternal($message->message));
 		$rMsg->setCharacter(new Character(
 			name: $message->sender_name,
 			id: $message->sender_uid,

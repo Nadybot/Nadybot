@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
@@ -15,7 +15,6 @@ use Nadybot\Core\{
 	Nadybot,
 	Registry,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Types\CommandReply,
 };
@@ -28,6 +27,9 @@ use Nadybot\Modules\DISCORD_GATEWAY_MODULE\Model\{
 use Revolt\EventLoop;
 
 class DiscordSlashCommandReply implements CommandReply {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private DiscordAPIClient $discordAPIClient;
 
@@ -83,7 +85,7 @@ class DiscordSlashCommandReply implements CommandReply {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$msg = is_array($msg) ? $msg : [$msg];
 		if (!count($msg)) {
 			return;
@@ -104,8 +106,8 @@ class DiscordSlashCommandReply implements CommandReply {
 	}
 
 	/** Route the message to the MessageHub */
-	protected function routeToHub(DiscordChannel $channel, string|Content|Document $message): void {
-		$rMessage = new RoutableMessage($message);
+	protected function routeToHub(DiscordChannel $channel, string|Content $message): void {
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->setCharacter(
 			new Character($this->config->main->character, $this->chatBot->char?->id)
 		);
@@ -121,10 +123,10 @@ class DiscordSlashCommandReply implements CommandReply {
 	}
 
 	/** Send the given message or parts of it to Discord via Webhook */
-	private function sendReplyToDiscord(string|Content|Document ...$msg): void {
+	private function sendReplyToDiscord(string|Content ...$msg): void {
 		for ($i = 0; $i < count($msg); $i++) {
 			$msgPack = $msg[$i];
-			if ($msgPack instanceof Content || $msgPack instanceof Document) {
+			if ($msgPack instanceof Content) {
 				$linkResolver = new PlaceholderLinkResolver(
 					Registry::getInstance(DiscordController::class)->itemWebsite
 				);

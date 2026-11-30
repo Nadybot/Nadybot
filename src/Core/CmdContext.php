@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Closure;
 use Nadybot\Core\{
 	DBSchema\CmdPermSetMapping,
@@ -86,9 +86,9 @@ class CmdContext implements CommandReply {
 	/**
 	 * Send a reply back to the source of this command
 	 *
-	 * @param string|Content|Document|list<string|Content|Document> $msg
+	 * @param string|Content|list<string|Content> $msg
 	 */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$this->sendto?->reply($this->replaceSymbol($msg));
 	}
 
@@ -113,12 +113,12 @@ class CmdContext implements CommandReply {
 	 * A symbol inside markup is `<symbol/>` and gets resolved by the render context
 	 * of the target that renders the markup.
 	 *
-	 * @param string|Content|Document|list<string|Content|Document> $msg
+	 * @param string|Content|list<string|Content> $msg
 	 *
-	 * @return string|Content|Document|list<string|Content|Document>
+	 * @return string|Content|list<string|Content>
 	 */
-	private function replaceSymbol(string|array|Content|Document $msg): string|array|Content|Document {
-		if (!isset($this->mapping) || $msg instanceof Content || $msg instanceof Document) {
+	private function replaceSymbol(string|array|Content $msg): string|array|Content {
+		if (!isset($this->mapping) || $msg instanceof Content) {
 			return $msg;
 		}
 		if (is_string($msg)) {

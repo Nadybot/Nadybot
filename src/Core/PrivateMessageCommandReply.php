@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\Routing\Source;
 use Nadybot\Core\Types\{CommandReply, MessageEmitter};
 
@@ -25,7 +25,7 @@ class PrivateMessageCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		if (isset($this->worker)) {
 			$this->chatBot->sendMassTell(
 				message: $msg,

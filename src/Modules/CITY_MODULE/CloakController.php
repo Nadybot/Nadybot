@@ -10,13 +10,13 @@ use Nadybot\Core\{
 	Events\Event,
 	Events\GuildChannelMsgEvent,
 	Events\LogonEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	MyOrg,
 	Nadybot,
 	Registry,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -52,6 +52,9 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 	/** How often to spam guild channel when cloak is down */
 	#[NCA\Setting\Time(options: ['2m', '5m', '10m', '15m', '20m'])]
 	public int $cloakReminderInterval = 300; // 5m
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -196,7 +199,7 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function sendCloakMessage(string $message): void {
-		$e = new RoutableMessage($message);
+		$e = $this->markup->routableMessage($message);
 		$e->prependPath(new Source(
 			Source::SYSTEM,
 			'cloak'

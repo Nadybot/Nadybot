@@ -20,11 +20,11 @@ use Nadybot\Core\{
 	Events\TimerEvent,
 	Exceptions\UserException,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	ParamClass\PDuration,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -357,6 +357,9 @@ class WorldBossController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private HttpClientBuilder $builder;
@@ -1133,7 +1136,7 @@ class WorldBossController extends ModuleInstance {
 		} elseif ($bossName === null) {
 			return;
 		}
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 
 		/** @var string */
 		$bossName = static::BOSS_MAP[$boss];

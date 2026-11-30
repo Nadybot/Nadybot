@@ -6,9 +6,9 @@ use function Safe\json_encode;
 
 use Nadybot\Core\{
 	Attributes as NCA,
+	Markup,
 	MessageHub,
 	Routing\RoutableEvent,
-	Routing\RoutableMessage,
 	Text,
 	Types\EventModifier,
 };
@@ -18,6 +18,9 @@ use Nadybot\Core\{
  */
 #[NCA\EventModifier(name: 'debug')]
 class Debug implements EventModifier {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private MessageHub $msgHub;
 
@@ -43,7 +46,7 @@ class Debug implements EventModifier {
 			'Debug message',
 			json_encode($event, \JSON_PRETTY_PRINT, 512)
 		);
-		$r = new RoutableMessage($msg);
+		$r = $this->markup->routableMessage($msg);
 		$receiver->receive($r, $this->sendTo);
 		return $event;
 	}

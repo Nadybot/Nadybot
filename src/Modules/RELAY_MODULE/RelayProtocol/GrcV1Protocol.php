@@ -2,13 +2,12 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Markup,
 	MessageHub,
-	Registry,
 	Routing\Character,
 	Routing\Events\Base,
 	Routing\RoutableEvent,
@@ -32,6 +31,8 @@ class GrcV1Protocol implements RelayProtocolInterface {
 	protected static int $supportedFeatures = self::F_NONE;
 
 	protected Relay $relay;
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private MessageHub $messageHub;
@@ -56,8 +57,8 @@ class GrcV1Protocol implements RelayProtocolInterface {
 			$event = $event2;
 		}
 		$data = $event->getData();
-		if ($data instanceof Content || $data instanceof Document) {
-			$data = Registry::getInstance(Markup::class)->bbml($data)[0];
+		if ($data instanceof Content) {
+			$data = $this->markup->bbml($data)[0];
 		}
 		if (!is_string($data)) {
 			return [];
@@ -80,27 +81,28 @@ class GrcV1Protocol implements RelayProtocolInterface {
 			return null;
 		}
 		$data = $matches[1];
-		$message = new RoutableMessage($data);
+		$path = [];
+		$char = null;
 		if (count($matches = Safe::pregMatch("/^\[(.*?)\]\s*(.*)/s", $data))) {
 			if (strlen($matches[1])) {
-				$message->appendPath(new Source(Source::ORG, $matches[1]));
+				$path []= new Source(Source::ORG, $matches[1]);
 			}
 			$data = $matches[2];
 		}
 		if (count($matches = Safe::pregMatch("/^\[(.*?)\]\s*(.*)/s", $data))) {
 			if (strlen($matches[1])) {
-				$message->appendPath(new Source(Source::PRIV, $matches[1]));
+				$path []= new Source(Source::PRIV, $matches[1]);
 			}
 			$data = $matches[2];
 		}
 		if (count($matches = Safe::pregMatch("/^<a href=user:\/\/(.+?)>.*?<\/a>\s*:?\s*(.*)/s", $data))) {
-			$message->setCharacter(new Character($matches[1]));
+			$char = new Character($matches[1]);
 			$data = $matches[2];
 		} elseif (count($matches = Safe::pregMatch("/^([^ :]+):\s*(.*)/s", $data))) {
-			$message->setCharacter(new Character($matches[1]));
+			$char = new Character($matches[1]);
 			$data = $matches[2];
 		}
-		$message->setData(Blob::LITERAL . $data);
+		$message = new RoutableMessage($this->markup->importExternal($data), path: $path, char: $char);
 		return $message;
 	}
 

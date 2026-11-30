@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\Routing\Source;
 use Nadybot\Core\Types\{CommandReply, MessageEmitter};
 
@@ -21,7 +21,7 @@ class PrivateChannelCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$this->chatBot->sendPrivate(
 			message: $msg,
 			disableRelay: false,

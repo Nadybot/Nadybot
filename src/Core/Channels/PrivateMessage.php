@@ -10,7 +10,6 @@ use Nadybot\Core\{
 	Nadybot,
 	Routing\RoutableEvent,
 	Routing\Source,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -21,9 +20,6 @@ class PrivateMessage extends AbstractChannel {
 
 	#[NCA\Inject]
 	private BuddylistManager $buddyListManager;
-
-	#[NCA\Inject]
-	private Text $text;
 
 	#[NCA\Inject]
 	private MessageHub $messageHub;
@@ -51,7 +47,7 @@ class PrivateMessage extends AbstractChannel {
 	 */
 	private function sendToGroup(RoutableEvent $event, string $group): bool {
 		$where = Source::TELL . "(@{$group})";
-		$eventMessage = $this->getEventMessage($event, $this->messageHub, $where);
+		$eventMessage = $this->getEventDocument($event, $this->messageHub, $where);
 		if (!isset($eventMessage)) {
 			return false;
 		}
@@ -77,12 +73,13 @@ class PrivateMessage extends AbstractChannel {
 			return true;
 		}
 		$where = Source::TELL . "({$destination})";
-		$message = $this->getEventMessage($event, $this->messageHub, $where);
+		$message = $this->getEventDocument($event, $this->messageHub, $where);
 		if (!isset($message)) {
 			return false;
 		}
-		$message = $this->text->formatMessage($message);
-		$this->chatBot->sendRawTell($destination, $message);
+		foreach ($this->chatBot->aomlPages($message, renderColors: true) as $page) {
+			$this->chatBot->sendRawTell($destination, $page);
+		}
 		return true;
 	}
 }

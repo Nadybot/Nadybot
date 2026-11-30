@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Routing\Source,
 	Types\CommandReply,
@@ -22,7 +22,7 @@ class GuildChannelCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$this->chatBot->sendGuild(message: $msg);
 	}
 }

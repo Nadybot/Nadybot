@@ -15,11 +15,11 @@ use Nadybot\Core\{
 	Events\CmdEvent,
 	Events\SuccessCmdEvent,
 	Exceptions\UserException,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\BAN\BanController,
 	Nadybot,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Types\AccessLevel,
@@ -121,6 +121,9 @@ class LimitsController extends ModuleInstance {
 	private LoggerInterface $logger;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
@@ -184,7 +187,7 @@ class LimitsController extends ModuleInstance {
 		$cmd = explode(' ', $message, 2)[0];
 		$cmd = strtolower($cmd);
 
-		$r = new RoutableMessage("Player <highlight>{$sender}<end> was denied access to command <highlight>{$cmd}<end> due to limit checks.");
+		$r = $this->markup->routableMessage("Player <highlight>{$sender}<end> was denied access to command <highlight>{$cmd}<end> due to limit checks.");
 		$r->appendPath(new Source(Source::SYSTEM, 'access-denied'));
 		$this->messageHub->handle($r);
 	}

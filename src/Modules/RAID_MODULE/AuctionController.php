@@ -11,11 +11,11 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	DB,
 	EventManager,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	ParamClass\PCharacter,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -145,6 +145,9 @@ class AuctionController extends ModuleInstance {
 	public ?Auction $auction = null;
 	protected ?string $auctionTimer = null;
 	protected ?int $auctionEnds = null;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -779,7 +782,7 @@ class AuctionController extends ModuleInstance {
 	}
 
 	protected function routeMessage(string $type, string $message): void {
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source('auction', $type));
 		$this->messageHub->handle($rMessage);
 	}

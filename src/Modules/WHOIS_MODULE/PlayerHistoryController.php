@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\WHOIS_MODULE;
 
-use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\{Build as B, Content};
 use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -62,7 +62,7 @@ class PlayerHistoryController extends ModuleInstance {
 		$context->reply($msg);
 	}
 
-	private function renderPlayerHistory(?PlayerHistory $history, string $name, int $dimension): Content|Document {
+	private function renderPlayerHistory(?PlayerHistory $history, string $name, int $dimension): Content {
 		if ($history === null) {
 			return B::format(
 				'Could not get history of {name} on {dimension}.',

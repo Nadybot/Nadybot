@@ -10,9 +10,9 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	EventManager,
 	Events\GuildChannelMsgEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Types\AccessLevel,
@@ -53,6 +53,9 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	public string $cityWaveTimes = '105s 150s 90s 120s 120s 120s 120s 120s 120s';
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private CommandAlias $commandAlias;
 
 	#[NCA\Inject]
@@ -80,7 +83,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function sendWaveMessage(string $message): void {
-		$e = new RoutableMessage($message);
+		$e = $this->markup->routableMessage($message);
 		$e->prependPath(new Source(
 			Source::SYSTEM,
 			'city-wave'

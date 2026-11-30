@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\WEBSOCKET_MODULE;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	EventManager,
@@ -11,7 +11,6 @@ use Nadybot\Core\{
 	Nadybot,
 	Registry,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	SettingManager,
@@ -28,6 +27,9 @@ use Nadybot\Modules\WEBSERVER_MODULE\{
 
 class WebsocketCommandReply implements CommandReply, MessageEmitter {
 	protected string $type;
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private Nadybot $chatBot;
 
@@ -51,7 +53,7 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$color = null;
 		$msg = is_array($msg) ? $msg : [$msg];
 		if (!count($msg)) {
@@ -59,7 +61,7 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 		}
 
 		foreach ($msg as $text) {
-			$rMessage = new RoutableMessage($text);
+			$rMessage = $this->markup->routableMessage($text);
 			$rMessage->setCharacter(new Character(
 				$this->config->main->character,
 				$this->chatBot->char?->id
@@ -73,7 +75,7 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 		assert(isset($rMessage));
 		$markup = Registry::getInstance(Markup::class);
 		$xmlMsgs = $this->webChatConverter->convertMessages(array_map(
-			static fn (string|Content|Document $text): string => is_string($text)
+			static fn (string|Content $text): string => is_string($text)
 				? $text
 				: $markup->bbml($text)[0],
 			$msg

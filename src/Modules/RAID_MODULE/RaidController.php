@@ -25,6 +25,7 @@ use Nadybot\Core\{
 	EventManager,
 	Events\MyPrivateChannelMsgEvent,
 	Events\SendPrivEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
@@ -33,7 +34,6 @@ use Nadybot\Core\{
 	ParamClass\PCharacter,
 	ParamClass\PUuid,
 	Registry,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Text,
 	Types\AccessLevel,
@@ -145,6 +145,9 @@ class RaidController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -1199,7 +1202,7 @@ class RaidController extends ModuleInstance {
 	}
 
 	protected function routeMessage(string $type, string $message): void {
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source('raid', $type));
 		$this->messageHub->handle($rMessage);
 	}

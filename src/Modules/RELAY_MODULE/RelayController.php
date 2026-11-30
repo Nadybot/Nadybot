@@ -20,6 +20,7 @@ use Nadybot\Core\{
 	EventType,
 	Events\ConnectEvent,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\PROFILE\ProfileCommandReply,
@@ -34,7 +35,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\Attributes\Parameter\{NonNumberStr, NonNumberWord, Regexp, Remove, Str, WordStr};
 use Nadybot\Core\DBSchema\RouteModifier;
-use Nadybot\Core\Routing\{Character, MarkupDependentModifiers, RoutableMessage, Source};
+use Nadybot\Core\Routing\{Character, MarkupDependentModifiers, Source};
 use Nadybot\Modules\{
 	RELAY_MODULE\RelayProtocol\RelayProtocolInterface,
 	RELAY_MODULE\Transport\TransportInterface,
@@ -97,6 +98,9 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -1720,7 +1724,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	 * @psalm-param non-empty-list<Source> $source
 	 */
 	private function getExampleMessage(RelayConfig $relay, array $source): string {
-		$rEvent = new RoutableMessage('xxx');
+		$rEvent = $this->markup->routableMessage('xxx');
 		$rEvent->setCharacter(new Character('Nady'));
 		$rEvent->path = [
 			new Source(Source::RELAY, $relay->name),

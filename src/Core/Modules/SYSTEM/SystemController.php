@@ -125,6 +125,19 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	#[NCA\Setting\Boolean]
 	public bool $addHeaderRanges = false;
 
+	/**
+	 * How to import Nadybot's own BBML and the BBML of other Nadybots
+	 *
+	 * "exact" keeps the look in the game, "structured" prefers structure
+	 * for Discord and the web UI, even if the look changes slightly.
+	 */
+	#[NCA\Setting\Options(options: ['exact', 'structured'])]
+	public string $markupBbmlFidelity = 'exact';
+
+	/** Detect tables and lists when importing BBML */
+	#[NCA\Setting\Boolean]
+	public bool $markupDetectStructure = true;
+
 	/** Database version */
 	#[NCA\Setting\Text(mode: SettingMode::NoEdit)]
 	public string $version = '0';

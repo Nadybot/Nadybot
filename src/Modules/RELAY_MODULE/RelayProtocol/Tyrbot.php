@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use function Safe\json_encode;
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
@@ -11,10 +11,10 @@ use Nadybot\Core\{
 	Hydrator,
 	Markup,
 	Nadybot,
-	Registry,
 	Routing\Character,
 	Routing\Events\Online,
 	Routing\RoutableEvent,
+	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	SettingManager,
@@ -50,6 +50,8 @@ class Tyrbot implements RelayProtocolInterface {
 	protected static int $supportedFeatures = self::F_ONLINE_SYNC;
 
 	protected Relay $relay;
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
@@ -192,8 +194,8 @@ class Tyrbot implements RelayProtocolInterface {
 			'message' => $event,
 		]);
 		$event = clone $event;
-		if ($event->data instanceof Content || $event->data instanceof Document) {
-			$event->data = Registry::getInstance(Markup::class)->bbml($event->data)[0];
+		if ($event->data instanceof Content) {
+			$event->data = $this->markup->bbml($event->data)[0];
 		}
 		if (is_string($event->data)) {
 			$event->data = str_replace('<myname>', $this->config->main->character, $event->data);
@@ -391,35 +393,41 @@ class Tyrbot implements RelayProtocolInterface {
 	}
 
 	protected function receiveMessage(Message $packet): RoutableEvent {
-		$event = new RoutableEvent(
-			type: RoutableEvent::TYPE_MESSAGE
-		);
+		$char = null;
 		if (isset($packet->user)) {
-			$event->setCharacter(new Character(
+			$char = new Character(
 				$packet->user->name,
 				$packet->user->id,
-			));
+			);
 		}
 		if (isset($packet->source->channel)) {
-			$event->prependPath(new Source(
-				Source::ORG,
-				$packet->source->name,
-				$packet->source->label,
-				$packet->source->server
-			));
-			$event->appendPath(new Source(
-				$this->tyrTypeToNady($packet->source->type),
-				$packet->source->channel
-			));
+			$path = [
+				new Source(
+					Source::ORG,
+					$packet->source->name,
+					$packet->source->label,
+					$packet->source->server
+				),
+				new Source(
+					$this->tyrTypeToNady($packet->source->type),
+					$packet->source->channel
+				),
+			];
 		} else {
-			$event->appendPath(new Source(
-				$this->tyrTypeToNady($packet->source->type),
-				$packet->source->name,
-				$packet->source->label ?? null,
-				$packet->source->server
-			));
+			$path = [
+				new Source(
+					$this->tyrTypeToNady($packet->source->type),
+					$packet->source->name,
+					$packet->source->label ?? null,
+					$packet->source->server
+				),
+			];
 		}
-		$event->setData(Blob::LITERAL . $this->convertFromTyrColors($packet->message));
+		$event = new RoutableMessage(
+			$this->markup->importExternal($this->convertFromTyrColors($packet->message)),
+			path: $path,
+			char: $char,
+		);
 		$this->logger->debug('Decoded message on relay {relay}', [
 			'relay' => $this->relay->getName(),
 			'event' => $event,

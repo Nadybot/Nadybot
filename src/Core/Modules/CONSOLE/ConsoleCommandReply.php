@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core\Modules\CONSOLE;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
@@ -13,7 +13,6 @@ use Nadybot\Core\{
 	Modules\COLORS\ColorsController,
 	Nadybot,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -65,14 +64,14 @@ class ConsoleCommandReply implements CommandReply, MessageEmitter {
 	 * This method processes the message through the routing system and formats it
 	 * for console output with proper character name prefix.
 	 *
-	 * @param string|Content|Document|list<string|Content|Document> $msg The message or
-	 *                                                                   list of messages
-	 *                                                                   to reply with
+	 * @param string|Content|list<string|Content> $msg The message or
+	 *                                                 list of messages
+	 *                                                 to reply with
 	 */
-	public function reply(string|array|Content|Document $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$msg = is_array($msg) ? $msg : [$msg];
 		foreach ($msg as $text) {
-			$rMessage = new RoutableMessage($text);
+			$rMessage = $this->markup->routableMessage($text);
 			$rMessage->setCharacter(new Character($this->config->main->character, $this->chatBot->char?->id));
 			$rMessage->prependPath(new Source(Source::CONSOLE, 'Console'));
 			EventLoop::queue($this->messageHub->handle(...), $rMessage);
@@ -83,11 +82,11 @@ class ConsoleCommandReply implements CommandReply, MessageEmitter {
 	/**
 	 * Reply with a message directly to console without routing through message hub
 	 *
-	 * @param string|Content|Document|list<string|Content|Document> $msg The message or
-	 *                                                                   list of messages
-	 *                                                                   to reply with
+	 * @param string|Content|list<string|Content> $msg The message or
+	 *                                                 list of messages
+	 *                                                 to reply with
 	 */
-	public function replyOnly(string|array|Content|Document $msg): void {
+	public function replyOnly(string|array|Content $msg): void {
 		$msg = is_array($msg) ? $msg : [$msg];
 		foreach ($msg as $text) {
 			$this->echo($text);
@@ -556,8 +555,8 @@ class ConsoleCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** Print one message on the console */
-	private function echo(string|Content|Document $text): void {
-		if ($text instanceof Content || $text instanceof Document) {
+	private function echo(string|Content $text): void {
+		if ($text instanceof Content) {
 			$text = rtrim($this->markup->ansi($text, $this->linkResolver()));
 		} else {
 			$text = $this->formatMsg(Blob::create($text)->getText());

@@ -13,6 +13,7 @@ use Nadybot\Core\{
 	EventManager,
 	Events\LogonEvent,
 	Exceptions\StopExecutionException,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
@@ -93,6 +94,9 @@ class TradebotController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private BotConfig $config;
@@ -267,7 +271,7 @@ class TradebotController extends ModuleInstance {
 			message: $message,
 		);
 		$this->eventManager->dispatch($event);
-		$rMessage = new RoutableMessage($message);
+		$rMessage = new RoutableMessage($this->markup->importExternal($message));
 		$source = new Source(Source::TRADEBOT, $sender . '-msgs');
 		$rMessage->prependPath($source);
 		$this->messageHub->handle($rMessage);
@@ -290,7 +294,7 @@ class TradebotController extends ModuleInstance {
 		if ($this->tradebotAddComments) {
 			$message = $this->addCommentsToMessage($message);
 		}
-		$rMessage = new RoutableMessage($message);
+		$rMessage = new RoutableMessage($this->markup->importExternal($message));
 		$event = new TradebotMsgEvent(
 			tradebot: $sender,
 			tag: $matches[1],

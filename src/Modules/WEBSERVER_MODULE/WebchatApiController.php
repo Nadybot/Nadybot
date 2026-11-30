@@ -10,12 +10,12 @@ use Nadybot\Core\{
 	CmdContext,
 	CommandManager,
 	EventManager,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	Registry,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 };
 use Nadybot\Core\Types\{AccessLevel, HopColorType};
@@ -26,6 +26,9 @@ use Revolt\EventLoop;
 
 #[NCA\Instance]
 class WebchatApiController extends ModuleInstance {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private Nadybot $chatBot;
 
@@ -92,7 +95,7 @@ class WebchatApiController extends ModuleInstance {
 		);
 		$this->eventManager->dispatch($event);
 
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->setCharacter(
 			new Character($user)
 		);

@@ -30,6 +30,7 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Filesystem,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
@@ -38,7 +39,6 @@ use Nadybot\Core\{
 	Routing\Character,
 	Routing\Events\Online,
 	Routing\RoutableEvent,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Text,
@@ -163,6 +163,9 @@ class DiscordGatewayController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private RelayController $relayController;
@@ -562,7 +565,7 @@ class DiscordGatewayController extends ModuleInstance {
 		$this->eventManager->dispatch($event);
 
 		$aoMessage = $this->resolveDiscordMentions($message->guild_id ?? null, $text);
-		$rMessage = new RoutableMessage($aoMessage);
+		$rMessage = $this->markup->routableMessage($aoMessage);
 		if (isset($message->guild_id) && strlen($message->guild_id)) {
 			// $source = new Source(Source::DISCORD_GUILD, $this->guilds[(string)$message->guild_id]->name??null);
 			// $rMessage->appendPath($source);
@@ -1483,7 +1486,7 @@ class DiscordGatewayController extends ModuleInstance {
 
 		$blob = $this->renderEvent($guild, $event);
 		$msg = 'New Discord event: ' . Text::makeBlob($event->name, $blob);
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('discord', 'event-create'));
 		$this->messageHub->handle($rMsg);
 	}
@@ -1518,7 +1521,7 @@ class DiscordGatewayController extends ModuleInstance {
 
 		$blob = $this->renderEvent($guild, $event);
 		$msg = 'Discord event started: ' . Text::makeBlob($event->name, $blob);
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('discord', 'event-start'));
 		$this->messageHub->handle($rMsg);
 	}
@@ -1547,7 +1550,7 @@ class DiscordGatewayController extends ModuleInstance {
 		if (!isset($guild)) {
 			return;
 		}
-		$rMsg = new RoutableMessage("Discord event <highlight>{$event->name}<end> was cancelled.");
+		$rMsg = $this->markup->routableMessage("Discord event <highlight>{$event->name}<end> was cancelled.");
 		$rMsg->prependPath(new Source('discord', 'event-delete'));
 		$this->messageHub->handle($rMsg);
 	}
@@ -1579,7 +1582,7 @@ class DiscordGatewayController extends ModuleInstance {
 		if ($event->status !== $event::STATUS_COMPLETED) {
 			return;
 		}
-		$rMsg = new RoutableMessage("Discord event <highlight>{$event->name}<end> is now over.");
+		$rMsg = $this->markup->routableMessage("Discord event <highlight>{$event->name}<end> is now over.");
 		$rMsg->prependPath(new Source('discord', 'event-end'));
 		$this->messageHub->handle($rMsg);
 	}

@@ -30,7 +30,6 @@ use Nadybot\Core\{
 	Modules\PREFERENCES\Preferences,
 	Modules\USAGE\UsageController,
 	ParamClass\Base,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Types\AccessLevel,
 	Types\EnumExampleInterface,
@@ -84,6 +83,9 @@ class CommandManager implements MessageEmitter {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -776,7 +778,7 @@ class CommandManager implements MessageEmitter {
 			return true;
 		}
 		if ($context->isDM()) {
-			$r = new RoutableMessage("Player <highlight>{$context->char->name}<end> was denied access to command <highlight>{$cmd}<end>.");
+			$r = $this->markup->routableMessage("Player <highlight>{$context->char->name}<end> was denied access to command <highlight>{$cmd}<end>.");
 			$r->appendPath(new Source(Source::SYSTEM, 'access-denied'));
 			$this->messageHub->handle($r);
 		}
