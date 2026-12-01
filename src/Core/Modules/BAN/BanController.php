@@ -4,6 +4,7 @@ namespace Nadybot\Core\Modules\BAN;
 
 use function Amp\async;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Package\Out\PrivateChannelKick;
 use InvalidArgumentException;
 use Nadybot\Core\{
@@ -28,7 +29,6 @@ use Nadybot\Core\{
 	Nadybot,
 	ParamClass\PCharacter,
 	ParamClass\PDuration,
-	Text,
 	Types\AccessLevel,
 	Types\ImporterInterface,
 	Types\Status,
@@ -137,27 +137,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		#[Str('for', 'reason')] string $for,
 		string $reason
 	): void {
-		$who = $who();
-		$length = $duration->toSecs();
-
-		$banResult = $this->banPlayer($who, $context->char->name, $length, $reason, $context);
-		if (count($banResult->messages)) {
-			$context->reply(implode("\n", $banResult->messages));
-		}
-		if (!$banResult->success) {
-			return;
-		}
-
-		$timeString = Util::unixtimeToReadable($length);
-		$context->reply("You have banned <highlight>{$who}<end> from this bot for {$timeString}.");
-		if (!$this->notifyBannedPlayer) {
-			return;
-		}
-		$this->chatBot->sendMassTell(
-			"You have been banned from this bot by <highlight>{$context->char->name}<end> for {$timeString}. ".
-			"Reason: {$reason}",
-			$who
-		);
+		$this->banAndReport($context, $who(), $duration->toSecs(), $reason);
 	}
 
 	/** Temporarily ban a player from this bot, not giving any reason */
@@ -169,26 +149,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		PCharacter $who,
 		PDuration $duration
 	): void {
-		$who = $who();
-		$length = $duration->toSecs();
-
-		$banResult = $this->banPlayer($who, $context->char->name, $length, '', $context);
-		if (count($banResult->messages)) {
-			$context->reply(implode("\n", $banResult->messages));
-		}
-		if (!$banResult->success) {
-			return;
-		}
-
-		$timeString = Util::unixtimeToReadable($length);
-		$context->reply("You have banned <highlight>{$who}<end> from this bot for {$timeString}.");
-		if (!$this->notifyBannedPlayer) {
-			return;
-		}
-		$this->chatBot->sendMassTell(
-			"You have been banned from this bot by <highlight>{$context->char->name}<end> for {$timeString}.",
-			$who
-		);
+		$this->banAndReport($context, $who(), $duration->toSecs(), '');
 	}
 
 	/** Permanently ban a player from this bot */
@@ -201,25 +162,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		#[Str('for', 'reason')] string $for,
 		string $reason
 	): void {
-		$who = $who();
-
-		$banResult = $this->banPlayer($who, $context->char->name, null, $reason, $context);
-		if (count($banResult->messages)) {
-			$context->reply(implode("\n", $banResult->messages));
-		}
-		if (!$banResult->success) {
-			return;
-		}
-
-		$context->reply("You have permanently banned <highlight>{$who}<end> from this bot.");
-		if (!$this->notifyBannedPlayer) {
-			return;
-		}
-		$this->chatBot->sendMassTell(
-			"You have been permanently banned from this bot by <highlight>{$context->char->name}<end>. ".
-			"Reason: {$reason}",
-			$who
-		);
+		$this->banAndReport($context, $who(), null, $reason);
 	}
 
 	/** Permanently ban a player from this bot, without giving a reason */
@@ -227,24 +170,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	#[NCA\Help\Group('ban')]
 	#[NCA\Help\Example('<symbol>ban badplayer')]
 	public function banPlayerCommand(CmdContext $context, PCharacter $who): void {
-		$who = $who();
-
-		$banResult = $this->banPlayer($who, $context->char->name, null, '', $context);
-		if (count($banResult->messages)) {
-			$context->reply(implode("\n", $banResult->messages));
-		}
-		if (!$banResult->success) {
-			return;
-		}
-
-		$context->reply("You have permanently banned <highlight>{$who}<end> from this bot.");
-		if (!$this->notifyBannedPlayer) {
-			return;
-		}
-		$this->chatBot->sendMassTell(
-			"You have been permanently banned from this bot by <highlight>{$context->char->name}<end>.",
-			$who
-		);
+		$this->banAndReport($context, $who(), null, '');
 	}
 
 	/**
@@ -267,41 +193,29 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		}
 		$count = count($banlist);
 		if ($count === 0) {
-			$msg = 'No one is currently banned from this bot.';
 			if (isset($search)) {
-				$msg = "No one matching <highlight>{$search}<end> is currently banned from this bot.";
+				$context->reply(B::format('No one matching <kbd>{search}</kbd> is currently banned from this bot.', search: $search));
+			} else {
+				$context->reply('No one is currently banned from this bot.');
 			}
-			$context->reply($msg);
 			return;
 		}
-		$bans = [];
+		$title = isset($search) ? "Banlist matches for '{$search}' ({$count})" : "Banlist ({$count})";
+		$window = B::window($title);
 		foreach ($banlist as $ban) {
 			if (!isset($ban->name)) {
 				continue;
 			}
-			$blob = "<header2>{$ban->name}<end>\n";
-			if (isset($ban->time)) {
-				$blob .= '<tab>Date: <highlight>' . Util::date($ban->time) . "<end>\n";
-			}
-			$blob .= "<tab>By: <highlight>{$ban->admin}<end>\n";
-			if (isset($ban->banend) && $ban->banend !== 0) {
-				$blob .= '<tab>Ban ends: <highlight>' . Util::unixtimeToReadable($ban->banend - time(), false) . "<end>\n";
-			} else {
-				$blob .= "<tab>Ban ends: <highlight>Never<end>\n";
-			}
-
+			$fields = B::dl()
+				->addField('Date', isset($ban->time) ? B::datetime($ban->time) : null)
+				->addField('By', $ban->admin)
+				->addField('Ban ends', (isset($ban->banend) && $ban->banend !== 0) ? B::duration($ban->banend - time()) : 'Never');
 			if (isset($ban->reason) && $ban->reason !== '') {
-				$blob .= "<tab>Reason: <highlight>{$ban->reason}<end>\n";
+				$fields->addField('Reason', $ban->reason);
 			}
-			$bans []= $blob;
+			$window->add(B::pagebreak(), B::section($ban->name)->add($fields));
 		}
-		$blob = implode("\n<pagebreak>", $bans);
-		if (isset($search)) {
-			$msg = Text::makeBlob("Banlist matches for '{$search}' ({$count})", $blob);
-		} else {
-			$msg = Text::makeBlob("Banlist ({$count})", $blob);
-		}
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Un-bans a character and all their alts from this bot */
@@ -316,11 +230,11 @@ class BanController extends ModuleInstance implements ImporterInterface {
 
 		$charId = $this->chatBot->getUid($who);
 		if ($charId === null) {
-			$context->reply("Player <highlight>{$who}<end> doesn't exist.");
+			$context->reply(B::formatError("Player <strong>{who}</strong> doesn't exist.", who: $who));
 			return;
 		}
 		if (!$this->isBanned($charId)) {
-			$context->reply("<highlight>{$who}<end> is not banned on this bot.");
+			$context->reply(B::formatError('<strong>{who}</strong> is not banned on this bot.', who: $who));
 			return;
 		}
 
@@ -341,10 +255,8 @@ class BanController extends ModuleInstance implements ImporterInterface {
 			$this->eventManager->dispatch($event);
 		}
 
-		$context->reply("You have unbanned <highlight>{$who}<end> and all their alts from this bot.");
-		if ($this->notifyBannedPlayer) {
-			$this->chatBot->sendMassTell("You have been unbanned from this bot by {$context->char->name}.", $who);
-		}
+		$context->reply(B::formatSuccess('You have unbanned <strong>{who}</strong> and all their alts from this bot.', who: $who));
+		$this->notifyUnban($context, $who);
 	}
 
 	/** Un-bans a character from this bot */
@@ -355,11 +267,11 @@ class BanController extends ModuleInstance implements ImporterInterface {
 
 		$charId = $this->chatBot->getUid($who);
 		if (!isset($charId)) {
-			$context->reply("Player <highlight>{$who}<end> doesn't exist.");
+			$context->reply(B::formatError("Player <strong>{who}</strong> doesn't exist.", who: $who));
 			return;
 		}
 		if (!$this->isBanned($charId)) {
-			$context->reply("<highlight>{$who}<end> is not banned on this bot.");
+			$context->reply(B::formatError('<strong>{who}</strong> is not banned on this bot.', who: $who));
 			return;
 		}
 
@@ -373,10 +285,8 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		);
 		$this->eventManager->dispatch($event);
 
-		$context->reply("You have unbanned <highlight>{$who}<end> from this bot.");
-		if ($this->notifyBannedPlayer) {
-			$this->chatBot->sendMassTell("You have been unbanned from this bot by {$context->char->name}.", $who);
-		}
+		$context->reply(B::formatSuccess('You have unbanned <strong>{who}</strong> from this bot.', who: $who));
+		$this->notifyUnban($context, $who);
 	}
 
 	/** Check temp bans to see if they have expired */
@@ -550,32 +460,29 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	#[NCA\HandlesCommand('orgban')]
 	#[NCA\Help\Group('ban')]
 	public function orgbanListCommand(CmdContext $context): void {
-		$blocks = [];
-		foreach ($this->orgbanlist as $orgIf => $ban) {
-			$blocks []= $this->renderBannedOrg($ban);
-		}
-		$count = count($blocks);
+		$count = count($this->orgbanlist);
 		if ($count === 0) {
 			$context->reply('No orgs are banned at the moment');
 			return;
 		}
-		$msg = Text::makeBlob(
-			"Banned orgs ({$count})",
-			implode("\n", $blocks)
-		);
-		$context->reply($msg);
+		$window = B::window("Banned orgs ({$count})");
+		foreach ($this->orgbanlist as $ban) {
+			$window->add(B::pagebreak(), $this->renderBannedOrg($ban));
+		}
+		$context->reply($window->asDocument());
 	}
 
-	public function renderBannedOrg(BannedOrg $ban): string {
-		$unbanLink = Text::makeChatcmd('remove', "/tell <myname> orgban rem {$ban->org_id}");
-		$blob = '<header2>' . ($ban->org_name ?? (string)$ban->org_id) . "<end>\n".
-			"<tab>Banned by: <highlight>{$ban->banned_by}<end> [{$unbanLink}]\n".
-			'<tab>Ban starts: <highlight>' . Util::date($ban->start) . "<end>\n";
-		if (isset($ban->end)) {
-			$blob .= '<tab>Ban ends: <highlight>' . Util::date($ban->end) . "<end>\n";
-		}
-		$blob .= "<tab>Reason: <highlight>{$ban->reason}<end>";
-		return $blob;
+	/** A section about the ban of an org */
+	public function renderBannedOrg(BannedOrg $ban): Content {
+		$fields = B::dl()
+			->addField('Banned by', $ban->banned_by)
+			->addField('Ban starts', B::datetime($ban->start))
+			->addField('Ban ends', isset($ban->end) ? B::datetime($ban->end) : null)
+			->addField('Reason', $ban->reason);
+		return B::section($ban->org_name ?? (string)$ban->org_id)->add(
+			$fields,
+			B::format('[{remove}]', remove: B::cmd("orgban rem {$ban->org_id}", 'remove')),
+		);
 	}
 
 	/** Ban a whole organization from the bot by their org id */
@@ -599,10 +506,9 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	): void {
 		try {
 			$msg = $this->banOrg($orgId, $duration ? $duration() : null, $context->char->name, $reason);
-			$msg ??= 'The system is currently not ready to process bans.';
-			$context->reply($msg);
+			$context->reply($msg ?? B::error('The system is currently not ready to process bans.'));
 		} catch (Throwable $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 		}
 	}
 
@@ -621,37 +527,42 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	): void {
 		try {
 			$msg = $this->banOrg($orgId, $duration ? $duration() : null, $context->char->name, 'No reason given');
-			$msg ??= 'The system is currently not ready to process bans.';
-			$context->reply($msg);
+			$context->reply($msg ?? B::error('The system is currently not ready to process bans.'));
 		} catch (Throwable $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 		}
 	}
 
-	/** @param iterable<Organization> $orgs */
-	public function formatOrgsToBan(iterable $orgs, ?string $duration, string $reason): string {
-		$blob = '';
-		$banCmd = "/tell <myname> orgban add %d reason {$reason}";
-		if (isset($duration)) {
-			$banCmd = "/tell <myname> orgban add %d {$duration} reason {$reason}";
-		}
+	/**
+	 * A list of orgs, each with a link to ban it
+	 *
+	 * @param iterable<Organization> $orgs
+	 */
+	public function formatOrgsToBan(iterable $orgs, ?string $duration, string $reason): Content {
+		$banCmd = isset($duration) ? "orgban add %d {$duration} reason {$reason}" : "orgban add %d reason {$reason}";
+		$list = B::ul();
 		foreach ($orgs as $org) {
-			$addLink = Text::makeChatcmd('ban', sprintf($banCmd, $org->id));
-			$blob .= $org->faction->inColor($org->name) . " ({$org->id}) - {$org->num_members} members [{$addLink}]\n\n";
+			$list->addItem(B::format(
+				'{org} ({id}) - {members} [{ban}]',
+				org: B::style($org->faction->lower(), $org->name),
+				id: $org->id,
+				members: B::count($org->num_members, 'member'),
+				ban: B::cmd(sprintf($banCmd, $org->id), 'ban'),
+			));
 		}
-		return $blob;
+		return $list;
 	}
 
-	public function banOrg(int $orgId, ?string $duration, string $bannedBy, string $reason): ?string {
+	/** Ban the org $orgId and say what happened, or null if the bot is not ready yet */
+	public function banOrg(int $orgId, ?string $duration, string $bannedBy, string $reason): ?InlineContent {
 		if ($this->orgIsBanned($orgId)) {
-			return '<highlight>' . $this->orgbanlist[$orgId]->org_name.
-				'<end> is already banned.';
+			return B::formatError('<strong>{org}</strong> is already banned.', org: $this->orgbanlist[$orgId]->org_name);
 		}
 		$endDate = null;
 		if (isset($duration)) {
 			$durationInSecs = Util::parseTime($duration);
 			if ($durationInSecs === 0) {
-				return "<highlight>{$duration}<end> is not a valid duration.";
+				return B::formatError('<kbd>{duration}</kbd> is not a valid duration.', duration: $duration);
 			}
 			$endDate = time() + $durationInSecs;
 		}
@@ -678,17 +589,20 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		if (!$this->orgIsBanned($orgId)) {
 			$guild = $this->guildManager->byId($orgId);
 			if (!isset($guild)) {
-				$context->reply("<highlight>{$orgId}<end> is not a valid org id.");
+				$context->reply(B::formatError('<kbd>{id}</kbd> is not a valid org id.', id: $orgId));
 				return;
 			}
-			$context->reply($guild->getColorName() . ' is currently not banned.');
+			$context->reply(B::formatError(
+				'{org} is currently not banned.',
+				org: B::style($guild->orgside->lower(), $guild->orgname),
+			));
 			return;
 		}
 		$ban = $this->orgbanlist[$orgId];
 		$this->db->table(BannedOrg::getTable())
 			->where('org_id', $orgId)
 			->delete();
-		$context->reply("Removed <highlight>{$ban->org_name}<end> from the banlist.");
+		$context->reply(B::formatSuccess('Removed <strong>{org}</strong> from the banlist.', org: $ban->org_name));
 		unset($this->orgbanlist[$orgId]);
 	}
 
@@ -754,7 +668,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		]);
 	}
 
-	protected function addOrgToBanlist(BannedOrg $ban): ?string {
+	protected function addOrgToBanlist(BannedOrg $ban): ?InlineContent {
 		$this->orgbanlist[$ban->org_id] = $ban;
 		if (!$this->chatBot->isReady()) {
 			return null;
@@ -768,8 +682,11 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		}
 		// @phpstan-ignore isset.initializedProperty
 		if (!isset($this->orgbanlist[$ban->org_id])) {
-			return "Not adding <highlight>{$ban->org_name}<end> to the banlist, ".
-				'because they were unbanned before we finished looking up data.';
+			return B::formatError(
+				'Not adding <strong>{org}</strong> to the banlist, '.
+				'because they were unbanned before we finished looking up data.',
+				org: $ban->org_name,
+			);
 		}
 		$this->orgbanlist[$ban->org_id] = $ban;
 		// Kick all org members from our private chat
@@ -784,7 +701,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 				}
 			}
 		}
-		return "Added <highlight>{$ban->org_name}<end> to the banlist.";
+		return B::formatSuccess('Added <strong>{org}</strong> to the banlist.', org: $ban->org_name);
 	}
 
 	/** This helper method bans player with given arguments. */
@@ -800,20 +717,22 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		foreach ($toBan as $charName) {
 			$charId = $this->chatBot->getUid($charName);
 			if (!isset($charId)) {
-				$msgs []= "Character <highlight>{$charName}<end> does not exist.";
+				$msgs []= B::formatError('Character <strong>{name}</strong> does not exist.', name: $charName);
 				$numErrors++;
 				continue;
 			}
 
 			if ($this->isBanned($charId)) {
-				$msgs []= "Character <highlight>{$charName}<end> is already banned.";
+				$msgs []= B::formatError('Character <strong>{name}</strong> is already banned.', name: $charName);
 				$numErrors++;
 				continue;
 			}
 
 			if ($this->accessManager->compareCharacterAccessLevels($sender, $charName) <= 0) {
-				$msgs []= "You must have an access level higher than <highlight>{$charName}<end> ".
-					'to perform this action.';
+				$msgs []= B::formatError(
+					'You must have an access level higher than <strong>{name}</strong> to perform this action.',
+					name: $charName,
+				);
 				$numErrors++;
 				continue;
 			}
@@ -849,5 +768,51 @@ class BanController extends ModuleInstance implements ImporterInterface {
 			}
 		}
 		return new BanResult(success: $numSuccess > 0, messages: $msgs);
+	}
+
+	/**
+	 * Ban $who for $length seconds (null: forever), and tell the sender and,
+	 * if the setting says so, $who what happened
+	 */
+	private function banAndReport(CmdContext $context, string $who, ?int $length, string $reason): void {
+		$banResult = $this->banPlayer($who, $context->char->name, $length, $reason, $context);
+		if (count($banResult->messages)) {
+			$context->reply(B::join($banResult->messages, separator: B::br()));
+		}
+		if (!$banResult->success) {
+			return;
+		}
+
+		$duration = isset($length) ? B::format(' for {duration}', duration: B::duration($length)) : null;
+		$permanently = isset($length) ? '' : 'permanently ';
+		$context->reply(B::formatSuccess(
+			'You have {permanently}banned <strong>{who}</strong> from this bot{duration}.',
+			permanently: $permanently,
+			who: $who,
+			duration: $duration,
+		));
+		if (!$this->notifyBannedPlayer) {
+			return;
+		}
+		$this->chatBot->sendMassTell(
+			B::format(
+				'You have been {permanently}banned from this bot by <strong>{sender}</strong>{duration}.{reason}',
+				permanently: $permanently,
+				sender: $context->char->name,
+				duration: $duration,
+				reason: ($reason !== '') ? B::format(' Reason: {reason}', reason: $reason) : null,
+			),
+			$who
+		);
+	}
+
+	/** Tell $who that they were unbanned, if the setting says so */
+	private function notifyUnban(CmdContext $context, string $who): void {
+		if ($this->notifyBannedPlayer) {
+			$this->chatBot->sendMassTell(
+				B::format('You have been unbanned from this bot by {sender}.', sender: $context->char->name),
+				$who
+			);
+		}
 	}
 }

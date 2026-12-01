@@ -2,12 +2,10 @@
 
 namespace Nadybot\Core\Modules\BAN;
 
+use AO\Markup\InlineContent;
+
 class BanResult {
-	/**
-	 * @param string[] $messages
-	 *
-	 * @psalm-param list<string> $messages
-	 */
+	/** @param list<InlineContent> $messages */
 	public function __construct(
 		public bool $success,
 		public array $messages,
