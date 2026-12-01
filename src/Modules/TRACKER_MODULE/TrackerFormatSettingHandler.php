@@ -2,7 +2,8 @@
 
 namespace Nadybot\Modules\TRACKER_MODULE;
 
-use Nadybot\Core\{Attributes as NCA, Text};
+use AO\Markup\{Build as B, Content, InlineContent};
+use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\DBSchema\Player;
 use Nadybot\Core\SettingHandlers\SettingHandler;
 use Nadybot\Core\Types\{Faction, Profession};
@@ -16,55 +17,59 @@ class TrackerFormatSettingHandler extends SettingHandler {
 	private TrackerController $trackerController;
 
 	/** Get a displayable representation of the setting */
-	public function displayValue(string $sender): string {
-		$player = $this->getDummyPlayer();
-		return $this->trackerController->getLogMessage($player, 'Nady', $this->row->value ?? '');
+	public function displayValue(string $sender): InlineContent {
+		return $this->example($this->row->value ?? '');
 	}
 
 	/** Describe the valid values for this setting */
-	public function getDescription(): string {
-		$msg = "For this setting you can set any text using some pre-defined keywords\n".
-			"that will be replaced with the actual data from the player:\n\n".
-			"<tab><highlight>{faction}<end>: The faction in lower case: clan, neutral, omni\n".
-			"<tab><highlight>{Faction}<end>: The faction, first char uppercase: Clan, Neutral, Omni\n".
-			"<tab><highlight>{FACTION}<end>: The faction in upper case: CLAN, NEUTRAL, OMNI\n".
-			"<tab><highlight>{name}<end>: The name of the character\n".
-			"<tab><highlight>{profession}<end>: The profession of the character\n".
-			"<tab><highlight>{prof}<end>: The short profession of the character\n".
-			"<tab><highlight>{level}<end>: The level and alien level in color: <highlight>220<end>/<green>30<end>\n".
-			"<tab><highlight>{org}<end>: Name of the organization, or &lt;no org&gt; if none\n".
-			"<tab><highlight>{org_rank}<end>: The rank in the organization, or &lt;no rank&gt; if none\n".
-			"<tab><highlight>{breed}<end>: The breed of the character\n".
-			"<tab><highlight>{gender}<end>: The character's gender in lowercase\n".
-			"<tab><highlight>{Gender}<end>: The character's gender, first letter uppercase\n".
-			"<tab><highlight>{tl}<end>: The character's title level\n\n".
-			"<tab><highlight>{dimension}<end>: The character's play dimension\n\n".
-			"You can change it manually with the command\n\n".
-			"/tell <myname> settings save {$this->row->name} &lt;new format&gt;\n\n".
-			"Or you can choose from one of the predefined options\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		$keywords = [
+			'faction' => 'The faction in lower case: clan, neutral, omni',
+			'Faction' => 'The faction, first char uppercase: Clan, Neutral, Omni',
+			'FACTION' => 'The faction in upper case: CLAN, NEUTRAL, OMNI',
+			'name' => 'The name of the character',
+			'profession' => 'The profession of the character',
+			'prof' => 'The short profession of the character',
+			'level' => B::format('The level and alien level in color: <strong>220</strong>/<green>30</green>'),
+			'org' => 'Name of the organization, or <no org> if none',
+			'org_rank' => 'The rank in the organization, or <no rank> if none',
+			'breed' => 'The breed of the character',
+			'gender' => "The character's gender in lowercase",
+			'Gender' => "The character's gender, first letter uppercase",
+			'tl' => "The character's title level",
+			'dimension' => "The character's play dimension",
+		];
+		$list = B::ul();
+		foreach ($keywords as $keyword => $description) {
+			$list->addItem(B::format('<strong>{keyword}</strong>: {description}', keyword: "{{$keyword}}", description: $description));
+		}
+		return B::document(
+			B::p('For this setting you can set any text using some pre-defined keywords '.
+				'that will be replaced with the actual data from the player:'),
+			$list,
+			B::aoxml(
+				"You can change it manually with the command\n\n{syntax}\n\n".
+				'Or you can choose from one of the predefined options',
+				syntax: $this->saveSyntax('new format'),
+			),
+		);
 	}
 
 	/** Get all options for this setting or null if no options are available */
-	public function getOptions(): ?string {
+	public function getOptions(): ?Content {
 		if (!strlen($this->row->options??'')) {
 			return null;
 		}
-		$options = explode(';', $this->row->options??'');
-		$msg = "<header2>Predefined Options<end>\n";
-
-		$player = $this->getDummyPlayer();
-		foreach ($options as $example) {
-			$selectLink = Text::makeChatcmd(
-				'select',
-				"/tell <myname> settings save {$this->row->name} {$example}",
-			);
-			$msg .= '<tab>'.
-				$this->trackerController->getLogMessage($player, 'Nady', $example).
-				" [{$selectLink}]\n".
-				'<tab>Code: <highlight>' . htmlentities($example). "<end>\n\n";
+		$labels = [];
+		foreach (explode(';', $this->row->options??'') as $format) {
+			$labels[$format] = $this->example($format);
 		}
-		return $msg;
+		return B::section('Predefined Options')->add($this->choice($labels));
+	}
+
+	/** A log message of the format $format for an example character */
+	private function example(string $format): InlineContent {
+		return $this->inlineBbml($this->trackerController->getLogMessage($this->getDummyPlayer(), 'Nady', $format));
 	}
 
 	private function getDummyPlayer(): Player {

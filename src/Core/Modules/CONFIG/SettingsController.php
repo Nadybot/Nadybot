@@ -2,6 +2,8 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Export\PlainExporter;
 use Exception;
 use Nadybot\Core\{
 	AccessManager,
@@ -11,12 +13,13 @@ use Nadybot\Core\{
 	CmdContext,
 	DB,
 	DBSchema\Setting,
+	Exceptions\UserException,
 	HelpManager,
+	Markup,
 	ModuleInstance,
 	SettingHandlers\SettingHandler,
 	SettingHandlers\TemplateSettingHandler,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\SettingMode,
 	Types\Status,
@@ -44,6 +47,9 @@ class SettingsController extends ModuleInstance {
 	#[NCA\Inject]
 	private AccessManager $accessManager;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Setup]
 	public function setup(): void {
 		$this->settingManager->upload();
@@ -56,37 +62,36 @@ class SettingsController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('settings')]
 	public function settingsCommand(CmdContext $context): void {
-		$blob = "Changing any of these settings will take effect immediately. Please note that some of these settings are read-only and cannot be changed.\n\n";
+		$window = B::window('Bot Settings')->add(B::p(
+			'Changing any of these settings will take effect immediately. '.
+			'Please note that some of these settings are read-only and cannot be changed.'
+		));
 
 		$data = $this->db->table(Setting::getTable())
 			->orderBy('module')
 			->asObj(Setting::class);
-		$currentModule = '';
-		foreach ($data as $row) {
-			if ($row->module !== $currentModule) {
-				$blob .= "\n<pagebreak><header2>".str_replace('_', ' ', $row->module??'')."<end>\n";
-				$currentModule = $row->module;
-			}
-			$blob .= '<tab>' . ($row->description??'No description given');
 
+		/** @var array<string,\AO\Markup\Builder\ListBuilder> */
+		$modules = [];
+		foreach ($data as $row) {
+			$module = $row->module ?? '';
+			$list = $modules[$module] ??= B::ul();
+			$item = B::text($this->multiline($row->description ?? 'No description given'));
 			if ($row->mode === SettingMode::Edit) {
-				$editLink = Text::makeChatcmd('Modify', "/tell <myname> settings change {$row->name}");
-				$blob .= " ({$editLink})";
+				$item = B::format('{description} ({modify})', description: $item, modify: B::cmd("settings change {$row->name}", 'Modify'));
 			}
 
 			$settingHandler = $this->settingManager->getSettingHandler($row);
 			if ($settingHandler instanceof SettingHandler) {
-				if ($settingHandler->canViewValue($context)) {
-					$blob .= ': ' . $settingHandler->displayValue($context->char->name);
-				} else {
-					$blob .= ': <highlight>********<end>';
-				}
+				$item = B::format('{item}: {value}', item: $item, value: $this->visibleValue($settingHandler, $context));
 			}
-			$blob .= "\n";
+			$list->addItem($item);
+		}
+		foreach ($modules as $module => $list) {
+			$window->add(B::pagebreak(), B::section(str_replace('_', ' ', $module))->add($list));
 		}
 
-		$msg = Text::makeBlob('Bot Settings', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** See info about a setting and its allowed values */
@@ -102,40 +107,40 @@ class SettingsController extends ModuleInstance {
 			->where('name', $settingName)
 			->firstObj(Setting::class);
 		if ($row === null) {
-			$msg = "Could not find setting <highlight>{$settingName}<end>.";
-			$context->reply($msg);
+			$context->reply(B::error(B::format('Could not find setting <kbd>{name}</kbd>.', name: $settingName)));
 			return;
 		}
 		$settingHandler = $this->settingManager->getSettingHandler($row);
 		if (!isset($settingHandler)) {
-			$context->reply("There is no setting handler for <highlight>{$row->type}<end> defined.");
+			$context->reply(B::error(B::format('There is no setting handler for <strong>{type}</strong> defined.', type: $row->type)));
 			return;
 		}
-		$blob = "<header2>Basic Info<end>\n";
-		$blob .= "<tab>Name: <highlight>{$row->name}<end>\n";
-		$blob .= "<tab>Module: <highlight>{$row->module}<end>\n";
-		$blob .= "<tab>Description: <highlight>{$row->description}<end>\n";
-		$currentValue = '<highlight>********<end>';
-		if ($settingHandler->canViewValue($context)) {
-			$currentValue = $settingHandler->displayValue($context->char->name);
-		}
-		$blob .= "<tab>Current Value: {$currentValue}\n";
+		$info = B::dl()
+			->addField('Name', $row->name)
+			->addField('Module', $row->module ?? '')
+			->addField('Description', $this->multiline($row->description ?? ''))
+			->addField('Current Value', $this->visibleValue($settingHandler, $context));
 		if ($settingHandler instanceof TemplateSettingHandler) {
-			$blob .= '<tab>Raw value: <highlight>' . htmlentities($settingHandler->getData()->value ?? '<empty>') . "<end>\n";
+			$info->addField('Raw value', $settingHandler->getData()->value ?? '<empty>');
 		}
-		$blob .= "\n";
-		$blob .= $settingHandler->getDescription();
-		$blob .= $settingHandler->getOptions()??'';
+		try {
+			$options = $settingHandler->getOptions();
+		} catch (UserException $e) {
+			$options = B::section('Predefined Options', $this->markup->error($e->markup));
+		}
+		$window = B::window("Settings Info for {$settingName}")->add(
+			B::section('Basic Info')->add($info),
+			$settingHandler->getDescription(),
+			$options,
+		);
 
 		// show help topic if there is one
-		$help = $this->helpManager->find($settingName, $context->char->name);
+		$help = $this->helpManager->findDocument($settingName, $context->char->name);
 		if ($help !== null) {
-			$blob .= "\n\n<header2>Help ({$settingName})<end>\n\n" . $help;
+			$window->add(B::section("Help ({$settingName})", $help));
 		}
 
-		$msg = Text::makeBlob("Settings Info for {$settingName}", $blob);
-
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Set &lt;setting&gt; to &lt;new value&gt; and save it */
@@ -152,44 +157,62 @@ class SettingsController extends ModuleInstance {
 			->where('name', $name)
 			->firstObj(Setting::class);
 		if ($setting === null) {
-			$msg = "Could not find setting <highlight>{$name}<end>.";
-			$context->reply($msg);
+			$context->reply(B::error(B::format('Could not find setting <kbd>{name}</kbd>.', name: $name)));
 			return;
 		}
 		if ($setting->mode === SettingMode::NoEdit) {
-			$msg = "Setting <highlight>{$name}<end> is read-only and cannot be changed.";
-			$context->reply($msg);
+			$context->reply(B::error(B::format('Setting <strong>{name}</strong> is read-only and cannot be changed.', name: $name)));
 			return;
 		}
 		if (!$this->accessManager->checkAccess($context->char->name, $setting->access_level??AccessLevel::Superadmin)) {
-			$msg = "You don't have the necessary rights to change this setting.";
-			$context->reply($msg);
+			$context->reply(B::error("You don't have the necessary rights to change this setting."));
 			return;
 		}
 		$settingHandler = $this->settingManager->getSettingHandler($setting);
 		if (!isset($settingHandler)) {
-			$msg = "The setting <highlight>{$setting->name}<end> uses an unsupported type.";
-			$context->reply($msg);
+			$context->reply(B::error(B::format('The setting <strong>{name}</strong> uses an unsupported type.', name: $setting->name)));
 			return;
 		}
 		try {
 			$newValueToSave = $settingHandler->save($newValue);
-			$niceSavedValue = htmlentities($newValueToSave);
-			if ($this->settingManager->save($name, $newValueToSave)) {
-				$settingHandler->getData()->value = $newValueToSave;
-				$dispValue = $settingHandler->displayValue($context->char->name);
-				$savedValue = '<highlight>' . htmlspecialchars($newValue) . '<end>';
-				if ($savedValue !== $dispValue) {
-					$msg = "Setting <highlight>{$name}<end> has been saved with new value {$dispValue} (<highlight>{$niceSavedValue}<end>).";
-				} else {
-					$msg = "Setting <highlight>{$name}<end> has been saved with new value {$dispValue}.";
-				}
-			} else {
-				$msg = "Error! Setting <highlight>{$name}<end> could not be saved.";
-			}
+		} catch (UserException $e) {
+			$context->reply($this->markup->error($e->markup));
+			return;
 		} catch (Exception $e) {
-			$msg = $e->getMessage();
+			$context->reply(B::error($e->getMessage()));
+			return;
 		}
-		$context->reply($msg);
+		if (!$this->settingManager->save($name, $newValueToSave)) {
+			$context->reply(B::error(B::format('Setting <strong>{name}</strong> could not be saved.', name: $name)));
+			return;
+		}
+		$settingHandler->getData()->value = $newValueToSave;
+		$dispValue = $settingHandler->displayValue($context->char->name);
+		if ($this->plain($dispValue) !== $newValueToSave) {
+			$dispValue = B::format('{shown} (<strong>{raw}</strong>)', shown: $dispValue, raw: $newValueToSave);
+		}
+		$context->reply(B::success(B::format(
+			'Setting <strong>{name}</strong> has been saved with new value {value}.',
+			name: $name,
+			value: $dispValue,
+		)));
+	}
+
+	/** The value of a setting, or stars if the user must not see it */
+	private function visibleValue(SettingHandler $settingHandler, CmdContext $context): InlineContent {
+		if (!$settingHandler->canViewValue($context)) {
+			return B::strong('*********');
+		}
+		return $settingHandler->displayValue($context->char->name);
+	}
+
+	/** A text with line breaks */
+	private function multiline(string $text): InlineContent {
+		return B::join(explode("\n", $text), separator: B::br());
+	}
+
+	/** The text of some content, without formatting */
+	private function plain(Content $content): string {
+		return trim((new PlainExporter())->export(B::document($content), $this->markup->context()));
 	}
 }

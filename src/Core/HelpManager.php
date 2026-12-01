@@ -155,8 +155,8 @@ class HelpManager {
 			}
 			if ($accessLevel->atLeast($row->access_level)) {
 				$aliases = $this->configController->getAliasInfo($row->name);
-				if ($aliases !== '') {
-					$parts []= $this->markup->importBbml($aliases);
+				if (isset($aliases)) {
+					$parts []= $aliases;
 				}
 				$parts []= $this->readHelpFile($row->file);
 				$shown[$row->file] = true;

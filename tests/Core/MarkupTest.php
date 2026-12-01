@@ -239,6 +239,20 @@ class MarkupTest extends TestCase {
 		$this->assertNull($this->markup->inlineBbml('<a href="text://x">popup</a>'));
 	}
 
+	// ─── error() ────────────────────────────────────────────────
+
+	#[Test]
+	public function errorMarksStringsAndInlineContent(): void {
+		$this->assertSame(
+			['<font color=#FF0000>× You must be <font color=#FFFFFF>Clan</font>.</font>'],
+			$this->markup->aoml($this->markup->error('You must be <highlight>Clan<end>.'))
+		);
+		$this->assertSame(
+			['<font color=#FF0000>× Oops</font>'],
+			$this->markup->aoml($this->markup->error(B::text('Oops')))
+		);
+	}
+
 	// ─── dates ──────────────────────────────────────────────────
 
 	#[Test]

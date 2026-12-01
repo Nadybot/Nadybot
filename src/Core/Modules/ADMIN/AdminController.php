@@ -275,7 +275,7 @@ class AdminController extends ModuleInstance {
 	 */
 	private function remove(string $who, string $sender, CommandReply $sendto, int $intlevel, string $rank): bool {
 		if (!$this->adminManager->checkExisting($who, $intlevel)) {
-			$sendto->reply(B::format('<strong>{who}</strong> is not {rank}.', who: $who, rank: $rank));
+			$sendto->reply(B::error(B::format('<strong>{who}</strong> is not {rank}.', who: $who, rank: $rank)));
 			return false;
 		}
 
@@ -293,7 +293,7 @@ class AdminController extends ModuleInstance {
 			));
 		}
 
-		$sendto->reply(B::format('<strong>{who}</strong> has been removed as {rank}.', who: $who, rank: $rank));
+		$sendto->reply(B::success(B::format('<strong>{who}</strong> has been removed as {rank}.', who: $who, rank: $rank)));
 		$this->chatBot->sendTell(
 			B::format('You have been removed as {rank} by <strong>{sender}</strong>.', rank: $rank, sender: $sender),
 			$who
@@ -318,12 +318,12 @@ class AdminController extends ModuleInstance {
 	 */
 	private function add(string $who, string $sender, CommandReply $sendto, int $intlevel, string $rank): bool {
 		if ($this->chatBot->getUid($who) === null) {
-			$sendto->reply(B::format('Character <kbd>{who}</kbd> does not exist.', who: $who));
+			$sendto->reply(B::error(B::format('Character <kbd>{who}</kbd> does not exist.', who: $who)));
 			return false;
 		}
 
 		if ($this->adminManager->checkExisting($who, $intlevel)) {
-			$sendto->reply(B::format('<strong>{who}</strong> is already {rank}.', who: $who, rank: $rank));
+			$sendto->reply(B::error(B::format('<strong>{who}</strong> is already {rank}.', who: $who, rank: $rank)));
 			return false;
 		}
 
@@ -333,22 +333,22 @@ class AdminController extends ModuleInstance {
 		}
 
 		if (!$this->checkAltsInheritAdmin($who)) {
-			$sendto->reply(B::format(
-				"<red>WARNING</red>: {who} is not a main. This command did NOT affect {who}'s access level ".
+			$sendto->reply(B::error(B::format(
+				"{who} is not a main. This command did NOT affect {who}'s access level ".
 				'and no action was performed.',
 				who: $who,
-			));
+			)));
 			return false;
 		}
 
 		$action = $this->adminManager->addToLists($who, $intlevel, $sender);
 
-		$sendto->reply(B::format(
+		$sendto->reply(B::success(B::format(
 			'<strong>{who}</strong> has been {action} to {rank}.',
 			who: $who,
 			action: $action->value,
 			rank: $rank,
-		));
+		)));
 		$this->chatBot->sendTell(
 			B::format(
 				'You have been {action} to {rank} by <strong>{sender}</strong>.',
@@ -363,10 +363,10 @@ class AdminController extends ModuleInstance {
 
 	/** The reply if $who has at least the access level of the one changing it */
 	private function accessLevelTooLow(string $who): InlineContent {
-		return B::format(
+		return B::error(B::format(
 			'You must have a higher access level than <strong>{who}</strong> in order to change his access level.',
 			who: $who,
-		);
+		));
 	}
 
 	/**

@@ -135,9 +135,9 @@ class BuddylistController extends ModuleInstance {
 		$name = $who();
 
 		if (true === $this->buddylistManager->addName($name, $type)) {
-			$context->reply(B::format('<strong>{name}</strong> added to the buddy list successfully.', name: $name));
+			$context->reply(B::success(B::format('<strong>{name}</strong> added to the buddy list successfully.', name: $name)));
 		} else {
-			$context->reply(B::format('Could not add <strong>{name}</strong> to the buddy list.', name: $name));
+			$context->reply(B::error(B::format('Could not add <strong>{name}</strong> to the buddy list.', name: $name)));
 		}
 	}
 
@@ -155,7 +155,7 @@ class BuddylistController extends ModuleInstance {
 			$this->chatBot->aoClient->buddyRemove($uid);
 		}
 
-		$context->reply(B::format('All characters have been removed from the buddy list.'));
+		$context->reply(B::success(B::format('All characters have been removed from the buddy list.')));
 	}
 
 	/**
@@ -173,9 +173,9 @@ class BuddylistController extends ModuleInstance {
 		$name = $who();
 
 		if ($this->buddylistManager->remove($name, $type)) {
-			$context->reply(B::format('<strong>{name}</strong> removed from the buddy list successfully.', name: $name));
+			$context->reply(B::success(B::format('<strong>{name}</strong> removed from the buddy list successfully.', name: $name)));
 		} else {
-			$context->reply(B::format('Could not remove <strong>{name}</strong> from the buddy list.', name: $name));
+			$context->reply(B::error(B::format('Could not remove <strong>{name}</strong> from the buddy list.', name: $name)));
 		}
 	}
 
@@ -250,7 +250,7 @@ class BuddylistController extends ModuleInstance {
 			return;
 		}
 		if ($this->buddylistManager->isRebalancing()) {
-			$context->reply(B::format('There is already a rebalance in progress.'));
+			$context->reply(B::error(B::format('There is already a rebalance in progress.')));
 			return;
 		}
 		$this->buddylistManager->rebalance($context);

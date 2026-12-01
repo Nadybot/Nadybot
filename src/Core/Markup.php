@@ -19,7 +19,7 @@ use AO\Markup\Widget\WidgetRegistry;
 use DateTimeZone;
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Config\BotConfig;
-use Nadybot\Core\{Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage};
+use Nadybot\Core\{Markup\MessageStyles, Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage, Types\Dimension};
 use Psr\Log\LoggerInterface;
 
 /**
@@ -175,17 +175,12 @@ final class Markup {
 	 * @return list<string>
 	 */
 	public function aoml(string|Content $message, bool $renderColors=true): array {
-		// if (is_string($message)) {
-		// 	echo($message);
-		// }
 		$pageSize = $this->settingManager->getInt('max_blob_size') ?? 0;
 		if ($pageSize <= 0) {
 			return [$this->aomlUnpaginated($message, renderColors: $renderColors)];
 		}
-		$exporter = new AomlExporter();
-		$document = $this->document($message);
-		// $aoXML = (new \AO\Markup\Export\AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])));
-		// echo($aoXML . "\n");
+		$exporter = $this->aomlExporter();
+		$document = $this->styled($message);
 		$context = $this->context(colorless: !$renderColors);
 		$paginator = new Paginator();
 		return array_map(
@@ -204,8 +199,8 @@ final class Markup {
 	 * @param bool           $renderColors Set to `false` to remove colours
 	 */
 	public function aomlUnpaginated(string|Content $message, bool $renderColors=true): string {
-		return (new AomlExporter())->export(
-			$this->document($message),
+		return $this->aomlExporter()->export(
+			$this->styled($message),
 			$this->context(colorless: !$renderColors)
 		);
 	}
@@ -219,7 +214,7 @@ final class Markup {
 	 */
 	public function bbml(string|Content $message): array {
 		return [
-			(new BbmlExporter())->export($this->document($message), $this->context()),
+			(new BbmlExporter())->export($this->styled($message), $this->context()),
 		];
 	}
 
@@ -249,12 +244,12 @@ final class Markup {
 			windowIndent: $consoleLayout ? ' ' : '',
 			windowDivider: $consoleLayout ? str_repeat('-', 75) : null,
 		);
-		return $exporter->export($this->document($message), $this->context($links));
+		return $exporter->export($this->styled($message), $this->context($links));
 	}
 
 	/** One message as HTML */
 	public function html(string|Content $message): string {
-		return (new HtmlExporter())->export($this->document($message), $this->context());
+		return (new HtmlExporter())->export($this->styled($message), $this->context());
 	}
 
 	/**
@@ -267,7 +262,7 @@ final class Markup {
 	 * @return list<array<string,mixed>>
 	 */
 	public function discord(string|Content $message, ?LinkResolver $links=null): array {
-		return (new DiscordExporter())->toMessages($this->document($message), $this->context($links));
+		return (new DiscordExporter())->toMessages($this->styled($message), $this->context($links));
 	}
 
 	/**
@@ -292,6 +287,19 @@ final class Markup {
 	}
 
 	/**
+	 * A message as an error: inline content and BBML strings become <error>
+	 *
+	 * Documents cannot be put in an inline style, so they are returned as they are.
+	 */
+	public function error(string|Content $message): Content {
+		$inline = is_string($message) ? ($this->inlineBbml($message) ?? null) : $message;
+		if (!($inline instanceof InlineContent)) {
+			return $this->document($message);
+		}
+		return B::error($inline);
+	}
+
+	/**
 	 * Show dates and times in the bot's time zone, like Util::date() does
 	 *
 	 * The bot sets PHP's default time zone from its timezone setting.
@@ -303,6 +311,19 @@ final class Markup {
 			dateFormat: Util::DATE,
 			timeFormat: 'H:i T',
 		);
+	}
+
+	/** The message with <error> and <success> in the formats of the settings */
+	private function styled(string|Content $message): Document {
+		return (new MessageStyles(
+			errorFormat: $this->colors->errorFormat,
+			successFormat: $this->colors->successFormat,
+		))->transform($this->document($message), $this->context());
+	}
+
+	/** The AOML exporter for the bot's dimension: only Lost Eden can show emojis */
+	private function aomlExporter(): AomlExporter {
+		return new AomlExporter(emoji: $this->config->main->dimension === Dimension::LostEden->value);
 	}
 
 	/** The fidelity to import Nadybot's own BBML with, from the `markup_bbml_fidelity` setting */

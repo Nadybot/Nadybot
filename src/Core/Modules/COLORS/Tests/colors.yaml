@@ -23,16 +23,16 @@ groups:
           - zenburn.*<font color=#85AF81>Page header</font>
       - command: settings change default_header2_color
         name: Grab the current header2 color
-        expect: "Current Value: <font color='#FCA712'>"
+        expect: "Current Value.*<font color=#FCA712>#FCA712</font>"
       - command: theme apply amber
         name: Apply the Amber theme
         expect: Theme changed to.*amber
       - command: settings change default_header2_color
         name: Check if the colors were changed
-        expect: "Current Value: <font color='#FFFF00'>"
+        expect: "Current Value.*<font color=#FFFF00>#FFFF00</font>"
       - command: theme apply budabot
         name: Apply the Budabot theme again
         expect: Theme changed to.*budabot
       - command: settings change default_header2_color
         name: Validate the colors are back to default
-        expect: "Current Value: <font color='#FCA712'>"
+        expect: "Current Value.*<font color=#FCA712>#FCA712</font>"

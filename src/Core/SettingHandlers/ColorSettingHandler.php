@@ -2,8 +2,9 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
-use Exception;
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{Attributes as NCA, Registry, Safe};
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Modules\COLORS\ColorsController;
 
 /**
@@ -12,21 +13,34 @@ use Nadybot\Core\Modules\COLORS\ColorsController;
 #[NCA\SettingHandler('color')]
 class ColorSettingHandler extends SettingHandler {
 	/** Get a displayable representation of the setting */
-	public function displayValue(string $sender): string {
-		return ($this->row->value??'<font>') . htmlspecialchars($this->row->value??'') . '</font>';
+	public function displayValue(string $sender): InlineContent {
+		$hex = self::hexOf($this->row->value ?? '');
+		if ($hex === null) {
+			return self::emptyValue();
+		}
+		return B::color($hex, $hex);
 	}
 
 	/** Describe the valid values for this setting */
-	public function getDescription(): string {
-		$msg = "For this setting you can set any Color in the HTML Hexadecimal Color Format.\n";
-		$msg .= "You can change it manually with the command: \n\n";
-		$msg .= "/tell <myname> settings save {$this->row->name} <i>HTML-Color</i>\n\n";
-		$msg .= "Or you can choose one of the following Colors\n\n";
-		$examples = static::getExampleColors();
-		foreach ($examples as $color => $name) {
-			$msg .= "[<a href='chatcmd:///tell <myname> settings save {$this->row->name} {$color}'>Save it</a>] <font color='{$color}'>Example Text</font> ({$name})\n";
+	public function getDescription(): Content {
+		$list = B::ul();
+		foreach (static::getExampleColors() as $color => $name) {
+			$list->addItem(B::format(
+				'[{save}] {example} ({name})',
+				save: B::cmd("settings save {$this->row->name} {$color}", 'Save it'),
+				example: B::color($color, 'Example Text'),
+				name: $name,
+			));
 		}
-		return $msg;
+		return B::document(
+			B::aoxml(
+				"For this setting you can set any Color in the HTML Hexadecimal Color Format.\n".
+				"You can change it manually with the command:\n\n{syntax}\n\n".
+				'Or you can choose one of the following Colors',
+				syntax: $this->saveSyntax('HTML-Color'),
+			),
+			$list,
+		);
 	}
 
 	/** @return array<string,string> ['#CODE' => 'Name'] */
@@ -80,7 +94,7 @@ class ColorSettingHandler extends SettingHandler {
 	/**
 	 * Change this setting
 	 *
-	 * @throws \Exception when the string is not a valid HTML color
+	 * @throws UserException when the string is not a valid HTML color
 	 */
 	public function save(string $newValue): string {
 		if (Safe::pregMatches('/^#([0-9a-f]{6})$/i', $newValue)) {
@@ -88,6 +102,15 @@ class ColorSettingHandler extends SettingHandler {
 		} elseif (Safe::pregMatches("/^<font color='#[0-9a-f]{6}'>$/i", $newValue)) {
 			return $newValue;
 		}
-		throw new Exception("<highlight>{$newValue}<end> is not a valid HTML-Color (example: <i>#FF33DD</i>).");
+		throw new UserException(B::format(
+			'<kbd>{value}</kbd> is not a valid HTML-Color (example: <i>#FF33DD</i>).',
+			value: $newValue,
+		));
+	}
+
+	/** The colour "#RRGGBB" of a stored value "<font color='#RRGGBB'>" */
+	private static function hexOf(string $value): ?string {
+		$matches = Safe::pregMatch('/#([0-9a-f]{6})/i', $value);
+		return isset($matches[1]) ? '#' . strtoupper($matches[1]) : null;
 	}
 }

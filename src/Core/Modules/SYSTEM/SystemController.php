@@ -463,10 +463,10 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	public function checkaccessOtherCommand(CmdContext $context, PCharacter $character): void {
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
-			$context->reply(B::format(
+			$context->reply(B::error(B::format(
 				'Character <kbd>{name}</kbd> does not exist.',
 				name: (string)$character
-			));
+			)));
 			return;
 		}
 		$accessLevel = $this->accessManager->getAccessLevelForCharacter($character());
@@ -499,7 +499,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 
 		$context->reply("Chat queue has been cleared of <highlight>{$numDeleted}<end> messages.");
 		*/
-		$context->reply(B::format('This command is currently unsupported'));
+		$context->reply(B::error(B::format('This command is currently unsupported')));
 	}
 
 	/** Execute multiple commands at once, separated by pipes. */
@@ -559,7 +559,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		$name = $name();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$context->reply(B::format('Character <kbd>{name}</kbd> does not exist.', name: $name));
+			$context->reply(B::error(B::format('Character <kbd>{name}</kbd> does not exist.', name: $name)));
 			return;
 		}
 
@@ -574,11 +574,11 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		);
 		$this->commandManager->syncProcessCmd($newContext);
 
-		$context->reply(B::format(
+		$context->reply(B::success(B::format(
 			'Command <strong>{cmd}</strong> has been sent to <strong>{name}</strong>.',
 			cmd: $cmd,
 			name: $name,
-		));
+		)));
 	}
 
 	/** Show your current config file with sensitive information removed */
@@ -600,9 +600,9 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	#[NCA\HandlesCommand('upgradeconfig')]
 	public function upgradeConfigCommand(CmdContext $context): void {
 		if (!$context->isDM()) {
-			$context->reply(B::format(
+			$context->reply(B::error(B::format(
 				'For security reasons, this command only works in tells'
-			));
+			)));
 			return;
 		}
 		Confidential::$active = false;

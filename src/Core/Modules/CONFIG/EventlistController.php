@@ -2,13 +2,13 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	DBSchema\EventCfg,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -41,33 +41,28 @@ class EventlistController extends ModuleInstance {
 		$count = $data->count();
 
 		if ($count === 0) {
-			$msg = "No events of type <highlight>{$eventType}<end> found.";
-			$context->reply($msg);
+			$context->reply(B::error(B::format('No events of type <kbd>{type}</kbd> found.', type: $eventType ?? '')));
 			return;
 		}
-		$blob = '';
-		$lastType = '';
+
+		/** @var array<string,list<\AO\Markup\InlineContent>> */
+		$types = [];
 		foreach ($data as $row) {
-			$on = Text::makeChatcmd('ON', "/tell <myname> config event {$row->type} {$row->file} enable all");
-			$off = Text::makeChatcmd('OFF', "/tell <myname> config event {$row->type} {$row->file} disable all");
-
-			if ($row->status === Status::Enabled) {
-				$status = '<on>Enabled<end>';
-			} else {
-				$status = '<off>Disabled<end>';
-			}
-
-			if ($lastType !== $row->type) {
-				$blob .= "<pagebreak>\n<header2>{$row->type}<end>\n";
-				$lastType = $row->type;
-			}
-			$blob .= "<tab>{$on}  {$off}  {$row->module} ({$status})";
-			if ($row->description !== '') {
-				$blob .= " - {$row->description}\n";
-			}
+			$types[$row->type] ??= [];
+			$types[$row->type] []= B::format(
+				'{on} {off} {module} ({status}){description}',
+				on: B::cmd("config event {$row->type} {$row->file} enable all", 'ON'),
+				off: B::cmd("config event {$row->type} {$row->file} disable all", 'OFF'),
+				module: $row->module,
+				status: ($row->status === Status::Enabled) ? B::on('Enabled') : B::off('Disabled'),
+				description: ($row->description !== '') ? " - {$row->description}" : null,
+			);
+		}
+		$window = B::window("Event List ({$count})");
+		foreach ($types as $type => $lines) {
+			$window->add(B::section($type)->add(B::p(B::join($lines, separator: B::br()))));
 		}
 
-		$msg = Text::makeBlob("Event List ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -10,7 +11,6 @@ use Nadybot\Core\{
 	CommandManager,
 	DBSchema\CmdCfg,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -38,7 +38,7 @@ class CommandlistController extends ModuleInstance {
 		if (isset($accessLevel)) {
 			$alEnum = AccessLevel::tryFromName($accessLevel);
 			if (!isset($alEnum)) {
-				$context->reply("Unknown access level <highlight>{$accessLevel}<end>.");
+				$context->reply(B::error(B::format('Unknown access level <kbd>{al}</kbd>.', al: $accessLevel)));
 				return;
 			}
 			$cmds = $cmds->filter(static function (CmdCfg $cmd) use ($alEnum): bool {
@@ -61,37 +61,51 @@ class CommandlistController extends ModuleInstance {
 			$numEnabled = $perms->where('enabled', true)->count();
 			$numDisabled = $perms->where('enabled', false)->count();
 
-			$links = '';
+			$links = null;
 			if ($isMod) {
-				$onLink = '<black>[on]<end>';
-				if ($numDisabled > 0) {
-					$onLink = '[' . Text::makeChatcmd('on', "/tell <myname> config cmd {$cmd->cmd} enable all") . ']';
-				}
-				$offLink = '<black>[off]<end>';
-				if ($numEnabled > 0) {
-					$offLink = '[' . Text::makeChatcmd('off', "/tell <myname> config cmd {$cmd->cmd} disable all") . ']';
-				}
-				$rightsLink = Text::makeChatcmd('rights', "/tell <myname> config cmd {$cmd->cmd}");
-				$links = "[{$rightsLink}]  {$onLink}  {$offLink}";
+				$links = B::format(
+					'[{rights}] {on} {off} ',
+					rights: B::cmd("config cmd {$cmd->cmd}", 'rights'),
+					on: self::toggleLink("config cmd {$cmd->cmd} enable all", 'on', $numDisabled > 0),
+					off: self::toggleLink("config cmd {$cmd->cmd} disable all", 'off', $numEnabled > 0),
+				);
 			}
 			$status = [];
 			foreach ($sets as $set) {
 				if (!isset($cmd->permissions[$set->name])) {
-					$status []= "<black>{$set->letter}<end>";
+					$status []= '_';
 				} elseif ($cmd->permissions[$set->name]->enabled) {
-					$status []= "<on>{$set->letter}<end>";
+					$status []= B::on($set->letter);
 				} else {
-					$status []= "<off>{$set->letter}<end>";
+					$status []= B::off($set->letter);
 				}
 			}
 
-			$lines []= "{$links}  [" . implode('|', $status) . "] <highlight>{$cmd->cmd}<end>: {$cmd->description}";
+			$lines []= B::format(
+				'{links}[{status}] <strong>{cmd}</strong>: {description}',
+				links: $links,
+				status: B::join($status, separator: '|'),
+				cmd: $cmd->cmd,
+				description: $cmd->description,
+			);
 		}
 
-		$msg = Text::makeBlob(
-			'Command List (' . $cmds->count() . ')',
-			implode("\n<pagebreak>", $lines)
+		$context->reply(
+			B::window('Command List (' . $cmds->count() . ')')
+				->add(B::p(B::join($lines, separator: B::br())))
+				->asDocument()
 		);
-		$context->reply($msg);
+	}
+
+	/**
+	 * A link "[label]" to $command, or the same, invisible, if it is not available
+	 *
+	 * Both have the same width, so the columns stay aligned.
+	 */
+	public static function toggleLink(string $command, string $label, bool $available): InlineContent {
+		if (!$available) {
+			return B::cmd($command, "[{$label}]", unavailable: true);
+		}
+		return B::format('[{link}]', link: B::cmd($command, $label));
 	}
 }

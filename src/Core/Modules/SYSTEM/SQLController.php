@@ -49,7 +49,7 @@ class SQLController extends ModuleInstance {
 
 		try {
 			$success = $capsule->getConnection()->unprepared($sql);
-			$msg = B::format($success ? 'Query run successfully.' : 'Query run successfully, but no rows affected.');
+			$msg = B::success(B::format($success ? 'Query run successfully.' : 'Query run successfully, but no rows affected.'));
 		} catch (SQLException $e) {
 			$msg = $this->renderError($e);
 		}

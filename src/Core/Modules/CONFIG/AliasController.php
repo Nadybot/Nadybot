@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Regexp,
@@ -13,7 +14,6 @@ use Nadybot\Core\{
 	CommandManager,
 	DBSchema\CmdAlias,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -119,25 +119,36 @@ class AliasController extends ModuleInstance {
 		}
 		$row = $this->commandAlias->get($alias);
 		if ($enabled) {
-			$msg = "Cannot add alias <highlight>{$alias}<end> since there is already an active command with that name.";
-		} elseif ($row === null) {
-			$this->commandAlias->add($aliasObj);
-			$this->commandAlias->activate($cmd, $alias);
-			$msg = "Alias <highlight>{$alias}<end> for command <highlight>{$cmd}<end> added successfully.";
-		} elseif ($row->status === Status::Disabled || $row->cmd === $cmd) {
-			$this->commandAlias->update($aliasObj);
-			$this->commandAlias->activate($cmd, $alias);
-			$msg = "Alias <highlight>{$alias}<end> for command <highlight>{$cmd}<end> added successfully.";
-		} else {
-			$msg = "Cannot add alias <highlight>{$alias}<end> since an alias with that name already exists.";
+			$context->reply(B::error(B::format(
+				'Cannot add alias <strong>{alias}</strong> since there is already an active command with that name.',
+				alias: $alias,
+			)));
+			return;
 		}
-		$context->reply($msg);
+		if ($row !== null && $row->status !== Status::Disabled && $row->cmd !== $cmd) {
+			$context->reply(B::error(B::format(
+				'Cannot add alias <strong>{alias}</strong> since an alias with that name already exists.',
+				alias: $alias,
+			)));
+			return;
+		}
+		if ($row === null) {
+			$this->commandAlias->add($aliasObj);
+		} else {
+			$this->commandAlias->update($aliasObj);
+		}
+		$this->commandAlias->activate($cmd, $alias);
+		$context->reply(B::success(B::format(
+			'Alias <strong>{alias}</strong> for command <strong>{cmd}</strong> added successfully.',
+			alias: $alias,
+			cmd: $cmd,
+		)));
 	}
 
 	/** List all currently defined aliases */
 	#[NCA\HandlesCommand('alias')]
 	public function aliasListCommand(CmdContext $context, #[Str('list')] string $action): void {
-		$blob = '';
+		$window = B::window('Alias List');
 
 		/** @var array<string,list<CmdAlias>> */
 		$grouped = [];
@@ -150,20 +161,24 @@ class AliasController extends ModuleInstance {
 		}
 		ksort($grouped);
 		foreach ($grouped as $key => $aliases) {
-			$blob .= "<header2>{$key}<end>\n";
+			$list = B::ul();
 			foreach ($aliases as $alias) {
-				$removeLink = Text::makeChatcmd('Remove', "/tell <myname> alias rem {$alias->alias}");
+				$removeLink = B::cmd("alias rem {$alias->alias}", 'Remove');
 				if ($alias->cmd === $key) {
-					$blob .= "<tab>{$alias->alias} {$removeLink}\n";
+					$list->addItem(B::format('{alias} [{remove}]', alias: $alias->alias, remove: $removeLink));
 				} else {
-					$alias->cmd = implode(' ', array_slice(explode(' ', $alias->cmd), 1));
-					$blob .= "<tab><highlight>{$alias->cmd}<end>: {$alias->alias} {$removeLink}\n";
+					$list->addItem(B::format(
+						'<strong>{args}</strong>: {alias} [{remove}]',
+						args: implode(' ', array_slice(explode(' ', $alias->cmd), 1)),
+						alias: $alias->alias,
+						remove: $removeLink,
+					));
 				}
 			}
+			$window->add(B::section($key)->add($list));
 		}
 
-		$msg = Text::makeBlob('Alias List', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Remove a command alias */
@@ -173,14 +188,13 @@ class AliasController extends ModuleInstance {
 
 		$row = $this->commandAlias->get($alias);
 		if ($row === null || $row->status === Status::Disabled) {
-			$msg = "Could not find alias <highlight>{$alias}<end>!";
-		} else {
-			$row->status = Status::Disabled;
-			$this->commandAlias->update($row);
-			$this->commandAlias->deactivate($alias);
-
-			$msg = "Alias <highlight>{$alias}<end> removed successfully.";
+			$context->reply(B::error(B::format('Could not find alias <kbd>{alias}</kbd>.', alias: $alias)));
+			return;
 		}
-		$context->reply($msg);
+		$row->status = Status::Disabled;
+		$this->commandAlias->update($row);
+		$this->commandAlias->deactivate($alias);
+
+		$context->reply(B::success(B::format('Alias <strong>{alias}</strong> removed successfully.', alias: $alias)));
 	}
 }

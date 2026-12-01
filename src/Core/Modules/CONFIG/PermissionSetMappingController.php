@@ -2,8 +2,8 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
+use AO\Markup\{Build as B, Content};
 use Closure;
-use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Remove,
@@ -14,12 +14,12 @@ use Nadybot\Core\{
 	CommandManager,
 	DB,
 	DBSchema\CmdPermSetMapping,
-	DBSchema\CmdPermissionSet,
 	DBSchema\Setting,
 	Exceptions\SQLException,
+	Exceptions\UserException,
+	Markup,
 	ModuleInstance,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -43,6 +43,9 @@ class PermissionSetMappingController extends ModuleInstance {
 	#[NCA\Inject]
 	private SettingManager $settingManager;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/** Show a list of the current permission set mapping */
 	#[NCA\HandlesCommand('cmdmap')]
 	#[NCA\Help\Prologue(
@@ -63,26 +66,28 @@ class PermissionSetMappingController extends ModuleInstance {
 			}
 			return true;
 		});
-		$blocks = $maps->map(Closure::fromCallable($this->renderPermSetMapping(...)));
-		$blob = $blocks->join("\n\n<pagebreak>");
-		if ($unusedSrcs->isNotEmpty()) {
-			if (strlen($blob)) {
-				$blob .= "\n\n";
-			}
-			$blob .= "<header2>Unmapped command sources<end>\n".
-				'<tab>' . $unusedSrcs->join("\n<tab>") . "\n\n".
-				'<i>To start accepting commands from an unmapped '.
-				"source, use</i>\n".
-				'<i><tab><highlight><symbol>cmdmap create '.
-				"&lt;source&gt; &lt;permission map&gt;<end></i>\n".
-				"<i>For example:</i>\n".
-				'<i><tab><highlight><symbol>cmdmap create ' . $unusedSrcs->firstOrFail().
-				' ' . ($this->cmdManager->getPermissionSets()->firstOrFail()->name).
-				'<end></i>';
+		$window = B::window('Permission set mappings (' . $maps->count() . ')');
+		foreach ($maps as $map) {
+			$window->add($this->renderPermSetMapping($map));
 		}
-		$context->reply(
-			Text::makeBlob('Permission set mappings (' . $blocks->count() . ')', $blob)
-		);
+		if ($unusedSrcs->isNotEmpty()) {
+			$unmapped = B::ul();
+			foreach ($unusedSrcs as $source) {
+				$unmapped->addItem($source);
+			}
+			$window->add(B::section('Unmapped command sources')->add(
+				$unmapped,
+				B::aoxml(
+					"<i>To start accepting commands from an unmapped source, use</i>\n".
+					"<syntax>cmdmap create <param>source</param> <param>permission map</param></syntax>\n".
+					"<i>For example:</i>\n".
+					'<cmd>cmdmap create {source} {set}</cmd>',
+					source: $unusedSrcs->firstOrFail(),
+					set: $this->cmdManager->getPermissionSets()->firstOrFail()->name,
+				),
+			));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Map commands from &lt;source&gt; to use the &lt;permission set&gt; */
@@ -95,12 +100,12 @@ class PermissionSetMappingController extends ModuleInstance {
 	): void {
 		$source = strtolower($source);
 		if ($this->cmdManager->getPermSetMappings()->where('source', $source)->isNotEmpty()) {
-			$context->reply("There is already a permission set map for <highlight>{$source}<end>.");
+			$context->reply(B::error(B::format('There is already a permission set map for <strong>{source}</strong>.', source: $source)));
 			return;
 		}
 		$permissionSet = strtolower($permissionSet);
 		if (!$this->cmdManager->hasPermissionSet($permissionSet)) {
-			$context->reply("There is no permission set <highlight>{$permissionSet}<end>.");
+			$context->reply(B::error(B::format('There is no permission set <kbd>{set}</kbd>.', set: $permissionSet)));
 			return;
 		}
 		$srcValid = (new Collection($this->cmdManager->getSources()))
@@ -108,10 +113,10 @@ class PermissionSetMappingController extends ModuleInstance {
 				return fnmatch($mask, $source, \FNM_CASEFOLD);
 			})->isNotEmpty();
 		if (!$srcValid) {
-			$context->reply(
-				"There is no source providing <highlight>{$source}<end>. ".
-				'See <highlight><symbol>cmdmap list src<end> for a list of sources.'
-			);
+			$context->reply(B::error(B::format(
+				'There is no source providing <kbd>{source}</kbd>. See <cmd>cmdmap list src</cmd> for a list of sources.',
+				source: $source,
+			)));
 			return;
 		}
 		$map = new CmdPermSetMapping(
@@ -122,18 +127,17 @@ class PermissionSetMappingController extends ModuleInstance {
 		try {
 			$this->db->insert($map);
 		} catch (SQLException) {
-			$context->reply('There was an error saving your mapping into the database.');
+			$context->reply(B::error('There was an error saving your mapping into the database.'));
 			return;
 		}
 		$this->cmdManager->loadPermsetMappings();
-		$context->reply(
-			"Mapping from {$source} to {$permissionSet} created. ".
-			Text::makeBlob(
-				'Configure it',
-				$this->renderPermSetMapping($map),
-				'Configure your mapping'
-			)
-		);
+		$configure = B::window('Configure your mapping')->add($this->renderPermSetMapping($map));
+		$context->reply(B::success(B::format(
+			'Mapping from {source} to {set} created. {configure}',
+			source: $source,
+			set: $permissionSet,
+			configure: $configure->link('Configure it'),
+		)));
 	}
 
 	/** Show a list of all command sources */
@@ -144,13 +148,14 @@ class PermissionSetMappingController extends ModuleInstance {
 		#[Str('src', 'source', 'sources')] string $subAction,
 	): void {
 		$sources = (new Collection($this->cmdManager->getSources()))->asort();
-		$blob = "<header2>Registered sources<end>\n".
-			'<tab>' . $sources->join("\n<tab>");
+		$list = B::ul();
+		foreach ($sources as $source) {
+			$list->addItem($source);
+		}
 		$context->reply(
-			Text::makeBlob(
-				'Registered cmd sources (' . $sources->count() . ')',
-				$blob
-			)
+			B::window('Registered cmd sources (' . $sources->count() . ')')
+				->add(B::section('Registered sources')->add($list))
+				->asDocument()
 		);
 	}
 
@@ -164,26 +169,30 @@ class PermissionSetMappingController extends ModuleInstance {
 		$source = strtolower($source);
 		try {
 			if (!$this->cmdManager->deletePermissionSetMapping($source)) {
-				$context->reply("There is no permission set map for <highlight>{$source}<end>.");
+				$context->reply(B::error(B::format('There is no permission set map for <kbd>{source}</kbd>.', source: $source)));
 				return;
 			}
-		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+		} catch (UserException $e) {
+			$context->reply($this->markup->error($e->markup));
 			return;
 		}
 		$map = $this->cmdManager->getPermsetMapForSource($source);
 		if (isset($map)) {
-			$context->reply(
-				"Commands from <highlight>{$source}<end> will now be handled ".
-				"by the mapping for <highlight>{$map->source}<end>, run with ".
-				"permission set <highlight>{$map->permission_set}<end> with symbol ".
-				"<highlight>{$map->symbol}<end>."
-			);
+			$context->reply(B::success(B::format(
+				'Commands from <strong>{source}</strong> will now be handled '.
+				'by the mapping for <strong>{map}</strong>, run with '.
+				'permission set <strong>{set}</strong> with symbol <strong>{symbol}</strong>.',
+				source: $source,
+				map: $map->source,
+				set: $map->permission_set,
+				symbol: $map->symbol,
+			)));
 			return;
 		}
-		$context->reply(
-			"Commands from <highlight>{$source}<end> will no longer be accepted."
-		);
+		$context->reply(B::success(B::format(
+			'Commands from <strong>{source}</strong> will no longer be accepted.',
+			source: $source,
+		)));
 	}
 
 	/** Change the permission set to use for a command source */
@@ -199,18 +208,17 @@ class PermissionSetMappingController extends ModuleInstance {
 		/** @var null|CmdPermSetMapping */
 		$set = $this->cmdManager->getPermSetMappings()->where('source', $source)->first();
 		if (!isset($set)) {
-			$context->reply("There is currently no permission set map for <highlight>{$source}<end>.");
+			$context->reply($this->noMapping($source));
 			return;
 		}
-		$sets = $this->cmdManager->getPermissionSets();
-		$choices = $sets->map(static function (CmdPermissionSet $set) use ($source): string {
-			return '<tab>' . Text::makeChatcmd($set->name, "/tell <myname> cmdmap permset set {$source} {$set->name}");
-		})->join("\n");
+		$choices = B::ul();
+		foreach ($this->cmdManager->getPermissionSets() as $permSet) {
+			$choices->addItem(B::cmd("cmdmap permset set {$source} {$permSet->name}", $permSet->name));
+		}
 		$context->reply(
-			Text::makeBlob(
-				"Choose a permission set for {$source}",
-				"<header2>Available permission sets<end>\n" . $choices
-			)
+			B::window("Choose a permission set for {$source}")
+				->add(B::section('Available permission sets')->add($choices))
+				->asDocument()
 		);
 	}
 
@@ -227,7 +235,7 @@ class PermissionSetMappingController extends ModuleInstance {
 		/** @var null|CmdPermSetMapping */
 		$set = $this->cmdManager->getPermSetMappings()->where('source', $source)->first();
 		if (!isset($set)) {
-			$context->reply("There is currently no permission set map for <highlight>{$source}<end>.");
+			$context->reply($this->noMapping($source));
 			return;
 		}
 
@@ -235,20 +243,21 @@ class PermissionSetMappingController extends ModuleInstance {
 			->where('name', 'symbol')
 			->firstObj(Setting::class);
 		if ($row === null || !isset($row->options) || !strlen($row->options)) {
-			$msg = 'Could not find setting <highlight>symbol<end>.';
-			$context->reply($msg);
+			$context->reply(B::error('Could not find setting <strong>symbol</strong>.'));
 			return;
 		}
-		$choices = (new Collection(explode(';', $row->options)))
-			->map(static function (string $option) use ($source): string {
-				return "<tab><highlight>{$option}<end> [" . Text::makeChatcmd('use this', "/tell <myname> cmdmap symbol set {$source} {$option}") . ']';
-			})
-			->join("\n");
+		$choices = B::ul();
+		foreach (explode(';', $row->options) as $option) {
+			$choices->addItem(B::format(
+				'<strong>{option}</strong> [{use}]',
+				option: $option,
+				use: B::cmd("cmdmap symbol set {$source} {$option}", 'use this'),
+			));
+		}
 		$context->reply(
-			Text::makeBlob(
-				"Choose a symbol for {$source}",
-				"<header2>Available symbols<end>\n" . $choices
-			)
+			B::window("Choose a symbol for {$source}")
+				->add(B::section('Available symbols')->add($choices))
+				->asDocument()
 		);
 	}
 
@@ -263,7 +272,7 @@ class PermissionSetMappingController extends ModuleInstance {
 	): void {
 		$permissionSet = strtolower($permissionSet);
 		if ($this->cmdManager->getPermissionSets()->where('name', $permissionSet)->isEmpty()) {
-			$context->reply("The permission set <highlight>{$permissionSet}<end> doesn't exist.");
+			$context->reply(B::error(B::format("The permission set <kbd>{set}</kbd> doesn't exist.", set: $permissionSet)));
 			return;
 		}
 		$this->changeCmdMap($context, $source, static function (CmdPermSetMapping $set) use ($permissionSet): void {
@@ -313,24 +322,33 @@ class PermissionSetMappingController extends ModuleInstance {
 		});
 	}
 
-	protected function renderPermSetMapping(CmdPermSetMapping $map): string {
-		$deleteLink = Text::makeChatcmd('delete', "/tell <myname> cmdmap rem {$map->source}");
-		$permSetLink = Text::makeChatcmd('change', "/tell <myname> cmdmap permset pick {$map->source}");
-		$symbolLink = Text::makeChatcmd('change', "/tell <myname> cmdmap symbol pick {$map->source}");
+	protected function renderPermSetMapping(CmdPermSetMapping $map): Content {
 		$symOptText = $map->symbol_optional ? 'no' : 'yes';
-		$symbolOptionalLink = Text::makeChatcmd($symOptText, "/tell <myname> cmdmap symbolopt set {$map->source} {$symOptText}");
 		$feedbackText = $map->feedback ? 'no' : 'yes';
-		$feedbackLink = Text::makeChatcmd($feedbackText, "/tell <myname> cmdmap feedback set {$map->source} {$feedbackText}");
-		$block = "<header2>{$map->source}<end> [{$deleteLink}]\n".
-			"<tab>Permission set: <highlight>{$map->permission_set}<end> [{$permSetLink}]\n".
-			'<tab>Symbol: <highlight>'.
-				(strlen($map->symbol) ? $map->symbol : '&lt;none&gt;').
-			"<end> [{$symbolLink}]\n".
-			'<tab>Symbol optional: <highlight>' . ($map->symbol_optional ? 'yes' : 'no') . '<end>'.
-				" [{$symbolOptionalLink}]\n".
-			"<tab>Feedback if cmd doesn't exist: <highlight>".
-				($map->feedback ? 'yes' : 'no') . "<end> [{$feedbackLink}]";
-		return $block;
+		$lines = [
+			B::format('[{delete}]', delete: B::cmd("cmdmap rem {$map->source}", 'delete')),
+			B::format(
+				'Permission set: <strong>{set}</strong> [{change}]',
+				set: $map->permission_set,
+				change: B::cmd("cmdmap permset pick {$map->source}", 'change'),
+			),
+			B::format(
+				'Symbol: <strong>{symbol}</strong> [{change}]',
+				symbol: strlen($map->symbol) ? $map->symbol : '<none>',
+				change: B::cmd("cmdmap symbol pick {$map->source}", 'change'),
+			),
+			B::format(
+				'Symbol optional: <strong>{value}</strong> [{change}]',
+				value: $map->symbol_optional ? 'yes' : 'no',
+				change: B::cmd("cmdmap symbolopt set {$map->source} {$symOptText}", $symOptText),
+			),
+			B::format(
+				"Feedback if cmd doesn't exist: <strong>{value}</strong> [{change}]",
+				value: $map->feedback ? 'yes' : 'no',
+				change: B::cmd("cmdmap feedback set {$map->source} {$feedbackText}", $feedbackText),
+			),
+		];
+		return B::section($map->source)->add(B::p(B::join($lines, separator: B::br())));
 	}
 
 	/**
@@ -343,12 +361,17 @@ class PermissionSetMappingController extends ModuleInstance {
 
 		$set = $this->cmdManager->getPermSetMappings()->where('source', $source)->first();
 		if (!isset($set)) {
-			$context->reply("There is currently no permission set map for <highlight>{$source}<end>.");
+			$context->reply($this->noMapping($source));
 			return;
 		}
 		$callback($set);
 		$this->db->update($set);
 		$this->cmdManager->loadPermsetMappings();
-		$context->reply("Setting changed for <highlight>{$source}<end>.");
+		$context->reply(B::success(B::format('Setting changed for <strong>{source}</strong>.', source: $source)));
+	}
+
+	/** The error that there is no mapping for $source */
+	private function noMapping(string $source): Content {
+		return B::error(B::format('There is currently no permission set map for <kbd>{source}</kbd>.', source: $source));
 	}
 }

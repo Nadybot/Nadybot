@@ -150,6 +150,9 @@ class AIController extends ModuleInstance {
 	public int $aiHistoryMaxAge = 0;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private HttpClientBuilder $http;
 
 	#[NCA\Inject]
@@ -244,7 +247,7 @@ class AIController extends ModuleInstance {
 				$result = $this->addCommandsFooter($result);
 				$result = $this->formatContentForBot($result);
 			} catch (UserException $e) {
-				$context->reply($e->markup);
+				$context->reply($this->markup->error($e->markup));
 				return;
 			} catch (Exception $e) {
 				$this->logger->error('Error during AI command execution: {error}', [

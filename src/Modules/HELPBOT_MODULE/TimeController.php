@@ -161,7 +161,7 @@ class TimeController extends ModuleInstance {
 				time: $timeZone->time,
 			);
 		} else {
-			$msg = B::format('Unknown timezone.');
+			$msg = B::error(B::format('Unknown timezone.'));
 		}
 
 		$context->reply($msg);

@@ -21,6 +21,7 @@ use Nadybot\Core\{
 	Safe,
 	SettingManager,
 	Types\AccessLevel,
+	Types\TemplateFormat,
 };
 use Nadylib\Type;
 
@@ -80,6 +81,32 @@ class ColorsController extends ModuleInstance {
 
 	/** default disabled/offline/leave color */
 	#[Color] public string $defaultDisabledColor = '#FF6666';
+
+	/** How to show error messages; {message} is the message */
+	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
+		options: [
+			'<red><emoji alt="×">✗</emoji> {message}</red>',
+			'<red><emoji alt="x">❌</emoji> {message}</red>',
+			'<red>{message}</red>',
+			'{message}',
+		],
+		exampleValues: ['message' => 'This is an error message.'],
+	)]
+	public string $errorFormat = '<red><emoji alt="×">✗</emoji> {message}</red>';
+
+	/** How to show that something was changed successfully; {message} is the message */
+	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
+		options: [
+			'<green><emoji alt="√">✓</emoji> {message}</green>',
+			'<green><emoji alt="+">✅</emoji> {message}</green>',
+			'<green>{message}</green>',
+			'{message}',
+		],
+		exampleValues: ['message' => 'This was changed successfully.'],
+	)]
+	public string $successFormat = '<green><emoji alt="√">✓</emoji> {message}</green>';
 
 	/** Where to search for themes - separate with colons for multiple paths */
 	#[NCA\Setting\Text(options: ['./Themes'])] public string $themePath = './Themes';
@@ -155,11 +182,11 @@ class ColorsController extends ModuleInstance {
 				throw new Exception('Theme not found.');
 			}
 		} catch (Exception $e) {
-			$context->reply(B::format('No theme <kbd>{theme}</kbd> found.', theme: $themeName));
+			$context->reply(B::error(B::format('No theme <kbd>{theme}</kbd> found.', theme: $themeName)));
 			return;
 		}
 		$this->applyTheme($theme);
-		$context->reply(B::format('Theme changed to <strong>{theme}</strong>.', theme: $themeName));
+		$context->reply(B::success(B::format('Theme changed to <strong>{theme}</strong>.', theme: $themeName)));
 	}
 
 	/** @return Collection<int,Theme> */

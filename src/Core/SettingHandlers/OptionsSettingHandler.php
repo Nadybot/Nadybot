@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
+use AO\Markup\{Build as B, Content};
 use Exception;
 use Nadybot\Core\Attributes as NCA;
 
@@ -9,9 +10,8 @@ use Nadybot\Core\Attributes as NCA;
 #[NCA\SettingHandler('options')]
 class OptionsSettingHandler extends SettingHandler {
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you must choose one of the options from the list below.\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::p('For this setting you must choose one of the options from the list below.');
 	}
 
 	/**

@@ -38,13 +38,13 @@ class SendTellController extends ModuleInstance {
 	public function sendtellCommand(CmdContext $context, PCharacter $character, string $message): void {
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
-			$context->reply(B::format('The character <kbd>{name}</kbd> does not exist.', name: $character()));
+			$context->reply(B::error(B::format('The character <kbd>{name}</kbd> does not exist.', name: $character())));
 			return;
 		}
 		if ($this->logger instanceof LoggerWrapper) {
 			$this->logger->logChat('Out. Msg.', $character(), $message);
 		}
 		$this->chatBot->sendRawTell($uid, $message, SendPriority::Medium);
-		$context->reply(B::format('Message has been sent to <strong>{name}</strong>.', name: $character()));
+		$context->reply(B::success(B::format('Message has been sent to <strong>{name}</strong>.', name: $character())));
 	}
 }

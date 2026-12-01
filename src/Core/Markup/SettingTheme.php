@@ -42,7 +42,7 @@ final class SettingTheme implements Theme {
 			StyleName::Omni => $this->hex($this->colors->defaultOmniColor),
 			StyleName::Clan => $this->hex($this->colors->defaultClanColor),
 			StyleName::Unknown => $this->hex($this->colors->defaultUnknownColor),
-			StyleName::Underline, StyleName::Italic => null,
+			StyleName::Underline, StyleName::Italic, StyleName::Error, StyleName::Success => null,
 			StyleName::Match, StyleName::Selected,
 			StyleName::Black, StyleName::White, StyleName::Yellow, StyleName::Blue,
 			StyleName::Green, StyleName::Red, StyleName::Orange, StyleName::Grey,

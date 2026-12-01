@@ -2,6 +2,8 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\ListBuilder;
 use Exception;
 use Nadybot\Core\{
 	AccessManager,
@@ -17,15 +19,16 @@ use Nadybot\Core\{
 	DB,
 	EventManager,
 	Exceptions\InsufficientAccessException,
+	Exceptions\UserException,
 	Filesystem,
 	HelpManager,
+	Markup,
 	ModuleInstance,
 	Registry,
 	Safe,
 	SettingHandlers\SettingHandler,
 	SettingManager,
 	SubcommandManager,
-	Text,
 	Types\AccessLevel,
 	Types\ModuleInstanceInterface,
 	Types\Status,
@@ -33,7 +36,6 @@ use Nadybot\Core\{
 use Nadybot\Core\DBSchema\{
 	CmdCfg,
 	CmdPermission,
-	CmdPermissionSet,
 	EventCfg,
 	Setting,
 };
@@ -53,6 +55,9 @@ use ValueError;
 class ConfigController extends ModuleInstance {
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Filesystem $fs;
@@ -102,45 +107,49 @@ class ConfigController extends ModuleInstance {
 	/** Get a list of modules which can be configured */
 	#[NCA\HandlesCommand('config')]
 	public function configCommand(CmdContext $context): void {
-		$permSets = $this->commandManager->getPermissionSets();
-		$blob = "<header2>Quick config<end>\n".
-			$permSets->map(static function (CmdPermissionSet $set): string {
-				return '<tab>' . ucfirst(strtolower($set->name)) . ' Commands [' .
-					Text::makeChatcmd('enable all', '/tell <myname> config cmd enable ' . $set->name) . '] [' .
-					Text::makeChatcmd('disable all', '/tell <myname> config cmd disable ' . $set->name) . ']';
-			})->join("\n").
-			"\n<tab>ALL Commands [" .
-				Text::makeChatcmd('enable all', '/tell <myname> config cmd enable all') . '] [' .
-				Text::makeChatcmd('disable all', '/tell <myname> config cmd disable all') . "]\n\n\n";
-		$modules = $this->getModules();
+		$quick = [];
+		foreach ($this->commandManager->getPermissionSets() as $set) {
+			$quick []= B::format(
+				'{name} Commands [{enable}] [{disable}]',
+				name: ucfirst(strtolower($set->name)),
+				enable: B::cmd("config cmd enable {$set->name}", 'enable all'),
+				disable: B::cmd("config cmd disable {$set->name}", 'disable all'),
+			);
+		}
+		$quick []= B::format(
+			'ALL Commands [{enable}] [{disable}]',
+			enable: B::cmd('config cmd enable all', 'enable all'),
+			disable: B::cmd('config cmd disable all', 'disable all'),
+		);
 
+		$modules = $this->getModules();
+		$lines = [];
 		foreach ($modules as $module) {
 			$numEnabled = $module->num_commands_enabled + $module->num_events_enabled;
 			$numDisabled = $module->num_commands_disabled + $module->num_events_disabled;
 			if ($numEnabled > 0 && $numDisabled > 0) {
-				$a = '<yellow>Partial<end>';
+				$status = B::yellow('Partial');
 			} elseif ($numDisabled === 0) {
-				$a = '<on>Running<end>';
+				$status = B::on('Running');
 			} else {
-				$a = '<off>Disabled<end>';
+				$status = B::off('Disabled');
 			}
-
-			$c = '[' . Text::makeChatcmd('configure', "/tell <myname> config {$module->name}") . ']';
-
-			$on = '<black>[ON]<end>';
-			if ($numDisabled > 0) {
-				$on = '[' . Text::makeChatcmd('ON', "/tell <myname> config mod {$module->name} enable all") . ']';
-			}
-			$off = '<black>[OFF]<end>';
-			if ($numEnabled > 0) {
-				$off = '[' . Text::makeChatcmd('OFF', "/tell <myname> config mod {$module->name} disable all") . ']';
-			}
-			$blob .= "{$on} {$off} {$c} " . strtoupper($module->name) . " ({$a})\n";
+			$lines []= B::format(
+				'{on} {off} [{configure}] {name} ({status})',
+				on: CommandlistController::toggleLink("config mod {$module->name} enable all", 'ON', $numDisabled > 0),
+				off: CommandlistController::toggleLink("config mod {$module->name} disable all", 'OFF', $numEnabled > 0),
+				configure: B::cmd("config {$module->name}", 'configure'),
+				name: strtoupper($module->name),
+				status: $status,
+			);
 		}
 
-		$count = count($modules);
-		$msg = Text::makeBlob("Module Config ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Module Config (' . count($modules) . ')')->add(
+				B::section('Quick config')->add(self::lines($quick)),
+				self::lines($lines),
+			)->asDocument()
+		);
 	}
 
 	/** Turn a permission set for all modules on or off */
@@ -155,7 +164,7 @@ class ConfigController extends ModuleInstance {
 	): void {
 		$permissionSet = strtolower($permissionSet);
 		if ($permissionSet !== 'all' && !$this->commandManager->hasPermissionSet($permissionSet)) {
-			$context->reply("No such permission set '<highlight>{$permissionSet}<end>'.");
+			$context->reply(self::noSuchPermissionSet($permissionSet));
 			return;
 		}
 		$permQuery = $this->db->table(CmdPermission::getTable());
@@ -193,8 +202,11 @@ class ConfigController extends ModuleInstance {
 			->whereIn('id', $updated)
 			->update(['enabled' => $status]);
 
-		$msg = 'Successfully ' . ($status ? '<on>enabled' : '<off>disabled') . "<end> {$confirmString} commands.";
-		$context->reply($msg);
+		$context->reply(B::success(B::format(
+			'Successfully {status} {what} commands.',
+			status: self::status($status),
+			what: $confirmString,
+		)));
 	}
 
 	/** Turn one or all permission sets of a single module on or off */
@@ -210,26 +222,23 @@ class ConfigController extends ModuleInstance {
 	): void {
 		$permissionSet = strtolower($permissionSet);
 		if ($permissionSet !== 'all' && !$this->commandManager->hasPermissionSet($permissionSet)) {
-			$context->reply("No such permission set '<highlight>{$permissionSet}<end>'.");
+			$context->reply(self::noSuchPermissionSet($permissionSet));
 			return;
 		}
 		if (!$this->toggleModule($module, $permissionSet, $enable)) {
-			if ($permissionSet === 'all') {
-				$msg = "Could not find Module <highlight>{$module}<end>.";
-			} else {
-				$msg = "Could not find module <highlight>{$module}<end> for permission set <highlight>{$permissionSet}<end>.";
-			}
-			$context->reply($msg);
+			$context->reply(B::error(B::format(
+				'Could not find module <kbd>{module}</kbd>{inSet}.',
+				module: $module,
+				inSet: self::inPermissionSet($permissionSet, 'for'),
+			)));
 			return;
 		}
-		$color = $enable ? 'on' : 'off';
-		$status = $enable ? 'enable' : 'disable';
-		if ($permissionSet === 'all') {
-			$msg = "Updated status of module <highlight>{$module}<end> to <{$color}>{$status}d<end>.";
-		} else {
-			$msg = "Updated status of module <highlight>{$module}<end> in permission set <highlight>{$permissionSet}<end> to <{$color}>{$status}d<end>.";
-		}
-		$context->reply($msg);
+		$context->reply(B::success(B::format(
+			'Updated status of module <strong>{module}</strong>{inSet} to {status}.',
+			module: $module,
+			inSet: self::inPermissionSet($permissionSet),
+			status: self::status($enable),
+		)));
 	}
 
 	/** Turn one or all permission set of a single command on or off */
@@ -246,7 +255,7 @@ class ConfigController extends ModuleInstance {
 		$type = strtolower($type);
 		$permissionSet = strtolower($permissionSet);
 		if ($permissionSet !== 'all' && !$this->commandManager->hasPermissionSet($permissionSet)) {
-			$context->reply("No such permission set '<highlight>{$permissionSet}<end>'.");
+			$context->reply(self::noSuchPermissionSet($permissionSet));
 			return;
 		}
 		try {
@@ -258,30 +267,26 @@ class ConfigController extends ModuleInstance {
 				$enable
 			);
 		} catch (InsufficientAccessException $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 			return;
 		}
 		$type = str_replace('cmd', 'command', $type);
 		if (!$result) {
-			if ($permissionSet !== 'all') {
-				$msg = "Could not find {$type} <highlight>{$cmd}<end> ".
-					"for permission set <highlight>{$permissionSet}<end>.";
-			} else {
-				$msg = "Could not find {$type} <highlight>{$cmd}<end>.";
-			}
-			$context->reply($msg);
+			$context->reply(B::error(B::format(
+				'Could not find {type} <kbd>{cmd}</kbd>{inSet}.',
+				type: $type,
+				cmd: $cmd,
+				inSet: self::inPermissionSet($permissionSet, 'for'),
+			)));
 			return;
 		}
-		$color = $enable ? 'on' : 'off';
-		$status = $enable ? 'enable' : 'disable';
-		if ($permissionSet === 'all') {
-			$msg = "Updated status of {$type} <highlight>{$cmd}<end> ".
-				"to <{$color}>{$status}d<end>.";
-		} else {
-			$msg = "Updated status of {$type} <highlight>{$cmd}<end> ".
-				"to <{$color}>{$status}d<end> in permission set <highlight>{$permissionSet}<end>.";
-		}
-		$context->reply($msg);
+		$context->reply(B::success(B::format(
+			'Updated status of {type} <strong>{cmd}</strong> to {status}{inSet}.',
+			type: $type,
+			cmd: $cmd,
+			status: self::status($enable),
+			inSet: self::inPermissionSet($permissionSet),
+		)));
 	}
 
 	/** Turn one or all permission sets of a single event on or off */
@@ -296,21 +301,24 @@ class ConfigController extends ModuleInstance {
 	): void {
 		$permissionSet = strtolower($permissionSet);
 		if ($permissionSet !== 'all' && !$this->commandManager->hasPermissionSet($permissionSet)) {
-			$context->reply("No such permission set '<highlight>{$permissionSet}<end>'.");
+			$context->reply(self::noSuchPermissionSet($permissionSet));
 			return;
 		}
 
 		if (!$this->toggleEvent($event, $eventHandler, $enable)) {
-			$msg = "Could not find event <highlight>{$event}<end> for handler <highlight>{$eventHandler}<end>.";
-			$context->reply($msg);
+			$context->reply(B::error(B::format(
+				'Could not find event <kbd>{event}</kbd> for handler <kbd>{handler}</kbd>.',
+				event: $event,
+				handler: $eventHandler,
+			)));
 			return;
 		}
 
-		$color = $enable ? 'on' : 'off';
-		$status = $enable ? 'enable' : 'disable';
-		$msg = "Updated status of event <highlight>{$event}<end> to <{$color}>{$status}d<end>.";
-
-		$context->reply($msg);
+		$context->reply(B::success(B::format(
+			'Updated status of event <strong>{event}</strong> to {status}.',
+			event: $event,
+			status: self::status($enable),
+		)));
 	}
 
 	/** Enable or disable a command or subcommand for one or all permission sets */
@@ -446,14 +454,14 @@ class ConfigController extends ModuleInstance {
 		try {
 			$alEnum = AccessLevel::fromName($accessLevel);
 		} catch (ValueError) {
-			$context->reply("Invalid access level '<highlight>{$accessLevel}<end>'.");
+			$context->reply(B::error(B::format('Invalid access level <kbd>{al}</kbd>.', al: $accessLevel)));
 			return;
 		}
 		$category = strtolower($category);
 		$command = strtolower($cmd);
 		$permissionSet = strtolower($permissionSet);
 		if ($permissionSet !== 'all' && !$this->commandManager->hasPermissionSet($permissionSet)) {
-			$context->reply("No such permission set '<highlight>{$permissionSet}<end>'.");
+			$context->reply(self::noSuchPermissionSet($permissionSet));
 			return;
 		}
 
@@ -466,34 +474,33 @@ class ConfigController extends ModuleInstance {
 				$result = $this->changeSubcommandAL($context->char->name, $command, $permissionSet, $alEnum);
 			}
 		} catch (InsufficientAccessException $e) {
-			$msg = "You do not have the required access level to change this {$type}.";
-			$context->reply($msg);
+			$context->reply(B::error("You do not have the required access level to change this {$type}."));
 			return;
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 			return;
 		}
 
 		if ($result === 0) {
-			if ($permissionSet === 'all') {
-				$msg = "Could not find {$type} <highlight>{$command}<end>.";
-			} else {
-				$msg = "Could not find {$type} <highlight>{$command}<end> for permission set <highlight>{$permissionSet}<end>.";
-			}
-			$context->reply($msg);
+			$context->reply(B::error(B::format(
+				'Could not find {type} <kbd>{cmd}</kbd>{inSet}.',
+				type: $type,
+				cmd: $command,
+				inSet: self::inPermissionSet($permissionSet, 'for'),
+			)));
 			return;
 		}
 		if ($result === -1) {
-			$msg = "You may not set the access level for a {$type} above your own access level.";
-			$context->reply($msg);
+			$context->reply(B::error("You may not set the access level for a {$type} above your own access level."));
 			return;
 		}
-		if ($permissionSet === 'all') {
-			$msg = "Updated access of {$type} <highlight>{$command}<end> to <highlight>{$alEnum->displayNameUC()}<end>.";
-		} else {
-			$msg = "Updated access of {$type} <highlight>{$command}<end> in permission set <highlight>{$permissionSet}<end> to <highlight>{$alEnum->displayNameUC()}<end>.";
-		}
-		$context->reply($msg);
+		$context->reply(B::success(B::format(
+			'Updated access of {type} <strong>{cmd}</strong>{inSet} to <strong>{al}</strong>.',
+			type: $type,
+			cmd: $command,
+			inSet: self::inPermissionSet($permissionSet),
+			al: $alEnum->displayNameUC(),
+		)));
 	}
 
 	public function changeCommandAL(string $sender, string $command, string $permSet, AccessLevel $accessLevel): int {
@@ -553,47 +560,44 @@ class ConfigController extends ModuleInstance {
 
 		$cfg = $this->commandManager->get($cmd);
 		if (!isset($cfg) || $cmd === 'config') {
-			$msg = "Could not find command <highlight>{$cmd}<end>.";
-			$context->reply($msg);
+			$context->reply(B::error(B::format('Could not find command <kbd>{cmd}</kbd>.', cmd: $cmd)));
 			return;
 		}
+		$window = B::window(ucfirst($cmd).' Config');
 		$permSets = $this->commandManager->getPermissionSets();
-		$blob = '';
 		foreach ($permSets as $permSet) {
-			$blob .= '<header2>' . ucfirst(strtolower($permSet->name)) . '<end> '.
-				$this->getCommandInfo($cmd, $permSet->name).
-				"\n\n";
+			$window->add(
+				B::section(ucfirst(strtolower($permSet->name)))->add($this->getCommandInfo($cmd, $permSet->name))
+			);
 		}
 
-		$subcmdList = '';
 		foreach ($permSets as $permSet) {
-			$output = $this->getSubCommandInfo($cmd, $permSet->name);
-			if ($output) {
-				$subcmdList .= "<header>Available Subcommands in {$permSet->name}<end>\n\n";
-				$subcmdList .= $output;
+			$subcommands = $this->getSubCommandInfo($cmd, $permSet->name);
+			if (count($subcommands) > 0) {
+				$window->add(B::h1("Available Subcommands in {$permSet->name}"), ...$subcommands);
 			}
 		}
 
-		$blob .= $subcmdList;
-
-		$help = $this->helpManager->find($cmd, $context->char->name);
+		$help = $this->helpManager->findDocument($cmd, $context->char->name);
 		if ($help !== null) {
-			$blob .= "<header>Help ({$cmd})<end>\n\n" . $help;
+			$window->add(B::h1("Help ({$cmd})"), $help);
 		}
 
-		$msg = Text::makeBlob(ucfirst($cmd).' Config', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
-	/** Get a blob like "Aliases: alias1, alias2" for command $cmd */
-	public function getAliasInfo(string $cmd): string {
+	/** A line like "Aliases: alias1, alias2" for command $cmd, or null if it has none */
+	public function getAliasInfo(string $cmd): ?Content {
 		$aliases = $this->commandAlias->findAliasesByCommand($cmd)
 			->where('status', 1)
 			->pluckStrings('alias');
 		if ($aliases->isEmpty()) {
-			return '';
+			return null;
 		}
-		return 'Aliases: <highlight>' . $aliases->join('<end>, <highlight>') . "<end>\n\n";
+		return B::p(B::format(
+			'Aliases: {aliases}',
+			aliases: B::join($aliases->map(B::strong(...))->toList()),
+		));
 	}
 
 	public function getModuleDescription(string $module): ?string {
@@ -617,97 +621,38 @@ class ConfigController extends ModuleInstance {
 		$module = strtoupper($module);
 		$found = false;
 
-		$on = Text::makeChatcmd('enable', "/tell <myname> config mod {$module} enable all");
-		$off = Text::makeChatcmd('disable', "/tell <myname> config mod {$module} disable all");
-
-		$blob = "Enable/disable entire module: [{$on}] [{$off}]\n";
+		$window = B::window("{$module} Configuration")->add(B::format(
+			'Enable/disable entire module: [{on}] [{off}]',
+			on: B::cmd("config mod {$module} enable all", 'enable'),
+			off: B::cmd("config mod {$module} disable all", 'disable'),
+		));
 		$description = $this->getModuleDescription($module);
 		if (isset($description)) {
-			$description = implode('<br><tab>', explode("\n", $description));
 			$description = Safe::pregReplaceCallback(
 				"/(https?:\/\/[^\s\n<]+)/s",
-				static function (array $matches): string {
-					return Text::makeChatcmd($matches[1], "/start {$matches[1]}");
-				},
+				static fn (array $matches): string => "<a href='chatcmd:///start {$matches[1]}'>{$matches[1]}</a>",
 				$description
 			);
-			$blob .= "\n<header2>Description<end>\n<tab>{$description}\n";
+			$window->add(B::section('Description', $this->markup->importBbml($description)));
 		}
 
 		$data = $this->getModuleSettings($module);
 		if (count($data) > 0) {
 			$found = true;
-			$blob .= "\n<header2>Settings<end>\n";
-		}
-
-		foreach ($data as $row) {
-			$blob .= '<tab>' . implode("\n<tab>", explode("\n", $row->getData()->description ?? ''));
-
-			$alToChange = $row->getData()->access_level ?? AccessLevel::Superadmin;
-			$canChangeSetting = $this->accessManager->checkAccess($context->char->name, $alToChange);
-			if ($row->isEditable() && $canChangeSetting) {
-				$blob .= ' [' . $row->getModifyLink() . ']';
+			$settings = B::ul();
+			foreach ($data as $row) {
+				$settings->addItem($this->renderSetting($row, $context));
 			}
-
-			if (!$row->canViewValue($context)) {
-				$displayValue = '<highlight>*********<end>';
-			} else {
-				$displayValue = $row->displayValue($context->char->name);
-			}
-			$blob .= ": {$displayValue}\n";
+			$window->add(B::section('Settings')->add($settings));
 		}
 
 		$data = $this->commandManager->getAll(true)->where('module', $module);
 		if ($data->isNotEmpty()) {
 			$found = true;
-			$blob .= "\n<header2>Commands<end>\n";
 			$data = $data->uasort(static function (CmdCfg $a, CmdCfg $b): int {
 				return strcmp($a->cmd, $b->cmd);
 			});
-		}
-		$permissionSets = $this->commandManager->getPermissionSets()->keyByString('name');
-		foreach ($data as $row) {
-			$cmdNameLink = '';
-			$statusLinks = [];
-			if ($row->cmdevent === 'cmd') {
-				$enabled = array_column($row->permissions, 'enabled');
-				if (in_array(false, $enabled, true)) {
-					$statusLinks []= Text::makeChatcmd('enable', "/tell <myname> config cmd {$row->cmd} enable all");
-				}
-				if (in_array(true, $enabled, true)) {
-					$statusLinks []= Text::makeChatcmd('disable', "/tell <myname> config cmd {$row->cmd} disable all");
-				}
-				$cmdNameLink = Text::makeChatcmd($row->cmd, "/tell <myname> config cmd {$row->cmd}");
-			} elseif ($row->cmdevent === 'subcmd') {
-				$enabled = array_column($row->permissions, 'enabled');
-				if (in_array(false, $enabled, true)) {
-					$statusLinks []= Text::makeChatcmd('enable', "/tell <myname> config subcmd {$row->cmd} enable all");
-				}
-				if (in_array(true, $enabled, true)) {
-					$statusLinks []= Text::makeChatcmd('disable', "/tell <myname> config subcmd {$row->cmd} disable all");
-				}
-
-				/** @psalm-suppress PossiblyUndefinedArrayOffset */
-				$cmdNameLink = '<tab>' . explode(' ', $row->cmd, 2)[1];
-			}
-
-			$status = [];
-			foreach ($permissionSets as $set) {
-				if (!isset($row->permissions[$set->name])) {
-					$status []= '_';
-				} elseif ($row->permissions[$set->name]->enabled) {
-					$status []= '<on>' . strtoupper($set->letter) . '<end>';
-				} else {
-					$status []= '<off>' . strtoupper($set->letter) . '<end>';
-				}
-			}
-
-			$blob .= "<tab>{$cmdNameLink} (" . implode('|', $status) . '): [' . implode('] [', $statusLinks) . ']';
-			if ($row->description !== '') {
-				$blob .= " - ({$row->description})\n";
-			} else {
-				$blob .= "\n";
-			}
+			$window->add(B::section('Commands')->add($this->renderCommands($data)));
 		}
 
 		$data = $this->db->table(EventCfg::getTable())
@@ -716,34 +661,27 @@ class ConfigController extends ModuleInstance {
 			->asObj(EventCfg::class);
 		if ($data->isNotEmpty()) {
 			$found = true;
-			$blob .= "\n<header2>Events<end>\n";
-		}
-		foreach ($data as $row) {
-			if ($row->status === Status::Enabled) {
-				$statusLink = Text::makeChatcmd('disable', '/tell <myname> config event '.$row->type.' '.$row->file.' disable all');
-			} else {
-				$statusLink = Text::makeChatcmd('enable', '/tell <myname> config event '.$row->type.' '.$row->file.' enable all');
+			$events = B::ul();
+			foreach ($data as $row) {
+				$enabled = $row->status === Status::Enabled;
+				$events->addItem(B::format(
+					'<strong>{type}</strong>{description} - ({status}): [{link}]',
+					type: $row->type,
+					description: ($row->description !== '' && $row->description !== 'none') ? " ({$row->description})" : null,
+					status: $enabled ? B::on('Enabled') : B::off('Disabled'),
+					link: $enabled
+						? B::cmd("config event {$row->type} {$row->file} disable all", 'disable')
+						: B::cmd("config event {$row->type} {$row->file} enable all", 'enable'),
+				));
 			}
-
-			if ($row->status === Status::Enabled) {
-				$status = '<on>Enabled<end>';
-			} else {
-				$status = '<off>Disabled<end>';
-			}
-
-			if ($row->description !== '' && $row->description !== 'none') {
-				$blob .= "<tab><highlight>{$row->type}<end> ({$row->description}) - ({$status}): [{$statusLink}]\n";
-			} else {
-				$blob .= "<tab><highlight>{$row->type}<end> - ({$status}): [{$statusLink}]\n";
-			}
+			$window->add(B::section('Events')->add($events));
 		}
 
-		if ($found) {
-			$msg = Text::makeBlob("{$module} Configuration", $blob);
-		} else {
-			$msg = "Could not find module <highlight>{$module}<end>.";
+		if (!$found) {
+			$context->reply(B::error(B::format('Could not find module <kbd>{module}</kbd>.', module: $module)));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Gets a setting's access level */
@@ -760,13 +698,14 @@ class ConfigController extends ModuleInstance {
 			->where('name', $setting)
 			->firstObj(Setting::class);
 		if ($row === null) {
-			$context->reply("No setting <highlight>{$setting}<end> found.");
+			$context->reply(self::noSuchSetting($setting));
 			return;
 		}
-		$context->reply(
-			"The current access level to change the setting <highlight>{$setting}<end> ".
-			"is <highlight>{$row->access_level?->displayNameUC()}<end>."
-		);
+		$context->reply(B::format(
+			'The current access level to change the setting <strong>{setting}</strong> is <strong>{al}</strong>.',
+			setting: $setting,
+			al: $row->access_level?->displayNameUC(),
+		));
 	}
 
 	/** Sets a setting's access level */
@@ -785,24 +724,24 @@ class ConfigController extends ModuleInstance {
 			$enumAL = AccessLevel::fromName($accessLevel);
 			$result = $this->changeSettingAL($context->char->name, $setting, $enumAL);
 		} catch (ValueError) {
-			$context->reply("<highlight>{$accessLevel}<end> is not a valid access level.");
+			$context->reply(B::error(B::format('<kbd>{al}</kbd> is not a valid access level.', al: $accessLevel)));
 			return;
 		} catch (InsufficientAccessException) {
-			$msg = "You do not have the required access level to change this setting's access level.";
-			$context->reply($msg);
+			$context->reply(B::error("You do not have the required access level to change this setting's access level."));
 			return;
-		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+		} catch (UserException $e) {
+			$context->reply($this->markup->error($e->markup));
 			return;
 		}
 		if ($result === 0) {
-			$context->reply("No setting <highlight>{$setting}<end> found.");
+			$context->reply(self::noSuchSetting($setting));
 			return;
 		}
-		$context->reply(
-			"Required access level to change setting <highlight>{$setting}<end> ".
-			"changed to <highlight>{$enumAL->displayNameUC()}<end>."
-		);
+		$context->reply(B::success(B::format(
+			'Required access level to change setting <strong>{setting}</strong> changed to <strong>{al}</strong>.',
+			setting: $setting,
+			al: $enumAL->displayNameUC(),
+		)));
 	}
 
 	public function changeSettingAL(string $sender, string $setting, AccessLevel $accessLevel): int {
@@ -814,7 +753,7 @@ class ConfigController extends ModuleInstance {
 		}
 		$charAL = $this->accessManager->getAccessLevelForCharacter($sender);
 		if ($charAL->lowerThan($accessLevel)) {
-			throw new Exception('You cannot change the required access level above your own.');
+			throw new UserException('You cannot change the required access level above your own.');
 		}
 
 		if (!$this->accessManager->checkAccess($sender, $row->access_level??AccessLevel::Superadmin)) {
@@ -980,45 +919,35 @@ class ConfigController extends ModuleInstance {
 	}
 
 	/** This helper method builds information and controls for given command. */
-	private function getCommandInfo(string $cmd, string $permSet): string {
-		$msg = '';
+	private function getCommandInfo(string $cmd, string $permSet): Content {
 		$cfg = $this->commandManager->get($cmd, $permSet);
 		if (!isset($cfg) || !isset($cfg->permissions[$permSet])) {
-			$msg .= "<off>Unused<end>\n";
+			$status = B::off('Unused');
 		} else {
 			$perm = $cfg->permissions[$permSet];
-
-			if ($perm->enabled) {
-				$status = '<on>Enabled<end>';
-			} else {
-				$status = '<off>Disabled<end>';
-			}
-
-			$msg .= "{$status} (Access: {$perm->access_level->displayNameUC()})\n";
+			$status = B::format(
+				'{status} (Access: {al})',
+				status: $perm->enabled ? B::on('Enabled') : B::off('Disabled'),
+				al: $perm->access_level->displayNameUC(),
+			);
 		}
-		$msg .= 'Set status: [';
-		$msg .= Text::makeChatcmd('enabled', "/tell <myname> config cmd {$cmd} enable {$permSet}") . '] [';
-		$msg .= Text::makeChatcmd('disabled', "/tell <myname> config cmd {$cmd} disable {$permSet}") . "]\n";
-
-		$msg .= 'Set access level: ';
-		$showRaidAL = $this->showRaidAL();
-		foreach (AccessLevel::cases() as $accessLevel) {
-			if ($accessLevel === AccessLevel::None) {
-				continue;
-			}
-			if ($accessLevel->isRaidAL() && !$showRaidAL) {
-				continue;
-			}
-			$msg .= Text::makeChatcmd("{$accessLevel->displayNameUC()}", "/tell <myname> config cmd {$cmd} admin {$permSet} {$accessLevel->value}") . '  ';
-		}
-		$msg .= "\n";
-		return $msg;
+		return self::lines([
+			$status,
+			B::format(
+				'Set status: [{enable}] [{disable}]',
+				enable: B::cmd("config cmd {$cmd} enable {$permSet}", 'enabled'),
+				disable: B::cmd("config cmd {$cmd} disable {$permSet}", 'disabled'),
+			),
+			B::format('Set access level: {links}', links: $this->accessLevelLinks("config cmd {$cmd} admin {$permSet}")),
+		]);
 	}
 
-	/** This helper method builds information and controls for given subcommand. */
-	private function getSubCommandInfo(string $cmd, string $permSet): string {
-		$subcmdList = '';
-
+	/**
+	 * Information and controls for the subcommands of $cmd, one section each
+	 *
+	 * @return list<Content>
+	 */
+	private function getSubCommandInfo(string $cmd, string $permSet): array {
 		$commands = $this->db->table(CmdCfg::getTable())
 			->where('dependson', $cmd)
 			->where('cmdevent', 'subcmd')
@@ -1034,40 +963,139 @@ class ConfigController extends ModuleInstance {
 			$row->permissions = $tmp->toArray();
 		});
 
-		$showRaidAL = $this->showRaidAL();
+		$sections = [];
 		foreach ($commands as $command) {
 			$perms = $command->permissions[$permSet] ?? null;
 			if (!isset($perms)) {
 				continue;
 			}
-			$subcmdList .= "<pagebreak><header2>{$command->cmd}<end> ({$permSet})\n";
+			$fields = B::dl();
 			if ($command->description !== '') {
-				$subcmdList .= "<tab>Description: <highlight>{$command->description}<end>\n";
+				$fields->addField('Description', $command->description);
 			}
-
-			if ($perms->enabled) {
-				$status = '<on>Enabled<end>';
-			} else {
-				$status = '<off>Disabled<end>';
-			}
-
-			$subcmdList .= "<tab>Current Status: {$status} (Access: {$perms->access_level->displayNameUC()}) \n";
-			$subcmdList .= '<tab>Set status: [';
-			$subcmdList .= Text::makeChatcmd('enabled', "/tell <myname> config subcmd {$command->cmd} enable {$permSet}") . '] [';
-			$subcmdList .= Text::makeChatcmd('disabled', "/tell <myname> config subcmd {$command->cmd} disable {$permSet}") . "]\n";
-
-			$subcmdList .= '<tab>Set access level: ';
-			foreach (AccessLevel::cases() as $accessLevel) {
-				if ($accessLevel === AccessLevel::None) {
-					continue;
-				}
-				if ($accessLevel->isRaidAL() && !$showRaidAL) {
-					continue;
-				}
-				$subcmdList .= Text::makeChatcmd($accessLevel->displayNameUC(), "/tell <myname> config subcmd {$command->cmd} admin {$permSet} {$accessLevel->value}") . '  ';
-			}
-			$subcmdList .= "\n\n";
+			$fields->addField('Current Status', B::format(
+				'{status} (Access: {al})',
+				status: $perms->enabled ? B::on('Enabled') : B::off('Disabled'),
+				al: $perms->access_level->displayNameUC(),
+			));
+			$sections []= B::section("{$command->cmd} ({$permSet})")->add(
+				$fields,
+				self::lines([
+					B::format(
+						'Set status: [{enable}] [{disable}]',
+						enable: B::cmd("config subcmd {$command->cmd} enable {$permSet}", 'enabled'),
+						disable: B::cmd("config subcmd {$command->cmd} disable {$permSet}", 'disabled'),
+					),
+					B::format(
+						'Set access level: {links}',
+						links: $this->accessLevelLinks("config subcmd {$command->cmd} admin {$permSet}"),
+					),
+				]),
+			);
 		}
-		return $subcmdList;
+		return $sections;
+	}
+
+	/** Links to set every access level, by appending its name to $command */
+	private function accessLevelLinks(string $command): InlineContent {
+		$showRaidAL = $this->showRaidAL();
+		$links = [];
+		foreach (AccessLevel::cases() as $accessLevel) {
+			if ($accessLevel === AccessLevel::None) {
+				continue;
+			}
+			if ($accessLevel->isRaidAL() && !$showRaidAL) {
+				continue;
+			}
+			$links []= B::cmd("{$command} {$accessLevel->value}", $accessLevel->displayNameUC());
+		}
+		return B::join($links, separator: '  ');
+	}
+
+	/** A setting with its value and a link to change it */
+	private function renderSetting(SettingHandler $row, CmdContext $context): InlineContent {
+		$alToChange = $row->getData()->access_level ?? AccessLevel::Superadmin;
+		$canChangeSetting = $this->accessManager->checkAccess($context->char->name, $alToChange);
+		return B::format(
+			'{description}{modify}: {value}',
+			description: B::join(explode("\n", $row->getData()->description ?? ''), separator: B::br()),
+			modify: ($row->isEditable() && $canChangeSetting)
+				? B::format(' [{link}]', link: $row->getModifyLink())
+				: null,
+			value: $row->canViewValue($context)
+				? $row->displayValue($context->char->name)
+				: B::strong('*********'),
+		);
+	}
+
+	/**
+	 * The commands and subcommands of a module, with their status and links to change it
+	 *
+	 * @param iterable<CmdCfg> $data
+	 */
+	private function renderCommands(iterable $data): ListBuilder {
+		$permissionSets = $this->commandManager->getPermissionSets()->keyByString('name');
+		$list = B::ul();
+		foreach ($data as $row) {
+			$type = ($row->cmdevent === 'subcmd') ? 'subcmd' : 'cmd';
+			$enabled = array_column($row->permissions, 'enabled');
+			$statusLinks = [];
+			if (in_array(false, $enabled, true)) {
+				$statusLinks []= B::format('[{link}]', link: B::cmd("config {$type} {$row->cmd} enable all", 'enable'));
+			}
+			if (in_array(true, $enabled, true)) {
+				$statusLinks []= B::format('[{link}]', link: B::cmd("config {$type} {$row->cmd} disable all", 'disable'));
+			}
+			$status = [];
+			foreach ($permissionSets as $set) {
+				if (!isset($row->permissions[$set->name])) {
+					$status []= '_';
+				} elseif ($row->permissions[$set->name]->enabled) {
+					$status []= B::on(strtoupper($set->letter));
+				} else {
+					$status []= B::off(strtoupper($set->letter));
+				}
+			}
+			$list->addItem(B::format(
+				'{name} ({status}): {links}{description}',
+				name: ($type === 'cmd')
+					? B::cmd("config cmd {$row->cmd}", $row->cmd)
+					: B::format('<i>{sub}</i>', sub: $row->cmd),
+				status: B::join($status, separator: '|'),
+				links: B::join($statusLinks, separator: ' '),
+				description: ($row->description !== '') ? " - ({$row->description})" : null,
+			));
+		}
+		return $list;
+	}
+
+	/**
+	 * Lines of inline content, one paragraph
+	 *
+	 * @param list<InlineContent> $lines
+	 */
+	private static function lines(array $lines): Content {
+		return B::p(B::join($lines, separator: B::br()));
+	}
+
+	/** "enabled" or "disabled", in their colours */
+	private static function status(bool $enabled): InlineContent {
+		return $enabled ? B::on('enabled') : B::off('disabled');
+	}
+
+	/** " in permission set X", or nothing for all permission sets */
+	private static function inPermissionSet(string $permissionSet, string $preposition='in'): ?InlineContent {
+		if ($permissionSet === 'all') {
+			return null;
+		}
+		return B::format(' {preposition} permission set <strong>{set}</strong>', preposition: $preposition, set: $permissionSet);
+	}
+
+	private static function noSuchPermissionSet(string $permissionSet): Content {
+		return B::error(B::format('No such permission set <kbd>{set}</kbd>.', set: $permissionSet));
+	}
+
+	private static function noSuchSetting(string $setting): Content {
+		return B::error(B::format('No setting <kbd>{setting}</kbd> found.', setting: $setting));
 	}
 }

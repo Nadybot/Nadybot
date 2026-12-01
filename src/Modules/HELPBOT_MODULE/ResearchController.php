@@ -37,7 +37,7 @@ class ResearchController extends ModuleInstance {
 	#[NCA\HandlesCommand('research')]
 	public function researchSingleCommand(CmdContext $context, int $level): void {
 		if ($level < 1 || $level > 10) {
-			$context->reply(B::format('Valid values are 1-10.'));
+			$context->reply(B::error(B::format('Valid values are 1-10.')));
 			return;
 		}
 
@@ -73,7 +73,7 @@ class ResearchController extends ModuleInstance {
 	#[NCA\HandlesCommand('research')]
 	public function researchDoubleCommand(CmdContext $context, int $from, int $to): void {
 		if ($from < 1 || $from > 10 || $to < 1 || $to > 10) {
-			$context->reply(B::format('Valid values are 1-10.'));
+			$context->reply(B::error(B::format('Valid values are 1-10.')));
 			return;
 		}
 		$loLevel = min($from, $to);
@@ -91,7 +91,7 @@ class ResearchController extends ModuleInstance {
 		/** @var ?ResearchResult */
 		$row = $query->firstObj(ResearchResult::class);
 		if (!isset($row) || $loLevel === $hiLevel) {
-			$context->reply(B::format("That doesn't make any sense."));
+			$context->reply(B::error(B::format("That doesn't make any sense.")));
 			return;
 		}
 

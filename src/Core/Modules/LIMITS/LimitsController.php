@@ -16,6 +16,7 @@ use Nadybot\Core\{
 	Events\CmdEvent,
 	Events\SuccessCmdEvent,
 	Exceptions\UserException,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\BAN\BanController,
@@ -122,6 +123,9 @@ class LimitsController extends ModuleInstance {
 	private LoggerInterface $logger;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
@@ -197,9 +201,9 @@ class LimitsController extends ModuleInstance {
 	/** React to a $sender being denied to send $msg to us */
 	public function handleLimitCheckFail(string|Content $msg, string $sender): void {
 		if ($this->tellErrorMsgType === 2) {
-			$this->chatBot->sendMassTell($msg, $sender);
+			$this->chatBot->sendMassTell($this->markup->error($msg), $sender);
 		} elseif ($this->tellErrorMsgType === 1) {
-			$this->chatBot->sendMassTell(B::format('Error! You do not have access to this bot.'), $sender);
+			$this->chatBot->sendMassTell(B::error(B::format('You do not have access to this bot.')), $sender);
 		}
 	}
 
@@ -373,7 +377,7 @@ class LimitsController extends ModuleInstance {
 	private function checkMeetsLevelAndFactionRequirements(?Player $whois): void {
 		if ($whois === null) {
 			throw new UserException(
-				'Error! Unable to get your character info for limit checks. Please try again later.'
+				B::format('Unable to get your character info for limit checks. Please try again later.')
 			);
 		}
 		$tellReqFaction = $this->tellReqFaction;
@@ -382,7 +386,7 @@ class LimitsController extends ModuleInstance {
 		// check min-lvl
 		if ($tellReqLevel > 0 && $tellReqLevel > ($whois->level??0)) {
 			throw new UserException(
-				B::format('Error! You must be at least level <strong>{level}</strong>.', level: $tellReqLevel)
+				B::error(B::format('You must be at least level <strong>{level}</strong>.', level: $tellReqLevel))
 			);
 		}
 
@@ -392,20 +396,20 @@ class LimitsController extends ModuleInstance {
 			&& $tellReqFaction !== $whois->faction->value
 		) {
 			throw new UserException(
-				B::format(
-					'Error! You must be {faction}.',
+				B::error(B::format(
+					'You must be {faction}.',
 					faction: B::style(strtolower($tellReqFaction), $tellReqFaction),
-				)
+				))
 			);
 		}
 		if (in_array($tellReqFaction, ['not Omni', 'not Clan', 'not Neutral'], true)) {
 			$tmp = explode(' ', $tellReqFaction);
 			if ($tmp[1] === $whois->faction->value) {
 				throw new UserException(
-					B::format(
-						'Error! You must not be {faction}.',
+					B::error(B::format(
+						'You must not be {faction}.',
 						faction: B::style(strtolower($tmp[1]), $tmp[1]),
-					)
+					))
 				);
 			}
 		}
@@ -415,7 +419,7 @@ class LimitsController extends ModuleInstance {
 	private function checkMeetsMinAgeRequirements(?PlayerHistory $history): void {
 		if ($history === null) {
 			throw new UserException(
-				'Error! Unable to get your character history for limit checks. Please try again later.'
+				B::format('Unable to get your character history for limit checks. Please try again later.')
 			);
 		}
 		$minAge = time() - $this->tellMinPlayerAge;
@@ -426,7 +430,7 @@ class LimitsController extends ModuleInstance {
 		if ($entry->last_changed->getTimestamp() > $minAge) {
 			$timeString = Util::unixtimeToReadable($this->tellMinPlayerAge);
 			throw new UserException(
-				B::format('Error! You must be at least <strong>{age}</strong> old.', age: $timeString)
+				B::error(B::format('You must be at least <strong>{age}</strong> old.', age: $timeString))
 			);
 		}
 	}

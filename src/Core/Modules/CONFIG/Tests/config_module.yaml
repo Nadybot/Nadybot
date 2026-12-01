@@ -219,7 +219,7 @@ groups:
           - permset rem joan
       - command: config cmd settings
         name: Check that the permission set appears in the access levels
-        expect: <header2>Joan<end> <on>Enabled<end>
+        expect: <header2>Joan<end>\s*(<tab>)?<on>Enabled<end>
       - command: permset rem test
         name: Remove the new permission set by its old name and get an error
         expect: permission set.*does not exist
@@ -236,8 +236,8 @@ groups:
       - command: config cmd arbiter
         name: See that our cloned permission set has this command disabled as well
         expect:
-          - <header2>Guild<end> <off>Disabled<end>
-          - <header2>Terra<end> <off>Disabled<end>
+          - <header2>Guild<end>\s*(<tab>)?<off>Disabled<end>
+          - <header2>Terra<end>\s*(<tab>)?<off>Disabled<end>
       - command: permset rem terra
         name: Remove the new permission set
         expect: Permission set.*terra.*successfully deleted

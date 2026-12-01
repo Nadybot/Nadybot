@@ -2,13 +2,14 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
-use function Safe\array_flip;
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\ChoiceBuilder;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
 	CmdContext,
 	DBSchema\Setting,
-	Text,
+	Markup,
 	Types\AccessLevel,
 	Types\SettingMode
 };
@@ -19,6 +20,9 @@ use Nadybot\Core\{
  * display current value(s), display possible values, etc.
  */
 abstract class SettingHandler {
+	#[NCA\Inject]
+	protected Markup $markup;
+
 	#[NCA\Inject]
 	private AccessManager $accessManager;
 
@@ -51,52 +55,28 @@ abstract class SettingHandler {
 	}
 
 	/** Get a link to change this setting's value */
-	public function getModifyLink(): string {
-		return Text::makeChatcmd('modify', '/tell <myname> settings change ' . $this->row->name);
+	public function getModifyLink(): InlineContent {
+		return B::cmd("settings change {$this->row->name}", 'modify');
 	}
 
 	/** Get a displayable representation of the setting */
-	public function displayValue(string $sender): string {
-		if (!isset($this->row->intoptions) || $this->row->intoptions === '') {
-			return '<highlight>' . htmlspecialchars($this->row->value??'<empty>') . '<end>';
-		}
-		$options = explode(';', $this->row->options ?? '');
-		$intoptions = explode(';', $this->row->intoptions);
-
-		/** @var array<string,int> */
-		$intoptions2 = array_flip($intoptions);
+	public function displayValue(string $sender): InlineContent {
 		if (!isset($this->row->value)) {
-			return '<highlight>&lt;empty&gt;<end>';
+			return self::emptyValue();
 		}
-		$key = $intoptions2[$this->row->value];
-		return '<highlight>' . ($options[$key] ?? '&lt;empty&gt;') . '<end>';
+		if (!isset($this->row->intoptions) || $this->row->intoptions === '') {
+			return B::strong($this->row->value);
+		}
+		$label = $this->optionsByValue()[$this->row->value] ?? null;
+		return isset($label) ? B::strong($label) : self::emptyValue();
 	}
 
 	/** Get all options for this setting or null if no options are available */
-	public function getOptions(): ?string {
+	public function getOptions(): ?Content {
 		if (!strlen($this->row->options??'')) {
 			return null;
 		}
-		$options = explode(';', $this->row->options??'');
-		$optionsMap = null;
-		if (strlen($this->row->intoptions??'')) {
-			$intoptions = explode(';', $this->row->intoptions??'');
-			$optionsMap = array_combine($intoptions, $options);
-		}
-		$msg = "<header2>Predefined Options<end>\n";
-		if (isset($optionsMap)) {
-			foreach ($optionsMap as $key => $label) {
-				$saveLink = Text::makeChatcmd('select', "/tell <myname> settings save {$this->row->name} {$key}");
-				$msg .= '<tab><highlight>' . htmlspecialchars($label) . "<end> [{$saveLink}]\n";
-			}
-		} else {
-			foreach ($options as $char) {
-				$saveLink = Text::makeChatcmd('select', "/tell <myname> settings save {$this->row->name} {$char}");
-				$msg .= '<tab><highlight>' . htmlspecialchars($char) . "<end> [{$saveLink}]\n";
-			}
-		}
-
-		return $msg;
+		return B::section('Predefined Options')->add($this->choice($this->optionsByValue()));
 	}
 
 	/** Change this setting to $newValue */
@@ -105,5 +85,59 @@ abstract class SettingHandler {
 	}
 
 	/** Get a description of the setting */
-	abstract public function getDescription(): string;
+	abstract public function getDescription(): Content;
+
+	/**
+	 * BBML that is stored in a setting (colours, templates), as inline content
+	 *
+	 * Line breaks become spaces, so the value fits on one line.
+	 */
+	protected function inlineBbml(string $bbml): InlineContent {
+		$bbml = str_replace("\n", ' ', $bbml);
+		return $this->markup->inlineBbml($bbml) ?? B::text(strip_tags($bbml));
+	}
+
+	/**
+	 * A choice that saves the chosen value, with the current value selected
+	 *
+	 * @param iterable<string|int,null|string|InlineContent> $labels The labels by value
+	 */
+	protected function choice(iterable $labels): ChoiceBuilder {
+		$choice = B::choice("settings save {$this->row->name}");
+		foreach ($labels as $value => $label) {
+			$choice->addOption($value, $label, selected: (string)$value === $this->row->value);
+		}
+		return $choice;
+	}
+
+	/** How an empty value is shown */
+	protected static function emptyValue(string $text='<empty>'): InlineContent {
+		return B::grey($text);
+	}
+
+	/**
+	 * How to change the setting with a command, e.g. "/tell Bot settings save name <text>"
+	 *
+	 * @param string $what What to enter, like "text" or "number"
+	 */
+	protected function saveSyntax(string $what): InlineContent {
+		return B::format(
+			'<strong>/tell <myname/> settings save {name} <i>{what}</i></strong>',
+			name: $this->row->name,
+			what: $what,
+		);
+	}
+
+	/**
+	 * The options of this setting, their labels by their values
+	 *
+	 * @return array<string,string>
+	 */
+	protected function optionsByValue(): array {
+		$options = explode(';', $this->row->options ?? '');
+		if (!strlen($this->row->intoptions ?? '')) {
+			return array_combine($options, $options);
+		}
+		return array_combine(explode(';', $this->row->intoptions ?? ''), $options);
+	}
 }

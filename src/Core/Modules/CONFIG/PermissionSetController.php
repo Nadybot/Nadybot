@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
-use Closure;
+use AO\Markup\{Build as B, Content};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -13,8 +13,9 @@ use Nadybot\Core\{
 	Collection,
 	CommandManager,
 	DBSchema\ExtCmdPermissionSet,
+	Exceptions\UserException,
+	Markup,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -31,6 +32,9 @@ use Nadybot\Core\{
 class PermissionSetController extends ModuleInstance {
 	#[NCA\Inject]
 	private CommandManager $cmdManager;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	/** Create a new permission &lt;name&gt; set with default permissions */
 	#[NCA\HandlesCommand('permset')]
@@ -55,10 +59,10 @@ class PermissionSetController extends ModuleInstance {
 		try {
 			$this->cmdManager->createPermissionSet($name, $letter ?? substr($name, 0, 1));
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply("Permission set <highlight>{$name}<end> successfully created.");
+		$context->reply(B::success(B::format('Permission set <strong>{name}</strong> successfully created.', name: $name)));
 	}
 
 	/** Create a new permission set based on another permission set */
@@ -74,10 +78,10 @@ class PermissionSetController extends ModuleInstance {
 		try {
 			$this->cmdManager->clonePermissionSet($toClone, $name, $letter);
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply("Permission set <highlight>{$name}<end> successfully created.");
+		$context->reply(B::success(B::format('Permission set <strong>{name}</strong> successfully created.', name: $name)));
 	}
 
 	/** Delete a permission set that is not used */
@@ -90,10 +94,10 @@ class PermissionSetController extends ModuleInstance {
 		try {
 			$this->cmdManager->deletePermissionSet($name);
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply("Permission set <highlight>{$name}<end> successfully deleted.");
+		$context->reply(B::success(B::format('Permission set <strong>{name}</strong> successfully deleted.', name: $name)));
 	}
 
 	/** Change the name of a permission set */
@@ -107,19 +111,21 @@ class PermissionSetController extends ModuleInstance {
 	): void {
 		$old = $this->cmdManager->getPermissionSet($oldName);
 		if (!isset($old)) {
-			$context->reply("The permission set <highlight>{$oldName}<end> doesn't exist.");
+			$context->reply(B::error(B::format("The permission set <kbd>{name}</kbd> doesn't exist.", name: $oldName)));
 			return;
 		}
 		$old->name = $newName;
 		try {
 			$this->cmdManager->changePermissionSet($oldName, $old);
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply(
-			"Permission set <highlight>{$oldName}<end> successfully renamed to <highlight>{$newName}<end>."
-		);
+		$context->reply(B::success(B::format(
+			'Permission set <strong>{old}</strong> successfully renamed to <strong>{new}</strong>.',
+			old: $oldName,
+			new: $newName,
+		)));
 	}
 
 	/** Change the letter of a permission set */
@@ -132,7 +138,7 @@ class PermissionSetController extends ModuleInstance {
 	): void {
 		$old = $this->cmdManager->getPermissionSet($name);
 		if (!isset($old)) {
-			$context->reply("The permission set <highlight>{$name}<end> doesn't exist.");
+			$context->reply(B::error(B::format("The permission set <kbd>{name}</kbd> doesn't exist.", name: $name)));
 			return;
 		}
 		$oldLetter = $old->letter;
@@ -140,40 +146,47 @@ class PermissionSetController extends ModuleInstance {
 		try {
 			$this->cmdManager->changePermissionSet($name, $old);
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply(
-			"Changed the letter of Permission set <highlight>{$name}<end> ".
-			"from <highlight>{$oldLetter}<end> to <highlight>{$old->letter}<end>."
-		);
+		$context->reply(B::success(B::format(
+			'Changed the letter of Permission set <strong>{name}</strong> from <strong>{old}</strong> to <strong>{new}</strong>.',
+			name: $name,
+			old: $oldLetter,
+			new: $old->letter,
+		)));
 	}
 
 	/** Show a list of all permission sets */
 	#[NCA\HandlesCommand('permset')]
 	public function permsetListCommand(CmdContext $context): void {
 		$sets = $this->cmdManager->getExtPermissionSets();
-		$blocks = $sets->map(Closure::fromCallable($this->renderPermissionSet(...)));
-		$blob = $blocks->join("\n\n<pagebreak>");
-		$context->reply(
-			Text::makeBlob('Permission sets (' . $blocks->count() . ')', $blob)
-		);
+		$window = B::window('Permission sets (' . $sets->count() . ')');
+		foreach ($sets as $set) {
+			$window->add($this->renderPermissionSet($set));
+		}
+		$context->reply($window->asDocument());
 	}
 
-	protected function renderPermissionSet(ExtCmdPermissionSet $set): string {
-		$channelNames = '&lt;none&gt;';
+	protected function renderPermissionSet(ExtCmdPermissionSet $set): Content {
+		$channelNames = '<none>';
 		if (count($set->mappings) > 0) {
-			$channelNames = (new Collection($set->mappings))->pluckStrings('source')
-				->join('<end>, <highlight>', '<end> and <highlight>');
+			$channelNames = (new Collection($set->mappings))->pluckStrings('source')->join(', ', ' and ');
 		}
-		$block = "<header2>{$set->name}<end>\n".
-			"<tab>Letter: <highlight>{$set->letter}<end>\n".
-			"<tab>Channels: <highlight>{$channelNames}<end>";
+		$fields = B::dl()
+			->addField('Letter', $set->letter)
+			->addField('Channels', $channelNames);
+		$section = B::section($set->name)->add($fields);
 		if (!count($set->mappings)) {
-			$block .= "\n<tab>Actions: [".
-				Text::makeChatcmd('delete', "/tell <myname> permset rem {$set->name}").
-				']';
+			$section->add(B::format('Actions: [{delete}]', delete: B::cmd("permset rem {$set->name}", 'delete')));
 		}
-		return $block;
+		return $section;
+	}
+
+	/** The error message of $e, to reply with */
+	private function failure(Exception $e): Content {
+		return ($e instanceof UserException)
+			? $this->markup->error($e->markup)
+			: B::error($e->getMessage());
 	}
 }

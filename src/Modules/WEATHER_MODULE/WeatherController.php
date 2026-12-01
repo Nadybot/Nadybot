@@ -11,6 +11,7 @@ use Nadybot\Core\{
 	CmdContext,
 	Exceptions\UserException,
 	Hydrator,
+	Markup,
 	ModuleInstance,
 	Safe,
 	Text,
@@ -32,6 +33,9 @@ use Safe\Exceptions\JsonException;
 	)
 ]
 class WeatherController extends ModuleInstance {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private HttpClientBuilder $builder;
 
@@ -65,7 +69,7 @@ class WeatherController extends ModuleInstance {
 			$weather = $this->lookupWeather($nominatim);
 			$msg = $this->getWeatherBlob($nominatim, $weather);
 		} catch (UserException $e) {
-			$msg = $e->markup;
+			$msg = $this->markup->error($e->markup);
 		}
 		$context->reply($msg);
 	}

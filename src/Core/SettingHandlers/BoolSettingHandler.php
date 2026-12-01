@@ -2,7 +2,8 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
-use Nadybot\Core\{Attributes as NCA, Text};
+use AO\Markup\{Build as B, Content, InlineContent};
+use Nadybot\Core\{Attributes as NCA};
 use Nadybot\Core\DBSchema\Setting;
 
 /** Class to represent a setting with a bool value for NadyBot */
@@ -15,22 +16,15 @@ class BoolSettingHandler extends OptionsSettingHandler {
 		parent::__construct($row);
 	}
 
-	/**
-	 * Get a link to change this setting's value
-	 *
-	 * Since a change will always toggle, this function returns a link
-	 * to toggle the setting, not to ask for a new value.
-	 */
-	public function getModifyLink(): string {
+	public function getModifyLink(): InlineContent {
 		if ($this->row->value === '1') {
-			return Text::makeChatcmd('disable', "/tell <myname> settings save {$this->row->name} 0");
+			return B::cmd("settings save {$this->row->name} 0", 'disable');
 		}
-		return Text::makeChatcmd('enable', "/tell <myname> settings save {$this->row->name} 1");
+		return B::cmd("settings save {$this->row->name} 1", 'enable');
 	}
 
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "This option can only be turned on and off.\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::p('This option can only be turned on and off.');
 	}
 }

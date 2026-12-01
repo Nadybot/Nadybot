@@ -94,7 +94,7 @@ class PlayfieldController extends ModuleInstance {
 		string $posString
 	): void {
 		if (!count($args = Safe::pregMatch('/^([0-9\\.]+), ([0-9\\.]+), ([0-9\\.]+), Area: ([a-zA-Z ]+)$/i', $posString))) {
-			$context->reply(B::format('Wrong waypoint format.'));
+			$context->reply(B::error(B::format('Wrong waypoint format.')));
 			return;
 		}
 		// Pos: ([0-9\\.]+), ([0-9\\.]+), ([0-9\\.]+), Area: (.+)
@@ -105,10 +105,10 @@ class PlayfieldController extends ModuleInstance {
 
 		$playfield = CorePlayfield::tryFromName($playfieldName);
 		if ($playfield === null) {
-			$context->reply(B::format(
+			$context->reply(B::error(B::format(
 				'Could not find playfield <kbd>{playfield}</kbd>.',
 				playfield: $playfieldName,
-			));
+			)));
 			return;
 		}
 		$context->reply($this->processWaypointCommand($xCoords, $yCoords, $playfield->short(), $playfield->value));
@@ -134,7 +134,7 @@ class PlayfieldController extends ModuleInstance {
 			$yCoords = $args[3];
 			$playfieldName = $args[5];
 		} else {
-			$context->reply(B::format('Wrong waypoint format.'));
+			$context->reply(B::error(B::format('Wrong waypoint format.')));
 			return;
 		}
 
@@ -149,16 +149,16 @@ class PlayfieldController extends ModuleInstance {
 		} elseif (isset($playfieldName)) {
 			$playfield = CorePlayfield::tryFromName($playfieldName);
 			if (!isset($playfield)) {
-				$context->reply(B::format(
+				$context->reply(B::error(B::format(
 					'Unknown playfield <kbd>{playfield}</kbd>',
 					playfield: $playfieldName,
-				));
+				)));
 				return;
 			}
 			$playfieldId = $playfield->value;
 			$playfieldName = $playfield->short();
 		} else {
-			$context->reply(B::format('Wrong waypoint format.'));
+			$context->reply(B::error(B::format('Wrong waypoint format.')));
 			return;
 		}
 

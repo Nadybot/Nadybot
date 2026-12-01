@@ -3,9 +3,9 @@
 namespace Nadybot\Core;
 
 use Amp\Sync\KeyedMutex;
+use AO\Markup\Build as B;
 use Exception;
 use Generator;
-use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Config\BotConfig,
@@ -907,7 +907,7 @@ class CommandManager implements MessageEmitter {
 					}
 				}
 			} catch (UserException $e) {
-				$context->reply($e->markup);
+				$context->reply($this->markup->error($e->markup));
 				return $handler;
 			}
 			if ($methodResult !== false) {
@@ -1291,7 +1291,7 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Create a new set of permissions based on the default permissions of the bot
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function createPermissionSet(string $name, string $letter): void {
 		$allCmds = $this->getAll(true);
@@ -1312,29 +1312,28 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Change a permission set to the data given
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function changePermissionSet(string $name, CmdPermissionSet $data): void {
 		$old = $this->getPermissionSet($name);
 		if (!isset($old)) {
-			throw new InvalidArgumentException("The permission set <highlight>{$name}<end> does not exist.");
+			throw new UserException(B::format('The permission set <kbd>{name}</kbd> does not exist.', name: $name));
 		}
 		if ($data->name !== $old->name) {
 			$newNameExists = $this->db->table(CmdPermissionSet::getTable())
 				->where('name', $data->name)->exists();
 			if ($newNameExists) {
-				throw new InvalidArgumentException(
-					"A permission set <highlight>{$data->name}<end> already exists."
-				);
+				throw new UserException(B::format('A permission set <strong>{name}</strong> already exists.', name: $data->name));
 			}
 		}
 		if ($data->letter !== $old->letter) {
 			$newLetterExists = $this->db->table(CmdPermissionSet::getTable())
 				->where('letter', $data->letter)->exists();
 			if ($newLetterExists) {
-				throw new InvalidArgumentException(
-					"A permission set with the letter <highlight>{$data->letter}<end> already exists."
-				);
+				throw new UserException(B::format(
+					'A permission set with the letter <strong>{letter}</strong> already exists.',
+					letter: $data->letter,
+				));
 			}
 		}
 		$this->db->awaitBeginTransaction();
@@ -1366,7 +1365,7 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Create a new set of permissions based another set
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function clonePermissionSet(string $oldName, string $name, string $letter): void {
 		$perms = $this->db->table(CmdPermission::getTable())
@@ -1378,21 +1377,21 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Delete a permission set by its name
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
-	 * @throws SQLException             on database errors
+	 * @throws UserException when one of the parameters is invalid
+	 * @throws SQLException  on database errors
 	 */
 	public function deletePermissionSet(string $name): void {
 		$name = strtolower($name);
 		if (!$this->db->table(CmdPermissionSet::getTable())->where('name', $name)->exists()) {
-			throw new InvalidArgumentException("The permission set <highlight>{$name}<end> does not exist.");
+			throw new UserException(B::format('The permission set <kbd>{name}</kbd> does not exist.', name: $name));
 		}
 		$usedBy = new Collection($this->getSourcesForPermsetName($name));
 		if ($usedBy->count() > 0) {
-			throw new InvalidArgumentException(
-				"The permission set <highlight>{$name}<end> is still assigned to <highlight>".
-				$usedBy->join('<end>, <highlight>', '<end> and <highlight>').
-				'<end>.'
-			);
+			throw new UserException(B::format(
+				'The permission set <strong>{name}</strong> is still assigned to {sources}.',
+				name: $name,
+				sources: B::join($usedBy->map(B::strong(...))->toList(), last: ' and '),
+			));
 		}
 		$this->db->awaitBeginTransaction();
 		try {
@@ -1414,12 +1413,12 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Delete a permission set mapping
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function deletePermissionSetMapping(string $source): bool {
 		$numMappings = $this->getPermSetMappings()->count();
 		if ($numMappings < 2) {
-			throw new Exception('You cannot delete the last permission mapping.');
+			throw new UserException('You cannot delete the last permission mapping.');
 		}
 		$source = strtolower($source);
 		if ($this->getPermSetMappings()->where('source', $source)->isEmpty()) {
@@ -1868,13 +1867,16 @@ class CommandManager implements MessageEmitter {
 		$letter = strtoupper($letter);
 		$name = strtolower($name);
 		if (strlen($letter) !== 1) {
-			throw new InvalidArgumentException('The letter of a permission set must be exactly 1 character long.');
+			throw new UserException('The letter of a permission set must be exactly 1 character long.');
 		}
 		if ($this->db->table(CmdPermissionSet::getTable())->where('name', $name)->exists()) {
-			throw new InvalidArgumentException("The permission set <highlight>{$name}<end> already exists.");
+			throw new UserException(B::format('The permission set <strong>{name}</strong> already exists.', name: $name));
 		}
 		if ($this->db->table(CmdPermissionSet::getTable())->where('letter', $letter)->exists()) {
-			throw new InvalidArgumentException("A permission set with the letter <highlight>{$letter}<end> already exists.");
+			throw new UserException(B::format(
+				'A permission set with the letter <strong>{letter}</strong> already exists.',
+				letter: $letter,
+			));
 		}
 		$inserts = [];
 		foreach ($perms as $perm) {

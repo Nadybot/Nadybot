@@ -2,8 +2,10 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
-use Exception;
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{Attributes as NCA, ModuleInstance, Registry, Safe, Text};
+use Nadybot\Core\Exceptions\UserException;
+use Nadybot\Core\Types\TemplateFormat;
 
 use ReflectionAttribute;
 
@@ -18,74 +20,49 @@ class TemplateSettingHandler extends SettingHandler {
 	private Text $text;
 
 	/** {@inheritDoc} */
-	public function displayValue(string $sender): string {
-		$examples = [];
-		$attr = $this->getAttribute();
-		if (isset($attr->exampleValues)) {
-			$examples = $attr->exampleValues;
-		}
-		return Text::renderPlaceholders($this->row->value??'', $examples);
+	public function displayValue(string $sender): InlineContent {
+		return $this->render($this->row->value ?? '');
 	}
 
 	/** {@inheritDoc} */
-	public function getOptions(): ?string {
-		$examples = [];
-		$attr = $this->getAttribute();
-		if (isset($attr->exampleValues)) {
-			$examples = $attr->exampleValues;
-		}
-
+	public function getOptions(): ?Content {
 		if (!strlen($this->row->options??'')) {
 			return null;
 		}
-		$options = explode(';', $this->row->options??'');
-		$optionsMap = null;
+		$labels = [];
 		if (strlen($this->row->intoptions??'')) {
-			$intOptions = explode(';', $this->row->intoptions??'');
-			$optionsMap = array_combine($intOptions, $options);
-		}
-		$msg = "<header2>Predefined Values<end>\n";
-		if (isset($optionsMap)) {
-			foreach ($optionsMap as $key => $label) {
-				$saveLink = Text::makeChatcmd('select', "/tell <myname> settings save {$this->row->name} {$key}");
-				$label = htmlspecialchars($label);
-				$label = implode('<end>/<highlight>', explode('/', $label));
-				$msg .= "<tab><highlight>{$label}<end> [{$saveLink}]\n";
-				$msg .= "<tab>{$key}\n\n";
+			foreach ($this->optionsByValue() as $template => $label) {
+				$labels[$template] = B::format('{label}: {example}', label: $label, example: $this->render($template));
 			}
 		} else {
-			foreach ($options as $char) {
-				$saveLink = Text::makeChatcmd(
-					'select',
-					"/tell <myname> settings save {$this->row->name} ".
-					htmlentities($char)
-				);
-				$char = Text::renderPlaceholders($char, $examples);
-				$char = implode("\n<tab>", explode("\n", $char));
-				$msg .= "<tab>{$char} [{$saveLink}]\n";
+			foreach (explode(';', $this->row->options??'') as $template) {
+				$labels[$template] = $this->render($template);
 			}
 		}
-
-		return $msg;
+		return B::section('Predefined Values')->add($this->choice($labels));
 	}
 
 	/** Describe the valid values for this setting */
-	public function getDescription(): string {
-		$msg = "For this setting you can enter any text you want (max. 255 characters).\n".
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you can enter any text you want (max. 255 characters).\n".
 			"The text will have tokens set inside curly brackets parsed (see below)\n".
-			"To change this setting:\n\n".
-			"<highlight>/tell <myname> settings save {$this->row->name} <i>text</i><end>\n\n";
-		return $msg;
+			"To change this setting:\n\n{syntax}",
+			syntax: $this->saveSyntax('text'),
+		);
 	}
 
 	/**
 	 * Change this setting
 	 *
-	 * @throws \Exception if the string is longer than 255 characters
+	 * @throws UserException if the string is longer than 255 characters
 	 */
 	public function save(string $newValue): string {
 		if (strlen($newValue) > 255) {
-			throw new Exception('Your text can not be longer than 255 characters.');
+			throw new UserException('Your text can not be longer than 255 characters.');
+		}
+		if ($this->format() === TemplateFormat::AoXml) {
+			return html_entity_decode($newValue, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
 		}
 		$colors = $this->text->getColors();
 		$colorNames = implode(
@@ -97,6 +74,20 @@ class TemplateSettingHandler extends SettingHandler {
 		);
 		$newValue = Safe::pregReplace("/&lt;({$colorNames})&gt;/", '<$1>', $newValue);
 		return $newValue;
+	}
+
+	/** A template with the example values of its placeholders */
+	private function render(string $template): InlineContent {
+		$examples = $this->getAttribute()->exampleValues ?? [];
+		if ($this->format() === TemplateFormat::AoXml) {
+			return B::format($template, ...$examples);
+		}
+		return $this->inlineBbml(Text::renderPlaceholders($template, $examples));
+	}
+
+	/** The markup this setting's templates are written in */
+	private function format(): TemplateFormat {
+		return $this->getAttribute()->format ?? TemplateFormat::Bbml;
 	}
 
 	private function getAttribute(): ?NCA\Setting\Template {

@@ -10,7 +10,8 @@ use Nadybot\Core\{
 	SettingManager,
 	Text,
 	Types\AccessLevel,
-	Types\SettingMode
+	Types\SettingMode,
+	Types\TemplateFormat,
 };
 use Nadybot\Modules\ONLINE_MODULE\OnlineController;
 
@@ -23,6 +24,7 @@ class Template extends DefineSetting {
 	 * @param array<string|int,int|string>           $options       An optional list of values that the setting can be, semi-colon delimited.
 	 *                                                              Alternatively, use an associative array [label => value], where label is optional.
 	 * @param ?array<string,null|string|int>         $exampleValues An optional list of example values to calculate the current display value
+	 * @param TemplateFormat                         $format        The markup the template is written in
 	 */
 	public function __construct(
 		string $type='template',
@@ -34,6 +36,7 @@ class Template extends DefineSetting {
 		?string $help=null,
 		?bool $confidential=false,
 		public ?array $exampleValues=null,
+		public TemplateFormat $format=TemplateFormat::Bbml,
 	) {
 		parent::__construct(
 			type: $type,

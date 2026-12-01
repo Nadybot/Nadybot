@@ -168,24 +168,24 @@ class ArbiterController extends ModuleInstance {
 			}
 		} catch (Exception $e) {
 			$this->db->rollback();
-			$context->reply(B::format(
+			$context->reply(B::error(B::format(
 				'Error saving the new dates into the database: {error}',
 				error: $e->getMessage(),
-			));
+			)));
 			return;
 		}
 		$this->db->commit();
 		if ($startsSunday) {
-			$context->reply(B::format(
+			$context->reply(B::success(B::format(
 				'New times saved. It will be <strong>{week}</strong> on Sunday.',
 				week: strtoupper($setWeek),
-			));
+			)));
 			return;
 		}
-		$context->reply(B::format(
+		$context->reply(B::success(B::format(
 			"New times saved. It's currently <strong>{week}</strong> week.",
 			week: strtoupper($setWeek),
-		));
+		)));
 	}
 
 	/** Check what's the current mission from Arbiter Vincenzo Palmiero */
@@ -199,10 +199,10 @@ class ArbiterController extends ModuleInstance {
 			try {
 				$time = strtotime($timeGiven);
 			} catch (DatetimeException) {
-				$context->reply(B::format(
+				$context->reply(B::error(B::format(
 					'Unable to parse <kbd>{time}</kbd> into a date.',
 					time: $timeGiven,
-				));
+				)));
 				return;
 			}
 		}
