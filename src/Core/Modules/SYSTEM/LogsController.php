@@ -86,7 +86,7 @@ class LogsController extends ModuleInstance {
 	public function logsCommand(CmdContext $context): void {
 		$logger = $this->logger;
 		if (!($logger instanceof LoggerWrapper)) {
-			$context->reply(B::error(B::format('Your current logging driver does not support this command')));
+			$context->reply(B::formatError('Your current logging driver does not support this command'));
 			return;
 		}
 		try {
@@ -140,7 +140,7 @@ class LogsController extends ModuleInstance {
 	): void {
 		$logger = $this->logger;
 		if (!($logger instanceof LoggerWrapper)) {
-			$context->reply(B::error(B::format('Your current logging driver does not support this command')));
+			$context->reply(B::formatError('Your current logging driver does not support this command'));
 			return;
 		}
 		$filename = $logger::getLoggingDirectory() . \DIRECTORY_SEPARATOR . $file;
@@ -148,7 +148,7 @@ class LogsController extends ModuleInstance {
 
 		try {
 			if (!$this->fs->exists($filename)) {
-				$context->reply(B::error(B::format("The file <kbd>{file}</kbd> doesn't exist.", file: $filename)));
+				$context->reply(B::formatError("The file <kbd>{file}</kbd> doesn't exist.", file: $filename));
 				return;
 			}
 
@@ -208,7 +208,7 @@ class LogsController extends ModuleInstance {
 				$msg = $window->add(B::pre(rtrim($contents)))->asDocument();
 			}
 		} catch (Exception $e) {
-			$msg = B::error(B::format('{error}', error: $e->getMessage()));
+			$msg = B::formatError('{error}', error: $e->getMessage());
 		}
 		$context->reply($msg);
 	}
@@ -341,11 +341,11 @@ class LogsController extends ModuleInstance {
 			$content = $this->fs->read($filename);
 			$this->fs->deleteFile($filename);
 		} catch (FilesystemException $e) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Unable to open <kbd>{file}</kbd>: {error}.',
 				file: $filename,
 				error: $e->getMessage(),
-			)));
+			));
 			return;
 		}
 		$content = str_replace('"' . BotRunner::getBasedir() . '/', '', $content);
@@ -363,21 +363,21 @@ class LogsController extends ModuleInstance {
 		try {
 			$response = $client->request($request);
 		} catch (Throwable $e) {
-			$context->reply(B::error(B::format('Error uploading debug file: {error}', error: $e->getMessage())));
+			$context->reply(B::formatError('Error uploading debug file: {error}', error: $e->getMessage()));
 			return;
 		}
 		if ($response->getStatus() !== 200) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Error uploading debug file. Code {code} ({reason})',
 				code: $response->getStatus(),
 				reason: $response->getReason(),
-			)));
+			));
 			return;
 		}
 		try {
 			$body = $response->getBody()->buffer();
 		} catch (Throwable $e) {
-			$context->reply(B::error(B::format('Error uploading debug file: {error}', error: $e->getMessage())));
+			$context->reply(B::formatError('Error uploading debug file: {error}', error: $e->getMessage()));
 			return;
 		}
 		if ($body === '') {

@@ -119,17 +119,17 @@ class AliasController extends ModuleInstance {
 		}
 		$row = $this->commandAlias->get($alias);
 		if ($enabled) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Cannot add alias <strong>{alias}</strong> since there is already an active command with that name.',
 				alias: $alias,
-			)));
+			));
 			return;
 		}
 		if ($row !== null && $row->status !== Status::Disabled && $row->cmd !== $cmd) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Cannot add alias <strong>{alias}</strong> since an alias with that name already exists.',
 				alias: $alias,
-			)));
+			));
 			return;
 		}
 		if ($row === null) {
@@ -138,11 +138,11 @@ class AliasController extends ModuleInstance {
 			$this->commandAlias->update($aliasObj);
 		}
 		$this->commandAlias->activate($cmd, $alias);
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Alias <strong>{alias}</strong> for command <strong>{cmd}</strong> added successfully.',
 			alias: $alias,
 			cmd: $cmd,
-		)));
+		));
 	}
 
 	/** List all currently defined aliases */
@@ -188,13 +188,13 @@ class AliasController extends ModuleInstance {
 
 		$row = $this->commandAlias->get($alias);
 		if ($row === null || $row->status === Status::Disabled) {
-			$context->reply(B::error(B::format('Could not find alias <kbd>{alias}</kbd>.', alias: $alias)));
+			$context->reply(B::formatError('Could not find alias <kbd>{alias}</kbd>.', alias: $alias));
 			return;
 		}
 		$row->status = Status::Disabled;
 		$this->commandAlias->update($row);
 		$this->commandAlias->deactivate($alias);
 
-		$context->reply(B::success(B::format('Alias <strong>{alias}</strong> removed successfully.', alias: $alias)));
+		$context->reply(B::formatSuccess('Alias <strong>{alias}</strong> removed successfully.', alias: $alias));
 	}
 }

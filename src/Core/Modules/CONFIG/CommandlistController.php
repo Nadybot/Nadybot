@@ -38,7 +38,7 @@ class CommandlistController extends ModuleInstance {
 		if (isset($accessLevel)) {
 			$alEnum = AccessLevel::tryFromName($accessLevel);
 			if (!isset($alEnum)) {
-				$context->reply(B::error(B::format('Unknown access level <kbd>{al}</kbd>.', al: $accessLevel)));
+				$context->reply(B::formatError('Unknown access level <kbd>{al}</kbd>.', al: $accessLevel));
 				return;
 			}
 			$cmds = $cmds->filter(static function (CmdCfg $cmd) use ($alEnum): bool {

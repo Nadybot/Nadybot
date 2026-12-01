@@ -41,7 +41,7 @@ class EventlistController extends ModuleInstance {
 		$count = $data->count();
 
 		if ($count === 0) {
-			$context->reply(B::error(B::format('No events of type <kbd>{type}</kbd> found.', type: $eventType ?? '')));
+			$context->reply(B::formatError('No events of type <kbd>{type}</kbd> found.', type: $eventType ?? ''));
 			return;
 		}
 

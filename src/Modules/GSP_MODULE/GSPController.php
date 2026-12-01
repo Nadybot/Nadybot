@@ -230,12 +230,12 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 	/** Create a message with information about what's currently playing on GSP */
 	public function renderPlaylist(Response $response, string $body): Content {
 		if ($body === '' || $response->getStatus() !== 200) {
-			return B::error(B::format('GSP seems to have problems with their service. Please try again later.'));
+			return B::formatError('GSP seems to have problems with their service. Please try again later.');
 		}
 		try {
 			$show = Hydrator::hydrateString(Show::class, $body);
 		} catch (\Throwable) {
-			return B::error(B::format('GSP seems to have problems with their service. Please try again later.'));
+			return B::formatError('GSP seems to have problems with their service. Please try again later.');
 		}
 		if (!count($show->history)) {
 			return B::format('GSP is currently not playing any music.');
@@ -311,10 +311,10 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		try {
 			$show = Hydrator::hydrateString(Show::class, $body);
 		} catch (\Throwable) {
-			return B::error(B::format('GSP seems to have problems with their service. Please try again later.'));
+			return B::formatError('GSP seems to have problems with their service. Please try again later.');
 		}
 		if (!count($show->history)) {
-			return B::error(B::format('GSP is currently not playing any music.'));
+			return B::formatError('GSP is currently not playing any music.');
 		}
 		$song = array_shift($show->history);
 		$currentlyPlaying = $this->getCurrentlyPlaying($show, $song);

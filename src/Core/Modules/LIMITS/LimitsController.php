@@ -203,7 +203,7 @@ class LimitsController extends ModuleInstance {
 		if ($this->tellErrorMsgType === 2) {
 			$this->chatBot->sendMassTell($this->markup->error($msg), $sender);
 		} elseif ($this->tellErrorMsgType === 1) {
-			$this->chatBot->sendMassTell(B::error(B::format('You do not have access to this bot.')), $sender);
+			$this->chatBot->sendMassTell(B::formatError('You do not have access to this bot.'), $sender);
 		}
 	}
 
@@ -386,7 +386,7 @@ class LimitsController extends ModuleInstance {
 		// check min-lvl
 		if ($tellReqLevel > 0 && $tellReqLevel > ($whois->level??0)) {
 			throw new UserException(
-				B::error(B::format('You must be at least level <strong>{level}</strong>.', level: $tellReqLevel))
+				B::formatError('You must be at least level <strong>{level}</strong>.', level: $tellReqLevel)
 			);
 		}
 
@@ -396,20 +396,20 @@ class LimitsController extends ModuleInstance {
 			&& $tellReqFaction !== $whois->faction->value
 		) {
 			throw new UserException(
-				B::error(B::format(
+				B::formatError(
 					'You must be {faction}.',
 					faction: B::style(strtolower($tellReqFaction), $tellReqFaction),
-				))
+				)
 			);
 		}
 		if (in_array($tellReqFaction, ['not Omni', 'not Clan', 'not Neutral'], true)) {
 			$tmp = explode(' ', $tellReqFaction);
 			if ($tmp[1] === $whois->faction->value) {
 				throw new UserException(
-					B::error(B::format(
+					B::formatError(
 						'You must not be {faction}.',
 						faction: B::style(strtolower($tmp[1]), $tmp[1]),
-					))
+					)
 				);
 			}
 		}
@@ -430,7 +430,7 @@ class LimitsController extends ModuleInstance {
 		if ($entry->last_changed->getTimestamp() > $minAge) {
 			$timeString = Util::unixtimeToReadable($this->tellMinPlayerAge);
 			throw new UserException(
-				B::error(B::format('You must be at least <strong>{age}</strong> old.', age: $timeString))
+				B::formatError('You must be at least <strong>{age}</strong> old.', age: $timeString)
 			);
 		}
 	}

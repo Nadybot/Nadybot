@@ -202,11 +202,11 @@ class ConfigController extends ModuleInstance {
 			->whereIn('id', $updated)
 			->update(['enabled' => $status]);
 
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Successfully {status} {what} commands.',
 			status: self::status($status),
 			what: $confirmString,
-		)));
+		));
 	}
 
 	/** Turn one or all permission sets of a single module on or off */
@@ -226,19 +226,19 @@ class ConfigController extends ModuleInstance {
 			return;
 		}
 		if (!$this->toggleModule($module, $permissionSet, $enable)) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Could not find module <kbd>{module}</kbd>{inSet}.',
 				module: $module,
 				inSet: self::inPermissionSet($permissionSet, 'for'),
-			)));
+			));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Updated status of module <strong>{module}</strong>{inSet} to {status}.',
 			module: $module,
 			inSet: self::inPermissionSet($permissionSet),
 			status: self::status($enable),
-		)));
+		));
 	}
 
 	/** Turn one or all permission set of a single command on or off */
@@ -272,21 +272,21 @@ class ConfigController extends ModuleInstance {
 		}
 		$type = str_replace('cmd', 'command', $type);
 		if (!$result) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Could not find {type} <kbd>{cmd}</kbd>{inSet}.',
 				type: $type,
 				cmd: $cmd,
 				inSet: self::inPermissionSet($permissionSet, 'for'),
-			)));
+			));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Updated status of {type} <strong>{cmd}</strong> to {status}{inSet}.',
 			type: $type,
 			cmd: $cmd,
 			status: self::status($enable),
 			inSet: self::inPermissionSet($permissionSet),
-		)));
+		));
 	}
 
 	/** Turn one or all permission sets of a single event on or off */
@@ -306,19 +306,19 @@ class ConfigController extends ModuleInstance {
 		}
 
 		if (!$this->toggleEvent($event, $eventHandler, $enable)) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Could not find event <kbd>{event}</kbd> for handler <kbd>{handler}</kbd>.',
 				event: $event,
 				handler: $eventHandler,
-			)));
+			));
 			return;
 		}
 
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Updated status of event <strong>{event}</strong> to {status}.',
 			event: $event,
 			status: self::status($enable),
-		)));
+		));
 	}
 
 	/** Enable or disable a command or subcommand for one or all permission sets */
@@ -454,7 +454,7 @@ class ConfigController extends ModuleInstance {
 		try {
 			$alEnum = AccessLevel::fromName($accessLevel);
 		} catch (ValueError) {
-			$context->reply(B::error(B::format('Invalid access level <kbd>{al}</kbd>.', al: $accessLevel)));
+			$context->reply(B::formatError('Invalid access level <kbd>{al}</kbd>.', al: $accessLevel));
 			return;
 		}
 		$category = strtolower($category);
@@ -482,25 +482,25 @@ class ConfigController extends ModuleInstance {
 		}
 
 		if ($result === 0) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Could not find {type} <kbd>{cmd}</kbd>{inSet}.',
 				type: $type,
 				cmd: $command,
 				inSet: self::inPermissionSet($permissionSet, 'for'),
-			)));
+			));
 			return;
 		}
 		if ($result === -1) {
 			$context->reply(B::error("You may not set the access level for a {$type} above your own access level."));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Updated access of {type} <strong>{cmd}</strong>{inSet} to <strong>{al}</strong>.',
 			type: $type,
 			cmd: $command,
 			inSet: self::inPermissionSet($permissionSet),
 			al: $alEnum->displayNameUC(),
-		)));
+		));
 	}
 
 	public function changeCommandAL(string $sender, string $command, string $permSet, AccessLevel $accessLevel): int {
@@ -560,7 +560,7 @@ class ConfigController extends ModuleInstance {
 
 		$cfg = $this->commandManager->get($cmd);
 		if (!isset($cfg) || $cmd === 'config') {
-			$context->reply(B::error(B::format('Could not find command <kbd>{cmd}</kbd>.', cmd: $cmd)));
+			$context->reply(B::formatError('Could not find command <kbd>{cmd}</kbd>.', cmd: $cmd));
 			return;
 		}
 		$window = B::window(ucfirst($cmd).' Config');
@@ -687,7 +687,7 @@ class ConfigController extends ModuleInstance {
 		}
 
 		if (!$found) {
-			$context->reply(B::error(B::format('Could not find module <kbd>{module}</kbd>.', module: $module)));
+			$context->reply(B::formatError('Could not find module <kbd>{module}</kbd>.', module: $module));
 			return;
 		}
 		$context->reply($window->asDocument());
@@ -733,7 +733,7 @@ class ConfigController extends ModuleInstance {
 			$enumAL = AccessLevel::fromName($accessLevel);
 			$result = $this->changeSettingAL($context->char->name, $setting, $enumAL);
 		} catch (ValueError) {
-			$context->reply(B::error(B::format('<kbd>{al}</kbd> is not a valid access level.', al: $accessLevel)));
+			$context->reply(B::formatError('<kbd>{al}</kbd> is not a valid access level.', al: $accessLevel));
 			return;
 		} catch (InsufficientAccessException) {
 			$context->reply(B::error("You do not have the required access level to change this setting's access level."));
@@ -746,11 +746,11 @@ class ConfigController extends ModuleInstance {
 			$context->reply(self::noSuchSetting($setting));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Required access level to change setting <strong>{setting}</strong> changed to <strong>{al}</strong>.',
 			setting: $setting,
 			al: $enumAL->displayNameUC(),
-		)));
+		));
 	}
 
 	public function changeSettingAL(string $sender, string $setting, AccessLevel $accessLevel): int {
@@ -1101,10 +1101,10 @@ class ConfigController extends ModuleInstance {
 	}
 
 	private static function noSuchPermissionSet(string $permissionSet): Content {
-		return B::error(B::format('No such permission set <kbd>{set}</kbd>.', set: $permissionSet));
+		return B::formatError('No such permission set <kbd>{set}</kbd>.', set: $permissionSet);
 	}
 
 	private static function noSuchSetting(string $setting): Content {
-		return B::error(B::format('No setting <kbd>{setting}</kbd> found.', setting: $setting));
+		return B::formatError('No setting <kbd>{setting}</kbd> found.', setting: $setting);
 	}
 }

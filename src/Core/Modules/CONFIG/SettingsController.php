@@ -107,12 +107,12 @@ class SettingsController extends ModuleInstance {
 			->where('name', $settingName)
 			->firstObj(Setting::class);
 		if ($row === null) {
-			$context->reply(B::error(B::format('Could not find setting <kbd>{name}</kbd>.', name: $settingName)));
+			$context->reply(B::formatError('Could not find setting <kbd>{name}</kbd>.', name: $settingName));
 			return;
 		}
 		$settingHandler = $this->settingManager->getSettingHandler($row);
 		if (!isset($settingHandler)) {
-			$context->reply(B::error(B::format('There is no setting handler for <strong>{type}</strong> defined.', type: $row->type)));
+			$context->reply(B::formatError('There is no setting handler for <strong>{type}</strong> defined.', type: $row->type));
 			return;
 		}
 		$info = B::dl()
@@ -157,11 +157,11 @@ class SettingsController extends ModuleInstance {
 			->where('name', $name)
 			->firstObj(Setting::class);
 		if ($setting === null) {
-			$context->reply(B::error(B::format('Could not find setting <kbd>{name}</kbd>.', name: $name)));
+			$context->reply(B::formatError('Could not find setting <kbd>{name}</kbd>.', name: $name));
 			return;
 		}
 		if ($setting->mode === SettingMode::NoEdit) {
-			$context->reply(B::error(B::format('Setting <strong>{name}</strong> is read-only and cannot be changed.', name: $name)));
+			$context->reply(B::formatError('Setting <strong>{name}</strong> is read-only and cannot be changed.', name: $name));
 			return;
 		}
 		if (!$this->accessManager->checkAccess($context->char->name, $setting->access_level??AccessLevel::Superadmin)) {
@@ -170,7 +170,7 @@ class SettingsController extends ModuleInstance {
 		}
 		$settingHandler = $this->settingManager->getSettingHandler($setting);
 		if (!isset($settingHandler)) {
-			$context->reply(B::error(B::format('The setting <strong>{name}</strong> uses an unsupported type.', name: $setting->name)));
+			$context->reply(B::formatError('The setting <strong>{name}</strong> uses an unsupported type.', name: $setting->name));
 			return;
 		}
 		try {
@@ -183,7 +183,7 @@ class SettingsController extends ModuleInstance {
 			return;
 		}
 		if (!$this->settingManager->save($name, $newValueToSave)) {
-			$context->reply(B::error(B::format('Setting <strong>{name}</strong> could not be saved.', name: $name)));
+			$context->reply(B::formatError('Setting <strong>{name}</strong> could not be saved.', name: $name));
 			return;
 		}
 		$settingHandler->getData()->value = $newValueToSave;
@@ -191,11 +191,11 @@ class SettingsController extends ModuleInstance {
 		if ($this->plain($dispValue) !== $newValueToSave) {
 			$dispValue = B::format('{shown} (<strong>{raw}</strong>)', shown: $dispValue, raw: $newValueToSave);
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Setting <strong>{name}</strong> has been saved with new value {value}.',
 			name: $name,
 			value: $dispValue,
-		)));
+		));
 	}
 
 	/** The value of a setting, or stars if the user must not see it */

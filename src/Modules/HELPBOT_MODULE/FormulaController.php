@@ -94,15 +94,15 @@ class FormulaController extends ModuleInstance {
 			$result = (float)$tree->accept($evaluator);
 			$prettyPrint = $this->prettyPrint($tree);
 		} catch (UnknownVariableException) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Variables are not supported. Use <strong><symbol/>formula</strong> for variables.'
-			)));
+			));
 			return;
 		} catch (Exception $e) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Cannot compute: {error}',
 				error: $e->getMessage(),
-			)));
+			));
 			return;
 		}
 		$context->reply(B::format(
@@ -122,14 +122,14 @@ class FormulaController extends ModuleInstance {
 		string $formula
 	): void {
 		if (strlen($name) > 20) {
-			$context->reply(B::error(B::format('The maximum length of a formula\'s length is 20 characters.')));
+			$context->reply(B::formatError('The maximum length of a formula\'s length is 20 characters.'));
 			return;
 		}
 		if ($this->db->table(Formula::getTable())->where('name', $name)->exists()) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'A formula with the name <strong>{name}</strong> already exists.',
 				name: $name,
-			)));
+			));
 			return;
 		}
 		$parser = new StdMathParser();
@@ -151,12 +151,12 @@ class FormulaController extends ModuleInstance {
 			formula: $formula
 		));
 		$context->reply(B::document(
-			B::success(B::format(
+			B::formatSuccess(
 				'New formula {formula} added as <strong>{name}</strong>.'."\n".
 				'Use <strong><symbol/>formula solve {name}</strong> to solve it.',
 				formula: $prettyPrint,
 				name: $name,
-			)),
+			),
 		));
 	}
 
@@ -175,7 +175,7 @@ class FormulaController extends ModuleInstance {
 			->where('name', $name)
 			->firstObj(Formula::class);
 		if (!isset($formula)) {
-			$context->reply(B::error(B::format('No formula <kbd>{name}</kbd> found.', name: $name)));
+			$context->reply(B::formatError('No formula <kbd>{name}</kbd> found.', name: $name));
 			return;
 		}
 		$variableList = Safe::removeNull(array_values($variables));
@@ -199,19 +199,19 @@ class FormulaController extends ModuleInstance {
 			$result = (float)$tree->accept($evaluator);
 			$prettyPrint = $this->prettyPrint($tree);
 		} catch (UnknownVariableException $e) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Missing variable <strong>{variable}</strong>. '.
 				'Please specify with <strong><symbol/>{message} {variable}={usage}</strong>.',
 				variable: $e->getVariable(),
 				message: $context->message,
 				usage: '<value>',
-			)));
+			));
 			return;
 		} catch (Exception $e) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'Cannot compute: {error}',
 				error: $e->getMessage(),
-			)));
+			));
 			return;
 		}
 		$solution = B::format(
@@ -245,16 +245,16 @@ class FormulaController extends ModuleInstance {
 			->where('name', $name)
 			->delete();
 		if ($numDeleted === 0) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'No formula <kbd>{name}</kbd> found.',
 				name: $name,
-			)));
+			));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Formula <strong>{name}</strong> deleted.',
 			name: $name,
-		)));
+		));
 	}
 
 	/** List all stored formulas */

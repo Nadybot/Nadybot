@@ -19,7 +19,7 @@ class MessageStylesTest extends TestCase {
 		);
 		$document = $styles->transform(
 			B::document(
-				B::error(B::format('No theme <kbd>{theme}</kbd> found.', theme: 'x')),
+				B::formatError('No theme <kbd>{theme}</kbd> found.', theme: 'x'),
 				B::br(),
 				B::success('Theme changed.'),
 			),

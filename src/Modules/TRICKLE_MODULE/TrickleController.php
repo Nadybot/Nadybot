@@ -76,10 +76,10 @@ class TrickleController extends ModuleInstance {
 			[$abilityName, $amount] = Safe::pregSplit("/\s+/", $pair);
 			$ability = Ability::tryFromShort($abilityName);
 			if ($ability === null) {
-				$context->reply(B::error(B::format(
+				$context->reply(B::formatError(
 					'Unknown ability <kbd>{ability}</kbd>.',
 					ability: $abilityName,
-				)));
+				));
 				return true;
 			}
 
@@ -108,10 +108,10 @@ class TrickleController extends ModuleInstance {
 			[$amount, $abilityName] = Safe::pregSplit("/\s+/", $pair);
 			$ability = Ability::tryFromShort($abilityName);
 			if ($ability === null) {
-				$context->reply(B::error(B::format(
+				$context->reply(B::formatError(
 					'Unknown ability <kbd>{ability}</kbd>.',
 					ability: $abilityName,
-				)));
+				));
 				return;
 			}
 

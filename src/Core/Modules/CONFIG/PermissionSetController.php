@@ -62,7 +62,7 @@ class PermissionSetController extends ModuleInstance {
 			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply(B::success(B::format('Permission set <strong>{name}</strong> successfully created.', name: $name)));
+		$context->reply(B::formatSuccess('Permission set <strong>{name}</strong> successfully created.', name: $name));
 	}
 
 	/** Create a new permission set based on another permission set */
@@ -81,7 +81,7 @@ class PermissionSetController extends ModuleInstance {
 			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply(B::success(B::format('Permission set <strong>{name}</strong> successfully created.', name: $name)));
+		$context->reply(B::formatSuccess('Permission set <strong>{name}</strong> successfully created.', name: $name));
 	}
 
 	/** Delete a permission set that is not used */
@@ -97,7 +97,7 @@ class PermissionSetController extends ModuleInstance {
 			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply(B::success(B::format('Permission set <strong>{name}</strong> successfully deleted.', name: $name)));
+		$context->reply(B::formatSuccess('Permission set <strong>{name}</strong> successfully deleted.', name: $name));
 	}
 
 	/** Change the name of a permission set */
@@ -111,7 +111,7 @@ class PermissionSetController extends ModuleInstance {
 	): void {
 		$old = $this->cmdManager->getPermissionSet($oldName);
 		if (!isset($old)) {
-			$context->reply(B::error(B::format("The permission set <kbd>{name}</kbd> doesn't exist.", name: $oldName)));
+			$context->reply(B::formatError("The permission set <kbd>{name}</kbd> doesn't exist.", name: $oldName));
 			return;
 		}
 		$old->name = $newName;
@@ -121,11 +121,11 @@ class PermissionSetController extends ModuleInstance {
 			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Permission set <strong>{old}</strong> successfully renamed to <strong>{new}</strong>.',
 			old: $oldName,
 			new: $newName,
-		)));
+		));
 	}
 
 	/** Change the letter of a permission set */
@@ -138,7 +138,7 @@ class PermissionSetController extends ModuleInstance {
 	): void {
 		$old = $this->cmdManager->getPermissionSet($name);
 		if (!isset($old)) {
-			$context->reply(B::error(B::format("The permission set <kbd>{name}</kbd> doesn't exist.", name: $name)));
+			$context->reply(B::formatError("The permission set <kbd>{name}</kbd> doesn't exist.", name: $name));
 			return;
 		}
 		$oldLetter = $old->letter;
@@ -149,12 +149,12 @@ class PermissionSetController extends ModuleInstance {
 			$context->reply($this->failure($e));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Changed the letter of Permission set <strong>{name}</strong> from <strong>{old}</strong> to <strong>{new}</strong>.',
 			name: $name,
 			old: $oldLetter,
 			new: $old->letter,
-		)));
+		));
 	}
 
 	/** Show a list of all permission sets */

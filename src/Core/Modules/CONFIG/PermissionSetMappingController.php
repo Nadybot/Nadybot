@@ -100,12 +100,12 @@ class PermissionSetMappingController extends ModuleInstance {
 	): void {
 		$source = strtolower($source);
 		if ($this->cmdManager->getPermSetMappings()->where('source', $source)->isNotEmpty()) {
-			$context->reply(B::error(B::format('There is already a permission set map for <strong>{source}</strong>.', source: $source)));
+			$context->reply(B::formatError('There is already a permission set map for <strong>{source}</strong>.', source: $source));
 			return;
 		}
 		$permissionSet = strtolower($permissionSet);
 		if (!$this->cmdManager->hasPermissionSet($permissionSet)) {
-			$context->reply(B::error(B::format('There is no permission set <kbd>{set}</kbd>.', set: $permissionSet)));
+			$context->reply(B::formatError('There is no permission set <kbd>{set}</kbd>.', set: $permissionSet));
 			return;
 		}
 		$srcValid = (new Collection($this->cmdManager->getSources()))
@@ -113,10 +113,10 @@ class PermissionSetMappingController extends ModuleInstance {
 				return fnmatch($mask, $source, \FNM_CASEFOLD);
 			})->isNotEmpty();
 		if (!$srcValid) {
-			$context->reply(B::error(B::format(
+			$context->reply(B::formatError(
 				'There is no source providing <kbd>{source}</kbd>. See <cmd>cmdmap list src</cmd> for a list of sources.',
 				source: $source,
-			)));
+			));
 			return;
 		}
 		$map = new CmdPermSetMapping(
@@ -132,12 +132,12 @@ class PermissionSetMappingController extends ModuleInstance {
 		}
 		$this->cmdManager->loadPermsetMappings();
 		$configure = B::window('Configure your mapping')->add($this->renderPermSetMapping($map));
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Mapping from {source} to {set} created. {configure}',
 			source: $source,
 			set: $permissionSet,
 			configure: $configure->link('Configure it'),
-		)));
+		));
 	}
 
 	/** Show a list of all command sources */
@@ -169,7 +169,7 @@ class PermissionSetMappingController extends ModuleInstance {
 		$source = strtolower($source);
 		try {
 			if (!$this->cmdManager->deletePermissionSetMapping($source)) {
-				$context->reply(B::error(B::format('There is no permission set map for <kbd>{source}</kbd>.', source: $source)));
+				$context->reply(B::formatError('There is no permission set map for <kbd>{source}</kbd>.', source: $source));
 				return;
 			}
 		} catch (UserException $e) {
@@ -178,7 +178,7 @@ class PermissionSetMappingController extends ModuleInstance {
 		}
 		$map = $this->cmdManager->getPermsetMapForSource($source);
 		if (isset($map)) {
-			$context->reply(B::success(B::format(
+			$context->reply(B::formatSuccess(
 				'Commands from <strong>{source}</strong> will now be handled '.
 				'by the mapping for <strong>{map}</strong>, run with '.
 				'permission set <strong>{set}</strong> with symbol <strong>{symbol}</strong>.',
@@ -186,13 +186,13 @@ class PermissionSetMappingController extends ModuleInstance {
 				map: $map->source,
 				set: $map->permission_set,
 				symbol: $map->symbol,
-			)));
+			));
 			return;
 		}
-		$context->reply(B::success(B::format(
+		$context->reply(B::formatSuccess(
 			'Commands from <strong>{source}</strong> will no longer be accepted.',
 			source: $source,
-		)));
+		));
 	}
 
 	/** Change the permission set to use for a command source */
@@ -243,7 +243,7 @@ class PermissionSetMappingController extends ModuleInstance {
 			->where('name', 'symbol')
 			->firstObj(Setting::class);
 		if ($row === null || !isset($row->options) || !strlen($row->options)) {
-			$context->reply(B::error(B::format('Could not find setting <strong>symbol</strong>.')));
+			$context->reply(B::formatError('Could not find setting <strong>symbol</strong>.'));
 			return;
 		}
 		$choices = B::ul();
@@ -272,7 +272,7 @@ class PermissionSetMappingController extends ModuleInstance {
 	): void {
 		$permissionSet = strtolower($permissionSet);
 		if ($this->cmdManager->getPermissionSets()->where('name', $permissionSet)->isEmpty()) {
-			$context->reply(B::error(B::format("The permission set <kbd>{set}</kbd> doesn't exist.", set: $permissionSet)));
+			$context->reply(B::formatError("The permission set <kbd>{set}</kbd> doesn't exist.", set: $permissionSet));
 			return;
 		}
 		$this->changeCmdMap($context, $source, static function (CmdPermSetMapping $set) use ($permissionSet): void {
@@ -367,11 +367,11 @@ class PermissionSetMappingController extends ModuleInstance {
 		$callback($set);
 		$this->db->update($set);
 		$this->cmdManager->loadPermsetMappings();
-		$context->reply(B::success(B::format('Setting changed for <strong>{source}</strong>.', source: $source)));
+		$context->reply(B::formatSuccess('Setting changed for <strong>{source}</strong>.', source: $source));
 	}
 
 	/** The error that there is no mapping for $source */
 	private function noMapping(string $source): Content {
-		return B::error(B::format('There is currently no permission set map for <kbd>{source}</kbd>.', source: $source));
+		return B::formatError('There is currently no permission set map for <kbd>{source}</kbd>.', source: $source);
 	}
 }

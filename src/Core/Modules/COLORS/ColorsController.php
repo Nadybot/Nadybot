@@ -182,11 +182,11 @@ class ColorsController extends ModuleInstance {
 				throw new Exception('Theme not found.');
 			}
 		} catch (Exception $e) {
-			$context->reply(B::error(B::format('No theme <kbd>{theme}</kbd> found.', theme: $themeName)));
+			$context->reply(B::formatError('No theme <kbd>{theme}</kbd> found.', theme: $themeName));
 			return;
 		}
 		$this->applyTheme($theme);
-		$context->reply(B::success(B::format('Theme changed to <strong>{theme}</strong>.', theme: $themeName)));
+		$context->reply(B::formatSuccess('Theme changed to <strong>{theme}</strong>.', theme: $themeName));
 	}
 
 	/** @return Collection<int,Theme> */

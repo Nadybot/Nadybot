@@ -208,14 +208,14 @@ class AuditController extends ModuleInstance {
 		$params['limit'] ??= '50';
 		$limit = $params['limit'];
 		if (!is_string($limit) || !ctype_digit($limit)) {
-			return B::error(B::format('<kbd>limit</kbd> must be a number.'));
+			return B::formatError('<kbd>limit</kbd> must be a number.');
 		}
 		$query->limit((int)$limit + 1);
 
 		$params['offset'] ??= '0';
 		$offset = $params['offset'];
 		if (!is_string($offset) || !ctype_digit($offset)) {
-			return B::error(B::format('<kbd>offset</kbd> must be a number.'));
+			return B::formatError('<kbd>offset</kbd> must be a number.');
 		}
 		$query->offset((int)$offset);
 
@@ -224,7 +224,7 @@ class AuditController extends ModuleInstance {
 			try {
 				$before = strtotime($before);
 			} catch (DatetimeException) {
-				return B::error(B::format('<kbd>before</kbd> must be a date and/or time.'));
+				return B::formatError('<kbd>before</kbd> must be a date and/or time.');
 			}
 			$params['before'] = (new DateTimeImmutable())->setTimestamp($before)->format("Y-m-d\TH:i:s e");
 			$query->where('time', '<=', $before);
@@ -235,7 +235,7 @@ class AuditController extends ModuleInstance {
 			try {
 				$after = strtotime($after);
 			} catch (DatetimeException) {
-				return B::error(B::format('<kbd>after</kbd> must be a date and/or time.'));
+				return B::formatError('<kbd>after</kbd> must be a date and/or time.');
 			}
 			$params['after'] = (new DateTimeImmutable())->setTimestamp($after)->format("Y-m-d\TH:i:s e");
 			$query->where('time', '>=', $after);

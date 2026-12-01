@@ -81,7 +81,7 @@ class UsageController extends ModuleInstance {
 		if (isset($duration)) {
 			$time = $duration->toSecs();
 			if ($time === 0) {
-				$context->reply(B::error(B::format('Please enter a valid time.')));
+				$context->reply(B::formatError('Please enter a valid time.'));
 				return;
 			}
 		}
@@ -127,7 +127,7 @@ class UsageController extends ModuleInstance {
 		if (isset($duration)) {
 			$time = $duration->toSecs();
 			if ($time === 0) {
-				$context->reply(B::error(B::format('Please enter a valid time.')));
+				$context->reply(B::formatError('Please enter a valid time.'));
 				return;
 			}
 		}
@@ -180,7 +180,7 @@ class UsageController extends ModuleInstance {
 		if (isset($duration)) {
 			$time = $duration->toSecs();
 			if ($time === 0) {
-				$context->reply(B::error(B::format('Please enter a valid time.')));
+				$context->reply(B::formatError('Please enter a valid time.'));
 				return;
 			}
 		}

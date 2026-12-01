@@ -96,18 +96,18 @@ class RateIgnoreController extends ModuleInstance {
 		$sender = Utils::normalizeCharacter($sender);
 
 		if ($user === '' || $sender === '') {
-			return B::error(B::format('User or sender is blank'));
+			return B::formatError('User or sender is blank');
 		}
 
 		if ($this->check($user) === true) {
-			return B::error(B::format('<strong>{user}</strong> is already on the rate limit ignore list.', user: $user));
+			return B::formatError('<strong>{user}</strong> is already on the rate limit ignore list.', user: $user);
 		}
 		$this->db->insert(new RateIgnoreList(
 			name: $user,
 			added_by: $sender,
 			added_dt: time(),
 		));
-		return B::success(B::format('<strong>{user}</strong> has been added to the rate limit ignore list.', user: $user));
+		return B::formatSuccess('<strong>{user}</strong> has been added to the rate limit ignore list.', user: $user);
 	}
 
 	/**
@@ -123,14 +123,14 @@ class RateIgnoreController extends ModuleInstance {
 		$user = Utils::normalizeCharacter($user);
 
 		if ($user === '') {
-			return B::error(B::format('User is blank'));
+			return B::formatError('User is blank');
 		}
 
 		if ($this->check($user) === false) {
-			return B::error(B::format('<strong>{user}</strong> is not on the rate limit ignore list.', user: $user));
+			return B::formatError('<strong>{user}</strong> is not on the rate limit ignore list.', user: $user);
 		}
 		$this->db->table(RateIgnoreList::getTable())->where('name', $user)->delete();
-		return B::success(B::format('<strong>{user}</strong> has been removed from the rate limit ignore list.', user: $user));
+		return B::formatSuccess('<strong>{user}</strong> has been removed from the rate limit ignore list.', user: $user);
 	}
 
 	public function check(string $user): bool {
