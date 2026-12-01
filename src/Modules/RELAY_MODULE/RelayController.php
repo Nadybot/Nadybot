@@ -1714,7 +1714,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		if (!count($lines)) {
 			return '';
 		}
-		return '<tab><red>Warning:<end> ' . MarkupDependentModifiers::WARNING . "\n".
+		return '<tab><red>Warning:<end> ' . htmlspecialchars(MarkupDependentModifiers::WARNING) . "\n".
 			implode("\n", $lines) . "\n";
 	}
 

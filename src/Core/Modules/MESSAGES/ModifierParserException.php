@@ -2,7 +2,8 @@
 
 namespace Nadybot\Core\Modules\MESSAGES;
 
-use Exception;
+use Nadybot\Core\Exceptions\UserException;
 
-class ModifierParserException extends Exception {
+/** A modifier expression of a route that cannot be parsed; the message shows where */
+class ModifierParserException extends UserException {
 }

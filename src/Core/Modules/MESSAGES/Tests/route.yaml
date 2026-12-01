@@ -55,7 +55,7 @@ groups:
         expect: not a valid UUID
       - command: route list
         name: Grab the route UUID from the list
-        expect: "(?<route_id>[a-f0-9-]{36})[a-zA-Z0-9<>[\\]/:()=&; '-]+wejhfgwejf"
+        expect: "route del (?<route_id>[a-f0-9-]{36})[^\\n]+wejhfgwejf"
       - command: route del {route_id}
         name: We can delete routes by UUIDs
         expect: Route.*{route_id}.*deleted
@@ -106,13 +106,13 @@ groups:
         expect: Format saved
       - command: route format
         name: Check format
-        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [<]myname[>] route format rem aopriv'>clear</a>\\]\\s*<tab><tab>Render: <highlight>false<end>"
+        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [^']+route format rem aopriv'>clear</a>\\]\\s*<highlight>false<end>"
       - command: route format render aopriv true
         name: Re-enable rendering of aopriv hop
         expect: Format saved
       - command: route format
         name: Check format
-        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [<]myname[>] route format rem aopriv'>clear</a>\\]\\s*<tab><tab>Render: <highlight>true<end>"
+        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [^']+route format rem aopriv'>clear</a>\\]\\s*<highlight>true<end>"
       - command: route format display aopriv PRIV:%s
         name: Change the display format of our private channel
         expect: Display format saved

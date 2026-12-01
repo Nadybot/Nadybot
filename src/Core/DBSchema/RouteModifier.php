@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\DBSchema;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{Attributes as NCA, DBTable};
 use Ramsey\Uuid\{Uuid, UuidInterface};
 
@@ -28,21 +29,18 @@ class RouteModifier extends DBTable {
 		$this->id = $id ?? Uuid::uuid7();
 	}
 
-	public function toString(bool $asLink=false): string {
-		$arguments = array_map(
-			static function (RouteModifierArgument $argument): string {
-				return $argument->toString();
-			},
-			$this->arguments
+	/** The modifier as it is written in a route: name(arg=value, ...) */
+	public function toString(): string {
+		return $this->modifier . '(' . implode(', ', $this->argumentStrings()) . ')';
+	}
+
+	/** The modifier like toString(), with its name linking to its description */
+	public function render(): InlineContent {
+		return B::format(
+			'{name}({arguments})',
+			name: B::cmd("route list mod {$this->modifier}", $this->modifier),
+			arguments: implode(', ', $this->argumentStrings()),
 		);
-		if ($asLink) {
-			$arguments = array_map('htmlspecialchars', $arguments);
-		}
-		$modName = $this->modifier;
-		if ($asLink) {
-			$modName = "<a href='chatcmd:///tell <myname> route list mod {$modName}'>{$modName}</a>";
-		}
-		return $modName . '(' . implode(', ', $arguments) . ')';
 	}
 
 	/** @return array<string,string|list<string>> */
@@ -65,5 +63,13 @@ class RouteModifier extends DBTable {
 			[]
 		);
 		return $result;
+	}
+
+	/** @return list<string> */
+	private function argumentStrings(): array {
+		return array_map(
+			static fn (RouteModifierArgument $argument): string => $argument->toString(),
+			$this->arguments
+		);
 	}
 }

@@ -5,6 +5,7 @@ namespace Nadybot\Core;
 use function Amp\async;
 use function Amp\Future\awaitAll;
 
+use AO\Markup\Build as B;
 use Exception;
 use JsonException;
 use Monolog\Logger;
@@ -16,6 +17,7 @@ use Nadybot\Core\{
 	DBSchema\RouteHopFormat,
 	DBSchema\RouteModifier,
 	DBSchema\RouteModifierArgument,
+	Exceptions\UserException,
 	Modules\ALTS\AltsController,
 	Modules\ALTS\NickController,
 	Modules\MESSAGES\MessageHubController,
@@ -224,7 +226,7 @@ class MessageHub {
 	 * @param string                        $name   Name of the modifier
 	 * @param array<string,string|string[]> $params The parameters of the modifier
 	 *
-	 * @throws Exception on errors creating the class instance
+	 * @throws Exception on errors creating the class instance, a UserException on invalid arguments
 	 */
 	public function getEventModifier(string $name, array $params): ?EventModifier {
 		$name = strtolower($name);
@@ -242,22 +244,26 @@ class MessageHub {
 				switch ($parameter->type) {
 					case ParamType::Bool:
 						if (!is_string($value) || !in_array($value, ['true', 'false'], true)) {
-							throw new Exception(
-								"Argument <highlight>{$parameter->name}<end> to ".
-								"<highlight>{$name}<end> must be 'true' or 'false', ".
-								"<highlight>'" . implode(', ', (array)$value) . "'<end> given."
-							);
+							throw new UserException(B::format(
+								"Argument <strong>{param}</strong> to <strong>{name}</strong> must be 'true' or 'false', ".
+								'<kbd>{value}</kbd> given.',
+								param: $parameter->name,
+								name: $name,
+								value: implode(', ', (array)$value),
+							));
 						}
 						$arguments []= $value === 'true';
 						unset($params[$parameter->name]);
 						break;
 					case ParamType::Int:
 						if (!is_string($value) || !Safe::pregMatches("/^[+-]?\d+/", $value)) {
-							throw new Exception(
-								"Argument <highlight>{$parameter->name}<end> to ".
-								"<highlight>{$name}<end> must be a number, ".
-								"<highlight>'" . implode(', ', (array)$value) . "'<end> given."
-							);
+							throw new UserException(B::format(
+								'Argument <strong>{param}</strong> to <strong>{name}</strong> must be a number, '.
+								'<kbd>{value}</kbd> given.',
+								param: $parameter->name,
+								name: $name,
+								value: implode(', ', (array)$value),
+							));
 						}
 						$arguments []= (int)$value;
 						unset($params[$parameter->name]);
@@ -273,10 +279,11 @@ class MessageHub {
 						unset($params[$parameter->name]);
 				}
 			} elseif ($parameter->required) {
-				throw new Exception(
-					"Missing required argument <highlight>{$parameter->name}<end> ".
-					"to <highlight>{$name}<end>."
-				);
+				throw new UserException(B::format(
+					'Missing required argument <strong>{param}</strong> to <strong>{name}</strong>.',
+					param: $parameter->name,
+					name: $name,
+				));
 			} else {
 				try {
 					$ref = new ReflectionMethod($spec->class, '__construct');
@@ -294,13 +301,12 @@ class MessageHub {
 			$paramPos++;
 		}
 		if (count($params) > 0) {
-			throw new Exception(
-				'Unknown parameter' . (count($params) > 1 ? 's' : '').
-				' <highlight>'.
-				(new Collection(array_keys($params)))
-					->join('<end>, <highlight>', '<end> and <highlight>').
-				"<end> to <highlight>{$name}<end>."
-			);
+			throw new UserException(B::format(
+				'Unknown {parameters} {names} to <strong>{name}</strong>.',
+				parameters: count($params) > 1 ? 'parameters' : 'parameter',
+				names: B::join(array_map(B::strong(...), array_keys($params)), last: ' and '),
+				name: $name,
+			));
 		}
 		$class = $spec->class;
 		if (!is_subclass_of($class, EventModifier::class)) {
@@ -804,7 +810,8 @@ class MessageHub {
 	 *
 	 * @return MessageRoute The actual message route
 	 *
-	 * @throws Exception whenever this is impossible
+	 * @throws Exception whenever this is impossible, a UserException if a modifier
+	 *                   does not exist or has invalid arguments
 	 */
 	public function createMessageRoute(Route $route): MessageRoute {
 		$msgRoute = new MessageRoute($route);
@@ -815,7 +822,7 @@ class MessageHub {
 				$modifier->getKVArguments()
 			);
 			if (!isset($modObj)) {
-				throw new Exception("There is no modifier <highlight>{$modifier->modifier}<end>.");
+				throw new UserException(B::format('There is no modifier <kbd>{name}</kbd>.', name: $modifier->modifier));
 			}
 			$msgRoute->addModifier($modObj);
 		}

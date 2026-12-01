@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nadybot\Core\Modules\MESSAGES;
 
 use function Safe\json_encode;
+use AO\Markup\{Build as B, Content, InlineContent};
 use Exception;
 use Monolog\Logger;
 use Nadybot\Core\{
@@ -23,6 +24,8 @@ use Nadybot\Core\{
 	DBSchema\RouteHopFormat,
 	DBSchema\RouteModifier,
 	DBSchema\RouteModifierArgument,
+	Exceptions\UserException,
+	Markup,
 	MessageHub,
 	MessageRoute,
 	ModuleInstance,
@@ -32,7 +35,6 @@ use Nadybot\Core\{
 	Routing\Source,
 	Safe,
 	SettingHandlers\ColorSettingHandler,
-	Text,
 	Types\AccessLevel,
 	Types\HopColorType,
 	Types\MessageEmitter,
@@ -63,8 +65,8 @@ use Throwable;
 	)
 ]
 class MessageHubController extends ModuleInstance {
-	/** Marks routes whose modifiers depend on formatting tags */
-	public const string MARKUP_MARKER = '(<red>check modifiers<end>)';
+	/** Marks routes whose modifiers depend on formatting tags, as AoXml */
+	public const string MARKUP_MARKER = '(<red>check modifiers</red>)';
 
 	/** How to render the sender's name of routed messages */
 	#[NCA\Setting\Template(
@@ -92,6 +94,9 @@ class MessageHubController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private BotConfig $config;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	/** Load defined routes from the database and activate them */
 	public function loadRouting(): void {
@@ -166,17 +171,12 @@ class MessageHubController extends ModuleInstance {
 		$id = $id();
 		$route = $this->getMsgRoute($id);
 		if (!isset($route)) {
-			$context->reply("No route <highlight>{$id}<end> found.");
+			$context->reply(self::noSuchRoute($id));
 			return;
 		}
-		$from = $route->getSource();
-		$to = $route->getDest();
-		$direction = $route->getTwoWay() ? '&lt;-&gt;' : '-&gt;';
 		if (strtolower($duration) === 'off') {
 			$route->unmute();
-			$context->reply(
-				"Route {$from} {$direction} {$to} <on>enabled<end> again"
-			);
+			$context->reply(B::formatSuccess('Route {route} <on>enabled</on> again.', route: self::routeName($route)));
 			$this->db->table(Route::getTable())
 				->where('id', $route->getID())
 				->update(['disabled_until' => null]);
@@ -184,17 +184,18 @@ class MessageHubController extends ModuleInstance {
 		}
 		$durationSecs = Util::parseTime($duration);
 		if ($durationSecs === 0) {
-			$context->reply("<highlight>{$duration}<end> is not a valid duration.");
+			$context->reply(B::formatError('<kbd>{duration}</kbd> is not a valid duration.', duration: $duration));
 			return;
 		}
 		$route->disable($durationSecs);
 		$this->db->table(Route::getTable())
 			->where('id', $route->getID())
 			->update(['disabled_until' => time() + $durationSecs]);
-		$context->reply(
-			"Route {$from} {$direction} {$to} <off>muted<end> ".
-			"for <highlight>{$duration}<end>."
-		);
+		$context->reply(B::formatSuccess(
+			'Route {route} <off>muted</off> for <strong>{duration}</strong>.',
+			route: self::routeName($route),
+			duration: $duration,
+		));
 	}
 
 	/** Mute an existing route by choosing how long */
@@ -207,27 +208,17 @@ class MessageHubController extends ModuleInstance {
 		$id = $id();
 		$route = $this->getMsgRoute($id);
 		if (!isset($route)) {
-			$context->reply("No route <highlight>{$id}<end> found.");
+			$context->reply(self::noSuchRoute($id));
 			return;
 		}
-		$durations = [60, 300, 600, 1_800, 3_600, 6*3_600, 24*3_600];
-		$blob = '<header2>Choose mute duration<end>';
-		foreach ($durations as $durationInSecs) {
-			$timeString = Util::unixtimeToReadable($durationInSecs);
-			$command = Text::makeChatcmd(
-				"{$timeString}",
-				"/tell <myname> route mute {$id} {$durationInSecs}s"
-			);
-			$blob .= "\n<tab>[{$command}]";
+		$choice = B::choice("route mute {$id}");
+		foreach ([60, 300, 600, 1_800, 3_600, 6*3_600, 24*3_600] as $durationInSecs) {
+			$choice->addOption("{$durationInSecs}s", B::duration($durationInSecs));
 		}
-		$from = $route->getSource();
-		$to = $route->getDest();
-		$direction = $route->getTwoWay() ? '&lt;-&gt;' : '-&gt;';
 		$context->reply(
-			Text::makeBlob(
-				"Choose how long to mute {$from} {$direction} {$to}",
-				$blob
-			)
+			B::window('Choose how long to mute ' . self::routeName($route))
+				->add(B::section('Choose mute duration')->add($choice))
+				->asDocument()
 		);
 	}
 
@@ -274,7 +265,7 @@ class MessageHubController extends ModuleInstance {
 		}
 		$receiver = $this->messageHub->getReceiver($to);
 		if (!$force && !isset($receiver)) {
-			$context->reply("Unknown target <highlight>{$to}<end>.");
+			$context->reply(B::formatError('Unknown target <kbd>{to}</kbd>.', to: $to));
 			return;
 		}
 
@@ -284,7 +275,7 @@ class MessageHubController extends ModuleInstance {
 				|| fnmatch($from, $e->getChannelName(), \FNM_CASEFOLD);
 		});
 		if (!$force && !isset($hasSender)) {
-			$context->reply("No message source for <highlight>{$from}<end> found.");
+			$context->reply(B::formatError('No message source for <kbd>{from}</kbd> found.', from: $from));
 			return;
 		}
 		$route = new Route(
@@ -295,7 +286,7 @@ class MessageHubController extends ModuleInstance {
 			$route->two_way = true;
 			$receiver = $this->messageHub->getReceiver($from);
 			if (!$force && !isset($receiver)) {
-				$context->reply("Unable to route to <highlight>{$from}<end>.");
+				$context->reply(B::formatError('Unable to route to <kbd>{from}</kbd>.', from: $from));
 				return;
 			}
 		}
@@ -304,7 +295,7 @@ class MessageHubController extends ModuleInstance {
 			try {
 				$modifiers = $parser->parse($route, $modifiers);
 			} catch (ModifierParserException $e) {
-				$context->reply($e->getMessage());
+				$context->reply($this->markup->error($e->markup));
 				return;
 			}
 		}
@@ -328,12 +319,8 @@ class MessageHubController extends ModuleInstance {
 			if (!$inTransaction) {
 				$this->db->rollback();
 			}
-			$context->reply('Error saving the route: ' . $e->getMessage());
+			$context->reply(B::formatError('Error saving the route: {error}', error: $e->getMessage()));
 			return;
-		}
-		$modifiers = [];
-		foreach ($route->modifiers as $modifier) {
-			$modifiers []= htmlspecialchars($modifier->toString());
 		}
 		try {
 			$msgRoute = $this->messageHub->createMessageRoute($route);
@@ -341,19 +328,22 @@ class MessageHubController extends ModuleInstance {
 			if (!$inTransaction) {
 				$this->db->rollback();
 			}
-			$context->reply($e->getMessage());
+			$context->reply(($e instanceof UserException) ? $this->markup->error($e->markup) : B::error($e->getMessage()));
 			return;
 		}
 		if (!$inTransaction) {
 			$this->db->commit();
 		}
 		$this->messageHub->addRoute($msgRoute);
-		$msg = "Route added from <highlight>{$from}<end> ".
-			"to <highlight>{$to}<end>".
-			(count($modifiers) ? ' using ' : '').
-			implode(' ', $modifiers)  . '.';
+		$modifiers = array_map(static fn (RouteModifier $modifier): string => $modifier->toString(), $route->modifiers);
+		$msg = B::formatSuccess(
+			'Route added from <strong>{from}</strong> to <strong>{to}</strong>{using}.',
+			from: $from,
+			to: $to,
+			using: count($modifiers) ? ' using ' . implode(' ', $modifiers) : null,
+		);
 		if (MarkupDependentModifiers::affects($msgRoute)) {
-			$msg .= "\n<red>Warning:<end> " . MarkupDependentModifiers::WARNING;
+			$msg = B::document($msg, B::br(), B::format('<red>Warning:</red> {warning}', warning: MarkupDependentModifiers::WARNING));
 		}
 		$context->reply($msg);
 	}
@@ -372,13 +362,7 @@ class MessageHubController extends ModuleInstance {
 		/** @var Collection<string,MessageEmitter> */
 		$emitters = new Collection($emitters);
 
-		/** @psalm-suppress InvalidArgument */
-		$blob = $emitters
-			->groupByString($this->getEmitterType(...))
-			->map($this->renderEmitterGroup(...))
-			->join("\n\n");
-		$msg = Text::makeBlob("Message sources ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply($this->renderEmitters("Message sources ({$count})", $emitters));
 	}
 
 	/** List all route destinations */
@@ -391,15 +375,10 @@ class MessageHubController extends ModuleInstance {
 		$receivers = $this->messageHub->getReceivers();
 		$count = count($receivers);
 		ksort($receivers);
-		$receivers = new Collection($receivers);
 
+		// The receivers are emitters as well, they all have a channel name
 		/** @psalm-suppress InvalidArgument */
-		$blob = $receivers
-			->groupByString($this->getEmitterType(...))
-			->map($this->renderEmitterGroup(...)) // @phpstan-ignore-line
-			->join("\n\n");
-		$msg = Text::makeBlob("Message targets ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply($this->renderEmitters("Message targets ({$count})", new Collection($receivers))); // @phpstan-ignore-line
 	}
 
 	/** List all route modifiers */
@@ -412,23 +391,18 @@ class MessageHubController extends ModuleInstance {
 		$mods = $this->messageHub->getModifiers();
 		$count = count($mods);
 		if (!$count) {
-			$context->reply('No message modifiers available.');
+			$context->reply(B::text('No message modifiers available.'));
 			return;
 		}
 		ksort($mods);
-		$blobs = [];
+		$window = B::window("Message modifiers ({$count})");
 		foreach ($mods as $mod) {
-			$description = $mod->description ?? 'Someone forgot to add a description';
-			$entry = "<header2>{$mod->name}<end>\n".
-				'<tab><i>'.
-				implode("\n<tab>", explode("\n", trim($description))).
-				"</i>\n".
-				'<tab>[' . Text::makeChatcmd('details', "/tell <myname> route list mod {$mod->name}") . ']';
-			$blobs []= $entry;
+			$window->add(B::pagebreak(), B::section($mod->name)->add(
+				B::i(self::lines($mod->description ?? 'Someone forgot to add a description')),
+				B::format('[{details}]', details: B::cmd("route list mod {$mod->name}", 'details')),
+			));
 		}
-		$blob = implode("\n\n", $blobs);
-		$msg = Text::makeBlob("Message modifiers ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Get detailed information about a route modifier */
@@ -441,7 +415,7 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$mod = $this->messageHub->getModifier($modifier);
 		if (!isset($mod)) {
-			$context->reply("No message modifier <highlight>{$modifier}<end> found.");
+			$context->reply(B::formatError('No message modifier <kbd>{name}</kbd> found.', name: $modifier));
 			return;
 		}
 		$refClass = new ReflectionClass($mod->class);
@@ -451,44 +425,42 @@ class MessageHubController extends ModuleInstance {
 		} catch (ReflectionException $e) {
 			$refParams = [];
 		}
-		$description = $mod->description ?? 'Someone forgot to add a description';
-		$blob = "<header2>Description<end>\n".
-			'<tab>' . implode("\n<tab>", explode("\n", trim($description))).
-			"\n";
+		$window = B::window($mod->name)->add(
+			B::section('Description')->add(self::lines($mod->description ?? 'Someone forgot to add a description')),
+		);
 		if (count($mod->params)) {
-			$blob .= "\n<header2>Parameters<end>\n";
-			$parNum = 0;
-			foreach ($mod->params as $param) {
+			$params = B::ul();
+			foreach ($mod->params as $parNum => $param) {
 				$type = ($param->type === ParamType::Secret) ? ParamType::String : $param->type;
-				$blob .= "<tab><green>{$type->value}<end> <highlight>{$param->name}<end>";
+				$optional = null;
 				if (!$param->required) {
-					if (isset($refParams[$parNum]) && $refParams[$parNum]->isDefaultValueAvailable()) {
-						$blob .= ' (optional';
+					$optional = ' (optional)';
+					$refParam = $refParams[$parNum] ?? null;
+					if (isset($refParam) && $refParam->isDefaultValueAvailable()) {
 						try {
-							$defaultValue = $refParams[$parNum]->getDefaultValue();
+							$defaultValue = $refParam->getDefaultValue();
 							if (isset($defaultValue)) {
-								$blob .= ', default='.
+								$optional = ' (optional, default='.
 									json_encode(
 										$defaultValue,
 										\JSON_UNESCAPED_SLASHES|\JSON_THROW_ON_ERROR|\JSON_INVALID_UTF8_SUBSTITUTE
-									);
+									) . ')';
 							}
-							$blob .= ')';
-						} catch (JsonException $e) {
-							$blob .= ' (optional)';
+						} catch (JsonException) {
 						}
-					} else {
-						$blob .= ' (optional)';
 					}
 				}
-				$parNum++;
-				$blob .= "\n<tab><i>".
-					implode("</i>\n<tab><i>", explode("\n", $param->description ?? 'No description')).
-					"</i>\n\n";
+				$params->addItem(B::format(
+					'<green>{type}</green> <strong>{name}</strong>{optional}<br/><i>{description}</i>',
+					type: $type->value,
+					name: $param->name,
+					optional: $optional,
+					description: self::lines($param->description ?? 'No description'),
+				));
 			}
+			$window->add(B::section('Parameters')->add($params));
 		}
-		$msg = Text::makeBlob("{$mod->name}", $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Delete a route by its ID */
@@ -497,7 +469,7 @@ class MessageHubController extends ModuleInstance {
 		$id = $id();
 		$route = $this->getRoute($id);
 		if (!isset($route)) {
-			$context->reply("No route <highlight>{$id}<end> found.");
+			$context->reply(self::noSuchRoute($id));
 			return;
 		}
 
@@ -517,17 +489,15 @@ class MessageHubController extends ModuleInstance {
 				->delete($id);
 		} catch (Throwable $e) {
 			$this->db->rollback();
-			$context->reply('Error deleting the route: ' . $e->getMessage());
+			$context->reply(B::formatError('Error deleting the route: {error}', error: $e->getMessage()));
 			return;
 		}
 		$this->db->commit();
 		$deleted = $this->messageHub->deleteRouteID($id);
 		if (isset($deleted)) {
-			$context->reply(
-				"Route #{$id} (" . trim($this->renderRoute($deleted)) . ') deleted.'
-			);
+			$context->reply(B::formatSuccess('Route #{id} ({route}) deleted.', id: $id, route: $this->renderRoute($deleted)));
 		} else {
-			$context->reply("Route <highlight>{$id}<end> deleted.");
+			$context->reply(B::formatSuccess('Route <strong>{id}</strong> deleted.', id: $id));
 		}
 	}
 
@@ -536,28 +506,26 @@ class MessageHubController extends ModuleInstance {
 	public function routeList(CmdContext $context, #[Str('list')] string $action): void {
 		$routes = $this->messageHub->getRoutes();
 		if (!count($routes)) {
-			$context->reply('There are no routes defined.');
+			$context->reply(B::text('There are no routes defined.'));
 			return;
 		}
+
+		/** @var list<InlineContent> */
 		$list = [];
 		usort($routes, static function (MessageRoute $route1, MessageRoute $route2): int {
 			return strcmp($route1->getSource(), $route2->getSource());
 		});
 		foreach ($routes as $route) {
-			$delLink = Text::makeChatcmd('delete', '/tell <myname> route del ' . (string)$route->getID());
-			$disabledUntil = $route->getDisabled();
-			$isDisabled = isset($disabledUntil) && $disabledUntil > time();
-			$disableLink = Text::makeChatcmd('mute', '/tell <myname> route mute ' . (string)$route->getID());
-			if ($isDisabled) {
-				$disableLink = Text::makeChatcmd('unmute', '/tell <myname> route mute ' . (string)$route->getID() . ' off');
-			}
-			$list []="[{$delLink}] [{$disableLink}] " . $this->renderRoute($route);
+			$list []= B::format('{links} {route}', links: self::routeLinks($route), route: $this->renderRoute($route));
 		}
-		$blob = "<header2>Active routes<end>\n<tab>";
-		$blob .= implode("\n<tab>", $list);
-		$blob .= $this->renderMarkupWarning($routes);
-		$msg = Text::makeBlob('Message Routes (' . count($routes) . ')', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Message Routes (' . count($routes) . ')')
+				->add(
+					B::section('Active routes')->add(B::join($list, separator: B::br())),
+					$this->renderMarkupWarning($routes),
+				)
+				->asDocument()
+		);
 	}
 
 	/** Get a tree view of all defined routes. If 'all' is given, it will include system routes as well */
@@ -569,7 +537,7 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$routes = $this->messageHub->getRoutes();
 		if (!count($routes)) {
-			$context->reply('There are no routes defined.');
+			$context->reply(B::text('There are no routes defined.'));
 			return;
 		}
 
@@ -597,65 +565,50 @@ class MessageHubController extends ModuleInstance {
 			$numShown++;
 		}
 
+		/** @var array<string,array<string,list<list<Content>>>> */
 		$result = [];
 		foreach ($grouped as $receiver => $recRoutes) {
 			$result[$receiver] = [];
 			foreach ($recRoutes as $route) {
-				$delLink = Text::makeChatcmd('delete', '/tell <myname> route del ' . (string)$route->getID());
-				$arrow = '&lt;-';
-				if ($route->getTwoWay() && $this->messageHub->getReceiver($route->getSource()) !== null) {
-					$arrow .= '&gt;';
-				} else {
-					$arrow .= '<black>><end>';
-				}
+				$twoWay = $route->getTwoWay() && $this->messageHub->getReceiver($route->getSource()) !== null;
 				$routeName = $route->getSource();
 				if ($route->getTwoWay() && (strcasecmp($route->getSource(), $receiver) === 0)) {
 					$routeName = $route->getDest();
 				}
-				$disabledUntil = $route->getDisabled();
-				$isDisabled = isset($disabledUntil) && $disabledUntil > time();
-				$disableLink = Text::makeChatcmd('mute', '/tell <myname> route mute ' . (string)$route->getID());
-				if ($isDisabled) {
-					$disableLink = Text::makeChatcmd('unmute', '/tell <myname> route mute ' . (string)$route->getID() . ' off');
-				}
 				$result[$receiver][$routeName] ??= [];
-				$result[$receiver][$routeName] []= "<tab>{$arrow} [{$delLink}] [{$disableLink}] <highlight>{$routeName}<end> ".
-					implode(' ', $route->renderModifiers(true)).
-					(MarkupDependentModifiers::affects($route) ? ' ' . self::MARKUP_MARKER : '').
-					(
-						$isDisabled
-						? ' (<red>muted for ' . Util::unixtimeToReadable($disabledUntil - time()) . '<end>)'
-						: ''
-					);
+				$result[$receiver][$routeName] []= [
+					B::text($twoWay ? '<->' : '<-'),
+					self::routeLinks($route),
+					B::format(
+						'<strong>{name}</strong>{details}',
+						name: $routeName,
+						details: $this->renderRouteDetails($route),
+					),
+				];
 			}
 		}
-		$blobs = [];
+		$title = ($numShown < $numTotal) ? "Message routes ({$numShown} / {$numTotal})" : "Message routes ({$numTotal})";
+		$window = B::window($title);
 		ksort($result);
 		foreach ($result as $receiver => $senders) {
 			ksort($senders);
-			$blob = "<header2>{$receiver}<end>\n";
-			foreach ($senders as $sender => $lines) {
-				$blob .= implode("\n", $lines) . "\n";
+			$table = B::table();
+			foreach ($senders as $rows) {
+				foreach ($rows as $row) {
+					$table->addRow(...$row);
+				}
 			}
-			$blobs []= $blob;
+			$window->add(B::section($receiver)->add($table));
 		}
-		$blob = implode("\n", $blobs);
-		$blob .= $this->renderMarkupWarning($routes);
+		$window->add($this->renderMarkupWarning($routes));
 		if (!isset($all)) {
-			$blob .= "\n\n".
-				"<i>This view does not include system messages.\n".
-				'Use ' . Text::makeChatcmd('<symbol>route all', '/tell <myname> route all').
-				' or ' . Text::makeChatcmd('<symbol>route list', '/tell <myname> route list').
-				' to see them.</i>';
+			$window->add(B::footer(B::format(
+				'This view does not include system messages. Use {all} or {list} to see them.',
+				all: B::cmd('route all'),
+				list: B::cmd('route list'),
+			)));
 		}
-		$msg = 'Message routes ';
-		if ($numShown < $numTotal) {
-			$msg .= "({$numShown} / {$numTotal})";
-		} else {
-			$msg .= "({$numTotal})";
-		}
-		$msg = Text::makeBlob($msg, $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the current colors for all sources and routes */
@@ -666,72 +619,43 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$colors = $this->messageHub::$colors;
 		if ($colors->isEmpty()) {
-			$context->reply('No colors have been defined yet.');
+			$context->reply(B::text('No colors have been defined yet.'));
 			return;
 		}
-		$blob = "<header2>Color definitions<end>\n";
-		$blobs = [];
+		$table = B::table()->addHeaderRow('Route', 'Tag', 'Text');
 		foreach ($colors as $color) {
-			$id = $title = $color->hop;
+			$id = $color->hop;
 			if (isset($color->where)) {
-				$title .= "<end> -&gt; <highlight>{$color->where}";
 				$id .= " -> {$color->where}";
 			}
 			if (isset($color->via)) {
-				$title .= "<end> via <highlight>{$color->via}";
 				$id .= " via {$color->via}";
 			}
-			$remCmd = Text::makeChatcmd(
-				'clear',
-				"/tell <myname> route color tag rem {$id}"
+			$table->addRow(
+				self::hopName($color->hop, $color->where, $color->via),
+				self::colorCell($color->tag_color, "route color tag rem {$id}", "route color tag pick {$id}"),
+				self::colorCell($color->text_color, "route color text rem {$id}", "route color text pick {$id}"),
 			);
-			$pickCmd = Text::makeChatcmd(
-				'pick',
-				"/tell <myname> route color tag pick {$id}"
-			);
-			$part = "<tab><highlight>{$title}<end>\n".
-				'<tab><tab>Tag: ';
-			if (isset($color->tag_color)) {
-				$part .= "<font color=#{$color->tag_color}>#{$color->tag_color}</font>".
-					" [{$pickCmd}] [{$remCmd}]\n";
-			} else {
-				$part .= "&lt;unset&gt; [{$pickCmd}]\n";
-			}
-
-			$remCmd = Text::makeChatcmd(
-				'clear',
-				"/tell <myname> route color text rem {$id}"
-			);
-			$pickCmd = Text::makeChatcmd(
-				'pick',
-				"/tell <myname> route color text pick {$id}"
-			);
-			$part .= '<tab><tab>Text: ';
-			if (isset($color->text_color)) {
-				$part .= "<font color=#{$color->text_color}>#{$color->text_color}</font>".
-					" [{$pickCmd}] [{$remCmd}]\n";
-			} else {
-				$part .= "&lt;unset&gt; [{$pickCmd}]\n";
-			}
-
-			$blobs []= $part;
 		}
-		$blob .= implode("\n", $blobs);
-		$blob .= "\n\n".
-			'You can specify colors for any of the types and names listed '.
-			"at <highlight><symbol>route list src<end>.\n".
-			"Types are 'system', 'aopriv', etc. and names are specific sub-".
-			"parts of these, like 'gsp' in 'system(gsp)'.\n\n".
-			"Set the colors with\n".
-			"<tab><highlight><symbol>route color tag pick type(name)<end>,\n".
-			"<tab><highlight><symbol>route color text pick type(name)<end>,\n".
-			"<tab><highlight><symbol>route color text pick type(name) -&gt; type(name)<end> or \n".
-			'<tab><highlight><symbol>route color text pick type(name) -&gt; type(name) via type(name)<end>';
-		$msg = Text::makeBlob(
-			'Routing colors (' . count($colors) . ')',
-			$blob
+		$context->reply(
+			B::window('Routing colors (' . count($colors) . ')')->add(
+				B::section('Color definitions')->add($table),
+				B::section('Setting colors')->add(
+					B::format(
+						'You can specify colors for any of the types and names listed at {list}. '.
+						"Types are 'system', 'aopriv', etc. and names are specific sub-parts of these, ".
+						"like 'gsp' in 'system(gsp)'.",
+						list: B::cmd('route list src'),
+					),
+					'Set the colors with',
+					B::ul()
+						->addItem(B::syntax('route color tag pick type(name)'))
+						->addItem(B::syntax('route color text pick type(name)'))
+						->addItem(B::syntax('route color text pick type(name) -> type(name)'))
+						->addItem(B::syntax('route color text pick type(name) -> type(name) via type(name)')),
+				),
+			)->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Remove the tag or text color definition for a source or route */
@@ -757,34 +681,25 @@ class MessageHubController extends ModuleInstance {
 
 		/** @x-var ?string $via */
 		$color = $this->getHopColor($tag, $where??null, $via??null);
-		$name = $tag;
-		if (isset($where)) {
-			$name .= "<end> -&gt; <highlight>{$where}";
-		}
-		if (isset($via)) {
-			$name .= "<end> via <highlight>{$via}";
-		}
+		$name = self::hopName($tag, $where ?? null, $via ?? null);
 		$otherType = HopColorType::TextColor;
 		if ($type === HopColorType::TextColor) {
 			$otherType = HopColorType::TagColor;
 		}
 		if (!isset($color) || $color->getColor($type) === null) {
-			$context->reply("No {$type->value} color for <highlight>{$name}<end> defined.");
+			$context->reply(B::formatError('No {type} color for {name} defined.', type: $type->value, name: $name));
 			return;
 		}
 		if ($color->getColor($otherType) !== null) {
 			$color->setColor($type, null);
 			$this->db->update($color);
-			$context->reply(
-				ucfirst($type->value) . ' color definition for '.
-				"<highlight>{$name}<end> deleted."
-			);
+			$context->reply(B::formatSuccess('{type} color definition for {name} deleted.', type: ucfirst($type->value), name: $name));
 			return;
 		}
 		$this->db->table(RouteHopColor::getTable())
 			->delete($color->id);
 		$this->messageHub->loadTagColor();
-		$context->reply("Color definition for <highlight>{$name}<end> deleted.");
+		$context->reply(B::formatSuccess('Color definition for {name} deleted.', name: $name));
 	}
 
 	/** Remove all color definitions for tags and texts */
@@ -798,7 +713,7 @@ class MessageHubController extends ModuleInstance {
 		$this->db->table(RouteHopColor::getTable())
 			->truncate();
 		$this->messageHub->loadTagColor();
-		$context->reply('All route color definitions deleted.');
+		$context->reply(B::success('All route color definitions deleted.'));
 	}
 
 	/** Set the tag or text color for a source or route */
@@ -813,31 +728,25 @@ class MessageHubController extends ModuleInstance {
 		?PVia $via,
 		PColor $color
 	): void {
-		$tag = $this->fixDiscordChannelName($tag());
-		$name = $tag = strtolower($tag);
+		$tag = strtolower($this->fixDiscordChannelName($tag()));
 		$where = isset($where)
 			? strtolower($this->fixDiscordChannelName($where()))
 			: null;
 		$via = isset($via)
 			? strtolower($this->fixDiscordChannelName($via()))
 			: null;
-		if (isset($where)) {
-			$name .= "<end> -&gt; <highlight>{$where}";
-		}
-		if (isset($via)) {
-			$name .= "<end> via <highlight>{$via}";
-		}
+		$name = self::hopName($tag, $where, $via);
 		$color = $color->getCode();
 		if (strlen($tag) > 50) {
-			$context->reply('Your tag is longer than the supported 50 characters.');
+			$context->reply(B::error('Your tag is longer than the supported 50 characters.'));
 			return;
 		}
 		if (strlen($where??'') > 50) {
-			$context->reply('Your destination is longer than the supported 50 characters.');
+			$context->reply(B::error('Your destination is longer than the supported 50 characters.'));
 			return;
 		}
 		if (strlen($via??'') > 50) {
-			$context->reply('Your via hop is longer than the supported 50 characters.');
+			$context->reply(B::error('Your via hop is longer than the supported 50 characters.'));
 			return;
 		}
 		$colorDef = $this->getHopColor($tag, $where, $via);
@@ -856,11 +765,12 @@ class MessageHubController extends ModuleInstance {
 			$this->db->insert($colorDef);
 			$this->messageHub->loadTagColor();
 		}
-		$context->reply(
-			ucfirst($type->value) . ' color for '.
-			"<highlight>{$name}<end> set to ".
-			"<font color='#{$color}'>#{$color}</font>."
-		);
+		$context->reply(B::formatSuccess(
+			'{type} color for {name} set to {color}.',
+			type: ucfirst($type->value),
+			name: $name,
+			color: B::color("#{$color}", "#{$color}"),
+		));
 	}
 
 	/** Pick the tag or text color for a source or route */
@@ -874,48 +784,48 @@ class MessageHubController extends ModuleInstance {
 		?PWhere $where,
 		?PVia $via
 	): void {
-		$tag = $this->fixDiscordChannelName($tag());
-		$id = $name = $tag = strtolower($tag);
+		$tag = strtolower($this->fixDiscordChannelName($tag()));
 		$where = isset($where)
 			? strtolower($this->fixDiscordChannelName($where()))
 			: null;
 		$via = isset($via)
 			? strtolower($this->fixDiscordChannelName($via()))
 			: null;
+		$id = $name = $tag;
 		if (isset($where)) {
-			$name .= " -&gt; {$where}";
+			$name .= " -> {$where}";
 			$id .= " -> {$where}";
 		}
 		if (isset($via)) {
-			$name .= " <i>via {$via}</i>";
+			$name .= " via {$via}";
 			$id .= " via {$via}";
 		}
 		if (strlen($tag) > 50) {
-			$context->reply('Your tag name is too long.');
+			$context->reply(B::error('Your tag name is too long.'));
 			return;
 		}
 		if (strlen($where??'') > 50) {
-			$context->reply('Your destination is too long.');
+			$context->reply(B::error('Your destination is too long.'));
 			return;
 		}
 		if (strlen($via??'') > 50) {
-			$context->reply('Your via hop name is too long.');
+			$context->reply(B::error('Your via hop name is too long.'));
 			return;
 		}
 		$colorList = ColorSettingHandler::getExampleColors();
-		$blob = "<header2>Pick a {$type->value} color for {$name}<end>\n";
+		$choice = B::choice("route color {$type->value} set {$id}");
 		foreach ($colorList as $color => $colorName) {
-			$link = Text::makeChatcmd(
-				'Pick this one',
-				"/tell <myname> route color {$type->value} set {$id} {$color}"
-			);
-			$blob .= "<tab>[{$link}] <font color='{$color}'>Example Text</font> ({$colorName})\n";
+			$choice->addOption($color, B::format(
+				'{example} ({name})',
+				example: B::color($color, 'Example Text'),
+				name: $colorName,
+			));
 		}
-		$msg = Text::makeBlob(
-			'Choose from colors (' . count($colorList) . ')',
-			$blob
+		$context->reply(
+			B::window('Choose from colors (' . count($colorList) . ')')
+				->add(B::section("Pick a {$type->value} color for {$name}")->add($choice))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Show how the hops of a route are rendered */
@@ -926,48 +836,37 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$formats = Source::$format;
 		if ($formats->isEmpty()) {
-			$context->reply('No formats have been defined yet.');
+			$context->reply(B::text('No formats have been defined yet.'));
 			return;
 		}
-		$blob = "<header2>Format definitions<end>\n";
-		$blobs = [];
+		$table = B::table()->addHeaderRow('Hop', 'Render', 'Display');
 		foreach ($formats as $format) {
-			$remCmd = Text::makeChatcmd(
-				'clear',
-				"/tell <myname> route format rem {$format->hop}"
+			$switch = $format->render
+				? B::cmd("route format render {$format->hop} false", 'disable')
+				: B::cmd("route format render {$format->hop} true", 'enable');
+			$table->addRow(
+				B::format('<strong>{hop}</strong> [{clear}]', hop: $format->hop, clear: B::cmd("route format rem {$format->hop}", 'clear')),
+				B::format('<strong>{render}</strong> [{switch}]', render: $format->render ? 'true' : 'false', switch: $switch),
+				B::strong($format->format),
 			);
-			if ($format->render) {
-				$switchCmd = Text::makeChatcmd(
-					'disable',
-					"/tell <myname> route format render {$format->hop} false"
-				);
-			} else {
-				$switchCmd = Text::makeChatcmd(
-					'enable',
-					"/tell <myname> route format render {$format->hop} true"
-				);
-			}
-			$part = "<tab><highlight>{$format->hop}<end> [{$remCmd}]\n".
-				'<tab><tab>Render: <highlight>'.
-				($format->render ? 'true' : 'false') . "<end> [{$switchCmd}]\n".
-				"<tab><tab>Display: <highlight>{$format->format}<end>\n";
-
-			$blobs []= $part;
 		}
-		$blob .= implode("\n", $blobs);
-		$blob .= "\n\n".
-			'You can specify the format for any of the types and names listed '.
-			"at with <highlight><symbol>route list src<end>.\n".
-			"Types are 'system', 'aopriv', etc. and names are specific sub-".
-			"parts of these, like 'gsp' in 'system(gsp)'.\n\n".
-			"Set the format with\n".
-			"<tab><highlight><symbol>route format render type(name) false<end> or\n".
-			'<tab><highlight><symbol>route format display type(name) gsp:%s<end>.';
-		$msg = Text::makeBlob(
-			'Routing formats (' . count($formats) . ')',
-			$blob
+		$context->reply(
+			B::window('Routing formats (' . count($formats) . ')')->add(
+				B::section('Format definitions')->add($table),
+				B::section('Setting formats')->add(
+					B::format(
+						'You can specify the format for any of the types and names listed at {list}. '.
+						"Types are 'system', 'aopriv', etc. and names are specific sub-parts of these, ".
+						"like 'gsp' in 'system(gsp)'.",
+						list: B::cmd('route list src'),
+					),
+					'Set the format with',
+					B::ul()
+						->addItem(B::syntax('route format render type(name) false'))
+						->addItem(B::syntax('route format display type(name) gsp:%s')),
+				),
+			)->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Reset the rendering of a hop to the default */
@@ -980,10 +879,10 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$hop = $this->fixDiscordChannelName($hop());
 		if (!$this->clearHopFormat($hop)) {
-			$context->reply("No format defined for <highlight>{$hop}<end>.");
+			$context->reply(B::formatError('No format defined for <strong>{hop}</strong>.', hop: $hop));
 			return;
 		}
-		$context->reply("Format cleared for <highlight>{$hop}<end>.");
+		$context->reply(B::formatSuccess('Format cleared for <strong>{hop}</strong>.', hop: $hop));
 	}
 
 	/** Reset the rendering of all hops to their default */
@@ -996,7 +895,7 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$this->db->table(RouteHopFormat::getTable())->truncate();
 		$this->messageHub->loadTagFormat();
-		$context->reply('All route format definitions deleted.');
+		$context->reply(B::success('All route format definitions deleted.'));
 	}
 
 	/** Switch the displaying of a hop's name on or off */
@@ -1010,11 +909,11 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$hop = $this->fixDiscordChannelName($hop());
 		if (strlen($hop) > 50) {
-			$context->reply("Your tag '<highlight>{$hop}<end>' is longer than the supported 50 characters.");
+			$context->reply(self::tooLong('tag', $hop));
 			return;
 		}
 		$this->setHopRender($hop, $render);
-		$context->reply('Format saved.');
+		$context->reply(B::success('Format saved.'));
 	}
 
 	/** Change the display text format of a hop's name */
@@ -1028,20 +927,20 @@ class MessageHubController extends ModuleInstance {
 	): void {
 		$hop = $this->fixDiscordChannelName($hop());
 		if (strlen($hop) > 50) {
-			$context->reply("Your tag '<highlight>{$hop}<end>' is longer than the supported 50 characters.");
+			$context->reply(self::tooLong('tag', $hop));
 			return;
 		}
 		if (strlen($format) > 50) {
-			$context->reply("Your display format '<highlight>{$format}<end>' is longer than the supported 50 characters.");
+			$context->reply(self::tooLong('display format', $format));
 			return;
 		}
 		try {
 			$this->setHopDisplay($hop, $format);
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 			return;
 		}
-		$context->reply('Display format saved.');
+		$context->reply(B::success('Display format saved.'));
 	}
 
 	/** Remove all routes. Do not use unless you know what you are doing */
@@ -1056,10 +955,10 @@ class MessageHubController extends ModuleInstance {
 		try {
 			$numDeleted = $this->messageHub->deleteAllRoutes();
 		} catch (Exception $e) {
-			$context->reply('Unknown error clearing the routing table: ' . $e->getMessage());
+			$context->reply(B::formatError('Unknown error clearing the routing table: {error}', error: $e->getMessage()));
 			return;
 		}
-		$context->reply("<highlight>{$numDeleted}<end> routes deleted.");
+		$context->reply(B::formatSuccess('<strong>{count}</strong> routes deleted.', count: $numDeleted));
 	}
 
 	/** Turn on/off rendering of a specific hop */
@@ -1155,37 +1054,30 @@ class MessageHubController extends ModuleInstance {
 	}
 
 	/**
-	 * Render the explanation for routes marked as depending on formatting tags
+	 * The explanation for routes marked as depending on formatting tags
 	 *
 	 * @param iterable<MessageRoute> $routes
 	 *
-	 * @return string The explanation, or an empty string if no route is affected
+	 * @return ?Content The explanation, or null if no route is affected
 	 */
-	public function renderMarkupWarning(iterable $routes): string {
+	public function renderMarkupWarning(iterable $routes): ?Content {
 		foreach ($routes as $route) {
 			if (MarkupDependentModifiers::affects($route)) {
-				return "\n\n" . self::MARKUP_MARKER . ' ' . MarkupDependentModifiers::WARNING;
+				return B::footer(B::format(self::MARKUP_MARKER . ' {warning}', warning: MarkupDependentModifiers::WARNING));
 			}
 		}
-		return '';
+		return null;
 	}
 
-	/** Render the route $route into a single line of text */
-	public function renderRoute(MessageRoute $route): string {
-		$from = $route->getSource();
-		$to = $route->getDest();
-		$direction = $route->getTwoWay() ? '&lt;-&gt;' : '-&gt;';
-
-		$routeString = "<highlight>{$from}<end> {$direction} <highlight>{$to}<end> ".
-			implode(' ', $route->renderModifiers(true));
-		if (MarkupDependentModifiers::affects($route)) {
-			$routeString .= ' ' . self::MARKUP_MARKER;
-		}
-		$disabledUntil = $route->getDisabled();
-		if (isset($disabledUntil) && $disabledUntil > time()) {
-			$routeString .= '(<red>muted for ' . Util::unixtimeToReadable($disabledUntil - time()) .'<end>)';
-		}
-		return $routeString;
+	/** The route $route in a single line */
+	public function renderRoute(MessageRoute $route): InlineContent {
+		return B::format(
+			'<strong>{from}</strong> {direction} <strong>{to}</strong>{details}',
+			from: $route->getSource(),
+			direction: $route->getTwoWay() ? '<->' : '->',
+			to: $route->getDest(),
+			details: $this->renderRouteDetails($route),
+		);
 	}
 
 	/** Get the type (the part before the bracket) of an emitter */
@@ -1199,52 +1091,25 @@ class MessageHubController extends ModuleInstance {
 	}
 
 	/**
-	 * Render a blob for an emitter group
+	 * A section with the names of an emitter group
 	 *
-	 * @param Collection<array-key,MessageEmitter> $values
+	 * @param Collection<int,MessageEmitter> $values
 	 */
-	public function renderEmitterGroup(Collection $values, string $group): string {
+	public function renderEmitterGroup(Collection $values, string $group): Content {
 		if ($group === Source::LOG) {
 			// Log group is sorted by severity, descending
 			$values = $values->uasort(static function (MessageEmitter $e1, MessageEmitter $e2): int {
-				$l1 = 0;
-				if (count($matches = Safe::pregMatch("/\((.+)\)$/", $e1->getChannelName()))) {
-					try {
-						/**
-						 * @psalm-suppress ArgumentTypeCoercion
-						 *
-						 * @phpstan-ignore-next-line
-						 */
-						$l1 = Logger::toMonologLevel($matches[1]);
-					} catch (Exception) {
-					}
-				}
-				$l2 = 0;
-				if (count($matches = Safe::pregMatch("/\((.+)\)$/", $e2->getChannelName()))) {
-					try {
-						/**
-						 * @psalm-suppress ArgumentTypeCoercion
-						 *
-						 * @phpstan-ignore-next-line
-						 */
-						$l2 = Logger::toMonologLevel($matches[1]);
-					} catch (Exception) {
-					}
-				}
-				return $l2 <=> $l1;
+				return self::logLevel($e2) <=> self::logLevel($e1);
 			});
 		}
-		return "<header2>{$group}<end>\n<tab>".
-			$values->map(static function (MessageEmitter $emitter): string {
-				$name = htmlentities($emitter->getChannelName());
-				if ($emitter instanceof DiscordChannel) {
-					if (!Safe::pregMatches('/^[[:graph:]]+$/s', $name)) {
-						$name .= ' or discordpriv(' . $emitter->getChannelID() . ')';
-					}
-				}
-				return $name;
-			})
-			->join("\n<tab>");
+		$names = $values->map(static function (MessageEmitter $emitter): string {
+			$name = $emitter->getChannelName();
+			if ($emitter instanceof DiscordChannel && !Safe::pregMatches('/^[[:graph:]]+$/s', $name)) {
+				$name .= ' or discordpriv(' . $emitter->getChannelID() . ')';
+			}
+			return $name;
+		})->toList();
+		return B::section($group)->add(B::join($names, separator: B::br()));
 	}
 
 	protected function fixDiscordChannelName(string $name): string {
@@ -1259,5 +1124,109 @@ class MessageHubController extends ModuleInstance {
 			}
 		}
 		return $name;
+	}
+
+	/** The error that there is no route $id */
+	private static function noSuchRoute(UuidInterface|string $id): InlineContent {
+		return B::formatError('No route <kbd>{id}</kbd> found.', id: (string)$id);
+	}
+
+	/** The route as "source -> destination", for titles and messages */
+	private static function routeName(MessageRoute $route): string {
+		$direction = $route->getTwoWay() ? '<->' : '->';
+		return "{$route->getSource()} {$direction} {$route->getDest()}";
+	}
+
+	/** The [delete] and [mute]/[unmute] links of a route */
+	private static function routeLinks(MessageRoute $route): InlineContent {
+		$id = (string)$route->getID();
+		$disabledUntil = $route->getDisabled();
+		$mute = (isset($disabledUntil) && $disabledUntil > time())
+			? B::cmd("route mute {$id} off", 'unmute')
+			: B::cmd("route mute {$id}", 'mute');
+		return B::format('[{delete}] [{mute}]', delete: B::cmd("route del {$id}", 'delete'), mute: $mute);
+	}
+
+	/** The modifiers of a route, its markup warning and how long it is muted, each with a leading space */
+	private function renderRouteDetails(MessageRoute $route): InlineContent {
+		$parts = [];
+		foreach ($route->renderModifierLinks() as $modifier) {
+			$parts []= B::text(' ', $modifier);
+		}
+		if (MarkupDependentModifiers::affects($route)) {
+			$parts []= B::format(' ' . self::MARKUP_MARKER);
+		}
+		$disabledUntil = $route->getDisabled();
+		if (isset($disabledUntil) && $disabledUntil > time()) {
+			$parts []= B::format(' (<red>muted for {duration}</red>)', duration: B::duration($disabledUntil - time()));
+		}
+		return B::join($parts, separator: '');
+	}
+
+	/** A text with line breaks */
+	private static function lines(string $text): InlineContent {
+		return B::join(explode("\n", trim($text)), separator: B::br());
+	}
+
+	/**
+	 * A window with the emitters grouped by type
+	 *
+	 * @param Collection<string,MessageEmitter> $emitters
+	 */
+	private function renderEmitters(string $title, Collection $emitters): Content {
+		$window = B::window($title);
+		foreach ($emitters->groupByString($this->getEmitterType(...)) as $group => $values) {
+			$window->add(B::pagebreak(), $this->renderEmitterGroup($values, $group));
+		}
+		return $window->asDocument();
+	}
+
+	/** The name of a hop, with its destination and the hop it came via */
+	private static function hopName(string $hop, ?string $where, ?string $via): InlineContent {
+		return B::format(
+			'<strong>{hop}</strong>{where}{via}',
+			hop: $hop,
+			where: isset($where) ? B::format(' -> <strong>{where}</strong>', where: $where) : null,
+			via: isset($via) ? B::format(' via <strong>{via}</strong>', via: $via) : null,
+		);
+	}
+
+	/** A colour in its colour with links to change and clear it, or "<unset>" with a link to pick one */
+	private static function colorCell(?string $color, string $remCommand, string $pickCommand): InlineContent {
+		if (!isset($color)) {
+			return B::format('{unset} [{pick}]', unset: B::grey('<unset>'), pick: B::cmd($pickCommand, 'pick'));
+		}
+		return B::format(
+			'{color} [{pick}] [{clear}]',
+			color: B::color("#{$color}", "#{$color}"),
+			pick: B::cmd($pickCommand, 'pick'),
+			clear: B::cmd($remCommand, 'clear'),
+		);
+	}
+
+	/** The error that a $what is longer than 50 characters */
+	private static function tooLong(string $what, string $value): InlineContent {
+		return B::formatError(
+			'Your {what} <kbd>{value}</kbd> is longer than the supported 50 characters.',
+			what: $what,
+			value: $value,
+		);
+	}
+
+	/** The log level of a log emitter like "logs(warning)", or 0 */
+	private static function logLevel(MessageEmitter $emitter): int {
+		if (!count($matches = Safe::pregMatch("/\((.+)\)$/", $emitter->getChannelName()))) {
+			return 0;
+		}
+		try {
+			/**
+			 * @psalm-suppress ArgumentTypeCoercion
+			 *
+			 * @phpstan-ignore-next-line
+			 */
+			return Logger::toMonologLevel($matches[1]);
+		} catch (Exception) {
+			return 0;
+		}
 	}
 }

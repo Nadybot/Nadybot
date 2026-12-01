@@ -14,9 +14,9 @@ use Nadybot\Core\{MessageRoute, Safe};
  * modifiers stop working as intended. This class finds them, so we can warn.
  */
 final class MarkupDependentModifiers {
-	/** Warning to show for routes with such modifiers, as BBML */
+	/** Warning to show for routes with such modifiers, as plain text */
 	public const string WARNING = 'This route uses modifiers that refer to formatting tags '.
-		'(like &lt;highlight&gt;) or HTML entities (like &amp;lt;). '.
+		'(like <highlight>) or HTML entities (like &lt;). '.
 		'Message routing will soon work on AoXml, and filters will only see the plain '.
 		'text of a message. These modifiers will then stop working as intended.';
 
