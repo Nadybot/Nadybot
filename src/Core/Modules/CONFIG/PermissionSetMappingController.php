@@ -243,7 +243,7 @@ class PermissionSetMappingController extends ModuleInstance {
 			->where('name', 'symbol')
 			->firstObj(Setting::class);
 		if ($row === null || !isset($row->options) || !strlen($row->options)) {
-			$context->reply(B::error('Could not find setting <strong>symbol</strong>.'));
+			$context->reply(B::error(B::format('Could not find setting <strong>symbol</strong>.')));
 			return;
 		}
 		$choices = B::ul();
