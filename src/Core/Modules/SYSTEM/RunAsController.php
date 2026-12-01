@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\SYSTEM;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -41,13 +42,16 @@ class RunAsController extends ModuleInstance {
 		$context->message = $command;
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
-			$context->reply("Character <highlight>{$character}<end> does not exist.");
+			$context->reply(B::format('Character <kbd>{name}</kbd> does not exist.', name: $character()));
 			return;
 		}
 		if (!$this->accessManager->checkAccess($context->char->name, AccessLevel::Superadmin)
 			&& $this->accessManager->compareCharacterAccessLevels($context->char->name, $character()) <= 0
 		) {
-			$context->reply("Error! Access level not sufficient to run commands as <highlight>{$character}<end>.");
+			$context->reply(B::format(
+				'Error! Access level not sufficient to run commands as <strong>{name}</strong>.',
+				name: $character(),
+			));
 			return;
 		}
 		$context->char = new Character($character(), $uid);

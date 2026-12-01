@@ -3,6 +3,7 @@
 namespace Nadybot\Core\Modules\SYSTEM;
 
 use function Safe\json_encode;
+use AO\Markup\{Build as B, Document};
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -10,7 +11,6 @@ use Nadybot\Core\{
 	DB,
 	Exceptions\SQLException,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 use ReflectionClass;
@@ -49,13 +49,9 @@ class SQLController extends ModuleInstance {
 
 		try {
 			$success = $capsule->getConnection()->unprepared($sql);
-			if ($success) {
-				$msg = 'Query run successfully.';
-			} else {
-				$msg = 'Query run successfully, but no rows affected.';
-			}
+			$msg = B::format($success ? 'Query run successfully.' : 'Query run successfully, but no rows affected.');
 		} catch (SQLException $e) {
-			$msg = Text::makeBlob('SQL Error', $e->getMessage());
+			$msg = $this->renderError($e);
 		}
 		$context->reply($msg);
 	}
@@ -76,22 +72,30 @@ class SQLController extends ModuleInstance {
 			$data = $capsule->getConnection()->select($sql);
 			$count = count($data);
 
-			$blob = '';
-			foreach ($data as $row) {
-				$blob .= "<pagebreak><header2>Entry<end>\n";
-				foreach ($row as $key => $value) {
-					$blob .= "<tab><highlight>{$key}:<end> " . json_encode($value, \JSON_UNESCAPED_SLASHES)."\n";
+			if ($count === 0) {
+				$context->reply(B::format("Results ({$count})"));
+				return;
+			}
+			$window = B::window("Results ({$count})");
+			foreach ($data as $i => $row) {
+				$fields = B::dl();
+				foreach ((array)$row as $key => $value) {
+					$fields->addField((string)$key, json_encode($value, \JSON_UNESCAPED_SLASHES));
 				}
-				$blob .= "\n";
+				if ($i > 0) {
+					$window->add(B::pagebreak());
+				}
+				$window->add(B::section('Entry')->add($fields));
 			}
-			if (!count($data)) {
-				$msg = "Results ({$count})";
-			} else {
-				$msg = Text::makeBlob("Results ({$count})", $blob);
-			}
+			$msg = $window->asDocument();
 		} catch (SQLException $e) {
-			$msg = Text::makeBlob('SQL Error', $e->getMessage());
+			$msg = $this->renderError($e);
 		}
 		$context->reply($msg);
+	}
+
+	/** The error of a failed query, in a popup */
+	private function renderError(SQLException $e): Document {
+		return B::window('SQL Error')->add(B::pre($e->getMessage()))->asDocument();
 	}
 }

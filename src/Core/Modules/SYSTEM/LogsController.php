@@ -11,6 +11,8 @@ use Amp\Http\Client\{
 	Request,
 };
 use Amp\Parallel\Worker\TaskFailureException;
+use AO\Markup\Build as B;
+use AO\Markup\Builder\PopupBuilder;
 use Exception;
 use Monolog\{
 	Formatter\JsonFormatter,
@@ -84,15 +86,15 @@ class LogsController extends ModuleInstance {
 	public function logsCommand(CmdContext $context): void {
 		$logger = $this->logger;
 		if (!($logger instanceof LoggerWrapper)) {
-			$context->reply('Your current logging driver does not support this command');
+			$context->reply(B::format('Your current logging driver does not support this command'));
 			return;
 		}
 		try {
 			if (!$this->fs->exists($logger::getLoggingDirectory())) {
-				$context->reply(
+				$context->reply(B::format(
 					'Your bot is either not configured to create log files, '.
 					'lacks the logging directory, or has no permission to access it.'
-				);
+				));
 				return;
 			}
 			$files = $this->fs->listFiles($logger::getLoggingDirectory());
@@ -103,26 +105,26 @@ class LogsController extends ModuleInstance {
 				if ($prev instanceof TaskFailureException) {
 					$msg = $prev->getOriginalMessage();
 				}
-				$context->reply($msg);
+				$context->reply(B::format('{error}', error: $msg));
 				return;
 			}
 			throw $e;
 		}
 		if (!count($files)) {
-			$context->reply('Log Files (0)');
+			$context->reply(B::format('Log Files (0)'));
 			return;
 		}
 		sort($files);
-		$blob = '';
+		$list = B::ul();
 		foreach ($files as $file) {
-			$fileLink  = Text::makeChatcmd($file, "/tell <myname> logs {$file}");
-			$errorLink = Text::makeChatcmd('ERROR', "/tell <myname> logs {$file} ERROR");
-			$chatLink  = Text::makeChatcmd('CHAT', "/tell <myname> logs {$file} NOTICE");
-			$blob .= "{$fileLink} [{$errorLink}] [{$chatLink}]\n";
+			$list->addItem(B::format(
+				'{file} [{error}] [{chat}]',
+				file: B::cmd("logs {$file}", $file),
+				error: B::cmd("logs {$file} ERROR", 'ERROR'),
+				chat: B::cmd("logs {$file} NOTICE", 'CHAT'),
+			));
 		}
-
-		$msg = Text::makeBlob('Log Files (' . count($files) . ')', $blob);
-		$context->reply($msg);
+		$context->reply(B::window('Log Files (' . count($files) . ')')->add($list)->asDocument());
 	}
 
 	/**
@@ -138,7 +140,7 @@ class LogsController extends ModuleInstance {
 	): void {
 		$logger = $this->logger;
 		if (!($logger instanceof LoggerWrapper)) {
-			$context->reply('Your current logging driver does not support this command');
+			$context->reply(B::format('Your current logging driver does not support this command'));
 			return;
 		}
 		$filename = $logger::getLoggingDirectory() . \DIRECTORY_SEPARATOR . $file;
@@ -146,7 +148,7 @@ class LogsController extends ModuleInstance {
 
 		try {
 			if (!$this->fs->exists($filename)) {
-				$context->reply("The file <highlight>{$filename}<end> doesn't exist.");
+				$context->reply(B::format("The file <kbd>{file}</kbd> doesn't exist.", file: $filename));
 				return;
 			}
 
@@ -178,7 +180,7 @@ class LogsController extends ModuleInstance {
 			foreach ($lines as $line) {
 				if (isset($search) && !$searchFunc($line)) {
 					if (Safe::pregMatches("/^(#\d+\s|\[stacktrace\])/", $line)) {
-						array_unshift($trace, "<tab>{$line}");
+						array_unshift($trace, "    {$line}");
 					} else {
 						$trace = [];
 					}
@@ -196,15 +198,17 @@ class LogsController extends ModuleInstance {
 			}
 
 			if ($contents === '') {
-				$msg = 'File is empty or nothing matched your search criteria.';
+				$msg = B::format('File is empty or nothing matched your search criteria.');
 			} else {
+				// Log lines are plain text, and their whitespace matters
+				$window = B::window($file);
 				if (isset($search)) {
-					$contents = "Search: <highlight>{$search}<end>\n\n" . $contents;
+					$window->add(B::format('Search: <kbd>{search}</kbd>', search: $search));
 				}
-				$msg = Text::makeBlob($file, $contents);
+				$msg = $window->add(B::pre(rtrim($contents)))->asDocument();
 			}
 		} catch (Exception $e) {
-			$msg = 'Error: ' . $e->getMessage();
+			$msg = B::format('Error: {error}', error: $e->getMessage());
 		}
 		$context->reply($msg);
 	}
@@ -222,19 +226,19 @@ class LogsController extends ModuleInstance {
 			}
 		}
 		if (!count($names)) {
-			$context->reply('No loggers configured.');
+			$context->reply(B::format('No loggers configured.'));
 			return;
 		}
 		ksort($names);
-		$blob = '<header2>Configured loggers<end>';
+		$loggers = B::dl();
 		foreach ($names as $name => $logLevel) {
-			$blob .= "\n<tab>- {$name}: <highlight>{$logLevel}<end>";
+			$loggers->addField($name, $logLevel);
 		}
-		$msg = Text::makeBlob(
-			'Configured loggers (' . count($names) . ')',
-			$blob
+		$context->reply(
+			B::window('Configured loggers (' . count($names) . ')')
+				->add(B::section('Configured loggers')->add($loggers))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Reset your temporarily changed log levels back to your configuration */
@@ -254,20 +258,11 @@ class LogsController extends ModuleInstance {
 			}
 		}
 		if (!count($names)) {
-			$context->reply('No loggers needed changing.');
+			$context->reply(B::format('No loggers needed changing.'));
 			return;
 		}
 		ksort($names);
-		$numChanged = count($names);
-		$blob = '<header2>Loggers changed<end>';
-		foreach ($names as $name => $changes) {
-			$blob .= "\n<tab>- {$name}: <highlight>{$changes[0]} -&gt; {$changes[1]}<end>";
-		}
-		$msg = 'Changed ' . Text::makeBlob(
-			"{$numChanged} " . Text::pluralize('logger', $numChanged),
-			$blob
-		);
-		$context->reply($msg);
+		$context->reply(B::format('Changed {loggers}', loggers: $this->renderChanges($names)));
 	}
 
 	/** Temporarily change the log level of the loggers matching &lt;mask&gt; */
@@ -292,22 +287,15 @@ class LogsController extends ModuleInstance {
 			}
 		}
 		if (!count($names)) {
-			$context->reply("No loggers matching <highlight>'{$mask}'<end> that need changing.");
+			$context->reply(B::format('No loggers matching <kbd>{mask}</kbd> that need changing.', mask: $mask));
 			return;
 		}
 		ksort($names);
-		$numChanged = count($names);
-		$blob = '<header2>Loggers changed<end>';
-		foreach ($names as $name => $changes) {
-			$blob .= "\n<tab>- {$name}: <highlight>{$changes[0]} -&gt; {$changes[1]}<end>";
-		}
-		$msg = Text::makeBlob(
-			"{$numChanged} " . Text::pluralize('logger', $numChanged),
-			$blob
-		);
-		$msg = 'Changed ' . $msg .
-			(($mask !== '*') ? " matching <highlight>'{$mask}'<end>." : '');
-		$context->reply($msg);
+		$context->reply(B::format(
+			'Changed {loggers}{matching}',
+			loggers: $this->renderChanges($names),
+			matching: ($mask !== '*') ? B::format(' matching <kbd>{mask}</kbd>.', mask: $mask) : null,
+		));
 	}
 
 	/** Debug a single command execution and upload the logs for inspection */
@@ -353,7 +341,11 @@ class LogsController extends ModuleInstance {
 			$content = $this->fs->read($filename);
 			$this->fs->deleteFile($filename);
 		} catch (FilesystemException $e) {
-			$context->reply("Unable to open <highlight>{$filename}<end>: " . $e->getMessage() . '.');
+			$context->reply(B::format(
+				'Unable to open <kbd>{file}</kbd>: {error}.',
+				file: $filename,
+				error: $e->getMessage(),
+			));
 			return;
 		}
 		$content = str_replace('"' . BotRunner::getBasedir() . '/', '', $content);
@@ -371,30 +363,47 @@ class LogsController extends ModuleInstance {
 		try {
 			$response = $client->request($request);
 		} catch (Throwable $e) {
-			$context->reply('Error uploading debug file: ' . $e->getMessage());
+			$context->reply(B::format('Error uploading debug file: {error}', error: $e->getMessage()));
 			return;
 		}
 		if ($response->getStatus() !== 200) {
-			$context->reply(
-				'Error uploading debug file. '.
-				'Code ' . $response->getStatus(). ' ('.
-				$response->getReason() . ')'
-			);
+			$context->reply(B::format(
+				'Error uploading debug file. Code {code} ({reason})',
+				code: $response->getStatus(),
+				reason: $response->getReason(),
+			));
 			return;
 		}
 		try {
 			$body = $response->getBody()->buffer();
 		} catch (Throwable $e) {
-			$context->reply('Error uploading debug file: ' . $e->getMessage());
+			$context->reply(B::format('Error uploading debug file: {error}', error: $e->getMessage()));
 			return;
 		}
 		if ($body === '') {
-			$context->reply('The file was uploaded successfully, but we did not receive a storage link.');
+			$context->reply(B::format('The file was uploaded successfully, but we did not receive a storage link.'));
 			return;
 		}
 		$url = trim($body);
-		$context->reply(
-			"The debug log has been uploaded successfully to <highlight>{$url}<end>."
-		);
+		$context->reply(B::format(
+			'The debug log has been uploaded successfully to {url}.',
+			url: B::url($url, B::strong($url)),
+		));
+	}
+
+	/**
+	 * A popup link with the loggers whose level changed
+	 *
+	 * @param array<string,array{0:string,1:string}> $changes Old and new level by logger
+	 */
+	private function renderChanges(array $changes): PopupBuilder {
+		$loggers = B::dl();
+		foreach ($changes as $name => [$old, $new]) {
+			$loggers->addField($name, "{$old} -> {$new}");
+		}
+		$count = count($changes);
+		return B::window("{$count} " . Text::pluralize('logger', $count))
+			->add(B::section('Loggers changed')->add($loggers))
+			->link("{$count} " . Text::pluralize('logger', $count));
 	}
 }
