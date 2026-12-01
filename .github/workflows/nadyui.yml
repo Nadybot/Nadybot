@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
         - name: Checkout sources
-          uses: actions/checkout@v4
+          uses: actions/checkout@v7
           with:
             fetch-depth: 0
         - name: Setup node
@@ -19,4 +19,3 @@ jobs:
           shell: bash
           run: |
             curl --max-time 15 --retry 10 -H "Authorization: ${{ secrets.UPLOAD_TOKEN }}" "https://artifacts.on.nadybot.org/nadyui/$(git rev-parse HEAD).zip" --data-binary @nadyui/nadyui.zip
-

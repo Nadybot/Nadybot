@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
         - name: Checkout sources
-          uses: actions/checkout@v4
+          uses: actions/checkout@v7
           with:
             fetch-depth: 0
         - name: Setup node
@@ -65,4 +65,3 @@ jobs:
               --tag "ghcr.io/nadybot/nadybot:${{steps.vars.outputs.branch}}" \
               --tag "ghcr.io/nadybot/nadybot:${{steps.vars.outputs.branch}}-$(date +'%Y%m%d-%H%M%S')" \
               .
-
