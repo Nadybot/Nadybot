@@ -4,6 +4,7 @@ namespace Nadybot\Modules\PVP_MODULE;
 
 use Amp\Http\Client\{HttpClientBuilder, Request};
 use Amp\TimeoutCancellation;
+use AO\Markup\{Build as B, InlineContent};
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
@@ -33,7 +34,7 @@ use Nadybot\Core\{
 	Util
 };
 use Nadybot\Core\Modules\PLAYER_LOOKUP\PlayerManager;
-use Nadybot\Core\Types\TitleLevel;
+use Nadybot\Core\Types\{TemplateFormat, TitleLevel};
 use Nadybot\Modules\LEVEL_MODULE\LevelController;
 use Nadybot\Modules\PVP_MODULE\FeedMessage\{TowerAttack, TowerOutcome};
 use Nadybot\Modules\TIMERS_MODULE\{Alert, Timer, TimerController};
@@ -187,26 +188,25 @@ class NotumWarsController extends ModuleInstance {
 
 	/** Format of gas-change-messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
 			'gas-old' => '5%',
-			'c-gas-old' => '<green>5%<end>',
+			'c-gas-old' => '<green>5%</green>',
 			'gas-new' => '75%',
-			'c-gas-new' => '<red>75%<end>',
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
+			'c-gas-new' => '<red>75%</red>',
+			'details' => '<item id="301560" ql="30">details</item>',
 			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new} [{details}]',
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}',
-			'{c-site-short} {site-min-ql}{?site-ct-ql:/<highlight>{site-ct-ql}<end>}/{site-max-ql} {?gas-old:{c-gas-old} -> }{c-gas-new}',
-			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <highlight>{site-ct-ql}<end>) }{?gas-old:{c-gas-old} -> }{c-gas-new}',
-			'<highlight>{site-short}<end> {?gas-old:{c-gas-old} -> }{c-gas-new}{?site-org-name: ({c-site-org-name}, QL <highlight>{site-ct-ql}<end>)}',
+			'{c-site-short} {site-min-ql}{?site-ct-ql:/<strong>{site-ct-ql}</strong>}/{site-max-ql} {?gas-old:{c-gas-old} -> }{c-gas-new}',
+			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <strong>{site-ct-ql}</strong>) }{?gas-old:{c-gas-old} -> }{c-gas-new}',
+			'<strong>{site-short}</strong> {?gas-old:{c-gas-old} -> }{c-gas-new}{?site-org-name: ({c-site-org-name}, QL <strong>{site-ct-ql}</strong>)}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 		],
@@ -216,139 +216,134 @@ class NotumWarsController extends ModuleInstance {
 
 	/** Format of site-cold messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
 			'gas-old' => '5%',
-			'c-gas-old' => '<green>5%<end>',
+			'c-gas-old' => '<green>5%</green>',
 			'gas-new' => '75%',
-			'c-gas-new' => '<red>75%<end>',
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
+			'c-gas-new' => '<red>75%</red>',
+			'details' => '<item id="301560" ql="30">details</item>',
 			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}',
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new} [{details}]',
-			'{c-site-short} is now <red>cold<end>',
-			'{c-site-short} is now <red>cold<end> [{details}]',
+			'{c-site-short} is now <red>cold</red>',
+			'{c-site-short} is now <red>cold</red> [{details}]',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 		],
 		help: 'site_goes_cold_format.aoxml',
 	)]
-	public string $siteGoesColdFormat = '{c-site-short} is now <red>cold<end> [{details}]';
+	public string $siteGoesColdFormat = '{c-site-short} is now <red>cold</red> [{details}]';
 
 	/** Format of site-hot messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
 			'gas-old' => '75%',
-			'c-gas-old' => '<red>75%<end>',
+			'c-gas-old' => '<red>75%</red>',
 			'gas-new' => '25%',
-			'c-gas-new' => '<green>25%<end>',
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
+			'c-gas-new' => '<green>25%</green>',
+			'details' => '<item id="301560" ql="30">details</item>',
 			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}',
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new} [{details}]',
-			'{c-site-short} is now <green>hot<end>',
-			'{c-site-short} is now <green>hot<end> [{details}]',
-			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <highlight>{site-ct-ql}<end>) }is now <green>hot<end>',
-			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <highlight>{site-ct-ql}<end>) }is now <green>hot<end> [{details}]',
-			'{c-site-short} {site-min-ql}{?site-ct-ql:/<highlight>{site-ct-ql}<end>}/{site-max-ql} is now <green>hot<end>',
-			'{c-site-short} {site-min-ql}{?site-ct-ql:/<highlight>{site-ct-ql}<end>}/{site-max-ql} is now <green>hot<end> [{details}]',
+			'{c-site-short} is now <green>hot</green>',
+			'{c-site-short} is now <green>hot</green> [{details}]',
+			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <strong>{site-ct-ql}</strong>) }is now <green>hot</green>',
+			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <strong>{site-ct-ql}</strong>) }is now <green>hot</green> [{details}]',
+			'{c-site-short} {site-min-ql}{?site-ct-ql:/<strong>{site-ct-ql}</strong>}/{site-max-ql} is now <green>hot</green>',
+			'{c-site-short} {site-min-ql}{?site-ct-ql:/<strong>{site-ct-ql}</strong>}/{site-max-ql} is now <green>hot</green> [{details}]',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 		],
 		help: 'site_goes_cold_format.aoxml',
 	)]
-	public string $siteGoesHotFormat = '{c-site-short} is now <green>hot<end> [{details}]';
+	public string $siteGoesHotFormat = '{c-site-short} is now <green>hot</green> [{details}]';
 
 	/** Format of site-planted messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
+			'details' => '<item id="301560" ql="30">details</item>',
 			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) planted [{details}]',
-			'<highlight>{site-short}<end> (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) planted [{details}]',
-			'{c-site-short} (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
-			'<highlight>{site-short}<end> (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
-			'{c-site-short} @ QL <highlight>{site-ct-ql}<end> planted by {c-site-org-name} [{details}]',
-			'<highlight>{site-short}<end> @ QL <highlight>{site-ct-ql}<end> planted by {c-site-org-name} [{details}]',
-			'{c-site-short} {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} planted by {c-site-org-name} [{details}]',
-			'<highlight>{site-short}<end> {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} planted by {c-site-org-name} [{details}]',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) planted [{details}]',
+			'<strong>{site-short}</strong> (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) planted [{details}]',
+			'{c-site-short} (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
+			'<strong>{site-short}</strong> (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
+			'{c-site-short} @ QL <strong>{site-ct-ql}</strong> planted by {c-site-org-name} [{details}]',
+			'<strong>{site-short}</strong> @ QL <strong>{site-ct-ql}</strong> planted by {c-site-org-name} [{details}]',
+			'{c-site-short} {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} planted by {c-site-org-name} [{details}]',
+			'<strong>{site-short}</strong> {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} planted by {c-site-org-name} [{details}]',
 		],
 		help: 'site_planted_format.aoxml',
 	)]
-	public string $sitePlantedFormat = '{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) planted [{details}]';
+	public string $sitePlantedFormat = '{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) planted [{details}]';
 
 	/** Format of site-destroyed messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
+			'details' => '<item id="301560" ql="30">details</item>',
 			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) destroyed [{details}]',
-			'<highlight>{site-short}<end> (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) destroyed [{details}]',
-			'{c-site-short} @ QL <highlight>{site-ct-ql}<end> destroyed [{details}]',
-			'<highlight>{site-short}<end> @ QL <highlight>{site-ct-ql}<end> destroyed [{details}]',
-			'{c-site-short} {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} destroyed [{details}]',
-			'<highlight>{site-short}<end> {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} destroyed [{details}]',
-			'{c-site-short} (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
-			'<highlight>{site-short}<end> (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) destroyed [{details}]',
+			'<strong>{site-short}</strong> (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) destroyed [{details}]',
+			'{c-site-short} @ QL <strong>{site-ct-ql}</strong> destroyed [{details}]',
+			'<strong>{site-short}</strong> @ QL <strong>{site-ct-ql}</strong> destroyed [{details}]',
+			'{c-site-short} {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} destroyed [{details}]',
+			'<strong>{site-short}</strong> {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} destroyed [{details}]',
+			'{c-site-short} (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
+			'<strong>{site-short}</strong> (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
 		],
 		help: 'site_destroyed_format.aoxml',
 	)]
-	public string $siteDestroyedFormat = '{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) destroyed [{details}]';
+	public string $siteDestroyedFormat = '{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) destroyed [{details}]';
 
 	/** Format of tower-destroyed/tower-planted messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
+			'details' => '<item id="301560" ql="30">details</item>',
 			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 			'tower-action' => 'plant',
 			'tower-type' => 'turret',
 			'tower-delta' => '+1',
-			'c-tower-delta' => '<green>+1<end>',
-			'c-site-num-turrets' => '<green>5 turrets<end>',
+			'c-tower-delta' => '<green>+1</green>',
+			'c-site-num-turrets' => '<green>5 turrets</green>',
 			'c-site-num-conductors' => '0 conductors',
 		],
 		options: [
 			'{c-site-short} {tower-type}s {c-tower-delta} [{details}]',
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {tower-action}ed 1 {tower-type}',
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {c-tower-delta} {tower-type}',
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {c-site-num-turrets}, {c-site-num-conductors}',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) {tower-action}ed 1 {tower-type}',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) {c-tower-delta} {tower-type}',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) {c-site-num-turrets}, {c-site-num-conductors}',
 		],
 		help: 'site_tower_change_format.aoxml',
 	)]
@@ -718,21 +713,17 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'gas-old' => isset($oldGas) ? "{$oldGas->gas}%" : null,
 				'gas-new' => "{$event->gas->gas}%",
-				'c-gas-new' => $newGas->colored(),
-				'c-gas-old' => isset($oldGas) ? $oldGas->colored() : null,
+				'c-gas-new' => $newGas->styled(),
+				'c-gas-old' => isset($oldGas) ? $oldGas->styled() : null,
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($site->org_faction)
-					? $site->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $site->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
+		$tokens['details'] = $this->detailsLink($site, $pf);
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->gasChangeFormat, $tokens);
+		$msg = $this->markup->renderTemplate($this->gasChangeFormat, TemplateFormat::AoXml, $tokens);
 		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "gas-change-{$color}"));
 		$this->msgHub->handle($rMessage);
@@ -741,11 +732,11 @@ class NotumWarsController extends ModuleInstance {
 		if ($newGas->gas === 75 && $oldGas?->gas !== 75 && isset($site->org_faction)) {
 			$source = "site-cold-{$site->org_faction->lower()}";
 			$trackerSource = 'site-cold';
-			$msg = Text::renderPlaceholders($this->siteGoesColdFormat, $tokens);
+			$msg = $this->markup->renderTemplate($this->siteGoesColdFormat, TemplateFormat::AoXml, $tokens);
 		} elseif ($newGas->gas !== 75 && $oldGas?->gas === 75 && isset($site->org_faction)) {
 			$source = "site-hot-{$site->org_faction->lower()}";
 			$trackerSource = 'site-hot';
-			$msg = Text::renderPlaceholders($this->siteGoesHotFormat, $tokens);
+			$msg = $this->markup->renderTemplate($this->siteGoesHotFormat, TemplateFormat::AoXml, $tokens);
 		} else {
 			return;
 		}
@@ -1542,17 +1533,13 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($site->org_faction)
-					? $site->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $site->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
+		$tokens['details'] = $this->detailsLink($site, $pf);
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->sitePlantedFormat, $tokens);
+		$msg = $this->markup->renderTemplate($this->sitePlantedFormat, TemplateFormat::AoXml, $tokens);
 		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "site-planted-{$color}"));
 		$this->msgHub->handle($rMessage);
@@ -1584,17 +1571,13 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($oldSite->org_faction)
-					? $oldSite->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $oldSite->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
+		$tokens['details'] = $this->detailsLink($site, $pf);
 		$color = ($oldSite->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->siteDestroyedFormat, $tokens);
+		$msg = $this->markup->renderTemplate($this->siteDestroyedFormat, TemplateFormat::AoXml, $tokens);
 		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "site-destroyed-{$color}"));
 		$this->msgHub->handle($rMessage);
@@ -1610,43 +1593,39 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($site->org_faction)
-					? $site->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $site->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
-		$tokens['c-site-num-turrets'] = $site->num_turrets . ' '.
-			Text::pluralize('turret', $site->num_turrets);
-		$tokens['c-site-num-conductors'] = $site->num_conductors . ' '.
-			Text::pluralize('conductor', $site->num_conductors);
+		$tokens['details'] = $this->detailsLink($site, $pf);
+		$turrets = $site->num_turrets . ' ' . Text::pluralize('turret', $site->num_turrets);
+		$conductors = $site->num_conductors . ' ' . Text::pluralize('conductor', $site->num_conductors);
+		$tokens['c-site-num-turrets'] = B::text($turrets);
+		$tokens['c-site-num-conductors'] = B::text($conductors);
 		if ($oldSite->num_conductors < $site->num_conductors) {
 			$tokens['tower-delta'] = '+1';
-			$tokens['c-tower-delta'] = '<green>+1<end>';
+			$tokens['c-tower-delta'] = B::green('+1');
 			$tokens['tower-action'] = 'plant';
 			$tokens['tower-type'] = 'conductor';
-			$tokens['c-site-num-conductors'] = '<green>' . $tokens['c-site-num-conductors'] . '<end>';
+			$tokens['c-site-num-conductors'] = B::green($conductors);
 		} elseif ($oldSite->num_turrets < $site->num_turrets) {
 			$tokens['tower-delta'] = '+1';
-			$tokens['c-tower-delta'] = '<green>+1<end>';
+			$tokens['c-tower-delta'] = B::green('+1');
 			$tokens['tower-action'] = 'plant';
 			$tokens['tower-type'] = 'turret';
-			$tokens['c-site-num-turrets'] = '<green>' . $tokens['c-site-num-turrets'] . '<end>';
+			$tokens['c-site-num-turrets'] = B::green($turrets);
 		} elseif ($oldSite->num_conductors > $site->num_conductors) {
 			$tokens['tower-delta'] = '-1';
-			$tokens['c-tower-delta'] = '<red>-1<end>';
+			$tokens['c-tower-delta'] = B::red('-1');
 			$tokens['tower-action'] = 'destroy';
 			$tokens['tower-type'] = 'conductor';
-			$tokens['c-site-num-conductors'] = '<red>' . $tokens['c-site-num-conductors'] . '<end>';
+			$tokens['c-site-num-conductors'] = B::red($conductors);
 		} elseif ($oldSite->num_turrets > $site->num_turrets) {
 			$tokens['tower-delta'] = '-1';
-			$tokens['c-tower-delta'] = '<red>-1<end>';
+			$tokens['c-tower-delta'] = B::red('-1');
 			$tokens['tower-action'] = 'destroy';
 			$tokens['tower-type'] = 'turret';
-			$tokens['c-site-num-turrets'] = '<red>' . $tokens['c-site-num-turrets'] . '<end>';
+			$tokens['c-site-num-turrets'] = B::red($turrets);
 		} else {
 			return;
 		}
@@ -1654,7 +1633,7 @@ class NotumWarsController extends ModuleInstance {
 		$subType = $tokens['tower-action'] . 'ed';
 		// Send "WW 6 conductors ±1 [details]"-message
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->siteTowerChangeFormat, $tokens);
+		$msg = $this->markup->renderTemplate($this->siteTowerChangeFormat, TemplateFormat::AoXml, $tokens);
 		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "tower-{$subType}-{$color}"));
 		$this->msgHub->handle($rMessage);
@@ -1846,5 +1825,12 @@ class NotumWarsController extends ModuleInstance {
 			}
 		}
 		return $lastAttack;
+	}
+
+	/** A link "details" to a window with the details of a site */
+	private function detailsLink(FeedMessage\SiteUpdate $site, Playfield $pf): InlineContent {
+		return B::window("{$pf->short()} {$site->site_id} ({$site->name})")
+			->add($this->markup->importBbml($this->renderSite($site)))
+			->link('details');
 	}
 }

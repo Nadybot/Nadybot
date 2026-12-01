@@ -3,8 +3,8 @@
 namespace Nadybot\Core\Modules\CONSOLE;
 
 use function Safe\{readline_add_history, readline_callback_handler_install, readline_read_history, readline_write_history, stream_isatty};
-
 use ErrorException;
+
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -25,6 +25,7 @@ use Nadybot\Core\{
 	Safe,
 	Types\Status,
 };
+use Nadybot\Core\Types\TemplateFormat;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
 use Safe\Exceptions\{ReadlineException, StreamException};
@@ -41,6 +42,7 @@ class ConsoleController extends ModuleInstance {
 
 	/** How to display items and nanos */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::Text,
 		exampleValues: [
 			'id' => 12_345,
 			'ql' => 200,

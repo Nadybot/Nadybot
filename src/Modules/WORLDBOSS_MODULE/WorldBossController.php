@@ -5,6 +5,7 @@ namespace Nadybot\Modules\WORLDBOSS_MODULE;
 use function Amp\delay;
 use function Safe\array_flip;
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\{Build as B, InlineContent};
 use DateTimeZone;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
@@ -32,6 +33,7 @@ use Nadybot\Core\{
 	Types\Playfield,
 	Util,
 };
+use Nadybot\Core\Types\TemplateFormat;
 use Nadylib\Type;
 use Psr\Log\LoggerInterface;
 use Safe\DateTimeImmutable;
@@ -276,33 +278,35 @@ class WorldBossController extends ModuleInstance {
 
 	/** Message to send to inform about upcoming spawn */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-mob-name} will spawn in {c-next-spawn}.',
 			'{c-mob-name} will spawn in {c-next-spawn}{?immortal: and stay immortal for {c-immortal}}.',
 		],
 		help: 'will_spawn_text.aoxml',
 		exampleValues: [
-			'c-mob-name' => '<highlight>Tarasque<end>',
+			'c-mob-name' => '<strong>Tarasque</strong>',
 			'mob-name' => 'Tarasque',
-			'c-next-spawn' => '<highlight>15 minutes<end>',
+			'c-next-spawn' => '<strong>15 minutes</strong>',
 			'next-spawn' => '15 minutes',
 			'immortal' => '30 minutes',
-			'c-immortal' => '<highlight>30 minutes<end>',
+			'c-immortal' => '<strong>30 minutes</strong>',
 		],
 	)]
 	public string $willSpawnText = '{c-mob-name} will spawn in {c-next-spawn}.';
 
 	/** Message to send to inform about a spawn that should be any time now */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-mob-name} should spawn any time now.',
 			'{c-mob-name} should spawn any time now{?immortal: and will be immortal for {c-immortal}}.',
 		],
 		help: 'should_spawn_text.aoxml',
 		exampleValues: [
-			'c-mob-name' => '<highlight>Tarasque<end>',
+			'c-mob-name' => '<strong>Tarasque</strong>',
 			'mob-name' => 'Tarasque',
-			'c-immortal' => '<highlight>30 minutes<end>',
+			'c-immortal' => '<strong>30 minutes</strong>',
 			'immortal' => '30 minutes',
 		],
 	)]
@@ -311,15 +315,16 @@ class WorldBossController extends ModuleInstance {
 
 	/** Message to send to inform about a spawn that has happened right now */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-mob-name} has spawned.',
 			'{c-mob-name} has spawned{?immortal: and will be vulnerable in {c-immortal}}.',
 		],
 		help: 'has_spawned_text.aoxml',
 		exampleValues: [
-			'c-mob-name' => '<highlight>Tarasque<end>',
+			'c-mob-name' => '<strong>Tarasque</strong>',
 			'mob-name' => 'Tarasque',
-			'c-immortal' => '<highlight>30 minutes<end>',
+			'c-immortal' => '<strong>30 minutes</strong>',
 			'immortal' => '30 minutes',
 		],
 	)]
@@ -328,12 +333,13 @@ class WorldBossController extends ModuleInstance {
 
 	/** Message to send if a worldboss should no longer be immortal */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-mob-name} should no longer be immortal.',
 		],
 		help: 'should_vulnerable_text.aoxml',
 		exampleValues: [
-			'c-mob-name' => '<highlight>Tarasque<end>',
+			'c-mob-name' => '<strong>Tarasque</strong>',
 			'mob-name' => 'Tarasque',
 		],
 	)]
@@ -341,12 +347,13 @@ class WorldBossController extends ModuleInstance {
 
 	/** Message to send if a worldboss is no longer immortal */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-mob-name} is no longer immortal.',
 		],
 		help: 'is_vulnerable_text.aoxml',
 		exampleValues: [
-			'c-mob-name' => '<highlight>Tarasque<end>',
+			'c-mob-name' => '<strong>Tarasque</strong>',
 			'mob-name' => 'Tarasque',
 		],
 	)]
@@ -1115,10 +1122,10 @@ class WorldBossController extends ModuleInstance {
 	/**
 	 * Announce an event
 	 *
-	 * @param string $msg  The message to send
-	 * @param int    $step 1 => spawns soon, 2 => has spawned, 3 => vulnerable
+	 * @param string|InlineContent $msg  The message to send
+	 * @param int                  $step 1 => spawns soon, 2 => has spawned, 3 => vulnerable
 	 */
-	protected function announceBigBossEvent(string $boss, string $msg, int $step): void {
+	protected function announceBigBossEvent(string $boss, string|InlineContent $msg, int $step): void {
 		if (time() - ($this->sentNotifications[$boss][$step]??0) < 30) {
 			return;
 		}
@@ -1193,19 +1200,19 @@ class WorldBossController extends ModuleInstance {
 		$showSpawn = $this->worldbossShowSpawn;
 		$tokens = [
 			'mob-name' => $timer->mob_name,
-			'c-mob-name' => "<highlight>{$timer->mob_name}<end>",
+			'c-mob-name' => B::strong($timer->mob_name),
 		];
 
 		/** @var int */
 		$invulnDuration = static::BOSS_DATA[$timer->mob_name][static::IMMORTAL];
 		$tokens['immortal'] = Util::unixtimeToReadable($invulnDuration);
-		$tokens['c-immortal'] = '<highlight>' . $tokens['immortal'] . '<end>';
+		$tokens['c-immortal'] = B::strong($tokens['immortal']);
 		if ($this->isPrespawn($timer, $lastCheck, $manual)) {
 			assert(isset($timer->next_spawn), 'A pre-spawn timer must know the next spawn');
 			$this->logger->notice('{boss} pre-spawn check success', ['boss' => $timer->mob_name]);
 			$tokens['next-spawn'] = Util::unixtimeToReadable($timer->next_spawn-time());
-			$tokens['c-next-spawn'] = '<highlight>' . $tokens['next-spawn'] . '<end>';
-			$msg = Text::renderPlaceholders($this->willSpawnText, $tokens);
+			$tokens['c-next-spawn'] = B::strong($tokens['next-spawn']);
+			$msg = $this->markup->renderTemplate($this->willSpawnText, TemplateFormat::AoXml, $tokens);
 			$this->announceBigBossEvent($timer->mob_name, $msg, 1);
 			return true;
 		}
@@ -1225,15 +1232,16 @@ class WorldBossController extends ModuleInstance {
 				);
 				return false;
 			} elseif ($showSpawn === static::SPAWN_SHOULD && !$manual) {
-				$msg = Text::renderPlaceholders($this->shouldSpawnText, $tokens);
+				$msg = $this->markup->renderTemplate($this->shouldSpawnText, TemplateFormat::AoXml, $tokens);
 			} else {
 				if (isset($timer->next_killable) && $timer->next_killable > time()) {
 					$tokens['immortal'] = Util::unixtimeToReadable($timer->next_killable-time());
-					$tokens['c-immortal'] = '<highlight>' . $tokens['immortal'] . '<end>';
+					$tokens['c-immortal'] = B::strong($tokens['immortal']);
 				}
-				$msg = Text::renderPlaceholders($this->hasSpawnedText, $tokens);
-
-				$msg .= $this->getBossWP($timer);
+				$msg = B::text(
+					$this->markup->renderTemplate($this->hasSpawnedText, TemplateFormat::AoXml, $tokens),
+					$this->getBossWP($timer),
+				);
 			}
 			$this->announceBigBossEvent($timer->mob_name, $msg, 2);
 			return true;
@@ -1256,9 +1264,9 @@ class WorldBossController extends ModuleInstance {
 				]);
 				return false;
 			} elseif ($showSpawn === static::SPAWN_SHOULD && !$this->lastSpawnPrecise[$timer->mob_name]) {
-				$msg = Text::renderPlaceholders($this->shouldVulnerableText, $tokens);
+				$msg = $this->markup->renderTemplate($this->shouldVulnerableText, TemplateFormat::AoXml, $tokens);
 			} else {
-				$msg = Text::renderPlaceholders($this->isVulnerableText, $tokens);
+				$msg = $this->markup->renderTemplate($this->isVulnerableText, TemplateFormat::AoXml, $tokens);
 			}
 			$this->announceBigBossEvent($timer->mob_name, $msg, 3);
 			return true;
@@ -1266,39 +1274,33 @@ class WorldBossController extends ModuleInstance {
 		return false;
 	}
 
-	private function getBossWP(WorldBossTimer $timer): string {
+	/** A link to a window with the waypoint to $timer's boss, or "." if its place is unknown */
+	private function getBossWP(WorldBossTimer $timer): InlineContent {
 		/** @var null|array{int,int,int} */
 		$coords = static::BOSS_DATA[$timer->mob_name][static::COORDS] ?? null;
 		if (!isset($coords)) {
-			return '.';
+			return B::text('.');
 		}
 		$pf = Playfield::tryFrom($coords[2]);
 		if (!isset($pf) || $pf === Playfield::Unknown) {
-			return '';
+			return B::text('');
 		}
-		$msg = '';
-		$wpLink = Text::makeChatcmd(
-			$pf->long(),
-			"/waypoint {$coords[0]} {$coords[1]} {$coords[2]}"
-		);
-		$blob = $timer->mob_name . " is in [{$wpLink}]";
+		$window = B::window("Waypoint for {$timer->mob_name}")->add(B::format(
+			'{mob} is in [{waypoint}]',
+			mob: $timer->mob_name,
+			waypoint: B::waypoint(x: $coords[0], y: $coords[1], pf: $coords[2], label: $pf->long()),
+		));
 
 		/** @var ?int */
 		$aou = self::BOSS_DATA[$timer->mob_name][self::AOU] ?? null;
 		if (isset($aou)) {
-			$blob .= "\nMore info: [".
-				Text::makeChatcmd('guide', "/tell <myname> aou {$aou}").
-				'] ['.
-				Text::makeChatcmd('see AO-Universe', "/start https://www.ao-universe.com/guides/{$aou}").
-				']';
+			$window->add(B::format(
+				'More info: [{guide}] [{aoUniverse}]',
+				guide: B::cmd("aou {$aou}", 'guide'),
+				aoUniverse: B::url("https://www.ao-universe.com/guides/{$aou}", 'see AO-Universe'),
+			));
 		}
-		$popup = Text::makeBlob(
-			'waypoint',
-			$blob,
-			"Waypoint for {$timer->mob_name}",
-		);
-		$msg .= " [{$popup}]";
-		return $msg;
+		return B::format(' [{popup}]', popup: $window->link('waypoint'));
 	}
 
 	/**

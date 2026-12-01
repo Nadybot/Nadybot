@@ -108,8 +108,8 @@ class ColorSettingHandler extends SettingHandler {
 		));
 	}
 
-	/** The colour "#RRGGBB" of a stored value "<font color='#RRGGBB'>" */
-	private static function hexOf(string $value): ?string {
+	/** The hex code of a colour setting's value (`<font color='#FFFFFF'>` or `#FFFFFF`), or null */
+	public static function hexOf(string $value): ?string {
 		$matches = Safe::pregMatch('/#([0-9a-f]{6})/i', $value);
 		return isset($matches[1]) ? '#' . strtoupper($matches[1]) : null;
 	}

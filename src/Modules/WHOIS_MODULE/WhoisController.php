@@ -502,7 +502,7 @@ class WhoisController extends ModuleInstance {
 			}
 		}
 
-		$msg = $this->playerManager->getInfo($whois);
+		$msg = $this->markup->bbml($this->playerManager->getInfo($whois))[0];
 		if ($isOwnDimension) {
 			if ($online) {
 				$msg .= ' :: <on>Online<end>';

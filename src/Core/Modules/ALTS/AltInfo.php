@@ -15,9 +15,9 @@ use Nadybot\Core\{
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
 	SettingManager,
-	Text,
 };
 use Nadybot\Core\DBSchema\Alt;
+use Nadybot\Core\Types\TemplateFormat;
 
 /**
  * This is a utility class that gets instantiated, when requesting information
@@ -139,15 +139,24 @@ class AltInfo {
 	 *                      fits on one page, e.g. in a logon message
 	 */
 	public function getAltsWindow(bool $compact=false): Document {
+		return B::document($this->getAltsLink($compact));
+	}
+
+	/**
+	 * The link that opens the window with the alts of this player, e.g. for a template
+	 *
+	 * @param bool $compact Only the first 15 alts and no orgs
+	 */
+	public function getAltsLink(bool $compact=false): InlineContent {
 		if (count($this->alts) === 0) {
-			return B::document('No registered alts.');
+			return B::text('No registered alts.');
 		}
 
 		$player = $this->playerManager->byName($this->main);
 		if (!isset($player)) {
-			return B::document('Main character not found.');
+			return B::text('Main character not found.');
 		}
-		return $this->getAltsWindowForPlayer($player, $compact);
+		return $this->getAltsLinkForPlayer($player, $compact);
 	}
 
 	/**
@@ -234,17 +243,17 @@ class AltInfo {
 		return $this->nick;
 	}
 
-	/** Get the rendered nick name of the player, or `null` if none set */
-	public function getDisplayNick(): ?string {
+	/** The nick name of the player in the format of the nick_format setting, or `null` if none set */
+	public function getDisplayNick(): ?InlineContent {
 		$nick = $this->getNick();
 		if (!isset($nick)) {
 			return null;
 		}
-		$text = Text::renderPlaceholders(
-			$nick,
-			['nick' => $nick, 'main' => $this->main]
+		return $this->markup->renderTemplate(
+			$this->nickController->nickFormat,
+			TemplateFormat::AoXml,
+			['nick' => $nick, 'main' => $this->main],
 		);
-		return $text;
 	}
 
 	/**
@@ -253,7 +262,7 @@ class AltInfo {
 	 * @param Player $player  The main character
 	 * @param bool   $compact Only the first 15 alts and no orgs
 	 */
-	protected function getAltsWindowForPlayer(Player $player, bool $compact): Document {
+	protected function getAltsLinkForPlayer(Player $player, bool $compact): InlineContent {
 		$profDisplay = $this->settingManager->getInt('alts_profession_display')??1;
 		$showOrg = !$compact && $this->settingManager->getBool('alts_show_org') === true;
 
@@ -289,13 +298,13 @@ class AltInfo {
 		}
 
 		$nick = $this->getDisplayNick();
-		$owner = isset($nick) ? ($this->markup->inlineBbml($nick) ?? $nick) : $this->main;
-		$title = isset($nick) ? html_entity_decode(strip_tags($nick)) : $this->main;
+		$owner = $nick ?? $this->main;
+		$title = isset($nick) ? $this->markup->plain($nick) : $this->main;
 		$window = B::window("Alts of {$title} ({$count})")->add($table);
 		if ($compact && $count > $alts->count() + 1) {
 			$window->add(B::format('(+{more} more)', more: $count - $alts->count() - 1));
 		}
-		return B::document($window->link(B::format('Alts of {owner} ({count})', owner: $owner, count: $count)));
+		return $window->link(B::format('Alts of {owner} ({count})', owner: $owner, count: $count));
 	}
 
 	/** Add the row of the character $name to the alts table */

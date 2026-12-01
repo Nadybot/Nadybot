@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE\FeedMessage;
 
+use AO\Markup\Build as B;
 use DateTimeImmutable;
 use EventSauce\ObjectHydrator\MapFrom;
 use EventSauce\ObjectHydrator\PropertyCasters\CastToDateTimeImmutable;
@@ -26,12 +27,12 @@ class SiteUpdate {
 		'site-num-turrets' => 5,
 		'site-num-cts' => 1,
 		'site-gas' => '75%',
-		'c-site-gas' => '<red>75%<end>',
+		'c-site-gas' => '<red>75%</red>',
 		'site-faction' => 'Neutral',
-		'c-site-faction' => '<neutral>Neutral<clan>',
+		'c-site-faction' => '<neutral>Neutral</neutral>',
 		'site-org-id' => 1,
 		'site-org-name' => 'Troet',
-		'c-site-org-name' => '<neutral>Troet<end>',
+		'c-site-org-name' => '<neutral>Troet</neutral>',
 		'site-plant-time' => '13-Jan-2023 17:07 UTC',
 		'site-ct-ql' => 25,
 	];
@@ -57,7 +58,7 @@ class SiteUpdate {
 	) {
 	}
 
-	/** @return array<string,null|string|int> */
+	/** @return array<string,null|string|int|\AO\Markup\InlineContent> */
 	public function getTokens(): array {
 		$tokens = [
 			'site-pf-id' => $this->playfield->value,
@@ -82,13 +83,12 @@ class SiteUpdate {
 		];
 
 		if (isset($this->org_faction, $this->org_name)) {
-			$tokens['c-site-faction'] = $this->org_faction->inColor();
-			$tokens['c-site-org-name'] = $this->org_faction->inColor($this->org_name);
+			$tokens['c-site-faction'] = $this->org_faction->styled();
+			$tokens['c-site-org-name'] = $this->org_faction->styled($this->org_name);
 		}
 		if (isset($this->gas)) {
 			$tokens['site-gas'] = "{$this->gas}%";
-			$gasColor = ($this->gas === 75) ? 'red' : 'green';
-			$tokens['c-site-gas'] = "<{$gasColor}>{$this->gas}%<end>";
+			$tokens['c-site-gas'] = ($this->gas === 75) ? B::red("{$this->gas}%") : B::green("{$this->gas}%");
 		}
 
 		return $tokens;

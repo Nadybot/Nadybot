@@ -10,11 +10,11 @@ class AttackerOrg {
 	/** @var array<string,null|string|int> */
 	public const array EXAMPLE_TOKENS = [
 		'att-org-name' => 'Team Rainbow',
-		'c-att-org-name' => '<clan>Team Rainbow<end>',
+		'c-att-org-name' => '<clan>Team Rainbow</clan>',
 		'att-org' => 'Team Rainbow',
-		'c-att-org' => '<clan>Team Rainbow<end>',
+		'c-att-org' => '<clan>Team Rainbow</clan>',
 		'att-org-faction' => 'Clan',
-		'c-att-org-faction' => '<clan>Clan<end>',
+		'c-att-org-faction' => '<clan>Clan</clan>',
 	];
 
 	public function __construct(
@@ -24,15 +24,15 @@ class AttackerOrg {
 	) {
 	}
 
-	/** @return array<string,null|string|int> */
+	/** @return array<string,null|string|int|\AO\Markup\InlineContent> */
 	public function getTokens(): array {
 		return [
 			'att-org-name' => $this->name,
-			'c-att-org-name' => $this->faction->inColor($this->name),
+			'c-att-org-name' => $this->faction->styled($this->name),
 			'att-org' => $this->name,
-			'c-att-org' => $this->faction->inColor($this->name),
+			'c-att-org' => $this->faction->styled($this->name),
 			'att-org-faction' => $this->faction->value,
-			'c-att-org-faction' => $this->faction->inColor(),
+			'c-att-org-faction' => $this->faction->styled(),
 		];
 	}
 }

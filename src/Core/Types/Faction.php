@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Types;
 
+use AO\Markup\{Build as B, InlineContent};
 use ValueError;
 
 /** This represents one of the 3 factions in the game, as well es `'Unknown'` */
@@ -16,7 +17,12 @@ enum Faction: string implements EnumParameterInterface {
 		return 'neut|neutral|omni|clan';
 	}
 
-	/** Get a colorized version of the name of this faction */
+	/** $text, or the name of this faction, in the colour of this faction */
+	public function styled(?string $text=null): InlineContent {
+		return B::style($this->lower(), $text ?? $this->value);
+	}
+
+	/** Get a colorized version of the name of this faction, as BBML */
 	public function inColor(?string $text=null): string {
 		$text ??= $this->value;
 		return "<{$this->lower()}>{$text}<end>";

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\GUILD_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	AccessManager,
@@ -43,6 +44,8 @@ use Nadybot\Core\{
 	Types\TitleLevel,
 	Util,
 };
+use Nadybot\Core\SettingHandlers\ColorSettingHandler;
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\ONLINE_MODULE\{Online as DBOnline, OnlineController};
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
@@ -112,6 +115,7 @@ class GuildController extends ModuleInstance {
 
 	/** Message when an org member logs off */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-name} logged off{?logoff-msg: - {logoff-msg}}{!logoff-msg:.}',
 		],
@@ -121,13 +125,14 @@ class GuildController extends ModuleInstance {
 
 	/** Message when an org member logs on */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{whois} logged on{?main:. {alt-of}}{?logon-msg: - {logon-msg}}',
 			'{whois} logged on{?alt-list:. {alt-list}}{?logon-msg: - {logon-msg}}',
 			'{c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}} logged on{?logon-msg: - {logon-msg}}{!logon-msg:.}',
 			'{c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}} logged on{?logon-msg: - {logon-msg}}{!logon-msg:.}',
-			'<on>+<end> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
-			'<on>+<end> {c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
+			'<on>+</on> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
+			'<on>+</on> {c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
 			'{name}{?level: :: {c-level}/{c-ai-level} {short-prof}}{?org: :: {c-org}} logged on{?admin-level: :: {c-admin-level}}{?main: :: {c-main}}{?logon-msg: :: {logon-msg}}',
 		],
 		help: 'org_logon_message.aoxml'
@@ -623,7 +628,7 @@ class GuildController extends ModuleInstance {
 		return $lastLogonMsgTooRecent === false;
 	}
 
-	public function getLogonMessage(string $player): ?string {
+	public function getLogonMessage(string $player): ?InlineContent {
 		if (!$this->canShowLogonMessageForChar($player)) {
 			return null;
 		}
@@ -631,16 +636,9 @@ class GuildController extends ModuleInstance {
 		return $this->getLogonMessageForPlayer($whois, $player);
 	}
 
-	public function getLogonMessageForPlayer(?Player $whois, string $player): string {
+	public function getLogonMessageForPlayer(?Player $whois, string $player): InlineContent {
 		$tokens = $this->getTokensForLogonLogoff($player, $whois, null);
-		$logonMessage = Text::renderPlaceholders($this->orgLogonMessage, $tokens);
-		$logonMessage = Safe::pregReplace(
-			'/&lt;([a-z]+)&gt;/',
-			'<$1>',
-			$logonMessage
-		);
-
-		return $logonMessage;
+		return $this->markup->renderTemplate($this->orgLogonMessage, TemplateFormat::AoXml, $tokens);
 	}
 
 	/** Shows an org member logon in chat */
@@ -659,7 +657,7 @@ class GuildController extends ModuleInstance {
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: true,
-			message: $msg,
+			message: isset($msg) ? $this->markup->bbml($msg)[0] : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		if (isset($msg)) {
@@ -682,7 +680,7 @@ class GuildController extends ModuleInstance {
 		return $lastLogoffMsgTooRecent === false;
 	}
 
-	public function getLogoffMessage(string $player): ?string {
+	public function getLogoffMessage(string $player): ?InlineContent {
 		if (!$this->canShowLogoffMessageForChar($player)) {
 			return null;
 		}
@@ -690,14 +688,7 @@ class GuildController extends ModuleInstance {
 		$whois = $this->playerManager->byName($player);
 
 		$tokens = $this->getTokensForLogonLogoff($player, $whois, $altInfo);
-		$logoffMessage = Text::renderPlaceholders($this->orgLogoffMessage, $tokens);
-		$logoffMessage = Safe::pregReplace(
-			'/&lt;([a-z]+)&gt;/',
-			'<$1>',
-			$logoffMessage
-		);
-
-		return $logoffMessage;
+		return $this->markup->renderTemplate($this->orgLogoffMessage, TemplateFormat::AoXml, $tokens);
 	}
 
 	/** Shows an org member logoff in chat */
@@ -718,7 +709,7 @@ class GuildController extends ModuleInstance {
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: false,
-			message: $msg,
+			message: isset($msg) ? $this->markup->bbml($msg)[0] : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		$this->lastLogoffMsgs[$eMain] = time();
@@ -769,7 +760,20 @@ class GuildController extends ModuleInstance {
 		}
 	}
 
-	/** @return array{"admin-level": ?string, "c-admin-level": ?string, "access-level": ?string} */
+	/**
+	 * A logon or logoff message a player set for themselves, or null if none
+	 *
+	 * Players may use colour tags like <red> in it.
+	 */
+	public function userMessage(?string $message): ?InlineContent {
+		if (!isset($message) || $message === '') {
+			return null;
+		}
+		$bbml = Safe::pregReplace('/&lt;([a-z]+)&gt;/', '<$1>', $message);
+		return $this->markup->inlineBbml($bbml) ?? B::text(strip_tags($bbml));
+	}
+
+	/** @return array{"admin-level": ?string, "c-admin-level": ?InlineContent, "access-level": ?string} */
 	protected function getRankTokens(string $player): array {
 		$tokens = [
 			'access-level' => null,
@@ -779,86 +783,70 @@ class GuildController extends ModuleInstance {
 		$alRank = $this->accessManager->getAccessLevelForCharacter($player);
 		$alName = $alRank->displayName();
 		$colors = $this->onlineController;
-		switch ($alRank) {
-			case AccessLevel::Superadmin:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorSuperadmin}{$alName}<end>";
-				break;
-			case AccessLevel::Admin:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorAdmin}{$alName}<end>";
-				break;
-			case AccessLevel::Mod:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorMod}{$alName}<end>";
-				break;
+		$color = null;
+		if ($alRank === AccessLevel::Superadmin) {
+			$color = $colors->rankColorSuperadmin;
+		} elseif ($alRank === AccessLevel::Admin) {
+			$color = $colors->rankColorAdmin;
+		} elseif ($alRank === AccessLevel::Mod) {
+			$color = $colors->rankColorMod;
+		}
+		if (isset($color)) {
+			$tokens['admin-level'] = $alName;
+			$tokens['c-admin-level'] = B::color(ColorSettingHandler::hexOf($color) ?? '#FFFFFF', $alName);
 		}
 		$tokens['access-level'] = $alName;
 		return $tokens;
 	}
 
-	/** @return array<string,null|string|int> */
+	/** @return array<string,null|string|int|InlineContent> */
 	protected function getTokensForLogonLogoff(string $player, ?Player $whois, ?AltInfo $altInfo): array {
 		$altInfo ??= $this->altsController->getAltInfo($player);
 		$tokens = [
 			'name' => $player,
-			'c-name' => "<highlight>{$player}<end>",
-			'first-name' => $whois?->firstname,
-			'last-name' => $whois?->lastname,
-			'level' => $whois?->level,
-			'c-level' => $whois ? "<highlight>{$whois->level}<end>" : null,
-			'ai-level' => $whois?->ai_level,
-			'c-ai-level' => $whois ? "<green>{$whois->ai_level}<end>" : null,
-			'prof' => $whois?->profession?->value,
-			'c-prof' => $whois?->profession?->inColor(),
-			'profession' => $whois?->profession?->value,
-			'c-profession' => $whois?->profession?->inColor(),
-			'org' => $whois?->guild,
-			'c-org' => $whois?->faction->inColor($whois?->guild),
-			'org-rank' => $whois?->guild_rank,
-			'breed' => $whois?->breed,
-			'faction' => $whois?->faction->value,
-			'c-faction' => $whois?->faction->inColor(),
-			'gender' => $whois?->gender,
-			'channel-name' => 'the private channel',
+			'c-name' => B::strong($player),
+			'first-name' => null,
+			'last-name' => null,
+			'level' => null,
+			'c-level' => null,
+			'ai-level' => null,
+			'c-ai-level' => null,
+			'prof' => null,
+			'c-prof' => null,
+			'profession' => null,
+			'c-profession' => null,
+			'org' => null,
+			'c-org' => null,
+			'org-rank' => null,
+			'breed' => null,
+			'faction' => null,
+			'c-faction' => null,
+			'gender' => null,
 			'whois' => $player,
 			'short-prof' => null,
 			'c-short-prof' => null,
-			'main' => null,
-			'c-main' => null,
-			'nick' => $altInfo->getNick(),
-			'c-nick' => $altInfo->getDisplayNick(),
-			'alt-of' => null,
-			'alt-list' => null,
-			'logon-msg' => $this->preferences->get($player, 'logon_msg'),
-			'logoff-msg' => $this->preferences->get($player, 'logoff_msg'),
 		];
-		if (!isset($tokens['logon-msg']) || !strlen($tokens['logon-msg'])) {
-			$tokens['logon-msg'] = null;
-		}
-		if (!isset($tokens['logoff-msg']) || !strlen($tokens['logoff-msg'])) {
-			$tokens['logoff-msg'] = null;
-		}
-		$ranks = $this->getRankTokens($player);
-		$tokens = array_merge($tokens, $ranks);
-
 		if (isset($whois)) {
-			$tokens['whois'] = $this->playerManager->getInfo($whois);
-			if (isset($whois->profession)) {
-				$tokens['short-prof'] = $whois->profession->short();
-				$tokens['c-short-prof'] = "<highlight>{$tokens['short-prof']}<end>";
-			}
+			$tokens = array_merge($tokens, $whois->getTokens(), ['name' => $player, 'c-name' => B::strong($player)]);
 		}
-		if ($this->chatBot->guildChannelStatus === false) {
-			$tokens['channel-name'] = '<myname>';
-		}
+		$tokens['channel-name'] = ($this->chatBot->guildChannelStatus === false) ? B::myname() : 'the private channel';
+		$tokens['nick'] = $altInfo->getNick();
+		$tokens['c-nick'] = $altInfo->getDisplayNick();
+		$tokens['main'] = null;
+		$tokens['c-main'] = null;
+		$tokens['alt-of'] = null;
+		$tokens['alt-list'] = null;
+		$tokens['logon-msg'] = $this->userMessage($this->preferences->get($player, 'logon_msg'));
+		$tokens['logoff-msg'] = $this->userMessage($this->preferences->get($player, 'logoff_msg'));
+		$tokens = array_merge($tokens, $this->getRankTokens($player));
+
 		if ($altInfo->main !== $player) {
 			$tokens['main'] = $altInfo->main;
-			$tokens['c-main'] = "<highlight>{$altInfo->main}<end>";
-			$tokens['alt-of'] = "Alt of <highlight>{$tokens['c-nick']}<end>";
+			$tokens['c-main'] = B::strong($altInfo->main);
+			$tokens['alt-of'] = B::format('Alt of <strong>{main}</strong>', main: $tokens['c-nick'] ?? $altInfo->main);
 		}
 		if (count($altInfo->getAllValidatedAlts()) > 0) {
-			$tokens['alt-list'] = $this->markup->bbml($altInfo->getAltsWindow(compact: true))[0];
+			$tokens['alt-list'] = $altInfo->getAltsLink(compact: true);
 		}
 		return $tokens;
 	}

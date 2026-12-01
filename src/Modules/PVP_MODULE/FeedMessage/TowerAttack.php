@@ -46,7 +46,7 @@ class TowerAttack {
 		$this->attacker->profession ??= $player?->profession;
 	}
 
-	/** @return array<string,null|string|int> */
+	/** @return array<string,null|string|int|\AO\Markup\InlineContent> */
 	public function getTokens(): array {
 		$tokens = [
 			'pf-id' => $this->playfield->value,

@@ -6,6 +6,7 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Config\BotConfig,
+	Markup,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Text,
@@ -30,6 +31,9 @@ class FindPlayerController extends ModuleInstance {
 	#[NCA\Inject]
 	private PlayerManager $playerManager;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/** Find a player by name in the local database */
 	#[NCA\HandlesCommand('findplayer')]
 	public function findplayerCommand(CmdContext $context, string $search): void {
@@ -46,7 +50,7 @@ class FindPlayerController extends ModuleInstance {
 		}
 		$blob = "<header2>Results<end>\n";
 		foreach ($players as $player) {
-			$blob .= '<tab>' . $this->playerManager->getInfo($player, false) . "\n";
+			$blob .= '<tab>' . $this->markup->bbml($this->playerManager->getInfo($player, false))[0] . "\n";
 		}
 		$msg = Text::makeBlob("Search results for \"{$search}\" ({$count})", $blob);
 

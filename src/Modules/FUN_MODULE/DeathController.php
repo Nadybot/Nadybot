@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\FUN_MODULE;
 
+use AO\Markup\{Build as B};
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -19,10 +20,12 @@ use Nadybot\Core\{
 	Text,
 	Types\AccessLevel,
 };
+use Nadybot\Core\Markup;
 use Nadybot\Core\Modules\{
 	ALTS\AltsController,
 	PLAYER_LOOKUP\PlayerManager,
 };
+use Nadybot\Core\Types\TemplateFormat;
 
 /**
  * @author Nadyiya (RK5)
@@ -56,6 +59,7 @@ class DeathController extends ModuleInstance {
 
 	/** How and whether to display the death counter */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			'character' => 'Nady',
 			'counter' => 42,
@@ -63,17 +67,20 @@ class DeathController extends ModuleInstance {
 		],
 		options: [
 			'never' => '{text}',
-			'before' => 'You have died <highlight>{counter}<end>x. {text}',
+			'before' => 'You have died <strong>{counter}</strong>x. {text}',
 			'short' => '[Counter: {counter}] {text}',
-			'short2' => '[Counter: <highlight>{counter}<end>] {text}',
+			'short2' => '[Counter: <strong>{counter}</strong>] {text}',
 			'supershort' => '[{counter}] {text}',
-			'supershort2' => '[<highlight>{counter}<end>] {text}',
+			'supershort2' => '[<strong>{counter}</strong>] {text}',
 		]
 	)]
-	public string $deathCounterDisplay = '[<highlight>{counter}<end>] {text}';
+	public string $deathCounterDisplay = '[<strong>{counter}</strong>] {text}';
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private AltsController $altsController;
@@ -152,15 +159,16 @@ class DeathController extends ModuleInstance {
 		if (!isset($deathText)) {
 			return;
 		}
-		$text = Text::renderPlaceholders(
+		$context->reply($this->markup->renderTemplate(
 			$this->deathCounterDisplay,
+			TemplateFormat::AoXml,
 			[
 				'counter' => $death->counter,
 				'name' => $death->character,
-				'text' => $deathText,
+				// The death messages are BBML
+				'text' => $this->markup->inlineBbml($deathText) ?? B::text(strip_tags($deathText)),
 			]
-		);
-		$context->reply($text);
+		));
 	}
 
 	/** Register your character for taking part in counting deaths */

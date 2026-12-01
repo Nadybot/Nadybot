@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
+use AO\Markup\{Build as B};
 use AO\Utils;
 use Nadybot\Core\{
 	AccessManager,
@@ -19,6 +20,8 @@ use Nadybot\Core\{
 	Types\AccessLevelProvider,
 	Types\SettingMode,
 };
+use Nadybot\Core\Markup;
+use Nadybot\Core\Types\TemplateFormat;
 
 #[
 	NCA\Instance,
@@ -48,20 +51,24 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 
 	/** Message format for leader echo */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			'message' => 'Example message',
 		],
 		options: [
-			'<yellow>{message}<end>',
-			"<yellow>------------------------------------------<end>\n".
-			"<tab><red>{message}<end>\n".
-			'<yellow>------------------------------------------<end>',
+			'<yellow>{message}</yellow>',
+			"<yellow>------------------------------------------</yellow>\n".
+			"<red>{message}</red>\n".
+			'<yellow>------------------------------------------</yellow>',
 		]
 	)]
-	public string $leaderEchoFormat = '<yellow>{message}<end>';
+	public string $leaderEchoFormat = '<yellow>{message}</yellow>';
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private SettingManager $settingManager;
@@ -163,8 +170,9 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 			|| $eventObj->message[0] === $this->settingManager->get('symbol')) {
 			return;
 		}
-		$msg = Text::renderPlaceholders($this->leaderEchoFormat, ['message' => $eventObj->message]);
-		$this->chatBot->sendPrivate($msg);
+		// The message comes from the game, so it is imported like other external messages
+		$message = $this->markup->inlineBbml($eventObj->message) ?? B::text(strip_tags($eventObj->message));
+		$this->chatBot->sendPrivate($this->markup->renderTemplate($this->leaderEchoFormat, TemplateFormat::AoXml, ['message' => $message]));
 	}
 
 	/** Removes leader when the leader leaves the channel */

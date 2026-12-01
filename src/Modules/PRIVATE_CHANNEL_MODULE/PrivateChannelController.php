@@ -3,6 +3,7 @@
 namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
 use Amp\File\FilesystemException;
+use AO\Markup\{Build as B, InlineContent};
 use AO\{Package, Utils};
 use Exception;
 use Nadybot\Core\{
@@ -55,6 +56,8 @@ use Nadybot\Core\{
 	Types\SettingMode,
 	Util,
 };
+use Nadybot\Core\SettingHandlers\ColorSettingHandler;
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\{
 	GUILD_MODULE\GuildController,
 	ONLINE_MODULE\OfflineEvent,
@@ -172,15 +175,16 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 
 	/** Message when someone joins the private channel */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{whois} has joined {channel-name}. {alt-of}',
 			'{whois} has joined {channel-name}. {alt-list}',
 			'{c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}} has joined.',
 			'{c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}} has joined.',
-			'<on>+<end> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
-			'<on>+<end> {c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
+			'<on>+</on> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
+			'<on>+</on> {c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
 			'{name}{?level: :: {c-level}/{c-ai-level} {short-prof}}{?org: :: {c-org}} joined us{?admin-level: :: {c-admin-level}}{?main: :: {c-main}}',
-			'{c-name}{?level: ({c-level}/{c-ai-level} {c-faction} {c-profession}{?org:, <highlight>{org}<end>})} has joined <myname>{?main: (alt of {main})}',
+			'{c-name}{?level: ({c-level}/{c-ai-level} {c-faction} {c-profession}{?org:, <strong>{org}</strong>})} has joined <myname/>{?main: (alt of {main})}',
 		],
 		help: 'priv_join_message.aoxml'
 	)]
@@ -188,10 +192,11 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 
 	/** Message when someone leaves the private channel */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-name} has left {channel-name}.',
 			'{c-name}{?main: ({main})} has left {channel-name}.',
-			'<off>-<end> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
+			'<off>-</off> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
 		],
 		help: 'priv_join_message.aoxml'
 	)]
@@ -1027,7 +1032,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$this->chatBot->sendMassTell($msg, $sender);
 	}
 
-	public function getLogonMessage(string $player): ?string {
+	public function getLogonMessage(string $player): ?InlineContent {
 		if (!$this->guildController->canShowLogonMessageForChar($player)) {
 			return null;
 		}
@@ -1064,7 +1069,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: true,
-			message: $msg,
+			message: $this->markup->bbml($msg)[0],
 		);
 		$this->dispatchRoutableEvent($e);
 		$this->chatBot->sendPrivate(message: $msg, disableRelay: true);
@@ -1146,7 +1151,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$this->accessManager->addAudit($audit);
 	}
 
-	public function getLogoffMessage(string $player): ?string {
+	public function getLogoffMessage(string $player): ?InlineContent {
 		$whois = $this->playerManager->byName($player);
 		$altInfo = $this->altsController->getAltInfo($player);
 		if (!$this->guildController->canShowLogoffMessageForChar($player)) {
@@ -1154,14 +1159,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		}
 
 		$tokens = $this->getTokensForJoinLeave($player, $whois, $altInfo);
-		$leaveMessage = Text::renderPlaceholders($this->privLeaveMessage, $tokens);
-		$leaveMessage = Safe::pregReplace(
-			'/&lt;([a-z]+)&gt;/',
-			'<$1>',
-			$leaveMessage
-		);
-
-		return $leaveMessage;
+		return $this->markup->renderTemplate($this->privLeaveMessage, TemplateFormat::AoXml, $tokens);
 	}
 
 	/** Displays a message when a character leaves the private channel */
@@ -1183,7 +1181,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: false,
-			message: $msg,
+			message: isset($msg) ? $this->markup->bbml($msg)[0] : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		$this->guildController->lastLogoffMsgs[$eMain] = time();
@@ -1314,7 +1312,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$context->reply($msg);
 	}
 
-	/** @return array{"admin-level": ?string, "c-admin-level": ?string, "access-level": ?string} */
+	/** @return array{"admin-level": ?string, "c-admin-level": ?InlineContent, "access-level": ?string} */
 	protected function getRankTokens(string $player): array {
 		$tokens = [
 			'access-level' => null,
@@ -1324,110 +1322,87 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$alRank = $this->accessManager->getAccessLevelForCharacter($player);
 		$alName = $alRank->displayNameUC();
 		$colors = $this->onlineController;
-		switch ($alRank) {
-			case AccessLevel::Superadmin:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorSuperadmin}{$alName}<end>";
-				break;
-			case AccessLevel::Admin:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorAdmin}{$alName}<end>";
-				break;
-			case AccessLevel::Mod:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorMod}{$alName}<end>";
-				break;
-			default:
-				$raidRank = $this->raidRankController->getSingleAccessLevel($player);
-				if (isset($raidRank)) {
-					$tokens['admin-level'] = $alName;
-					$tokens['c-admin-level'] = "{$colors->rankColorRaid}{$raidRank->displayNameUC()}<end>";
-				}
+		$color = null;
+		if ($alRank === AccessLevel::Superadmin) {
+			$color = $colors->rankColorSuperadmin;
+		} elseif ($alRank === AccessLevel::Admin) {
+			$color = $colors->rankColorAdmin;
+		} elseif ($alRank === AccessLevel::Mod) {
+			$color = $colors->rankColorMod;
+		}
+		$rankName = $alName;
+		if (!isset($color)) {
+			$raidRank = $this->raidRankController->getSingleAccessLevel($player);
+			if (isset($raidRank)) {
+				$color = $colors->rankColorRaid;
+				$rankName = $raidRank->displayNameUC();
+			}
+		}
+		if (isset($color)) {
+			$tokens['admin-level'] = $alName;
+			$tokens['c-admin-level'] = B::color(ColorSettingHandler::hexOf($color) ?? '#FFFFFF', $rankName);
 		}
 		$tokens['access-level'] = $alName;
 		return $tokens;
 	}
 
-	/** @return array<string, null|string|int> */
+	/** @return array<string,null|string|int|InlineContent> */
 	protected function getTokensForJoinLeave(string $player, ?Player $whois, ?AltInfo $altInfo): array {
 		$altInfo ??= $this->altsController->getAltInfo($player);
 		$tokens = [
 			'name' => $player,
-			'c-name' => "<highlight>{$player}<end>",
-			'first-name' => $whois?->firstname,
-			'last-name' => $whois?->lastname,
-			'level' => $whois?->level,
-			'c-level' => $whois ? "<highlight>{$whois->level}<end>" : null,
-			'ai-level' => $whois?->ai_level,
-			'c-ai-level' => $whois ? "<green>{$whois->ai_level}<end>" : null,
-			'prof' => $whois?->profession?->value,
-			'c-prof' => $whois?->profession?->inColor(),
-			'profession' => $whois?->profession?->value,
-			'c-profession' => $whois?->profession?->inColor(),
-			'org' => $whois?->guild,
-			'c-org' => $whois?->faction->inColor($whois?->guild),
-			'org-rank' => $whois?->guild_rank,
-			'breed' => $whois?->breed,
-			'faction' => $whois?->faction->value,
-			'c-faction' => $whois?->faction->inColor(),
-			'gender' => $whois?->gender,
-			'channel-name' => 'the private channel',
+			'c-name' => B::strong($player),
+			'first-name' => null,
+			'last-name' => null,
+			'level' => null,
+			'c-level' => null,
+			'ai-level' => null,
+			'c-ai-level' => null,
+			'prof' => null,
+			'c-prof' => null,
+			'profession' => null,
+			'c-profession' => null,
+			'org' => null,
+			'c-org' => null,
+			'org-rank' => null,
+			'breed' => null,
+			'faction' => null,
+			'c-faction' => null,
+			'gender' => null,
 			'whois' => $player,
 			'short-prof' => null,
 			'c-short-prof' => null,
-			'main' => null,
-			'c-main' => null,
-			'nick' => $altInfo->getNick(),
-			'c-nick' => $altInfo->getDisplayNick(),
-			'alt-of' => null,
-			'alt-list' => null,
-			'logon-msg' => $this->preferences->get($player, 'logon_msg'),
-			'logoff-msg' => $this->preferences->get($player, 'logoff_msg'),
 		];
-		if (!isset($tokens['logon-msg']) || !strlen($tokens['logon-msg'])) {
-			$tokens['logon-msg'] = null;
-		}
-		if (!isset($tokens['logoff-msg']) || !strlen($tokens['logoff-msg'])) {
-			$tokens['logoff-msg'] = null;
-		}
-		if (isset($tokens['c-nick'])) {
-			$tokens['c-nick'] = "<highlight>{$tokens['c-nick']}";
-		}
-		$ranks = $this->getRankTokens($player);
-		$tokens = array_merge($tokens, $ranks);
-
 		if (isset($whois)) {
-			$tokens['whois'] = $this->playerManager->getInfo($whois);
-			if (isset($whois->profession)) {
-				$tokens['short-prof'] = $whois->profession->short();
-				$tokens['c-short-prof'] = "<highlight>{$tokens['short-prof']}<end>";
-			}
+			$tokens = array_merge($tokens, $whois->getTokens(), ['name' => $player, 'c-name' => B::strong($player)]);
 		}
-		if ($this->chatBot->guildChannelStatus === false) {
-			$tokens['channel-name'] = '<myname>';
-		}
+		$displayNick = $altInfo->getDisplayNick();
+		$tokens['channel-name'] = ($this->chatBot->guildChannelStatus === false) ? B::myname() : 'the private channel';
+		$tokens['nick'] = $altInfo->getNick();
+		$tokens['c-nick'] = isset($displayNick) ? B::strong($displayNick) : null;
+		$tokens['main'] = null;
+		$tokens['c-main'] = null;
+		$tokens['alt-of'] = null;
+		$tokens['alt-list'] = null;
+		$tokens['logon-msg'] = $this->guildController->userMessage($this->preferences->get($player, 'logon_msg'));
+		$tokens['logoff-msg'] = $this->guildController->userMessage($this->preferences->get($player, 'logoff_msg'));
+		$tokens = array_merge($tokens, $this->getRankTokens($player));
+
 		if ($altInfo->main !== $player) {
 			$tokens['main'] = $altInfo->main;
-			$tokens['c-main'] = "<highlight>{$altInfo->main}<end>";
+			$tokens['c-main'] = B::strong($altInfo->main);
 			$tokens['c-nick'] ??= $tokens['c-main'];
-			$tokens['alt-of'] = "Alt of <highlight>{$tokens['c-nick']}<end>";
+			$tokens['alt-of'] = B::format('Alt of {main}', main: $tokens['c-nick']);
 		}
 		if (count($altInfo->getAllValidatedAlts()) > 0) {
-			$tokens['alt-list'] = $this->markup->bbml($altInfo->getAltsWindow(compact: true))[0];
+			$tokens['alt-list'] = $altInfo->getAltsLink(compact: true);
 		}
 		return $tokens;
 	}
 
-	protected function getLogonMessageForPlayer(?Player $whois, string $player, AltInfo $altInfo): string {
+	protected function getLogonMessageForPlayer(?Player $whois, string $player, AltInfo $altInfo): InlineContent {
 		$tokens = $this->getTokensForJoinLeave($player, $whois, $altInfo);
-		$joinMessage = Text::renderPlaceholders($this->privJoinMessage, $tokens);
-		$joinMessage = Safe::pregReplace(
-			'/&lt;([a-z]+)&gt;/',
-			'<$1>',
-			$joinMessage
-		);
-
-		return $joinMessage;
+		return $this->markup->renderTemplate($this->privJoinMessage, TemplateFormat::AoXml, $tokens);
 	}
 
 	/**

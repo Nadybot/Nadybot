@@ -3,8 +3,8 @@
 namespace Nadybot\Core\Modules\DISCORD;
 
 use function Amp\async;
-
 use AO\Markup\Content;
+
 use Nadybot\Core\{
 	Attributes as NCA,
 	Channels\DiscordRouting,
@@ -15,6 +15,7 @@ use Nadybot\Core\{
 	Text,
 	Types\AccessLevel,
 };
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\DISCORD_GATEWAY_MODULE\DiscordGatewayController;
 
 /**
@@ -77,6 +78,7 @@ class DiscordController extends ModuleInstance {
 
 	/** Which website to use to show links to items */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::Text,
 		exampleValues: [
 			'id' => 12_345,
 			'ql' => 200,

@@ -13,6 +13,7 @@ use Nadybot\Core\{
 	Exceptions\UserException,
 	ModuleInstance,
 	Types\AccessLevel,
+	Types\TemplateFormat,
 };
 
 /**
@@ -29,15 +30,16 @@ use Nadybot\Core\{
 class NickController extends ModuleInstance {
 	/** How to display nicknames */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{nick}',
 			'[{nick}]',
 			'*{nick}',
 			'<i>{nick}</i>',
-			'<violet><i>{nick}</i><end>',
+			'<violet><i>{nick}</i></violet>',
 			'{main} ({nick})',
 			'{main} (<i>{nick}</i>)',
-			'{main} (<violet>{nick}<end>)',
+			'{main} (<violet>{nick}</violet>)',
 		],
 		exampleValues: [
 			'nick' => 'Nickname',

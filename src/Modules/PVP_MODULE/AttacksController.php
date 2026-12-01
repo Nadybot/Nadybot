@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\NonGreedy,
@@ -27,6 +28,7 @@ use Nadybot\Core\{
 	Util
 };
 use Nadybot\Core\Modules\PLAYER_LOOKUP\PlayerManager;
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\{
 	LEVEL_MODULE\LevelController,
 	PVP_MODULE\Event\TowerAttackInfoEvent,
@@ -72,15 +74,16 @@ class AttacksController extends ModuleInstance {
 
 	private const string ATT_FMT_NORMAL = '{?att-org:{c-att-org}}{!att-org:{c-att-name}} attacked {c-def-org} '.
 		'{?att-org:- {c-att-name} }{?att-level:({c-att-level}/{c-att-ai-level},{?att-gender: {att-gender} {att-breed}} {c-att-profession}{?att-org-rank:, {att-org-rank}})}';
-	private const string VICTORY_FMT_NORMAL = '{c-winning-org} won against {c-losing-org} in <highlight>{pf-short} {site-id}<end>';
-	private const string ABANDONED_FMT_NORMAL = '{c-losing-org} abandoned <highlight>{pf-short} {site-id}<end>';
+	private const string VICTORY_FMT_NORMAL = '{c-winning-org} won against {c-losing-org} in <strong>{pf-short} {site-id}</strong>';
+	private const string ABANDONED_FMT_NORMAL = '{c-losing-org} abandoned <strong>{pf-short} {site-id}</strong>';
 
 	/** Display format for tower attacks */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			self::ATT_FMT_NORMAL,
 			'{?att-org:{c-att-org}}{!att-org:{c-att-name}} attacked {c-def-org}',
-			'{?att-org:{c-att-org}}{!att-org:{c-att-name}} attacked {c-def-org} CT <highlight>{site-ct-ql}<end>',
+			'{?att-org:{c-att-org}}{!att-org:{c-att-name}} attacked {c-def-org} CT <strong>{site-ct-ql}</strong>',
 		],
 		exampleValues: [
 			...TowerAttack::EXAMPLE_TOKENS,
@@ -92,6 +95,7 @@ class AttacksController extends ModuleInstance {
 
 	/** Display format for tower victories */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			self::VICTORY_FMT_NORMAL,
 		],
@@ -106,9 +110,10 @@ class AttacksController extends ModuleInstance {
 
 	/** Display format for towers being abandoned */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			self::ABANDONED_FMT_NORMAL,
-			'{c-losing-org} abandoned their field at <highlight>{pf-short} {site-id}<end>',
+			'{c-losing-org} abandoned their field at <strong>{pf-short} {site-id}</strong>',
 		],
 		exampleValues: [
 			...TowerOutcome::EXAMPLE_ABANDON_TOKENS,
@@ -121,64 +126,64 @@ class AttacksController extends ModuleInstance {
 
 	/** Display format when one of our org's towers is being hit */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{att-whois} reduced the {tower-type} health to {tower-health}%'.
 				' in {site-details}',
 			'{att-whois} reduced the {tower-type} health to {tower-health}%'.
 				'{?pf-id: in {pf-short}{?site-id: {site-id}}}',
-			'{?att-faction:<{att-faction}>{att-name}<end>}'.
-				'{!att-faction:<highlight>{c-att-name}<end>} '.
-				'reduced the <highlight>{tower-type}<end> health to '.
-				'<highlight>{tower-health}%<end> '.
+			'{c-att-name} '.
+				'reduced the <strong>{tower-type}</strong> health to '.
+				'<strong>{tower-health}%</strong> '.
 				'in {site-details}',
-			'{?att-faction:<{att-faction}>{att-name}<end>}'.
-				'{!att-faction:<highlight>{c-att-name}<end>} '.
-				'reduced the <highlight>{tower-type}<end> health to '.
-				'<highlight>{tower-health}%<end>'.
+			'{c-att-name} '.
+				'reduced the <strong>{tower-type}</strong> health to '.
+				'<strong>{tower-health}%</strong>'.
 				'{?pf-id: in {pf-short}{?site-id: {site-id}}}',
-			'{tower-type} health reduced to <highlight>{tower-health}%<end> '.
+			'{tower-type} health reduced to <strong>{tower-health}%</strong> '.
 				'in {site-details}',
-			'{tower-type} health reduced to <highlight>{tower-health}%<end>'.
+			'{tower-type} health reduced to <strong>{tower-health}%</strong>'.
 				'{?pf-id: in {pf-short}{?site-id: {site-id}}}',
 		],
 		exampleValues: [
 			'tower-health' => '75',
 			'tower-type' => 'Control Tower - Neutral',
-			'site-details' => "<a href='itemref://301560/301560/30'>WW 6</a>",
+			'site-details' => '<item id="301560" ql="30">WW 6</item>',
 			'att-name' => 'Nady',
-			'c-att-name' => '<highlight>Nady<end>',
+			'c-att-name' => '<strong>Nady</strong>',
 			'att-first-name' => null,
 			'att-last-name' => null,
 			'att-level' => 220,
-			'c-att-level' => '<highlight>220<end>',
+			'c-att-level' => '<strong>220</strong>',
 			'att-ai-level' => 30,
-			'c-att-ai-level' => '<green>30<end>',
+			'c-att-ai-level' => '<green>30</green>',
 			'att-prof' => 'Bureaucrat',
-			'c-att-prof' => '<highlight>Bureaucrat<end>',
+			'c-att-prof' => '<strong>Bureaucrat</strong>',
 			'att-profession' => 'Bureaucrat',
-			'c-att-profession' => '<highlight>Bureaucrat<end>',
+			'c-att-profession' => '<strong>Bureaucrat</strong>',
 			'att-org' => 'Team Rainbow',
-			'c-att-org' => '<clan>Team Rainbow<end>',
+			'c-att-org' => '<clan>Team Rainbow</clan>',
 			'att-org-rank' => 'Advisor',
 			'att-breed' => 'Nano',
-			'c-att-breed' => '<highlight>Nano<end>',
+			'c-att-breed' => '<strong>Nano</strong>',
 			'att-faction' => 'Clan',
-			'c-att-faction' => '<clan>Clan<end>',
+			'c-att-faction' => '<clan>Clan</clan>',
 			'att-gender' => 'Female',
-			'att-whois' => '"Nady" (<highlight>220<end>/<green>30<end>, '.
-				'Female Nano <highlight>Bureaucrat<end>, '.
-				'<clan>Clan<end>, Advisor of <clan>Team Rainbow<end>)',
+			'att-whois' => '"Nady" (<strong>220</strong>/<green>30</green>, '.
+				'Female Nano <strong>Bureaucrat</strong>, '.
+				'<clan>Clan</clan>, Advisor of <clan>Team Rainbow</clan>)',
 			'att-short-prof' => 'Crat',
-			'c-att-short-prof' => '<highlight>Crat<end>',
+			'c-att-short-prof' => '<strong>Crat</strong>',
 			...Playfield::EXAMPLE_TOKENS,
 			...SiteUpdate::EXAMPLE_TOKENS,
 		],
 		help: 'own_tower_hit_format.aoxml',
 	)]
-	public string $ownTowerHitFormat = '{tower-type} health reduced to <highlight>{tower-health}%<end> in {site-details}';
+	public string $ownTowerHitFormat = '{tower-type} health reduced to <strong>{tower-health}%</strong> in {site-details}';
 
 	/** Display format when the defense shield on one of our sites is disabled */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{att-name} ({c-att-org}) disabled the defense shield in {site-details}',
 			'{att-name} ({?att-level:{c-att-level}/{c-att-ai-level} {c-att-short-prof}, }{c-att-org}) disabled the defense shield in {site-details}',
@@ -186,32 +191,32 @@ class AttacksController extends ModuleInstance {
 		],
 		exampleValues: [
 			'tower-type' => 'Control Tower - Neutral',
-			'site-details' => "<a href='itemref://301560/301560/30'>WW 6</a>",
+			'site-details' => '<item id="301560" ql="30">WW 6</item>',
 			'att-name' => 'Nady',
-			'c-att-name' => '<highlight>Nady<end>',
+			'c-att-name' => '<strong>Nady</strong>',
 			'att-first-name' => null,
 			'att-last-name' => null,
 			'att-level' => 220,
-			'c-att-level' => '<highlight>220<end>',
+			'c-att-level' => '<strong>220</strong>',
 			'att-ai-level' => 30,
-			'c-att-ai-level' => '<green>30<end>',
+			'c-att-ai-level' => '<green>30</green>',
 			'att-prof' => 'Bureaucrat',
-			'c-att-prof' => '<highlight>Bureaucrat<end>',
+			'c-att-prof' => '<strong>Bureaucrat</strong>',
 			'att-profession' => 'Bureaucrat',
-			'c-att-profession' => '<highlight>Bureaucrat<end>',
+			'c-att-profession' => '<strong>Bureaucrat</strong>',
 			'att-org' => 'Team Rainbow',
-			'c-att-org' => '<clan>Team Rainbow<end>',
+			'c-att-org' => '<clan>Team Rainbow</clan>',
 			'att-org-rank' => 'Advisor',
 			'att-breed' => 'Nano',
-			'c-att-breed' => '<highlight>Nano<end>',
+			'c-att-breed' => '<strong>Nano</strong>',
 			'att-faction' => 'Clan',
-			'c-att-faction' => '<clan>Clan<end>',
+			'c-att-faction' => '<clan>Clan</clan>',
 			'att-gender' => 'Female',
-			'att-whois' => '"Nady" (<highlight>220<end>/<green>30<end>, '.
-				'Female Nano <highlight>Bureaucrat<end>, '.
-				'<clan>Clan<end>, Advisor of <clan>Team Rainbow<end>)',
+			'att-whois' => '"Nady" (<strong>220</strong>/<green>30</green>, '.
+				'Female Nano <strong>Bureaucrat</strong>, '.
+				'<clan>Clan</clan>, Advisor of <clan>Team Rainbow</clan>)',
 			'att-short-prof' => 'Crat',
-			'c-att-short-prof' => '<highlight>Crat<end>',
+			'c-att-short-prof' => '<strong>Crat</strong>',
 			...Playfield::EXAMPLE_TOKENS,
 			...SiteUpdate::EXAMPLE_TOKENS,
 		],
@@ -294,32 +299,24 @@ class AttacksController extends ModuleInstance {
 		$siteName = $pf->short();
 		if (isset($site)) {
 			$siteName .= " {$site->site_id}";
-			$siteName = Text::makeBlob(
-				$siteName,
-				$this->nwCtrl->renderSite($site, false, false, null),
-			);
+			$siteName = $this->detailsLink($siteName, $this->nwCtrl->renderSite($site, false, false, null));
 		}
 		$tokens = array_merge(
 			$whois->getTokens('att-'),
 			[
 				'tower-type' => $matches['tower'],
 				'att-name' => $matches['att_name'],
-				'c-att-name' => '<highlight>' . $matches['att_name'] . '<end>',
+				'c-att-name' => B::strong($matches['att_name']),
 				'att-faction' => ucfirst(strtolower($matches['att_faction'])),
-				'c-att-faction' => '<' . strtolower($matches['att_faction']) . '>'.
-					ucfirst(strtolower($matches['att_faction'])) . '<end>',
+				'c-att-faction' => B::style(strtolower($matches['att_faction']), ucfirst(strtolower($matches['att_faction']))),
 				'att-org' => $matches['att_org'],
-				'c-att-org' => '<' . strtolower($matches['att_faction']) . '>'.
-					$matches['att_org'] . '<end>',
+				'c-att-org' => B::style(strtolower($matches['att_faction']), $matches['att_org']),
 				'site-details' => $siteName,
 			],
 			$site?->getTokens() ?? [],
 			$pf->getTokens(),
 		);
-		$msg = Text::renderPlaceholders(
-			$this->ownShieldDisabledFormat,
-			$tokens
-		);
+		$msg = $this->markup->renderTemplate($this->ownShieldDisabledFormat, TemplateFormat::AoXml, $tokens);
 		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->appendPath(new Source('pvp', 'tower-shield-own'));
 		$this->msgHub->handle($rMsg);
@@ -394,10 +391,7 @@ class AttacksController extends ModuleInstance {
 		$siteName = $pf->short();
 		if (isset($site)) {
 			$siteName .= " {$site->site_id}";
-			$siteName = Text::makeBlob(
-				$siteName,
-				$this->nwCtrl->renderSite($site, false, false, null),
-			);
+			$siteName = $this->detailsLink($siteName, $this->nwCtrl->renderSite($site, false, false, null));
 		}
 		$tokens = array_merge(
 			[
@@ -411,7 +405,10 @@ class AttacksController extends ModuleInstance {
 		if (isset($site)) {
 			$tokens = array_merge($tokens, $site->getTokens());
 		}
-		$msg = Text::renderPlaceholders($this->ownTowerHitFormat, $tokens);
+		if ($whois->faction !== Faction::Unknown) {
+			$tokens['c-att-name'] = $whois->faction->styled($whois->name);
+		}
+		$msg = $this->markup->renderTemplate($this->ownTowerHitFormat, TemplateFormat::AoXml, $tokens);
 		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->appendPath(new Source('pvp', 'tower-hit-own'));
 		$this->msgHub->handle($rMsg);
@@ -433,24 +430,19 @@ class AttacksController extends ModuleInstance {
 
 		$details = $this->renderAttackInfo($event, $site->playfield);
 		$shortSite = "{$site->playfield->short()} {$site->site_id}";
-		$detailsLink = Text::makeBlob(
-			$shortSite,
-			$details,
-			"Attack on {$shortSite}",
-		);
+		$detailsLink = $this->detailsLink($shortSite, $details, "Attack on {$shortSite}");
 
-		/** @var array<string,null|int|string> */
 		$tokens = array_merge(
 			$event->attack->getTokens(),
 			$site->playfield->getTokens(),
 			$site->getTokens(),
 		);
 
-		$msg = Text::renderPlaceholders(
-			$this->towerAttackFormat,
-			$tokens
+		$msg = B::format(
+			'{msg} [{details}]',
+			msg: $this->markup->renderTemplate($this->towerAttackFormat, TemplateFormat::AoXml, $tokens),
+			details: $detailsLink,
 		);
-		$msg .= " [{$detailsLink}]";
 
 		if (isset($site->org_id) && $this->config->orgId === $site->org_id) {
 			$rMsg = $this->markup->routableMessage($msg);
@@ -483,7 +475,6 @@ class AttacksController extends ModuleInstance {
 		$site->ql = null;
 		*/
 
-		/** @var array<string,null|string|int> */
 		$tokens = array_merge(
 			$outcome->getTokens(),
 			$site->getTokens(),
@@ -492,15 +483,13 @@ class AttacksController extends ModuleInstance {
 		$format = isset($tokens['winning-faction'])
 			? $this->towerVictoryFormat
 			: $this->siteAbandonedFormat;
-		$msg = Text::renderPlaceholders($format, $tokens);
-
 		$details = $this->nwCtrl->renderSite($site, false, true, $outcome);
 		$shortSite = "{$pf->short()} {$site->site_id}";
-		$detailsLink = Text::makeBlob(
-			$shortSite,
-			$details,
+		$msg = B::format(
+			'{msg} [{details}]',
+			msg: $this->markup->renderTemplate($format, TemplateFormat::AoXml, $tokens),
+			details: $this->detailsLink($shortSite, $details),
 		);
-		$msg .= " [{$detailsLink}]";
 
 		if (isset($site->org_id) && $this->config->orgId === $site->org_id) {
 			$rMsg = $this->markup->routableMessage($msg);
@@ -1206,5 +1195,16 @@ class AttacksController extends ModuleInstance {
 		$blob = '<tab>' . implode("\n<tab>", explode("\n", $blob));
 		$moreLink = Text::makeChatcmd('see more', "/tell <myname> nw attacks org {$whois->guild} 1");
 		return "<header2>Notum Wars [{$moreLink}]<end>\n{$blob}";
+	}
+
+	/**
+	 * A link to a window with BBML details of a site or an attack
+	 *
+	 * @param string  $title       The link text
+	 * @param string  $bbml        The content of the window, as BBML
+	 * @param ?string $windowTitle The title of the window, if not the link text
+	 */
+	private function detailsLink(string $title, string $bbml, ?string $windowTitle=null): InlineContent {
+		return B::window($windowTitle ?? $title)->add($this->markup->importBbml($bbml))->link($title);
 	}
 }

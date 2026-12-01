@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE\FeedMessage;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{StringableTrait, Types\Faction, Types\Profession};
 
 class Attacker {
@@ -12,23 +13,23 @@ class Attacker {
 		...AttackerOrg::EXAMPLE_TOKENS,
 
 		'att-name' => 'Nady',
-		'c-att-name' => '<highlight>Nady<end>',
+		'c-att-name' => '<strong>Nady</strong>',
 		'att-level' => 220,
-		'c-att-level' => '<highlight>220<end>',
+		'c-att-level' => '<strong>220</strong>',
 		'att-ai-level' => 30,
-		'c-att-ai-level' => '<green>30<end>',
+		'c-att-ai-level' => '<green>30</green>',
 		'att-prof' => 'Bureaucrat',
-		'c-att-prof' => '<highlight>Bureaucrat<end>',
+		'c-att-prof' => '<strong>Bureaucrat</strong>',
 		'att-profession' => 'Bureaucrat',
-		'c-att-profession' => '<highlight>Bureaucrat<end>',
+		'c-att-profession' => '<strong>Bureaucrat</strong>',
 		'att-org-rank' => 'Advisor',
-		'c-att-org-rank' => '<highlight>Advisor<end>',
+		'c-att-org-rank' => '<strong>Advisor</strong>',
 		'att-gender' => 'Female',
-		'c-att-gender' => '<highlight>Female<end>',
+		'c-att-gender' => '<strong>Female</strong>',
 		'att-breed' => 'Nano',
-		'c-att-breed' => '<highlight>Nano<end>',
+		'c-att-breed' => '<strong>Nano</strong>',
 		'att-faction' => 'Clan',
-		'c-att-faction' => '<clan>Clan<end>',
+		'c-att-faction' => '<clan>Clan</clan>',
 	];
 
 	public function __construct(
@@ -45,46 +46,34 @@ class Attacker {
 	) {
 	}
 
-	/** @return array<string,null|string|int> */
+	/** @return array<string,null|string|int|\AO\Markup\InlineContent> */
 	public function getTokens(): array {
 		$tokens = [
 			'att-name' => $this->name,
-			'c-att-name' => "<highlight>{$this->name}<end>",
+			'c-att-name' => B::strong($this->name),
 			'att-level' => $this->level,
-			'c-att-level' => isset($this->level)
-				? "<highlight>{$this->level}<end>"
-				: null,
+			'c-att-level' => isset($this->level) ? B::strong($this->level) : null,
 			'att-ai-level' => $this->ai_level,
-			'c-att-ai-level' => isset($this->ai_level)
-				? "<green>{$this->ai_level}<end>"
-				: null,
+			'c-att-ai-level' => isset($this->ai_level) ? B::green($this->ai_level) : null,
 			'att-prof' => $this->profession?->value,
 			'att-profession' => $this->profession?->value,
-			'c-att-prof' => $this->profession?->inColor(),
-			'c-att-profession' => $this->profession?->inColor(),
+			'c-att-prof' => isset($this->profession) ? B::strong($this->profession->value) : null,
+			'c-att-profession' => isset($this->profession) ? B::strong($this->profession->value) : null,
 			'att-org-rank' => $this->org_rank,
-			'c-att-org-rank' => isset($this->org_rank)
-				? "<highlight>{$this->org_rank}<end>"
-				: null,
+			'c-att-org-rank' => isset($this->org_rank) ? B::strong($this->org_rank) : null,
 			'att-gender' => $this->gender,
-			'c-att-gender' => isset($this->gender)
-				? "<highlight>{$this->gender}<end>"
-				: null,
+			'c-att-gender' => isset($this->gender) ? B::strong($this->gender) : null,
 			'att-breed' => $this->breed,
-			'c-att-breed' => isset($this->breed)
-				? "<highlight>{$this->breed}<end>"
-				: null,
+			'c-att-breed' => isset($this->breed) ? B::strong($this->breed) : null,
 			'att-faction' => $this->faction?->value,
-			'c-att-faction' => $this->faction?->inColor(),
+			'c-att-faction' => $this->faction?->styled(),
 		];
 		if (isset($this->org)) {
 			$tokens = array_merge($tokens, $this->org->getTokens());
 		} else {
-			if (isset($this->faction)) {
-				$tokens['c-att-name'] = $this->faction->inColor($tokens['att-name']);
-			} else {
-				$tokens['c-att-name'] = "<unknown>{$tokens['att-name']}<end>";
-			}
+			$tokens['c-att-name'] = isset($this->faction)
+				? $this->faction->styled($this->name)
+				: B::style('unknown', $this->name);
 		}
 		return $tokens;
 	}

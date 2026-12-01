@@ -2,13 +2,15 @@
 
 namespace Nadybot\Core\Attributes\Setting;
 
+use AO\Markup\{Build as B, InlineContent};
 use Attribute;
 use Nadybot\Core\{
 	Attributes\DefineSetting,
+	Markup,
 	Modules\ALTS\NickController,
 	Registry,
+	SettingHandlers\ColorSettingHandler,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\SettingMode,
 	Types\TemplateFormat,
@@ -20,11 +22,15 @@ class Template extends DefineSetting {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param null|int|float|string|bool|list<mixed> $defaultValue
-	 * @param array<string|int,int|string>           $options       An optional list of values that the setting can be, semi-colon delimited.
-	 *                                                              Alternatively, use an associative array [label => value], where label is optional.
-	 * @param ?array<string,null|string|int>         $exampleValues An optional list of example values to calculate the current display value
-	 * @param TemplateFormat                         $format        The markup the template is written in
+	 * @param null|int|float|string|bool|list<mixed>             $defaultValue
+	 * @param array<string|int,int|string>                       $options       An optional list of values that the setting can be, semi-colon delimited.
+	 *                                                                          Alternatively, use an associative array [label => value], where label is optional.
+	 * @param ?array<string,null|string|int|float|InlineContent> $exampleValues Example values of the placeholders, to show
+	 *                                                                          how the template looks. Attributes cannot hold
+	 *                                                                          content, so for an AoXml template a string here
+	 *                                                                          is AoXml (unlike the placeholders at runtime,
+	 *                                                                          where a string is text)
+	 * @param TemplateFormat                                     $format        The markup the template is written in
 	 */
 	public function __construct(
 		string $type='template',
@@ -54,51 +60,56 @@ class Template extends DefineSetting {
 		}
 		$this->exampleValues = [
 			'name' => 'Nady',
-			'c-name' => '<highlight>Nady<end>',
+			'c-name' => B::strong('Nady'),
 			'first-name' => '',
 			'last-name' => '',
 			'level' => 220,
-			'c-level' => '<highlight>220<end>',
+			'c-level' => B::strong(220),
 			'ai-level' => 30,
-			'c-ai-level' => '<green>30<end>',
+			'c-ai-level' => B::green(30),
 			'prof' => 'Bureaucrat',
-			'c-prof' => '<highlight>Bureaucrat<end>',
+			'c-prof' => B::strong('Bureaucrat'),
 			'profession' => 'Bureaucrat',
-			'c-profession' => '<highlight>Bureaucrat<end>',
+			'c-profession' => B::strong('Bureaucrat'),
 			'org' => 'Team Rainbow',
-			'c-org' => '<clan>Team Rainbow<end>',
+			'c-org' => B::style('clan', 'Team Rainbow'),
 			'org-rank' => 'Advisor',
 			'breed' => 'Nano',
 			'faction' => 'Clan',
-			'c-faction' => '<clan>Clan<end>',
+			'c-faction' => B::style('clan', 'Clan'),
 			'gender' => 'Female',
 			'channel-name' => 'the private channel',
-			'whois' => '<highlight>"Nady"<end> (<highlight>220<end>/<green>30<end>, Female Nano <highlight>Bureaucrat<end>, <clan>Clan<end>, Veteran of <clan>Team Rainbow<end>)',
+			'whois' => B::format(
+				'<strong>"Nady"</strong> (<strong>220</strong>/<green>30</green>, Female Nano <strong>Bureaucrat</strong>, '.
+				'<clan>Clan</clan>, Veteran of <clan>Team Rainbow</clan>)'
+			),
 			'short-prof' => 'Crat',
-			'c-short-prof' => '<highlight>Crat<end>',
+			'c-short-prof' => B::strong('Crat'),
 			'main' => 'Nadyita',
-			'c-main' => '<highlight>Nadyita<end>',
+			'c-main' => B::strong('Nadyita'),
 			'nick' => null,
 			'c-nick' => null,
-			'alt-of' => 'Alt of <highlight>Nadyita<end>',
-			'alt-list' => "<a href=skillid://1>Nadyita's Alts (18)</a>",
+			'alt-of' => B::format('Alt of <strong>Nadyita</strong>'),
+			'alt-list' => B::window("Nadyita's Alts (18)")->add('The list of alts')->link(),
 			'logon-msg' => 'My logon-message',
 			'logoff-msg' => 'My logoff-message',
 			'access-level' => 'admin',
 			'admin-level' => 'Administrator',
-			'c-admin-level' => '<red>Administrator<end>',
+			'c-admin-level' => B::red('Administrator'),
 		];
 
 		$settingManager = Registry::getInstance(SettingManager::class);
 		if ($settingManager->getBool('guild_channel_status') === false) {
-			$this->exampleValues['channel-name'] = '<myname>';
+			$this->exampleValues['channel-name'] = B::myname();
 		}
 
 		$nickController = Registry::getInstance(NickController::class);
+		$markup = Registry::getInstance(Markup::class);
 
 		$this->exampleValues['nick'] = 'Nickname';
-		$this->exampleValues['c-nick'] = Text::renderPlaceholders(
+		$this->exampleValues['c-nick'] = $markup->renderTemplate(
 			$nickController->nickFormat,
+			TemplateFormat::AoXml,
 			[
 				'nick' => $this->exampleValues['nick'],
 				'main' => $this->exampleValues['main'],
@@ -109,7 +120,6 @@ class Template extends DefineSetting {
 		$this->exampleValues['admin-level'] = $alName;
 
 		$onlineController = Registry::getInstance(OnlineController::class);
-		$this->exampleValues['c-admin-level'] = $onlineController->rankColorAdmin.
-			$this->exampleValues['admin-level'] . '<end>';
+		$this->exampleValues['c-admin-level'] = B::color(ColorSettingHandler::hexOf($onlineController->rankColorAdmin) ?? '#FF0000', $alName);
 	}
 }

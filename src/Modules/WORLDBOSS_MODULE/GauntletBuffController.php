@@ -5,6 +5,7 @@ namespace Nadybot\Modules\WORLDBOSS_MODULE;
 use function Amp\delay;
 use function Safe\json_encode;
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\{Build as B};
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
@@ -24,12 +25,12 @@ use Nadybot\Core\{
 	ParamClass\PDuration,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Faction,
 	Types\MessageEmitter,
 	Util,
 };
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\TIMERS_MODULE\{
 	Alert,
 	Timer,
@@ -83,34 +84,37 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 
 	/** Message to send when the Gauntlet buff is expiring soon */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-side} Gauntlet buff runs out in {c-duration}.',
 		],
 		help: 'gauntlet_expiry_warning.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
-			'c-side' => '<clan>Clan<end>',
+			'c-side' => '<clan>Clan</clan>',
 			'duration' => '15 minutes',
-			'c-duration' => '<highlight>15 minutes<end>',
+			'c-duration' => '<strong>15 minutes</strong>',
 		],
 	)]
 	public string $gauntletExpiryWarning = '{c-side} Gauntlet buff runs out in {c-duration}.';
 
 	/** Message to send when the Gauntlet buff has expired */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
-			'{c-side} Gauntlet buff <highlight>expired<end>.',
+			'{c-side} Gauntlet buff <strong>expired</strong>.',
 		],
 		help: 'gauntlet_expired_notification.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
-			'c-side' => '<clan>Clan<end>',
+			'c-side' => '<clan>Clan</clan>',
 		],
 	)]
-	public string $gauntletExpiredNotification = '{c-side} Gauntlet buff <highlight>expired<end>.';
+	public string $gauntletExpiredNotification = '{c-side} Gauntlet buff <strong>expired</strong>.';
 
 	/** Message to send when the Gauntlet buff is set */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'Gauntletbuff timer for {c-side} has been set and expires at {c-expiry}.',
 			'Gauntletbuff timer for {c-side} has been set and expires in {c-duration}.',
@@ -118,11 +122,11 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		help: 'gauntlet_set_notification.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
-			'c-side' => '<clan>Clan<end>',
+			'c-side' => '<clan>Clan</clan>',
 			'expiry' => 'Mon, 15:00 UTC (01-Jan-2023)',
-			'c-expiry' => '<highlight>Mon, 15:00 UTC (01-Jan-2023)<end>',
+			'c-expiry' => '<strong>Mon, 15:00 UTC (01-Jan-2023)</strong>',
 			'duration' => '30 minutes',
-			'c-duration' => '<highlight>30 minutes<end>',
+			'c-duration' => '<strong>30 minutes</strong>',
 		],
 	)]
 	public string $gauntletSetNotification = 'Gauntletbuff timer for {c-side} has been set and expires at {c-expiry}.';
@@ -235,20 +239,21 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		$alertTimes []= 0; // timer runs out
 		$tokens = [
 			'side' => $side->value,
-			'c-side' => $side->inColor(),
+			'c-side' => $side->styled(),
 		];
 		foreach ($alertTimes as $alertTime) {
 			if (($time - $alertTime) > time()) {
 				if ($alertTime === 0) {
-					$alertMessage = Text::renderPlaceholders($this->gauntletExpiredNotification, $tokens);
+					$alertMessage = $this->markup->renderTemplate($this->gauntletExpiredNotification, TemplateFormat::AoXml, $tokens);
 				} else {
 					$tokens['expiry'] = $this->tmTime($time);
 					$tokens['duration'] = Util::unixtimeToReadable($alertTime);
-					$tokens['c-expiry'] = '<highlight>' . $tokens['expiry'] . '<end>';
-					$tokens['c-duration'] = '<highlight>' . $tokens['duration'] . '<end>';
-					$alertMessage = Text::renderPlaceholders($this->gauntletExpiryWarning, $tokens);
+					$tokens['c-expiry'] = B::strong($tokens['expiry']);
+					$tokens['c-duration'] = B::strong($tokens['duration']);
+					$alertMessage = $this->markup->renderTemplate($this->gauntletExpiryWarning, TemplateFormat::AoXml, $tokens);
 				}
-				$alerts []= new Alert(message: $alertMessage, time: $time - $alertTime);
+				// Alerts are stored, so they keep their message as BBML
+				$alerts []= new Alert(message: $this->markup->bbml($alertMessage)[0], time: $time - $alertTime);
 			}
 		}
 		$data = [];
@@ -353,13 +358,13 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		$this->setGaubuff($faction, $buffEnds, $context->char->name, time());
 		$tokens = [
 			'side' => $faction->value,
-			'c-side' => $faction->inColor(),
+			'c-side' => $faction->styled(),
 			'expiry' => $this->tmTime($buffEnds),
 			'duration' => Util::unixtimeToReadable($buffEnds - time()),
 		];
-		$tokens['c-expiry'] = '<highlight>' . $tokens['expiry'] . '<end>';
-		$tokens['c-duration'] = '<highlight>' . $tokens['duration'] . '<end>';
-		$msg = Text::renderPlaceholders($this->gauntletSetNotification, $tokens);
+		$tokens['c-expiry'] = B::strong($tokens['expiry']);
+		$tokens['c-duration'] = B::strong($tokens['duration']);
+		$msg = $this->markup->renderTemplate($this->gauntletSetNotification, TemplateFormat::AoXml, $tokens);
 		$context->reply($msg);
 		$event = new SyncGaubuffEvent(
 			expires: $buffEnds,

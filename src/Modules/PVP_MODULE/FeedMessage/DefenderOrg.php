@@ -10,9 +10,9 @@ class DefenderOrg {
 	/** @var array<string,null|int|string> */
 	public const array EXAMPLE_TOKENS = [
 		'def-org' => 'Troet',
-		'c-def-org' => '<neutral>Troet<end>',
+		'c-def-org' => '<neutral>Troet</neutral>',
 		'def-faction' => 'Neutral',
-		'c-def-faction' => '<neutral>Neutral<end>',
+		'c-def-faction' => '<neutral>Neutral</neutral>',
 	];
 
 	public function __construct(
@@ -21,13 +21,13 @@ class DefenderOrg {
 	) {
 	}
 
-	/** @return array<string,null|string|int> */
+	/** @return array<string,null|string|int|\AO\Markup\InlineContent> */
 	public function getTokens(): array {
 		return [
 				'def-org' => $this->name,
-				'c-def-org' => $this->faction->inColor($this->name),
+				'c-def-org' => $this->faction->styled($this->name),
 				'def-faction' => $this->faction->value,
-				'c-def-faction' => $this->faction->inColor(),
+				'c-def-faction' => $this->faction->styled(),
 		];
 	}
 }

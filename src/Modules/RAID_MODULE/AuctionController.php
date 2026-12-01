@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\RAID_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -23,6 +24,7 @@ use Nadybot\Core\{
 	Types\CommandReply,
 	Util,
 };
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\RAFFLE_MODULE\RaffleItem;
 use Revolt\EventLoop;
 use Safe\DateTimeImmutable;
@@ -123,13 +125,14 @@ class AuctionController extends ModuleInstance {
 
 	/** Message to show when no one bid on an item */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'Auction is over. No one placed any bids. Do not loot it.',
-			'Auction is over. No one placed any bids. The item is <highlight>FFA<end>!',
-			'Auction is over. No one placed any bids. {item} is <highlight>FFA<end>!',
+			'Auction is over. No one placed any bids. The item is <strong>FFA</strong>!',
+			'Auction is over. No one placed any bids. {item} is <strong>FFA</strong>!',
 		],
 		exampleValues: [
-			'item' => "<a href='itemref://267528/267528/300'>Item</a>",
+			'item' => '<item id="267528" ql="300">Item</item>',
 		],
 	)]
 	public string $unauctionedItemMessage = 'Auction is over. No one placed any bids. Do not loot it.';
@@ -710,11 +713,12 @@ class AuctionController extends ModuleInstance {
 	#[NCA\HandlesEvent]
 	public function announceAuctionWinner(AuctionEndEvent $event): void {
 		if ($event->auction->top_bidder === null) {
-			$msg = Text::renderPlaceholders(
+			$item = $event->auction->item->item;
+			$msg = $this->markup->renderTemplate(
 				$this->unauctionedItemMessage,
-				[
-					'item' => $event->auction->item->item,
-				]
+				TemplateFormat::AoXml,
+				// The item is BBML, usually an item link
+				['item' => $this->markup->inlineBbml($item) ?? B::text(strip_tags($item))]
 			);
 			$this->routeMessage('end', $msg);
 			return;
@@ -781,7 +785,7 @@ class AuctionController extends ModuleInstance {
 		$this->routeMessage('bid', $this->getRunningAuctionInfo($event->auction));
 	}
 
-	protected function routeMessage(string $type, string $message): void {
+	protected function routeMessage(string $type, string|InlineContent $message): void {
 		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source('auction', $type));
 		$this->messageHub->handle($rMessage);

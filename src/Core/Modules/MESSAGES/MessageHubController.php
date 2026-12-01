@@ -42,6 +42,7 @@ use Nadybot\Core\{
 	Types\Status,
 	Util,
 };
+use Nadybot\Core\Types\TemplateFormat;
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\UuidInterface;
 use ReflectionClass;
@@ -70,6 +71,7 @@ class MessageHubController extends ModuleInstance {
 
 	/** How to render the sender's name of routed messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::Text,
 		options: [
 			'Char' => '{char}',
 			'Char (Nick)/Char (Main)/Char' => '{char}{?nick: ({nick})}{!nick:{?main: ({main})}}',

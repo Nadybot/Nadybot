@@ -38,6 +38,8 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Attributes\ExposeToAI;
+use Nadybot\Core\Markup;
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\{
 	DISCORD_GATEWAY_MODULE\DiscordGatewayController,
 	RAID_MODULE\RaidController,
@@ -225,6 +227,9 @@ class OnlineController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -990,10 +995,11 @@ class OnlineController extends ModuleInstance {
 					$list->mains []= $player->pmain;
 					$list->countMains++;
 					if (isset($player->nick)) {
-						$displayNick = Text::renderPlaceholders(
+						$displayNick = $this->markup->bbml($this->markup->renderTemplate(
 							$this->nickController->nickFormat,
+							TemplateFormat::AoXml,
 							['nick' => $player->nick, 'main' => $player->pmain]
-						);
+						))[0];
 						$list->blob .= "\n<pagebreak><highlight>{$displayNick}<end> on\n";
 					} else {
 						$list->blob .= "\n<pagebreak><highlight>{$player->pmain}<end> on\n";

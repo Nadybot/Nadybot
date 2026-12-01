@@ -10,6 +10,7 @@ use AO\Markup\Export\{
 	BbmlExporter,
 	DiscordExporter,
 	HtmlExporter,
+	PlainExporter,
 };
 use AO\Markup\Import\{BbmlImporter, Fidelity};
 use AO\Markup\Node\{Fragment, Paragraph, Preformatted};
@@ -19,7 +20,7 @@ use AO\Markup\Widget\WidgetRegistry;
 use DateTimeZone;
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Config\BotConfig;
-use Nadybot\Core\{Markup\MessageStyles, Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage, Types\Dimension};
+use Nadybot\Core\{Markup\MessageStyles, Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage, Types\Dimension, Types\TemplateFormat};
 use Psr\Log\LoggerInterface;
 
 /**
@@ -299,6 +300,63 @@ final class Markup {
 			return $this->document($message);
 		}
 		return B::error($inline);
+	}
+
+	/**
+	 * Fill the placeholders of a template setting
+	 *
+	 * The syntax is the one of Text::renderPlaceholders(): {name}, and {?name:…}
+	 * or {!name:…} for parts that are only shown if a placeholder is set or not.
+	 * A string value is text, content is markup; null means "not set". The values
+	 * are never parsed, so they need no escaping. AoXml and plain text templates
+	 * give inline content, a BBML template is imported.
+	 *
+	 * @param array<string,null|string|int|float|InlineContent> $tokens The placeholders by name
+	 */
+	public function renderTemplate(string $template, TemplateFormat $format, array $tokens): InlineContent {
+		if ($format === TemplateFormat::Bbml) {
+			$bbml = Text::renderPlaceholders($template, array_map(
+				fn (null|string|int|float|InlineContent $value): null|string|int => match (true) {
+					$value instanceof InlineContent => $this->bbml($value)[0],
+					is_float($value) => (string)$value,
+					default => $value,
+				},
+				$tokens
+			));
+			return $this->inlineBbml($bbml) ?? B::text(strip_tags($bbml));
+		}
+		if ($format === TemplateFormat::Text) {
+			return B::text(Text::renderPlaceholders($template, array_map(
+				fn (null|string|int|float|InlineContent $value): null|string|int => match (true) {
+					$value instanceof InlineContent => $this->plain($value),
+					is_float($value) => (string)$value,
+					default => $value,
+				},
+				$tokens
+			)));
+		}
+
+		// Every placeholder becomes a slot of B::format(); slot names may only contain [A-Za-z0-9_]
+		$slots = [];
+		$references = [];
+		foreach ($tokens as $name => $value) {
+			if (!isset($value)) {
+				continue;
+			}
+			$slot = 's' . count($slots);
+			$slots[$slot] = $value;
+			$references[$name] = '{' . $slot . '}';
+		}
+		$filled = Text::renderPlaceholders($template, $references);
+
+		// Only pass the slots that are left: B::format() warns about the others
+		$used = Safe::pregMatchAll('/\{(s\d+)\}/', $filled)[1] ?? [];
+		return B::format($filled, ...array_intersect_key($slots, array_flip($used)));
+	}
+
+	/** The text of a message, without any formatting */
+	public function plain(string|Content $message): string {
+		return trim((new PlainExporter())->export($this->document($message), $this->context()));
 	}
 
 	/**

@@ -61,7 +61,7 @@ class TemplateSettingHandler extends SettingHandler {
 		if (strlen($newValue) > 255) {
 			throw new UserException('Your text can not be longer than 255 characters.');
 		}
-		if ($this->format() === TemplateFormat::AoXml) {
+		if ($this->format() !== TemplateFormat::Bbml) {
 			return html_entity_decode($newValue, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
 		}
 		$colors = $this->text->getColors();
@@ -78,11 +78,18 @@ class TemplateSettingHandler extends SettingHandler {
 
 	/** A template with the example values of its placeholders */
 	private function render(string $template): InlineContent {
+		$format = $this->format();
 		$examples = $this->getAttribute()->exampleValues ?? [];
-		if ($this->format() === TemplateFormat::AoXml) {
-			return B::format($template, ...$examples);
+		if ($format === TemplateFormat::AoXml) {
+			// Attributes cannot hold content, so string examples of AoXml templates are AoXml
+			$examples = array_map(
+				fn (null|string|int|float|InlineContent $value): null|string|int|float|InlineContent => is_string($value)
+					? ($this->markup->inlineAoXml($value) ?? $value)
+					: $value,
+				$examples
+			);
 		}
-		return $this->inlineBbml(Text::renderPlaceholders($template, $examples));
+		return $this->markup->renderTemplate($template, $format, $examples);
 	}
 
 	/** The markup this setting's templates are written in */
