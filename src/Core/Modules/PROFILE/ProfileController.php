@@ -155,7 +155,7 @@ class ProfileController extends ModuleInstance {
 			return;
 		}
 		if (count($profileList) === 0) {
-			$context->reply('No profiles available.');
+			$context->reply(B::text('No profiles available.'));
 			return;
 		}
 

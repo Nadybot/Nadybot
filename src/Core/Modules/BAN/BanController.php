@@ -196,7 +196,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 			if (isset($search)) {
 				$context->reply(B::format('No one matching <kbd>{search}</kbd> is currently banned from this bot.', search: $search));
 			} else {
-				$context->reply('No one is currently banned from this bot.');
+				$context->reply(B::text('No one is currently banned from this bot.'));
 			}
 			return;
 		}
@@ -462,7 +462,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	public function orgbanListCommand(CmdContext $context): void {
 		$count = count($this->orgbanlist);
 		if ($count === 0) {
-			$context->reply('No orgs are banned at the moment');
+			$context->reply(B::text('No orgs are banned at the moment'));
 			return;
 		}
 		$window = B::window("Banned orgs ({$count})");

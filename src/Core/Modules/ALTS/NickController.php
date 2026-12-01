@@ -145,7 +145,7 @@ class NickController extends ModuleInstance {
 	public function nickCommand(CmdContext $context): void {
 		$nickname = $this->getNickname($context->char->name);
 		if (!isset($nickname)) {
-			$context->reply("You haven't set a nickname yet.");
+			$context->reply(B::text("You haven't set a nickname yet."));
 			return;
 		}
 		$context->reply(B::format('Your nickname is <strong>{nick}</strong>.', nick: $nickname));

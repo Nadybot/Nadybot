@@ -492,7 +492,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	public function clearqueueCommand(CmdContext $context): void {
 		/*
 		if (!isset($this->chatBot->chatqueue)) {
-			$context->reply("There is currently no Chat queue set up.");
+			$context->reply(B::text("There is currently no Chat queue set up."));
 			return;
 		}
 		$numDeleted = $this->chatBot->chatqueue->clear();
