@@ -224,14 +224,14 @@ class BuddylistController extends ModuleInstance {
 
 		if ($count === 0) {
 			$context->reply(B::format(
-				"No characters on the buddy list found containing '{search}'",
+				'No characters on the buddy list found containing <kbd>{search}</kbd>',
 				search: $search,
 			));
 			return;
 		}
 		$context->reply(
 			B::window("Buddy List Search ({$count})")
-				->add(B::format("Buddy list Search: '{search}'", search: $search), $buddies)
+				->add(B::format('Buddy list Search: <kbd>{search}</kbd>', search: $search), $buddies)
 				->asDocument()
 		);
 	}

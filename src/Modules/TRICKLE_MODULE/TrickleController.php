@@ -77,7 +77,7 @@ class TrickleController extends ModuleInstance {
 			$ability = Ability::tryFromShort($abilityName);
 			if ($ability === null) {
 				$context->reply(B::format(
-					'Unknown ability <strong>{ability}</strong>.',
+					'Unknown ability <kbd>{ability}</kbd>.',
 					ability: $abilityName,
 				));
 				return true;
@@ -109,7 +109,7 @@ class TrickleController extends ModuleInstance {
 			$ability = Ability::tryFromShort($abilityName);
 			if ($ability === null) {
 				$context->reply(B::format(
-					'Unknown ability <strong>{ability}</strong>.',
+					'Unknown ability <kbd>{ability}</kbd>.',
 					ability: $abilityName,
 				));
 				return;
@@ -133,7 +133,7 @@ class TrickleController extends ModuleInstance {
 		$count = $data->count();
 		if ($count === 0) {
 			$context->reply(B::format(
-				"Could not find any skills for search '{search}'",
+				'Could not find any skills for search <kbd>{search}</kbd>',
 				search: $skill,
 			));
 			return;

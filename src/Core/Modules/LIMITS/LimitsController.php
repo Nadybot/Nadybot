@@ -186,7 +186,7 @@ class LimitsController extends ModuleInstance {
 		$cmd = strtolower($cmd);
 
 		$r = new RoutableMessage(B::format(
-			'Player <strong>{sender}</strong> was denied access to command <strong>{cmd}</strong> due to limit checks.',
+			'Player <strong>{sender}</strong> was denied access to command <kbd>{cmd}</kbd> due to limit checks.',
 			sender: $sender,
 			cmd: $cmd,
 		));

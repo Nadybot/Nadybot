@@ -175,7 +175,7 @@ class FormulaController extends ModuleInstance {
 			->where('name', $name)
 			->firstObj(Formula::class);
 		if (!isset($formula)) {
-			$context->reply("No formula <highlight>{$name}<end> found.");
+			$context->reply(B::format('No formula <kbd>{name}</kbd> found.', name: $name));
 			return;
 		}
 		$variableList = Safe::removeNull(array_values($variables));
@@ -246,7 +246,7 @@ class FormulaController extends ModuleInstance {
 			->delete();
 		if ($numDeleted === 0) {
 			$context->reply(B::format(
-				'No formula <strong>{name}</strong> found.',
+				'No formula <kbd>{name}</kbd> found.',
 				name: $name,
 			));
 			return;

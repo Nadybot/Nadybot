@@ -200,7 +200,7 @@ class ArbiterController extends ModuleInstance {
 				$time = strtotime($timeGiven);
 			} catch (DatetimeException) {
 				$context->reply(B::format(
-					'Unable to parse {time} into a date.',
+					'Unable to parse <kbd>{time}</kbd> into a date.',
 					time: $timeGiven,
 				));
 				return;

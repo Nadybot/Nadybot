@@ -72,7 +72,7 @@ class PlayfieldController extends ModuleInstance {
 			}
 			$msg = B::window("Playfields ({$count})")
 				->add(B::format(
-					'Result of Playfield Search for {search}',
+					'Result of Playfield Search for <kbd>{search}</kbd>',
 					search: $search,
 				), $table)
 				->asDocument();
@@ -106,7 +106,7 @@ class PlayfieldController extends ModuleInstance {
 		$playfield = CorePlayfield::tryFromName($playfieldName);
 		if ($playfield === null) {
 			$context->reply(B::format(
-				"Could not find playfield '{playfield}'.",
+				'Could not find playfield <kbd>{playfield}</kbd>.',
 				playfield: $playfieldName,
 			));
 			return;
@@ -150,7 +150,7 @@ class PlayfieldController extends ModuleInstance {
 			$playfield = CorePlayfield::tryFromName($playfieldName);
 			if (!isset($playfield)) {
 				$context->reply(B::format(
-					'Unknown playfield {playfield}',
+					'Unknown playfield <kbd>{playfield}</kbd>',
 					playfield: $playfieldName,
 				));
 				return;

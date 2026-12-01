@@ -318,7 +318,7 @@ class AdminController extends ModuleInstance {
 	 */
 	private function add(string $who, string $sender, CommandReply $sendto, int $intlevel, string $rank): bool {
 		if ($this->chatBot->getUid($who) === null) {
-			$sendto->reply(B::format('Character <strong>{who}</strong> does not exist.', who: $who));
+			$sendto->reply(B::format('Character <kbd>{who}</kbd> does not exist.', who: $who));
 			return false;
 		}
 

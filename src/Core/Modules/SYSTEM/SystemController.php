@@ -464,7 +464,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
 			$context->reply(B::format(
-				'Character <strong>{name}</strong> does not exist.',
+				'Character <kbd>{name}</kbd> does not exist.',
 				name: (string)$character
 			));
 			return;
@@ -559,7 +559,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		$name = $name();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$context->reply(B::format('Character <strong>{name}</strong> does not exist.', name: $name));
+			$context->reply(B::format('Character <kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		}
 
