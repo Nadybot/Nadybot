@@ -198,7 +198,11 @@ class AdminController extends ModuleInstance {
 			}
 			$items[$accessLevel->value] ??= [];
 			$items[$accessLevel->value] []= [
-				B::text(isset($nick) ? "{$nick} ({$who})" : $who, $this->getOnlineStatus($who, true)),
+				B::format(
+					'{name} ({status})',
+					name: isset($nick) ? "{$nick} ({$who})" : $who,
+					status: $this->getOnlineStatus($who, true),
+				),
 				$this->getAltAdminInfo($who, $showOfflineAlts),
 			];
 		}
@@ -366,19 +370,19 @@ class AdminController extends ModuleInstance {
 	}
 
 	/**
-	 * Get the online status, like " (Online)"
+	 * Get the online status, like "Online" or "Offline, last seen … on …"
 	 *
 	 * @param string $who          name of the character
 	 * @param bool   $showLastSeen If `$who` is offline, add when they were last seen
 	 */
 	private function getOnlineStatus(string $who, bool $showLastSeen=false): InlineContent {
 		if ($this->buddylistManager->isOnline($who) === true && $this->chatBot->inChatlist($who)) {
-			return B::text(' (', B::on('Online and in chat'), ')');
+			return B::on('Online and in chat');
 		} elseif ($this->buddylistManager->isOnline($who)) {
-			return B::text(' (', B::on('Online'), ')');
+			return B::on('Online');
 		}
 		if (!$showLastSeen) {
-			return B::text(' (', B::off('Offline'), ')');
+			return B::off('Offline');
 		}
 		$main = $this->altsController->getMainOf($who);
 
@@ -387,14 +391,12 @@ class AdminController extends ModuleInstance {
 			->orderByDesc('dt')
 			->firstObj(LastOnline::class);
 		if (!isset($lastSeen)) {
-			return B::text(' (', B::off('Offline'), ')');
+			return B::off('Offline');
 		}
-		return B::text(
-			' (',
-			B::off('Offline'),
-			', last seen ',
-			B::date($lastSeen->dt),
-			" on {$lastSeen->name})",
+		return B::format(
+			'<off>Offline</off>, last seen {date} on {char}',
+			date: B::date($lastSeen->dt),
+			char: $lastSeen->name,
 		);
 	}
 
@@ -415,7 +417,7 @@ class AdminController extends ModuleInstance {
 		foreach ($altInfo->getAllValidatedAlts() as $alt) {
 			if ($showOfflineAlts || $this->buddylistManager->isOnline($alt) === true) {
 				$alts ??= B::ul();
-				$alts->addItem(B::text($alt, $this->getOnlineStatus($alt)));
+				$alts->addItem(B::format('{alt} ({status})', alt: $alt, status: $this->getOnlineStatus($alt)));
 			}
 		}
 		return $alts;

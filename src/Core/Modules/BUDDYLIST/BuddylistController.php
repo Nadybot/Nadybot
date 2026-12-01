@@ -101,7 +101,7 @@ class BuddylistController extends ModuleInstance {
 			if (count($value->types ?? []) === 0) {
 				$orphanCount++;
 				$this->buddylistManager->remove($value->name);
-				$removed = B::text(' ', B::off('REMOVED'));
+				$removed = B::off('REMOVED');
 			} else {
 				// don't count removed characters
 				$count++;
@@ -187,14 +187,18 @@ class BuddylistController extends ModuleInstance {
 	 * and whether the character is online.
 	 */
 	public function renderBuddyLine(BuddylistEntry $entry, ?InlineContent $suffix=null): InlineContent {
-		$types = count($entry->types) ? implode(', ', array_keys($entry->types)) : '-';
-		return B::text(
-			$entry->name,
-			$suffix,
-			" [{$types}]",
-			(count($entry->worker) > 1) ? ' {' . implode(', ', array_keys($entry->worker)) . '}' : null,
-			($entry->known && $entry->online) ? B::text(' ', B::on('Online')) : null,
-		);
+		$parts = [$entry->name];
+		if (isset($suffix)) {
+			$parts []= $suffix;
+		}
+		$parts []= '[' . (count($entry->types) ? implode(', ', array_keys($entry->types)) : '-') . ']';
+		if (count($entry->worker) > 1) {
+			$parts []= '{' . implode(', ', array_keys($entry->worker)) . '}';
+		}
+		if ($entry->known && $entry->online) {
+			$parts []= B::on('Online');
+		}
+		return B::join($parts, separator: ' ');
 	}
 
 	/** Search for characters on the buddylist containing &lt;search&gt; */
