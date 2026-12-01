@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core;
 
+use AO\Markup\Build as B;
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -322,7 +323,7 @@ class BuddylistManager {
 			} elseif (!count($this->pendingRebalance)) {
 				$this->logger->notice('Rebalancing buddylist done.');
 				if (isset($this->rebalancingCallback)) {
-					$this->rebalancingCallback->reply('Rebalancing buddylist done.');
+					$this->rebalancingCallback->reply(B::success('Rebalancing buddylist done.'));
 					$this->rebalancingCallback = null;
 				}
 			}

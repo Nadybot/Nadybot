@@ -12,7 +12,7 @@ use AO\Client\{MultiClient, WorkerConfig, WorkerPackage};
 use AO\Exceptions\AccountsFrozenException;
 use AO\{FrozenAccount, Group, Package, SendPriority, Utils};
 use AO\Group\{GroupId, GroupType};
-use AO\Markup\{Content, Document};
+use AO\Markup\{Build as B, Content, Document};
 use AO\Package\OutPackage;
 use BackedEnum;
 use Error;
@@ -1345,7 +1345,7 @@ class Nadybot {
 			$context->reply($this->markup->error($e->markup));
 			return;
 		} catch (Throwable) {
-			$context->reply('There was an error checking whether you are allowed to run commands.');
+			$context->reply(B::error('There was an error checking whether you are allowed to run commands.'));
 			return;
 		}
 		$this->commandManager->checkAndHandleCmd($context);

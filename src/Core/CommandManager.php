@@ -726,7 +726,7 @@ class CommandManager implements MessageEmitter {
 				'error' => $e->getMessage(),
 				'exception' => $e,
 			]);
-			$context->reply('There was an SQL error executing your command.');
+			$context->reply(B::error('There was an SQL error executing your command.'));
 			$event = new ErrorCmdEvent(
 				channel: $context->permissionSet,
 				cmd: $cmd,
@@ -741,7 +741,7 @@ class CommandManager implements MessageEmitter {
 					'exception' => $e,
 				]);
 			}
-			$context->reply('There was an error executing your command: ' . $e->getMessage());
+			$context->reply(B::formatError('There was an error executing your command: {error}', error: $e->getMessage()));
 			$event = new ErrorCmdEvent(
 				channel: $context->permissionSet,
 				cmd: $cmd,
@@ -778,7 +778,11 @@ class CommandManager implements MessageEmitter {
 			return true;
 		}
 		if ($context->isDM()) {
-			$r = $this->markup->routableMessage("Player <highlight>{$context->char->name}<end> was denied access to command <highlight>{$cmd}<end>.");
+			$r = $this->markup->routableMessage(B::format(
+				'Player <strong>{name}</strong> was denied access to command <strong>{cmd}</strong>.',
+				name: $context->char->name,
+				cmd: $cmd,
+			));
 			$r->appendPath(new Source(Source::SYSTEM, 'access-denied'));
 			$this->messageHub->handle($r);
 		}
