@@ -5,6 +5,7 @@ namespace Nadybot\Core\Modules\PROFILE;
 use function Safe\json_encode;
 
 use Amp\File\FilesystemException;
+use AO\Markup\{Build as B, Content, Document};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -13,15 +14,16 @@ use Nadybot\Core\{
 	CommandManager,
 	Config\BotConfig,
 	DB,
+	Exceptions\UserException,
 	Filesystem,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	Safe,
 	SettingManager,
 	SubcommandManager,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\SettingMode,
@@ -94,6 +96,9 @@ class ProfileController extends ModuleInstance {
 	#[NCA\Inject]
 	private Filesystem $fs;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	private string $path;
 
 	#[NCA\Setup]
@@ -146,25 +151,30 @@ class ProfileController extends ModuleInstance {
 		try {
 			$profileList = $this->getProfileList();
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
+			return;
+		}
+		if (count($profileList) === 0) {
+			$context->reply('No profiles available.');
 			return;
 		}
 
-		$linkContents = '';
+		$list = B::ul();
 		foreach ($profileList as $profile) {
-			$name = ucfirst(strtolower($profile));
-			$viewLink = Text::makeChatcmd('view', "/tell <myname> profile view {$profile}");
-			$loadLink = Text::makeChatcmd('load', "/tell <myname> profile load {$profile}");
-			$linkContents .= "{$name} [{$viewLink}] [{$loadLink}]\n";
+			$list->addItem(B::format(
+				'{name} [{view}] [{load}]',
+				name: ucfirst(strtolower($profile)),
+				view: B::cmd("profile view {$profile}", 'view'),
+				load: B::cmd("profile load {$profile}", 'load'),
+			));
 		}
-
-		if ($linkContents) {
-			$linkContents .= "\n\n<orange>Warning: Running a profile script will change your configuration.  Proceed only if you understand the consequences.<end>";
-			$msg = Text::makeBlob('Profiles (' . count($profileList) . ')', $linkContents);
-		} else {
-			$msg = 'No profiles available.';
-		}
-		$context->reply($msg);
+		$context->reply(B::window('Profiles (' . count($profileList) . ')')->add(
+			$list,
+			B::orange(
+				'Warning: Running a profile script will change your configuration. '.
+				'Proceed only if you understand the consequences.'
+			),
+		)->asDocument());
 	}
 
 	/** View a profile */
@@ -176,17 +186,14 @@ class ProfileController extends ModuleInstance {
 	): void {
 		$filename = $this->getFilename($profileName);
 		if (!$this->fs->exists($filename)) {
-			$msg = "Profile <highlight>{$profileName}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchProfile($profileName));
 			return;
 		}
-		$blob = htmlspecialchars($this->fs->read($filename));
-		$blob = Safe::pregReplace('/^([^#])/m', '<tab>$1', $blob);
-		$blob = Safe::pregReplace('/^# (.+)$/m', '<header2>$1<end>', $blob);
-
-		/** @var string $blob */
-		$msg = Text::makeBlob("Profile {$profileName}", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Profile {$profileName}")
+				->add($this->renderProfile($this->fs->read($filename)))
+				->asDocument()
+		);
 	}
 
 	/** Save the current configuration as a profile */
@@ -197,21 +204,29 @@ class ProfileController extends ModuleInstance {
 		#[FilenameStr] string $profileName
 	): void {
 		try {
-			$this->saveProfile($profileName);
-		} catch (Exception $e) {
-			$context->reply(
-				'Error saving the profile: <highlight>' . $e->getMessage() . '<end>'
-			);
+			$saved = $this->saveProfile($profileName);
+		} catch (UserException $e) {
+			$context->reply($this->markup->error($e->markup));
 			return;
 		}
-		$msg = "Profile <highlight>{$profileName}<end> has been saved.";
-		$context->reply($msg);
+		if (!$saved) {
+			$context->reply(B::formatError('The profile <strong>{name}</strong> could not be written.', name: $profileName));
+			return;
+		}
+		$context->reply(B::formatSuccess('Profile <strong>{name}</strong> has been saved.', name: $profileName));
 	}
 
+	/**
+	 * Save the current configuration as profile $profileName
+	 *
+	 * @return bool false if the file could not be written
+	 *
+	 * @throws UserException if the profile already exists
+	 */
 	public function saveProfile(string $profileName): bool {
 		$filename = $this->getFilename($profileName);
 		if ($this->fs->exists($filename)) {
-			throw new Exception("Profile <highlight>{$profileName}<end> already exists.");
+			throw new UserException(B::format('Profile <strong>{name}</strong> already exists.', name: $profileName));
 		}
 		$contents = "# Permission maps\n";
 		$sets = $this->commandManager->getExtPermissionSets();
@@ -329,18 +344,20 @@ class ProfileController extends ModuleInstance {
 	): void {
 		$filename = $this->getFilename($profileName);
 		if (!$this->fs->exists($filename)) {
-			$msg = "Profile <highlight>{$profileName}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchProfile($profileName));
 			return;
 		}
 		try {
 			$this->fs->deleteFile($filename);
-			$msg = "Profile <highlight>{$profileName}<end> has been deleted.";
 		} catch (FilesystemException $e) {
-			$msg = "Unable to delete the profile <highlight>{$profileName}<end>: ".
-				$e->getMessage();
+			$context->reply(B::formatError(
+				'Unable to delete the profile <strong>{name}</strong>: {error}',
+				name: $profileName,
+				error: $e->getMessage(),
+			));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Profile <strong>{name}</strong> has been deleted.', name: $profileName));
 	}
 
 	/** Load a profile, replacing all your settings with the profile's */
@@ -353,25 +370,28 @@ class ProfileController extends ModuleInstance {
 		$filename = $this->getFilename($profileName);
 
 		if (false === $this->fs->exists($filename)) {
-			$msg = "Profile <highlight>{$profileName}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchProfile($profileName));
 			return;
 		}
-		$context->reply("Loading profile <highlight>{$profileName}<end>...");
+		$context->reply(B::format('Loading profile <strong>{name}</strong>...', name: $profileName));
 		$output = $this->loadProfile($filename, $context->char->name);
 		if ($output === null) {
-			$msg = "There was an error loading the profile <highlight>{$profileName}<end>.";
-		} else {
-			$msg = Text::makeBlob("Profile Results: {$profileName}", $output);
+			$context->reply(B::formatError('There was an error loading the profile <strong>{name}</strong>.', name: $profileName));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(B::window("Profile Results: {$profileName}")->add($output)->asDocument());
 	}
 
 	public function getFilename(string $profileName): string {
 		return $this->path . \DIRECTORY_SEPARATOR . $profileName . static::FILE_EXT;
 	}
 
-	public function loadProfile(string $filename, string $sender): ?string {
+	/**
+	 * Run the commands of the profile in $filename as $sender
+	 *
+	 * @return ?Document What each command replied, or null on error
+	 */
+	public function loadProfile(string $filename, string $sender): ?Document {
 		$profileData = $this->fs->read($filename);
 		$lines = explode("\n", $profileData);
 		$this->db->awaitBeginTransaction();
@@ -384,6 +404,7 @@ class ProfileController extends ModuleInstance {
 				permissionSet: $this->commandManager->getPermissionSets()->firstOrFail()->name,
 			);
 			$numSkipped = 0;
+			$results = [];
 			for ($profileRow=0; $profileRow < count($lines); $profileRow++) {
 				$line = $lines[$profileRow];
 				if (substr($line, 0, 15) === '!settings save ') {
@@ -443,25 +464,26 @@ class ProfileController extends ModuleInstance {
 					}
 				}
 				if (count($matches = Safe::pregMatch('/^!permissions (.+)$/', $line))) {
-					$profileSendTo->reply("<pagebreak><orange>{$line}<end>");
 					$this->loadPermissions($matches[1], $profileSendTo);
-					$profileSendTo->reply('');
-				} elseif ($line[0] === '!') {
-					$profileSendTo->reply("<pagebreak><orange>{$line}<end>");
-					$line = substr($line, 1);
-					$context->message = $line;
+				} elseif (($line[0] ?? '') === '!') {
+					$context->message = substr($line, 1);
 					$this->commandManager->syncProcessCmd($context);
-					$profileSendTo->reply('');
 				} else {
 					$numSkipped++;
+					continue;
 				}
+				$results []= B::pagebreak();
+				$results []= B::section($line)->add(...$profileSendTo->take());
 			}
 			$this->db->commit();
 			if ($numSkipped > 0) {
-				$totalNum = count($lines);
-				$profileSendTo->reply("Ignored {$numSkipped}/{$totalNum} unchanged settings.");
+				$results []= B::footer(B::format(
+					'Ignored {skipped}/{total} unchanged settings.',
+					skipped: $numSkipped,
+					total: count($lines),
+				));
 			}
-			return $profileSendTo->result;
+			return B::document(...$results);
 		} catch (Exception $e) {
 			$this->logger->error('Could not load profile: {error}', [
 				'error' => $e->getMessage(),
@@ -481,35 +503,38 @@ class ProfileController extends ModuleInstance {
 				'error' => $e->getMessage(),
 				'exception' => $e,
 			]);
-			$reply->reply("Invalid permissions export: <highlight>{$export}<end>");
+			$reply->reply(B::formatError('Invalid permissions export: <strong>{export}</strong>', export: $export));
 			return;
 		}
 		$this->db->table(CmdPermission::getTable())->delete();
 		$this->db->table(CmdPermissionSet::getTable())->delete();
 		$this->db->table(CmdPermSetMapping::getTable())->delete();
-		$reply->reply('All permissions reset');
+		$reply->reply(B::success('All permissions reset'));
 
 		$this->commandManager->commands = [];
 		$this->subcommandManager->subcommands = [];
 		foreach ($sets as $set) {
 			$this->commandManager->createPermissionSet($set->name, $set->letter);
-			$reply->reply(
-				"Created permission set <highlight>{$set->name}<end> ".
-				"with letter <highlight>{$set->letter}<end>."
-			);
+			$reply->reply(B::formatSuccess(
+				'Created permission set <strong>{name}</strong> with letter <strong>{letter}</strong>.',
+				name: $set->name,
+				letter: $set->letter,
+			));
 			foreach ($set->mappings as $mapping) {
 				$id = (string)$mapping->id;
 				$mapping->id = Uuid::fromString($id);
 				$map = new CmdPermSetMapping(...get_object_vars($mapping));
 				$map->permission_set = $set->name;
 				$this->db->insert($map);
-				$reply->reply(
-					"Mapped <highlight>{$map->source}<end> ".
-					"to <highlight>{$map->permission_set}<end> ".
-					'with ' . ($map->symbol_optional ? 'optional ' : '').
-					"prefix <highlight>{$map->symbol}<end>, ".
-					($map->feedback ? '' : 'not ') . 'giving unknown command errors.'
-				);
+				$reply->reply(B::formatSuccess(
+					'Mapped <strong>{source}</strong> to <strong>{set}</strong> with {optional}prefix <strong>{symbol}</strong>, '.
+					'{not}giving unknown command errors.',
+					source: $map->source,
+					set: $map->permission_set,
+					optional: $map->symbol_optional ? 'optional ' : '',
+					symbol: $map->symbol,
+					not: $map->feedback ? '' : 'not ',
+				));
 			}
 		}
 		$this->commandManager->loadPermsetMappings();
@@ -517,5 +542,36 @@ class ProfileController extends ModuleInstance {
 		$this->subcommandManager->loadSubcommands();
 		// The aliases were removed from all permission sets above, as well
 		$this->commandAlias->loadAliases();
+	}
+
+	/** The error that there is no profile $name */
+	private static function noSuchProfile(string $name): Content {
+		return B::formatError('Profile <strong>{name}</strong> does not exist.', name: $name);
+	}
+
+	/** The text of a profile: a section for every "# heading", one line per command */
+	private function renderProfile(string $profile): Content {
+		/** @var list<?string> */
+		$titles = [null];
+
+		/** @var list<list<string>> */
+		$lines = [[]];
+		foreach (explode("\n", $profile) as $line) {
+			if (count($matches = Safe::pregMatch('/^# (.+)$/', $line))) {
+				$titles []= $matches[1];
+				$lines []= [];
+			} elseif (trim($line) !== '') {
+				$lines[count($lines)-1] []= $line;
+			}
+		}
+		$blocks = [];
+		foreach ($titles as $i => $title) {
+			if (count($lines[$i]) === 0) {
+				continue;
+			}
+			$text = B::join($lines[$i], separator: B::br());
+			$blocks []= isset($title) ? B::section($title)->add($text) : B::p($text);
+		}
+		return B::document(...$blocks);
 	}
 }
