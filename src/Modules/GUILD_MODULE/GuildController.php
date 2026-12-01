@@ -114,7 +114,7 @@ class GuildController extends ModuleInstance {
 		options: [
 			'{c-name} logged off{?logoff-msg: - {logoff-msg}}{!logoff-msg:.}',
 		],
-		help: 'org_logon_message.txt'
+		help: 'org_logon_message.aoxml'
 	)]
 	public string $orgLogoffMessage = '{c-name} logged off{?logoff-msg: - {logoff-msg}}{!logoff-msg:.}';
 
@@ -129,7 +129,7 @@ class GuildController extends ModuleInstance {
 			'<on>+<end> {c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
 			'{name}{?level: :: {c-level}/{c-ai-level} {short-prof}}{?org: :: {c-org}} logged on{?admin-level: :: {c-admin-level}}{?main: :: {c-main}}{?logon-msg: :: {logon-msg}}',
 		],
-		help: 'org_logon_message.txt'
+		help: 'org_logon_message.aoxml'
 	)]
 	public string $orgLogonMessage = '{whois} logged on{?alt-list:. {alt-list}}{?logon-msg: - {logon-msg}}';
 

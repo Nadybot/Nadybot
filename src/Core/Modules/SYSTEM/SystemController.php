@@ -117,7 +117,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	/** Max chars for a window */
 	#[NCA\Setting\Number(
 		options: [4_500, 6_000, 7_500, 9_000, 10_500, 12_000],
-		help: 'max_blob_size.txt',
+		help: 'max_blob_size.aoxml',
 	)]
 	public int $maxBlobSize = 7_500;
 
@@ -195,7 +195,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 
 	#[NCA\Setup]
 	public function setup(): void {
-		$this->helpManager->register($this->moduleName, 'budatime', 'budatime.txt', AccessLevel::All, 'Format for budatime');
+		$this->helpManager->register($this->moduleName, 'budatime', 'budatime.aoxml', AccessLevel::All, 'Format for budatime');
 
 		$this->settingManager->save('version', BotRunner::getVersion());
 
@@ -591,7 +591,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		$json = JSON::export($config, \JSON_PRETTY_PRINT);
 		$context->reply(
 			B::window('Your config')
-				->add($json)
+				->add(B::pre($json))
 				->asDocument()
 		);
 	}
@@ -625,7 +625,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 				B::strong($newFilePath),
 				' as your new config file from then on:'
 			),
-			B::strong(trim($toml)),
+			B::pre(B::strong(trim($toml))),
 		);
 		$context->reply(
 			B::document('Your upgraded config for ', $window->link($newFilePath))

@@ -100,7 +100,7 @@ class AttacksController extends ModuleInstance {
 			...SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 		],
-		help: 'tower_victory_format.txt',
+		help: 'tower_victory_format.aoxml',
 	)]
 	public string $towerVictoryFormat = self::VICTORY_FMT_NORMAL;
 
@@ -115,7 +115,7 @@ class AttacksController extends ModuleInstance {
 			...SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 		],
-		help: 'site_abandoned_format.txt',
+		help: 'site_abandoned_format.aoxml',
 	)]
 	public string $siteAbandonedFormat = self::ABANDONED_FMT_NORMAL;
 
@@ -173,7 +173,7 @@ class AttacksController extends ModuleInstance {
 			...Playfield::EXAMPLE_TOKENS,
 			...SiteUpdate::EXAMPLE_TOKENS,
 		],
-		help: 'own_tower_hit_format.txt',
+		help: 'own_tower_hit_format.aoxml',
 	)]
 	public string $ownTowerHitFormat = '{tower-type} health reduced to <highlight>{tower-health}%<end> in {site-details}';
 
@@ -215,7 +215,7 @@ class AttacksController extends ModuleInstance {
 			...Playfield::EXAMPLE_TOKENS,
 			...SiteUpdate::EXAMPLE_TOKENS,
 		],
-		help: 'own_shield_disabled_format.txt',
+		help: 'own_shield_disabled_format.aoxml',
 	)]
 	public string $ownShieldDisabledFormat = '{att-name} ({?att-level:{c-att-level}/{c-att-ai-level} {c-att-short-prof}, }{c-att-org}) disabled the defense shield in {site-details}';
 

@@ -1,0 +1,80 @@
+This setting supports the use of conditionals and placeholders.
+You can use any of the defined placeholders with <strong>{token}</strong>.
+
+Tokens:
+
+<indent>
+	<strong>name</strong>: Name of the character
+	<strong>c-name</strong>: Highlighted name of the character
+	<strong>first-name</strong>: First name of the character
+	<strong>last-name</strong>: Last name of the character
+	<strong>level</strong>: The level
+	<strong>c-level</strong>: The bold level
+	<strong>ai-level</strong>: The AI level
+	<strong>c-ai-level</strong>: The green AI level
+	<strong>profession</strong>:
+	<strong>prof</strong>: The long name of the profession (e.g. Enforcer)
+	<strong>c-profession</strong>:
+	<strong>c-prof</strong>: The bold name of the profession
+	<strong>short-prof</strong>: Short name of the profession (e.g. Enf)
+	<strong>c-short-prof</strong>: Bold short name
+	<strong>org</strong>: The name of the org (if any)
+	<strong>c-org</strong>: Org name, colored by its faction
+	<strong>org-rank</strong>: Rank of the char in the org (Member, Officer, ...)
+	<strong>breed</strong>: Breed of the character
+	<strong>faction</strong>: Name of the faction (Neutral, Clan, Omni)
+	<strong>c-faction</strong>: Colored name of the faction
+	<strong>gender</strong>: Gender
+	<strong>channel-name</strong>: Either "the private channel" or "<myname/>"
+	<strong>whois</strong>: Short whois information with name, level, ai-level, prof, org and rank
+	<strong>main</strong>: Name of the main character. Only set if this is not the main
+	<strong>c-main</strong>: Bold name of the main character
+	<strong>nick</strong>: The nick name of the player (if set)
+	<strong>c-nick</strong>: The coloured nick name of the player (if set)
+	<strong>alt-of</strong>: The text "Alt of {c-main}", if this is not the main char
+	<strong>alt-list</strong>: The text "Alts of {c-main}" with a full list of the alts in a popup
+	<strong>access-level</strong>: Access level of the character
+	<strong>admin-level</strong>: The admin/raidleader level
+	<strong>c-admin-level</strong>: The colored admin/raidleader level as defined in the ONLINE_MODULE
+	<strong>logon-msg</strong>: The player-configured logon-message
+	<strong>logoff-msg</strong>: The player-configured logoff-message
+</indent>
+
+Conditions:
+
+<indent>
+	<strong>{?&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is set&gt;<strong>}</strong>
+	Example: <strong>{?org:{org-rank} of {c-org}}</strong>
+	Will only show '<strong>{org-rank} of {c-org}</strong>' if <strong>{org}</strong> is set.
+
+	<strong>{!&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is not set&gt;<strong>}</strong>
+	Example: <strong>{!org:Not in an org}</strong>
+	Will only show '<strong>Not in an org</strong>' if <strong>{org}</strong> is not set.
+
+	Example: <strong>{?org:{org-rank} of {c-org}}{!org:Not in an org}</strong>
+</indent>
+
+You can add color to the text by using <strong>&lt;color&gt;text&lt;end&gt;</strong>
+<strong>&lt;green&gt;online&lt;end&gt;</strong> becomes <green>online</green>.
+
+Supported are:
+
+<indent>
+	&lt;highlight&gt;: <strong>example</strong>
+	&lt;on&gt;: <on>example</on>
+	&lt;off&gt;: <off>example</off>
+	&lt;black&gt;:
+	&lt;white&gt;: <white>example</white>
+	&lt;yellow&gt;: <yellow>example</yellow>
+	&lt;blue&gt;: <blue>example</blue>
+	&lt;green&gt;: <green>example</green>
+	&lt;red&gt;: <red>example</red>
+	&lt;orange&gt;: <orange>example</orange>
+	&lt;grey&gt;: <grey>example</grey>
+	&lt;cyan&gt;: <cyan>example</cyan>
+	&lt;violet&gt;: <violet>example</violet>
+	&lt;neutral&gt;: <neutral>example</neutral>
+	&lt;omni&gt;: <omni>example</omni>
+	&lt;clan&gt;: <clan>example</clan>
+	&lt;unknown&gt;: <unknown>example</unknown>
+</indent>

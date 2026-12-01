@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core;
 
+use AO\Markup\{Build as B, Document};
 use Generator;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -32,6 +33,9 @@ class HelpManager {
 
 	#[NCA\Inject]
 	private Util $util;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	/** @var array<string,bool> */
 	private array $configuredHelp = [];
@@ -107,9 +111,24 @@ class HelpManager {
 	 * @param string $helpcmd The command for which we're searching help
 	 * @param string $char    The character name who is doing the search
 	 *
-	 * @return ?string `null` if not found or no access, otherwise the full help page
+	 * @return ?string `null` if not found or no access, otherwise the full help page as BBML
 	 */
 	public function find(string $helpcmd, string $char): ?string {
+		$document = $this->findDocument($helpcmd, $char);
+		return isset($document) ? $this->markup->bbml($document)[0] : null;
+	}
+
+	/**
+	 * Find a help topic by name if it exists and if the user has permissions to see it
+	 *
+	 * Help files ending in .aoxml are AoXml, all others are BBML.
+	 *
+	 * @param string $helpcmd The command for which we're searching help
+	 * @param string $char    The character name who is doing the search
+	 *
+	 * @return ?Document `null` if not found or no access, otherwise the full help page
+	 */
+	public function findDocument(string $helpcmd, string $char): ?Document {
 		$helpcmd = strtolower($helpcmd);
 		$settingsHelp = $this->db->table(Setting::getTable())
 			->where('name', $helpcmd)
@@ -128,21 +147,31 @@ class HelpManager {
 
 		$accessLevel = $this->accessManager->getAccessLevelForCharacter($char);
 
-		$output = '';
+		$parts = [];
 		$shown = [];
 		foreach ($data as $row) {
 			if (!isset($row->file) || isset($shown[$row->file])) {
 				continue;
 			}
 			if ($accessLevel->atLeast($row->access_level)) {
-				$output .= $this->configController->getAliasInfo($row->name);
-				$content = $this->fs->read($row->file);
-				$output .= trim($content) . "\n\n";
+				$aliases = $this->configController->getAliasInfo($row->name);
+				if ($aliases !== '') {
+					$parts []= $this->markup->importBbml($aliases);
+				}
+				$parts []= $this->readHelpFile($row->file);
 				$shown[$row->file] = true;
 			}
 		}
 
-		return ($output === '') ? null : $output;
+		return count($parts) ? B::document(...$parts) : null;
+	}
+
+	/** Read a help file: AoXml if it ends in .aoxml, BBML otherwise */
+	public function readHelpFile(string $file): Document {
+		$content = trim($this->fs->read($file));
+		return str_ends_with($file, '.aoxml')
+			? $this->markup->parse($content)
+			: $this->markup->importBbml($content);
 	}
 
 	/** Change the required access level for a help topic */

@@ -48,7 +48,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	/** Times to display timer alerts */
 	#[NCA\Setting\Text(
 		options: ['105s 150s 90s 120s 120s 120s 120s 120s 120s'],
-		help: 'city_wave_times.txt'
+		help: 'city_wave_times.aoxml'
 	)]
 	public string $cityWaveTimes = '105s 150s 90s 120s 120s 120s 120s 120s 120s';
 

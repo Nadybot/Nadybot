@@ -42,7 +42,7 @@ class NickController extends ModuleInstance {
 			'nick' => 'Nickname',
 			'main' => 'Mainname',
 		],
-		help: 'nick_format.txt',
+		help: 'nick_format.aoxml',
 	)]
 	public string $nickFormat = '<i>{nick}</i>';
 

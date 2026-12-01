@@ -210,7 +210,7 @@ class NotumWarsController extends ModuleInstance {
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 		],
-		help: 'gas_change_format.txt',
+		help: 'gas_change_format.aoxml',
 	)]
 	public string $gasChangeFormat = '{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}';
 
@@ -238,7 +238,7 @@ class NotumWarsController extends ModuleInstance {
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 		],
-		help: 'site_goes_cold_format.txt',
+		help: 'site_goes_cold_format.aoxml',
 	)]
 	public string $siteGoesColdFormat = '{c-site-short} is now <red>cold<end> [{details}]';
 
@@ -270,7 +270,7 @@ class NotumWarsController extends ModuleInstance {
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 		],
-		help: 'site_goes_cold_format.txt',
+		help: 'site_goes_cold_format.aoxml',
 	)]
 	public string $siteGoesHotFormat = '{c-site-short} is now <green>hot<end> [{details}]';
 
@@ -296,7 +296,7 @@ class NotumWarsController extends ModuleInstance {
 			'{c-site-short} {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} planted by {c-site-org-name} [{details}]',
 			'<highlight>{site-short}<end> {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} planted by {c-site-org-name} [{details}]',
 		],
-		help: 'site_planted_format.txt',
+		help: 'site_planted_format.aoxml',
 	)]
 	public string $sitePlantedFormat = '{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) planted [{details}]';
 
@@ -322,7 +322,7 @@ class NotumWarsController extends ModuleInstance {
 			'{c-site-short} (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
 			'<highlight>{site-short}<end> (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
 		],
-		help: 'site_destroyed_format.txt',
+		help: 'site_destroyed_format.aoxml',
 	)]
 	public string $siteDestroyedFormat = '{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) destroyed [{details}]';
 
@@ -350,7 +350,7 @@ class NotumWarsController extends ModuleInstance {
 			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {c-tower-delta} {tower-type}',
 			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {c-site-num-turrets}, {c-site-num-conductors}',
 		],
-		help: 'site_tower_change_format.txt',
+		help: 'site_tower_change_format.aoxml',
 	)]
 	public string $siteTowerChangeFormat = '{c-site-short} {tower-type}s {c-tower-delta} [{details}]';
 

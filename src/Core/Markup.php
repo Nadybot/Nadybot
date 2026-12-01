@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core;
 
-use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, DefaultTimeFormatter, LinkResolver, PlaceholderProvider, RenderContext, TemplateLinkResolver};
 use AO\Markup\Export\{
 	AnsiExporter,
@@ -130,18 +130,31 @@ final class Markup {
 		if ($trimmed === '') {
 			return $message;
 		}
-		$separator = ($trimmed === $prefix) ? null : ' ';
-		$prefixDoc = $this->importBbml($trimmed);
-		$first = $prefixDoc->body->children[0] ?? null;
-		// A prefix that is more than one line of text, or that has windows,
-		// cannot be put in front of a line, so it becomes a block of its own
-		if (count($prefixDoc->body->children) !== 1
-			|| count($prefixDoc->windows) > 0
+		$inline = $this->inlineBbml($trimmed);
+		if (!isset($inline)) {
+			// A prefix that is more than one line of text, or that has windows,
+			// cannot be put in front of a line, so it becomes a block of its own
+			return B::document($this->importBbml($trimmed), $message);
+		}
+		return B::prepend($message, $inline, ($trimmed === $prefix) ? null : ' ');
+	}
+
+	/**
+	 * Import a BBML snippet as inline content, e.g. a description to put on a line
+	 *
+	 * @return null|InlineContent The content, or `null` if the snippet is more than
+	 *                            one line of text or has popups
+	 */
+	public function inlineBbml(string $bbml): ?InlineContent {
+		$document = $this->importBbml($bbml);
+		$first = $document->body->children[0] ?? null;
+		if (count($document->body->children) !== 1
+			|| count($document->windows) > 0
 			|| !($first instanceof Paragraph || $first instanceof Preformatted)
 		) {
-			return B::document($prefixDoc, $message);
+			return null;
 		}
-		return B::prepend($message, new Fragment(...$first->children), $separator);
+		return new Fragment(...$first->children);
 	}
 
 	/** Parse AoXML into a document */

@@ -221,6 +221,24 @@ class MarkupTest extends TestCase {
 		$this->assertSame($message, $this->markup->prependBbml($message, ' '));
 	}
 
+	// ─── inlineBbml() ───────────────────────────────────────────
+
+	#[Test]
+	public function inlineBbmlStaysOnTheLine(): void {
+		$inline = $this->markup->inlineBbml('Lets you use <symbol>o instead of <i>online</i>');
+		$this->assertNotNull($inline);
+		$this->assertSame(
+			['topic: Lets you use !o instead of <i>online</i>'],
+			$this->markup->aoml(B::text('topic: ', $inline))
+		);
+	}
+
+	#[Test]
+	public function inlineBbmlRejectsSeveralParagraphsAndPopups(): void {
+		$this->assertNull($this->markup->inlineBbml("one\n\ntwo"));
+		$this->assertNull($this->markup->inlineBbml('<a href="text://x">popup</a>'));
+	}
+
 	// ─── dates ──────────────────────────────────────────────────
 
 	#[Test]

@@ -182,7 +182,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			'{name}{?level: :: {c-level}/{c-ai-level} {short-prof}}{?org: :: {c-org}} joined us{?admin-level: :: {c-admin-level}}{?main: :: {c-main}}',
 			'{c-name}{?level: ({c-level}/{c-ai-level} {c-faction} {c-profession}{?org:, <highlight>{org}<end>})} has joined <myname>{?main: (alt of {main})}',
 		],
-		help: 'priv_join_message.txt'
+		help: 'priv_join_message.aoxml'
 	)]
 	public string $privJoinMessage = '{whois} has joined {channel-name}. {alt-list}';
 
@@ -193,7 +193,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			'{c-name}{?main: ({main})} has left {channel-name}.',
 			'<off>-<end> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
 		],
-		help: 'priv_join_message.txt'
+		help: 'priv_join_message.aoxml'
 	)]
 	public string $privLeaveMessage = '{c-name} has left {channel-name}.';
 
@@ -207,7 +207,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			'<link>Welcome to <myname></link>!',
 			'Welcome to <myname>! Here is some <link>information to get you started</link>.',
 		],
-		help: 'welcome_msg.txt'
+		help: 'welcome_msg.aoxml'
 	)]
 	public string $welcomeMsgString = '<link>Welcome to <myname></link>!';
 

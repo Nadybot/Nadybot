@@ -6,6 +6,7 @@ use function Safe\strtotime;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\{Build as B, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -17,7 +18,6 @@ use Nadybot\Core\{
 	ModuleInstance,
 	QueryBuilder,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\WEBSERVER_MODULE\{
@@ -61,10 +61,10 @@ class AuditController extends ModuleInstance {
 	#[NCA\Help\Example('<symbol>audit action=action=invite,join,leave after=2021-08-01 20:17:55 CEST')]
 	public function auditListCommand(CmdContext $context, ?string $filter): void {
 		if (!$this->auditEnabled) {
-			$context->reply(
-				'Security auditing is currently disabled. In order to enable it, use '.
-				"'<highlight><symbol>settings save audit_enabled 1<end>'."
-			);
+			$context->reply(B::format(
+				'Security auditing is currently disabled. In order to enable it, use {command}.',
+				command: B::cmd('settings save audit_enabled 1'),
+			));
 			return;
 		}
 		$query = $this->db->table(Audit::getTable())
@@ -82,7 +82,7 @@ class AuditController extends ModuleInstance {
 		}
 		$data = $query->asObj(Audit::class);
 		if ($data->isEmpty()) {
-			$context->reply('No audit data found.');
+			$context->reply(B::format('No audit data found.'));
 			return;
 		}
 
@@ -90,21 +90,28 @@ class AuditController extends ModuleInstance {
 		if ($data->count() > $params['limit']) {
 			$data->pop();
 		}
-		$lines = $data->map(static function (Audit $audit): string {
-			$audit->actee = isset($audit->actee) ? " -&gt; {$audit->actee}" : '';
-			return '<tab>' . $audit->time->format('Y-m-d H:i:s e').
-				" <highlight>{$audit->actor}<end>{$audit->actee} ".
-				"<highlight>{$audit->action->value}<end> {$audit->value}";
-		});
-		$blob = "<header2>Matching entries<end>\n" . $lines->join("\n");
-		if (isset($links->prev) || isset($links->next)) {
-			$blob .= "\n\n".
-				(isset($links->prev) ? "[{$links->prev}] " : '').
-				(isset($links->next) ? "[{$links->next}]" : '');
+		$entries = B::ul();
+		foreach ($data as $audit) {
+			$entries->addItem(B::format(
+				'{time} <strong>{actor}</strong>{actee} <strong>{action}</strong> {value}',
+				// Audits need the seconds and the time zone, so this is not B::datetime()
+				time: $audit->time->format('Y-m-d H:i:s e'),
+				actor: $audit->actor,
+				actee: isset($audit->actee) ? " -> {$audit->actee}" : null,
+				action: $audit->action->value,
+				value: $audit->value,
+			));
 		}
-		$msg = 'Audit entries (' . $lines->count() . ')';
-		$msg = Text::makeBlob($msg, $blob);
-		$context->reply($msg);
+		$window = B::window("Audit entries ({$data->count()})")
+			->add(B::section('Matching entries')->add($entries));
+		$navigation = array_values(array_filter([$links->prev, $links->next]));
+		if (count($navigation)) {
+			$window->add(B::p(B::join(
+				array_map(static fn (InlineContent $link): InlineContent => B::text('[', $link, ']'), $navigation),
+				separator: ' ',
+			)));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Query entries from the audit log */
@@ -187,8 +194,12 @@ class AuditController extends ModuleInstance {
 		return ApiResponse::create($query->asObjArr(Audit::class));
 	}
 
-	/** @param array<mixed> $params */
-	protected function parseParams(QueryBuilder $query, string $args, array &$params): ?string {
+	/**
+	 * @param array<mixed> $params
+	 *
+	 * @return null|InlineContent An error message, or `null` if all parameters are valid
+	 */
+	protected function parseParams(QueryBuilder $query, string $args, array &$params): ?InlineContent {
 		$keys = [
 			'limit', 'offset', 'before', 'after', 'actor', 'actee', 'action',
 		];
@@ -197,14 +208,14 @@ class AuditController extends ModuleInstance {
 		$params['limit'] ??= '50';
 		$limit = $params['limit'];
 		if (!is_string($limit) || !ctype_digit($limit)) {
-			return '<highlight>limit<end> must be a number.';
+			return B::format('<kbd>limit</kbd> must be a number.');
 		}
 		$query->limit((int)$limit + 1);
 
 		$params['offset'] ??= '0';
 		$offset = $params['offset'];
 		if (!is_string($offset) || !ctype_digit($offset)) {
-			return '<highlight>offset<end> must be a number.';
+			return B::format('<kbd>offset</kbd> must be a number.');
 		}
 		$query->offset((int)$offset);
 
@@ -213,7 +224,7 @@ class AuditController extends ModuleInstance {
 			try {
 				$before = strtotime($before);
 			} catch (DatetimeException) {
-				return '<highlight>before<end> must be a date and/or time.';
+				return B::format('<kbd>before</kbd> must be a date and/or time.');
 			}
 			$params['before'] = (new DateTimeImmutable())->setTimestamp($before)->format("Y-m-d\TH:i:s e");
 			$query->where('time', '<=', $before);
@@ -224,7 +235,7 @@ class AuditController extends ModuleInstance {
 			try {
 				$after = strtotime($after);
 			} catch (DatetimeException) {
-				return '<highlight>after<end> must be a date and/or time.';
+				return B::format('<kbd>after</kbd> must be a date and/or time.');
 			}
 			$params['after'] = (new DateTimeImmutable())->setTimestamp($after)->format("Y-m-d\TH:i:s e");
 			$query->where('time', '>=', $after);
@@ -262,7 +273,7 @@ class AuditController extends ModuleInstance {
 				array_keys($prevParams),
 				array_values($prevParams)
 			));
-			$result->prev = Text::makeChatcmd('&lt; prev', "/tell <myname> audit {$cmdArgs}");
+			$result->prev = B::cmd("audit {$cmdArgs}", '< prev');
 		}
 		if ($data->count() > (int)$params['limit']) {
 			$nextParams = $params;
@@ -274,7 +285,7 @@ class AuditController extends ModuleInstance {
 				array_keys($nextParams),
 				array_values($nextParams)
 			));
-			$result->next = Text::makeChatcmd('next &gt;', "/tell <myname> audit {$cmdArgs}");
+			$result->next = B::cmd("audit {$cmdArgs}", 'next >');
 		}
 		return $result;
 	}

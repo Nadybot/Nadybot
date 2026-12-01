@@ -1,0 +1,34 @@
+This setting supports the use of conditionals and placeholders.
+You can use any of the defined placeholders with <strong>{token}</strong>.
+
+Tokens:
+
+<indent>
+	<strong>main</strong>: Name of the main character. Always set
+	<strong>nick</strong>: The nick name of the player. Always set
+</indent>
+
+You can also add color to the text by using <strong>&lt;color&gt;text&lt;end&gt;</strong>
+<strong>&lt;green&gt;{main}&lt;end&gt;</strong> becomes <green>Main character</green>.
+
+Supported are:
+
+<indent>
+	&lt;highlight&gt;: <strong>example</strong>
+	&lt;on&gt;: <on>example</on>
+	&lt;off&gt;: <off>example</off>
+	&lt;black&gt;:
+	&lt;white&gt;: <white>example</white>
+	&lt;yellow&gt;: <yellow>example</yellow>
+	&lt;blue&gt;: <blue>example</blue>
+	&lt;green&gt;: <green>example</green>
+	&lt;red&gt;: <red>example</red>
+	&lt;orange&gt;: <orange>example</orange>
+	&lt;grey&gt;: <grey>example</grey>
+	&lt;cyan&gt;: <cyan>example</cyan>
+	&lt;violet&gt;: <violet>example</violet>
+	&lt;neutral&gt;: <neutral>example</neutral>
+	&lt;omni&gt;: <omni>example</omni>
+	&lt;clan&gt;: <clan>example</clan>
+	&lt;unknown&gt;: <unknown>example</unknown>
+</indent>

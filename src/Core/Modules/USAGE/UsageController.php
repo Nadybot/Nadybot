@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\USAGE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	BotRunner,
@@ -18,7 +19,6 @@ use Nadybot\Core\{
 	ParamClass\PCharacter,
 	ParamClass\PDuration,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\SettingMode,
 	Types\Status,
@@ -81,8 +81,7 @@ class UsageController extends ModuleInstance {
 		if (isset($duration)) {
 			$time = $duration->toSecs();
 			if ($time === 0) {
-				$msg = 'Please enter a valid time.';
-				$context->reply($msg);
+				$context->reply(B::format('Please enter a valid time.'));
 				return;
 			}
 		}
@@ -100,17 +99,20 @@ class UsageController extends ModuleInstance {
 		$data = $query->asObj(CommandUsageStats::class);
 		$count = $data->count();
 
-		if ($count > 0) {
-			$blob = '';
-			foreach ($data as $row) {
-				$blob .= Text::alignNumber($row->count, 3) . " <highlight>{$row->command}<end>\n";
-			}
-
-			$msg = Text::makeBlob("Usage for {$character} - {$timeString} ({$count})", $blob);
-		} else {
-			$msg = "No usage statistics found for <highlight>{$character}<end>.";
+		if ($count === 0) {
+			$context->reply(B::format(
+				'No usage statistics found for <kbd>{character}</kbd>.',
+				character: $character(),
+			));
+			return;
 		}
-		$context->reply($msg);
+		$commands = B::dl()->ddFirst();
+		foreach ($data as $row) {
+			$commands->addField($row->command, $row->count);
+		}
+		$context->reply(
+			B::window("Usage for {$character} - {$timeString} ({$count})")->add($commands)->asDocument()
+		);
 	}
 
 	/** Show usage stats for the past 7 days or &lt;duration&gt; for a given command */
@@ -125,8 +127,7 @@ class UsageController extends ModuleInstance {
 		if (isset($duration)) {
 			$time = $duration->toSecs();
 			if ($time === 0) {
-				$msg = 'Please enter a valid time.';
-				$context->reply($msg);
+				$context->reply(B::format('Please enter a valid time.'));
 				return;
 			}
 		}
@@ -145,17 +146,17 @@ class UsageController extends ModuleInstance {
 			->asObj(PlayerUsageStats::class);
 		$count = $data->count();
 
-		if ($count > 0) {
-			$blob = '';
-			foreach ($data as $row) {
-				$blob .= Text::alignNumber($row->count, 3) . " <highlight>{$row->sender}<end>\n";
-			}
-
-			$msg = Text::makeBlob("Usage for {$cmd} - {$timeString} ({$count})", $blob);
-		} else {
-			$msg = "No usage statistics found for <highlight>{$cmd}<end>.";
+		if ($count === 0) {
+			$context->reply(B::format('No usage statistics found for <kbd>{command}</kbd>.', command: $cmd));
+			return;
 		}
-		$context->reply($msg);
+		$senders = B::dl()->ddFirst();
+		foreach ($data as $row) {
+			$senders->addField($row->sender, $row->count);
+		}
+		$context->reply(
+			B::window("Usage for {$cmd} - {$timeString} ({$count})")->add($senders)->asDocument()
+		);
 	}
 
 	/** Show the internal usage data that used to be sent to the Budabot stats server */
@@ -165,9 +166,11 @@ class UsageController extends ModuleInstance {
 		#[NCA\Parameter\Str('info')] string $action
 	): void {
 		$info = $this->getUsageInfo(time() - 7*24*3_600, time());
-		$blob = JSON::export($info, \JSON_PRETTY_PRINT);
-		$msg = Text::makeBlob('Collected usage info', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Collected usage info')
+				->add(B::pre(JSON::export($info, \JSON_PRETTY_PRINT)))
+				->asDocument()
+		);
 	}
 
 	/** Show usage stats for the past 7 days or &lt;duration&gt; */
@@ -177,8 +180,7 @@ class UsageController extends ModuleInstance {
 		if (isset($duration)) {
 			$time = $duration->toSecs();
 			if ($time === 0) {
-				$msg = 'Please enter a valid time.';
-				$context->reply($msg);
+				$context->reply(B::format('Please enter a valid time.'));
 				return;
 			}
 		}
@@ -197,11 +199,10 @@ class UsageController extends ModuleInstance {
 
 		$data = $query->asObj(ChannelUsageStats::class);
 
-		$blob = "<header2>Channel Usage<end>\n";
+		$channels = B::dl();
 		foreach ($data as $row) {
-			$blob .= "<tab>Number of commands executed in {$row->channel}: <highlight>{$row->count}<end>\n";
+			$channels->addField("Number of commands executed in {$row->channel}", $row->count);
 		}
-		$blob .= "\n";
 
 		// most used commands
 		$query = $this->db->table(Usage::getTable())
@@ -214,11 +215,9 @@ class UsageController extends ModuleInstance {
 
 		$data = $query->asObj(CommandUsageStats::class);
 
-		$blob .= "<header2>{$limit} Most Used Commands<end>\n";
+		$commands = B::dl()->ddFirst();
 		foreach ($data as $row) {
-			$commandLink = Text::makeChatcmd($row->command, "/tell <myname> usage cmd {$row->command}");
-			$blob .= '<tab>' . Text::alignNumber($row->count, 3).
-				" {$commandLink}\n";
+			$commands->addField(B::cmd("usage cmd {$row->command}", $row->command), $row->count);
 		}
 
 		// users who have used the most commands
@@ -231,15 +230,20 @@ class UsageController extends ModuleInstance {
 		$data = $query->selectRaw($query->colFunc('COUNT', 'sender', 'count'))
 			->asObj(PlayerUsageStats::class);
 
-		$blob .= "\n<header2>{$limit} Most Active Users<end>\n";
+		$users = B::dl()->ddFirst();
 		foreach ($data as $row) {
-			$senderLink = Text::makeChatcmd($row->sender, "/tell <myname> usage player {$row->sender}");
-			$blob .= '<tab>' . Text::alignNumber($row->count, 3).
-				" {$senderLink}\n";
+			$users->addField(B::cmd("usage player {$row->sender}", $row->sender), $row->count);
 		}
 
-		$msg = Text::makeBlob("Usage Statistics - {$timeString}", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Usage Statistics - {$timeString}")
+				->add(
+					B::section('Channel Usage')->add($channels),
+					B::section("{$limit} Most Used Commands")->add($commands),
+					B::section("{$limit} Most Active Users")->add($users),
+				)
+				->asDocument()
+		);
 	}
 
 	/**

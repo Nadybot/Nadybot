@@ -280,7 +280,7 @@ class WorldBossController extends ModuleInstance {
 			'{c-mob-name} will spawn in {c-next-spawn}.',
 			'{c-mob-name} will spawn in {c-next-spawn}{?immortal: and stay immortal for {c-immortal}}.',
 		],
-		help: 'will_spawn_text.txt',
+		help: 'will_spawn_text.aoxml',
 		exampleValues: [
 			'c-mob-name' => '<highlight>Tarasque<end>',
 			'mob-name' => 'Tarasque',
@@ -298,7 +298,7 @@ class WorldBossController extends ModuleInstance {
 			'{c-mob-name} should spawn any time now.',
 			'{c-mob-name} should spawn any time now{?immortal: and will be immortal for {c-immortal}}.',
 		],
-		help: 'should_spawn_text.txt',
+		help: 'should_spawn_text.aoxml',
 		exampleValues: [
 			'c-mob-name' => '<highlight>Tarasque<end>',
 			'mob-name' => 'Tarasque',
@@ -315,7 +315,7 @@ class WorldBossController extends ModuleInstance {
 			'{c-mob-name} has spawned.',
 			'{c-mob-name} has spawned{?immortal: and will be vulnerable in {c-immortal}}.',
 		],
-		help: 'has_spawned_text.txt',
+		help: 'has_spawned_text.aoxml',
 		exampleValues: [
 			'c-mob-name' => '<highlight>Tarasque<end>',
 			'mob-name' => 'Tarasque',
@@ -331,7 +331,7 @@ class WorldBossController extends ModuleInstance {
 		options: [
 			'{c-mob-name} should no longer be immortal.',
 		],
-		help: 'should_vulnerable_text.txt',
+		help: 'should_vulnerable_text.aoxml',
 		exampleValues: [
 			'c-mob-name' => '<highlight>Tarasque<end>',
 			'mob-name' => 'Tarasque',
@@ -344,7 +344,7 @@ class WorldBossController extends ModuleInstance {
 		options: [
 			'{c-mob-name} is no longer immortal.',
 		],
-		help: 'is_vulnerable_text.txt',
+		help: 'is_vulnerable_text.aoxml',
 		exampleValues: [
 			'c-mob-name' => '<highlight>Tarasque<end>',
 			'mob-name' => 'Tarasque',

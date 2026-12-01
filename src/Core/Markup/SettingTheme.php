@@ -62,6 +62,11 @@ final class SettingTheme implements Theme {
 		return $this->default->linkColor();
 	}
 
+	/** Colour of the bar in front of every line of a <quote> (game, ANSI) */
+	public function quoteColor(): string {
+		return $this->default->quoteColor();
+	}
+
 	/** The `#RRGGBB` of the first colour in $setting, or `null` */
 	private function hex(?string $setting): ?string {
 		if (!isset($setting) || !count($matches = Safe::pregMatch('/#([A-Fa-f0-9]{6})/', $setting))) {

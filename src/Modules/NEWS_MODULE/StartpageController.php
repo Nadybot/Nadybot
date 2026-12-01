@@ -63,7 +63,7 @@ class StartpageController extends ModuleInstance {
 	public string $startpageLayout = '';
 
 	/** The message when sending the startpage to people */
-	#[NCA\Setting\Text(help: 'startpage_startmsg.txt')]
+	#[NCA\Setting\Text(help: 'startpage_startmsg.aoxml')]
 	public string $startpageStartmsg = 'Welcome, {name}!';
 
 	/** When to show non-org-members the startpage */

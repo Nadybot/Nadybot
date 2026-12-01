@@ -69,7 +69,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 	/** Times to display gaubuff timer alerts */
 	#[NCA\Setting\Text(
 		options: ['30m 10m'],
-		help: 'gau_times.txt',
+		help: 'gau_times.aoxml',
 	)]
 	public string $gaubuffTimes = '30m 10m';
 
@@ -86,7 +86,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		options: [
 			'{c-side} Gauntlet buff runs out in {c-duration}.',
 		],
-		help: 'gauntlet_expiry_warning.txt',
+		help: 'gauntlet_expiry_warning.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
 			'c-side' => '<clan>Clan<end>',
@@ -101,7 +101,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		options: [
 			'{c-side} Gauntlet buff <highlight>expired<end>.',
 		],
-		help: 'gauntlet_expired_notification.txt',
+		help: 'gauntlet_expired_notification.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
 			'c-side' => '<clan>Clan<end>',
@@ -115,7 +115,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 			'Gauntletbuff timer for {c-side} has been set and expires at {c-expiry}.',
 			'Gauntletbuff timer for {c-side} has been set and expires in {c-duration}.',
 		],
-		help: 'gauntlet_set_notification.txt',
+		help: 'gauntlet_set_notification.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
 			'c-side' => '<clan>Clan<end>',

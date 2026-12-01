@@ -1,0 +1,96 @@
+This setting supports the use of conditionals and placeholders.
+You can use any of the defined placeholders with <strong>{token}</strong>.
+
+Tokens:
+
+<indent>
+	<strong>tower-health</strong>: The current percentage of tower health as a number 25, 50 or 75
+	<strong>tower-type</strong>: The tower-type, e.g. Control Tower - Neutral
+	<strong>site-details</strong>: A link to details about the site being attacked as name of the site
+	<strong>att-name</strong>: Name of the attacker
+	<strong>c-att-name</strong>: Colorized name of the attacker
+	<strong>att-first-name</strong>*: The first name of the attacker
+	<strong>att-last-name</strong>*: The last name of the attacker
+	<strong>att-level</strong>*: The current level of the attacker
+	<strong>c-att-level</strong>*: The colored, current level of the attacker
+	<strong>att-ai-level</strong>*: The current AI-level of the attacker
+	<strong>c-att-ai-level</strong>*: The colored current AI-level of the attacker
+	<strong>att-prof</strong>*: The profession of the attacker
+	<strong>c-att-prof</strong>*: The colored profession of the attacker
+	<strong>att-profession</strong>*: The profession of the attacker
+	<strong>c-att-profession</strong>*: The colored profession of the attacker
+	<strong>att-org</strong>*: The name of the attacker's org
+	<strong>c-att-org</strong>*: The colored name of the attacker's org
+	<strong>att-org-rank</strong>*: The attacker's org rank
+	<strong>att-breed</strong>*: The attacker's breed
+	<strong>c-att-breed</strong>*: The colored attacker's breed
+	<strong>att-faction</strong>*: The attacker's faction
+	<strong>c-att-faction</strong>*: The colored attacker's faction
+	<strong>att-gender</strong>*: The attacker's gender
+	<strong>att-whois</strong>*: The attacker's whois information (as on !whois)
+	<strong>att-short-prof</strong>*: The attacker's short profession name
+	<strong>c-att-short-prof</strong>*: The colored attacker's short profession name
+	<strong>pf-long</strong>: The long name of the playfield where the site is
+	<strong>pf-short</strong>: The short name of the playfield where the site os
+	<strong>pf-id</strong>: The numeric playfield ID where the site is
+	<strong>site-pf-id</strong>*: The numeric playfield ID where the site is
+	<strong>site-id</strong>*: The site number (1 to 12)
+	<strong>site-nr</strong>*: The site number (1 to 12)
+	<strong>site-number</strong>*: The site number (1 to 12)
+	<strong>site-min-ql</strong>*: The minimum QL of towers you can place on the site
+	<strong>site-max-ql</strong>*: The maximum QL of towers you can place on the site
+	<strong>site-name</strong>*: The long name of the site
+	<strong>site-num-conductors</strong>*: The current number of conductors on the site
+	<strong>site-num-turrets</strong>*: The current number of turrets on the site
+	<strong>site-num-cts</strong>*: Always 1
+	<strong>site-gas</strong>*: The current gas of the site
+	<strong>c-site-gas</strong>*: The colored current gas of the site
+	<strong>site-faction</strong>*: The faction currently owning the site
+	<strong>c-site-faction</strong>*: The colored name of the faction currently owning the site
+	<strong>site-org-id</strong>*: The org ID of the org owning the site
+	<strong>site-org-name</strong>*: The name of the org owning the site
+	<strong>c-site-org-name</strong>*: The colored org name of the org owning the site
+	<strong>site-plant-time</strong>*: The exact date and time the site was planted
+	<strong>site-ct-ql</strong>*: The QL of the planted CT
+</indent>
+
+Tokens with a <strong>*</strong> are not always available
+
+Conditions:
+
+<indent>
+	<strong>{?&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is set&gt;<strong>}</strong>
+	Example: <strong>{?site-ct-ql:The CT is QL {site-ct-ql}}</strong>
+	Will only show '<strong>The CT isQL {site-ct-ql}</strong>' if <strong>{site-ct-ql}</strong> is set.
+
+	<strong>{!&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is not set&gt;<strong>}</strong>
+	Example: <strong>{!site-ct-ql:Unplanted}</strong>
+	Will only show '<strong>Unplanted</strong>' if <strong>{site-ct-ql}</strong> is not set.
+
+	Example: The site is <strong>{?site-ct-ql:QL {site-ct-ql}}{!site-ct-ql:unplanted}</strong>
+</indent>
+
+You can add color to the text by using <strong>&lt;color&gt;text&lt;end&gt;</strong>
+<strong>&lt;green&gt;online&lt;end&gt;</strong> becomes <green>online</green>.
+
+Supported are:
+
+<indent>
+	&lt;highlight&gt;: <strong>example</strong>
+	&lt;on&gt;: <on>example</on>
+	&lt;off&gt;: <off>example</off>
+	&lt;black&gt;:
+	&lt;white&gt;: <white>example</white>
+	&lt;yellow&gt;: <yellow>example</yellow>
+	&lt;blue&gt;: <blue>example</blue>
+	&lt;green&gt;: <green>example</green>
+	&lt;red&gt;: <red>example</red>
+	&lt;orange&gt;: <orange>example</orange>
+	&lt;grey&gt;: <grey>example</grey>
+	&lt;cyan&gt;: <cyan>example</cyan>
+	&lt;violet&gt;: <violet>example</violet>
+	&lt;neutral&gt;: <neutral>example</neutral>
+	&lt;omni&gt;: <omni>example</omni>
+	&lt;clan&gt;: <clan>example</clan>
+	&lt;unknown&gt;: <unknown>example</unknown>
+</indent>

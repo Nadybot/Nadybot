@@ -2,6 +2,8 @@
 
 namespace Nadybot\Core\Modules\COLORS;
 
+use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Builder\ContainerBuilder;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -18,7 +20,6 @@ use Nadybot\Core\{
 	Modules\MESSAGES\MessageHubController,
 	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 };
 use Nadylib\Type;
@@ -101,21 +102,11 @@ class ColorsController extends ModuleInstance {
 	#[NCA\HandlesCommand('theme')]
 	public function cmdThemeList(CmdContext $context): void {
 		$themes = $this->getThemeList();
-		$blobs = [];
+		$list = B::ul();
 		foreach ($themes as $theme) {
-			$link = '[' . Text::makeChatcmd(
-				'apply',
-				"/tell <myname> theme apply {$theme->name}"
-			) . ']';
-			if ($this->isThemeActive($theme)) {
-				$link = '<black>[apply]<end>';
-			}
-			$blobs []= "{$link} <highlight>{$theme->name}<end>: {$theme->description}";
+			$list->addItem($this->renderTheme($theme));
 		}
-		$blob = implode("\n<pagebreak>", $blobs);
-		$count = count($themes);
-		$msg = Text::makeBlob("Themes ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(B::window('Themes (' . count($themes) . ')')->add($list)->asDocument());
 	}
 
 	/** Get a preview of all color themes for the bot */
@@ -125,19 +116,16 @@ class ColorsController extends ModuleInstance {
 		#[Str('preview')] string $action,
 	): void {
 		$themes = $this->getThemeList();
-		$blobs = [];
+		$window = B::window('Themes (' . count($themes) . ')');
+		$first = true;
 		foreach ($themes as $theme) {
-			$link = Text::makeChatcmd(
-				'apply',
-				"/tell <myname> theme apply {$theme->name}"
-			);
-			$blobs []= "[{$link}] <highlight>{$theme->name}<end>: {$theme->description}\n".
-				"<tab><grey>|<end>\n<tab><grey>|<end> " . implode("\n<tab><grey>|<end> ", explode("\n", $this->getThemePreview($theme)));
+			if (!$first) {
+				$window->add(B::pagebreak());
+			}
+			$first = false;
+			$window->add(B::p($this->renderTheme($theme)), $this->getThemePreview($theme));
 		}
-		$blob = implode("\n\n<pagebreak>", $blobs);
-		$count = count($themes);
-		$msg = Text::makeBlob("Themes ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Apply a color theme for the bot */
@@ -167,11 +155,11 @@ class ColorsController extends ModuleInstance {
 				throw new Exception('Theme not found.');
 			}
 		} catch (Exception $e) {
-			$context->reply("No theme <highlight>{$themeName}<end> found.");
+			$context->reply(B::format('No theme <kbd>{theme}</kbd> found.', theme: $themeName));
 			return;
 		}
 		$this->applyTheme($theme);
-		$context->reply("Theme changed to <highlight>{$themeName}<end>.");
+		$context->reply(B::format('Theme changed to <strong>{theme}</strong>.', theme: $themeName));
 	}
 
 	/** @return Collection<int,Theme> */
@@ -231,28 +219,43 @@ class ColorsController extends ModuleInstance {
 	}
 
 	/** Get a rendered preview of a theme */
-	private function getThemePreview(Theme $theme): string {
-		$blob = "<font color={$theme->window_color}>".
-			"<header>Page header<end>\n".
-			"\n".
-			"<header2>Section<end>\n".
-			"<tab>Some text explaining <highlight>things<end> regarding lorem ipsum\n".
-			"<tab>or something else. It's <highlight>really<end> important.".
-			'<end>';
-		$blob = str_replace(
-			[
-				'<header>',
-				'<header2>',
-				'<highlight>',
-			],
-			[
-				"<font color={$theme->header_color}>",
-				"<font color={$theme->header2_color}>",
-				"<font color={$theme->highlight_color}>",
-			],
-			$blob
+	/**
+	 * A theme as one line: the link to apply it, its name and its description
+	 *
+	 * The link of the active theme is invisible, but keeps its width.
+	 */
+	private function renderTheme(Theme $theme): InlineContent {
+		$active = $this->isThemeActive($theme);
+		return B::format(
+			'{apply} <strong>{name}</strong>: {description}',
+			apply: $active
+				? B::cmd("theme apply {$theme->name}", '[apply]', unavailable: true)
+				: B::text('[', B::cmd("theme apply {$theme->name}", 'apply'), ']'),
+			name: $theme->name,
+			description: $theme->description,
 		);
-		return $blob;
+	}
+
+	/** A small sample window in the colours of the theme, set off as a quote */
+	private function getThemePreview(Theme $theme): ContainerBuilder {
+		$window = $theme->window_color ?? '#FFFFFF';
+		$highlight = static fn (string $text): InlineContent => isset($theme->highlight_color)
+			? B::color($theme->highlight_color, $text)
+			: B::strong($text);
+		return B::quote(
+			B::p(B::color($theme->header_color ?? $window, 'Page header')),
+			B::p(B::color($theme->header2_color ?? $window, 'Section')),
+			B::indent(B::p(B::color(
+				$window,
+				'Some text explaining ',
+				$highlight('things'),
+				' regarding lorem ipsum',
+				B::br(),
+				"or something else. It's ",
+				$highlight('really'),
+				' important.',
+			))),
+		);
 	}
 
 	private function setRoutedSysColor(string $color): bool {

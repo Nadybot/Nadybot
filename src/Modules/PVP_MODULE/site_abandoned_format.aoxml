@@ -1,0 +1,67 @@
+This setting supports the use of conditionals and placeholders.
+You can use any of the defined placeholders with <strong>{token}</strong>.
+
+Tokens:
+
+<indent>
+	<strong>site-pf-id</strong>: The numeric playfield-id
+	<strong>site-id</strong>: The site id/number
+	<strong>site-enabled</strong>: 1 if the site is enabled, 0 if it is disabled
+	<strong>site-min-ql</strong>: The minimum QL of towers you can plant on the field
+	<strong>site-max-ql</strong>: The maximum QL of towers you can plant on the field
+	<strong>site-name</strong>: The long name of this tower site
+	<strong>site-num-conductors</strong>: 0
+	<strong>site-num-turrets</strong>: 0
+	<strong>site-num-cts</strong>: 0
+	<strong>site-gas</strong>: The current gas, including % (e.g. 25%). Doesn't have to be set
+	<strong>c-site-gas</strong>: The current gas, colored in red and green. Doesn't have to be set
+	<strong>pf-id</strong>: The numeric playfield-id
+	<strong>pf-short</strong>: The short playfield name
+	<strong>pf-long</strong>: The long playfield name
+	<strong>site-short</strong>: The short name of the site, e.g. "WW 6"
+	<strong>c-site-short</strong>: The short name of the site, colored in faction
+	<strong>timestamp</strong>: The time and date of this attack,
+	<strong>losing-faction</strong>: The faction that just abandoned their field
+	<strong>c-losing-faction</strong>: The colored faction that just abandoned their field
+	<strong>losing-org</strong>: The name of the org that just abandoned this site
+	<strong>c-losing-org</strong>: The colored name of the org that just abandoned this site
+</indent>
+
+Conditions:
+
+<indent>
+	<strong>{?&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is set&gt;<strong>}</strong>
+	Example: <strong>{?site-ct-ql:The CT is QL {site-ct-ql}}</strong>
+	Will only show '<strong>The CT isQL {site-ct-ql}</strong>' if <strong>{site-ct-ql}</strong> is set.
+
+	<strong>{!&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is not set&gt;<strong>}</strong>
+	Example: <strong>{!site-ct-ql:Unplanted}</strong>
+	Will only show '<strong>Unplanted</strong>' if <strong>{site-ct-ql}</strong> is not set.
+
+	Example: The site is <strong>{?site-ct-ql:QL {site-ct-ql}}{!site-ct-ql:unplanted}</strong>
+</indent>
+
+You can add color to the text by using <strong>&lt;color&gt;text&lt;end&gt;</strong>
+<strong>&lt;green&gt;online&lt;end&gt;</strong> becomes <green>online</green>.
+
+Supported are:
+
+<indent>
+	&lt;highlight&gt;: <strong>example</strong>
+	&lt;on&gt;: <on>example</on>
+	&lt;off&gt;: <off>example</off>
+	&lt;black&gt;:
+	&lt;white&gt;: <white>example</white>
+	&lt;yellow&gt;: <yellow>example</yellow>
+	&lt;blue&gt;: <blue>example</blue>
+	&lt;green&gt;: <green>example</green>
+	&lt;red&gt;: <red>example</red>
+	&lt;orange&gt;: <orange>example</orange>
+	&lt;grey&gt;: <grey>example</grey>
+	&lt;cyan&gt;: <cyan>example</cyan>
+	&lt;violet&gt;: <violet>example</violet>
+	&lt;neutral&gt;: <neutral>example</neutral>
+	&lt;omni&gt;: <omni>example</omni>
+	&lt;clan&gt;: <clan>example</clan>
+	&lt;unknown&gt;: <unknown>example</unknown>
+</indent>

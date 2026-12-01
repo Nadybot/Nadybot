@@ -1,0 +1,36 @@
+This setting supports the use of conditionals and placeholders.
+You can use any of the defined placeholders with <strong>{token}</strong>.
+
+Tokens:
+
+<indent>
+	<strong>side</strong>: The side for which the buff was popped: Clan or Omni
+	<strong>c-side</strong>: The same but with proper coloring
+	<strong>duration</strong>: The duration left on the buff
+	<strong>c-duration</strong>: The same but highlighted
+</indent>
+
+You can add color to the text by using <strong>&lt;color&gt;text&lt;end&gt;</strong>
+<strong>&lt;green&gt;online&lt;end&gt;</strong> becomes <green>online</green>.
+
+Supported are:
+
+<indent>
+	&lt;highlight&gt;: <strong>example</strong>
+	&lt;on&gt;: <on>example</on>
+	&lt;off&gt;: <off>example</off>
+	&lt;black&gt;:
+	&lt;white&gt;: <white>example</white>
+	&lt;yellow&gt;: <yellow>example</yellow>
+	&lt;blue&gt;: <blue>example</blue>
+	&lt;green&gt;: <green>example</green>
+	&lt;red&gt;: <red>example</red>
+	&lt;orange&gt;: <orange>example</orange>
+	&lt;grey&gt;: <grey>example</grey>
+	&lt;cyan&gt;: <cyan>example</cyan>
+	&lt;violet&gt;: <violet>example</violet>
+	&lt;neutral&gt;: <neutral>example</neutral>
+	&lt;omni&gt;: <omni>example</omni>
+	&lt;clan&gt;: <clan>example</clan>
+	&lt;unknown&gt;: <unknown>example</unknown>
+</indent>

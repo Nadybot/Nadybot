@@ -79,7 +79,7 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 	#[NCA\Setting\Text(
 		options: ['default'],
 		accessLevel: AccessLevel::Admin,
-		help: 'webserver_base_url.txt',
+		help: 'webserver_base_url.aoxml',
 	)]
 	public string $webserverBaseUrl = 'default';
 

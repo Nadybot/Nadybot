@@ -57,7 +57,7 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 	/** Times to display timer alerts */
 	#[NCA\Setting\Text(
 		options: ['1h 15m 1m'],
-		help: 'timer_alert_times.txt',
+		help: 'timer_alert_times.aoxml',
 	)]
 	public string $timerAlertTimes = '1h 15m 1m';
 

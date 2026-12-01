@@ -59,7 +59,7 @@ class RaidMemberController extends ModuleInstance {
 	public bool $raidInformMemberBeingAdded = true;
 
 	/** Allow people to join the raids on more than one character */
-	#[NCA\Setting\Boolean(help: 'multijoin.txt')]
+	#[NCA\Setting\Boolean(help: 'multijoin.aoxml')]
 	public bool $raidAllowMultiJoining = true;
 
 	/** Announce that the raid is full when max members is set */

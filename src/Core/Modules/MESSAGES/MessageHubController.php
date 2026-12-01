@@ -77,7 +77,7 @@ class MessageHubController extends ModuleInstance {
 			'Nick (Char)/Char' => '{?nick:{nick} ({char})}{!nick:{char}}',
 		],
 		exampleValues: ['char' => 'Char', 'nick' => 'Nickname', 'main' => 'Main'],
-		help: 'routed_sender_format.txt',
+		help: 'routed_sender_format.aoxml',
 	)]
 	public string $routedSenderFormat = '{char}';
 

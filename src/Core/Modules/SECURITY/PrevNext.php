@@ -2,10 +2,12 @@
 
 namespace Nadybot\Core\Modules\SECURITY;
 
+use AO\Markup\InlineContent;
+
 class PrevNext {
 	public function __construct(
-		public ?string $prev=null,
-		public ?string $next=null,
+		public ?InlineContent $prev=null,
+		public ?InlineContent $next=null,
 	) {
 	}
 }

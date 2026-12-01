@@ -1,0 +1,5 @@
+The <strong>timer_alerts_time</strong> setting takes a list of budatime (see <cmd>help budatime</cmd>) values to indicate when timer alerts should be displayed.
+
+For example, <strong>1h 15m 1m</strong> (the default value) indicates that timer alerts will be shown when timers have 1 hour left, 15 minutes left, and 1 minute left.
+
+The times must be valid budatime values, must be separated by a single space, and must be in descending order (greatest to least time). The bot will always spam when the timer goes off so there is no need to include a 0s or 1s alert time.

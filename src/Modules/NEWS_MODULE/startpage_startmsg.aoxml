@@ -1,0 +1,12 @@
+This is the text of the link that's being sent when the
+startpage has anything to show.
+
+You can use the following placeholders:
+
+<ul>
+	<li>{name}: Name of the person receiving the text</li>
+	<li>{myname}: Name of the bot</li>
+	<li>{orgname}: Name of the org - if the bot is a member</li>
+	<li>{date}: The current date as in "Tue, 19-Oct-2021"</li>
+	<li>{time}: The current time as in "23:45:12"</li>
+</ul>

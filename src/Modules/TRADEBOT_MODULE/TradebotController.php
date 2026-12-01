@@ -72,7 +72,7 @@ class TradebotController extends ModuleInstance {
 	/** Name of the bot whose channel to join */
 	#[NCA\Setting\Text(
 		options: [self::NONE, 'Darknet', 'Lightnet'],
-		help: 'tradebot.txt',
+		help: 'tradebot.aoxml',
 	)]
 	public string $tradebot = self::NONE;
 

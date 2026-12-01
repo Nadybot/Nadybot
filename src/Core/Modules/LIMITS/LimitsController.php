@@ -60,7 +60,7 @@ class LimitsController extends ModuleInstance {
 	/** Minimum age of player to send tell to bot */
 	#[NCA\Setting\Time(
 		options: ['1s', '7days', '14days', '1month', '2months', '6months', '1year', '2years'],
-		help: 'limits.txt'
+		help: 'limits.aoxml'
 	)]
 	public int $tellMinPlayerAge = 1;
 
