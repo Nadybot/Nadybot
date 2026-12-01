@@ -5,6 +5,7 @@ namespace Nadybot\Modules\WEATHER_MODULE;
 use Amp\Cache\LocalCache;
 use Amp\Http\Client\{HttpClientBuilder, Request};
 use Amp\Http\Client\Interceptor\AddRequestHeader;
+use AO\Markup\Build as B;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -318,15 +319,13 @@ class WeatherController extends ModuleInstance {
 			);
 		} catch (JsonException $e) {
 			throw new UserException(
-				'Invalid JSON received from Location provider: '.
-				"<highlight>{$body}<end>.",
+				B::format('Invalid JSON received from Location provider: <strong>{body}</strong>.', body: $body),
 				0,
 				$e
 			);
 		} catch (\Exception $e) {
 			throw new UserException(
-				'Invalid answer received from Location provider: '.
-				"<highlight>{$body}<end>.",
+				B::format('Invalid answer received from Location provider: <strong>{body}</strong>.', body: $body),
 				previous: $e,
 			);
 		}
@@ -346,15 +345,13 @@ class WeatherController extends ModuleInstance {
 			);
 		} catch (JsonException $e) {
 			throw new UserException(
-				'Invalid JSON received from Weather provider: '.
-				"<highlight>{$body}<end>.",
+				B::format('Invalid JSON received from Weather provider: <strong>{body}</strong>.', body: $body),
 				0,
 				$e
 			);
 		} catch (Exception $e) {
 			throw new UserException(
-				'Invalid answer received from Weather provider: '.
-				"<highlight>{$body}<end>.",
+				B::format('Invalid answer received from Weather provider: <strong>{body}</strong>.', body: $body),
 				previous: $e
 			);
 		}

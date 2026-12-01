@@ -7,6 +7,7 @@ use Amp\{CancelledException, DeferredFuture, TimeoutCancellation};
 use Amp\Http\Client\HttpException;
 use Amp\Websocket\Client\WebsocketConnectException;
 use Amp\Websocket\WebsocketClosedException;
+use AO\Markup\Build as B;
 
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -68,7 +69,7 @@ class DrillController extends ModuleInstance {
 	#[NCA\SettingChangeHandler('drill_server')]
 	public function switchDrill(string $setting, string $old, string $new): void {
 		if ($new !== self::OFF && !Safe::pregMatches("/^wss?:\/\//", $new)) {
-			throw new UserException("<highlight>{$new}<end> is not a valid Drill-server");
+			throw new UserException(B::format('<kbd>{server}</kbd> is not a valid Drill-server', server: $new));
 		}
 		if (isset($this->connection)) {
 			$this->connection->close();

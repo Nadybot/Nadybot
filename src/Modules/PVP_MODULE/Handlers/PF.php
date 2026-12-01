@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE\Handlers;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Types\Playfield;
 use Nadybot\Modules\PVP_MODULE\Attributes\Argument;
@@ -26,7 +27,7 @@ class PF extends Base {
 	protected function validateValue(): void {
 		$this->pf = Playfield::tryFromName($this->value);
 		if (!isset($this->pf)) {
-			throw new UserException("'<highlight>{$this->value}<end>' is not a known playfield.");
+			throw new UserException(B::format('<kbd>{value}</kbd> is not a known playfield.', value: $this->value));
 		}
 	}
 }

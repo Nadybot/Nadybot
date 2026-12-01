@@ -3,8 +3,9 @@
 namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
 use function Safe\preg_grep;
-
 use Amp\File\FilesystemException;
+
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	BotRunner,
@@ -60,14 +61,14 @@ class CustomCmdController extends ModuleInstance {
 			return;
 		}
 		if (str_contains($new, '..')) {
-			throw new UserException('<highlight>..<end> is not allowed.');
+			throw new UserException(B::format('<kbd>..</kbd> is not allowed.'));
 		}
 		$dir = BotRunner::getBasedir() . '/' . $new;
 		if (!$this->fs->exists($dir)) {
-			throw new UserException('The directory <highlight>' . htmlentities($dir) . "<end> doesn't exist.");
+			throw new UserException(B::format("The directory <strong>{dir}</strong> doesn't exist.", dir: $dir));
 		}
 		if (!$this->fs->isDirectory($dir)) {
-			throw new UserException('<highlight>' . htmlentities($dir) . '<end> is not a directory');
+			throw new UserException(B::format('<strong>{dir}</strong> is not a directory', dir: $dir));
 		}
 	}
 

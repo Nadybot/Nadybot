@@ -3,6 +3,8 @@
 namespace Nadybot\Tests\Core\Exceptions;
 
 use AO\Markup\Build as B;
+use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
+use AO\Markup\Export\BbmlExporter;
 use Exception;
 use Nadybot\Core\Exceptions\UserException;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -11,10 +13,14 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(UserException::class)]
 class UserExceptionTest extends TestCase {
 	#[Test]
-	public function stringsAreKeptAsTheyAre(): void {
-		$e = new UserException('Error! <highlight>BBML<end>');
-		$this->assertSame('Error! <highlight>BBML<end>', $e->markup);
-		$this->assertSame('Error! <highlight>BBML<end>', $e->getMessage());
+	public function stringsAreText(): void {
+		$e = new UserException('No item <a> & <b> found.');
+		$context = new RenderContext(new ArrayPlaceholderProvider([]));
+		$this->assertSame(
+			'No item &lt;a&gt; &amp; &lt;b&gt; found.',
+			(new BbmlExporter())->export(B::document($e->markup), $context)
+		);
+		$this->assertSame('No item <a> & <b> found.', $e->getMessage());
 	}
 
 	#[Test]

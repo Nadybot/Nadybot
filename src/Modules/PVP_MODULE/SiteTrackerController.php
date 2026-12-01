@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Remove,
@@ -411,7 +412,7 @@ class SiteTrackerController extends ModuleInstance {
 				static fn (string $event): bool => fnmatch($eventPattern, $event, \FNM_CASEFOLD)
 			)->isEmpty();
 			if ($unknownEvent) {
-				throw new UserException("There is no event '<highlight>{$eventPattern}<end>'.");
+				throw new UserException(B::format('There is no event <kbd>{event}</kbd>.', event: $eventPattern));
 			}
 		}
 		$handlers = [];
@@ -419,7 +420,7 @@ class SiteTrackerController extends ModuleInstance {
 			$argument->name = strtolower($argument->name);
 			$className = $this->handlers[$argument->name] ?? null;
 			if (!isset($className)) {
-				throw new UserException("There is no filter for '<highlight>{$argument->name}<end>'.");
+				throw new UserException(B::format('There is no filter for <kbd>{name}</kbd>.', name: $argument->name));
 			}
 			if (is_subclass_of($className, Base::class)) {
 				/** @var class-string<Base> $className */
@@ -428,7 +429,7 @@ class SiteTrackerController extends ModuleInstance {
 				} catch (UserException $e) {
 					throw $e;
 				} catch (Throwable $e) {
-					throw new UserException("'<highlight>{$argument->value}<end>' is not a valid value for {$argument->name}.", 0, $e);
+					throw new UserException(B::format('<kbd>{value}</kbd> is not a valid value for {name}.', value: $argument->value, name: $argument->name), 0, $e);
 				}
 			}
 		}

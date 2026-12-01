@@ -6,6 +6,7 @@ use function Amp\async;
 use function Amp\Future\await;
 use Amp\File\FilesystemException;
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Regexp,
@@ -244,11 +245,11 @@ class BankController extends ModuleInstance {
 
 			$response = $client->request(new Request($location));
 			if ($response->getStatus() !== 200) {
-				throw new UserException(
-					'Received code <highlight>' . $response->getStatus() . '<end> ' .
-					'when trying to download the bank '.
-					"CSV file <highlight>{$location}<end>."
-				);
+				throw new UserException(B::format(
+					'Received code <strong>{code}</strong> when trying to download the bank CSV file <strong>{location}</strong>.',
+					code: $response->getStatus(),
+					location: $location,
+				));
 			}
 			return $response->getBody()->buffer();
 		}

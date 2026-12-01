@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core;
 
+use AO\Markup\Build as B;
 use Closure;
 use Exception;
 use Nadybot\Core\{
@@ -10,6 +11,7 @@ use Nadybot\Core\{
 	DBSchema\Setting,
 	Events\SettingEvent,
 	Exceptions\SQLException,
+	Exceptions\UserException,
 	SettingHandlers\SettingHandler,
 	Types\AccessLevel,
 	Types\SettingMode,
@@ -376,6 +378,8 @@ class SettingManager {
 	 * @param string|int $value The new value to set the setting to
 	 *
 	 * @return bool false if the setting with that name does not exist, true otherwise
+	 *
+	 * @throws UserException if the setting is hardcoded in the config file
 	 */
 	public function save(string $name, string|int $value): bool {
 		$name = strtolower($name);
@@ -388,7 +392,7 @@ class SettingManager {
 			return false;
 		}
 		if ($this->getHardcoded($name, null) !== null) {
-			throw new Exception("<highlight>{$name}<end> is immutable.");
+			throw new UserException(B::format('<strong>{name}</strong> is immutable.', name: $name));
 		}
 		if ($this->settings[$name]->value === $value) {
 			return true;

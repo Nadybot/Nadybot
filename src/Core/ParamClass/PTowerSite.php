@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\ParamClass;
 
+use AO\Markup\Build as B;
 use InvalidArgumentException;
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Safe;
@@ -29,7 +30,7 @@ class PTowerSite extends Base {
 			$this->pf = Playfield::fromName($matches[1]);
 		} catch (ValueError $e) {
 			throw new UserException(
-				message: "<highlight>{$matches[1]}<end> is not a known playfield.",
+				message: B::format('<kbd>{pf}</kbd> is not a known playfield.', pf: $matches[1]),
 				previous: $e,
 			);
 		}

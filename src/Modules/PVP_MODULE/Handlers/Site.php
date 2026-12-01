@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE\Handlers;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\ParamClass\PTowerSite;
 use Nadybot\Core\Types\Playfield;
@@ -28,7 +29,7 @@ class Site extends Base {
 
 	protected function validateValue(): void {
 		if (!PTowerSite::matches($this->value)) {
-			throw new UserException("'<highlight>{$this->value}<end>' is not a tower site format");
+			throw new UserException(B::format('<kbd>{value}</kbd> is not a tower site format', value: $this->value));
 		}
 		$site = new PTowerSite($this->value);
 

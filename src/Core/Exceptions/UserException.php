@@ -11,15 +11,17 @@ use Throwable;
 /**
  * An exception that is to be shown to the user
  *
- * The message can be a BBML string or markup. Reply with `$markup` to show it
- * to the user; getMessage() is its plain text, e.g. for the logs.
+ * The message is plain text or markup: a string is text, never BBML, so
+ * values like user input can be put in it as they are. Build markup with
+ * B::format(). Reply with `$markup` to show it to the user; getMessage() is
+ * its plain text, e.g. for the logs and the API.
  */
 class UserException extends Exception {
-	/** The message to show to the user, as BBML or markup */
-	public readonly string|Content $markup;
+	/** The message to show to the user */
+	public readonly Content $markup;
 
 	public function __construct(string|Content $message='', int $code=0, ?Throwable $previous=null) {
-		$this->markup = $message;
+		$this->markup = is_string($message) ? B::text($message) : $message;
 		parent::__construct(is_string($message) ? $message : self::plainText($message), $code, $previous);
 	}
 

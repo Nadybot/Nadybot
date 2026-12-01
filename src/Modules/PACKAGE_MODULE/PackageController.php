@@ -5,6 +5,7 @@ namespace Nadybot\Modules\PACKAGE_MODULE;
 use Amp\File\FilesystemException;
 use Amp\Http\Client\{HttpClientBuilder, Request};
 use Amp\TimeoutCancellation;
+use AO\Markup\Build as B;
 use DateInterval;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -727,7 +728,7 @@ class PackageController extends ModuleInstance {
 
 		$response = $client->request(new Request(static::API . "/packages/{$package}"));
 		if ($response->getStatus() === 404) {
-			throw new UserException("No such module <highlight>{$package}<end>.");
+			throw new UserException(B::format('No such module <kbd>{package}</kbd>.', package: $package));
 		} elseif ($response->getStatus() !== 200) {
 			throw new UserException("HTTP error retrieving the data for {$package}.");
 		}
@@ -829,11 +830,11 @@ class PackageController extends ModuleInstance {
 		$packages = new Collection($packages);
 		$package = $packages->firstOrFail();
 		if ($package->state === static::BUILT_INT) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> is a built-in module in ".
-				'Nadybot ' . BotRunner::getVersion() .' and cannot be managed '.
-				'with this command.'
-			);
+			throw new UserException(B::format(
+				'<strong>{package}</strong> is a built-in module in Nadybot {version} and cannot be managed with this command.',
+				package: $cmd->package,
+				version: BotRunner::getVersion(),
+			));
 		}
 		$missingExtensions = [];
 		foreach ($packages[0]->requires as $requirement) {
@@ -848,11 +849,12 @@ class PackageController extends ModuleInstance {
 			}
 		}
 		if (count($missingExtensions)) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> needs the following missing PHP ".
-				'extension' . ((count($missingExtensions) > 1) ? 's' : '') . ' '.
-				'<highlight>' . implode(', ', array_keys($missingExtensions)) . '<end>.'
-			);
+			throw new UserException(B::format(
+				'<strong>{package}</strong> needs the following missing PHP {extension}: <strong>{extensions}</strong>.',
+				package: $cmd->package,
+				extension: (count($missingExtensions) > 1) ? 'extensions' : 'extension',
+				extensions: implode(', ', array_keys($missingExtensions)),
+			));
 		}
 		if (isset($cmd->version)) {
 			$packages = $packages->filter(
@@ -862,10 +864,11 @@ class PackageController extends ModuleInstance {
 			)->values();
 
 			if (!count($packages)) {
-				throw new UserException(
-					"<highlight>{$cmd->package}<end> does not exist in ".
-					"version <highlight>{$cmd->version}<end>."
-				);
+				throw new UserException(B::format(
+					'<strong>{package}</strong> does not exist in version <strong>{version}</strong>.',
+					package: $cmd->package,
+					version: (string)$cmd->version,
+				));
 			}
 			if (!$packages->firstOrFail()->compatible) {
 				// return new Failure(new UserException(
@@ -883,10 +886,11 @@ class PackageController extends ModuleInstance {
 
 		$newestPackage = $packages->first();
 		if (!isset($newestPackage)) {
-			throw new UserException(
-				"No version of <highlight>{$cmd->package}<end> found that ".
-				'is compatible with Nadybot ' . BotRunner::getVersion() . '.'
-			);
+			throw new UserException(B::format(
+				'No version of <strong>{package}</strong> found that is compatible with Nadybot {version}.',
+				package: $cmd->package,
+				version: BotRunner::getVersion(),
+			));
 		}
 		return new SemanticVersion($newestPackage->version);
 	}
@@ -897,9 +901,11 @@ class PackageController extends ModuleInstance {
 
 		$response = $client->request(new Request($url));
 		if ($response->getStatus() === 404) {
-			throw new UserException(
-				"No package <highlight>{$package}<end> found in version <highlight>{$version}<end>."
-			);
+			throw new UserException(B::format(
+				'No package <strong>{package}</strong> found in version <strong>{version}</strong>.',
+				package: $package,
+				version: $version,
+			));
 		} elseif ($response->getStatus() !== 200) {
 			throw new UserException('Error downloading the package.');
 		}
@@ -974,8 +980,7 @@ class PackageController extends ModuleInstance {
 					'exception' => $e,
 				]);
 				throw new UserException(
-					'There was an error creating '.
-					"<highlight>{$targetDir}/{$cmd->package}<end>.",
+					B::format('There was an error creating <strong>{dir}</strong>.', dir: "{$targetDir}/{$cmd->package}"),
 					0,
 					$e
 				);
@@ -1023,7 +1028,7 @@ class PackageController extends ModuleInstance {
 						'exception' => $e,
 					]);
 					throw new UserException(
-						"There was an error creating <highlight>{$targetFile}<end>.",
+						B::format('There was an error creating <strong>{file}</strong>.', file: $targetFile),
 						0,
 						$e
 					);
@@ -1042,7 +1047,7 @@ class PackageController extends ModuleInstance {
 						'exception' => $e,
 					]);
 					throw new UserException(
-						"There was an error extracting <highlight>{$targetFile}<end>.",
+						B::format('There was an error extracting <strong>{file}</strong>.', file: $targetFile),
 						0,
 						$e
 					);
@@ -1064,14 +1069,16 @@ class PackageController extends ModuleInstance {
 	/** Check if the action in $cmd can be done version-wise */
 	private function checkCanInstallVersion(PackageAction $cmd): true {
 		if (!isset($cmd->version)) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> is not installed and doesn't provide proper version info."
-			);
+			throw new UserException(B::format(
+				"<strong>{package}</strong> is not installed and doesn't provide proper version info.",
+				package: $cmd->package,
+			));
 		}
 		if (!isset($cmd->oldVersion) && $cmd->action === $cmd::UPGRADE) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> is not installed, nothing to upgrade."
-			);
+			throw new UserException(B::format(
+				'<strong>{package}</strong> is not installed, nothing to upgrade.',
+				package: $cmd->package,
+			));
 		}
 		if (!isset($cmd->oldVersion)) {
 			return true;
@@ -1082,19 +1089,24 @@ class PackageController extends ModuleInstance {
 		}
 		$cmp = $cmd->oldVersion->cmp($cmd->version);
 		if ($cmp < 0 && $cmd->action !== $cmd::UPGRADE) {
-			throw new UserException(
-				"You have <highlight>{$cmd->package} {$cmd->oldVersion}<end> ".
-				"installed. Use <highlight><symbol>package update {$cmd->package} {$cmd->version}<end> ".
-				'to update this installation.'
-			);
+			throw new UserException(B::format(
+				'You have <strong>{package} {old}</strong> installed. Use {update} to update this installation.',
+				package: $cmd->package,
+				old: (string)$cmd->oldVersion,
+				update: B::syntax("package update {$cmd->package} {$cmd->version}"),
+			));
 		} elseif ($cmp === 0) {
-			throw new UserException(
-				"<highlight>{$cmd->package} {$cmd->oldVersion}<end> is already installed."
-			);
+			throw new UserException(B::format(
+				'<strong>{package} {old}</strong> is already installed.',
+				package: $cmd->package,
+				old: (string)$cmd->oldVersion,
+			));
 		} elseif ($cmp > 0) {
-			throw new UserException(
-				"You cannot downgrade to <highlight>{$cmd->package} {$cmd->version}<end>."
-			);
+			throw new UserException(B::format(
+				'You cannot downgrade to <strong>{package} {version}</strong>.',
+				package: $cmd->package,
+				version: (string)$cmd->version,
+			));
 		}
 		return true;
 	}
