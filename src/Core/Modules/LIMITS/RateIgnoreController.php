@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\LIMITS;
 
+use AO\Markup\{Build as B, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -12,10 +13,8 @@ use Nadybot\Core\{
 	Exceptions\SQLException,
 	ModuleInstance,
 	ParamClass\PCharacter,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
-	Util,
 };
 
 /**
@@ -46,17 +45,20 @@ class RateIgnoreController extends ModuleInstance {
 	public function rateignoreCommand(CmdContext $context): void {
 		$list = $this->all();
 		if ($list->isEmpty()) {
-			$context->reply('No entries in rate limit ignore list');
+			$context->reply(B::format('No entries in rate limit ignore list'));
 			return;
 		}
-		$blob = '';
+		$entries = B::ul();
 		foreach ($list as $entry) {
-			$remove = Text::makeChatcmd('Remove', "/tell <myname> rateignore remove {$entry->name}");
-			$date = Util::date($entry->added_dt);
-			$blob .= "<highlight>{$entry->name}<end> [added by {$entry->added_by}] {$date} {$remove}\n";
+			$entries->addItem(B::format(
+				'<strong>{name}</strong> [added by {addedBy}] {date} [{remove}]',
+				name: $entry->name,
+				addedBy: $entry->added_by,
+				date: B::datetime($entry->added_dt),
+				remove: B::cmd("rateignore remove {$entry->name}", 'Remove'),
+			));
 		}
-		$msg = Text::makeBlob('Rate limit ignore list', $blob);
-		$context->reply($msg);
+		$context->reply(B::window('Rate limit ignore list')->add($entries)->asDocument());
 	}
 
 	/** Add a character to the rate ignore list */
@@ -85,27 +87,27 @@ class RateIgnoreController extends ModuleInstance {
 	 * @param string $user   Person to add
 	 * @param string $sender Name of the person that adds
 	 *
-	 * @return string Message of success or failure
+	 * @return InlineContent Message of success or failure
 	 *
 	 * @throws SQLException
 	 */
-	public function add(string $user, string $sender): string {
+	public function add(string $user, string $sender): InlineContent {
 		$user = Utils::normalizeCharacter($user);
 		$sender = Utils::normalizeCharacter($sender);
 
 		if ($user === '' || $sender === '') {
-			return 'User or sender is blank';
+			return B::format('User or sender is blank');
 		}
 
 		if ($this->check($user) === true) {
-			return "<highlight>{$user}<end> is already on the rate limit ignore list.";
+			return B::format('<strong>{user}</strong> is already on the rate limit ignore list.', user: $user);
 		}
 		$this->db->insert(new RateIgnoreList(
 			name: $user,
 			added_by: $sender,
 			added_dt: time(),
 		));
-		return "<highlight>{$user}<end> has been added to the rate limit ignore list.";
+		return B::format('<strong>{user}</strong> has been added to the rate limit ignore list.', user: $user);
 	}
 
 	/**
@@ -113,22 +115,22 @@ class RateIgnoreController extends ModuleInstance {
 	 *
 	 * @param string $user Who to remove
 	 *
-	 * @return string Message with success or failure
+	 * @return InlineContent Message with success or failure
 	 *
 	 * @throws SQLException
 	 */
-	public function remove(string $user): string {
+	public function remove(string $user): InlineContent {
 		$user = Utils::normalizeCharacter($user);
 
 		if ($user === '') {
-			return 'User is blank';
+			return B::format('User is blank');
 		}
 
 		if ($this->check($user) === false) {
-			return "<highlight>{$user}<end> is not on the rate limit ignore list.";
+			return B::format('<strong>{user}</strong> is not on the rate limit ignore list.', user: $user);
 		}
 		$this->db->table(RateIgnoreList::getTable())->where('name', $user)->delete();
-		return "<highlight>{$user}<end> has been removed from the rate limit ignore list.";
+		return B::format('<strong>{user}</strong> has been removed from the rate limit ignore list.', user: $user);
 	}
 
 	public function check(string $user): bool {

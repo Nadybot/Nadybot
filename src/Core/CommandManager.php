@@ -907,7 +907,7 @@ class CommandManager implements MessageEmitter {
 					}
 				}
 			} catch (UserException $e) {
-				$context->reply($e->getMessage());
+				$context->reply($e->markup);
 				return $handler;
 			}
 			if ($methodResult !== false) {

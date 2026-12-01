@@ -1342,7 +1342,7 @@ class Nadybot {
 		try {
 			$this->limitsController->checkTellExecuteAccess($sender, $message);
 		} catch (UserException $e) {
-			$context->reply($e->getMessage());
+			$context->reply($e->markup);
 			return;
 		} catch (Throwable) {
 			$context->reply('There was an error checking whether you are allowed to run commands.');

@@ -2,8 +2,9 @@
 
 namespace Nadybot\Core\Modules\LIMITS;
 
-use AO\Package;
+use AO\Markup\{Build as B, Content};
 
+use AO\Package;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -15,11 +16,11 @@ use Nadybot\Core\{
 	Events\CmdEvent,
 	Events\SuccessCmdEvent,
 	Exceptions\UserException,
-	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\BAN\BanController,
 	Nadybot,
+	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Types\AccessLevel,
@@ -121,9 +122,6 @@ class LimitsController extends ModuleInstance {
 	private LoggerInterface $logger;
 
 	#[NCA\Inject]
-	private Markup $markup;
-
-	#[NCA\Inject]
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
@@ -176,10 +174,10 @@ class LimitsController extends ModuleInstance {
 		$this->checkHasTellAccess($sender);
 	}
 
-	public function handleAccessError(string $sender, string $message, string $msg): void {
+	public function handleAccessError(string $sender, string $message, string|Content $msg): void {
 		$this->logger->notice('{character} denied access to bot due to: {error}', [
 			'character' => $sender,
-			'error' => $msg,
+			'error' => is_string($msg) ? $msg : '(markup)',
 		]);
 
 		$this->handleLimitCheckFail($msg, $sender);
@@ -187,18 +185,21 @@ class LimitsController extends ModuleInstance {
 		$cmd = explode(' ', $message, 2)[0];
 		$cmd = strtolower($cmd);
 
-		$r = $this->markup->routableMessage("Player <highlight>{$sender}<end> was denied access to command <highlight>{$cmd}<end> due to limit checks.");
+		$r = new RoutableMessage(B::format(
+			'Player <strong>{sender}</strong> was denied access to command <strong>{cmd}</strong> due to limit checks.',
+			sender: $sender,
+			cmd: $cmd,
+		));
 		$r->appendPath(new Source(Source::SYSTEM, 'access-denied'));
 		$this->messageHub->handle($r);
 	}
 
 	/** React to a $sender being denied to send $msg to us */
-	public function handleLimitCheckFail(string $msg, string $sender): void {
+	public function handleLimitCheckFail(string|Content $msg, string $sender): void {
 		if ($this->tellErrorMsgType === 2) {
 			$this->chatBot->sendMassTell($msg, $sender);
 		} elseif ($this->tellErrorMsgType === 1) {
-			$msg = 'Error! You do not have access to this bot.';
-			$this->chatBot->sendMassTell($msg, $sender);
+			$this->chatBot->sendMassTell(B::format('Error! You do not have access to this bot.'), $sender);
 		}
 	}
 
@@ -263,7 +264,10 @@ class LimitsController extends ModuleInstance {
 		$action = $this->limitsOverrateAction;
 		$blockadeLength = $this->limitsIgnoreDuration;
 		if (($action & 1) && $this->chatBot->inChatlist($event->sender)) {
-			$this->chatBot->sendPrivate("Slow it down with the commands, <highlight>{$event->sender}<end>.");
+			$this->chatBot->sendPrivate(B::format(
+				'Slow it down with the commands, <strong>{sender}</strong>.',
+				sender: $event->sender,
+			));
 			$this->logger->notice('Kicking {character} from private channel.', [
 				'character' => $event->sender,
 			]);
@@ -378,7 +382,7 @@ class LimitsController extends ModuleInstance {
 		// check min-lvl
 		if ($tellReqLevel > 0 && $tellReqLevel > ($whois->level??0)) {
 			throw new UserException(
-				"Error! You must be at least level <highlight>{$tellReqLevel}<end>."
+				B::format('Error! You must be at least level <strong>{level}</strong>.', level: $tellReqLevel)
 			);
 		}
 
@@ -388,14 +392,20 @@ class LimitsController extends ModuleInstance {
 			&& $tellReqFaction !== $whois->faction->value
 		) {
 			throw new UserException(
-				'Error! You must be <'.strtolower($tellReqFaction).">{$tellReqFaction}<end>."
+				B::format(
+					'Error! You must be {faction}.',
+					faction: B::style(strtolower($tellReqFaction), $tellReqFaction),
+				)
 			);
 		}
 		if (in_array($tellReqFaction, ['not Omni', 'not Clan', 'not Neutral'], true)) {
 			$tmp = explode(' ', $tellReqFaction);
 			if ($tmp[1] === $whois->faction->value) {
 				throw new UserException(
-					'Error! You must not be <'.strtolower($tmp[1]).">{$tmp[1]}<end>."
+					B::format(
+						'Error! You must not be {faction}.',
+						faction: B::style(strtolower($tmp[1]), $tmp[1]),
+					)
 				);
 			}
 		}
@@ -416,7 +426,7 @@ class LimitsController extends ModuleInstance {
 		if ($entry->last_changed->getTimestamp() > $minAge) {
 			$timeString = Util::unixtimeToReadable($this->tellMinPlayerAge);
 			throw new UserException(
-				"Error! You must be at least <highlight>{$timeString}<end> old."
+				B::format('Error! You must be at least <strong>{age}</strong> old.', age: $timeString)
 			);
 		}
 	}

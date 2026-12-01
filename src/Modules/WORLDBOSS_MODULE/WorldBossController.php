@@ -474,7 +474,7 @@ class WorldBossController extends ModuleInstance {
 				Text::pluralize('timer', $numUpdates) . ' updated.'
 			);
 		} catch (UserException $e) {
-			$context->reply($e->getMessage());
+			$context->reply($e->markup);
 		} catch (Throwable $e) {
 			$this->logger->error('Error updating timers: {error}', [
 				'error' => $e->getMessage(),

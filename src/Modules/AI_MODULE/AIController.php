@@ -244,7 +244,7 @@ class AIController extends ModuleInstance {
 				$result = $this->addCommandsFooter($result);
 				$result = $this->formatContentForBot($result);
 			} catch (UserException $e) {
-				$context->reply($e->getMessage());
+				$context->reply($e->markup);
 				return;
 			} catch (Exception $e) {
 				$this->logger->error('Error during AI command execution: {error}', [

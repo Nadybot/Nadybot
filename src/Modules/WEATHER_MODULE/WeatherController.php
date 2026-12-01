@@ -65,7 +65,7 @@ class WeatherController extends ModuleInstance {
 			$weather = $this->lookupWeather($nominatim);
 			$msg = $this->getWeatherBlob($nominatim, $weather);
 		} catch (UserException $e) {
-			$msg = $e->getMessage();
+			$msg = $e->markup;
 		}
 		$context->reply($msg);
 	}
