@@ -87,7 +87,7 @@ class ColorsController extends ModuleInstance {
 		format: TemplateFormat::AoXml,
 		options: [
 			'<red><emoji alt="×">✗</emoji> {message}</red>',
-			'<red><emoji alt="x">❌</emoji> {message}</red>',
+			'<red><emoji alt="x">✖</emoji> {message}</red>',
 			'<red>{message}</red>',
 			'{message}',
 		],
@@ -100,7 +100,7 @@ class ColorsController extends ModuleInstance {
 		format: TemplateFormat::AoXml,
 		options: [
 			'<green><emoji alt="√">✓</emoji> {message}</green>',
-			'<green><emoji alt="+">✅</emoji> {message}</green>',
+			'<green><emoji alt="√">☑</emoji> {message}</green>',
 			'<green>{message}</green>',
 			'{message}',
 		],
