@@ -22,8 +22,6 @@ use Nadybot\Core\{
 	ModuleInstance,
 	Modules\CONFIG\ConfigController,
 	Modules\PREFERENCES\Preferences,
-	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -191,17 +189,11 @@ class HelpController extends ModuleInstance {
 	): void {
 		$modules = $this->classLoader->getRegisteredModules();
 
-		/** @var array<string,string> */
+		/** @var array<string,Document|string> */
 		$data = [];
 		foreach ($modules as $module => $path) {
-			// The descriptions are the modules' README.txt, so they are BBML
-			$data[$module] = Safe::pregReplaceCallback(
-				"/(https?:\/\/[^\s\n<]+)/s",
-				static function (array $matches): string {
-					return Text::makeChatcmd($matches[1], "/start {$matches[1]}");
-				},
-				$this->configController->getModuleDescription($module) ?? '&lt;no description&gt;',
-			);
+			$data[$module] = $this->configController->getModuleDescriptionDocument($module)
+				?? B::grey('<no description>');
 		}
 		ksort($data);
 
@@ -213,7 +205,7 @@ class HelpController extends ModuleInstance {
 			));
 		}
 		foreach ($data as $module => $description) {
-			$window->add(B::pagebreak(), B::section($module)->add($this->markup->importBbml($description)));
+			$window->add(B::pagebreak(), B::section($module)->add($description));
 		}
 		$context->reply($window->asDocument());
 	}
@@ -292,11 +284,13 @@ class HelpController extends ModuleInstance {
 			$topic = explode(' ', $row->cmd)[0];
 		}
 
-		$blob = $this->helpManager->find($topic, $context->char->name);
-		if ($blob === null) {
+		$help = $this->helpManager->findDocument($topic, $context->char->name);
+		if ($help === null) {
 			return $this->commandManager->getCmdHelpFromCode($topic, $context);
 		}
 		$topic = ucfirst($topic);
-		return Text::makeBlob("Help ({$topic})", $blob);
+
+		// Like run_command: BBML, so the LLM can forward it and keep its links
+		return implode("\n", $this->markup->bbml(B::window("Help ({$topic})")->add($help)->asDocument()));
 	}
 }

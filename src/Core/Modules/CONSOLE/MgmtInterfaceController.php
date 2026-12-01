@@ -13,6 +13,7 @@ use Amp\{
 	Socket\ResourceSocket,
 	Socket\ServerSocket,
 };
+use AO\Markup\Build as B;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -82,11 +83,13 @@ class MgmtInterfaceController extends ModuleInstance {
 			return;
 		}
 		if (!Safe::pregMatches('#^(unix|tcp)://.#', $new)) {
-			throw new UserException(
-				"<highlight>{$new}<end> is neither a UNIX domain socket ".
-				'(format: unix://&lt;file&gt;), nor a tcp-socket '.
-				'(format: tcp://&lt;ip address to listen to&gt;:&lt;port&gt;).'
-			);
+			throw new UserException(B::format(
+				'<kbd>{value}</kbd> is neither a UNIX domain socket (format: {unix}), '.
+				'nor a TCP socket (format: {tcp}).',
+				value: $new,
+				unix: B::strong('unix://<file>'),
+				tcp: B::strong('tcp://<ip address to listen to>:<port>'),
+			));
 		}
 		$scheme = strstr($new, '://', true);
 		if (!in_array($scheme, stream_get_transports(), true)) {

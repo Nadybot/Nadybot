@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
-use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Markup\Builder\ListBuilder;
 use Exception;
 use Nadybot\Core\{
@@ -600,6 +600,20 @@ class ConfigController extends ModuleInstance {
 		));
 	}
 
+	/** The module's README as a document, with its URLs as links */
+	public function getModuleDescriptionDocument(string $module): ?Document {
+		$description = $this->getModuleDescription($module);
+		if (!isset($description)) {
+			return null;
+		}
+		// The descriptions are the modules' README.txt, so they are BBML
+		return $this->markup->importBbml(Safe::pregReplaceCallback(
+			"/(https?:\/\/[^\s\n<]+)/s",
+			static fn (array $matches): string => "<a href='chatcmd:///start {$matches[1]}'>{$matches[1]}</a>",
+			$description,
+		));
+	}
+
 	public function getModuleDescription(string $module): ?string {
 		$module = strtoupper($module);
 		$path = $this->classLoader->getModulePath($module);
@@ -626,14 +640,9 @@ class ConfigController extends ModuleInstance {
 			on: B::cmd("config mod {$module} enable all", 'enable'),
 			off: B::cmd("config mod {$module} disable all", 'disable'),
 		));
-		$description = $this->getModuleDescription($module);
+		$description = $this->getModuleDescriptionDocument($module);
 		if (isset($description)) {
-			$description = Safe::pregReplaceCallback(
-				"/(https?:\/\/[^\s\n<]+)/s",
-				static fn (array $matches): string => "<a href='chatcmd:///start {$matches[1]}'>{$matches[1]}</a>",
-				$description
-			);
-			$window->add(B::section('Description', $this->markup->importBbml($description)));
+			$window->add(B::section('Description', $description));
 		}
 
 		$data = $this->getModuleSettings($module);

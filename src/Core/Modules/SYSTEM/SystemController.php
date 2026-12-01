@@ -497,7 +497,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		}
 		$numDeleted = $this->chatBot->chatqueue->clear();
 
-		$context->reply("Chat queue has been cleared of <highlight>{$numDeleted}<end> messages.");
+		$context->reply(B::success(B::format('Chat queue has been cleared of <strong>{count}</strong> messages.', count: $numDeleted)));
 		*/
 		$context->reply(B::error(B::format('This command is currently unsupported')));
 	}
