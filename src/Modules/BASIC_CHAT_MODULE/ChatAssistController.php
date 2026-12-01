@@ -195,8 +195,8 @@ class ChatAssistController extends ModuleInstance {
 
 	/** Remove a player from all or only a specific assist list */
 	#[NCA\HandlesCommand(ChatAssistController::CMD_SET_ADD_CLEAR)]
-	#[NCA\Help\Example('<symbol>assist rem Nady', 'Remove Nady from all assist lists')]
-	#[NCA\Help\Example('<symbol>assist rem FOO.Nady', 'Remove Nady from the assist lists FOO')]
+	#[NCA\Help\Example('assist rem Nady', 'Remove Nady from all assist lists')]
+	#[NCA\Help\Example('assist rem FOO.Nady', 'Remove Nady from the assist lists FOO')]
 	public function assistRemCommand(
 		CmdContext $context,
 		#[Remove] string $action,
@@ -246,13 +246,13 @@ class ChatAssistController extends ModuleInstance {
 
 	/** Clear a specific assist list */
 	#[NCA\HandlesCommand(ChatAssistController::CMD_SET_ADD_CLEAR)]
-	#[NCA\Help\Example('<symbol>assist clear FOO', 'Clear the assist list FOO')]
+	#[NCA\Help\Example('assist clear FOO', 'Clear the assist list FOO')]
 	#[NCA\Help\Example(
-		'<symbol>assist clear mine',
+		'assist clear mine',
 		'Clear the assist list from all callers added by yourself'
 	)]
 	#[NCA\Help\Example(
-		'<symbol>assist clear notmine',
+		'assist clear notmine',
 		'Clear the assist list from all callers not added by yourself'
 	)]
 	public function assistClearListCommand(

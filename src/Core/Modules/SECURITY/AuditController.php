@@ -51,14 +51,14 @@ class AuditController extends ModuleInstance {
 	#[NCA\HandlesCommand('audit')]
 	#[NCA\Help\Prologue('If you have enabled audit logging, you can query the data with this command.')]
 	#[NCA\Help\Epilogue(
-		"To navigate around the results, use <highlight>limit<end> and <highlight>offset<end>\n".
-		"<tab><highlight><symbol>audit limit=200<end>\n".
-		'<tab><highlight><symbol>audit limit=200 offset=1000<end>'
+		'To navigate around the results, use <strong>limit</strong> and <strong>offset</strong>'.
+		'<indent><syntax>audit limit=200</syntax>'."\n".
+		'<syntax>audit limit=200 offset=1000</syntax></indent>'
 	)]
-	#[NCA\Help\Example('<symbol>audit actor=Nady after=after=2020-08-20 before=before=2020-08-27')]
-	#[NCA\Help\Example('<symbol>audit actor=Nady action=set-rank')]
-	#[NCA\Help\Example('<symbol>audit actor=Nady action=set-rank after=last week')]
-	#[NCA\Help\Example('<symbol>audit action=action=invite,join,leave after=2021-08-01 20:17:55 CEST')]
+	#[NCA\Help\Example('audit actor=Nady after=after=2020-08-20 before=before=2020-08-27')]
+	#[NCA\Help\Example('audit actor=Nady action=set-rank')]
+	#[NCA\Help\Example('audit actor=Nady action=set-rank after=last week')]
+	#[NCA\Help\Example('audit action=action=invite,join,leave after=2021-08-01 20:17:55 CEST')]
 	public function auditListCommand(CmdContext $context, ?string $filter): void {
 		if (!$this->auditEnabled) {
 			$context->reply(B::format(

@@ -155,18 +155,18 @@ class SiteTrackerController extends ModuleInstance {
 	/**
 	 * Track sites based on one or more criteria
 	 * &lt;expression&gt; is a combination of 1 or more patterns and 0 or more events.
-	 * Check the <a href='chatcmd:///tell <myname> <symbol>nw track patterns'>list of patterns</a> and the <a href='chatcmd:///tell <myname> <symbol>nw track events'>list of events</a> for details.
+	 * Check the <cmd command="nw track patterns">list of patterns</cmd> and the <cmd command="nw track events">list of events</cmd> for details.
 	 *
 	 * Note: All given patterns have to match, so using the same pattern twice
-	 * <tab>will most likely give an empty result.
+	 * will most likely give an empty result.
 	 */
 	#[NCA\HandlesCommand('nw track')]
 	#[NCA\Help\Example(
-		command: '<symbol>nw track add faction=omni max_towers=1',
+		command: 'nw track add faction=omni max_towers=1',
 		description: 'Track all sites owned by omni-orgs with only a CT'
 	)]
 	#[NCA\Help\Example(
-		command: '<symbol>nw track add pf=MORT faction=neutral ql=32-52',
+		command: 'nw track add pf=MORT faction=neutral ql=32-52',
 		description: 'Track all sites in Mort owned by neutral orgs, where '.
 			'the CT has a QL between 32 and 52'
 	)]

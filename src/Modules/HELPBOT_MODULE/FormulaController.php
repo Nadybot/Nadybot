@@ -79,9 +79,9 @@ class FormulaController extends ModuleInstance {
 		'Check the Wiki for a complete description.'
 	)]
 	#[NCA\HandlesCommand('calc')]
-	#[NCA\Help\Example('<symbol>calc 1+1')]
-	#[NCA\Help\Example('<symbol>calc 2^16')]
-	#[NCA\Help\Example('<symbol>calc 4/3*pi*17^3')]
+	#[NCA\Help\Example('calc 1+1')]
+	#[NCA\Help\Example('calc 2^16')]
+	#[NCA\Help\Example('calc 4/3*pi*17^3')]
 	public function calcCommand(CmdContext $context, string $formula): void {
 		$parser = new StdMathParser();
 		$parser->parser = new Parser(new AONodeFactory());
@@ -114,7 +114,7 @@ class FormulaController extends ModuleInstance {
 
 	/** Store a new formula */
 	#[NCA\HandlesCommand(self::FORMULA_MODIFY)]
-	#[NCA\Help\Example('<symbol>formula add binomic x^2 + 2xy + y^2')]
+	#[NCA\Help\Example('formula add binomic x^2 + 2xy + y^2')]
 	public function formulaAddCommand(
 		CmdContext $context,
 		#[Str('add')] string $subCommand,
@@ -162,13 +162,13 @@ class FormulaController extends ModuleInstance {
 
 	/** Solve a stored formula */
 	#[NCA\HandlesCommand(self::FORMULA)]
-	#[NCA\Help\Example('<symbol>formula solve binomic x=2 y=10')]
+	#[NCA\Help\Example('formula solve binomic x=2 y=10')]
 	public function formulaRunCommand(
 		CmdContext $context,
 		#[Str('solve', 'use', 'run', 'exec')] string $subCommand,
 		#[WordStr] string $formulaName,
 		#[Str('for')] ?string $for='for',
-		#[Regexp("\w+=\w+", example: '&lt;variable&gt;=&lt;value&gt;')] ?string ...$variables
+		#[Regexp("\w+=\w+", example: '<param>variable</param>=<param>value</param>')] ?string ...$variables
 	): void {
 		$name = $formulaName;
 		$formula = $this->db->table(Formula::getTable())
@@ -235,7 +235,7 @@ class FormulaController extends ModuleInstance {
 
 	/** Remove a stored new formula */
 	#[NCA\HandlesCommand(self::FORMULA_MODIFY)]
-	#[NCA\Help\Example('<symbol>formula rem binomic')]
+	#[NCA\Help\Example('formula rem binomic')]
 	public function formulaDelCommand(
 		CmdContext $context,
 		#[Remove] string $subAction,

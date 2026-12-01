@@ -53,7 +53,7 @@ class SymbiantController extends ModuleInstance {
 
 	/** Show the 3 best symbiants for a profession at a given level */
 	#[NCA\HandlesCommand('bestsymbiants')]
-	#[NCA\Help\Example('<symbol>bestsymbiants 120 enf')]
+	#[NCA\Help\Example('bestsymbiants 120 enf')]
 	public function findBestSymbiantsLvlProf(
 		CmdContext $context,
 		int $level,
@@ -66,7 +66,7 @@ class SymbiantController extends ModuleInstance {
 
 	/** Show the 3 best symbiants for a profession at a given level */
 	#[NCA\HandlesCommand('bestsymbiants')]
-	#[NCA\Help\Example('<symbol>bestsymbiants 15 trader')]
+	#[NCA\Help\Example('bestsymbiants 15 trader')]
 	public function findBestSymbiantsProfLvl(
 		CmdContext $context,
 		Profession $prof,
@@ -145,7 +145,7 @@ class SymbiantController extends ModuleInstance {
 		$context->reply($msg);
 	}
 
-	/** Find symbiants  buffing a given skill */
+	/** Find symbiants buffing a given skill */
 	#[NCA\HandlesCommand('symbbuffs')]
 	public function findSymbiants(CmdContext $context, string $skillName): void {
 		$skills = Skill::getMatching($skillName);

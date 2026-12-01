@@ -111,28 +111,15 @@ class GuideController extends ModuleInstance {
 	/** See a specific guide */
 	#[NCA\HandlesCommand('guides')]
 	#[NCA\Help\Epilogue(
-		"<header2>Common guides<end>\n\n".
-		"To see information about the different breeds:\n".
-		"<highlight><tab><symbol>guides breed<end>\n".
-		"<highlight><tab><symbol>breed<end>\n\n".
-		"To see information about healdelta:\n".
-		"<highlight><tab><symbol>guides healdelta<end>\n".
-		"<highlight><tab><symbol>healdelta<end>\n\n".
-		"To see information about nanodelta:\n".
-		"<highlight><tab><symbol>guides nanodelta<end>\n".
-		"<highlight><tab><symbol>nanodelta<end>\n\n".
-		"To see options for reducing client-side lag:\n".
-		"<highlight><tab><symbol>guides lag<end>\n".
-		"<highlight><tab><symbol>lag<end>\n\n".
-		"To see hidden character stats:\n".
-		"<highlight><tab><symbol>guides stats<end>\n".
-		"<highlight><tab><symbol>stats<end>\n\n".
-		"To see nanos and items that buff abilities and common skills:\n".
-		"<highlight><tab><symbol>guides buffs<end>\n".
-		"<highlight><tab><symbol>buffs<end>\n\n".
-		"To see information about title levels:\n".
-		"<highlight><tab><symbol>guides title<end>\n".
-		"<highlight><tab><symbol>title<end>\n"
+		'<section title="Common guides"><dl>'.
+		'<dt>To see information about the different breeds</dt><dd><syntax>guides breed</syntax> or <syntax>breed</syntax></dd>'.
+		'<dt>To see information about healdelta</dt><dd><syntax>guides healdelta</syntax> or <syntax>healdelta</syntax></dd>'.
+		'<dt>To see information about nanodelta</dt><dd><syntax>guides nanodelta</syntax> or <syntax>nanodelta</syntax></dd>'.
+		'<dt>To see options for reducing client-side lag</dt><dd><syntax>guides lag</syntax> or <syntax>lag</syntax></dd>'.
+		'<dt>To see hidden character stats</dt><dd><syntax>guides stats</syntax> or <syntax>stats</syntax></dd>'.
+		'<dt>To see nanos and items that buff abilities and common skills</dt><dd><syntax>guides buffs</syntax> or <syntax>buffs</syntax></dd>'.
+		'<dt>To see information about title levels</dt><dd><syntax>guides title</syntax> or <syntax>title</syntax></dd>'.
+		'</dl></section>'
 	)]
 	public function guidesShowCommand(
 		CmdContext $context,

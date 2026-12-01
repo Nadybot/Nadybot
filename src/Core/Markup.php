@@ -146,20 +146,22 @@ final class Markup {
 	 *                            one line of text or has popups
 	 */
 	public function inlineBbml(string $bbml): ?InlineContent {
-		$document = $this->importBbml($bbml);
-		$first = $document->body->children[0] ?? null;
-		if (count($document->body->children) !== 1
-			|| count($document->windows) > 0
-			|| !($first instanceof Paragraph || $first instanceof Preformatted)
-		) {
-			return null;
-		}
-		return new Fragment(...$first->children);
+		return self::inline($this->importBbml($bbml));
 	}
 
 	/** Parse AoXML into a document */
 	public function parse(string $aoxml): Document {
 		return (new AoXmlParser($this->widgetRegistry, $this->logger))->parse($aoxml);
+	}
+
+	/**
+	 * Parse an AoXML snippet as inline content, e.g. a description to put on a line
+	 *
+	 * @return null|InlineContent The content, or `null` if the snippet is more than
+	 *                            one paragraph or has popups
+	 */
+	public function inlineAoXml(string $aoxml): ?InlineContent {
+		return self::inline($this->parse($aoxml));
 	}
 
 	/**
@@ -311,6 +313,18 @@ final class Markup {
 			dateFormat: Util::DATE,
 			timeFormat: 'H:i T',
 		);
+	}
+
+	/** The only paragraph of a document as inline content, or null if it is more */
+	private static function inline(Document $document): ?InlineContent {
+		$first = $document->body->children[0] ?? null;
+		if (count($document->body->children) !== 1
+			|| count($document->windows) > 0
+			|| !($first instanceof Paragraph || $first instanceof Preformatted)
+		) {
+			return null;
+		}
+		return new Fragment(...$first->children);
 	}
 
 	/** The message with <error> and <success> in the formats of the settings */

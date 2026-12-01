@@ -369,19 +369,20 @@ class TradebotController extends ModuleInstance {
 
 	/** Configure the tag-colors, based on the channel and the tradebot */
 	#[NCA\HandlesCommand('tradecolor')]
-	#[NCA\Help\Example('<symbol>tradecolor set Darknet lootrights #FFFFFF')]
-	#[NCA\Help\Example('<symbol>tradecolor set Darknet pv? #0000FF')]
-	#[NCA\Help\Example('<symbol>tradecolor set Darknet * #9900FF')]
+	#[NCA\Help\Example('tradecolor set Darknet lootrights #FFFFFF')]
+	#[NCA\Help\Example('tradecolor set Darknet pv? #0000FF')]
+	#[NCA\Help\Example('tradecolor set Darknet * #9900FF')]
 	#[NCA\Help\Epilogue(
-		"<header2>Wildcards<end>\n\n".
-		"<highlight>&lt;tag&gt;<end> can use the following placeholders:\n".
-		"<tab><highlight>*<end> (any number of any character)\n".
-		"<tab><highlight>?<end> (any single character).\n\n".
-		"<header2>Settings<end>\n\n".
+		'<section title="Wildcards">'.
+		'<syntax><param>tag</param></syntax> can use the following placeholders:'.
+		'<dl><dt>*</dt><dd>any number of any character</dd><dt>?</dt><dd>any single character</dd></dl>'.
+		'</section>'.
+		'<section title="Settings">'.
 		'To be able to define your own colors, you first have to '.
-		"<a href='chatcmd:///tell <myname> settings save tradebot_custom_colors 1'>enable custom colors</a>.\n".
+		"<cmd command=\"settings save tradebot_custom_colors 1\">enable custom colors</cmd>.\n".
 		'To configure the main text color, '.
-		"<a href='chatcmd:///tell <myname> settings change tradebot_text_color'>change this setting</a>"
+		'<cmd command="settings change tradebot_text_color">change this setting</cmd>'.
+		'</section>'
 	)]
 	public function addTradecolorCommand(
 		CmdContext $context,

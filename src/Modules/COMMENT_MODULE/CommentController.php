@@ -342,11 +342,13 @@ class CommentController extends ModuleInstance {
 	/** Add a new comment &lt;comment text&lt; about &lt;char&gt; in the category &lt;category&gt; */
 	#[NCA\HandlesCommand('comment')]
 	#[NCA\Help\Epilogue(
-		"<header2>Customization<end>\n\n".
-		"In order to simulate the old kill-on-sight list (kos), you could do:\n".
-		"<tab>1. <highlight><symbol>alias add kos comment list kos<end>\n".
-		"<tab>2. <highlight><symbol>alias add \"kos add\" comment add {1} kos {2:Kill on sight}<end>\n".
-		"<tab>3. <highlight><symbol>comment category add kos guild<end>\n"
+		'<section title="Customization">'.
+		'In order to simulate the old kill-on-sight list (kos), you could do:'.
+		'<ol>'.
+		'<li><syntax>alias add kos comment list kos</syntax></li>'.
+		'<li><syntax>alias add "kos add" comment add {1} kos {2:Kill on sight}</syntax></li>'.
+		'<li><syntax>comment category add kos guild</syntax></li>'.
+		'</ol></section>'
 	)]
 	public function addCommentCommand(
 		CmdContext $context,

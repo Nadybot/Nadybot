@@ -143,8 +143,8 @@ class ItemDataController extends ModuleInstance {
 
 	/** Check for new item data and import it, or re-import it with 'force' */
 	#[NCA\HandlesCommand('itemsupdate')]
-	#[NCA\Help\Example('<symbol>itemsupdate')]
-	#[NCA\Help\Example('<symbol>itemsupdate force', 'Import the item data, even if it is up to date')]
+	#[NCA\Help\Example('itemsupdate')]
+	#[NCA\Help\Example('itemsupdate force', 'Import the item data, even if it is up to date')]
 	public function itemsUpdateCommand(
 		CmdContext $context,
 		#[NCA\Parameter\Str('force')] ?string $force,

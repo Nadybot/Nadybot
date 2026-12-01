@@ -70,9 +70,9 @@ class RandomController extends ModuleInstance {
 
 	/** Randomly order a list of elements, separated by comma or space */
 	#[NCA\HandlesCommand('random')]
-	#[NCA\Help\Example('<symbol>random one two three')]
-	#[NCA\Help\Example('<symbol>random one,two,three')]
-	#[NCA\Help\Example('<symbol>random one, two, three')]
+	#[NCA\Help\Example('random one two three')]
+	#[NCA\Help\Example('random one,two,three')]
+	#[NCA\Help\Example('random one, two, three')]
 	public function randomCommand(CmdContext $context, string $elements): void {
 		$items = Safe::pregSplit("/(,\s+|\s+|,)/", trim($elements));
 
@@ -96,8 +96,8 @@ class RandomController extends ModuleInstance {
 
 	/** Roll a number between &lt;num1&gt; and &lt;num2&gt; or just 1 and &lt;num1&gt; */
 	#[NCA\HandlesCommand('roll')]
-	#[NCA\Help\Example('<symbol>roll 100')]
-	#[NCA\Help\Example('<symbol>roll 20 30')]
+	#[NCA\Help\Example('roll 100')]
+	#[NCA\Help\Example('roll 20 30')]
 	public function rollNumericCommand(CmdContext $context, int $num1, ?int $num2): void {
 		if (isset($num2)) {
 			$min = $num1;
@@ -137,10 +137,10 @@ class RandomController extends ModuleInstance {
 
 	/** Roll multiple random values from a list */
 	#[NCA\HandlesCommand('roll')]
-	#[NCA\Help\Example('<symbol>roll 2x Andy Tim Agnes Burkhard Zara Sam')]
+	#[NCA\Help\Example('roll 2x Andy Tim Agnes Burkhard Zara Sam')]
 	public function rollMultipleNamesCommand(
 		CmdContext $context,
-		#[NCA\Parameter\Regexp("(?:\d+)[x*]", example: '&lt;amount&gt;x')] string $amount,
+		#[NCA\Parameter\Regexp("(?:\d+)[x*]", example: '<param>amount</param>x')] string $amount,
 		string $listOfNames
 	): void {
 		$amount = (int)$amount;

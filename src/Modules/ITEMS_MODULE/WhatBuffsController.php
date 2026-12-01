@@ -246,8 +246,8 @@ class WhatBuffsController extends ModuleInstance {
 	/** Search for a slot and or skill/attribute to buff */
 	#[NCA\HandlesCommand('whatbuffs')]
 	#[NCA\HandlesCommand('whatbuffsfroob')]
-	#[NCA\Help\Example('<symbol>whatbuffs cl nanoprogram')]
-	#[NCA\Help\Example('<symbol>whatbuffs legs agility')]
+	#[NCA\Help\Example('whatbuffs cl nanoprogram')]
+	#[NCA\Help\Example('whatbuffs legs agility')]
 	public function whatbuffs5Command(CmdContext $context, string $search): void {
 		$command = explode(' ', $context->message)[0];
 		$froobFriendly = strtolower($command) === 'whatbuffsfroob';

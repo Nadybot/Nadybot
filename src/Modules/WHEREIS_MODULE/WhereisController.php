@@ -50,9 +50,9 @@ class WhereisController extends ModuleInstance {
 
 	/** Show the location of NPCs or places */
 	#[NCA\HandlesCommand('whereis')]
-	#[NCA\Help\Example('<symbol>whereis elmer ragg')]
-	#[NCA\Help\Example('<symbol>whereis prisoner')]
-	#[NCA\Help\Example('<symbol>whereis 12m')]
+	#[NCA\Help\Example('whereis elmer ragg')]
+	#[NCA\Help\Example('whereis prisoner')]
+	#[NCA\Help\Example('whereis 12m')]
 	public function whereisCommand(CmdContext $context, string $search): void {
 		$search = strtolower($search);
 		$words = explode(' ', $search);

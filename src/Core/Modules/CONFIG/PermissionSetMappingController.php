@@ -49,7 +49,7 @@ class PermissionSetMappingController extends ModuleInstance {
 	/** Show a list of the current permission set mapping */
 	#[NCA\HandlesCommand('cmdmap')]
 	#[NCA\Help\Prologue(
-		"<header2>Permission set mappings<end>\n\n".
+		'<h2>Permission set mappings</h2>'.
 		"Permission set mappings tell the bot which permission set to use when\n".
 		"receiving commands from a command source.\n".
 		"They also describe which symbol a message has to start with, in order\n".

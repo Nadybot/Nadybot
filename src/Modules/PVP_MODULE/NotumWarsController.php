@@ -1007,13 +1007,13 @@ class NotumWarsController extends ModuleInstance {
 	 * faction, playfield, ql, penalty, level range and "soon"
 	 */
 	#[NCA\HandlesCommand('nw hot')]
-	#[NCA\Help\Example('<symbol>nw hot clan')]
-	#[NCA\Help\Example('<symbol>nw hot pw')]
-	#[NCA\Help\Example('<symbol>nw hot 60', 'Only those in PvP-range for a level 60 char')]
-	#[NCA\Help\Example('<symbol>nw hot 99-110', 'Only where the CT is between QL 99 and 110')]
-	#[NCA\Help\Example('<symbol>nw hot omni pw 180-300')]
-	#[NCA\Help\Example('<symbol>nw hot soon')]
-	#[NCA\Help\Example('<symbol>nw hot penalty')]
+	#[NCA\Help\Example('nw hot clan')]
+	#[NCA\Help\Example('nw hot pw')]
+	#[NCA\Help\Example('nw hot 60', 'Only those in PvP-range for a level 60 char')]
+	#[NCA\Help\Example('nw hot 99-110', 'Only where the CT is between QL 99 and 110')]
+	#[NCA\Help\Example('nw hot omni pw 180-300')]
+	#[NCA\Help\Example('nw hot soon')]
+	#[NCA\Help\Example('nw hot penalty')]
 	public function hotSitesCommand(
 		CmdContext $context,
 		#[Str('hot')] string $action,
@@ -1190,10 +1190,10 @@ class NotumWarsController extends ModuleInstance {
 	 * You can put "org" in front of an org name to search in org names only
 	 */
 	#[NCA\HandlesCommand('nw sites')]
-	#[NCA\Help\Example('<symbol>nw sites troet')]
-	#[NCA\Help\Example('<symbol>nw sites org goblinz')]
-	#[NCA\Help\Example('<symbol>nw sites angel*')]
-	#[NCA\Help\Example('<symbol>nw sites nady')]
+	#[NCA\Help\Example('nw sites troet')]
+	#[NCA\Help\Example('nw sites org goblinz')]
+	#[NCA\Help\Example('nw sites angel*')]
+	#[NCA\Help\Example('nw sites nady')]
 	public function listOrgSitesCommand(
 		CmdContext $context,
 		#[Str('sites')] string $action,

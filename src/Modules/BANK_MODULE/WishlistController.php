@@ -360,7 +360,7 @@ class WishlistController extends ModuleInstance {
 
 	/** Search through other people's wishlist */
 	#[NCA\HandlesCommand('wish')]
-	#[NCA\Help\Example('<symbol>wish search infuser', 'to check who still needs infusers')]
+	#[NCA\Help\Example('wish search infuser', 'to check who still needs infusers')]
 	public function searchWishlistCommand(
 		CmdContext $context,
 		#[Str('search')] string $action,
@@ -450,8 +450,8 @@ class WishlistController extends ModuleInstance {
 
 	/** Add an item to your wishlist */
 	#[NCA\HandlesCommand('wish')]
-	#[NCA\Help\Example("<symbol>wish from Nady 10x <a href='itemref://274552/274552/250'>Dust Brigade Notum Infuser</a>")]
-	#[NCA\Help\Example('<symbol>wish from Nadya APF belt')]
+	#[NCA\Help\Example("wish from Nady 10x <a href='itemref://274552/274552/250'>Dust Brigade Notum Infuser</a>")]
+	#[NCA\Help\Example('wish from Nadya APF belt')]
 	public function addFromSomeoneToWishlistCommand(
 		CmdContext $context,
 		#[Str('from')] string $action,
@@ -480,8 +480,8 @@ class WishlistController extends ModuleInstance {
 
 	/** Add an item to your wishlist */
 	#[NCA\HandlesCommand('wish')]
-	#[NCA\Help\Example('<symbol>wish add S35')]
-	#[NCA\Help\Example("<symbol>wish add 3x <a href='itemref://292567/292567/250'>Advanced Dust Brigade Notum Infuser</a>")]
+	#[NCA\Help\Example('wish add S35')]
+	#[NCA\Help\Example("wish add 3x <a href='itemref://292567/292567/250'>Advanced Dust Brigade Notum Infuser</a>")]
 	public function addToWishlistCommand(
 		CmdContext $context,
 		#[Str('add')] string $action,

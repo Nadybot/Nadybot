@@ -128,7 +128,7 @@ class ApiController extends ModuleInstance {
 	/** Create a new token for yourself */
 	#[NCA\HandlesCommand('apiauth')]
 	#[NCA\Help\Epilogue(
-		"The <a href='chatcmd:///start https://github.com/Nadybot/Nadybot/wiki/REST-API#signed-requests'>full API documentation</a> ".
+		'The <url href="https://github.com/Nadybot/Nadybot/wiki/REST-API#signed-requests">full API documentation</url> '.
 		'in on the Nadybot WIKI.'
 	)]
 	public function apiauthCreateCommand(

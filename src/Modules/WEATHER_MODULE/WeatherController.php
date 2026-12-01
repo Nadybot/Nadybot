@@ -58,12 +58,12 @@ class WeatherController extends ModuleInstance {
 	 * and objects, but also for countries, states and so on.
 	 */
 	#[NCA\HandlesCommand('weather')]
-	#[NCA\Help\Example('<symbol>weather uk')]
-	#[NCA\Help\Example('<symbol>weather london')]
-	#[NCA\Help\Example('<symbol>weather westminster')]
-	#[NCA\Help\Example('<symbol>weather hannover,us')]
-	#[NCA\Help\Example('<symbol>weather cologne cathedral')]
-	#[NCA\Help\Example('<symbol>weather athens,ga')]
+	#[NCA\Help\Example('weather uk')]
+	#[NCA\Help\Example('weather london')]
+	#[NCA\Help\Example('weather westminster')]
+	#[NCA\Help\Example('weather hannover,us')]
+	#[NCA\Help\Example('weather cologne cathedral')]
+	#[NCA\Help\Example('weather athens,ga')]
 	public function weatherCommand(CmdContext $context, string $location): void {
 		try {
 			$nominatim = $this->lookupLocation($location);

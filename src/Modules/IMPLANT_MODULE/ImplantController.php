@@ -63,14 +63,14 @@ class ImplantController extends ModuleInstance {
 	/** Show the highest QL implant for a given ability and treatment */
 	#[NCA\HandlesCommand('implant')]
 	#[NCA\Help\Epilogue(
-		"<header2>Explanation<end>\n\n".
+		'<h2>Explanation</h2>'.
 		"If you had 404 agility and 951 treatment, you would do\n".
-		"<highlight><tab><symbol>implant 404 951<end>\n".
+		'<indent><syntax>implant 404 951</syntax></indent>'.
 		"And the bot would tell you the highest ql implant you could wear, but\n".
 		"also the requirements to reach the next breakpoint for each slot.\n\n".
 		"When you view more info on an implant ql, the range of numbers next to the modifier tells you the range of quality levels that will give you the same modifier.\n\n".
 		"For instance,\n\n".
-		"<tab>Faded   22 (196 - 208)\n\n".
+		'<indent><pre>Faded   22 (196 - 208)</pre></indent>'.
 		'means that you will get 22 points (of ability, in this case) from the faded cluster slot starting with ql 196 on up to ql 208.'
 	)]
 	public function impQlDetermineCommand(CmdContext $context, int $attrib, int $treatment): void {
@@ -118,8 +118,8 @@ class ImplantController extends ModuleInstance {
 
 	/** Show the skill needed to insert each type of RK or Jobe cluster into an implant */
 	#[NCA\HandlesCommand('npreq')]
-	#[NCA\Help\Example('<symbol>npreq shiny 190')]
-	#[NCA\Help\Example('<symbol>npreq faded 120 jobe', 'Show the requirements of the Jobe clusters')]
+	#[NCA\Help\Example('npreq shiny 190')]
+	#[NCA\Help\Example('npreq faded 120 jobe', 'Show the requirements of the Jobe clusters')]
 	#[NCA\Help\Epilogue(
 		"The Nanoprogramming requirement depends on the skill being implanted:\n".
 		"faded takes 1 x multiplier x QL, bright 1.5 x and shiny 2 x,\n".

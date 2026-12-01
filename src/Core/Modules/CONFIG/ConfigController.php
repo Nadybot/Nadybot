@@ -154,8 +154,8 @@ class ConfigController extends ModuleInstance {
 
 	/** Turn a permission set for all modules on or off */
 	#[NCA\HandlesCommand('config')]
-	#[NCA\Help\Example('<symbol>config cmd enable all')]
-	#[NCA\Help\Example('<symbol>config cmd disable guild')]
+	#[NCA\Help\Example('config cmd enable all')]
+	#[NCA\Help\Example('config cmd disable guild')]
 	public function toggleChannelOfAllModulesCommand(
 		CmdContext $context,
 		#[Str('cmd')] string $cmd,
@@ -211,8 +211,8 @@ class ConfigController extends ModuleInstance {
 
 	/** Turn one or all permission sets of a single module on or off */
 	#[NCA\HandlesCommand('config')]
-	#[NCA\Help\Example('<symbol>config mod WEBSERVER_MODULE disable all')]
-	#[NCA\Help\Example('<symbol>config mod GUILD_MODULE enable guild')]
+	#[NCA\Help\Example('config mod WEBSERVER_MODULE disable all')]
+	#[NCA\Help\Example('config mod GUILD_MODULE enable guild')]
 	public function toggleModuleChannelCommand(
 		CmdContext $context,
 		#[Str('mod')] string $action,
@@ -243,8 +243,8 @@ class ConfigController extends ModuleInstance {
 
 	/** Turn one or all permission set of a single command on or off */
 	#[NCA\HandlesCommand('config')]
-	#[NCA\Help\Example('<symbol>config cmd raid enable all')]
-	#[NCA\Help\Example('<symbol>config subcmd points see other enable msg')]
+	#[NCA\Help\Example('config cmd raid enable all')]
+	#[NCA\Help\Example('config subcmd points see other enable msg')]
 	public function toggleCommandChannelCommand(
 		CmdContext $context,
 		#[StrChoice('cmd', 'subcmd')] string $type,
@@ -441,8 +441,8 @@ class ConfigController extends ModuleInstance {
 
 	/** Sets a command's access level for one or all permission sets */
 	#[NCA\HandlesCommand('config')]
-	#[NCA\Help\Example('<symbol>config cmd raid admin all member')]
-	#[NCA\Help\Example('<symbol>config subcmd points modify admin msg mod')]
+	#[NCA\Help\Example('config cmd raid admin all member')]
+	#[NCA\Help\Example('config subcmd points modify admin msg mod')]
 	public function setAccessLevelOfChannelCommand(
 		CmdContext $context,
 		#[StrChoice('subcmd', 'cmd')] string $category,
@@ -695,7 +695,7 @@ class ConfigController extends ModuleInstance {
 
 	/** Gets a setting's access level */
 	#[NCA\HandlesCommand('config')]
-	#[NCA\Help\Example('<symbol>config setting symbol')]
+	#[NCA\Help\Example('config setting symbol')]
 	public function getAccessLevelOfSetting(
 		CmdContext $context,
 		#[StrChoice('setting')] string $category,
@@ -719,7 +719,7 @@ class ConfigController extends ModuleInstance {
 
 	/** Sets a setting's access level */
 	#[NCA\HandlesCommand('config')]
-	#[NCA\Help\Example('<symbol>config setting symbol admin superadmin')]
+	#[NCA\Help\Example('config setting symbol admin superadmin')]
 	public function setAccessLevelOfSetting(
 		CmdContext $context,
 		#[StrChoice('setting')] string $category,

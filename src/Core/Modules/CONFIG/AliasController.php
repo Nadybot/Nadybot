@@ -48,7 +48,7 @@ class AliasController extends ModuleInstance {
 	/** Add a new alias with spaces for a command */
 	#[NCA\HandlesCommand('alias')]
 	#[NCA\Help\Example(
-		command: "<symbol>alias add 'raid shutdown' macro cmd That is all for today folks!|raid stop|kickall",
+		command: "alias add 'raid shutdown' macro cmd That is all for today folks!|raid stop|kickall",
 	)]
 	public function aliasAddCommand2(
 		CmdContext $context,
@@ -71,21 +71,21 @@ class AliasController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('alias')]
 	#[NCA\Help\Example(
-		command: '<symbol>alias add o online',
+		command: 'alias add o online',
 		description: 'Lets you use <symbol>o instead of <symbol>online'
 	)]
 	#[NCA\Help\Example(
-		command: '<symbol>alias add orgwins victory org Nadybot Testers',
-		description: 'Lets you use <highlight><symbol>orgwins<end> instead of '.
-			'<highlight><symbol>victory org Nadybot Testers<end> '.
+		command: 'alias add orgwins victory org Nadybot Testers',
+		description: 'Lets you use <syntax>orgwins</syntax> instead of '.
+			'<syntax>victory org Nadybot Testers</syntax> '.
 			'to see recent tower victories of your org'
 	)]
 	#[NCA\Help\Example(
-		command: '<symbol>alias add c cmd !!! {0} !!!',
+		command: 'alias add c cmd !!! {0} !!!',
 		description: 'Encapsulate your commands into exclamation marks'
 	)]
 	#[NCA\Help\Example(
-		command: '<symbol>alias add c cmd !!! {0:Party on guys} !!!',
+		command: 'alias add c cmd !!! {0:Party on guys} !!!',
 		description: 'Same, but with a default text'
 	)]
 	public function aliasAddCommand3(

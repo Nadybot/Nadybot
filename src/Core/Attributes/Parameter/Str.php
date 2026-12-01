@@ -21,7 +21,7 @@ class Str implements ParamAttribute {
 
 	/** {@inheritDoc} */
 	public function renderParameter(ReflectionParameter $param): string {
-		return $this->values[0];
+		return htmlspecialchars($this->values[0], \ENT_QUOTES | \ENT_XML1);
 	}
 
 	/** {@inheritDoc} */

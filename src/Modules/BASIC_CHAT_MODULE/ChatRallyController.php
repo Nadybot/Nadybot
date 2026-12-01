@@ -82,9 +82,9 @@ class ChatRallyController extends ModuleInstance {
 
 	/** Set the rally waypoint */
 	#[NCA\HandlesCommand(self::CMD_RALLY_SET)]
-	#[NCA\Help\Example('<symbol>rally 10.9 x 30 x 560')]
-	#[NCA\Help\Example('<symbol>rally 10.9 . 30 . 4HO')]
-	#[NCA\Help\Example('<symbol>rally 10.9, 30, 560')]
+	#[NCA\Help\Example('rally 10.9 x 30 x 560')]
+	#[NCA\Help\Example('rally 10.9 . 30 . 4HO')]
+	#[NCA\Help\Example('rally 10.9, 30, 560')]
 	public function rallySet2Command(
 		CmdContext $context,
 		#[NCA\Parameter\Regexp("[0-9.]+\s*(?:[x,.]*)")] string $x,
@@ -134,7 +134,7 @@ class ChatRallyController extends ModuleInstance {
 
 	/** Set the rally waypoint */
 	#[NCA\HandlesCommand(self::CMD_RALLY_SET)]
-	#[NCA\Help\Example('<symbol>rally (10.9 30.0 y 20.1 550)')]
+	#[NCA\Help\Example('rally (10.9 30.0 y 20.1 550)')]
 	public function rallySet1Command(CmdContext $context, string $pasteFromF9): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
 			$context->reply('You must be Raid Leader to use this command.');

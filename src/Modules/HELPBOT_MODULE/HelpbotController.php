@@ -110,9 +110,9 @@ class HelpbotController extends ModuleInstance {
 	#[NCA\HandlesCommand('oe')]
 	#[NCA\Help\Epilogue(
 		"For example: you have 112 Pistol and wanna check what the max Pistol requirement is you can wear without going oe:\n".
-		"<tab><highlight><symbol>oe 112<end>\n\n".
+		'<indent><syntax>oe 112</syntax></indent>'.
 		"Another Example: your favorite Weapon needs 1200 Pistol and you wanna know how much pistol you need to not OE do:\n".
-		'<tab><highlight><symbol>oe 1200<end>'
+		'<indent><syntax>oe 1200</syntax></indent>'
 	)]
 	public function oeCommand(CmdContext $context, int $skillRequirement): void {
 		$oe100 = (int)floor($skillRequirement / 0.8);

@@ -39,7 +39,7 @@ class TrickleController extends ModuleInstance {
 
 	/** Show which and how much your skills will increase by increasing all abilities by &lt;amount&gt; */
 	#[NCA\HandlesCommand('trickle')]
-	#[NCA\Help\Example('<symbol>trickle all 12')]
+	#[NCA\Help\Example('trickle all 12')]
 	public function trickleAllSkillsCommand(
 		CmdContext $context,
 		#[NCA\Parameter\Str('all')] string $attributes,
@@ -62,10 +62,10 @@ class TrickleController extends ModuleInstance {
 	 * Valid abilities are: agi, int, psy, sta, str, sen
 	 */
 	#[NCA\HandlesCommand('trickle')]
-	#[NCA\Help\Example('<symbol>trickle agi 4 str 4')]
+	#[NCA\Help\Example('trickle agi 4 str 4')]
 	public function trickle1Command(
 		CmdContext $context,
-		#[NCA\Parameter\Regexp("\w+\s+\d+", example: '&lt;ability&gt; &lt;amount&gt;')] string ...$pairs
+		#[NCA\Parameter\Regexp("\w+\s+\d+", example: '<param>ability</param> <param>amount</param>')] string ...$pairs
 	): bool {
 		if (str_starts_with($pairs[0], 'all')) {
 			return false;
@@ -97,7 +97,7 @@ class TrickleController extends ModuleInstance {
 	 * Valid abilities are: agi, int, psy, sta, str, sen
 	 */
 	#[NCA\HandlesCommand('trickle')]
-	#[NCA\Help\Example('<symbol>trickle 5 str 10 sen')]
+	#[NCA\Help\Example('trickle 5 str 10 sen')]
 	public function trickle2Command(
 		CmdContext $context,
 		#[NCA\Parameter\Regexp("\d+\s+\w+", '&lt;amount&gt; &lt;ability&gt;')] string ...$pairs
@@ -124,7 +124,7 @@ class TrickleController extends ModuleInstance {
 
 	/** See how much of each ability is needed to trickle a skill by 1 point */
 	#[NCA\HandlesCommand('trickle')]
-	#[NCA\Help\Example('<symbol>trickle treatment')]
+	#[NCA\Help\Example('trickle treatment')]
 	public function trickleSkillCommand(CmdContext $context, string $skill): void {
 		$skills = Skill::getMatching($skill);
 		$data = $this->db->table(Trickle::getTable())

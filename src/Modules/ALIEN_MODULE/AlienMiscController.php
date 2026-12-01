@@ -124,8 +124,8 @@ class AlienMiscController extends ModuleInstance {
 	/** Show a list of professions and their LE bio types */
 	#[NCA\HandlesCommand('ofabarmor')]
 	#[NCA\Help\Epilogue(
-		"Valid QLs are:\n".
-		'<tab>1, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, and 300.'
+		'Valid QLs are:'.
+		'<indent>1, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, and 300.</indent>'
 	)]
 	public function ofabarmorCommand(CmdContext $context): void {
 		$qls = $this->db->table(OfabArmorCost::getTable())
@@ -249,8 +249,8 @@ class AlienMiscController extends ModuleInstance {
 	/** Show a list of Ofab weapons and the type needed to upgrade */
 	#[NCA\HandlesCommand('ofabweapons')]
 	#[NCA\Help\Epilogue(
-		"Valid QLs are:\n".
-		'<tab>1, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, and 300.'
+		'Valid QLs are:'.
+		'<indent>1, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, and 300.</indent>'
 	)]
 	public function ofabweaponsCommand(CmdContext $context): void {
 		$qls = $this->db->table(OfabWeaponCost::getTable())

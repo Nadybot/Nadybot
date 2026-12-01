@@ -78,7 +78,7 @@ class ArulSabaController extends ModuleInstance {
 
 	/** See the different types of a specific Arul Saba bracelet */
 	#[NCA\HandlesCommand('arulsaba')]
-	#[NCA\Help\Example('<symbol>arulsaba desert')]
+	#[NCA\Help\Example('arulsaba desert')]
 	public function arulSabaChooseQLCommand(
 		CmdContext $context,
 		#[NCA\Parameter\WordStr] string $name
@@ -145,7 +145,7 @@ class ArulSabaController extends ModuleInstance {
 
 	/** See the recipe for a specific Arul Saba bracelet */
 	#[NCA\HandlesCommand('arulsaba')]
-	#[NCA\Help\Example('<symbol>arulsaba desert 5 left')]
+	#[NCA\Help\Example('arulsaba desert 5 left')]
 	public function arulSabaRecipeCommand(
 		CmdContext $context,
 		#[NCA\Parameter\WordStr] string $type,

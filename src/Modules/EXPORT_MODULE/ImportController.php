@@ -92,30 +92,30 @@ class ImportController extends ModuleInstance {
 	/** Import data from a file, mapping the exported access levels to your own ones */
 	#[NCA\HandlesCommand('import')]
 	#[NCA\Untestable]
-	#[NCA\Help\Example('<symbol>import 2021-01-31 superadmin=admin admin=mod leader=member member=member')]
+	#[NCA\Help\Example('import 2021-01-31 superadmin=admin admin=mod leader=member member=member')]
 	#[NCA\Help\Prologue(
 		"In order to import data from an old export, you should first think about\n".
 		"how you want to map access levels between the bots.\n".
 		'BeBot or Tyrbot use a totally different access level system than Nadybot.'
 	)]
 	#[NCA\Help\Epilogue(
-		"<header2>Warning<end>\n\n".
+		'<h2>Warning</h2>'.
 		"Please note that importing a dump will delete most of the already existing\n".
 		"data of your bot, so:\n".
-		"<highlight>only do this after you created an export or database backup<end>!\n".
+		"<strong>only do this after you created an export or database backup</strong>!\n".
 		"This cannot be stressed enough.\n\n".
-		"<header2>In detail<end>\n\n".
+		'<h2>In detail</h2>'.
 		"Everything that is included in the dump, will be deleted before importing.\n".
 		"So if your dump contains members of the bot, they will all be wiped first.\n".
 		"If it does include an empty set of members, they will still be wiped.\n".
 		"Only if the members were not exported at all, they won't be touched.\n\n".
 		"There is no extra step in-between, so be careful not to delete any\n".
-		"data you might want to keep.\n"
+		'data you might want to keep.'
 	)]
 	public function importCommand(
 		CmdContext $context,
 		#[NCA\Parameter\FilenameStr] string $file,
-		#[NCA\Parameter\Regexp("\w+=\w+", example: '&lt;exported al&gt;=&lt;new al&gt;')] ?string ...$mappings
+		#[NCA\Parameter\Regexp("\w+=\w+", example: '<param>exported al</param>=<param>new al</param>')] ?string ...$mappings
 	): void {
 		$dataPath = $this->config->paths->data;
 		$fileName = "{$dataPath}/export/" . basename($file);

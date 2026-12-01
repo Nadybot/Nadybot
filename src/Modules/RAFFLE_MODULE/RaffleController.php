@@ -164,12 +164,12 @@ class RaffleController extends ModuleInstance {
 	 * Use &lt;duration&gt; 'items/groups' to start with a custom timer
 	 */
 	#[NCA\HandlesCommand(self::CMD_RAFFLE_MANAGE, self::MUTEX)]
-	#[NCA\Help\Example('<symbol>raffle start Alpha Box')]
-	#[NCA\Help\Example('<symbol>raffle start Alpha Box, Beta Box')]
-	#[NCA\Help\Example('<symbol>raffle start 3x Alpha Box, 3x Beta Box')]
-	#[NCA\Help\Example('<symbol>raffle start 3x Alpha Box+Beta Box')]
-	#[NCA\Help\Example('<symbol>raffle start 0x Loot order')]
-	#[NCA\Help\Example('<symbol>raffle start 30s ACDC')]
+	#[NCA\Help\Example('raffle start Alpha Box')]
+	#[NCA\Help\Example('raffle start Alpha Box, Beta Box')]
+	#[NCA\Help\Example('raffle start 3x Alpha Box, 3x Beta Box')]
+	#[NCA\Help\Example('raffle start 3x Alpha Box+Beta Box')]
+	#[NCA\Help\Example('raffle start 0x Loot order')]
+	#[NCA\Help\Example('raffle start 30s ACDC')]
 	public function raffleStartCommand(
 		CmdContext $context,
 		#[Str('start')] string $action,
@@ -228,12 +228,12 @@ class RaffleController extends ModuleInstance {
 	 * Use &lt;duration&gt; 'items/groups' to start with a custom timer
 	 */
 	#[NCA\HandlesCommand(self::CMD_RAFFLE_MANAGE, self::MUTEX)]
-	#[NCA\Help\Example('<symbol>raffle add Alpha Box')]
-	#[NCA\Help\Example('<symbol>raffle add Alpha Box, Beta Box')]
-	#[NCA\Help\Example('<symbol>raffle add 3x Alpha Box, 3x Beta Box')]
-	#[NCA\Help\Example('<symbol>raffle add 3x Alpha Box+Beta Box')]
-	#[NCA\Help\Example('<symbol>raffle add 0x Loot order')]
-	#[NCA\Help\Example('<symbol>raffle add 30s ACDC')]
+	#[NCA\Help\Example('raffle add Alpha Box')]
+	#[NCA\Help\Example('raffle add Alpha Box, Beta Box')]
+	#[NCA\Help\Example('raffle add 3x Alpha Box, 3x Beta Box')]
+	#[NCA\Help\Example('raffle add 3x Alpha Box+Beta Box')]
+	#[NCA\Help\Example('raffle add 0x Loot order')]
+	#[NCA\Help\Example('raffle add 30s ACDC')]
 	public function raffleAddCommand(
 		CmdContext $context,
 		#[Str('add')] string $action,

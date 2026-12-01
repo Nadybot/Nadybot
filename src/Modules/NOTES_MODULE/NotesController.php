@@ -232,10 +232,11 @@ class NotesController extends ModuleInstance {
 	#[NCA\HandlesCommand('reminders')]
 	#[NCA\Help\Group('notes')]
 	#[NCA\Help\Epilogue(
-		"<header2>Reminder types<end>\n".
-		"<tab>self: Be reminded only on the character who created the note/reminder\n".
-		"<tab>all: Be reminded on all your alts\n".
-		"<tab>off: Don't be reminded\n"
+		'<section title="Reminder types"><dl>'.
+		'<dt>self</dt><dd>Be reminded only on the character who created the note/reminder</dd>'.
+		'<dt>all</dt><dd>Be reminded on all your alts</dd>'.
+		"<dt>off</dt><dd>Don't be reminded</dd>".
+		'</dl></section>'
 	)]
 	public function reminderSetCommand(
 		CmdContext $context,

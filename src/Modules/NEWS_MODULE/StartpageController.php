@@ -265,8 +265,8 @@ class StartpageController extends ModuleInstance {
 	#[NCA\HandlesCommand('startpage')]
 	#[NCA\Help\Group('start')]
 	#[NCA\Help\Epilogue(
-		"To customize the message that is sent with the startpage:\n".
-		"<tab><a href='chatcmd:///tell <myname> settings change startpage_startmsg'><symbol>settings change startpage_startmsg</a>"
+		'To customize the message that is sent with the startpage:'.
+		'<indent><cmd>settings change startpage_startmsg</cmd></indent>'
 	)]
 	public function startpageCommand(CmdContext $context): void {
 		$this->showStartpageLayout($context, false);

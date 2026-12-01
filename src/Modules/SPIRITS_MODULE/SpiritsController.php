@@ -42,11 +42,11 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits head 60-70')]
+	#[NCA\Help\Example('spirits head 60-70')]
 	public function spiritsSlotAndRangeCommand(
 		CmdContext $context,
 		ImplantSlot $slot,
-		#[Regexp('\d+)(?:\s*-', example: '&lt;ql range&gt;')] int $lowQL,
+		#[Regexp('\d+)(?:\s*-', example: '<param>ql range</param>')] int $lowQL,
 		#[NoSpace, Regexp('\s*\d+', example: '')] int $highQL,
 	): void {
 		$this->spiritsRangeAndSlotCommand($context, $lowQL, $highQL, $slot);
@@ -54,10 +54,10 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 60-70 feet')]
+	#[NCA\Help\Example('spirits 60-70 feet')]
 	public function spiritsRangeAndSlotCommand(
 		CmdContext $context,
-		#[Regexp('\d+)(?:\s*-', example: '&lt;ql range&gt;')] int $lowQL,
+		#[Regexp('\d+)(?:\s*-', example: '<param>ql range</param>')] int $lowQL,
 		#[NoSpace, Regexp('\s*\d+', example: '')] int $highQL,
 		ImplantSlot $slot,
 	): void {
@@ -85,7 +85,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits grave feet')]
+	#[NCA\Help\Example('spirits grave feet')]
 	public function spiritsCommandTypeAndSlot(
 		CmdContext $context,
 		#[NonNumberStr] string $name,
@@ -96,7 +96,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits feet grave')]
+	#[NCA\Help\Example('spirits feet grave')]
 	public function spiritsCommandSlotAndType(
 		CmdContext $context,
 		ImplantSlot $slot,
@@ -121,7 +121,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 220')]
+	#[NCA\Help\Example('spirits 220')]
 	public function spiritsQLCommand(CmdContext $context, int $ql): void {
 		if ($ql < 1 or $ql > 300) {
 			$msg = 'Invalid QL specified.';
@@ -144,10 +144,10 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 210-230')]
+	#[NCA\Help\Example('spirits 210-230')]
 	public function spiritsCommandQLRange(
 		CmdContext $context,
-		#[Regexp('\d+)(?:\s*-', example: '&lt;ql range&gt;')] int $lowQL,
+		#[Regexp('\d+)(?:\s*-', example: '<param>ql range</param>')] int $lowQL,
 		#[NoSpace, Regexp('\s*\d+', example: '')] int $highQL,
 	): void {
 		$spirits = '';
@@ -174,7 +174,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits chest 210')]
+	#[NCA\Help\Example('spirits chest 210')]
 	public function spiritsTypeAndQlCommand(
 		CmdContext $context,
 		ImplantSlot $slot,
@@ -185,7 +185,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 210 chest')]
+	#[NCA\Help\Example('spirits 210 chest')]
 	public function spiritsQlAndTypeCommand(
 		CmdContext $context,
 		int $ql,
@@ -213,7 +213,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits beta')]
+	#[NCA\Help\Example('spirits beta')]
 	public function spiritsCommandSearch(
 		CmdContext $context,
 		#[NonNumberStr()] string $search

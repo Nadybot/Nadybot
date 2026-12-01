@@ -198,14 +198,14 @@ class AltsController extends ModuleInstance {
 	#[NCA\HandlesCommand('alts')]
 	#[NCA\Help\Group('alts')]
 	#[NCA\Help\Epilogue(
-		"<header2>Validation after '<symbol>alts add'<end>\n\n".
-		"If <a href='chatcmd:///tell <myname> settings change alts_require_confirmation'>alts require confirmation</a> is on (default is on), then the\n".
-		"main character who ran '<symbol>alts add' is unvalidated.\n\n".
-		"In order to confirm an unvalidated main and share access level with them,\n".
-		"you need to run\n".
-		"<tab><highlight><symbol>altvalidate &lt;name of the main&gt;<end> on your alt.\n\n".
+		'<section title="Validation after alts add">'.
+		'If <cmd command="settings change alts_require_confirmation">alts require confirmation</cmd> '.
+		"is on (default is on), then the main character who ran <syntax>alts add</syntax> is unvalidated.\n\n".
+		"In order to confirm an unvalidated main and share access level with them, you need to run\n".
+		'<indent><syntax>altvalidate <param>name of the main</param></syntax> on your alt.</indent>'.
 		"But don't worry, once you logon with the alt, you should automatically receive\n".
-		'a request from the bot to confirm or decline your main.'
+		'a request from the bot to confirm or decline your main.'.
+		'</section>'
 	)]
 	public function addAltCommand(
 		CmdContext $context,
@@ -220,13 +220,14 @@ class AltsController extends ModuleInstance {
 	#[NCA\HandlesCommand('alts')]
 	#[NCA\Help\Group('alts')]
 	#[NCA\Help\Epilogue(
-		"<header2>Validation after 'alts main'<end>\n\n".
-		"Alts added to someone's altlist via '<symbol>alts main' are unvalidated.\n\n".
-		"Unvalidated alts do not <a href='chatcmd:///tell <myname> settings change alts_inherit_admin'>inherit</a> the main character's access level.\n\n".
-		"In order to confirm an unvalidated alt and share access level with them,\n".
-		"you need to run\n".
-		"<tab><highlight><symbol>altvalidate &lt;name of the alt&gt;<end> on your main.\n\n".
-		'You should automatically receive a request for this after login.'
+		'<section title="Validation after alts main">'.
+		"Alts added to someone's altlist via <syntax>alts main</syntax> are unvalidated.\n\n".
+		'Unvalidated alts do not <cmd command="settings change alts_inherit_admin">inherit</cmd> '.
+		"the main character's access level.\n\n".
+		"In order to confirm an unvalidated alt and share access level with them, you need to run\n".
+		'<indent><syntax>altvalidate <param>name of the alt</param></syntax> on your main.</indent>'.
+		'You should automatically receive a request for this after login.'.
+		'</section>'
 	)]
 	public function addMainCommand(
 		CmdContext $context,
@@ -419,12 +420,12 @@ class AltsController extends ModuleInstance {
 	#[NCA\HandlesCommand('altvalidate')]
 	#[NCA\Help\Group('alts')]
 	#[NCA\Help\Prologue(
-		"Alts added to someone's altlist via '<symbol>alts main' are unvalidated, and cannot ".
-		"<a href='chatcmd:///tell <myname> settings change alts_inherit_admin'>inherit</a> ".
+		"Alts added to someone's altlist via <syntax>alts main</syntax> are unvalidated, and cannot ".
+		'<cmd command="settings change alts_inherit_admin">inherit</cmd> '.
 		"admin privileges.\n\n".
 		'This command allows the main of an altlist (or another validated character '.
 		"at your bot owner's ".
-		"<a href='chatcmd:///tell <myname> settings change validate_from_validated_alt'>discretion</a>) ".
+		'<cmd command="settings change validate_from_validated_alt">discretion</cmd>) '.
 		"to validate characters on your altlist, enabling them to inherit the main's admin ".
 		'privileges.'
 	)]

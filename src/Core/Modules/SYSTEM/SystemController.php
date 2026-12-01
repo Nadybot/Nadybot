@@ -505,7 +505,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	/** Execute multiple commands at once, separated by pipes. */
 	#[NCA\HandlesCommand('macro')]
 	#[NCA\Help\Example(
-		command: "<symbol>macro cmd That's all!|raid stop|kickall"
+		command: "macro cmd That's all!|raid stop|kickall"
 	)]
 	#[NCA\Help\Epilogue('This command works especially well with aliases')]
 	public function macroCommand(CmdContext $context, string $command): void {
@@ -549,10 +549,10 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		EventLoop::queue($this->messageHub->handle(...), $rMsg);
 	}
 
-	/** Show  the output of &lt;cmd&gt; to &lt;name&gt; */
+	/** Show the output of &lt;cmd&gt; to &lt;name&gt; */
 	#[NCA\HandlesCommand('showcommand')]
 	#[NCA\Help\Example(
-		command: '<symbol>showcommand Tyrence online',
+		command: 'showcommand Tyrence online',
 		description: 'Show the online list to Tyrence'
 	)]
 	public function showCommandCommand(CmdContext $context, PCharacter $name, string $cmd): void {

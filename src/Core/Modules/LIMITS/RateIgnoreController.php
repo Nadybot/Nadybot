@@ -40,7 +40,7 @@ class RateIgnoreController extends ModuleInstance {
 	#[NCA\Help\Prologue(
 		"The rate ignore list is a list of characters/bots that should be able to\n".
 		"access the bot, but would normally not be able to due to limits being set.\n".
-		"See <a href='chatcmd:///tell <myname> help limits'><symbol>limits</a>"
+		'See <cmd>help limits</cmd>'
 	)]
 	public function rateignoreCommand(CmdContext $context): void {
 		$list = $this->all();

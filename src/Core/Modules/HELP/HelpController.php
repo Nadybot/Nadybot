@@ -286,7 +286,7 @@ class HelpController extends ModuleInstance {
 
 		$help = $this->helpManager->findDocument($topic, $context->char->name);
 		if ($help === null) {
-			return $this->commandManager->getCmdHelpFromCode($topic, $context);
+			return implode("\n", $this->markup->bbml($this->commandManager->getCmdHelpFromCode($topic, $context)));
 		}
 		$topic = ucfirst($topic);
 

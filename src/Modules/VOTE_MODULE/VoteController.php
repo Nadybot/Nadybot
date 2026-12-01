@@ -424,7 +424,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 	 */
 	#[NCA\HandlesCommand('poll')]
 	#[NCA\Help\Group('voting')]
-	#[NCA\Help\Example('<symbol>poll create 4d3h2m1s WHAT... Is your favorite color?!?|Blue|Yellow')]
+	#[NCA\Help\Example('poll create 4d3h2m1s WHAT... Is your favorite color?!?|Blue|Yellow')]
 	public function pollCreateCommand(
 		CmdContext $context,
 		#[Str('add', 'create', 'new')] string $action,

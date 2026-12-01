@@ -145,60 +145,63 @@ class PocketbossController extends ModuleInstance {
 	 * You can use 1, 2 or 3 of these arguments or their abbreviations in any order to search.
 	 */
 	#[NCA\HandlesCommand('symbiant')]
-	#[NCA\Help\Example('<symbol>symbiant brain alpha arti')]
-	#[NCA\Help\Example('<symbol>symbiant alpha rhand')]
-	#[NCA\Help\Example('<symbol>symbiant inf')]
-	#[NCA\Help\Example('<symbol>symbiant inf living')]
-	#[NCA\Help\Example('<symbol>symbiant beta control')]
+	#[NCA\Help\Example('symbiant brain alpha arti')]
+	#[NCA\Help\Example('symbiant alpha rhand')]
+	#[NCA\Help\Example('symbiant inf')]
+	#[NCA\Help\Example('symbiant inf living')]
+	#[NCA\Help\Example('symbiant beta control')]
 	#[NCA\Help\Epilogue(
-		"<header2>Slot names<end>\n\n".
-		"<tab>- eye\n".
-		"<tab>- head\n".
-		"<tab>- ear\n".
-		"<tab>- rarm\n".
-		"<tab>- chest\n".
-		"<tab>- larm\n".
-		"<tab>- rwrist\n".
-		"<tab>- waist\n".
-		"<tab>- lwrist\n".
-		"<tab>- rhand\n".
-		"<tab>- legs\n".
-		"<tab>- lhand\n".
-		"<tab>- feet\n\n".
-		"<header2>Types<end>\n\n".
-		"<tab>- support\n".
-		"<tab>- control\n".
-		"<tab>- infantry\n".
-		"<tab>- artillery\n".
-		"<tab>- extermination\n\n".
-		"<header2>Lines<end>\n\n".
-		"<tab>- Alert\n".
-		"<tab>- Cognizant\n".
-		"<tab>- Vital\n".
-		"<tab>- Excited\n".
-		"<tab>- Effective\n".
-		"<tab>- Vigorous\n".
-		"<tab>- Persisting\n".
-		"<tab>- Living\n".
-		"<tab>- Growing\n".
-		"<tab>- Enduring\n".
-		"<tab>- Awakened\n".
-		"<tab>- Active\n".
-		"<tab>- Working\n".
-		"<tab>- Surviving\n".
-		"<tab>- Running\n".
-		"<tab>- Residing\n".
-		"<tab>- Prevailing\n".
-		"<tab>- Operative\n".
-		"<tab>- Breathing\n".
-		"<tab>- Vibrating\n".
-		"<tab>- Moving\n".
-		"<tab>- Animated\n".
-		"<tab>- Lulled\n".
-		"<tab>- Sluggish\n".
-		"<tab>- Sleeping\n".
-		"<tab>- Neglectful\n".
-		"<tab>- Lethargic\n"
+		'<section title="Slot names"><ul>'.
+		'<li>eye</li>'.
+		'<li>head</li>'.
+		'<li>ear</li>'.
+		'<li>rarm</li>'.
+		'<li>chest</li>'.
+		'<li>larm</li>'.
+		'<li>rwrist</li>'.
+		'<li>waist</li>'.
+		'<li>lwrist</li>'.
+		'<li>rhand</li>'.
+		'<li>legs</li>'.
+		'<li>lhand</li>'.
+		'<li>feet</li>'.
+		'</ul></section>'.
+		'<section title="Types"><ul>'.
+		'<li>support</li>'.
+		'<li>control</li>'.
+		'<li>infantry</li>'.
+		'<li>artillery</li>'.
+		'<li>extermination</li>'.
+		'</ul></section>'.
+		'<section title="Lines"><ul>'.
+		'<li>Alert</li>'.
+		'<li>Cognizant</li>'.
+		'<li>Vital</li>'.
+		'<li>Excited</li>'.
+		'<li>Effective</li>'.
+		'<li>Vigorous</li>'.
+		'<li>Persisting</li>'.
+		'<li>Living</li>'.
+		'<li>Growing</li>'.
+		'<li>Enduring</li>'.
+		'<li>Awakened</li>'.
+		'<li>Active</li>'.
+		'<li>Working</li>'.
+		'<li>Surviving</li>'.
+		'<li>Running</li>'.
+		'<li>Residing</li>'.
+		'<li>Prevailing</li>'.
+		'<li>Operative</li>'.
+		'<li>Breathing</li>'.
+		'<li>Vibrating</li>'.
+		'<li>Moving</li>'.
+		'<li>Animated</li>'.
+		'<li>Lulled</li>'.
+		'<li>Sluggish</li>'.
+		'<li>Sleeping</li>'.
+		'<li>Neglectful</li>'.
+		'<li>Lethargic</li>'.
+		'</ul></section>'
 	)]
 	public function symbiantCommand(
 		CmdContext $context,

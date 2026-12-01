@@ -52,8 +52,8 @@ class ClusterController extends ModuleInstance {
 
 	/** Find a cluster for a skill/attribute */
 	#[NCA\HandlesCommand('cluster')]
-	#[NCA\Help\Example('<symbol>cluster comp lit')]
-	#[NCA\Help\Example('<symbol>cluster agility')]
+	#[NCA\Help\Example('cluster comp lit')]
+	#[NCA\Help\Example('cluster agility')]
 	public function clusterCommand(CmdContext $context, string $search): void {
 		$skills = Skill::getMatching($search);
 		if (count($skills) === 0) {

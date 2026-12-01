@@ -56,7 +56,7 @@ class DiscController extends ModuleInstance {
 
 	/** Show what nano a disc will turn into */
 	#[NCA\HandlesCommand('disc')]
-	#[NCA\Help\Example('<symbol>disc <a href=itemref://163410/163410/139>Instruction Disc (Tranquility of the Vale)</a>')]
+	#[NCA\Help\Example('disc <a href=itemref://163410/163410/139>Instruction Disc (Tranquility of the Vale)</a>')]
 	public function discByItemCommand(CmdContext $context, PItem $item): void {
 		$disc = $this->getDiscById($item->lowID);
 		if (!isset($disc)) {
@@ -70,7 +70,7 @@ class DiscController extends ModuleInstance {
 
 	/** Show what nano a disc will turn into */
 	#[NCA\HandlesCommand('disc')]
-	#[NCA\Help\Example('<symbol>disc tranquility vale')]
+	#[NCA\Help\Example('disc tranquility vale')]
 	public function discByNameCommand(CmdContext $context, string $search): void {
 		// If only a name was given, lookup the disc's ID
 		$discs = $this->getDiscsByName($search);

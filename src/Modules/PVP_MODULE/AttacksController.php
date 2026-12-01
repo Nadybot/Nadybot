@@ -556,8 +556,8 @@ class AttacksController extends ModuleInstance {
 	 * You can use '*' as a wildcard in org names
 	 */
 	#[NCA\HandlesCommand(self::CMD_ATTACKS)]
-	#[NCA\Help\Example('<symbol>nw attacks org *sneak*')]
-	#[NCA\Help\Example('<symbol>nw attacks org Komodo')]
+	#[NCA\Help\Example('nw attacks org *sneak*')]
+	#[NCA\Help\Example('nw attacks org Komodo')]
 	public function nwAttacksForOrgCommand(
 		CmdContext $context,
 		#[Str('attacks')] string $action,
@@ -586,8 +586,8 @@ class AttacksController extends ModuleInstance {
 	 * You can use '*' as a wildcard in character names
 	 */
 	#[NCA\HandlesCommand(self::CMD_ATTACKS)]
-	#[NCA\Help\Example('<symbol>nw attacks char nady*')]
-	#[NCA\Help\Example('<symbol>nw attacks char nadyita')]
+	#[NCA\Help\Example('nw attacks char nady*')]
+	#[NCA\Help\Example('nw attacks char nadyita')]
 	public function nwAttacksForCharCommand(
 		CmdContext $context,
 		#[Str('attacks')] string $action,
@@ -704,8 +704,8 @@ class AttacksController extends ModuleInstance {
 	 * You can use '*' as a wildcard in org names
 	 */
 	#[NCA\HandlesCommand(self::CMD_ATTACKS)]
-	#[NCA\Help\Example('<symbol>nw victory org *sneak*')]
-	#[NCA\Help\Example('<symbol>nw victory org Komodo')]
+	#[NCA\Help\Example('nw victory org *sneak*')]
+	#[NCA\Help\Example('nw victory org Komodo')]
 	public function nwOutcomesForOrgCommand(
 		CmdContext $context,
 		#[Str('victory')] string $action,

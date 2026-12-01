@@ -553,9 +553,9 @@ class LootListsController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('pande')]
 	#[NCA\Help\Group('loot-pande')]
-	#[NCA\Help\Example('<symbol>pande cancer')]
-	#[NCA\Help\Example('<symbol>cancer')]
-	#[NCA\Help\Example('<symbol>tnh')]
+	#[NCA\Help\Example('pande cancer')]
+	#[NCA\Help\Example('cancer')]
+	#[NCA\Help\Example('tnh')]
 	public function pandeSubCommand(CmdContext $context, string $mob): void {
 		$msg = $this->getPandemoniumLoot('Pande', $mob, $context);
 		if (!isset($msg)) {
@@ -621,7 +621,7 @@ class LootListsController extends ModuleInstance {
 	}
 
 	/**
-	 * Show the loot  list for Vortexx
+	 * Show the loot list for Vortexx
 	 *
 	 * @author Morgo (RK2)
 	 */

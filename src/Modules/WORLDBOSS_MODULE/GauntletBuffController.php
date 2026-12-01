@@ -328,8 +328,8 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 
 	/** Set the Gauntlet buff timer for your default faction or the given one */
 	#[NCA\HandlesCommand('gaubuff set/update')]
-	#[NCA\Help\Example('<symbol>gaubuff 14h')]
-	#[NCA\Help\Example('<symbol>gaubuff clan 10h15m')]
+	#[NCA\Help\Example('gaubuff 14h')]
+	#[NCA\Help\Example('gaubuff clan 10h15m')]
 	public function gaubuffSetCommand(
 		CmdContext $context,
 		#[NCA\Parameter\StrChoice('clan', 'omni')] ?string $faction,

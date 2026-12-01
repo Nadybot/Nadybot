@@ -120,11 +120,11 @@ class ArbiterController extends ModuleInstance {
 	 * Sunday this is - the first or the last day of the period.
 	 * By default, we will assume that this is the first Sunday of the
 	 * event, but you can add 'ends' to the command like so:
-	 * <tab>'<symbol>arbiter set bs ends'
+	 * <indent><syntax>arbiter set bs ends</syntax></indent>
 	 * This will set that today is the last day of the PvP week.
 	 * If you want to say that there's currently no arbiter week, but the
 	 * upcoming week will be DIO, use
-	 * <tab>'<symbol>arbiter set dio next'
+	 * <indent><syntax>arbiter set dio next</syntax></indent>
 	 */
 	#[NCA\HandlesCommand('arbiter change')]
 	public function arbiterSetCommand(
@@ -190,9 +190,9 @@ class ArbiterController extends ModuleInstance {
 
 	/** Check what's the current mission from Arbiter Vincenzo Palmiero */
 	#[NCA\HandlesCommand('arbiter')]
-	#[NCA\Help\Example('<symbol>arbiter june 6th 2025')]
-	#[NCA\Help\Example('<symbol>arbiter next week')]
-	#[NCA\Help\Example('<symbol>arbiter saturday')]
+	#[NCA\Help\Example('arbiter june 6th 2025')]
+	#[NCA\Help\Example('arbiter next week')]
+	#[NCA\Help\Example('arbiter saturday')]
 	public function arbiterCommand(CmdContext $context, ?string $timeGiven): void {
 		$time = time();
 		if (isset($timeGiven)) {

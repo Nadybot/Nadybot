@@ -331,10 +331,10 @@ class OnlineController extends ModuleInstance {
 	 * if you only want to match a character in a specific org/private chat.
 	 */
 	#[NCA\HandlesCommand(self::CMD_MANAGE_HIDDEN)]
-	#[NCA\Help\Example('<symbol>online hide nady')]
-	#[NCA\Help\Example('<symbol>online hide nady*', 'Hide all characters starting with nady')]
-	#[NCA\Help\Example('<symbol>online hide troet.nady', "Hide Nady when he's on Troet")]
-	#[NCA\Help\Example('<symbol>online hide nbt guest.*', 'Hide the whole NBT Guest channel')]
+	#[NCA\Help\Example('online hide nady')]
+	#[NCA\Help\Example('online hide nady*', 'Hide all characters starting with nady')]
+	#[NCA\Help\Example('online hide troet.nady', "Hide Nady when he's on Troet")]
+	#[NCA\Help\Example('online hide nbt guest.*', 'Hide the whole NBT Guest channel')]
 	public function onlineAddHiddenCommand(
 		CmdContext $context,
 		#[Str('hide')] string $action,

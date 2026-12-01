@@ -34,19 +34,20 @@ class AlienArmorController extends ModuleInstance {
 	/** Get an overview of the supported alien armor types */
 	#[NCA\HandlesCommand('aiarmor')]
 	#[NCA\Help\Epilogue(
-		"<header2>Allowed Types:<end>\n\n".
-		"<tab><highlight>- cc<end>: Combined Commando's\n".
-		"<tab><highlight>- cm<end>: Combined Mercenary's\n".
-		"<tab><highlight>- co<end>: Combined Officer's\n".
-		"<tab><highlight>- cp<end>: Combined Paramedic's\n".
-		"<tab><highlight>- cs<end>: Combined Scout's\n".
-		"<tab><highlight>- ss,css<end>: Combined Sharpshooter's\n\n".
-		"<tab><highlight>- strong<end>: Strong Armor\n".
-		"<tab><highlight>- supple<end>: Supple Armor\n".
-		"<tab><highlight>- enduring<end>: Enduring Armor\n".
-		"<tab><highlight>- observant<end>: Observant Armor\n".
-		"<tab><highlight>- arithmetic<end>: Arithmetic Armor\n".
-		'<tab><highlight>- spiritual<end>: Spiritual Armor'
+		'<section title="Allowed Types:"><dl>'.
+		"<dt>cc</dt><dd>Combined Commando's</dd>".
+		"<dt>cm</dt><dd>Combined Mercenary's</dd>".
+		"<dt>co</dt><dd>Combined Officer's</dd>".
+		"<dt>cp</dt><dd>Combined Paramedic's</dd>".
+		"<dt>cs</dt><dd>Combined Scout's</dd>".
+		"<dt>ss, css</dt><dd>Combined Sharpshooter's</dd>".
+		'<dt>strong</dt><dd>Strong Armor</dd>'.
+		'<dt>supple</dt><dd>Supple Armor</dd>'.
+		'<dt>enduring</dt><dd>Enduring Armor</dd>'.
+		'<dt>observant</dt><dd>Observant Armor</dd>'.
+		'<dt>arithmetic</dt><dd>Arithmetic Armor</dd>'.
+		'<dt>spiritual</dt><dd>Spiritual Armor</dd>'.
+		'</dl></section>'
 	)]
 	public function aiarmorListCommand(CmdContext $context): void {
 		$list = 'Please choose from the following which armor to view information on:';

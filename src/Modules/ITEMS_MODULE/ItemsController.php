@@ -63,10 +63,10 @@ class ItemsController extends ModuleInstance {
 	 * and prefix your search with * to include items not in game/gm-only.
 	 */
 	#[NCA\HandlesCommand('items')]
-	#[NCA\Help\Example('<symbol>items first tier nano')]
-	#[NCA\Help\Example('<symbol>items 133 first tier nano')]
-	#[NCA\Help\Example('<symbol>items panther -ofab')]
-	#[NCA\Help\Example('<symbol>items *ebony figurine')]
+	#[NCA\Help\Example('items first tier nano')]
+	#[NCA\Help\Example('items 133 first tier nano')]
+	#[NCA\Help\Example('items panther -ofab')]
+	#[NCA\Help\Example('items *ebony figurine')]
 	public function itemsCommand(CmdContext $context, ?int $ql, string $search): void {
 		$msg = $this->findItems($ql, $search);
 		$context->reply($msg);
@@ -74,7 +74,7 @@ class ItemsController extends ModuleInstance {
 
 	/** Show information about an item id */
 	#[NCA\HandlesCommand('itemid')]
-	#[NCA\Help\Example('<symbol>itemid 244718', 'Show Burden of Competence')]
+	#[NCA\Help\Example('itemid 244718', 'Show Burden of Competence')]
 	public function itemIdCommand(CmdContext $context, int $id): void {
 		$row = $this->findById($id);
 		if ($row === null) {

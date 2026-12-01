@@ -697,9 +697,9 @@ class RaidPointsController extends ModuleInstance {
 
 	/** Create a new pre-defined raid reward with a name, points and reason */
 	#[NCA\HandlesCommand(self::CMD_REWARD_EDIT)]
-	#[NCA\Help\Example('<symbol>reward add beast 80 Beast kill')]
-	#[NCA\Help\Example('<symbol>reward add zod 25 Zodiac')]
-	#[NCA\Help\Example('<symbol>reward add capri 25 Capricorn')]
+	#[NCA\Help\Example('reward add beast 80 Beast kill')]
+	#[NCA\Help\Example('reward add zod 25 Zodiac')]
+	#[NCA\Help\Example('reward add capri 25 Capricorn')]
 	public function rewardAddCommand(
 		CmdContext $context,
 		#[Str('add')] string $action,
@@ -761,7 +761,7 @@ class RaidPointsController extends ModuleInstance {
 
 	/** Change a pre-defined raid reward */
 	#[NCA\HandlesCommand(self::CMD_REWARD_EDIT)]
-	#[NCA\Help\Example('<symbol>reward change beast 120 Beast kill')]
+	#[NCA\Help\Example('reward change beast 120 Beast kill')]
 	public function rewardChangeCommand(
 		CmdContext $context,
 		#[Str('change', 'edit', 'alter', 'mod', 'modify')] string $action,

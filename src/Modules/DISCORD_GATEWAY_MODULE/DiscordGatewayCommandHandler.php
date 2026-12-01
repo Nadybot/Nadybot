@@ -156,7 +156,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 	 */
 	#[NCA\HandlesCommand('extauth')]
 	#[NCA\Help\Epilogue(
-		"<header2>Be careful:<end>\n\n".
+		'<h2>Be careful:</h2>'.
 		"Linking your Discord user with an AO character effectively\n".
 		'gives the Discord user the same rights!'
 	)]

@@ -309,7 +309,7 @@ class GuildController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('recentseen')]
 	#[NCA\Help\Example(
-		command: '<symbol>recentseen 1d',
+		command: 'recentseen 1d',
 		description: 'List all org members who logged on within 1 day'
 	)]
 	public function recentSeenCommand(CmdContext $context, PDuration $duration): void {

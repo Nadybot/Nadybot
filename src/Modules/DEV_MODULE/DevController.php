@@ -317,8 +317,8 @@ class DevController extends ModuleInstance {
 	 * Without a name, the name the item has at this QL is taken from the item database
 	 */
 	#[NCA\HandlesCommand('makeitem')]
-	#[NCA\Help\Example('<symbol>makeitem 85738 21793 150')]
-	#[NCA\Help\Example('<symbol>makeitem 85738 21793 150 Some sleeves')]
+	#[NCA\Help\Example('makeitem 85738 21793 150')]
+	#[NCA\Help\Example('makeitem 85738 21793 150 Some sleeves')]
 	public function makeItemCommand(CmdContext $context, int $lowId, int $highId, int $ql, ?string $name): void {
 		if (isset($name)) {
 			$context->reply(Text::makeItem($lowId, $highId, $ql, $name));

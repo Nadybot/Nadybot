@@ -3,7 +3,7 @@
 namespace Nadybot\Core;
 
 use Amp\Sync\KeyedMutex;
-use AO\Markup\Build as B;
+use AO\Markup\{Build as B, Content, Document};
 use Exception;
 use Generator;
 use Nadybot\Core\{
@@ -994,26 +994,34 @@ class CommandManager implements MessageEmitter {
 		return false;
 	}
 
-	/**
-	 * Get the help text for a command
-	 *
-	 * @return string The help text or `"Unknown command '$cmd'"` if none found
-	 */
-	public function getHelpForCommand(string $cmd, CmdContext $context): string {
+	/** The help for a command, or that the command is unknown */
+	public function getHelpForCommand(string $cmd, CmdContext $context): Document {
 		$result = $this->get($cmd);
 		if (!isset($result)) {
-			return "Unknown command '{$cmd}'";
+			return B::document(B::formatError('Unknown command <kbd>{cmd}</kbd>', cmd: $cmd));
 		}
 
 		return $this->getCmdHelpFromCode($cmd, $context);
 	}
 
+	/** The help for a command from its code, in a window, or that there is none */
+	public function getCmdHelpFromCode(string $cmd, CmdContext $context): Document {
+		$help = $this->getCmdHelpContent($cmd, $context);
+		if (!isset($help)) {
+			return B::document(B::format('No help for <kbd>{cmd}</kbd>.', cmd: $cmd));
+		}
+		return B::window("Help ({$cmd})")->add($help)->asDocument();
+	}
+
 	/**
-	 * Get the help text for a command, purely from the code
+	 * The help for a command from its code, without a window
 	 *
-	 * @return string The help text or `"No help for $cmd"` if none found
+	 * Prologues, a section per (sub)command with its syntax and examples,
+	 * epilogues and the hint to the syntax explanation.
+	 *
+	 * @return ?Content The help, or `null` if there is none
 	 */
-	public function getCmdHelpFromCode(string $cmd, CmdContext $context): string {
+	public function getCmdHelpContent(string $cmd, CmdContext $context): ?Content {
 		$cmds = $this->db->table(CmdCfg::getTable())
 			->where('dependson', $cmd)
 			->orWhere('cmd', $cmd)
@@ -1021,7 +1029,7 @@ class CommandManager implements MessageEmitter {
 			->pluckStrings('file')
 			->join(',');
 		if ($cmds === '' ||  !isset($context->permissionSet)) {
-			return "No help for {$cmd}.";
+			return null;
 		}
 		$parts = [];
 		$prologues = [];
@@ -1054,53 +1062,45 @@ class CommandManager implements MessageEmitter {
 
 		foreach ($groupedByCmd as $cmdName => $refGroups) {
 			/** @var Collection<int,list<ReflectionMethod>> $refGroups */
-			$header = "<header2>'{$cmdName}' command".
+			$title = "'{$cmdName}' command".
 				((count($refGroups) > 1 || count($refGroups[0]) > 1) ? 's' : '');
 			if ($showRights) {
 				$cmdCfg = $this->get((string)$cmdName); // @phpstan-ignore-line
 				if (isset($cmdCfg, $cmdCfg->permissions[$context->permissionSet])) {
 					$al = $cmdCfg->permissions[$context->permissionSet]->access_level;
-					$header .= " ({$al->displayName()})";
+					$title .= " ({$al->displayName()})";
 				}
 			}
-			$header .= '<end>';
-			$parts []= $header;
+			$section = B::section($title);
 			foreach ($refGroups as $refMethods) {
-				$parts []= $this->getHelpText($refMethods);
-				if (count($prologue = $refMethods[0]->getAttributes(NCA\Help\Prologue::class)) > 0) {
-					$prologue = $prologue[0]->newInstance();
-					$prologues []= $prologue->text;
+				$section->add($this->getHelpText($refMethods));
+				foreach ($refMethods[0]->getAttributes(NCA\Help\Prologue::class) as $prologue) {
+					$prologues []= $this->markup->parse($prologue->newInstance()->text);
 				}
-				if (count($epilogue = $refMethods[0]->getAttributes(NCA\Help\Epilogue::class)) > 0) {
-					$epilogue = $epilogue[0]->newInstance();
-					$epilogues []= $epilogue->text;
+				foreach ($refMethods[0]->getAttributes(NCA\Help\Epilogue::class) as $epilogue) {
+					$epilogues []= $this->markup->parse($epilogue->newInstance()->text);
 				}
 			}
+			$parts []= $section;
 		}
 		if (!count($parts)) {
-			return "No help for {$cmd}.";
+			return null;
 		}
-		$blob = implode("\n\n", $parts);
-		if (count($prologues)) {
-			$blob = implode("\n\n", $prologues) . "\n\n{$blob}";
-		}
-		if (count($epilogues)) {
-			$blob .= "\n\n" . implode("\n\n", $epilogues);
-		}
-		return Text::makeBlob("Help ({$cmd})", $blob . $this->getSyntaxExplanation($context));
+		return B::document(...$prologues, ...$parts, ...$epilogues, ...[$this->getSyntaxExplanation($context)]);
 	}
 
 	/**
-	 * Get a footer to display at the bottom of every help page that links to an
-	 * explanation, how to read the syntax definition.
+	 * A footer at the bottom of every help page that links to an
+	 * explanation how to read the syntax definition
+	 *
+	 * @return ?Content The footer, or `null` if the user turned it off
 	 */
-	public function getSyntaxExplanation(CmdContext $context, bool $ignorePrefs=false): string {
+	public function getSyntaxExplanation(CmdContext $context, bool $ignorePrefs=false): ?Content {
 		$showSyntax = $this->preferences->get($context->char->name, HelpController::LEGEND_PREF) ?? '1';
 		if ($showSyntax === '0' && !$ignorePrefs) {
-			return '';
+			return null;
 		}
-		return "\n\n<i>See " . Text::makeChatcmd('<symbol>help syntax', '/tell <myname> help syntax').
-			' for an explanation of the command syntax</i>';
+		return B::footer(B::format('See {help} for an explanation of the command syntax', help: B::cmd('help syntax')));
 	}
 
 	/**
@@ -1109,7 +1109,8 @@ class CommandManager implements MessageEmitter {
 	 * @param ReflectionParameter $param      The parameter of the command function
 	 * @param int                 $paramCount The absolute position of this parameter in the parameter list
 	 *
-	 * @return ?string `null` if we're unable to infer a text, otherwise the text
+	 * @return ?string `null` if we're unable to infer a text, otherwise the text as AoXml,
+	 *                 e.g. `<param>name</param>` or `add|rem`
 	 */
 	public function getParamText(ReflectionParameter $param, int $paramCount): ?string {
 		if (!$param->hasType()) {
@@ -1128,7 +1129,7 @@ class CommandManager implements MessageEmitter {
 			},
 			$param->getName(),
 		);
-		$niceName = "&lt;{$niceName}&gt;";
+		$niceName = "<param>{$niceName}</param>";
 		$class = $type->getName();
 		if ($type->isBuiltin()) {
 			$attrs = $param->getAttributes(ParamAttribute::class, ReflectionAttribute::IS_INSTANCEOF);
@@ -1514,7 +1515,7 @@ class CommandManager implements MessageEmitter {
 	 *
 	 * @throws Exception on wrong function signature
 	 */
-	private function getHelpText(iterable $ms): string {
+	private function getHelpText(iterable $ms): Content {
 		$first = null;
 		foreach ($ms as $m) {
 			$first ??= $m;
@@ -1533,14 +1534,15 @@ class CommandManager implements MessageEmitter {
 				throw new Exception('Wrong command function signature');
 			}
 		}
+		$blocks = [];
 		$lines = [];
-		$extra = [];
+		$extra = null;
 		$comment = $first?->getDocComment() ?? false;
 		if ($comment !== false) {
 			$cleanComment = $this->cleanComment($comment);
-			$lines []= trim($cleanComment->headline);
+			$blocks []= $this->markup->parse(trim($cleanComment->headline));
 			if (isset($cleanComment->description)) {
-				$extra []= '<i>' . trim($cleanComment->description) . '</i>';
+				$extra = B::i($this->markup->inlineAoXml(trim($cleanComment->description)) ?? B::text(trim($cleanComment->description)));
 			}
 		}
 		$j = -1;
@@ -1551,17 +1553,17 @@ class CommandManager implements MessageEmitter {
 			for ($k = 0; $k < count($commandAttrs); $k++) {
 				$commandObj = $commandAttrs[$k]->newInstance();
 				$commandName = explode(' ', $commandObj->command)[0];
-				$paramText = ["<symbol>{$commandName}"];
+				$paramText = [htmlspecialchars($commandName, \ENT_QUOTES | \ENT_XML1)];
 				for ($i = 1; $i < count($params); $i++) {
 					$niceParam = $this->getParamText($params[$i], count($params));
 					if (!isset($niceParam)) {
 						throw new Exception('Wrong command function signature');
 					}
 					if ($params[$i]->allowsNull()) {
-						$niceParam = "[{$niceParam}]";
+						$niceParam = "<optional>{$niceParam}</optional>";
 					}
 					if ($params[$i]->isVariadic()) {
-						$parMask = str_replace('&gt;', '%d&gt;', Safe::pregReplace("/s\b/", '', Safe::pregReplace("/ies\b/", 'y', $niceParam)));
+						$parMask = str_replace('</param>', '%d</param>', Safe::pregReplace("/s\b/", '', Safe::pregReplace("/ies\b/", 'y', $niceParam)));
 						$ones = array_fill(0, substr_count($parMask, '%d'), 1);
 						$twos = array_fill(0, substr_count($parMask, '%d'), 2);
 						$niceParam = sprintf($parMask, ...$ones) . ' ' . sprintf($parMask, ...$twos) . ' ...';
@@ -1572,21 +1574,29 @@ class CommandManager implements MessageEmitter {
 					$paramText []= $niceParam;
 				}
 				if ($j > 0 && $k === 0) {
-					$lines []= 'or';
+					$lines []= B::text('or');
 				}
-				$lines []= '<tab><highlight>' . str_replace(" \x08", '', implode(' ', $paramText)) . '<end>';
+				$syntax = '<syntax>' . str_replace(" \x08", '', implode(' ', $paramText)) . '</syntax>';
+				$lines []= $this->markup->inlineAoXml($syntax) ?? B::text($syntax);
 			}
 			$examples = $m->getAttributes(NCA\Help\Example::class);
 			foreach ($examples as $exAttr) {
 				$example = $exAttr->newInstance();
-				$lines []= "<tab>-&gt; <highlight>{$example->command}<end>".
-					(isset($example->description) ? " - {$example->description}" : '');
+				$description = isset($example->description)
+					? ($this->markup->inlineAoXml($example->description) ?? B::text($example->description))
+					: null;
+				$lines []= B::format(
+					'-> {command}{description}',
+					command: B::syntax($example->command),
+					description: isset($description) ? B::text(' - ', $description) : null,
+				);
 			}
 		}
-		if (count($extra) > 0) {
-			$lines = array_merge($lines, $extra);
+		$blocks []= B::indent(B::join($lines, separator: B::br()));
+		if (isset($extra)) {
+			$blocks []= B::p($extra);
 		}
-		return implode("\n", $lines);
+		return B::document(...$blocks);
 	}
 
 	/**

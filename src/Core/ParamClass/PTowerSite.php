@@ -47,6 +47,6 @@ class PTowerSite extends Base {
 	}
 
 	public static function getExample(): string {
-		return '&lt;tower site&gt;';
+		return '<param>tower site</param>';
 	}
 }

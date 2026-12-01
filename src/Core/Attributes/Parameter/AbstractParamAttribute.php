@@ -24,13 +24,13 @@ abstract class AbstractParamAttribute implements ParamAttribute {
 		if (isset($this->example)) {
 			return $this->example;
 		}
-		return '&lt;' . Safe::pregReplaceCallback(
+		return '<param>' . Safe::pregReplaceCallback(
 			'/([A-Z]+)/',
 			static function (array $matches): string {
 				return ' ' . strtolower($matches[1]);
 			},
 			$param->getName(),
-		) . '&gt;';
+		) . '</param>';
 	}
 
 	/** {@inheritDoc} */

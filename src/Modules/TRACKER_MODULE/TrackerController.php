@@ -582,7 +582,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	#[NCA\Help\Epilogue(
 		"Tracked characters are announced via the source 'system(tracker)'\n".
 		"Make sure you have routes in place to display these messages\n".
-		"where you want to see them. See <a href='chatcmd:///tell <myname> help route'><symbol>help route</a> for more information."
+		'where you want to see them. See <cmd>help route</cmd> for more information.'
 	)]
 	public function trackAddCommand(
 		CmdContext $context,
@@ -775,10 +775,10 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	 * To get links for removing and hiding/unhiding characters, add '--edit'
 	 */
 	#[NCA\HandlesCommand('track')]
-	#[NCA\Help\Example('<symbol>track online')]
-	#[NCA\Help\Example('<symbol>track online doc')]
-	#[NCA\Help\Example('<symbol>track online clan doc crat tl2-4')]
-	#[NCA\Help\Example('<symbol>track all --edit')]
+	#[NCA\Help\Example('track online')]
+	#[NCA\Help\Example('track online doc')]
+	#[NCA\Help\Example('track online clan doc crat tl2-4')]
+	#[NCA\Help\Example('track all --edit')]
 	public function trackOnlineCommand(
 		CmdContext $context,
 		#[Str('online')] string $action,

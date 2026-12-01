@@ -267,10 +267,10 @@ class LogsController extends ModuleInstance {
 
 	/** Temporarily change the log level of the loggers matching &lt;mask&gt; */
 	#[NCA\HandlesCommand('loglevel')]
-	#[NCA\Help\Example('<symbol>loglevel * warning')]
-	#[NCA\Help\Example('<symbol>loglevel RELAY_MODULE/* debug')]
-	#[NCA\Help\Example('<symbol>loglevel RELAY_MODULE/RelayProtocol/* debug')]
-	#[NCA\Help\Example('<symbol>loglevel Core/Nadybot info')]
+	#[NCA\Help\Example('loglevel * warning')]
+	#[NCA\Help\Example('loglevel RELAY_MODULE/* debug')]
+	#[NCA\Help\Example('loglevel RELAY_MODULE/RelayProtocol/* debug')]
+	#[NCA\Help\Example('loglevel Core/Nadybot info')]
 	public function loglevelFileCommand(
 		CmdContext $context,
 		#[NCA\Parameter\WordStr] string $mask,
@@ -300,7 +300,7 @@ class LogsController extends ModuleInstance {
 
 	/** Debug a single command execution and upload the logs for inspection */
 	#[NCA\HandlesCommand('debug')]
-	#[NCA\Help\Example('<symbol>debug whois nady')]
+	#[NCA\Help\Example('debug whois nady')]
 	#[NCA\Untestable]
 	public function debugCommand(
 		CmdContext $context,

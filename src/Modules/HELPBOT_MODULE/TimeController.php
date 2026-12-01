@@ -149,8 +149,8 @@ class TimeController extends ModuleInstance {
 
 	/** Show the current time in a given time zones */
 	#[NCA\HandlesCommand('time')]
-	#[NCA\Help\Example('<symbol>time MST')]
-	#[NCA\Help\Example('<symbol>time CET')]
+	#[NCA\Help\Example('time MST')]
+	#[NCA\Help\Example('time CET')]
 	public function timeShowCommand(CmdContext $context, string $timeZone): void {
 		$timeZone = strtoupper($timeZone);
 		$timeZone = $this->getTimezone($timeZone);

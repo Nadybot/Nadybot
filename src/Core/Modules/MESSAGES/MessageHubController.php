@@ -159,7 +159,7 @@ class MessageHubController extends ModuleInstance {
 	/** Mute an existing route for a given period of time */
 	#[NCA\HandlesCommand('route')]
 	#[NCA\Help\Example(
-		'<symbol>route mute 17 1h',
+		'route mute 17 1h',
 		'Disable route #17 for 1 hour'
 	)]
 	public function routeMuteIdCommand(
@@ -225,15 +225,15 @@ class MessageHubController extends ModuleInstance {
 	/** Create a new route from &lt;from&gt; to &lt;to&gt; with optional modifiers */
 	#[NCA\HandlesCommand('route')]
 	#[NCA\Help\Example(
-		'<symbol>route add system(*) -&gt; web',
+		'route add system(*) -> web',
 		'Route all system messages to the web interface'
 	)]
 	#[NCA\Help\Example(
-		'<symbol>route add aopriv &lt;-&gt; aoorg if-has-prefix(prefix="-")',
+		'route add aopriv <-> aoorg if-has-prefix(prefix="-")',
 		'Relay between org and private channel by using a dash prefix'
 	)]
 	#[NCA\Help\Example(
-		'<symbol>route add tradebot -&gt; aotell(Nady) if-matches(text=machi case-sensitive=false)',
+		'route add tradebot -> aotell(Nady) if-matches(text=machi case-sensitive=false)',
 		'Send all messages from Darknet containing "machi" to Nady'
 	)]
 	#[NCA\Help\Prologue(
@@ -243,7 +243,7 @@ class MessageHubController extends ModuleInstance {
 		"can either modify or completely drop a message.\n"
 	)]
 	#[NCA\Help\Epilogue(
-		"For more information, see the <a href='chatcmd:///start https://github.com/Nadybot/Nadybot/wiki/Routing'>Nadybot WIKI</a>"
+		'For more information, see the <url href="https://github.com/Nadybot/Nadybot/wiki/Routing">Nadybot WIKI</url>'
 	)]
 	public function routeAddCommand(
 		CmdContext $context,

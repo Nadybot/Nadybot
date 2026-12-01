@@ -214,8 +214,8 @@ class LootController extends ModuleInstance {
 	/** View what was rolled/won in the given roll */
 	#[NCA\HandlesCommand('loot')]
 	#[NCA\Help\Group('loot')]
-	#[NCA\Help\Example('<symbol>loot show last')]
-	#[NCA\Help\Example('<symbol>loot history 17')]
+	#[NCA\Help\Example('loot show last')]
+	#[NCA\Help\Example('loot history 17')]
 	public function lootShowNumberCommand(
 		CmdContext $context,
 		#[StrChoice('show', 'history')] string $action,
@@ -493,7 +493,7 @@ class LootController extends ModuleInstance {
 	/** Add multiple items to the loot roll */
 	#[NCA\HandlesCommand(self::CMD_LOOT_MANAGE)]
 	#[NCA\Help\Group('loot')]
-	#[NCA\Help\Example('<symbol>loot addmulti 3 Lockpick')]
+	#[NCA\Help\Example('loot addmulti 3 Lockpick')]
 	public function multilootCommand(
 		CmdContext $context,
 		#[Str('addmulti', 'multiadd')] string $action,

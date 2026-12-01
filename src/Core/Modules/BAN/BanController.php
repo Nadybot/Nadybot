@@ -129,7 +129,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	/** Temporarily ban a player from this bot */
 	#[NCA\HandlesCommand('ban')]
 	#[NCA\Help\Group('ban')]
-	#[NCA\Help\Example('<symbol>ban badplayer 2 weeks for ninja-looting')]
+	#[NCA\Help\Example('ban badplayer 2 weeks for ninja-looting')]
 	public function banPlayerWithTimeAndReasonCommand(
 		CmdContext $context,
 		PCharacter $who,
@@ -143,7 +143,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	/** Temporarily ban a player from this bot, not giving any reason */
 	#[NCA\HandlesCommand('ban')]
 	#[NCA\Help\Group('ban')]
-	#[NCA\Help\Example('<symbol>ban badplayer 2 weeks')]
+	#[NCA\Help\Example('ban badplayer 2 weeks')]
 	public function banPlayerWithTimeCommand(
 		CmdContext $context,
 		PCharacter $who,
@@ -155,7 +155,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	/** Permanently ban a player from this bot */
 	#[NCA\HandlesCommand('ban')]
 	#[NCA\Help\Group('ban')]
-	#[NCA\Help\Example('<symbol>ban badplayer for ninja-looting')]
+	#[NCA\Help\Example('ban badplayer for ninja-looting')]
 	public function banPlayerWithReasonCommand(
 		CmdContext $context,
 		PCharacter $who,
@@ -168,7 +168,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	/** Permanently ban a player from this bot, without giving a reason */
 	#[NCA\HandlesCommand('ban')]
 	#[NCA\Help\Group('ban')]
-	#[NCA\Help\Example('<symbol>ban badplayer')]
+	#[NCA\Help\Example('ban badplayer')]
 	public function banPlayerCommand(CmdContext $context, PCharacter $who): void {
 		$this->banAndReport($context, $who(), null, '');
 	}
@@ -179,8 +179,8 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	 */
 	#[NCA\HandlesCommand('banlist')]
 	#[NCA\Help\Group('ban')]
-	#[NCA\Help\Example('<symbol>banlist nady*', 'to search for characters starting with nady')]
-	#[NCA\Help\Example('<symbol>banlist *iut*', 'to search for characters containing iut')]
+	#[NCA\Help\Example('banlist nady*', 'to search for characters starting with nady')]
+	#[NCA\Help\Example('banlist *iut*', 'to search for characters containing iut')]
 	public function banlistCommand(CmdContext $context, ?string $search): void {
 		$banlist = $this->getBanlist();
 		if (isset($search)) {
@@ -489,12 +489,12 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	#[NCA\HandlesCommand('orgban')]
 	#[NCA\Help\Group('ban')]
 	#[NCA\Help\Example(
-		command: '<symbol>orgban add 725003 2w1d reason A bunch of oddballs',
+		command: 'orgban add 725003 2w1d reason A bunch of oddballs',
 		description: 'bans the org <i>Troet</i> for 2 weeks and 1 day from the bot'
 	)]
 	#[NCA\Help\Epilogue(
-		"Use <a href='chatcmd:///tell <myname> help findorg'><symbol>findorg</a> to find an org's ID.\n".
-		"See <a href='chatcmd:///tell <myname> help budatime'><symbol>help budatime</a> for info on the format of the &lt;duration&gt; parameter.\n"
+		"Use <cmd>help findorg</cmd> to find an org's ID.\n".
+		'See <cmd>help budatime</cmd> for info on the format of the <syntax><param>duration</param></syntax> parameter.'
 	)]
 	public function orgbanAddByIdCommand(
 		CmdContext $context,
@@ -516,7 +516,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	#[NCA\HandlesCommand('orgban')]
 	#[NCA\Help\Group('ban')]
 	#[NCA\Help\Example(
-		command: '<symbol>orgban add 725003',
+		command: 'orgban add 725003',
 		description: 'bans the org <i>Troet</i> permanently from the bot'
 	)]
 	public function orgbanAddByIdWithoutReasonCommand(

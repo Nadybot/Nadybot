@@ -258,7 +258,7 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 	#[NCA\HandlesCommand('rtimer')]
 	#[NCA\Help\Group('timers')]
 	#[NCA\Help\Example(
-		command: '<symbol>rtimer add 1m 15m Drink reminder',
+		command: 'rtimer add 1m 15m Drink reminder',
 		description: 'Start a timer that will wait for 1 minute and then go off '.
 			'every 15 minutes until deleted'
 	)]

@@ -73,8 +73,8 @@ class OrglistController extends ModuleInstance {
 	 * You can use '%' as a wildcard in the org name
 	 */
 	#[NCA\HandlesCommand('orglist')]
-	#[NCA\Help\Example('<symbol>orglist Team Rainbow')]
-	#[NCA\Help\Example('<symbol>orglist Nadyita')]
+	#[NCA\Help\Example('orglist Team Rainbow')]
+	#[NCA\Help\Example('orglist Nadyita')]
 	public function orglistCommand(
 		CmdContext $context,
 		#[NCA\Parameter\NonGreedy] string $search,

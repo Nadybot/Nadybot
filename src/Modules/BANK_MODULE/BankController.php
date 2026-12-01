@@ -158,9 +158,9 @@ class BankController extends ModuleInstance {
 
 	/** Search for an item on all bank characters */
 	#[NCA\HandlesCommand('bank')]
-	#[NCA\Help\Example('<symbol>bank search operative')]
-	#[NCA\Help\Example('<symbol>bank search 225 sharpshooter')]
-	#[NCA\Help\Example('<symbol>bank search 10-200 symbiant')]
+	#[NCA\Help\Example('bank search operative')]
+	#[NCA\Help\Example('bank search 225 sharpshooter')]
+	#[NCA\Help\Example('bank search 10-200 symbiant')]
 	public function bankSearchCommand(
 		CmdContext $context,
 		#[Str('search')] string $action,
@@ -208,7 +208,7 @@ class BankController extends ModuleInstance {
 		$context->reply($msg);
 	}
 
-	/** Reload the bank database from the file specified with the <a href='chatcmd:///tell <myname> settings change bank_file_location'>bank_file_location</a> setting */
+	/** Reload the bank database from the file specified with the <cmd command="settings change bank_file_location">bank_file_location</cmd> setting */
 	#[NCA\HandlesCommand('bank update')]
 	public function bankUpdateCommand(CmdContext $context, #[Str('update')] string $action): void {
 		$procs = [];

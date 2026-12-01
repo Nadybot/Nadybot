@@ -154,7 +154,7 @@ class WebUiController extends ModuleInstance {
 	#[NCA\Help\Epilogue(
 		"You should only use these commands for debugging. The regular way to install\n".
 		'the WebUI is via the '.
-		"<a href='chatcmd:///tell <myname> settings change nadyui_channel'>nadyui_channel</a> setting."
+		'<cmd command="settings change nadyui_channel">nadyui_channel</cmd> setting.'
 	)]
 	public function webUiInstallCommand(
 		CmdContext $context,

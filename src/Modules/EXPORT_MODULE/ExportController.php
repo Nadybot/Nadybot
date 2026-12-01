@@ -78,7 +78,7 @@ class ExportController extends ModuleInstance {
 	#[NCA\HandlesCommand('export')]
 	#[NCA\Untestable]
 	#[NCA\Help\Example(
-		command: '<symbol>export 2021-01-31',
+		command: 'export 2021-01-31',
 		description: "Export everything into 'data/export/2021-01-31.json'"
 	)]
 	#[NCA\Help\Prologue(

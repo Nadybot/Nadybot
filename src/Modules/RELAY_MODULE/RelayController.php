@@ -360,12 +360,12 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	 * Add a new relay, specifying in the order of transport, layers and protocol.
 	 *
 	 * A relay consists of (at the very least) a transport and a protocol.
-	 * Use <highlight><symbol>quickrelay<end> to see examples of how to create a relay,
+	 * Use <cmd>quickrelay</cmd> to see examples of how to create a relay,
 	 * or jump directly to the wiki.
 	 */
 	#[NCA\HandlesCommand('relay')]
 	#[NCA\Help\Example(
-		command: '<symbol>relay add test private-channel(channel="Privchannel") grcv2()'
+		command: 'relay add test private-channel(channel="Privchannel") grcv2()'
 	)]
 	public function relayAddCommand(
 		CmdContext $context,
@@ -831,14 +831,14 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		);
 	}
 
-	/** Batch allow or forbid incoming or outgoing a syncable events for a relay */
+	/** Batch allow or forbid incoming or outgoing syncable events for a relay */
 	#[NCA\HandlesCommand('relay')]
 	public function relayConfigEventsetCommand(
 		CmdContext $context,
 		#[Str('config')] string $action,
 		#[WordStr] string $name,
 		#[Str('eventset')] string $subAction,
-		#[Regexp("[a-z()_-]+\s+(?:IO|O|I)", example: '&lt;event I|O|IO&gt;')] ?string ...$events
+		#[Regexp("[a-z()_-]+\s+(?:IO|O|I)", example: '<param>event I|O|IO</param>')] ?string ...$events
 	): void {
 		$relay = $this->getRelayByName($name);
 		if (!isset($relay)) {

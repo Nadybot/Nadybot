@@ -148,15 +148,15 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 	#[NCA\HandlesCommand('maprank')]
 	#[NCA\Help\Group('org-ranks')]
 	#[NCA\Help\Example(
-		command: '<symbol>maprank 0 to admin',
+		command: 'maprank 0 to admin',
 		description: 'Give admin rights to org rank 0 (President, Monarch, Lorg, etc.)'
 	)]
 	#[NCA\Help\Example(
-		command: '<symbol>maprank 1 to mod',
+		command: 'maprank 1 to mod',
 		description: 'Give mod rights to org rank 1 (Knight, Advisor, Board Member, etc.) or higher',
 	)]
 	#[NCA\Help\Epilogue(
-		"Use <a href='chatcmd:///tell <myname> ranks'><symbol>ranks</a> to get the numeric rank IDs of your org"
+		'Use <cmd>ranks</cmd> to get the numeric rank IDs of your org'
 	)]
 	public function maprankCommand(
 		CmdContext $context,

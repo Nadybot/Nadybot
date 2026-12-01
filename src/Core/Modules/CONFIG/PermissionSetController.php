@@ -39,7 +39,7 @@ class PermissionSetController extends ModuleInstance {
 	/** Create a new permission &lt;name&gt; set with default permissions */
 	#[NCA\HandlesCommand('permset')]
 	#[NCA\Help\Prologue(
-		"<header2>Permission sets<end>\n\n".
+		'<h2>Permission sets</h2>'.
 		"Permission sets describe which commands should be enabled or disabled,\n".
 		"but also which access level is required to execute each command.\n".
 		"Since you might want to have different permissions for commands via tells\n".
@@ -47,8 +47,8 @@ class PermissionSetController extends ModuleInstance {
 		"private channel, you might want to use more than just one permission set.\n\n".
 		"By default there are 3 pre-defined permission sets: msg, priv and guild.\n".
 		"Each permission set has a name and a letter. The letter is used to show\n".
-		"if a command is enabled/disable for a permission set in the <symbol>config\n".
-		"command.\n"
+		"if a command is enabled/disable for a permission set in the <syntax>config</syntax>\n".
+		'command.'
 	)]
 	public function permsetNewCommand(
 		CmdContext $context,

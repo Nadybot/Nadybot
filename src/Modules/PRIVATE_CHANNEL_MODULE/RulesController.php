@@ -45,8 +45,8 @@ class RulesController extends ModuleInstance {
 	#[NCA\HandlesCommand('rules')]
 	#[NCA\Untestable]
 	#[NCA\Help\Epilogue(
-		"To set up rules for this bot, put a file into\n".
-		'<tab><highlight>data/rules.txt<end>'
+		'To set up rules for this bot, put a file into'.
+		'<indent><strong>data/rules.txt</strong></indent>'
 	)]
 	public function rulesCommand(CmdContext $context): void {
 		$rulesPath = "{$this->config->paths->data}/rules.txt";
@@ -68,8 +68,8 @@ class RulesController extends ModuleInstance {
 	#[NCA\HandlesCommand('raidrules')]
 	#[NCA\Untestable]
 	#[NCA\Help\Epilogue(
-		"To set up raid rules for this bot, put a file into\n".
-		'<tab><highlight>data/raidrules.txt<end>'
+		'To set up raid rules for this bot, put a file into'.
+		'<indent><strong>data/raidrules.txt</strong></indent>'
 	)]
 	public function raidrulesCommand(CmdContext $context): void {
 		$rulesPath = "{$this->config->paths->data}/raidrules.txt";

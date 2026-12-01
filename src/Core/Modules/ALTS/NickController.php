@@ -161,7 +161,7 @@ class NickController extends ModuleInstance {
 		"whois, alts, online-list, logon/logoff-message, join/leave-message\n\n".
 		"In order to be able to distinguish between a real character name and a nickname,\n".
 		'you can force a style on nicknames in the '.
-		"<a href='chatcmd:///tell <myname> settings change nick_format'>settings</a>.\n".
+		"<cmd command=\"settings change nick_format\">settings</cmd>.\n".
 		"Keep in mind that nicknames can (and very likely will) collide with already\n".
 		'existing names, but nicknames themselves are unique on a bot.'
 	)]

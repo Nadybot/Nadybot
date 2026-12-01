@@ -39,9 +39,9 @@ class PremadeImplantController extends ModuleInstance {
 
 	/** Search for implants by profession, slot, or modifier in the pre-made implant booth */
 	#[NCA\HandlesCommand('premade')]
-	#[NCA\Help\Example('<symbol>premade agent')]
-	#[NCA\Help\Example('<symbol>premade cl')]
-	#[NCA\Help\Example('<symbol>premade rwrist')]
+	#[NCA\Help\Example('premade agent')]
+	#[NCA\Help\Example('premade cl')]
+	#[NCA\Help\Example('premade rwrist')]
 	public function premadeCommand(CmdContext $context, string $search): void {
 		$searchTerms = strtolower($search);
 		$results = null;
