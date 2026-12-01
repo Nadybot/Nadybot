@@ -2,12 +2,16 @@
 
 namespace Nadybot\Core\Modules\ALTS;
 
+use AO\Markup\{Build as B, Document, InlineContent};
+use AO\Markup\Builder\TableBuilder;
+use AO\Markup\Node\Align;
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
 	BuddylistManager,
 	DB,
 	DBSchema\Player,
+	Markup,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
 	SettingManager,
@@ -37,6 +41,9 @@ class AltInfo {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	/**
 	 * @param string                            $main       The nickname of this character
@@ -126,18 +133,21 @@ class AltInfo {
 	}
 
 	/**
-	 * Get a blob with all the alts of this player
+	 * The alts of this player as a window, and the link to it as the message
 	 *
-	 * @param bool $firstPageOnly Make sure to return a blob that will
-	 *                            fit to a single page
+	 * @param bool $compact Only the first 15 alts and no orgs, so the window
+	 *                      fits on one page, e.g. in a logon message
 	 */
-	public function getAltsBlob(bool $firstPageOnly=false): string {
+	public function getAltsWindow(bool $compact=false): Document {
 		if (count($this->alts) === 0) {
-			return 'No registered alts.';
+			return B::document('No registered alts.');
 		}
 
 		$player = $this->playerManager->byName($this->main);
-		return $this->getAltsBlobForPlayer($player, $firstPageOnly);
+		if (!isset($player)) {
+			return B::document('Main character not found.');
+		}
+		return $this->getAltsWindowForPlayer($player, $compact);
 	}
 
 	/**
@@ -194,28 +204,25 @@ class AltInfo {
 	}
 
 	/**
-	 * Add a `/tell` chat-command link if `$name` in online
+	 * The name, as a `/tell` link if `$name` is online
 	 *
 	 * @param string $name   The name of the character
 	 * @param ?bool  $online Whether `$name` is currently online
 	 */
-	public function formatCharName(string $name, ?bool $online): string {
+	public function formatCharName(string $name, ?bool $online): InlineContent {
 		if ($online) {
-			return Text::makeChatcmd($name, "/tell {$name}");
+			return B::client("/tell {$name}", $name);
 		}
-		return $name;
+		return B::text($name);
 	}
 
 	/**
-	 * Format the online status as `' - <on>Online<end>'`
+	 * The online status: `Online`, or nothing if offline
 	 *
 	 * @param ?bool $online Is the character online
 	 */
-	public function formatOnlineStatus(?bool $online): string {
-		if ($online) {
-			return ' - <on>Online<end>';
-		}
-		return '';
+	public function formatOnlineStatus(?bool $online): ?InlineContent {
+		return $online ? B::on('Online') : null;
 	}
 
 	/** Get the nick name of the player, or `null` if none set */
@@ -241,45 +248,17 @@ class AltInfo {
 	}
 
 	/**
-	 * Get the blob with the full list of all the alts
+	 * The window with the list of all the alts
 	 *
-	 * @param null|Player $player        The player object
-	 * @param bool        $firstPageOnly Only return entries that would fit on a single page
+	 * @param Player $player  The main character
+	 * @param bool   $compact Only the first 15 alts and no orgs
 	 */
-	protected function getAltsBlobForPlayer(?Player $player, bool $firstPageOnly): string {
-		if (!isset($player)) {
-			return 'Main character not found.';
-		}
-
+	protected function getAltsWindowForPlayer(Player $player, bool $compact): Document {
 		$profDisplay = $this->settingManager->getInt('alts_profession_display')??1;
+		$showOrg = !$compact && $this->settingManager->getBool('alts_show_org') === true;
 
-		$online = $this->buddylistManager->isOnline($this->main);
-		$blob  = Text::alignNumber($player->level, 3, 'highlight');
-		$blob .= ' ';
-		$blob .= Text::alignNumber($player->ai_level, 2, 'green');
-		$blob .= ' ';
-		if ($profDisplay & 1 && $player->profession !== null) {
-			$blob .= $player->profession->toIcon() . ' ';
-		} elseif ($profDisplay & 1) {
-			$blob .= '<img src=tdb://id:GFX_GUI_WINDOW_QUESTIONMARK> ';
-		}
-		$blob .= $this->formatCharName($this->main, $online);
-
-		$extraInfo = [];
-		if ($profDisplay & 2 && $player->profession !== null) {
-			$extraInfo []= $player->profession->short();
-		}
-		if ($profDisplay & 4 && $player->profession !== null) {
-			$extraInfo []= $player->profession->value;
-		}
-		if ($this->settingManager->getBool('alts_show_org') === true && !$firstPageOnly) {
-			$extraInfo []= $player->faction->inColor($player->guild);
-		}
-		if (count($extraInfo)) {
-			$blob .= ' - ' .implode(', ', $extraInfo);
-		}
-		$blob .= $this->formatOnlineStatus($online);
-		$blob .= "\n";
+		$table = B::table();
+		$this->addRow($table, $this->main, $player, $profDisplay, $showOrg, true);
 
 		$alts = $this->db->table(Alt::getTable(), 'a')
 			->where('a.main', $this->main)
@@ -300,50 +279,61 @@ class AltInfo {
 			$alts = $alts->sortBy('alt');
 		}
 		$count = $alts->count() + 1;
-		if ($firstPageOnly) {
+		if ($compact) {
 			$alts = $alts->slice(0, 15);
 		}
 		foreach ($alts as $row) {
 			/** @var AltPlayer $row */
-			$online = $this->buddylistManager->isOnline($row->alt);
-			$blob .= Text::alignNumber($row->player->level??0, 3, 'highlight');
-			$blob .= ' ';
-			$blob .= Text::alignNumber($row->player->ai_level??0, 2, 'green');
-			$blob .= ' ';
-			if ($profDisplay & 1 && isset($row->player) && $row->player->profession !== null) {
-				$blob .= $row->player->profession->toIcon() . ' ';
-			} elseif ($profDisplay & 1) {
-				$blob .= '<img src=tdb://id:GFX_GUI_WINDOW_QUESTIONMARK> ';
-			}
-			$blob .= $this->formatCharName($row->alt, $online);
-			$extraInfo = [];
-			if ($profDisplay & 2 && isset($row->player) && $row->player->profession !== null) {
-				$extraInfo []= $row->player->profession->short();
-			}
-			if ($profDisplay & 4 && isset($row->player) && $row->player->profession !== null) {
-				$extraInfo []= $row->player->profession->value;
-			}
-			if (isset($row->player) && $this->settingManager->getBool('alts_show_org') === true && !$firstPageOnly) {
-				$extraInfo []= $row->player->faction->inColor($row->player->guild);
-			}
-			if (count($extraInfo)) {
-				$blob .= ' - ' .implode(', ', $extraInfo);
-			}
-			$blob .= $this->formatOnlineStatus($online);
-			if (!$row->validated_by_alt || !$row->validated_by_main) {
-				$blob .= ' - <red>not validated<end>';
-			}
-
-			$blob .= "\n";
-		}
-		if ($firstPageOnly && $count > $alts->count()) {
-			$blob .= '(+' . ($count - $alts->count()) . ' more)';
+			$validated = ($row->validated_by_alt ?? false) && ($row->validated_by_main ?? false);
+			$this->addRow($table, $row->alt, $row->player, $profDisplay, $showOrg, $validated);
 		}
 
 		$nick = $this->getDisplayNick();
-		$altOwner = $nick ?? $this->main;
-		$msg = Text::makeBlob("Alts of {$altOwner} ({$count})", $blob);
+		$owner = isset($nick) ? ($this->markup->inlineBbml($nick) ?? $nick) : $this->main;
+		$title = isset($nick) ? html_entity_decode(strip_tags($nick)) : $this->main;
+		$window = B::window("Alts of {$title} ({$count})")->add($table);
+		if ($compact && $count > $alts->count() + 1) {
+			$window->add(B::format('(+{more} more)', more: $count - $alts->count() - 1));
+		}
+		return B::document($window->link(B::format('Alts of {owner} ({count})', owner: $owner, count: $count)));
+	}
 
-		return $msg;
+	/** Add the row of the character $name to the alts table */
+	private function addRow(TableBuilder $table, string $name, ?Player $player, int $profDisplay, bool $showOrg, bool $validated): void {
+		$online = $this->buddylistManager->isOnline($name);
+		$profession = $player?->profession;
+
+		$icon = null;
+		if ($profDisplay & 1) {
+			$icon = isset($profession)
+				? B::img('tdb:GFX_GUI_ICON_PROFESSION_' . $profession->toNumber())
+				: B::img('tdb:GFX_GUI_WINDOW_QUESTIONMARK');
+		}
+
+		$extraInfo = [];
+		if ($profDisplay & 2 && isset($profession)) {
+			$extraInfo []= $profession->short();
+		}
+		if ($profDisplay & 4 && isset($profession)) {
+			$extraInfo []= $profession->value;
+		}
+		if ($showOrg && isset($player)) {
+			$org = ($player->guild ?? '') !== '' ? $player->guild : $player->faction->value;
+			$extraInfo []= B::style($player->faction->lower(), $org);
+		}
+
+		$info = B::join([
+			$this->formatCharName($name, $online),
+			count($extraInfo) ? B::join($extraInfo) : null,
+			$this->formatOnlineStatus($online),
+			$validated ? null : B::red('not validated'),
+		], separator: ' - ');
+
+		$table->addRow(...array_values(array_filter([
+			B::td(B::strong($player->level ?? 0), align: Align::Right),
+			B::td(B::green($player->ai_level ?? 0), align: Align::Right),
+			($profDisplay & 1) ? B::td($icon) : null,
+			B::td($info),
+		])));
 	}
 }

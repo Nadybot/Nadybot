@@ -4,6 +4,7 @@ namespace Nadybot\Core\Modules\ALTS;
 
 use function Amp\async;
 
+use AO\Markup\{Build as B, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	AccessManager,
@@ -21,13 +22,13 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Events\LogonEvent,
 	Exceptions\SQLException,
+	Markup,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
 	ParamClass\PCharacter,
 	QueryBuilder,
 	Registry,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
 };
@@ -113,6 +114,9 @@ class AltsController extends ModuleInstance {
 	#[NCA\Inject]
 	private DB $db;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/**
 	 * A cached list of all characters and their main in the format
 	 * `[<alt> => <main>]`
@@ -187,7 +191,7 @@ class AltsController extends ModuleInstance {
 		PCharacter ...$names
 	): void {
 		$result = $this->addAltsToMain($context->char->name, $main(), ...$names);
-		$context->reply(implode("\n", $result));
+		$context->reply(B::join($result, separator: B::br()));
 	}
 
 	/** Add one or more alts to your main */
@@ -209,7 +213,7 @@ class AltsController extends ModuleInstance {
 		PCharacter ...$names
 	): void {
 		$result = $this->addAltsToMain($context->char->name, $context->char->name, ...$names);
-		$context->reply(implode("\n", $result));
+		$context->reply(B::join($result, separator: B::br()));
 	}
 
 	/** Add yourself as an alt of another main character */
@@ -232,8 +236,7 @@ class AltsController extends ModuleInstance {
 		$newMain = $main();
 
 		if ($newMain === $context->char->name) {
-			$msg = 'You cannot add yourself as your own alt.';
-			$context->reply($msg);
+			$context->reply(B::error('You cannot add yourself as your own alt.'));
 			return;
 		}
 
@@ -241,25 +244,24 @@ class AltsController extends ModuleInstance {
 
 		if ($senderAltInfo->main === $newMain) {
 			if ($senderAltInfo->isValidated($context->char->name)) {
-				$msg = "<highlight>{$newMain}<end> is already your main.";
+				$context->reply(B::formatError('<strong>{main}</strong> is already your main.', main: $newMain));
 			} else {
-				$msg = "You already requested <highlight>{$newMain}<end> to become your main.";
+				$context->reply(B::formatError('You already requested <strong>{main}</strong> to become your main.', main: $newMain));
 			}
-			$context->reply($msg);
 			return;
 		}
 
 		if (count($senderAltInfo->alts) > 0) {
-			$msg = 'You can only request to be added to a main, if you are not '.
-				"someone's alt already and don't have alts yourself - pending or not.";
-			$context->reply($msg);
+			$context->reply(B::error(
+				'You can only request to be added to a main, if you are not '.
+				"someone's alt already and don't have alts yourself - pending or not."
+			));
 			return;
 		}
 
 		$uid = $this->chatBot->getUid($newMain);
 		if ($uid === null) {
-			$msg = "Character <highlight>{$newMain}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchCharacter($newMain));
 			return;
 		}
 
@@ -289,16 +291,19 @@ class AltsController extends ModuleInstance {
 		async($this->playerManager->byName(...), $context->char->name)->ignore();
 		// @todo Send a warning if the new main's access level is lower than ours
 
-		$msg = "Successfully requested to be added as <highlight>{$newMain}'s<end> alt. ".
-			'Make sure to confirm the request on <highlight>';
 		if (isset($sentTo)) {
-			$msg .= "{$sentTo}<end>.";
+			$confirmOn = B::strong($sentTo);
 		} elseif (count($newMainAltInfo->getAllValidatedAlts())) {
-			$msg .= "{$newMain}<end> or one of their validated alts.";
+			$confirmOn = B::format('<strong>{main}</strong> or one of their validated alts', main: $newMain);
 		} else {
-			$msg .= "{$newMain}<end>.";
+			$confirmOn = B::strong($newMain);
 		}
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			"Successfully requested to be added as <strong>{main}'s</strong> alt. ".
+			'Make sure to confirm the request on {confirmOn}.',
+			main: $newMain,
+			confirmOn: $confirmOn,
+		));
 	}
 
 	/** Remove someone's alt */
@@ -316,26 +321,26 @@ class AltsController extends ModuleInstance {
 
 		$uid = $this->chatBot->getUid($main);
 		if (!isset($uid)) {
-			$context->reply("Character <highlight>{$main}<end> does not exist.");
+			$context->reply(self::noSuchCharacter($main));
 			return;
 		}
 		$altInfo = $this->getAltInfo($main, true);
 
 		$rights = $this->accessManager->compareCharacterAccessLevels($user, $altInfo->main);
 		if ($rights < 0) {
-			$context->reply("You cannot manage someone's alts if they have a higher access level than you.");
+			$context->reply(B::error("You cannot manage someone's alts if they have a higher access level than you."));
 			return;
 		}
 
 		if ($altInfo->main === $alt) {
-			$msg = "You cannot remove <highlight>{$alt}<end>, because it's the main character.";
+			$msg = B::formatError("You cannot remove <strong>{alt}</strong>, because it's the main character.", alt: $alt);
 		} elseif (!isset($altInfo->alts[$alt])) {
-			$msg = "<highlight>{$alt}<end> is not registered as {$main}'s alt.";
+			$msg = B::formatError("<strong>{alt}</strong> is not registered as {main}'s alt.", alt: $alt, main: $main);
 		} elseif (!$altInfo->isValidated($main) && $main !== $altInfo->main) {
-			$msg = "{$main} is neither the main character, nor a validated alt.";
+			$msg = B::formatError('{main} is neither the main character, nor a validated alt.', main: $main);
 		} else {
 			$this->remAlt($altInfo->main, $alt);
-			$msg = "{$alt} is no longer <highlight>{$altInfo->main}'s<end> alt.";
+			$msg = B::formatSuccess("{alt} is no longer <strong>{main}'s</strong> alt.", alt: $alt, main: $altInfo->main);
 			$this->buddylistManager->remove($alt, static::ALT_VALIDATE);
 			$this->removeMainFromBuddyListIfPossible($altInfo->main);
 		}
@@ -357,17 +362,17 @@ class AltsController extends ModuleInstance {
 		// You can only remove alts if you're the main or a validated alt
 		// or if you remove yourself
 		if ($altInfo->main === $name) {
-			$msg = "You cannot remove <highlight>{$name}<end> as your main.";
+			$msg = B::formatError('You cannot remove <strong>{name}</strong> as your main.', name: $name);
 		} elseif (!isset($altInfo->alts[$name])) {
-			$msg = "<highlight>{$name}<end> is not registered as your alt.";
+			$msg = B::formatError('<strong>{name}</strong> is not registered as your alt.', name: $name);
 		} elseif (!$altInfo->isValidated($context->char->name) && $name !== $context->char->name) {
-			$msg = 'You must be on a validated alt to remove an alt that is not yourself.';
+			$msg = B::error('You must be on a validated alt to remove an alt that is not yourself.');
 		} else {
 			$this->remAlt($altInfo->main, $name);
 			if ($name !== $context->char->name) {
-				$msg = "<highlight>{$name}<end> has been removed as your alt.";
+				$msg = B::formatSuccess('<strong>{name}</strong> has been removed as your alt.', name: $name);
 			} else {
-				$msg = "You are no longer <highlight>{$altInfo->main}'s<end> alt.";
+				$msg = B::formatSuccess("You are no longer <strong>{main}'s</strong> alt.", main: $altInfo->main);
 			}
 			$this->buddylistManager->remove($name, static::ALT_VALIDATE);
 			$this->removeMainFromBuddyListIfPossible($altInfo->main);
@@ -383,8 +388,7 @@ class AltsController extends ModuleInstance {
 		PCharacter $newMain,
 		#[Str('setmain')] string $action
 	): void {
-		$msg = $this->makeAltNewMain($context->char->name, $newMain());
-		$context->reply($msg);
+		$context->reply($this->makeAltNewMain($context->char->name, $newMain()));
 	}
 
 	/** Set your current character as your main */
@@ -394,8 +398,7 @@ class AltsController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('setmain')] string $action
 	): void {
-		$msg = $this->makeAltNewMain($context->char->name, $context->char->name);
-		$context->reply($msg);
+		$context->reply($this->makeAltNewMain($context->char->name, $context->char->name));
 	}
 
 	/** List your or &lt;name&gt;'s alts */
@@ -406,11 +409,10 @@ class AltsController extends ModuleInstance {
 
 		$altInfo = $this->getAltInfo($name, true);
 		if (count($altInfo->alts) === 0) {
-			$msg = "No alts are registered for <highlight>{$name}<end>.";
-			$context->reply($msg);
+			$context->reply(B::format('No alts are registered for <strong>{name}</strong>.', name: $name));
 			return;
 		}
-		$context->reply($altInfo->getAltsBlob());
+		$context->reply($altInfo->getAltsWindow());
 	}
 
 	/** Validate an alt or main */
@@ -481,38 +483,48 @@ class AltsController extends ModuleInstance {
 
 	/** Send $sender a request to confirm that they are $altInfo->main's alt */
 	public function sendAltValidationRequest(string $sender, AltInfo $altInfo): void {
-		$blob = "<header2>Are you an alt of {$altInfo->main}?<end>\n";
-		$blob .= "<tab>We received a request from <highlight>{$altInfo->main}<end> ".
-			"to add you as their alt.\n\n";
-		$blob .= '<tab>Do you agree to this: ';
-		$blob .= '['.
-			Text::makeChatcmd('yes', "/tell <myname> altvalidate {$altInfo->main}").
-			'] ['.
-			Text::makeChatcmd('no', "/tell <myname> altdecline {$altInfo->main}").
-			']';
-		$msg = "{$altInfo->main} requested to add you as their alt :: ".
-			Text::makeBlob('decide', $blob, "Decide if you are {$altInfo->main}'s alt");
-		$this->chatBot->sendTell($msg, $sender);
+		$main = $altInfo->main;
+		$window = B::window("Decide if you are {$main}'s alt")->add(
+			B::section("Are you an alt of {$main}?")->add(
+				B::format('We received a request from <strong>{main}</strong> to add you as their alt.', main: $main),
+				B::format(
+					'Do you agree to this: [{yes}] [{no}]',
+					yes: B::cmd("altvalidate {$main}", 'yes'),
+					no: B::cmd("altdecline {$main}", 'no'),
+				),
+			),
+		);
+		$this->chatBot->sendTell(
+			B::format('{main} requested to add you as their alt :: {decide}', main: $main, decide: $window->link('decide')),
+			$sender
+		);
 	}
 
 	/** Send $main a request to confirm that a given list of users are their alts */
 	public function sendMainValidationRequest(string $main, string ...$alts): void {
-		$plural = (count($alts) > 1) ? 's' : '';
-		$blob = "<header2>Alt confirmation<end>\n".
-			'<tab>We received a request from ' . count($alts) . " player{$plural} ".
-			"to be added to your alt list.\n\n".
-			"<header2>Choose what to do<end>\n";
+		$requests = B::count(count($alts), 'player');
+		$choices = B::ul();
 		foreach ($alts as $alt) {
-			$blob .= '<tab> ['.
-				Text::makeChatcmd('confirm', "/tell <myname> altvalidate {$alt}").
-				'] ['.
-				Text::makeChatcmd('decline', "/tell <myname> altdecline {$alt}").
-				"] {$alt}\n";
+			$choices->addItem(B::format(
+				'[{confirm}] [{decline}] {alt}',
+				confirm: B::cmd("altvalidate {$alt}", 'confirm'),
+				decline: B::cmd("altdecline {$alt}", 'decline'),
+				alt: $alt,
+			));
 		}
-		$msg = 'You have <highlight>' . count($alts) . '<end> unanswered '.
-			"alt request{$plural} :: ".
-			Text::makeBlob('decide', $blob, 'Decide who is your alt');
-		$this->chatBot->sendTell($msg, $main);
+		$window = B::window('Decide who is your alt')->add(
+			B::section('Alt confirmation')->add("We received a request from {$requests} to be added to your alt list."),
+			B::section('Choose what to do')->add($choices),
+		);
+		$this->chatBot->sendTell(
+			B::format(
+				'You have <strong>{count}</strong> unanswered {requests} :: {decide}',
+				count: count($alts),
+				requests: count($alts) === 1 ? 'alt request' : 'alt requests',
+				decide: $window->link('decide'),
+			),
+			$main
+		);
 	}
 
 	/**
@@ -652,12 +664,14 @@ class AltsController extends ModuleInstance {
 		}
 		$altsCommand = $altsCmdText;
 		if (count($altInfo->getAllAlts()) > 1) {
-			$altsCommand = Text::makeChatcmd($altsCmdText, '/tell <myname> alts');
+			$altsCommand = B::cmd('alts', $altsCmdText);
 		}
-		$blob = "<header2>Account<end>\n".
-			"<tab>Your main is <highlight>{$altInfo->main}<end>\n".
-			"<tab>You have {$altsCommand}.";
-		return $blob;
+		$tile = B::section('Account')->add(B::format(
+			'Your main is <strong>{main}</strong><br/>You have {alts}.',
+			main: $altInfo->main,
+			alts: $altsCommand,
+		));
+		return $this->markup->bbml($tile)[0];
 	}
 
 	#[
@@ -674,24 +688,27 @@ class AltsController extends ModuleInstance {
 		if (!$altInfo->hasUnvalidatedAlts()) {
 			return null;
 		}
-		$altsLink = Text::makeChatcmd('see more', '/tell <myname> alts');
-		$blob = "<header2>Unvalidated Alts [{$altsLink}]<end>";
+		$alts = B::ul();
 		foreach ($altInfo->getAllAlts() as $alt) {
 			if (!$altInfo->isValidated($alt)) {
-				$blob .= "\n<tab>- {$alt}";
+				$alts->addItem($alt);
 			}
 		}
-		return $blob;
+		$tile = B::document(
+			B::h2(B::format('Unvalidated Alts [{link}]', link: B::cmd('alts', 'see more'))),
+			B::indent($alts),
+		);
+		return $this->markup->bbml($tile)[0];
 	}
 
 	protected function validateAsMain(string $toValidate, AltInfo $altInfo, CommandReply $sendto): void {
 		if (!isset($altInfo->alts[$toValidate])
 			|| !$altInfo->alts[$toValidate]->validated_by_alt) {
-			$sendto->reply("You don't have a pending alt validation request from <highlight>{$toValidate}<end>.");
+			$sendto->reply(B::formatError("You don't have a pending alt validation request from <strong>{name}</strong>.", name: $toValidate));
 			return;
 		}
 		if ($altInfo->isValidated($toValidate)) {
-			$sendto->reply("<highlight>{$toValidate}<end> is already a validated alt of you.");
+			$sendto->reply(B::formatError('<strong>{name}</strong> is already a validated alt of you.', name: $toValidate));
 			return;
 		}
 
@@ -703,17 +720,17 @@ class AltsController extends ModuleInstance {
 		$this->alts[$toValidate] = $altInfo->main;
 		$this->fireAltValidatedEvent($altInfo->main, $toValidate);
 
-		$sendto->reply("<highlight>{$toValidate}<end> has been validated as your alt.");
+		$sendto->reply(B::formatSuccess('<strong>{name}</strong> has been validated as your alt.', name: $toValidate));
 		$this->removeMainFromBuddyListIfPossible($altInfo->main);
 	}
 
 	protected function validateAsAlt(string $toValidate, string $sender, AltInfo $altInfo, CommandReply $sendto): void {
 		if (!$altInfo->isValidated($toValidate)) {
-			$sendto->reply("<highlight>{$toValidate}<end> didn't request to add you as their alt.");
+			$sendto->reply(B::formatError("<strong>{name}</strong> didn't request to add you as their alt.", name: $toValidate));
 			return;
 		}
 		if (!isset($altInfo->alts[$sender]) || !$altInfo->alts[$sender]->validated_by_main) {
-			$sendto->reply("<highlight>{$toValidate}<end> didn't request to add you as their alt.");
+			$sendto->reply(B::formatError("<strong>{name}</strong> didn't request to add you as their alt.", name: $toValidate));
 			return;
 		}
 
@@ -732,7 +749,7 @@ class AltsController extends ModuleInstance {
 		);
 		$this->accessManager->addAudit($audit);
 
-		$sendto->reply("<highlight>{$toValidate}<end> has been validated as your main.");
+		$sendto->reply(B::formatSuccess('<strong>{name}</strong> has been validated as your main.', name: $toValidate));
 		$this->buddylistManager->remove($sender, static::ALT_VALIDATE);
 	}
 
@@ -748,11 +765,11 @@ class AltsController extends ModuleInstance {
 	protected function declineAsMain(string $toDecline, AltInfo $altInfo, CommandReply $sendto): void {
 		if (!isset($altInfo->alts[$toDecline])
 			|| !$altInfo->alts[$toDecline]->validated_by_alt) {
-			$sendto->reply("You don't have a pending alt validation request from <highlight>{$toDecline}<end>.");
+			$sendto->reply(B::formatError("You don't have a pending alt validation request from <strong>{name}</strong>.", name: $toDecline));
 			return;
 		}
 		if ($altInfo->isValidated($toDecline)) {
-			$sendto->reply("<highlight>{$toDecline}<end> is already a validated alt of yours.");
+			$sendto->reply(B::formatError('<strong>{name}</strong> is already a validated alt of yours.', name: $toDecline));
 		}
 
 		$this->db->table(Alt::getTable())
@@ -762,17 +779,17 @@ class AltsController extends ModuleInstance {
 
 		$this->fireAltDeclinedEvent($altInfo->main, $toDecline);
 
-		$sendto->reply("You declined <highlight>{$toDecline}'s<end> request to become your alt.");
+		$sendto->reply(B::formatSuccess("You declined <strong>{name}'s</strong> request to become your alt.", name: $toDecline));
 		$this->removeMainFromBuddyListIfPossible($altInfo->main);
 	}
 
 	protected function declineAsAlt(string $toDecline, string $sender, AltInfo $altInfo, CommandReply $sendto): void {
 		if (!$altInfo->isValidated($toDecline)) {
-			$sendto->reply("<highlight>{$toDecline}<end> didn't request to add you as their alt.");
+			$sendto->reply(B::formatError("<strong>{name}</strong> didn't request to add you as their alt.", name: $toDecline));
 			return;
 		}
 		if (!isset($altInfo->alts[$sender]) || !$altInfo->alts[$sender]->validated_by_main) {
-			$sendto->reply("<highlight>{$toDecline}<end> didn't request to add you as their alt.");
+			$sendto->reply(B::formatError("<strong>{name}</strong> didn't request to add you as their alt.", name: $toDecline));
 			return;
 		}
 
@@ -783,7 +800,7 @@ class AltsController extends ModuleInstance {
 
 		$this->fireAltDeclinedEvent($altInfo->main, $sender);
 
-		$sendto->reply("You declined <highlight>{$toDecline}'s<end> request to be added as their alt.");
+		$sendto->reply(B::formatSuccess("You declined <strong>{name}'s</strong> request to be added as their alt.", name: $toDecline));
 		$this->buddylistManager->remove($sender, static::ALT_VALIDATE);
 	}
 
@@ -809,15 +826,15 @@ class AltsController extends ModuleInstance {
 	 * Add $alts to the alt list of $main
 	 * Security-wise, $user is the user triggering the command
 	 *
-	 * @return list<string> the result message to print
+	 * @return list<InlineContent> the result messages to print
 	 */
 	private function addAltsToMain(string $user, string $main, PCharacter ...$alts): array {
-		/** @var list<string> */
+		/** @var list<InlineContent> */
 		$result = [];
 
 		$uid = $this->chatBot->getUid($main);
 		if (!isset($uid)) {
-			$result []= "Character <highlight>{$main}<end> does not exist.";
+			$result []= self::noSuchCharacter($main);
 			return $result;
 		}
 		$modifierAltInfo = $this->getAltInfo($user, true);
@@ -825,15 +842,15 @@ class AltsController extends ModuleInstance {
 		$selfModify = $modifierAltInfo->main === $mainAltInfo->main;
 		if (!$mainAltInfo->isValidated($main)) {
 			if ($selfModify) {
-				$result []= 'You can only add alts on a main or validated alt.';
+				$result []= B::error('You can only add alts on a main or validated alt.');
 				return $result;
 			}
-			$result []= 'You can only add alts to a main or validated alt.';
+			$result []= B::error('You can only add alts to a main or validated alt.');
 			return $result;
 		}
 		$rights = $this->accessManager->compareCharacterAccessLevels($user, $main);
 		if (!$selfModify && $rights < 0) {
-			$result []= "You cannot manage someone's alts if they have a higher access level than you.";
+			$result []= B::error("You cannot manage someone's alts if they have a higher access level than you.");
 			return $result;
 		}
 		$validated = !$selfModify || $this->altsRequireConfirmation === false;
@@ -845,21 +862,21 @@ class AltsController extends ModuleInstance {
 			$name = $name();
 			if ($name === $main) {
 				if ($selfModify) {
-					$result []= 'You cannot add yourself as your own alt.';
+					$result []= B::error('You cannot add yourself as your own alt.');
 				} else {
-					$result []= "You cannot add {$name} as their own alt.";
+					$result []= B::formatError('You cannot add {name} as their own alt.', name: $name);
 				}
 				continue;
 			}
 
 			$uid = $this->chatBot->getUid($name);
 			if ($uid === null) {
-				$result []= "Character <highlight>{$name}<end> does not exist.";
+				$result []= self::noSuchCharacter($name);
 				continue;
 			}
 			$rights = $this->accessManager->compareCharacterAccessLevels($user, $name);
 			if (!$selfModify && $rights < 0) {
-				$result []= "{$name} has a higher access level than you.";
+				$result []= B::formatError('{name} has a higher access level than you.', name: $name);
 				continue;
 			}
 
@@ -867,21 +884,21 @@ class AltsController extends ModuleInstance {
 			if ($altInfo->main === $mainAltInfo->main) {
 				if ($altInfo->isValidated($name)) {
 					if ($selfModify) {
-						$result []= "<highlight>{$name}<end> is already registered to you.";
+						$result []= B::formatError('<strong>{name}</strong> is already registered to you.', name: $name);
 					} else {
-						$result []= "<highlight>{$name}<end> is already registered to {$main}.";
+						$result []= B::formatError('<strong>{name}</strong> is already registered to {main}.', name: $name, main: $main);
 					}
 				} elseif ($altInfo->alts[$name]->validated_by_main) {
 					if ($selfModify) {
-						$result []= "You already requested adding <highlight>{$name}<end> as your alt.";
+						$result []= B::formatError('You already requested adding <strong>{name}</strong> as your alt.', name: $name);
 					} else {
-						$result []= "{$main} already requested adding <highlight>{$name}<end> as their alt.";
+						$result []= B::formatError('{main} already requested adding <strong>{name}</strong> as their alt.', name: $name, main: $main);
 					}
 				} else {
 					if ($selfModify) {
-						$result []= "<highlight>{$name}<end> already requested to be added as your alt.";
+						$result []= B::formatError('<strong>{name}</strong> already requested to be added as your alt.', name: $name);
 					} else {
-						$result []= "<highlight>{$name}<end> already requested to be added as {$main}'s alt.";
+						$result []= B::formatError("<strong>{name}</strong> already requested to be added as {main}'s alt.", name: $name, main: $main);
 					}
 				}
 				continue;
@@ -890,14 +907,14 @@ class AltsController extends ModuleInstance {
 			if (count($altInfo->alts) > 0) {
 				// already registered to someone else
 				if ($altInfo->main === $name) {
-					$result []= "Cannot add alt, because <highlight>{$name}<end> is already registered as a main with alts.";
+					$result []= B::formatError('Cannot add alt, because <strong>{name}</strong> is already registered as a main with alts.', name: $name);
 				} else {
 					if ($altInfo->isValidated($name)) {
-						$result []= "Cannot add alt, because <highlight>{$name}<end> is already registered as an alt of <highlight>{$altInfo->main}<end>.";
+						$result []= B::formatError('Cannot add alt, because <strong>{name}</strong> is already registered as an alt of <strong>{main}</strong>.', name: $name, main: $altInfo->main);
 					} elseif ($altInfo->alts[$name]->validated_by_main) {
-						$result []= "Cannot add alt, because <highlight>{$name}<end> has a pending alt add request from <highlight>{$altInfo->main}<end>.";
+						$result []= B::formatError('Cannot add alt, because <strong>{name}</strong> has a pending alt add request from <strong>{main}</strong>.', name: $name, main: $altInfo->main);
 					} else {
-						$result []= "Cannot add alt, because <highlight>{$name}<end> already requested to be an alt of <highlight>{$altInfo->main}<end>.";
+						$result []= B::formatError('Cannot add alt, because <strong>{name}</strong> already requested to be an alt of <strong>{main}</strong>.', name: $name, main: $altInfo->main);
 					}
 				}
 				continue;
@@ -924,10 +941,14 @@ class AltsController extends ModuleInstance {
 		$s = ($success === 1) ? 's' : '';
 		$numAlts = ($success === 1) ? 'Alt' : "{$success} alts";
 		if ($validated) {
-			$result []= "{$numAlts} added successfully.";
+			$result []= B::success("{$numAlts} added successfully.");
 		} else {
-			$result []= "{$numAlts} added successfully, but <highlight>require{$s} confirmation<end>. " .
-			'Make sure to confirm you as their main.';
+			$result []= B::formatSuccess(
+				'{alts} added successfully, but <strong>require{s} confirmation</strong>. '.
+				'Make sure to confirm you as their main.',
+				alts: $numAlts,
+				s: $s,
+			);
 		}
 		// @todo Send a warning if the alt's access level is higher than ours
 		return $result;
@@ -937,33 +958,33 @@ class AltsController extends ModuleInstance {
 	 * Set $newMain to be the new main out of $newMain's alts
 	 * Security-wise, $user is the user triggering the command
 	 *
-	 * @return string the result message to print
+	 * @return InlineContent the result message to print
 	 */
-	private function makeAltNewMain(string $user, string $newMain): string {
+	private function makeAltNewMain(string $user, string $newMain): InlineContent {
 		$userAltInfo = $this->getAltInfo($user);
 		$altInfo = $this->getAltInfo($newMain);
 		$selfModify = $userAltInfo->main === $altInfo->main;
 
 		if ($altInfo->main === $newMain) {
 			if ($selfModify) {
-				return "<highlight>{$newMain}<end> is already registered as your main.";
+				return B::formatError('<strong>{main}</strong> is already registered as your main.', main: $newMain);
 			}
-			return "<highlight>{$newMain}<end> is already registered as their main character.";
+			return B::formatError('<strong>{main}</strong> is already registered as their main character.', main: $newMain);
 		}
 
 		if (!$selfModify) {
 			$rightsMain = $this->accessManager->compareCharacterAccessLevels($user, $altInfo->main);
 			$rightsNewMain = $this->accessManager->compareCharacterAccessLevels($user, $newMain);
 			if ($rightsMain < 0 || $rightsNewMain < 0) {
-				return "You cannot change someone's main if they have a higher access level than you.";
+				return B::error("You cannot change someone's main if they have a higher access level than you.");
 			}
 		}
 
 		if (!$altInfo->isValidated($newMain)) {
 			if ($selfModify) {
-				return 'You must run this command from a validated character.';
+				return B::error('You must run this command from a validated character.');
 			}
-			return 'You cannot make an unvalidated alt the new main.';
+			return B::error('You cannot make an unvalidated alt the new main.');
 		}
 
 		$this->db->awaitBeginTransaction();
@@ -984,7 +1005,7 @@ class AltsController extends ModuleInstance {
 			$this->db->commit();
 		} catch (SQLException $e) {
 			$this->db->rollback();
-			return 'There was a database error changing the main character. No changes were made.';
+			return B::error('There was a database error changing the main character. No changes were made.');
 		}
 
 		$audit = new Audit(
@@ -1002,9 +1023,14 @@ class AltsController extends ModuleInstance {
 		$this->eventManager->dispatch($event);
 
 		if ($selfModify) {
-			return "Your main is now <highlight>{$newMain}<end>.";
+			return B::formatSuccess('Your main is now <strong>{main}</strong>.', main: $newMain);
 		}
-		return "<highlight>{$newMain}<end> is now the new main character.";
+		return B::formatSuccess('<strong>{main}</strong> is now the new main character.', main: $newMain);
+	}
+
+	/** The error that the character $name does not exist */
+	private static function noSuchCharacter(string $name): InlineContent {
+		return B::formatError('Character <strong>{name}</strong> does not exist.', name: $name);
 	}
 
 	private function cacheAlts(): void {

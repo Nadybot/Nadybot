@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\ALTS;
 
+use AO\Markup\Build as B;
 use Illuminate\Database\QueryException;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -102,7 +103,7 @@ class NickController extends ModuleInstance {
 		}
 		$main = $this->altsController->getMainOf($char);
 		if ($this->db->table(Nickname::getTable())->whereIlike('nick', $nick)->exists()) {
-			throw new UserException("The nickname '<highlight>{$nick}<end>' is already in use.");
+			throw new UserException(B::format('The nickname <kbd>{nick}</kbd> is already in use.', nick: $nick));
 		}
 		$changeSuccess = $this->db->table(Nickname::getTable())
 			->where('main', $main)
@@ -147,7 +148,7 @@ class NickController extends ModuleInstance {
 			$context->reply("You haven't set a nickname yet.");
 			return;
 		}
-		$context->reply("Your nickname is <highlight>{$nickname}<end>.");
+		$context->reply(B::format('Your nickname is <strong>{nick}</strong>.', nick: $nickname));
 	}
 
 	/**
@@ -171,23 +172,23 @@ class NickController extends ModuleInstance {
 		string $nick
 	): void {
 		if (!strlen($nick)) {
-			$context->reply("Use '<highlight><symbol>nick erase<end>' to delete your nickname.");
+			$context->reply(B::format('Use {command} to delete your nickname.', command: B::syntax('nick erase')));
 			return;
 		}
 		$oldNickname = $this->getNickname($context->char->name);
 		if (isset($oldNickname) && strcasecmp($oldNickname, $nick) === 0) {
-			$context->reply('Nickname unchanged.');
+			$context->reply(B::error('Nickname unchanged.'));
 			return;
 		}
 		if (!$this->setNickname($context->char->name, $nick)) {
-			$context->reply("Unknown error changing your nickname to '<highlight>{$nick}<end>'.");
+			$context->reply(B::formatError('Unknown error changing your nickname to <kbd>{nick}</kbd>.', nick: $nick));
 			return;
 		}
 		if (isset($oldNickname)) {
-			$context->reply("Your nickname was changed to <highlight>{$nick}<end>.");
+			$context->reply(B::formatSuccess('Your nickname was changed to <strong>{nick}</strong>.', nick: $nick));
 			return;
 		}
-		$context->reply("Your nickname was set to <highlight>{$nick}<end>.");
+		$context->reply(B::formatSuccess('Your nickname was set to <strong>{nick}</strong>.', nick: $nick));
 	}
 
 	/** Clear your nickname */
@@ -197,9 +198,9 @@ class NickController extends ModuleInstance {
 		#[Param\Remove] string $action,
 	): void {
 		if (!$this->clearNickname($context->char->name)) {
-			$context->reply("You don't have a nickname set.");
+			$context->reply(B::error("You don't have a nickname set."));
 			return;
 		}
-		$context->reply('Nickname cleared.');
+		$context->reply(B::success('Nickname cleared.'));
 	}
 }

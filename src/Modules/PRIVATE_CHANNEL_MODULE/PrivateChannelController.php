@@ -1413,8 +1413,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			$tokens['alt-of'] = "Alt of <highlight>{$tokens['c-nick']}<end>";
 		}
 		if (count($altInfo->getAllValidatedAlts()) > 0) {
-			$blob = $altInfo->getAltsBlob(true);
-			$tokens['alt-list'] = ((array)$blob)[0];
+			$tokens['alt-list'] = $this->markup->bbml($altInfo->getAltsWindow(compact: true))[0];
 		}
 		return $tokens;
 	}

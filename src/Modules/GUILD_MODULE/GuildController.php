@@ -17,6 +17,7 @@ use Nadybot\Core\{
 	Events\LogoffEvent,
 	Events\LogonEvent,
 	Events\OrgMsgChannelMsgEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltInfo,
@@ -152,6 +153,9 @@ class GuildController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -854,8 +858,7 @@ class GuildController extends ModuleInstance {
 			$tokens['alt-of'] = "Alt of <highlight>{$tokens['c-nick']}<end>";
 		}
 		if (count($altInfo->getAllValidatedAlts()) > 0) {
-			$blob = $altInfo->getAltsBlob(true);
-			$tokens['alt-list'] = ((array)$blob)[0];
+			$tokens['alt-list'] = $this->markup->bbml($altInfo->getAltsWindow(compact: true))[0];
 		}
 		return $tokens;
 	}

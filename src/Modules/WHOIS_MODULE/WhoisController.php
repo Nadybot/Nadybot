@@ -20,6 +20,7 @@ use Nadybot\Core\{
 	Events\Event,
 	Events\PackageEvent,
 	Events\TimerEvent,
+	Markup,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Modules\BAN\BanController,
@@ -66,6 +67,9 @@ class WhoisController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -522,7 +526,7 @@ class WhoisController extends ModuleInstance {
 		if (!isset($altInfo) || count($altInfo->getAllValidatedAlts()) === 0) {
 			return $msg;
 		}
-		$altsBlob = $altInfo->getAltsBlob(true);
+		$altsBlob = $this->markup->bbml($altInfo->getAltsWindow(compact: true))[0];
 		return "{$msg} :: {$altsBlob}";
 	}
 }
