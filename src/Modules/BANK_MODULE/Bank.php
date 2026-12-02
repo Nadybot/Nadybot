@@ -3,10 +3,12 @@
 namespace Nadybot\Modules\BANK_MODULE;
 
 use Nadybot\Core\Attributes\DB\{Shared, Table};
-use Nadybot\Core\{DBTable, Types\AOItem};
+use Nadybot\Core\{DBTable, Types\AOItem, Types\ItemLinkTrait};
 
 #[Table(name: 'bank', shared: Shared::Yes)]
 class Bank extends DBTable implements AOItem {
+	use ItemLinkTrait;
+
 	public function __construct(
 		public ?string $name,
 		public ?int $lowid,

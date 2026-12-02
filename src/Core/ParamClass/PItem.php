@@ -4,7 +4,7 @@ namespace Nadybot\Core\ParamClass;
 
 use InvalidArgumentException;
 use Nadybot\Core\Safe;
-use Nadybot\Core\Types\AOItem;
+use Nadybot\Core\Types\{AOItem, ItemLinkTrait};
 
 /**
  * This allows a pasted item to be given as parameter
@@ -13,6 +13,8 @@ use Nadybot\Core\Types\AOItem;
  * when interacting with other functions.
  */
 class PItem extends Base implements AOItem {
+	use ItemLinkTrait;
+
 	/** The low ID of the item */
 	public int $lowID;
 

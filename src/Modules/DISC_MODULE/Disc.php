@@ -3,10 +3,12 @@
 namespace Nadybot\Modules\DISC_MODULE;
 
 use Nadybot\Core\Attributes\DB\{PK, Shared, Table};
-use Nadybot\Core\{DBTable, Types\AOItem};
+use Nadybot\Core\{DBTable, Types\AOItem, Types\ItemLinkTrait};
 
 #[Table(name: 'discs', shared: Shared::Yes)]
 class Disc extends DBTable implements AOItem {
+	use ItemLinkTrait;
+
 	public function __construct(
 		#[PK] public int $disc_id,
 		public int $crystal_id,

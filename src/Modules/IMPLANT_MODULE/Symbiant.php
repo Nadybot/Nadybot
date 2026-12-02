@@ -3,10 +3,12 @@
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
 use Nadybot\Core\{Attributes as NCA, DBTable, Types\AOItem};
-use Nadybot\Core\Types\ImplantSlot;
+use Nadybot\Core\Types\{ImplantSlot, ItemLinkTrait};
 
 #[NCA\DB\Table(name: 'symbiant', shared: NCA\DB\Shared::Yes)]
 class Symbiant extends DBTable implements AOItem {
+	use ItemLinkTrait;
+
 	public function __construct(
 		#[NCA\DB\PK] public int $id,
 		public string $name,

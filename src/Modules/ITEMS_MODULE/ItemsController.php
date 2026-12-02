@@ -2,8 +2,10 @@
 
 namespace Nadybot\Modules\ITEMS_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\InlineBlockBuilder;
+use AO\Markup\Node\Align;
 use BackedEnum;
-
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -12,7 +14,6 @@ use Nadybot\Core\{
 	ModuleInstance,
 	QueryBuilder,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Bitfield,
 	Types\Skill,
@@ -78,11 +79,10 @@ class ItemsController extends ModuleInstance {
 	public function itemIdCommand(CmdContext $context, int $id): void {
 		$row = $this->findById($id);
 		if ($row === null) {
-			$msg = "No item found with id <highlight>{$id}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No item found with id <strong>{id}</strong>.', id: $id));
 			return;
 		}
-		$blob = '';
+		$fields = B::dl();
 		foreach (get_object_vars($row) as $key => $value) {
 			// @phpstan-ignore-next-line
 			if (!is_string($key) || $key === 'numExactMatches') {
@@ -90,18 +90,15 @@ class ItemsController extends ModuleInstance {
 			}
 			$key = str_replace('_', ' ', $key);
 			if ($value instanceof BackedEnum) {
-				$blob .= "{$key}: <highlight>{$value->name}<end>\n";
+				$fields->addField($key, $value->name);
 			} elseif ($value instanceof Bitfield) {
-				$intValue = $value->toInt();
-				if ($intValue === 0) {
-					$blob .= "{$key}: <highlight>&lt;none&gt;<end>\n";
-				} else {
-					$blob .= "{$key}: <highlight>{$value}<end>\n";
-				}
+				$fields->addField($key, $value->toInt() === 0 ? '<none>' : (string)$value);
 			} elseif ($key === 'icon' && is_int($value) && $value > 0) {
-				$blob .= "{$key}: <highlight>{$value}<end> ({$row->getIcon()})\n";
+				$fields->addField($key, B::text($value, ' (', $row->iconImage(), ')'));
+			} elseif (is_bool($value)) {
+				$fields->addField($key, $value ? 'yes' : 'no');
 			} else {
-				$blob .= "{$key}: <highlight>" . (is_bool($value) ? ($value ? 'yes' : 'no') : (string)($value??'<empty>')) . "<end>\n";
+				$fields->addField($key, is_scalar($value) ? (string)$value : '<empty>');
 			}
 		}
 		$ql = $row->highql;
@@ -109,12 +106,13 @@ class ItemsController extends ModuleInstance {
 			$ql = $row->lowql;
 		}
 		$row = ItemSearchResult::fromItem($row->atQL($ql));
-		$blob .= "\n" . $this->formatSearchResults([$row], null, true);
-		$msg = 'Details about item ID '.
-			Text::makeBlob((string)$id, $blob, "Details about item ID {$id}").
-			" ({$row->name})";
-
-		$context->reply($msg);
+		$window = B::window("Details about item ID {$id}")
+			->add($fields, ...$this->formatSearchResults([$row], null, true));
+		$context->reply(B::document(B::format(
+			'Details about item ID {id} ({name})',
+			id: $window->link((string)$id),
+			name: $row->name,
+		)));
 	}
 
 	public function findById(int $id): ?AODBEntry {
@@ -185,35 +183,41 @@ class ItemsController extends ModuleInstance {
 
 		$items = $query->asObj(AODBEntry::class);
 		if ($items->isEmpty()) {
-			$context->reply("No items found matching <highlight>{$search}<end>.");
+			$context->reply(B::format('No items found matching <kbd>{search}</kbd>.', search: $search));
 			return;
 		}
-		$blob = "<header2><u>Low ID    Low QL    High ID    High QL    Name                                         </u><end>\n";
+		$table = B::table()->addHeaderRow(
+			B::th('Low ID', align: Align::Right),
+			B::th('Low QL', align: Align::Right),
+			B::th('High ID', align: Align::Right),
+			B::th('High QL', align: Align::Right),
+			'Name',
+		);
 		foreach ($items as $item) {
-			$itemLinkLow = $item->getLink(ql: $item->lowql, text: (string)$item->lowid);
-			$itemLinkHigh = $item->getLink(ql: $item->highql, text: (string)$item->highid);
-			$blob .= str_replace((string)$item->lowid, $itemLinkLow, Text::alignNumber($item->lowid, 6)).
-				'       ' . Text::alignNumber($item->lowql, 3).
-				'     ' . (($item->highid === $item->lowid) ? '        ' : str_replace((string)$item->highid, $itemLinkHigh, Text::alignNumber($item->highid, 6))).
-				'         ' . (($item->highid === $item->lowid) ? '         <black>|<end>' : Text::alignNumber($item->highql, 3) . '    ').
-				$item->name . "\n";
+			$single = $item->highid === $item->lowid;
+			$table->addRow(
+				$item->itemLink(ql: $item->lowql, label: (string)$item->lowid),
+				$item->lowql,
+				$single ? null : $item->itemLink(ql: $item->highql, label: (string)$item->highid),
+				$single ? null : $item->highql,
+				$item->name,
+			);
 		}
+		$window = B::window('Items matching "' . $search . '" (' . count($items) . ')')->add($table);
 		if (count($items) >= $this->maxitems) {
-			$blob .= "\n\n<highlight>*Results have been limited to the first " . count($items) . ' results.<end>';
+			$window->add(B::strong('*Results have been limited to the first ' . count($items) . ' results.'));
 		}
-		$msg = Text::makeBlob("Items matching \"{$search}\" (" . count($items) . ')', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
-	public function findItems(?int $ql, string $search): string {
+	public function findItems(?int $ql, string $search): Content {
 		if (isset($ql)) {
 			if ($ql < 1 || $ql > 500) {
-				return 'QL must be between 1 and 500.';
+				return B::error('QL must be between 1 and 500.');
 			}
 		}
 
 		$search = htmlspecialchars_decode($search);
-		$dontExclude = false;
 
 		$numReplaces = 0;
 		$search = Safe::pregReplace("/\s*\*\s*/", '', $search, 1, $numReplaces);
@@ -222,16 +226,22 @@ class ItemsController extends ModuleInstance {
 		// local database
 		$data = $this->findItemsFromLocal($search, $ql, $dontExclude);
 
-		$aoiaPlusLink = Text::makeChatcmd('AOIA+', '/start https://sourceforge.net/projects/aoiaplus');
-		$footer = 'QLs between <red>[<end>brackets<red>]<end> denote items matching your name search';
+		$footer = [B::format('QLs between <red>[</red>brackets<red>]</red> denote items matching your name search')];
 		if (count(array_filter($data, static fn (ItemSearchResult $i): bool => !$i->in_game))) {
-			$footer .= "\n<red>(!)<end> means: This item is GM/ARK-only, not in the game, or unavailable";
+			$footer []= B::format('<red>(!)</red> means: This item is GM/ARK-only, not in the game, or unavailable');
 		}
-		$footer .= "\nItem DB rips created using the {$aoiaPlusLink} tool.";
+		$footer []= B::format(
+			'Item DB rips created using the {aoia} tool.',
+			aoia: B::client('/start https://sourceforge.net/projects/aoiaplus', 'AOIA+'),
+		);
 
-		$msg = $this->createItemsBlob($data, $search, $ql, $this->itemDataController->itemDataVersion !== '' ? $this->itemDataController->itemDataVersion : 'unknown', $footer);
-
-		return $msg;
+		return $this->createItemsBlob(
+			$data,
+			$search,
+			$ql,
+			$this->itemDataController->itemDataVersion !== '' ? $this->itemDataController->itemDataVersion : 'unknown',
+			B::footer(...$this->lines($footer)),
+		);
 	}
 
 	/**
@@ -336,7 +346,7 @@ class ItemsController extends ModuleInstance {
 	}
 
 	/** @param iterable<array-key,ItemSearchResult> $data */
-	public function createItemsBlob(iterable $data, string $search, ?int $ql, string $version, string $footer, mixed $elapsed=null): string {
+	public function createItemsBlob(iterable $data, string $search, ?int $ql, string $version, ?Content $footer=null, mixed $elapsed=null): Content {
 		/** @var Collection<int,ItemSearchResult> */
 		$data = new Collection($data);
 		$numItems = count($data);
@@ -347,162 +357,75 @@ class ItemsController extends ModuleInstance {
 
 		if ($numItems === 0) {
 			if ($ql !== null) {
-				$msg = "No QL <highlight>{$ql}<end> items found matching <highlight>{$search}<end>.";
-			} else {
-				$msg = "No items found matching <highlight>{$search}<end>.";
+				return B::format('No QL <strong>{ql}</strong> items found matching <kbd>{search}</kbd>.', ql: $ql, search: $search);
 			}
-			return $msg;
+			return B::format('No items found matching <kbd>{search}</kbd>.', search: $search);
 		} elseif ($groups < 4) {
-			return trim($this->formatSearchResults($data, $ql, false, $search));
+			return B::text(...$this->lines($this->formatSearchResults($data, $ql, false, $search)));
 		}
-		$blob = "Version: <highlight>{$version}<end>\n";
-		if ($ql !== null) {
-			$blob .= "Search: <highlight>QL {$ql} {$search}<end>\n";
-		} else {
-			$blob .= "Search: <highlight>{$search}<end>\n";
-		}
+		$info = B::dl()
+			->addField('Version', $version)
+			->addField('Search', ($ql !== null) ? "QL {$ql} {$search}" : $search);
 		if ($elapsed !== null && (is_int($elapsed) || is_float($elapsed))) {
-			$blob .= 'Time: <highlight>' . round($elapsed, 2) . "s<end>\n";
+			$info->addField('Time', round($elapsed, 2) . 's');
 		}
-		$blob .= "\n";
-		$blob .= $this->formatSearchResults($data, $ql, true, $search);
+		$window = B::window("Item Search Results ({$numItems})")
+			->add($info, ...$this->formatSearchResults($data, $ql, true, $search));
 		if ($numItems >= $this->maxitems) {
-			$blob .= "\n\n<highlight>*Results have been limited to the first {$numItems} results.<end>";
+			$window->add(B::strong("*Results have been limited to the first {$numItems} results."));
 		}
-		$blob .= "\n\n" . $footer;
-		$link = Text::makeBlob("Item Search Results ({$numItems})", $blob);
-
-		return $link;
+		$window->add($footer);
+		return $window->asDocument();
 	}
 
-	/** @param iterable<int,ItemSearchResult> $data */
-	public function formatSearchResults(iterable $data, ?int $ql, bool $showImages, ?string $search=null): string {
-		$list = '';
-		$oldGroup = null;
-		$data = new Collection($data);
-		$nameMatches = false;
-		for ($itemNum = 0; $itemNum < count($data); $itemNum++) {
-			$row = $data[$itemNum];
-			$origName = $row->name;
-			$newGroup = false;
-			if (!isset($row->group_id) && isset($ql) && $ql !== $row->ql) {
+	/**
+	 * Format item search results, one line for each item or group of items
+	 *
+	 * With images, each result is a paragraph with the item's icon (pages end
+	 * between them), otherwise the line itself.
+	 *
+	 * @param iterable<int,ItemSearchResult> $data
+	 *
+	 * @return ($showImages is true ? list<InlineBlockBuilder> : list<InlineContent>)
+	 */
+	public function formatSearchResults(iterable $data, ?int $ql, bool $showImages, ?string $search=null): array {
+		$data = array_values((new Collection($data))->toArray());
+		$results = [];
+		$numRows = count($data);
+		for ($i = 0; $i < $numRows;) {
+			$row = $data[$i];
+			if (!isset($row->group_id)) {
+				$i++;
+				if (isset($ql) && $ql !== $row->ql) {
+					continue;
+				}
+				$line = B::text(
+					$row->itemLink(),
+					$row->in_game ? null : B::text(' ', B::red('(!)')),
+					" (QL {$row->ql})",
+				);
+				$name = null;
+			} else {
+				$group = [$row];
+				$i++;
+				while ($i < $numRows && $data[$i]->group_id === $row->group_id) {
+					$group []= $data[$i++];
+				}
+				$name = $this->groupName($group);
+				$line = $this->groupQLs($group, $ql, $search);
+			}
+			if (!$showImages) {
+				$results []= isset($name) ? B::text($name, ' - ', $line) : $line;
 				continue;
 			}
-			if (!isset($row->group_id) || $row->group_id !== $oldGroup) {
-				$lastQL = null;
-				$newGroup = true;
-				// If this is a group of items, name them by their longest common name
-				if ($nameMatches) {
-					if (substr($list, -2, 2) === ', ') {
-						$list = substr($list, 0, strlen($list) - 2) . '<red>]<end>, ';
-					} else {
-						$list .= '<red>]<end>';
-					}
-					$nameMatches = false;
-				}
-				if (isset($row->group_id)) {
-					$inGame = false;
-					$itemNames = [];
-					for ($j=$itemNum; $j < count($data); $j++) {
-						if ($data[$j]->group_id === $row->group_id) {
-							$itemNames []= $data[$j]->name;
-							$inGame = $inGame || $data[$j]->in_game;
-						} else {
-							break;
-						}
-					}
-					if (!isset($row->group_name)) {
-						$row->name = $this->getLongestCommonStringOfWords($itemNames);
-					} else {
-						$row->name = $row->group_name;
-					}
-					if (!$inGame) {
-						$row->name .= ' <red>(!)<end>';
-					}
-				}
-				if ($list !== '') {
-					$list .= "\n";
-				}
-				if ($showImages) {
-					$list .= "\n<pagebreak>" . Text::makeImage($row->icon) . "\n";
-				}
-				if (isset($row->group_id)) {
-					$list .= $row->name;
-					if ($showImages) {
-						$list .= "\n";
-					} else {
-						$list .= ' - ';
-					}
-				}
-			}
-			$oldGroup = $row->group_id ?? null;
-			if (!isset($row->group_id)) {
-				$list .= $row->getLink();
-				if (!$row->in_game) {
-					$list .= ' <red>(!)<end>';
-				}
-				$list .= " (QL {$row->ql})";
-			} else {
-				if ($newGroup === true) {
-					$list .= 'QL ';
-				} elseif (isset($lastQL) && $lastQL === $row->ql) {
-					continue;
-				} else {
-					$list .= ', ';
-				}
-				if (isset($search) && $this->itemNameMatchesSearch($origName, $search)) {
-					if (!$nameMatches) {
-						$list .= '<red>[<end>';
-						$nameMatches = true;
-					}
-				} elseif ($nameMatches) {
-					if (substr($list, -2, 2) === ', ') {
-						$list = substr($list, 0, strlen($list) - 2) . '<red>]<end>, ';
-					} else {
-						$list .= '<red>]<end>';
-					}
-					$nameMatches = false;
-				}
-				$item = $row->getLink(text: (string)$row->ql);
-				if ($ql === $row->ql) {
-					$list .= "<yellow>[<end>{$item}<yellow>]<end>";
-				} elseif (isset($ql) && $ql > $row->lowql && $ql < $row->highql && $ql < $row->ql) {
-					$list .= '<yellow>[<end>' . $row->getLink(ql: $ql, text: (string)$ql) . '<yellow>]<end>';
-					$list .= ", {$item}";
-				} elseif (
-					isset($ql)
-					&& $ql > $row->lowql && $ql < $row->highql && $ql > $row->ql
-					&& isset($data[$itemNum+1]) && $data[$itemNum+1]->group_id === $row->group_id
-					&& $data[$itemNum+1]->lowql > $ql
-				) {
-					$list .= $item;
-					$list .= ', <yellow>[<end>' . $row->getLink(ql: $ql, text: (string)$ql) . '<yellow>]<end>';
-				} else {
-					$list .= $item;
-				}
-				$lastQL = $row->ql;
-			}
+			$results []= B::p(
+				$row->iconImage(),
+				B::br(),
+				isset($name) ? B::text($name, B::br()) : null,
+				$line,
+			);
 		}
-		if ($nameMatches) {
-			if (substr($list, -2, 2) === ', ') {
-				$list = substr($list, 0, strlen($list) - 2) . '<red>]<end>, ';
-			} else {
-				$list .= '<red>]<end>';
-			}
-			$nameMatches = false;
-		}
-		$list = Safe::pregReplaceCallback(
-			"/^([^<]+?)<red>\[<end>(.+)<red>\]<end>$/m",
-			/** @param string[] $matches */
-			static function (array $matches): string {
-				if (str_contains($matches[2], '<red>')) {
-					return $matches[0];
-				}
-				return $matches[1].$matches[2];
-			},
-			$list
-		);
-		return $list;
+		return $results;
 	}
 
 	public function itemNameMatchesSearch(string $itemName, ?string $search): bool {
@@ -698,6 +621,95 @@ class ItemsController extends ModuleInstance {
 		return $this->db->table(ItemGroup::getTable())
 			->where('item_id', $aoid)
 			->exists();
+	}
+
+	/**
+	 * The given lines, with line breaks between them
+	 *
+	 * @param list<InlineContent> $lines
+	 *
+	 * @return list<InlineContent>
+	 */
+	private function lines(array $lines): array {
+		$result = [];
+		foreach ($lines as $line) {
+			if (count($result) > 0) {
+				$result []= B::br();
+			}
+			$result []= $line;
+		}
+		return $result;
+	}
+
+	/**
+	 * The name of a group of items: the group's name, or the longest common
+	 * name of its items, marked if none of them is in the game
+	 *
+	 * @param non-empty-list<ItemSearchResult> $group
+	 */
+	private function groupName(array $group): InlineContent {
+		$name = $group[0]->group_name
+			?? $this->getLongestCommonStringOfWords(array_map(static fn (ItemSearchResult $item): string => $item->name, $group));
+		$inGame = count(array_filter($group, static fn (ItemSearchResult $item): bool => $item->in_game)) > 0;
+		return B::text($name, $inGame ? null : B::text(' ', B::red('(!)')));
+	}
+
+	/**
+	 * The QLs of a group of items, each a link to the item in that QL
+	 *
+	 * The QL that was searched for is in yellow brackets, items whose name matches
+	 * the search in red brackets, unless all of them do.
+	 *
+	 * @param non-empty-list<ItemSearchResult> $group
+	 */
+	private function groupQLs(array $group, ?int $ql, ?string $search): InlineContent {
+		/** @var list<array{InlineContent,bool}> */
+		$entries = [];
+		$lastQL = null;
+		foreach ($group as $num => $row) {
+			if ($lastQL === $row->ql) {
+				continue;
+			}
+			$lastQL = $row->ql;
+			$link = $row->itemLink(label: (string)$row->ql);
+			$next = $group[$num + 1] ?? null;
+			if ($ql === $row->ql) {
+				$entry = B::text(B::yellow('['), $link, B::yellow(']'));
+			} elseif (isset($ql) && $ql > $row->lowql && $ql < $row->highql && $ql < $row->ql) {
+				$entry = B::text(B::yellow('['), $row->itemLink(ql: $ql, label: (string)$ql), B::yellow(']'), ', ', $link);
+			} elseif (
+				isset($ql, $next)
+				&& $ql > $row->lowql && $ql < $row->highql && $ql > $row->ql
+				&& $next->lowql > $ql
+			) {
+				$entry = B::text($link, ', ', B::yellow('['), $row->itemLink(ql: $ql, label: (string)$ql), B::yellow(']'));
+			} else {
+				$entry = $link;
+			}
+			$entries []= [$entry, $this->itemNameMatchesSearch($row->name, $search)];
+		}
+		$allMatch = count(array_filter($entries, static fn (array $entry): bool => $entry[1])) === count($entries);
+		$parts = ['QL '];
+		$open = false;
+		foreach ($entries as $num => [$entry, $matches]) {
+			$matches = $matches && !$allMatch;
+			if ($num > 0) {
+				if ($open && !$matches) {
+					$parts []= B::red(']');
+					$open = false;
+				}
+				$parts []= ', ';
+			}
+			if ($matches && !$open) {
+				$parts []= B::red('[');
+				$open = true;
+			}
+			$parts []= $entry;
+		}
+		if ($open) {
+			$parts []= B::red(']');
+		}
+		return B::text(...$parts);
 	}
 
 	/**
