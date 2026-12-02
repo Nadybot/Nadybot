@@ -110,9 +110,7 @@ class ConvertTemplatesToAoXml implements SchemaMigration {
 		$warnings = new class () extends AbstractLogger {
 			public int $count = 0;
 
-			/**
-			 * @param array<mixed> $context
-			 */
+			/** @param array<mixed> $context */
 			public function log(mixed $level, string|Stringable $message, array $context=[]): void {
 				$this->count++;
 			}

@@ -98,7 +98,7 @@ class AesGcmEncryption implements RelayLayerInterface {
 			$tag = substr($enc, -16);
 
 			/** @var int $variant */
-			$variant = \SODIUM_BASE64_VARIANT_ORIGINAL;
+			$variant = SODIUM_BASE64_VARIANT_ORIGINAL;
 			$encrypted = sodium_bin2base64($iv . $tag . $ciphertextRaw, $variant);
 		} else {
 			$tag = '';
@@ -127,7 +127,7 @@ class AesGcmEncryption implements RelayLayerInterface {
 			&& defined('SODIUM_BASE64_VARIANT_ORIGINAL')
 		) {
 			/** @var int $variant */
-			$variant = \SODIUM_BASE64_VARIANT_ORIGINAL;
+			$variant = SODIUM_BASE64_VARIANT_ORIGINAL;
 			$rawString = sodium_base642bin($text, $variant);
 		} else {
 			$rawString = base64_decode($text);
