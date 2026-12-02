@@ -379,9 +379,9 @@ class TradebotController extends ModuleInstance {
 		'</section>'.
 		'<section title="Settings">'.
 		'To be able to define your own colors, you first have to '.
-		"<cmd command=\"settings save tradebot_custom_colors 1\">enable custom colors</cmd>.\n".
+		"<cmd label=\"enable custom colors\">settings save tradebot_custom_colors 1</cmd>.\n".
 		'To configure the main text color, '.
-		'<cmd command="settings change tradebot_text_color">change this setting</cmd>'.
+		'<cmd label="change this setting">settings change tradebot_text_color</cmd>'.
 		'</section>'
 	)]
 	public function addTradecolorCommand(

@@ -199,7 +199,7 @@ class AltsController extends ModuleInstance {
 	#[NCA\Help\Group('alts')]
 	#[NCA\Help\Epilogue(
 		'<section title="Validation after alts add">'.
-		'If <cmd command="settings change alts_require_confirmation">alts require confirmation</cmd> '.
+		'If <cmd label="alts require confirmation">settings change alts_require_confirmation</cmd> '.
 		"is on (default is on), then the main character who ran <syntax>alts add</syntax> is unvalidated.\n\n".
 		"In order to confirm an unvalidated main and share access level with them, you need to run\n".
 		'<indent><syntax>altvalidate <param>name of the main</param></syntax> on your alt.</indent>'.
@@ -222,7 +222,7 @@ class AltsController extends ModuleInstance {
 	#[NCA\Help\Epilogue(
 		'<section title="Validation after alts main">'.
 		"Alts added to someone's altlist via <syntax>alts main</syntax> are unvalidated.\n\n".
-		'Unvalidated alts do not <cmd command="settings change alts_inherit_admin">inherit</cmd> '.
+		'Unvalidated alts do not <cmd label="inherit">settings change alts_inherit_admin</cmd> '.
 		"the main character's access level.\n\n".
 		"In order to confirm an unvalidated alt and share access level with them, you need to run\n".
 		'<indent><syntax>altvalidate <param>name of the alt</param></syntax> on your main.</indent>'.
@@ -421,11 +421,11 @@ class AltsController extends ModuleInstance {
 	#[NCA\Help\Group('alts')]
 	#[NCA\Help\Prologue(
 		"Alts added to someone's altlist via <syntax>alts main</syntax> are unvalidated, and cannot ".
-		'<cmd command="settings change alts_inherit_admin">inherit</cmd> '.
+		'<cmd label="inherit">settings change alts_inherit_admin</cmd> '.
 		"admin privileges.\n\n".
 		'This command allows the main of an altlist (or another validated character '.
 		"at your bot owner's ".
-		'<cmd command="settings change validate_from_validated_alt">discretion</cmd>) '.
+		'<cmd label="discretion">settings change validate_from_validated_alt</cmd>) '.
 		"to validate characters on your altlist, enabling them to inherit the main's admin ".
 		'privileges.'
 	)]

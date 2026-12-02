@@ -1,7 +1,7 @@
 Welcome to Nadybot {version}, running <strong>PHP {php_version}</strong> and <strong>{database}</strong>!
 
 <section title="Start">
-	Want help for a command? Use <strong><symbol/>help &lt;command&gt;</strong>, e.g. <cmd command="help help"><symbol/>help notes</cmd>.
+	Want help for a command? Use <strong><symbol/>help &lt;command&gt;</strong>, e.g. <cmd>help help</cmd>.
 	No idea what all this &lt;command&gt;, [all] or [&lt;nonsense&gt;] means? See <cmd>help syntax</cmd>
 	Need personal help from the community? <url href="https://discord.gg/aDR9UBxRfg">Join Nadybot Discord</url> or <url href="https://discord.gg/2x9WesJ">Join AOBots Discord</url>.
 	Need an introduction how to run and manage the bot? Use <cmd>adminhelp</cmd>

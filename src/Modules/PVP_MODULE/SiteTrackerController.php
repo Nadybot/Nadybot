@@ -155,7 +155,7 @@ class SiteTrackerController extends ModuleInstance {
 	/**
 	 * Track sites based on one or more criteria
 	 * &lt;expression&gt; is a combination of 1 or more patterns and 0 or more events.
-	 * Check the <cmd command="nw track patterns">list of patterns</cmd> and the <cmd command="nw track events">list of events</cmd> for details.
+	 * Check the <cmd label="list of patterns">nw track patterns</cmd> and the <cmd label="list of events">nw track events</cmd> for details.
 	 *
 	 * Note: All given patterns have to match, so using the same pattern twice
 	 * will most likely give an empty result.

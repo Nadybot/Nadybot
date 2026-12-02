@@ -260,7 +260,7 @@ class SkillsController extends ModuleInstance {
 		"You have <strong>900</strong> Burst skill.\n".
 		'<cmd>burst 1.2 1.5 1600 900</cmd></indent>'.
 		'<i>Your Burst Delay value (1600) can be found by using the '.
-		'<cmd command="help specials">specials</cmd> command or on '.
+		'<cmd label="specials">help specials</cmd> command or on '.
 		'<url href="http://www.auno.org">auno.org</url> as Burst Cycle.</i>'
 	)]
 	public function burstCommand(CmdContext $context, float $attackTime, float $rechargeTime, int $burstDelay, int $burstSkill): void {
@@ -397,7 +397,7 @@ class SkillsController extends ModuleInstance {
 		"You have <strong>1200</strong> Full Auto skill:\n".
 		'<cmd>fullauto 1 1 5000 1200</cmd></indent>'.
 		'<i>Your Full Auto recharge value (5000) can be found by using the '.
-		'<cmd command="help weapon">weapon</cmd> command or on '.
+		'<cmd label="weapon">help weapon</cmd> command or on '.
 		'<url href="http://www.auno.org">auno.org</url> as FullAuto Cycle.</i>'
 	)]
 	public function fullAutoCommand(CmdContext $context, float $attackTime, float $rechargeTime, int $faRecharge, int $faSkill): void {

@@ -208,7 +208,7 @@ class BankController extends ModuleInstance {
 		$context->reply($msg);
 	}
 
-	/** Reload the bank database from the file specified with the <cmd command="settings change bank_file_location">bank_file_location</cmd> setting */
+	/** Reload the bank database from the file specified with the <cmd label="bank_file_location">settings change bank_file_location</cmd> setting */
 	#[NCA\HandlesCommand('bank update')]
 	public function bankUpdateCommand(CmdContext $context, #[Str('update')] string $action): void {
 		$procs = [];
