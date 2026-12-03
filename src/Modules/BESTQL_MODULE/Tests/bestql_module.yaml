@@ -41,4 +41,8 @@ groups:
         name: Breakpoints for Miy's Melee Armor Cloak
         expect:
           - Miy's Melee Armor Cloak
+          - <highlight>51<end> has stat <highlight>3<end>      - command: bestql 1 1 300 10 <a href=itemref://270339/270338/0>Miy&#39;s Melee Armor Cloak</a>
+        name: Breakpoints for an item link without quotes, as the bot's own links send it
+        expect:
+          - Miy's Melee Armor Cloak
           - <highlight>51<end> has stat <highlight>3<end>
