@@ -9,7 +9,7 @@ use Nadybot\Core\Types\Playfield;
 use Nadybot\Modules\PVP_MODULE\FeedMessage\SiteUpdate;
 
 /**
- * @implements ArrayAccess<int,SiteUpdate>
+ * @implements ArrayAccess<int,?SiteUpdate>
  * @implements Iterator<int,SiteUpdate>
  */
 class PlayfieldState implements ArrayAccess, Iterator {
@@ -36,7 +36,6 @@ class PlayfieldState implements ArrayAccess, Iterator {
 
 	public function offsetSet(mixed $offset, mixed $value): void {
 		$offset = (int)$offset;
-		// @mago-ignore analysis:impossible-condition
 		if (!($value instanceof SiteUpdate)) { // @phpstan-ignore-line
 			throw new Exception('Invalid data stored in PlayfieldState');
 		}

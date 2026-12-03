@@ -238,7 +238,6 @@ class TimeController extends ModuleInstance {
 				$offset = -(3_600*2.5);
 				break;
 			case 'UTC':
-			case 'UTC':
 				$name = 'Coordinated Universal Time (UTC / GMT / AO)';
 				$offset = 0;
 				break;

@@ -61,10 +61,16 @@ class Fernet implements RelayLayerInterface {
 		return array_map([$this->fernet, 'encode'], $data);
 	}
 
-	public function receive(RelayMessage $msg): RelayMessage {
-		foreach ($msg->packages as &$text) {
-			$text = $this->fernet->decode($text);
+	public function receive(RelayMessage $msg): ?RelayMessage {
+		$decoded = [];
+		foreach ($msg->packages as $text) {
+			$plain = $this->fernet->decode($text);
+			if ($plain === null) {
+				return null;
+			}
+			$decoded[] = $plain;
 		}
+		$msg->packages = $decoded;
 		return $msg;
 	}
 }

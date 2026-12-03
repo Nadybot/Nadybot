@@ -460,7 +460,7 @@ class AttacksController extends ModuleInstance {
 	public function announceTowerVictories(Event\TowerOutcomeEvent $event): void {
 		$outcome = $event->outcome;
 		$pf = $outcome->playfield;
-		$site = $this->nwCtrl->state[$pf->value][$outcome->site_id];
+		$site = $this->nwCtrl->state[$pf->value][$outcome->site_id] ?? null;
 		if (!isset($site)) {
 			return;
 		}
@@ -979,8 +979,6 @@ class AttacksController extends ModuleInstance {
 
 		/**
 		 * @psalm-suppress InvalidReturnStatement
-		 *
-		 * @mago-ignore analysis:less-specific-return-statement
 		 */
 		return $grouped;
 	}

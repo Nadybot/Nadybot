@@ -33,7 +33,6 @@ use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionFunction;
 use Revolt\EventLoop;
-use Safe\DateTimeImmutable;
 use Safe\Exceptions\{OpensslException, PcreException, UrlException};
 use Throwable;
 
@@ -696,9 +695,7 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 		);
 		try {
 			$lastmodified = $this->fs->getModificationTime($realFile);
-			$modifiedDate = (new DateTimeImmutable())
-				->setTimestamp($lastmodified)
-				->format(DateTimeImmutable::RFC7231);
+			$modifiedDate = gmdate('D, d M Y H:i:s \G\M\T', $lastmodified);
 			$response->setHeader('Last-Modified', $modifiedDate);
 		} catch (Exception) {
 		}
