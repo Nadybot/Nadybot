@@ -2,11 +2,12 @@
 
 namespace Nadybot\Modules\ALIEN_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\DlBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\ITEMS_MODULE\ItemsController;
@@ -50,23 +51,28 @@ class AlienArmorController extends ModuleInstance {
 		'</dl></section>'
 	)]
 	public function aiarmorListCommand(CmdContext $context): void {
-		$list = 'Please choose from the following which armor to view information on:';
-		$list .= "\n\n<header2>Normal Armor<end>";
-		$list .= "\n<tab>" . Text::makeChatcmd('Strong Armor', '/tell <myname> aiarmor Strong');
-		$list .= "\n<tab>" . Text::makeChatcmd('Supple Armor', '/tell <myname> aiarmor Supple');
-		$list .= "\n<tab>" . Text::makeChatcmd('Enduring Armor', '/tell <myname> aiarmor Enduring');
-		$list .= "\n<tab>" . Text::makeChatcmd('Observant Armor', '/tell <myname> aiarmor Observant');
-		$list .= "\n<tab>" . Text::makeChatcmd('Arithmetic Armor', '/tell <myname> aiarmor Arithmetic');
-		$list .= "\n<tab>" . Text::makeChatcmd('Spiritual Armor', '/tell <myname> aiarmor Spiritual');
-		$list .= "\n\n<header2>Combined Armor<end>";
-		$list .= "\n<tab>" . Text::makeChatcmd("Combined Commando's Armor", '/tell <myname> aiarmor cc');
-		$list .= "\n<tab>" . Text::makeChatcmd("Combined Mercenary's Armor", '/tell <myname> aiarmor cm');
-		$list .= "\n<tab>" . Text::makeChatcmd("Combined Officer's", '/tell <myname> aiarmor co');
-		$list .= "\n<tab>" . Text::makeChatcmd("Combined Paramedic's Armor", '/tell <myname> aiarmor cp');
-		$list .= "\n<tab>" . Text::makeChatcmd("Combined Scout's Armor", '/tell <myname> aiarmor cs');
-		$list .= "\n<tab>" . Text::makeChatcmd("Combined Sharpshooter's Armor", '/tell <myname> aiarmor css');
-		$msg = Text::makeBlob('Alien Armor List', $list);
-		$context->reply($msg);
+		$normal = [
+			'Strong' => 'Strong Armor',
+			'Supple' => 'Supple Armor',
+			'Enduring' => 'Enduring Armor',
+			'Observant' => 'Observant Armor',
+			'Arithmetic' => 'Arithmetic Armor',
+			'Spiritual' => 'Spiritual Armor',
+		];
+		$combined = [
+			'cc' => "Combined Commando's Armor",
+			'cm' => "Combined Mercenary's Armor",
+			'co' => "Combined Officer's",
+			'cp' => "Combined Paramedic's Armor",
+			'cs' => "Combined Scout's Armor",
+			'css' => "Combined Sharpshooter's Armor",
+		];
+		$window = B::window('Alien Armor List')->add(
+			B::p('Please choose from the following which armor to view information on:'),
+			B::section('Normal Armor')->add(B::p(self::choices($normal))),
+			B::section('Combined Armor')->add(B::p(self::choices($combined))),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the tradeskill process for normal Alien Armor. */
@@ -82,137 +88,95 @@ class AlienArmorController extends ModuleInstance {
 		$armortype = $armortype();
 		$miscQL = (int)floor($ql * 0.8);
 
-		$list = "Note: All tradeskill processes are based on the lowest QL items usable.\n\n";
-		$list .= "<header2>You need the following items to build {$armortype} Armor:<end>\n";
-		$list .= "- Kyr'Ozch Viralbots (QL{$miscQL}+)\n";
-		$list .= "- Kyr'Ozch Atomic Re-Structulazing Tool\n";
-		$list .= "- Solid Clump of Kyr'Ozch Biomaterial (QL{$ql})\n";
-		$list .= "- Arithmetic/Strong/Enduring/Spiritual/Observant/Supple Viralbots (QL{$miscQL}+)\n\n";
-
-		$list .= "<header2>Step 1<end>\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Kyr'Ozch Viralbots", $miscQL);
-		$list .= " QL{$miscQL}+ (<highlight>Drops from Alien City Generals<end>)\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Kyr'Ozch Atomic Re-Structuralizing Tool", 100);
-		$list .= " (<highlight>Drops from every Alien<end>)\n";
-		$list .= "<tab><tab>=\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Memory-Wiped Kyr'Ozch Viralbots", $miscQL) . "\n";
-		$list .= "<highlight>Required Skills:<end>\n";
-		$list .= '- '.ceil($miscQL * 4.5)." Computer Literacy\n";
-		$list .= '- '.ceil($miscQL * 4.5)." Nano Programming\n\n";
-
-		$list .= "<header2>Step 2<end>\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon('Nano Programming Interface', 1);
-		$list .= " (<highlight>Can be bought in General Shops<end>)\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Memory-Wiped Kyr'Ozch Viralbots", $miscQL) . "\n";
-		$list .= "<tab><tab>=\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Formatted Kyr'Ozch Viralbots", $miscQL) . "\n";
-		$list .= "<highlight>Required Skills:<end>\n";
-		$list .= '- '.(int)ceil($miscQL * 4.5)." Computer Literacy\n";
-		$list .= '- '.(int)ceil($miscQL * 6)." Nano Programming\n\n";
-
-		$list .= "<header2>Step 3<end>\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Kyr'Ozch Structural Analyzer", 100) . "\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Solid Clump of Kyr'Ozch Bio-Material", $ql) . " QL{$ql}";
-		$list .= " (<highlight>Drops from every Alien<end>)\n";
-		$list .= "<tab><tab>=\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Mutated Kyr'Ozch Bio-Material", $ql) . " QL{$ql}";
-		$list .= "\n\nor\n\n<tab>" . $this->itemsController->getItemAndIcon("Pristine Kyr'Ozch Bio-Material", $ql) . " QL{$ql}\n";
-		$list .= "<highlight>Required Skills:<end>\n";
-		$list .= '- '.(int)ceil($ql * 4.5)." Chemistry (Both require the same amount)\n\n";
-
-		$list .= "<header2>Step 4<end>\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Mutated Kyr'Ozch Bio-Material", $ql) . " QL{$ql}";
-		$list .= "\n\nor\n\n<tab>" . $this->itemsController->getItemAndIcon("Pristine Kyr'Ozch Bio-Material", $ql) . " QL{$ql}\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Uncle Bazzit's Generic Nano-Solvent", 100);
-		$list .= " (<highlight>Can be bought in Bazzit Shop in MMD<end>)\n";
-		$list .= "<tab><tab>=\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Generic Kyr'Ozch DNA-Soup", $ql) . "\n";
-		$list .= "<highlight>Required Skills:<end>\n";
-		$list .= '- '.(int)ceil($ql * 4.5)." Chemistry(for Pristine)\n";
-		$list .= '- '.(int)ceil($ql * 7)." Chemistry(for Mutated)\n\n";
-
-		$list .= "<header2>Step 5<end>\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Generic Kyr'Ozch DNA-Soup", $ql) . "\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon('Essential Human DNA', 100);
-		$list .= " (<highlight>Can be bought in Bazzit Shop in MMD<end>)\n";
-		$list .= "<tab><tab>=\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon('DNA Cocktail', $ql) . "\n";
-		$list .= "<highlight>Required Skills:<end>\n";
-		$list .= '- '.(int)ceil($ql * 6)." Pharma Tech\n\n";
-
-		$list .= "<header2>Step 6<end>\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Formatted Kyr'Ozch Viralbots", $miscQL) . "\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon('DNA Cocktail', $ql) . "\n";
-		$list .= "<tab><tab>=\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Kyr'Ozch Formatted Viralbot Solution", $ql) . "\n";
-		$list .= "<highlight>Required Skills:<end>\n";
-		$list .= '- '.(int)ceil($ql * 6)." Pharma Tech\n\n";
-
-		$list .= "<header2>Step 7<end>\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon("Kyr'Ozch Formatted Viralbot Solution", $ql) . "\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon('Basic Fashion Vest', 1) . " (<highlight>Can be obtained by the Basic Armor Quest<end>)\n";
-		$list .= "<tab><tab>=\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon('Formatted Viralbot Vest', $ql) . "\n\n";
-
-		$list .= "<header2>Step 8<end>\n";
-
-		$vbQl = (int)floor($ql * 0.8);
-		switch ($armortype) {
-			case 'Arithmetic':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Arithmetic Lead Viralbots', $vbQl) . " QL{$vbQl}";
-				break;
-			case 'Supple':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Supple Lead Viralbots', $vbQl) . " QL{$vbQl}";
-				break;
-			case 'Enduring':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Enduring Lead Viralbots', $vbQl) . " QL{$vbQl}";
-				break;
-			case 'Observant':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Observant Lead Viralbots', $vbQl) . " QL{$vbQl}";
-				break;
-			case 'Strong':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Strong Lead Viralbots', $vbQl) . " QL{$vbQl}";
-				break;
-			case 'Spiritual':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Spiritual Lead Viralbots', $vbQl) . " QL{$vbQl}";
-				break;
-		}
-		$list .= " (<highlight>Rare Drop off Alien City Generals<end>)\n";
-		$list .= "<tab><tab>+\n";
-		$list .= '<tab>' . $this->itemsController->getItemAndIcon('Formatted Viralbot Vest', $ql) . "\n";
-		$list .= "<tab><tab>=\n";
-		switch ($armortype) {
-			case 'Arithmetic':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Arithmetic Body Armor', $ql) . " QL{$ql}\n";
-				break;
-			case 'Supple':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Supple Body Armor', $ql) . " QL{$ql}\n";
-				break;
-			case 'Enduring':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Enduring Body Armor', $ql) . " QL{$ql}\n";
-				break;
-			case 'Observant':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Observant Body Armor', $ql) . " QL{$ql}\n";
-				break;
-			case 'Strong':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Strong Body Armor', $ql) . " QL{$ql}\n";
-				break;
-			case 'Spiritual':
-				$list .= '<tab>' . $this->itemsController->getItemAndIcon('Spiritual Body Armor', $ql) . " QL{$ql}\n";
-				break;
-		}
-		$list .= "<highlight>Required Skills:<end>\n";
-		$list .= '- '.(int)floor($ql * 6)." Psychology\n\n";
-
-		$msg = Text::makeBlob("Building process for {$ql} {$armortype}", $list);
-		$context->reply($msg);
+		$window = B::window("Building process for {$ql} {$armortype}")->add(
+			B::p('Note: All tradeskill processes are based on the lowest QL items usable.'),
+			B::section("You need the following items to build {$armortype} Armor:")->add(
+				B::ul()
+					->addItem("Kyr'Ozch Viralbots (QL{$miscQL}+)")
+					->addItem("Kyr'Ozch Atomic Re-Structulazing Tool")
+					->addItem("Solid Clump of Kyr'Ozch Biomaterial (QL{$ql})")
+					->addItem("Arithmetic/Strong/Enduring/Spiritual/Observant/Supple Viralbots (QL{$miscQL}+)")
+			),
+			$this->step(
+				'Step 1',
+				[
+					$this->item("Kyr'Ozch Viralbots", $miscQL, "QL{$miscQL}+", 'Drops from Alien City Generals'),
+					$this->item("Kyr'Ozch Atomic Re-Structuralizing Tool", 100, null, 'Drops from every Alien'),
+				],
+				$this->item("Memory-Wiped Kyr'Ozch Viralbots", $miscQL),
+				B::dl()
+					->addField('Computer Literacy', (int)ceil($miscQL * 4.5))
+					->addField('Nano Programming', (int)ceil($miscQL * 4.5)),
+			),
+			$this->step(
+				'Step 2',
+				[
+					$this->item('Nano Programming Interface', 1, null, 'Can be bought in General Shops'),
+					$this->item("Memory-Wiped Kyr'Ozch Viralbots", $miscQL),
+				],
+				$this->item("Formatted Kyr'Ozch Viralbots", $miscQL),
+				B::dl()
+					->addField('Computer Literacy', (int)ceil($miscQL * 4.5))
+					->addField('Nano Programming', (int)ceil($miscQL * 6)),
+			),
+			$this->step(
+				'Step 3',
+				[
+					$this->item("Kyr'Ozch Structural Analyzer", 100),
+					$this->item("Solid Clump of Kyr'Ozch Bio-Material", $ql, "QL{$ql}", 'Drops from every Alien'),
+				],
+				$this->bioMaterial($ql),
+				B::dl()
+					->addField('Chemistry', B::text((int)ceil($ql * 4.5), ' (both require the same amount)')),
+			),
+			$this->step(
+				'Step 4',
+				[
+					$this->bioMaterial($ql),
+					$this->item("Uncle Bazzit's Generic Nano-Solvent", 100, null, 'Can be bought in Bazzit Shop in MMD'),
+				],
+				$this->item("Generic Kyr'Ozch DNA-Soup", $ql),
+				B::dl()
+					->addField('Chemistry (for Pristine)', (int)ceil($ql * 4.5))
+					->addField('Chemistry (for Mutated)', (int)ceil($ql * 7)),
+			),
+			$this->step(
+				'Step 5',
+				[
+					$this->item("Generic Kyr'Ozch DNA-Soup", $ql),
+					$this->item('Essential Human DNA', 100, null, 'Can be bought in Bazzit Shop in MMD'),
+				],
+				$this->item('DNA Cocktail', $ql),
+				B::dl()->addField('Pharma Tech', (int)ceil($ql * 6)),
+			),
+			$this->step(
+				'Step 6',
+				[
+					$this->item("Formatted Kyr'Ozch Viralbots", $miscQL),
+					$this->item('DNA Cocktail', $ql),
+				],
+				$this->item("Kyr'Ozch Formatted Viralbot Solution", $ql),
+				B::dl()->addField('Pharma Tech', (int)ceil($ql * 6)),
+			),
+			$this->step(
+				'Step 7',
+				[
+					$this->item("Kyr'Ozch Formatted Viralbot Solution", $ql),
+					$this->item('Basic Fashion Vest', 1, null, 'Can be obtained by the Basic Armor Quest'),
+				],
+				$this->item('Formatted Viralbot Vest', $ql),
+			),
+			$this->step(
+				'Step 8',
+				[
+					$this->item("{$armortype} Lead Viralbots", $miscQL, "QL{$miscQL}", 'Rare Drop off Alien City Generals'),
+					$this->item('Formatted Viralbot Vest', $ql),
+				],
+				$this->item("{$armortype} Body Armor", $ql, "QL{$ql}"),
+				B::dl()->addField('Psychology', (int)floor($ql * 6)),
+			),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the tradeskill process for combined Alien Armor. */
@@ -299,21 +263,78 @@ class AlienArmorController extends ModuleInstance {
 				$nameTarget = 'supple';
 				break;
 			default:
-				$context->reply('Unknown type selected.');
+				$context->reply(B::error('Unknown type selected.'));
 				return;
 		}
 
-		$list = "<header2>Result<end>\n";
-		$list .= $this->itemsController->getItemAndIcon($nameArmorResult, $ql) . " QL{$ql}\n\n";
+		$window = B::window("Building process for {$ql} {$nameArmorResult}")->add(
+			B::section('Result')->add(B::p($this->item($nameArmorResult, $ql, "QL{$ql}"))),
+			B::section('Source Armor')->add(
+				B::p(
+					$this->item($nameArmorSource, $sourceQL, "QL{$sourceQL}"),
+					B::br(),
+					B::cmd("aiarmor {$nameSrc} {$sourceQL}", 'Tradeskill process for this item'),
+				),
+			),
+			B::section('Target Armor')->add(
+				B::p(
+					$this->item($nameArmorTarget, $targetQL, "QL{$targetQL}"),
+					B::br(),
+					B::cmd("aiarmor {$nameTarget} {$targetQL}", 'Tradeskill process for this item'),
+				),
+			),
+		);
+		$context->reply($window->asDocument());
+	}
 
-		$list .= "<header2>Source Armor<end>\n";
-		$list .= $this->itemsController->getItemAndIcon($nameArmorSource, $sourceQL) . " QL{$sourceQL}";
-		$list .= ' (' . Text::makeChatcmd('Tradeskill process for this item', "/tell <myname> aiarmor {$nameSrc} {$sourceQL}") . ")\n\n";
+	/**
+	 * One link per line to the !aiarmor command for each type
+	 *
+	 * @param array<string,string> $types
+	 */
+	private static function choices(array $types): InlineContent {
+		$links = [];
+		foreach ($types as $type => $label) {
+			$links []= B::cmd("aiarmor {$type}", $label);
+		}
+		return B::join($links, B::br());
+	}
 
-		$list .= "<header2>Target Armor<end>\n";
-		$list .= $this->itemsController->getItemAndIcon($nameArmorTarget, $targetQL) . " QL{$targetQL}";
-		$list .= ' (' . Text::makeChatcmd('Tradeskill process for this item', "/tell <myname> aiarmor {$nameTarget} {$targetQL}") . ')';
-		$msg = Text::makeBlob("Building process for {$ql} {$nameArmorResult}", $list);
-		$context->reply($msg);
+	/** The icon and link of an item, with its QL and a note where to get it after it */
+	private function item(string $name, int $ql, ?string $qlText=null, ?string $note=null): InlineContent {
+		return B::text(
+			$this->itemsController->itemWithIconByName($name, $ql),
+			isset($qlText) ? " {$qlText}" : null,
+			isset($note) ? B::text(' (', B::strong($note), ')') : null,
+		);
+	}
+
+	/** Mutated or pristine bio-material */
+	private function bioMaterial(int $ql): InlineContent {
+		return B::join(
+			[
+				$this->item("Mutated Kyr'Ozch Bio-Material", $ql, "QL{$ql}"),
+				$this->item("Pristine Kyr'Ozch Bio-Material", $ql, "QL{$ql}"),
+			],
+			B::text(B::br(), 'or', B::br()),
+		);
+	}
+
+	/**
+	 * A step of a tradeskill process: the inputs and the result as one paragraph, then the skills it needs
+	 *
+	 * @param list<InlineContent> $inputs
+	 */
+	private function step(string $title, array $inputs, InlineContent $result, ?DlBuilder $skills=null): Content {
+		return B::section($title)->add(
+			B::p(
+				B::join($inputs, B::text(B::br(), '+', B::br())),
+				B::br(),
+				'=',
+				B::br(),
+				$result,
+			),
+			$skills,
+		);
 	}
 }

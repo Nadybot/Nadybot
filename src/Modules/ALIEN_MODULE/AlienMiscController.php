@@ -2,12 +2,14 @@
 
 namespace Nadybot\Modules\ALIEN_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Builder\LiBuilder;
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Profession,
 };
@@ -66,22 +68,17 @@ class AlienMiscController extends ModuleInstance {
 	/** See a list of professions that have LE procs */
 	#[NCA\HandlesCommand('leprocs')]
 	public function leprocsCommand(CmdContext $context): void {
-		$blob = "<header2>Choose a profession<end>\n";
-		$blob = $this->db->table(LEProc::getTable())
+		$links = $this->db->table(LEProc::getTable())
 			->orderBy('profession')
 			->select('profession')
 			->distinct()
 			->pluckStrings('profession')
-			->reduce(
-				static function (string $blob, string $profession): string {
-					$professionLink = Text::makeChatcmd($profession, "/tell <myname> leprocs {$profession}");
-					return "{$blob}<tab>{$professionLink}\n";
-				},
-				$blob
-			);
+			->map(static fn (string $profession): InlineContent => B::cmd("leprocs {$profession}", $profession))
+			->toList();
 
-		$msg = Text::makeBlob('LE Procs (Choose profession)', $blob);
-		$context->reply($msg);
+		$window = B::window('LE Procs (Choose profession)')
+			->add(B::section('Choose a profession')->add(B::p(B::join($links, B::br()))));
+		$context->reply($window->asDocument());
 	}
 
 	/** Shows the LE procs for a specific profession */
@@ -96,29 +93,31 @@ class AlienMiscController extends ModuleInstance {
 			->orderByDesc('research_lvl')
 			->asObj(LEProc::class);
 		if ($data->count() === 0) {
-			$msg = "No procs found for profession <highlight>{$profession->value}<end>.";
-			$context->reply($msg);
+			$context->reply(B::format('No procs found for profession <strong>{profession}</strong>.', profession: $profession->value));
 			return;
 		}
-		$blob = '';
-		$type = '';
-		foreach ($data as $row) {
-			if ($type !== $row->proc_type) {
-				$type = $row->proc_type;
-				$blob .= "\n<img src=rdb://" . ($type === 1 ? 84_789 : 84_310) . "><header2>Type {$type}<end>\n";
+		$window = B::window("{$profession->value} LE Procs");
+		foreach ($data->groupBy('proc_type') as $type => $procs) {
+			$table = B::table();
+			foreach ($procs as $row) {
+				$table->addRow(
+					B::td($row->research_lvl, align: Align::Right),
+					$row->name,
+					B::orange($row->modifiers),
+					$row->duration,
+					B::green($row->proc_trigger),
+				);
 			}
-
-			$procTrigger = "<green>{$row->proc_trigger}<end>";
-			$blob .= '<tab>'.
-				Text::alignNumber($row->research_lvl, 2).
-				" - {$row->name} <orange>{$row->modifiers}<end> {$row->duration} {$procTrigger}\n";
+			$window->add(
+				B::h2(B::img('rdb:' . ($type === 1 ? 84_789 : 84_310)), "Type {$type}"),
+				$table,
+			);
 		}
-		$blob .= "\n".
-			"\n<i>Offensive procs have a 5% chance of firing every time you attack</i>".
-			"\n<i>Defensive procs have a 10% chance of firing every time something attacks you.</i>";
-
-		$msg = Text::makeBlob("{$profession->value} LE Procs", $blob);
-		$context->reply($msg);
+		$window->add(B::footer(B::join([
+			B::i('Offensive procs have a 5% chance of firing every time you attack'),
+			B::i('Defensive procs have a 10% chance of firing every time something attacks you.'),
+		], B::br())));
+		$context->reply($window->asDocument());
 	}
 
 	/** Show a list of professions and their LE bio types */
@@ -132,24 +131,20 @@ class AlienMiscController extends ModuleInstance {
 			->orderBy('ql')
 			->select('ql')
 			->distinct()
-			->pluckInts('ql');
-		$blob = $this->db->table(OfabArmorType::getTable())
+			->pluckInts('ql')
+			->toList();
+		$window = B::window('Ofab Armor Bio-Material Types');
+		$types = $this->db->table(OfabArmorType::getTable())
 			->orderBy('profession')
-			->asObj(OfabArmorType::class)
-			->reduce(
-				static function (string $blob, OfabArmorType $row) use ($qls): string {
-					$blob .= "<pagebreak>{$row->profession->value} - Type {$row->type}\n";
-					foreach ($qls as $ql) {
-						$qlLink = Text::makeChatcmd((string)$ql, "/tell <myname> ofabarmor {$row->profession->short()} {$ql}");
-						$blob .= "[{$qlLink}] ";
-					}
-					return $blob . "\n\n";
-				},
-				''
-			);
-
-		$msg = Text::makeBlob('Ofab Armor Bio-Material Types', $blob);
-		$context->reply($msg);
+			->asObj(OfabArmorType::class);
+		foreach ($types as $row) {
+			$window->add(B::p(
+				"{$row->profession->value} - Type {$row->type}",
+				B::br(),
+				self::qlLinks($qls, null, "ofabarmor {$row->profession->short()}"),
+			));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Show Ofab armor for a specific profession at a certain ql */
@@ -188,62 +183,55 @@ class AlienMiscController extends ModuleInstance {
 			->keyByString('slot');
 
 		if ($armors->count() === 0 || $costBySlot->count() === 0) {
-			$msg = "Could not find any OFAB armor for {$profession->value} in QL {$ql}.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Could not find any OFAB armor for <strong>{profession}</strong> in QL <strong>{ql}</strong>.',
+				profession: $profession->value,
+				ql: $ql,
+			));
 			return;
 		}
 
-		$blob = '';
-		$typeLink = Text::makeChatcmd("Kyr'Ozch Bio-Material - Type {$type}", "/tell <myname> bioinfo {$type}");
 		$typeQl = round(.8 * $ql);
-		$blob .= "Upgrade with {$typeLink} (minimum QL {$typeQl})\n\n";
-
 		$qls = $this->db->table(OfabArmorCost::getTable())
 			->orderBy('ql')
 			->select('ql')->distinct()
-			->pluckInts('ql');
-		foreach ($qls as $currQL) {
-			if ($currQL === $ql) {
-				$blob .= "<yellow>[<end>{$currQL}<yellow>]<end> ";
-			} else {
-				$qlLink = Text::makeChatcmd((string)$currQL, "/tell <myname> ofabarmor {$profession->short()} {$currQL}");
-				$blob .= "[{$qlLink}] ";
-			}
-		}
-		$blob .= "\n";
+			->pluckInts('ql')
+			->toList();
+		$window = B::window("{$profession->value} Ofab Armor (QL {$ql})")->add(
+			B::p(
+				'Upgrade with ',
+				B::cmd("bioinfo {$type}", "Kyr'Ozch Bio-Material - Type {$type}"),
+				" (minimum QL {$typeQl})",
+			),
+			B::p(self::qlLinks($qls, $ql, "ofabarmor {$profession->short()}")),
+		);
 
-		$currentUpgrade = null;
 		$fullSetVP = 0;
-		foreach ($armors as $row) {
-			/** @var OfabArmor $row */
-			if (!$costBySlot->has($row->slot)) {
+		foreach ($armors->groupBy('upgrade') as $upgrade => $rows) {
+			$table = B::table();
+			$rows = $rows->filter(static fn (OfabArmor $row): bool => $costBySlot->has($row->slot));
+			if ($rows->isEmpty()) {
 				continue;
 			}
-			$vp = $costBySlot->get($row->slot)->vp ?? 0;
-			if ($currentUpgrade !== $row->upgrade) {
-				$currentUpgrade = $row->upgrade;
-				$blob .= "\n<header2>";
-				if ($currentUpgrade === 0) {
-					$blob .= 'No upgrades';
-				} elseif ($currentUpgrade === 1) {
-					$blob .= '1 upgrade';
-				} else {
-					$blob .= "{$currentUpgrade} upgrades";
+			foreach ($rows as $row) {
+				$vp = null;
+				if ($row->upgrade === 0 || $row->upgrade === 3) {
+					$vp = $costBySlot->get($row->slot)->vp ?? 0;
+					$fullSetVP += $vp;
 				}
-				$blob .= "<end>\n";
+				$table->addRow(
+					$row->itemLink($ql),
+					isset($vp) ? B::td(B::text(B::strong($vp), ' VP'), align: Align::Right) : null,
+				);
 			}
-			$blob .= '<tab>' . $row->getLink(ql: $ql);
-
-			if ($row->upgrade === 0 || $row->upgrade === 3) {
-				$blob .= "  (<highlight>{$vp}<end> VP)";
-				$fullSetVP += $vp;
-			}
-			$blob .= "\n";
+			$window->add(B::section(match ($upgrade) {
+				0 => 'No upgrades',
+				1 => '1 upgrade',
+				default => "{$upgrade} upgrades",
+			})->add($table));
 		}
-		$blob .= "\nCost for full set: <highlight>{$fullSetVP}<end> VP";
-
-		$msg = Text::makeBlob("{$profession->value} Ofab Armor (QL {$ql})", $blob);
-		$context->reply($msg);
+		$window->add(B::p(B::format('Cost for full set: <strong>{vp}</strong> VP', vp: $fullSetVP)));
+		$context->reply($window->asDocument());
 	}
 
 	/** Show a list of Ofab weapons and the type needed to upgrade */
@@ -256,27 +244,20 @@ class AlienMiscController extends ModuleInstance {
 		$qls = $this->db->table(OfabWeaponCost::getTable())
 			->orderBy('ql')
 			->select('ql')->distinct()
-			->pluckInts('ql');
-		$blob = $this->db->table(OfabWeapon::getTable())
+			->pluckInts('ql')
+			->toList();
+		$window = B::window('Ofab Weapons');
+		$weapons = $this->db->table(OfabWeapon::getTable())
 			->orderBy('name')
-			->asObj(OfabWeapon::class)
-			->reduce(
-				static function (string $blob, OfabWeapon $weapon) use ($qls): string {
-					$blob .= "<pagebreak>{$weapon->name} - Type {$weapon->type}\n";
-					foreach ($qls as $ql) {
-						$qlLink = Text::makeChatcmd(
-							(string)$ql,
-							"/tell <myname> ofabweapons {$weapon->name} {$ql}"
-						);
-						$blob .= "[{$qlLink}] ";
-					}
-					return "{$blob}\n\n";
-				},
-				''
-			);
-
-		$msg = Text::makeBlob('Ofab Weapons', $blob);
-		$context->reply($msg);
+			->asObj(OfabWeapon::class);
+		foreach ($weapons as $weapon) {
+			$window->add(B::p(
+				"{$weapon->name} - Type {$weapon->type}",
+				B::br(),
+				self::qlLinks($qls, null, "ofabweapons {$weapon->name}"),
+			));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Show all 6 marks for a particular Ofab weapon at ql 300, or &lt;search ql&gt; */
@@ -295,48 +276,42 @@ class AlienMiscController extends ModuleInstance {
 			->where('c.ql', $searchQL)
 			->firstObj(OfabWeaponWithCost::class);
 		if ($row === null) {
-			$msg = "Could not find any OFAB weapon <highlight>{$weapon}<end> in QL <highlight>{$searchQL}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Could not find any OFAB weapon <kbd>{weapon}</kbd> in QL <strong>{ql}</strong>.',
+				weapon: $weapon,
+				ql: $searchQL,
+			));
 			return;
 		}
 
-		$blob = '';
 		$typeQl = round(.8 * $searchQL);
-		$typeLink = Text::makeChatcmd("Kyr'Ozch Bio-Material - Type {$row->type}", "/tell <myname> bioinfo {$row->type} {$typeQl}");
-		$blob .= "Upgrade with {$typeLink} (minimum QL {$typeQl})\n\n";
-
-		$blob = $this->db->table(OfabWeaponCost::getTable())
+		$qls = $this->db->table(OfabWeaponCost::getTable())
 			->orderBy('ql')
 			->select('ql')->distinct()
 			->pluckInts('ql')
-			->reduce(
-				static function (string $blob, int $ql) use ($searchQL, $weapon): string {
-					if ($ql === $searchQL) {
-						return "{$blob}<yellow>[<end>{$ql}<yellow>]<end> ";
-					}
-					$qlLink = Text::makeChatcmd(
-						(string)$ql,
-						"/tell <myname> ofabweapons {$weapon} {$ql}"
-					);
-					return "{$blob}[{$qlLink}] ";
-				},
-				$blob
-			);
-		$blob .= "\n\n<header2>Upgrades<end>\n";
+			->toList();
 
+		$table = B::table();
 		for ($i = 1; $i <= 6; $i++) {
-			$item = $this->itemsController->getItem("Ofab {$weapon} Mk {$i}", $searchQL);
+			$item = $this->itemsController->itemByName("Ofab {$weapon} Mk {$i}", $searchQL);
 			if (isset($item)) {
-				$blob .= "<tab>{$item}";
-				if ($i === 1) {
-					$blob .= "  (<highlight>{$row->vp}<end> VP)";
-				}
-				$blob .= "\n";
+				$table->addRow(
+					$item,
+					($i === 1) ? B::td(B::text(B::strong($row->vp), ' VP'), align: Align::Right) : null,
+				);
 			}
 		}
 
-		$msg = Text::makeBlob("Ofab {$weapon} (QL {$searchQL})", $blob);
-		$context->reply($msg);
+		$window = B::window("Ofab {$weapon} (QL {$searchQL})")->add(
+			B::p(
+				'Upgrade with ',
+				B::cmd("bioinfo {$row->type} {$typeQl}", "Kyr'Ozch Bio-Material - Type {$row->type}"),
+				" (minimum QL {$typeQl})",
+			),
+			B::p(self::qlLinks($qls, $searchQL, "ofabweapons {$weapon}")),
+			B::section('Upgrades')->add($table),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show info about the Alien City Generals */
@@ -347,54 +322,44 @@ class AlienMiscController extends ModuleInstance {
 	): void {
 		$gen = ucfirst(strtolower($general));
 
-		$blob = '';
-		switch ($gen) {
-			case 'Ankari':
-				$blob .= "Low Evade/Dodge, Low AR, Casts Viral/Virral nukes\n\n";
-				$blob .= $this->itemsController->getItemAndIcon('Arithmetic Lead Viralbots') . "\n";
-				$blob .= "(Nanoskill / Tradeskill)\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 1") . "\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 2") . "\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 48");
-				break;
-			case 'Ilari':
-				$blob .= "Low Evade/Dodge\n\n";
-				$blob .= $this->itemsController->getItemAndIcon('Spiritual Lead Viralbots') . "\n";
-				$blob .= "(Nanocost / Nanopool / Max Nano)\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 992") . "\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 880");
-				break;
-			case 'Rimah':
-				$blob .= "Low Evade/Dodge\n\n";
-				$blob .= $this->itemsController->getItemAndIcon('Observant Lead Viralbots') . "\n";
-				$blob .= "(Init / Evades)\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 112") . "\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 240");
-				break;
-			case 'Jaax':
-				$blob .= "High Evade, Low Dodge\n\n";
-				$blob .= $this->itemsController->getItemAndIcon('Strong Lead Viralbots') . "\n";
-				$blob .= "(Melee / Spec Melee / Add All Def / Add Damage)\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 3") . "\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 4");
-				break;
-			case 'Xoch':
-				$blob .= "High Evade/Dodge, Casts Ilari Biorejuvenation heals\n\n";
-				$blob .= $this->itemsController->getItemAndIcon('Enduring Lead Viralbots') . "\n";
-				$blob .= "(Max Health / Body Dev)\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 5") . "\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 12");
-				break;
-			case 'Cha':
-				$blob .= "High Evade/NR, Low Dodge\n\n";
-				$blob .= $this->itemsController->getItemAndIcon('Supple Lead Viralbots') . "\n";
-				$blob .= "(Ranged / Spec Ranged / Add All Off)\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 13") . "\n\n";
-				$blob .= $this->itemsController->getItemAndIcon("Kyr'Ozch Bio-Material - Type 76");
-				break;
-		}
+		[$description, $viralbots, $buffs, $bios] = match ($gen) {
+			'Ankari' => ['Low Evade/Dodge, Low AR, Casts Viral/Virral nukes', 'Arithmetic', 'Nanoskill / Tradeskill', [1, 2, 48]],
+			'Ilari' => ['Low Evade/Dodge', 'Spiritual', 'Nanocost / Nanopool / Max Nano', [992, 880]],
+			'Rimah' => ['Low Evade/Dodge', 'Observant', 'Init / Evades', [112, 240]],
+			'Jaax' => ['High Evade, Low Dodge', 'Strong', 'Melee / Spec Melee / Add All Def / Add Damage', [3, 4]],
+			'Xoch' => ['High Evade/Dodge, Casts Ilari Biorejuvenation heals', 'Enduring', 'Max Health / Body Dev', [5, 12]],
+			default => ['High Evade/NR, Low Dodge', 'Supple', 'Ranged / Spec Ranged / Add All Off', [13, 76]],
+		};
 
-		$msg = Text::makeBlob("General {$gen}", $blob);
-		$context->reply($msg);
+		$loot = B::ul()->add($this->iconItem("{$viralbots} Lead Viralbots", " ({$buffs})"));
+		foreach ($bios as $bio) {
+			$loot->add($this->iconItem("Kyr'Ozch Bio-Material - Type {$bio}"));
+		}
+		$window = B::window("General {$gen}")->add(B::p($description), $loot);
+		$context->reply($window->asDocument());
+	}
+
+	/** A list item with the item's icon and link, or just its name if it is not known */
+	private function iconItem(string $name, ?string $suffix=null): LiBuilder {
+		$item = $this->itemsController->findByName($name);
+		if ($item === null) {
+			return B::li(B::p($name, $suffix));
+		}
+		return B::li(B::p($item->itemLink($item->highql), $suffix), $item->iconImage());
+	}
+
+	/**
+	 * A link for each QL to $command with that QL, the current QL marked instead
+	 *
+	 * @param list<int> $qls
+	 */
+	private static function qlLinks(array $qls, ?int $current, string $command): InlineContent {
+		$links = [];
+		foreach ($qls as $ql) {
+			$links []= ($ql === $current)
+				? B::text(B::yellow('['), (string)$ql, B::yellow(']'))
+				: B::text('[', B::cmd("{$command} {$ql}", (string)$ql), ']');
+		}
+		return B::join($links, ' ');
 	}
 }

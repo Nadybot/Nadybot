@@ -240,7 +240,7 @@ class ItemsController extends ModuleInstance {
 			$search,
 			$ql,
 			$this->itemDataController->itemDataVersion !== '' ? $this->itemDataController->itemDataVersion : 'unknown',
-			B::footer(...$this->lines($footer)),
+			B::footer(B::join($footer, B::br())),
 		);
 	}
 
@@ -361,7 +361,7 @@ class ItemsController extends ModuleInstance {
 			}
 			return B::format('No items found matching <kbd>{search}</kbd>.', search: $search);
 		} elseif ($groups < 4) {
-			return B::text(...$this->lines($this->formatSearchResults($data, $ql, false, $search)));
+			return B::join($this->formatSearchResults($data, $ql, false, $search), B::br());
 		}
 		$info = B::dl()
 			->addField('Version', $version)
@@ -469,7 +469,8 @@ class ItemsController extends ModuleInstance {
 		return $query->firstObj(AODBEntry::class);
 	}
 
-	public function getItem(string $name, ?int $ql=null): ?string {
+	/** A link to the item called $name, at $ql or its highest QL; null if there is none */
+	public function itemByName(string $name, ?int $ql=null): ?InlineContent {
 		$row = $this->findByName($name, $ql);
 		if ($row === null) {
 			$this->logger->warning("Could not find item '{item_name}' at QL '{ql}'", [
@@ -478,27 +479,20 @@ class ItemsController extends ModuleInstance {
 			]);
 			return null;
 		}
-		$ql ??= $row->highql;
-		return $row->getLink(ql: $ql);
+		return $row->itemLink($ql ?? $row->highql);
 	}
 
-	public function getItemAndIcon(string $name, ?int $ql=null): string {
+	/** The icon and below it the link of the item called $name; just the name if there is none */
+	public function itemWithIconByName(string $name, ?int $ql=null): InlineContent {
 		$row = $this->findByName($name, $ql);
 		if ($row === null) {
-			if (isset($ql)) {
-				$this->logger->warning("Could not find item '{item_name}' at QL '{ql}'", [
-					'item_name' => $name,
-					'ql' => $ql,
-				]);
-				return "{$name}@{$ql}";
-			}
-			$this->logger->warning("Could not find item '{item_name}'", [
+			$this->logger->warning("Could not find item '{item_name}' at QL '{ql}'", [
 				'item_name' => $name,
+				'ql' => $ql,
 			]);
-			return $name;
+			return B::text(isset($ql) ? "{$name}@{$ql}" : $name);
 		}
-		$ql ??= $row->highql;
-		return $row->getIcon() . "\n" . $row->getLink(ql: $ql);
+		return B::text($row->iconImage(), B::br(), $row->itemLink($ql ?? $row->highql));
 	}
 
 	/**
@@ -621,24 +615,6 @@ class ItemsController extends ModuleInstance {
 		return $this->db->table(ItemGroup::getTable())
 			->where('item_id', $aoid)
 			->exists();
-	}
-
-	/**
-	 * The given lines, with line breaks between them
-	 *
-	 * @param list<InlineContent> $lines
-	 *
-	 * @return list<InlineContent>
-	 */
-	private function lines(array $lines): array {
-		$result = [];
-		foreach ($lines as $line) {
-			if (count($result) > 0) {
-				$result []= B::br();
-			}
-			$result []= $line;
-		}
-		return $result;
 	}
 
 	/**

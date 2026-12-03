@@ -486,7 +486,7 @@ class WhatBuffsController extends ModuleInstance {
 		}
 		$footer []= B::text(self::CREDITS);
 		return B::window("WhatBuffs{$suffix} - {$category} {$skill->fullName()} ({$result->numItems})")
-			->add($result->content, B::footer(...self::lines($footer)))
+			->add($result->content, B::footer(B::join($footer, B::br())))
 			->asDocument();
 	}
 
@@ -728,26 +728,8 @@ class WhatBuffsController extends ModuleInstance {
 	 */
 	private function choiceWindow(string $title, string $heading, array $links): Document {
 		return B::window($title)
-			->add(B::section($heading)->add(B::p(...self::lines($links))), B::footer(self::CREDITS))
+			->add(B::section($heading)->add(B::p(B::join($links, B::br()))), B::footer(self::CREDITS))
 			->asDocument();
-	}
-
-	/**
-	 * The given lines, with line breaks between them
-	 *
-	 * @param list<InlineContent> $lines
-	 *
-	 * @return list<InlineContent>
-	 */
-	private static function lines(array $lines): array {
-		$result = [];
-		foreach ($lines as $line) {
-			if (count($result) > 0) {
-				$result []= B::br();
-			}
-			$result []= $line;
-		}
-		return $result;
 	}
 
 	/**

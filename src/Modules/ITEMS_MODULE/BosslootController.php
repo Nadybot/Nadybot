@@ -2,13 +2,13 @@
 
 namespace Nadybot\Modules\ITEMS_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Collection,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Playfield,
 };
@@ -68,36 +68,31 @@ class BosslootController extends ModuleInstance {
 		$count = $bosses->count();
 
 		if ($count === 0) {
-			$output = 'There were no matches for your search.';
-			$context->reply($output);
+			$context->reply(B::format('No bosses found matching <kbd>{search}</kbd>.', search: $bossName));
 			return;
 		}
 		if ($count > 1) {
-			$blob = "Results of Search for '{$bossName}'\n\n";
-			// If multiple matches found output list of bosses
+			$window = B::window("Boss Search Results ({$count})");
 			foreach ($bosses as $row) {
-				$blob .= $this->getBossLootOutput($row);
+				$window->add(...$this->getBossLootOutput($row));
 			}
-			$output = Text::makeBlob("Boss Search Results ({$count})", $blob);
-			$context->reply($output);
+			$context->reply($window->asDocument());
 			return;
 		}
 		// If single match found, output full loot table
 		$row = $bosses[0];
-		$blob = '';
+		$window = B::window($row->bossname);
 
 		$locations = $this->getBossLocations($row->bossname);
-		if ($locations->isNotEmpty()) {
-			$blob .= "<header2>Location<end>\n";
-			$blob .= '<tab>' . $locations->join("\n<tab>") . "\n\n";
+		if (count($locations) > 0) {
+			$window->add(B::section('Location')->add(B::p(B::join($locations, B::br()))));
 		}
-
-		$blob .= "<header2>Loot<end>\n";
 
 		$data = $this->db->table(BossLootdb::getTable())
 			->where('bossid', $row->bossid)
 			->asObj(BossLootdb::class);
 		$this->addItemsToLoot($data);
+		$loot = B::ul();
 		foreach ($data as $row2) {
 			if (!isset($row2->item)) {
 				$this->logger->error('Missing item in AODB: {item_name}.', [
@@ -105,19 +100,18 @@ class BosslootController extends ModuleInstance {
 				]);
 				continue;
 			}
-			$blob .= '<tab>' . Text::makeImage($row2->item->icon) . "\n";
-			$blob .= '<tab>' . $row2->item->getLink($row2->item->highql, $row2->itemname) . "\n\n";
+			$loot->add(B::li(
+				B::p($row2->item->itemLink($row2->item->highql, $row2->itemname)),
+				$row2->item->iconImage(),
+			));
 		}
-		$output = Text::makeBlob($row->bossname, $blob);
-		$context->reply($output);
+		$context->reply($window->add(B::section('Loot')->add($loot))->asDocument());
 	}
 
 	/** Search for the boss dropping the item */
 	#[NCA\HandlesCommand('bossloot')]
 	public function bosslootCommand(CmdContext $context, string $item): void {
 		$item = strtolower($item);
-
-		$blob = "Bosses that drop items matching '{$item}':\n\n";
 
 		$query = $this->db->table(BossLootdb::getTable(), 'b1')
 			->join(BossNamedb::getTable() . ' AS b2', 'b2.bossid', 'b1.bossid')
@@ -127,17 +121,26 @@ class BosslootController extends ModuleInstance {
 		$loot = $query->asObj(BossNamedb::class);
 		$count = $loot->count();
 
-		$output = 'There were no matches for your search.';
-		if ($count !== 0) {
-			foreach ($loot as $row) {
-				$blob .= $this->getBossLootOutput($row, $item);
-			}
-			$output = Text::makeBlob("Bossloot Search Results ({$count})", $blob);
+		if ($count === 0) {
+			$context->reply(B::format('No bosses found that drop items matching <kbd>{search}</kbd>.', search: $item));
+			return;
 		}
-		$context->reply($output);
+		$window = B::window("Bossloot Search Results ({$count})")
+			->add(B::p(B::format('Bosses that drop items matching <kbd>{search}</kbd>:', search: $item)));
+		foreach ($loot as $row) {
+			$window->add(...$this->getBossLootOutput($row, $item));
+		}
+		$context->reply($window->asDocument());
 	}
 
-	public function getBossLootOutput(BossNamedb $row, ?string $search=null): string {
+	/**
+	 * The heading of a boss with a link to the details, its locations and its loot
+	 *
+	 * With a search, only the matching loot is shown, one item per line
+	 *
+	 * @return list<Content>
+	 */
+	public function getBossLootOutput(BossNamedb $row, ?string $search=null): array {
 		$query = $this->db->table(BossLootdb::getTable())
 			->where('bossid', $row->bossid);
 		if (isset($search)) {
@@ -147,25 +150,25 @@ class BosslootController extends ModuleInstance {
 		$data = $query->asObj(BossLootdb::class);
 		$this->addItemsToLoot($data);
 
-		$blob = "<pagebreak><header2>{$row->bossname} [" . Text::makeChatcmd('details', "/tell <myname> boss {$row->bossname}") . "]<end>\n";
+		$heading = B::h2($row->bossname, ' [', B::cmd("boss {$row->bossname}", 'details'), ']');
+		$fields = B::dl();
 		$locations = $this->getBossLocations($row->bossname);
-		if ($locations->count()) {
-			$blob .= '<tab>Location: ' . $locations->join(', ') . "\n";
+		if (count($locations) > 0) {
+			$fields->addField('Location', B::join($locations, ', '));
 		}
-		$blob .= '<tab>Loot: ';
 		$lootItems = $data->filter(static fn (BossLootdb $loot): bool => isset($loot->item))
-		->map(static function (BossLootdb $loot): string {
-			if (isset($loot->item)) {
-				return $loot->item->getLink($loot->item->highql);
-			}
-			throw new \RuntimeException('Missing item in AODB: ' . $loot->itemname);
-		});
+			->map(static function (BossLootdb $loot): InlineContent {
+				if (isset($loot->item)) {
+					return $loot->item->itemLink($loot->item->highql);
+				}
+				throw new \RuntimeException('Missing item in AODB: ' . $loot->itemname);
+			})->toList();
 		if (isset($search)) {
-			$blob .= $lootItems->join("\n<tab><black>Loot: <end>") . "\n\n";
+			$fields->addField('Loot', B::join($lootItems, B::br()));
 		} else {
-			$blob .= $lootItems->join(', ') . "\n\n";
+			$fields->addField('Loot', B::join($lootItems, ', '));
 		}
-		return $blob;
+		return [$heading, $fields];
 	}
 
 	/** @param Collection<int,BossLootdb> $data */
@@ -185,15 +188,14 @@ class BosslootController extends ModuleInstance {
 		});
 	}
 
-	/** @return Collection<int,string> */
-	private function getBossLocations(string $bossName): Collection {
-		$locations = $this->whereisController->getByName($bossName)
-			->map(static function (Whereis $npc): string {
+	/** @return list<InlineContent> */
+	private function getBossLocations(string $bossName): array {
+		return $this->whereisController->getByName($bossName)
+			->map(static function (Whereis $npc): InlineContent {
 				if ($npc->playfield === Playfield::Unknown || ($npc->xcoord === 0 && $npc->ycoord === 0)) {
-					return $npc->answer;
+					return B::text($npc->answer);
 				}
-				return $npc->toWaypoint($npc->answer);
-			});
-		return $locations;
+				return B::waypoint($npc->xcoord, $npc->ycoord, $npc->playfield->value, $npc->answer);
+			})->toList();
 	}
 }

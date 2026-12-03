@@ -4,19 +4,18 @@ namespace Nadybot\Modules\ITEMS_MODULE;
 
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Node\Align;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
-	Collection,
 	Exceptions\UserException,
 	Hydrator,
 	ModuleInstance,
 	ParamClass\PItem,
-	Text,
 	Types\AOIcon,
 	Types\AOItemSpec,
-	Util,
 };
 use Nadybot\Core\Types\{AccessLevel, ItemFlag};
 use Safe\Exceptions\JsonException;
@@ -33,6 +32,9 @@ use Throwable;
 class GmiController extends ModuleInstance {
 	public const string EU_GMI_API = 'https://gmi.eu.nadybot.org/v1.0';
 	public const string US_GMI_API = 'https://gmi.us.nadybot.org/v1.0';
+
+	/** How many orders of each kind to show */
+	private const int MAX_ORDERS = 10;
 
 	/** GMI API to use */
 	#[NCA\Setting\Text(options: [self::EU_GMI_API, self::US_GMI_API])]
@@ -133,33 +135,30 @@ class GmiController extends ModuleInstance {
 			$this->gmiCommand($context, $entry);
 			return;
 		}
-		$blob = "<header2>Items matching {$search}<end>\n";
-		$numMatches = 0;
+		$lines = [];
 		foreach ($matches as $item) {
-			$numMatches++;
-			$useQL = $item->ql;
+			$useQL = (string)$item->ql;
 			if ($item->highql !== $item->lowql) {
 				$useQL .= "-{$item->highql}";
 			}
-			$itemLink = $item->getLink();
-			$gmiLink = Text::makeChatcmd('GMI', "/tell <myname> gmi {$item->lowid}");
-			$blob .= "<tab>[{$gmiLink}] {$itemLink} (QL {$useQL})\n";
+			$lines []= B::text('[', B::cmd("gmi {$item->lowid}", 'GMI'), '] ', $item->itemLink(), " (QL {$useQL})");
 		}
-		if ($numMatches === 0) {
-			$context->reply('No yesdrop-items matched your search criteria.');
+		if (count($lines) === 0) {
+			$context->reply(B::format('No tradeable items found matching <kbd>{search}</kbd>.', search: $search));
 			return;
 		}
-		$msg = Text::makeBlob("Items matching your search ({$numMatches})", $blob);
-		$context->reply($msg);
+		$window = B::window('Items matching your search (' . count($lines) . ')')
+			->add(B::section("Items matching {$search}")->add(B::p(B::join($lines, B::br()))));
+		$context->reply($window->asDocument());
 	}
 
 	protected function gmiCommand(CmdContext $context, ?AODBEntry $item, ?int $ql=null): void {
 		if (!isset($item)) {
-			$context->reply('This item does not exist.');
+			$context->reply(B::error('This item does not exist.'));
 			return;
 		}
 		if ($item->flags->has(ItemFlag::NO_DROP)) {
-			$context->reply('NODROP items cannot be traded via GMI.');
+			$context->reply(B::error('NODROP items cannot be traded via GMI.'));
 			return;
 		}
 
@@ -168,98 +167,66 @@ class GmiController extends ModuleInstance {
 		$context->reply($message);
 	}
 
-	protected function renderGmiResult(GmiResult $gmi, AOItemSpec&AOIcon $item, ?int $ql=null): string {
+	protected function renderGmiResult(GmiResult $gmi, AOItemSpec&AOIcon $item, ?int $ql=null): Content {
 		if (!count($gmi->buyOrders) && !count($gmi->sellOrders)) {
-			return 'There are no orders on GMI.';
+			return B::text('There are no orders on GMI.');
 		}
 		$numBuy = count($gmi->buyOrders);
 		$numSell = count($gmi->sellOrders);
-		$buyCutString = '';
-		if (count($gmi->buyOrders) > 10) {
-			$buyCutString = ' (top 10 only)';
-			$gmi->buyOrders = array_slice($gmi->buyOrders, 0, 10);
-		}
-		$sellCutString = '';
-		if (count($gmi->sellOrders) > 10) {
-			$sellCutString = ' (top 10 only)';
-			$gmi->sellOrders = array_slice($gmi->sellOrders, 0, 10);
-		}
-		$orders = new Collection([...$gmi->buyOrders, ...$gmi->sellOrders]);
-		$highestAmount = (int)$orders->max(static fn (GmiBuyOrder|GmiSellOrder $item): int => $item->count);
-		$highestPrice = (int)$orders->max('price');
-		$buyers = "<header2>Buy orders{$buyCutString}<end>";
-		if (count($gmi->buyOrders)) {
-			foreach ($gmi->buyOrders as $buyOrder) {
-				$buyers .= "\n<tab>" . $this->renderBuyOrder($buyOrder, $item, $ql, $highestAmount, $highestPrice);
-			}
-		} else {
-			$buyers .= "\n<tab>- none -";
-		}
-		$sellers = "<header2>Sell orders{$sellCutString}<end>";
-		if (count($gmi->sellOrders)) {
-			foreach ($gmi->sellOrders as $sellOrder) {
-				$sellers .= "\n<tab>" . $this->renderSellOrder($sellOrder, $item, $highestAmount, $highestPrice);
-			}
-		} else {
-			$sellers .= "\n<tab>- none -";
-		}
-		return Text::makeBlob(
-			sprintf(
-				'GMI orders for %s (%d buy, %d sell)',
-				$item->getName(),
-				$numBuy,
-				$numSell
-			),
-			$item->getLink($ql, $item->getIcon()) . "\n\n" . $buyers . "\n\n" . $sellers
-		);
+		$withQL = $item->getLowQL() !== $item->getHighQL();
+		$window = B::window("GMI orders for {$item->getName()} ({$numBuy} buy, {$numSell} sell)")
+			->add(
+				B::p($item->itemLink($ql, $item->iconImage())),
+				B::section(self::ordersTitle('Buy orders', $numBuy))->add(
+					$this->renderOrders(array_slice($gmi->buyOrders, 0, self::MAX_ORDERS), 'Buyer', $withQL, $ql)
+				),
+				B::section(self::ordersTitle('Sell orders', $numSell))->add(
+					$this->renderOrders(array_slice($gmi->sellOrders, 0, self::MAX_ORDERS), 'Seller', $withQL, $ql)
+				),
+			);
+		return $window->asDocument();
 	}
 
-	protected function renderSellOrder(GmiSellOrder $order, AOItemSpec $item, int $highestAmount, int $highestPrice): string {
-		if ($item->getLowQL() !== $item->getHighQL()) {
-			return sprintf(
-				'%sx QL %s for %s from %s  (ends in %s)',
-				Text::alignNumber($order->count, strlen((string)$highestAmount)),
-				Text::alignNumber($order->ql, 3),
-				Text::alignNumber($order->price, strlen((string)$highestPrice), 'highlight', true),
-				$order->seller,
-				Util::unixtimeToReadable($order->expiration),
-			);
-		}
-		return sprintf(
-			'%sx for %s from %s  (ends in %s)',
-			Text::alignNumber($order->count, strlen((string)$highestAmount)),
-			Text::alignNumber($order->price, strlen((string)$highestPrice), 'highlight', true),
-			$order->seller,
-			Util::unixtimeToReadable($order->expiration),
-		);
+	private static function ordersTitle(string $title, int $count): string {
+		return $count > self::MAX_ORDERS ? "{$title} (top " . self::MAX_ORDERS . ' only)' : $title;
 	}
 
-	protected function renderBuyOrder(GmiBuyOrder $order, AOItemSpec $item, ?int $ql, int $highestAmount, int $highestPrice): string {
-		if ($item->getLowQL() !== $item->getHighQL()) {
-			$highlight = null;
-			if (isset($ql) && ($order->minQl <= $ql) && ($order->maxQl >= $ql)) {
-				$highlight = 'green';
-			}
-			$ql = Text::alignNumber($order->minQl, 3, $highlight) . '-'.
-				Text::alignNumber($order->maxQl, 3, $highlight);
-			if ($order->minQl === $order->maxQl) {
-				$ql = '<black>000-<end>' . Text::alignNumber($order->maxQl, 3, $highlight);
-			}
-			return sprintf(
-				'%sx QL %s for %s from %s  (ends in %s)',
-				Text::alignNumber($order->count, strlen((string)$highestAmount)),
-				$ql,
-				Text::alignNumber($order->price, strlen((string)$highestPrice), 'highlight', true),
-				$order->buyer,
-				Util::unixtimeToReadable($order->expiration),
+	/**
+	 * A table of the orders, the QLs the searched QL is in green
+	 *
+	 * @param list<GmiBuyOrder>|list<GmiSellOrder> $orders
+	 */
+	private function renderOrders(array $orders, string $trader, bool $withQL, ?int $ql): Content {
+		if (count($orders) === 0) {
+			return B::p('- none -');
+		}
+		$table = B::table()->addHeaderRow(
+			B::th('Count', align: Align::Right),
+			$withQL ? B::th('QL', align: Align::Right) : null,
+			B::th('Price', align: Align::Right),
+			$trader,
+			'Ends in',
+		);
+		foreach ($orders as $order) {
+			$table->addRow(
+				B::td("{$order->count}", align: Align::Right),
+				$withQL ? B::td(self::orderQL($order, $ql), align: Align::Right) : null,
+				B::td(B::strong(number_format($order->price)), align: Align::Right),
+				$order instanceof GmiBuyOrder ? $order->buyer : $order->seller,
+				B::duration($order->expiration),
 			);
 		}
-		return sprintf(
-			'%sx for %s from %s  (ends in %s)',
-			Text::alignNumber($order->count, strlen((string)$highestAmount)),
-			Text::alignNumber($order->price, strlen((string)$highestPrice), 'highlight', true),
-			$order->buyer,
-			Util::unixtimeToReadable($order->expiration),
-		);
+		return $table;
+	}
+
+	private static function orderQL(GmiBuyOrder|GmiSellOrder $order, ?int $ql): string|InlineContent {
+		if ($order instanceof GmiSellOrder) {
+			return (string)$order->ql;
+		}
+		$range = ($order->minQl === $order->maxQl) ? "{$order->maxQl}" : "{$order->minQl}-{$order->maxQl}";
+		if (isset($ql) && ($order->minQl <= $ql) && ($order->maxQl >= $ql)) {
+			return B::green($range);
+		}
+		return $range;
 	}
 }

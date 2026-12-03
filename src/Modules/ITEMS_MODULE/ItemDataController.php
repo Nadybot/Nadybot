@@ -6,6 +6,7 @@ use function Safe\{inflate_add, inflate_init, json_decode};
 
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\Http\Client\{HttpClientBuilder, HttpException, Request, Response};
+use AO\Markup\Build as B;
 use Closure;
 use Generator;
 use JsonException;
@@ -150,9 +151,9 @@ class ItemDataController extends ModuleInstance {
 		#[NCA\Parameter\Str('force')] ?string $force,
 	): void {
 		try {
-			$message = $this->update(isset($force), $context->reply(...));
+			$message = B::text($this->update(isset($force), static fn (string $progress) => $context->reply(B::text($progress))));
 		} catch (ItemImportException $e) {
-			$message = 'Unable to update the item data: ' . $e->getMessage();
+			$message = B::error('Unable to update the item data: ' . $e->getMessage());
 		}
 		$context->reply($message);
 	}

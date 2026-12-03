@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\ALIEN_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -9,7 +10,6 @@ use Nadybot\Core\{
 	DB,
 	ModuleInstance,
 	ParamClass\PItem,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\ITEMS_MODULE\ItemsController;
@@ -40,6 +40,7 @@ class AlienBioController extends ModuleInstance {
 	private const array LE_WEAPON_TYPES = [18, 34, 687, 812];
 	private const array AI_ARMOR_TYPES  = ['mutated', 'pristine'];
 	private const array AI_WEAPON_TYPES = [1, 2, 3, 4, 5, 12, 13, 48, 76, 112, 240, 880, 992];
+	private const string CREDITS = 'Tradeskilling info added by Mdkdoc420 (RK2)';
 
 	#[NCA\Inject]
 	private DB $db;
@@ -61,7 +62,7 @@ class AlienBioController extends ModuleInstance {
 		CmdContext $context,
 		#[NCA\Parameter\SpaceOptional] PItem ...$clumps
 	): void {
-		$blob = '';
+		$window = B::window('Identified Bio-Materials');
 		$bioinfo = '';
 		$name = 'Unknown Bio-Material';
 		foreach ($clumps as $clump) {
@@ -151,18 +152,14 @@ class AlienBioController extends ModuleInstance {
 					if ($clump->name === "Solid Clump of Kyr'Ozch Bio-Material") {
 						$name = 'Unknown Bio-Material';
 					} else {
-						$context->reply("{$clump} is not bio material.");
+						$context->reply(B::formatError('{clump} is not bio material.', clump: $clump->itemLink()));
 						return;
 					}
 					break;
 			}
 
-			$biotypeLink = $name;
-			if ($bioinfo !== '') {
-				$biotypeLink = Text::makeChatcmd($name, "/tell <myname> bioinfo {$bioinfo} {$clump->ql}");
-			}
-			$blob .= "<header2>QL {$clump->ql} clump<end>\n".
-				"<tab>{$biotypeLink} (QL {$clump->ql})\n\n";
+			$biotypeLink = ($bioinfo === '') ? B::text($name) : B::cmd("bioinfo {$bioinfo} {$clump->ql}", $name);
+			$window->add(B::section("QL {$clump->ql} clump")->add(B::p($biotypeLink, " (QL {$clump->ql})")));
 		}
 
 		if (count($clumps) === 1) {
@@ -174,37 +171,20 @@ class AlienBioController extends ModuleInstance {
 				$this->bioinfoCommand($context, $bioinfo, $clumps[0]->ql);
 			}
 		} else {
-			$msg = Text::makeBlob('Identified Bio-Materials', $blob);
-			$context->reply($msg);
+			$context->reply($window->asDocument());
 		}
 	}
 
 	/** See all bio material types */
 	#[NCA\HandlesCommand('bioinfo')]
 	public function bioinfoListCommand(CmdContext $context): void {
-		$blob  = "<header2>OFAB Armor Types<end>\n";
-		$blob .= $this->getTypeBlob(self::LE_ARMOR_TYPES);
-
-		$blob .= "\n<header2>OFAB Weapon Types<end>\n";
-		$blob .= $this->getTypeBlob(self::LE_WEAPON_TYPES);
-
-		$blob .= "\n<header2>AI Armor Types<end>\n";
-		$blob .= $this->getTypeBlob(self::AI_ARMOR_TYPES);
-
-		$blob .= "\n<header2>AI Weapon Types<end>\n";
-		$blob .= $this->getTypeBlob(self::AI_WEAPON_TYPES);
-
-		$msg = Text::makeBlob('Bio-Material Types', $blob);
-		$context->reply($msg);
-	}
-
-	/** @param iterable<int>|iterable<string> $types */
-	public function getTypeBlob(iterable $types): string {
-		$blob = '';
-		foreach ($types as $type) {
-			$blob .= '<tab>' . Text::makeChatcmd((string)$type, "/tell <myname> bioinfo {$type}") . "\n";
-		}
-		return $blob;
+		$window = B::window('Bio-Material Types')->add(
+			B::section('OFAB Armor Types')->add(self::typeLinks(self::LE_ARMOR_TYPES)),
+			B::section('OFAB Weapon Types')->add(self::typeLinks(self::LE_WEAPON_TYPES)),
+			B::section('AI Armor Types')->add(self::typeLinks(self::AI_ARMOR_TYPES)),
+			B::section('AI Weapon Types')->add(self::typeLinks(self::AI_WEAPON_TYPES)),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show info about a particular bio type */
@@ -213,7 +193,7 @@ class AlienBioController extends ModuleInstance {
 		$ql ??= 300;
 		$ql = min(300, max(1, $ql));
 
-		$msg = 'Unknown Bio-Material';
+		$msg = B::error('Unknown Bio-Material');
 		if (in_array($bio, self::LE_ARMOR_TYPES, true)) {
 			$msg = $this->ofabArmorBio($ql, $bio);
 		} elseif (in_array($bio, self::LE_WEAPON_TYPES, true)) {
@@ -236,7 +216,7 @@ class AlienBioController extends ModuleInstance {
 		$ql ??= 300;
 		$ql = min(300, max(1, $ql));
 
-		$msg = 'Unknown Bio-Material';
+		$msg = B::error('Unknown Bio-Material');
 		if (in_array($bio, self::AI_ARMOR_TYPES, true)) {
 			$msg = $this->alienArmorBio($ql, $bio);
 		} elseif ($bio === 'serum') {
@@ -247,66 +227,93 @@ class AlienBioController extends ModuleInstance {
 	}
 
 	/**
+	 * One link per line to !bioinfo for each type
+	 *
+	 * @param iterable<int>|iterable<string> $types
+	 */
+	private static function typeLinks(iterable $types): Content {
+		$links = [];
+		foreach ($types as $type) {
+			$links []= B::cmd("bioinfo {$type}", (string)$type);
+		}
+		return B::p(B::join($links, B::br()));
+	}
+
+	/**
 	 * Returns information of how much weapon of given $ql requires skills
 	 * to upgrade it.
+	 *
+	 * @return list<Content>
 	 */
-	private function getWeaponInfo(int $ql): string {
+	private function getWeaponInfo(int $ql): array {
 		$requiredMEandWS = (int)floor($ql * 6);
-		$text = "\n\n<highlight>QL {$ql}<end> is the highest weapon this type will combine into.";
+		$info = [B::p(B::format('<strong>QL {ql}</strong> is the highest weapon this type will combine into.', ql: $ql))];
 		if ($ql !== 300) {
-			$text .= "\nNote: <highlight>The weapon can bump several QL's.<end>";
+			$info []= B::p(B::format('Note: <strong>The weapon can bump several QLs.</strong>'));
 		}
-		$text .= "\n\nIt will take <highlight>{$requiredMEandWS}<end> ME & WS (<highlight>6 * QL<end>) to combine with a <highlight>QL {$ql}<end> Kyr'ozch Weapon.";
+		$info []= B::p(B::format(
+			"It will take <strong>{skill}</strong> ME & WS (<strong>6 * QL</strong>) to combine with a <strong>QL {ql}</strong> Kyr'ozch Weapon.",
+			skill: $requiredMEandWS,
+			ql: $ql,
+		));
+		return $info;
+	}
 
-		return $text;
+	/** The item link of a bio-material, or an exception if it is missing */
+	private function bioMaterial(string $name, int $ql): Content {
+		$item = $this->itemsController->itemByName($name, $ql);
+		if ($item === null) {
+			throw new Exception('Cannot find expected bio material in database.');
+		}
+		return B::p($item);
+	}
+
+	/** How much EE and CL it takes to analyze the bio-material */
+	private static function analyzeInfo(int $ql): Content {
+		return B::p(B::format(
+			'It will take <strong>{skill}</strong> EE & CL (<strong>4.5 * QL</strong>) to analyze the Bio-Material.',
+			skill: (int)floor($ql * 4.5),
+		));
 	}
 
 	/**
-	 * Returns list of professions (in a blob) whose ofab armor given $type
+	 * Returns list of professions (in a window) whose ofab armor given $type
 	 * will upgrade.
 	 */
-	private function ofabArmorBio(int $ql, int $type): string {
+	private function ofabArmorBio(int $ql, int $type): Content {
 		$name = "Kyr'Ozch Bio-Material - Type {$type}";
-		$item = $this->itemsController->getItem($name, $ql);
-		if ($item === null) {
-			throw new Exception('Cannot find expected ofab bio material in database.');
-		}
+		$item = $this->bioMaterial($name, $ql);
 
-		$data = $this->db->table(OfabArmorType::getTable())
+		$links = $this->db->table(OfabArmorType::getTable())
 			->where('type', $type)
-			->asObj(OfabArmorType::class);
+			->asObj(OfabArmorType::class)
+			->map(static fn (OfabArmorType $row): InlineContent => B::cmd("ofabarmor {$row->profession->short()}", $row->profession->value))
+			->toList();
 
-		$blob = $item . "\n\n";
-		$blob .= "<highlight>Upgrades Ofab armor for:<end>\n";
-		foreach ($data as $row) {
-			$blob .= Text::makeChatcmd($row->profession->value, "/tell <myname> ofabarmor {$row->profession->short()}") . "\n";
-		}
-
-		return Text::makeBlob("{$name} (QL {$ql})", $blob);
+		return B::window("{$name} (QL {$ql})")->add(
+			$item,
+			B::section('Upgrades Ofab armor for:')->add(B::p(B::join($links, B::br()))),
+		)->asDocument();
 	}
 
 	/**
-	 * Returns list of professions (in a blob) whose ofab weapon given $type
+	 * Returns list of professions (in a window) whose ofab weapon given $type
 	 * will upgrade.
 	 */
-	private function ofabWeaponBio(int $ql, int $type): string {
+	private function ofabWeaponBio(int $ql, int $type): Content {
 		$name = "Kyr'Ozch Bio-Material - Type {$type}";
-		$item = $this->itemsController->getItem($name, $ql);
-		if ($item === null) {
-			throw new Exception('Cannot find expected ofab bio material in database.');
-		}
+		$item = $this->bioMaterial($name, $ql);
 
-		$data = $this->db->table(OfabWeapon::getTable())
+		$links = $this->db->table(OfabWeapon::getTable())
 			->where('type', $type)
-			->asObj(OfabWeapon::class);
+			->asObj(OfabWeapon::class)
+			->map(static fn (OfabWeapon $row): InlineContent => B::cmd("ofabweapons {$row->name}", "Ofab {$row->name} Mk 1"))
+			->toList();
 
-		$blob = $item . "\n\n";
-		$blob .= "<highlight>Upgrades Ofab weapons:<end>\n";
-		foreach ($data as $row) {
-			$blob .= Text::makeChatcmd("Ofab {$row->name} Mk 1", "/tell <myname> ofabweapons {$row->name}") . "\n";
-		}
-
-		return Text::makeBlob("{$name} (QL {$ql})", $blob);
+		return B::window("{$name} (QL {$ql})")->add(
+			$item,
+			B::section('Upgrades Ofab weapons:')->add(B::p(B::join($links, B::br()))),
+		)->asDocument();
 	}
 
 	/**
@@ -314,20 +321,15 @@ class AlienBioController extends ModuleInstance {
 	 * tells how much skills analyzing the clump requires and how much skills
 	 * is needed to upgrade the weapon.
 	 */
-	private function alienWeaponBio(int $ql, int $type): string {
+	private function alienWeaponBio(int $ql, int $type): Content {
 		$name = "Kyr'Ozch Bio-Material - Type {$type}";
-		$item = $this->itemsController->getItem($name, $ql);
-		if ($item === null) {
-			throw new Exception('Cannot find expected alien bio material in database.');
-		}
+		$item = $this->bioMaterial($name, $ql);
 
 		// Ensures that the maximum AI weapon that combines into doesn't go over QL 300 when the user presents a QL 271+ bio-material
 		$maxAIType = (int)floor($ql / 0.9);
 		if ($maxAIType > 300 || $maxAIType < 1) {
 			$maxAIType = 300;
 		}
-
-		$requiredEEandCL = (int)floor($ql * 4.5);
 
 		$specials = $this->db->table(AlienWeaponSpecials::getTable())
 			->where('type', $type)
@@ -336,33 +338,31 @@ class AlienBioController extends ModuleInstance {
 			->pluckStrings('specials')
 			->first();
 
-		$blob = $item . "\n\n";
-		$blob .= "It will take <highlight>{$requiredEEandCL}<end> EE & CL (<highlight>4.5 * QL<end>) to analyze the Bio-Material.\n\n";
-
-		$blob .= "<highlight>Adds {$specials} to:<end>\n";
-
-		$data = $this->db->table(AlienWeapon::getTable())
+		$weapons = $this->db->table(AlienWeapon::getTable())
 			->where('type', $type)
-			->asObj(AlienWeapon::class);
-		foreach ($data as $row) {
-			$item = $this->itemsController->getItem($row->name, $maxAIType);
-			if (!isset($item)) {
-				throw new Exception('Cannot find expected alien bio material in database.');
-			}
-			$blob .= "{$item}\n";
-		}
+			->asObj(AlienWeapon::class)
+			->map(function (AlienWeapon $row) use ($maxAIType): InlineContent {
+				return $this->itemsController->itemByName($row->name, $maxAIType)
+					?? throw new Exception('Cannot find expected alien weapon in database.');
+			})
+			->toList();
 
-		$blob .= $this->getWeaponInfo($maxAIType);
-		$blob .= "\n\nTradeskilling info added by Mdkdoc420 (RK2)";
-
-		return Text::makeBlob("{$name} (QL {$ql})", $blob);
+		return B::window("{$name} (QL {$ql})")->add(
+			$item,
+			self::analyzeInfo($ql),
+			B::section("Adds {$specials} to:")->add(
+				B::p(B::join($weapons, B::br())),
+				...$this->getWeaponInfo($maxAIType),
+			),
+			B::footer(self::CREDITS),
+		)->asDocument();
 	}
 
 	/**
 	 * Returns what skills and how much is required for analyzing the bio
 	 * material and building alien armor of it.
 	 */
-	private function alienArmorBio(int $ql, string $type): string {
+	private function alienArmorBio(int $ql, string $type): Content {
 		// All the min/max QL and tradeskill calcs for the mutated/pristine process
 		$minQL = (int)floor($ql * 0.8);
 		if ($minQL < 1) {
@@ -378,99 +378,87 @@ class AlienBioController extends ModuleInstance {
 		$requiredNP         = (int)floor($minQL * 6);
 		$requiredPsychology = (int)floor($ql    * 6);
 		$max_psyco          = (int)floor($maxQL * 6);
-		$requiredEEandCL    = (int)floor($ql    * 4.5);
-		$name = 'UNKNOWN';
 		if (strtolower($type) === 'mutated') {
 			$name = "Mutated Kyr'Ozch Bio-Material";
 			$reqiredChem = (int)floor($ql * 7);
 			$chemMsg = '7 * QL';
-			$extraInfo = '';
+			$extraInfo = null;
 		} elseif (strtolower($type) === 'pristine') {
 			$name = "Pristine Kyr'Ozch Bio-Material";
 			$reqiredChem = (int)floor($ql * 4.5);
 			$chemMsg = '4.5 * QL';
-			$extraInfo = '(<highlight>less tradeskill requirements than mutated.<end>)';
+			$extraInfo = B::text(' (', B::strong('less tradeskill requirements than mutated'), ')');
 		} else {
-			return 'Unknown tradeskil process';
+			return B::error('Unknown tradeskill process');
 		}
 		// End of tradeskill processes
 
-		$item = $this->itemsController->getItem($name, $ql);
-		if (!isset($item)) {
-			throw new Exception('Cannot find expected alien bio material in database.');
-		}
+		$item = $this->bioMaterial($name, $ql);
 
-		$blob = $item . "\n\n";
-		$blob .= "It will take <highlight>{$requiredEEandCL}<end> EE & CL (<highlight>4.5 * QL<end>) to analyze the Bio-Material.\n\n";
-
-		$blob .= "Used to build Alien Armor {$extraInfo}\n\n" .
-			"<highlight>The following tradeskill amounts are required to make<end> QL {$ql}<highlight>\n" .
-			"strong/arithmetic/enduring/spiritual/supple/observant armor:<end>\n\n" .
-			"Computer Literacy - <highlight>{$requiredCL}<end> (<highlight>4.5 * QL<end>)\n" .
-			"Chemistry - <highlight>{$reqiredChem}<end> (<highlight>{$chemMsg}<end>)\n" .
-			"Nano Programming - <highlight>{$requiredNP}<end> (<highlight>6 * QL<end>)\n" .
-			"Pharma Tech - <highlight>{$requiredPharma}<end> (<highlight>6 * QL<end>)\n" .
-			"Psychology - <highlight>{$requiredPsychology}<end> (<highlight>6 * QL<end>)\n\n" .
-			'Note:<highlight> Tradeskill requirements are based off the lowest QL items needed throughout the entire process.<end>';
-
-		$blob .= "\n\nFor Supple, Arithmetic, or Enduring:\n\n" .
-			"<highlight>When completed, the armor piece can have as low as<end> QL {$minQL} <highlight>combined into it, depending on available tradeskill options.\n\n" .
-			"Does not change QLs, therefore takes<end> {$requiredPsychology} <highlight>Psychology for available combinations.<end>\n\n" .
-			"For Spiritual, Strong, or Observant:\n\n" .
-			"<highlight>When completed, the armor piece can combine up to<end> QL {$maxQL}<highlight>, depending on available tradeskill options.\n\n" .
-			"Changes QL depending on targets QL. The max combination is: (<end>QL {$maxQL}<highlight>) (<end>{$max_psyco} Psychology required for this combination<highlight>)<end>";
-
-		$blob .= "\n\nTradeskilling info added by Mdkdoc420 (RK2)";
-
-		return Text::makeBlob("{$name} (QL {$ql})", $blob);
+		return B::window("{$name} (QL {$ql})")->add(
+			$item,
+			self::analyzeInfo($ql),
+			B::p('Used to build Alien Armor', $extraInfo),
+			B::section("Tradeskills to make QL {$ql} strong/arithmetic/enduring/spiritual/supple/observant armor")->add(
+				B::dl()
+					->addField('Computer Literacy', "{$requiredCL} (4.5 * QL)")
+					->addField('Chemistry', "{$reqiredChem} ({$chemMsg})")
+					->addField('Nano Programming', "{$requiredNP} (6 * QL)")
+					->addField('Pharma Tech', "{$requiredPharma} (6 * QL)")
+					->addField('Psychology', "{$requiredPsychology} (6 * QL)"),
+				B::p('Note: Tradeskill requirements are based off the lowest QL items needed throughout the entire process.'),
+			),
+			B::section('For Supple, Arithmetic, or Enduring')->add(
+				B::p(B::format(
+					'When completed, the armor piece can have as low as <strong>QL {ql}</strong> combined into it, depending on available tradeskill options.',
+					ql: $minQL,
+				)),
+				B::p(B::format(
+					'Does not change QLs, therefore takes <strong>{skill}</strong> Psychology for available combinations.',
+					skill: $requiredPsychology,
+				)),
+			),
+			B::section('For Spiritual, Strong, or Observant')->add(
+				B::p(B::format(
+					'When completed, the armor piece can combine up to <strong>QL {ql}</strong>, depending on available tradeskill options.',
+					ql: $maxQL,
+				)),
+				B::p(B::format(
+					"Changes QL depending on the target's QL. The max combination is <strong>QL {ql}</strong> (<strong>{skill}</strong> Psychology required for this combination).",
+					ql: $maxQL,
+					skill: $max_psyco,
+				)),
+			),
+			B::footer(self::CREDITS),
+		)->asDocument();
 	}
 
 	/**
 	 * Tells how much skills is required to analyze serum bio material and how
 	 * much skills are needed to build buildings from it.
 	 */
-	private function serumBio(int $ql): string {
+	private function serumBio(int $ql): Content {
 		$name = "Kyr'Ozch Viral Serum";
-		$item = $this->itemsController->getItem($name, $ql);
-		if (!isset($item)) {
-			throw new Exception('Cannot find expected alien bio material in database.');
-		}
+		$item = $this->bioMaterial($name, $ql);
 
 		$requiredPharma    = (int)floor($ql * 3.5);
 		$requiredChemAndME = (int)floor($ql * 4);
 		$requiredEE        = (int)floor($ql * 4.5);
 		$requiredCL        = (int)floor($ql * 5);
-		$requiredEEandCL   = (int)floor($ql * 4.5);
 
-		$blob = $item . "\n\n";
-		$blob .= "It will take <highlight>{$requiredEEandCL}<end> EE & CL (<highlight>4.5 * QL<end>) to analyze the Bio-Material.\n\n";
-
-		$blob .= "<highlight>Used to build city buildings<end>\n\n" .
-			"<highlight>The following are the required skills throughout the process of making a building:<end>\n\n" .
-			"Quantum FT - <highlight>400<end> (<highlight>Static<end>)\nPharma Tech - ";
-
-		// Used to change dialog between minimum and actual requirements, for requirements that go under 400
-		if ($requiredPharma < 400) {
-			$blob .= '<highlight>400<end>';
-		} else {
-			$blob .= "<highlight>{$requiredPharma}<end>";
-		}
-
-		$blob .= " (<highlight>3.5 * QL<end>) 400 is minimum requirement\nChemistry - ";
-
-		if ($requiredChemAndME < 400) {
-			$blob .= '<highlight>400<end>';
-		} else {
-			$blob .= "<highlight>{$requiredChemAndME}<end>";
-		}
-
-		$blob .= " (<highlight>4 * QL<end>) 400 is minimum requirement\n" .
-			"Mechanical Engineering - <highlight>{$requiredChemAndME}<end> (<highlight>4 * QL<end>)\n" .
-			"Electrical Engineering - <highlight>{$requiredEE}<end> (<highlight>4.5 * QL<end>)\n" .
-			"Comp Liter - <highlight>{$requiredCL}<end> (<highlight>5 * QL<end>)";
-
-		$blob .= "\n\nTradeskilling info added by Mdkdoc420 (RK2)";
-
-		return Text::makeBlob("{$name} (QL {$ql})", $blob);
+		return B::window("{$name} (QL {$ql})")->add(
+			$item,
+			self::analyzeInfo($ql),
+			B::section('Required skills to build city buildings')->add(
+				B::dl()
+					->addField('Quantum FT', '400 (static)')
+					->addField('Pharma Tech', max(400, $requiredPharma) . ' (3.5 * QL, at least 400)')
+					->addField('Chemistry', max(400, $requiredChemAndME) . ' (4 * QL, at least 400)')
+					->addField('Mechanical Engineering', "{$requiredChemAndME} (4 * QL)")
+					->addField('Electrical Engineering', "{$requiredEE} (4.5 * QL)")
+					->addField('Computer Literacy', "{$requiredCL} (5 * QL)"),
+			),
+			B::footer(self::CREDITS),
+		)->asDocument();
 	}
 }
