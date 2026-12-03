@@ -2,6 +2,9 @@
 
 namespace Nadybot\Modules\ITEMS_MODULE;
 
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Builder\CellBuilder;
+use AO\Markup\Node\Align;
 use Closure;
 use Generator;
 use Nadybot\Core\{
@@ -13,8 +16,6 @@ use Nadybot\Core\{
 	ModuleInstance,
 	QueryBuilder,
 	Safe,
-	Text,
-	Types\AOItemSpec,
 	Types\CommandReply,
 	Types\Profession,
 	Util,
@@ -42,6 +43,8 @@ use Nadybot\Modules\SKILLS_MODULE\{
 	),
 ]
 class WhatBuffsController extends ModuleInstance {
+	private const string CREDITS = 'Item Extraction Info provided by AOIA+';
+
 	/** How to mark if an item can only be equipped left or right */
 	#[NCA\Setting\Options(options: [
 		'Do not mark' => 0,
@@ -98,7 +101,6 @@ class WhatBuffsController extends ModuleInstance {
 	public function showSkillChoice(CommandReply $sendto, bool $froobFriendly): void {
 		$command = 'whatbuffs' . ($froobFriendly ? 'froob' : '');
 		$suffix = $froobFriendly ? 'Froob' : '';
-		$blob = "<header2>Choose a skill<end>\n";
 
 		$skills = $this->db->table(ItemBuff::getTable())
 			->select('attribute_id')
@@ -107,12 +109,8 @@ class WhatBuffsController extends ModuleInstance {
 			->map(Skill::tryFrom(...))
 			->keepOnly(Skill::class);
 		$skills = $skills->sortUsing(static fn (Skill $s1): string => $s1->fullName());
-		foreach ($skills as $skill) {
-			$blob .= '<tab>' . Text::makeChatcmd($skill->fullName(), "/tell <myname> {$command} {$skill->value}") . "\n";
-		}
-		$blob .= "\nItem Extraction Info provided by AOIA+";
-		$msg = Text::makeBlob("WhatBuffs{$suffix} - Choose Skill", $blob);
-		$sendto->reply($msg);
+		$links = $skills->map(static fn (Skill $skill): InlineContent => B::cmd("{$command} {$skill->value}", $skill->fullName()))->toList();
+		$sendto->reply($this->choiceWindow("WhatBuffs{$suffix} - Choose Skill", 'Choose a skill', $links));
 	}
 
 	/** Search for buff items for a slot or skill/attribute */
@@ -137,8 +135,7 @@ class WhatBuffsController extends ModuleInstance {
 
 	public function showSkillsBuffingType(string $type, bool $froobFriendly, string $command, CommandReply $sendto): void {
 		if (!$this->verifySlot($type)) {
-			$msg = "Could not find any items of type <highlight>{$type}<end>.";
-			$sendto->reply($msg);
+			$sendto->reply(B::formatError('Could not find any items of type <kbd>{type}</kbd>.', type: $type));
 			return;
 		}
 		if ($type === 'Nanoprogram') {
@@ -167,7 +164,7 @@ class WhatBuffsController extends ModuleInstance {
 			$data = $query->asObj(SkillBuffItemCount::class);
 		} elseif ($type === 'Perk') {
 			if ($froobFriendly) {
-				$sendto->reply("Froobs don't have perks.");
+				$sendto->reply(B::error("Froobs don't have perks."));
 				return;
 			}
 
@@ -225,22 +222,15 @@ class WhatBuffsController extends ModuleInstance {
 		/** @var Collection<array-key,SkillBuffItemCount> */
 		$sorted = $data->sortUsing(static fn (SkillBuffItemCount $b): ?string => $b->skill?->fullName());
 
-		$blob = "<header2>Choose the skill to buff<end>\n";
+		$links = [];
 		foreach ($sorted as $row) {
 			if (!isset($row->skill)) {
 				continue;
 			}
-			$blob .= '<tab>'.
-				Text::makeChatcmd(
-					$row->skill->fullName(),
-					"/tell <myname> {$command} {$type} {$row->skill->value}"
-				).
-				" ({$row->num})\n";
+			$links []= B::text(B::cmd("{$command} {$type} {$row->skill->value}", $row->skill->fullName()), " ({$row->num})");
 		}
-		$blob .= "\nItem Extraction Info provided by AOIA+";
 		$suffix = $froobFriendly ? 'Froob' : '';
-		$msg = Text::makeBlob("WhatBuffs{$suffix} {$type} - Choose Skill", $blob);
-		$sendto->reply($msg);
+		$sendto->reply($this->choiceWindow("WhatBuffs{$suffix} {$type} - Choose Skill", 'Choose the skill to buff', $links));
 	}
 
 	/** Search for a slot and or skill/attribute to buff */
@@ -289,13 +279,11 @@ class WhatBuffsController extends ModuleInstance {
 			)
 		) {
 			array_shift($tokens);
-			$msg = $this->showSearchResults($firstType, implode(' ', $tokens), $froobFriendly);
-			$context->reply($msg);
+			$context->reply($this->showSearchResults($firstType, implode(' ', $tokens), $froobFriendly));
 			return;
 		} elseif ($this->verifySlot($lastType)) {
 			array_pop($tokens);
-			$msg = $this->showSearchResults($lastType, implode(' ', $tokens), $froobFriendly);
-			$context->reply($msg);
+			$context->reply($this->showSearchResults($lastType, implode(' ', $tokens), $froobFriendly));
 			return;
 		}
 		$skill = $search;
@@ -305,20 +293,13 @@ class WhatBuffsController extends ModuleInstance {
 		$skills = Skill::getMatching($skill);
 		$count = count($skills);
 
-		$blob = '';
 		if ($count === 0) {
-			$msg = "Could not find skill <highlight>{$skill}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find skill <kbd>{skill}</kbd>.', skill: $skill));
 			return;
 		}
 		if ($count > 1) {
-			$blob .= "<header2>Choose a skill<end>\n";
-			foreach ($skills as $row) {
-				$blob .= '<tab>' . Text::makeChatcmd($row->fullName(), "/tell <myname> {$command} {$row->value}") . "\n";
-			}
-			$blob .= "\nItem Extraction Info provided by AOIA+";
-			$msg = Text::makeBlob("WhatBuffs{$suffix} - Choose Skill", $blob);
-			$context->reply($msg);
+			$links = array_map(static fn (Skill $row): InlineContent => B::cmd("{$command} {$row->value}", $row->fullName()), $skills);
+			$context->reply($this->choiceWindow("WhatBuffs{$suffix} - Choose Skill", 'Choose a skill', $links));
 			return;
 		}
 		$skill = $skills[0];
@@ -367,21 +348,23 @@ class WhatBuffsController extends ModuleInstance {
 			$data = $data->push($perkCount)->sortBy('item_type');
 		}
 		if (count($data) === 0) {
-			$msg = "There are currently no known items or nanos buffing <highlight>{$skill->fullName()}<end>";
-			$context->reply($msg);
+			$context->reply(B::format(
+				'There are currently no known items or nanos buffing <strong>{skill}</strong>.',
+				skill: $skill->fullName(),
+			));
 			return;
 		}
-		$blob = "<header2>Choose buff type<end>\n";
-		foreach ($data as $row) {
-			$blob .= '<tab>' . Text::makeChatcmd(ucfirst($row->item_type), "/tell <myname> {$command} {$row->item_type} {$skill->value}") . " ({$row->num})\n";
-		}
-		$blob .= "\nItem Extraction Info provided by AOIA+";
-		$msg = Text::makeBlob("WhatBuffs{$suffix} {$skill->fullName()} - Choose Type", $blob);
-		$context->reply($msg);
+		$links = $data->map(
+			static fn (SkillBuffTypeCount $row): InlineContent => B::text(
+				B::cmd("{$command} {$row->item_type} {$skill->value}", ucfirst($row->item_type)),
+				" ({$row->num})",
+			)
+		)->toList();
+		$context->reply($this->choiceWindow("WhatBuffs{$suffix} {$skill->fullName()} - Choose Type", 'Choose buff type', $links));
 	}
 
-	/** Gives a blob with all items buffing $skill in slot $category */
-	public function getSearchResults(string $category, Skill $skill, bool $froobFriendly): string {
+	/** Gives a window with all items buffing $skill in slot $category */
+	public function getSearchResults(string $category, Skill $skill, bool $froobFriendly): Content {
 		$suffix = $froobFriendly ? 'Froob' : '';
 		$addNotInGameNotice = false;
 		if ($category === 'Nanoprogram') {
@@ -418,7 +401,7 @@ class WhatBuffsController extends ModuleInstance {
 			$result = $this->formatBuffs($data, $skill);
 		} elseif ($category === 'Perk') {
 			if ($froobFriendly) {
-				return "Froobs don't have perks.";
+				return B::error("Froobs don't have perks.");
 			}
 
 			$perks = $this->buffPerksController->perks->filter(
@@ -491,15 +474,20 @@ class WhatBuffsController extends ModuleInstance {
 		}
 
 		if ($result->numItems === 0) {
-			$msg = "No items found of type <highlight>{$category}<end> that buff <highlight>{$skill->fullName()}<end>.";
-		} else {
-			if ($addNotInGameNotice) {
-				$result->blob .= "\n<red>(!)<end> means: This item is GM/ARK-only, not in the game, or unavailable";
-			}
-			$result->blob .= "\nItem Extraction Info provided by AOIA+";
-			$msg = Text::makeBlob("WhatBuffs{$suffix} - {$category} {$skill->fullName()} ({$result->numItems})", $result->blob);
+			return B::format(
+				'No items found of type <strong>{category}</strong> that buff <strong>{skill}</strong>.',
+				category: $category,
+				skill: $skill->fullName(),
+			);
 		}
-		return $msg;
+		$footer = [];
+		if ($addNotInGameNotice) {
+			$footer []= B::format('<red>(!)</red> means: This item is GM/ARK-only, not in the game, or unavailable');
+		}
+		$footer []= B::text(self::CREDITS);
+		return B::window("WhatBuffs{$suffix} - {$category} {$skill->fullName()} ({$result->numItems})")
+			->add($result->content, B::footer(...self::lines($footer)))
+			->asDocument();
 	}
 
 	/** Check if a slot (fingers, chest) exists */
@@ -507,10 +495,6 @@ class WhatBuffsController extends ModuleInstance {
 		return $this->db->table(ItemType::getTable())
 			->where('item_type', $type)
 			->exists() || strtolower($type) === 'perk';
-	}
-
-	public function showItemLink(AOItemSpec $item, int $ql): string {
-		return $item->getLink($ql);
 	}
 
 	/**
@@ -521,8 +505,7 @@ class WhatBuffsController extends ModuleInstance {
 	public function formatItems(iterable $items, Skill $skill, string $category): RenderedList {
 		$showUniques = $this->whatbuffsShowUnique;
 		$showNodrops = $this->whatbuffsShowNodrop;
-		$blob = '<header2>' . ucfirst($this->locationToItem($category)) . " that buff {$skill->fullName()}<end>\n";
-		$maxBuff = 0;
+		$table = B::table();
 
 		/** @var array<int,ItemBuffSearchResult> */
 		$itemMapping = [];
@@ -546,7 +529,6 @@ class WhatBuffsController extends ModuleInstance {
 				$item->amount = Util::interpolate($item->lowql, $item->highql, $item->low_amount??$item->amount, $item->amount, 250);
 				$item->highql = 250;
 			}
-			$maxBuff = max($maxBuff, abs($item->amount));
 			if ($item->lowid === $item->highid) {
 				$itemMapping[$item->lowid] = $item;
 			}
@@ -569,42 +551,44 @@ class WhatBuffsController extends ModuleInstance {
 				$ignoreItems []= $itemMapping[$highid];
 			}
 		}
-		$maxDigits = strlen((string)$maxBuff);
 		foreach ($items as $item) {
 			if (in_array($item, $ignoreItems, true)) {
 				continue;
 			}
 			$sign = ($item->amount > 0) ? '+' : '-';
-			$prefix = '<tab>' . $sign.Text::alignNumber(abs($item->amount), $maxDigits, 'highlight');
-			$blob .= $prefix . $skill->unit() . '  ';
-			$blob .= $this->getSlotPrefix($item, $category);
-			$blob .= $this->showItemLink($item, $item->highql);
-			if (!$item->in_game) {
-				$blob .= ' <red>(!)<end>';
-			}
+			$breakpoints = null;
 			if ($item->amount > ($item->low_amount??0)) {
-				$blob .= " ({$item->low_amount} - {$item->amount})";
 				if ($this->commandManager->cmdEnabled('bestql')) {
-					$link = $item->getLink(ql: 0);
-					$blob .= ' ' . Text::makeChatcmd(
-						'Breakpoints',
-						"/tell <myname> bestql {$item->lowql} {$item->low_amount} ".
-							$maxQL[$item->lowid] . ' ' . $maxAmount[$item->lowid].
-							" {$link}"
+					$breakpoints = B::cmd(
+						B::text(
+							"bestql {$item->lowql} {$item->low_amount} {$maxQL[$item->lowid]} {$maxAmount[$item->lowid]} ",
+							$item->itemLink(ql: 0),
+						),
+						'Breakpoints'
 					);
 				}
 			}
+			$marks = [];
 			if ($item->flags->has(ItemFlag::UNIQUE) && $showUniques) {
-				$blob .= $showUniques === 1 ? ' U' : ' Unique';
+				$marks []= $showUniques === 1 ? 'U' : 'Unique';
 			}
 			if ($item->flags->has(ItemFlag::NO_DROP) && $showNodrops) {
-				$blob .= $showNodrops === 1 ? ' ND' : ' Nodrop';
+				$marks []= $showNodrops === 1 ? 'ND' : 'Nodrop';
 			}
-			$blob .= "\n";
+			$table->addRow(
+				self::amount($sign . abs($item->amount), $skill),
+				B::join([
+					B::text($this->getSlotPrefix($item, $category), $item->itemLink($item->highql)),
+					$item->in_game ? null : B::red('(!)'),
+					($item->amount > ($item->low_amount??0)) ? "({$item->low_amount} - {$item->amount})" : null,
+					$breakpoints,
+					...$marks,
+				], ' '),
+			);
 		}
 
-		$count = count($items);
-		return new RenderedList(numItems: $count, blob: $blob);
+		$title = ucfirst($this->locationToItem($category)) . " that buff {$skill->fullName()}";
+		return new RenderedList(numItems: count($items), content: B::section($title)->add($table));
 	}
 
 	/**
@@ -642,32 +626,29 @@ class WhatBuffsController extends ModuleInstance {
 
 	/** @param iterable<PerkBuffSearchResult> $perks */
 	public function formatPerkBuffs(iterable $perks, Skill $skill): RenderedList {
-		$blob = "<header2>Perks that buff {$skill->fullName()}<end>\n";
-		$maxBuff = $numPerks = 0;
+		$table = B::table();
+		$numPerks = 0;
 		foreach ($perks as $perk) {
-			$maxBuff = max($maxBuff, abs($perk->amount));
 			$numPerks++;
-		}
-		$maxDigits = strlen((string)$maxBuff);
-		foreach ($perks as $perk) {
-			$color = $perk->expansion === 'ai' ? '<green>' : '<highlight>';
-			if (substr_count($perk->profs, ',') < 13) {
-				$perk->profs = implode(
-					"<end>, {$color}",
-					array_map(
-						static fn (string $long): string => Profession::fromName($long)->short(),
-						explode(',', $perk->profs)
-					)
-				);
-			} else {
-				$perk->profs = 'All';
-			}
+			$professions = explode(',', $perk->profs);
+			$color = $perk->expansion === 'ai' ? B::green(...) : B::strong(...);
+			$profs = (count($professions) < 14)
+				? B::join(array_map(
+					static fn (string $long): InlineContent => $color(Profession::fromName($long)->short()),
+					$professions
+				))
+				: $color('All');
 			$sign = ($perk->amount > 0) ? '+' : '-';
-			$prefix = "<tab>{$sign}" . Text::alignNumber(abs($perk->amount), $maxDigits, 'highlight');
-			$blob .= $prefix . "{$skill->unit()}  {$perk->name} ({$color}{$perk->profs}<end>)\n";
+			$table->addRow(
+				self::amount($sign . abs($perk->amount), $skill),
+				B::text($perk->name, ' (', $profs, ')'),
+			);
 		}
 
-		return new RenderedList(numItems: $numPerks, blob: $blob);
+		return new RenderedList(
+			numItems: $numPerks,
+			content: B::section("Perks that buff {$skill->fullName()}")->add($table),
+		);
 	}
 
 	/** @param iterable<array-key,NanoBuffSearchResult> $items */
@@ -677,12 +658,7 @@ class WhatBuffsController extends ModuleInstance {
 				return !Safe::pregMatches("/^Composite .+ Expertise \(\d hours\)$/", $nano->name);
 			}
 		)->values();
-		$blob = "<header2>Nanoprograms that buff {$skill->fullName()}<end>\n";
-		$maxBuff = 0;
-		foreach ($items as $item) {
-			$maxBuff = max($maxBuff, abs($item->amount));
-		}
-		$maxDigits = strlen((string)$maxBuff);
+		$table = B::table();
 		$items = $this->groupDrainsAndWrangles($items);
 		$numItems = 0;
 		foreach ($items as $item) {
@@ -690,45 +666,88 @@ class WhatBuffsController extends ModuleInstance {
 			if ($item->ncu === 999) {
 				$item->ncu = 0;
 			}
-			$prefix = '<tab>' . Text::alignNumber($item->amount, $maxDigits, 'highlight');
-			$blob .= "{$prefix}{$skill->unit()}  <a href='itemid://53019/{$item->id}'>{$item->name}</a> ";
-			if (isset($item->low_ncu, $item->low_amount)) {
-				$blob .= "({$item->low_ncu} NCU (<highlight>{$item->low_amount}<end>) - {$item->ncu} NCU (<highlight>{$item->amount}<end>))";
-			} else {
-				$blob .= "({$item->ncu} NCU)";
-			}
+			$ncu = (isset($item->low_ncu, $item->low_amount))
+				? B::format(
+					'({lowNcu} NCU (<strong>{lowAmount}</strong>) - {ncu} NCU (<strong>{amount}</strong>))',
+					lowNcu: $item->low_ncu,
+					lowAmount: $item->low_amount,
+					ncu: $item->ncu,
+					amount: $item->amount,
+				)
+				: "({$item->ncu} NCU)";
+			$from = null;
 			if (isset($item->lowid) && $item->lowid > 0 && isset($item->lowql)) {
-				$blob .= ' (from ' . Text::makeItem($item->lowid, $item->highid??$item->lowid, $item->lowql, $item->use_name??'') . ')';
+				$from = B::text('(from ', B::item($item->lowid, $item->highid ?? $item->lowid, $item->lowql, $item->use_name ?? ''), ')');
 			}
-			$blob .= "\n";
+			$table->addRow(
+				self::amount((string)$item->amount, $skill),
+				B::join([B::nano($item->id, $item->name), $ncu, $from], ' '),
+			);
 		}
 
-		return new RenderedList(numItems: $numItems, blob: $blob);
+		return new RenderedList(
+			numItems: $numItems,
+			content: B::section("Nanoprograms that buff {$skill->fullName()}")->add($table),
+		);
 	}
 
 	/** Show what buffs $skillName in slot $category */
-	public function showSearchResults(string $category, string $skillName, bool $froobFriendly): string {
+	public function showSearchResults(string $category, string $skillName, bool $froobFriendly): Content {
 		$category = ucfirst(strtolower($category));
 
 		$skills = Skill::getMatching($skillName);
 		$count = count($skills);
 
 		if ($count === 0) {
-			$msg = "Could not find any skills matching <highlight>{$skillName}<end>.";
+			return B::formatError('Could not find any skills matching <kbd>{skill}</kbd>.', skill: $skillName);
 		} elseif ($count === 1) {
-			$skill = $skills[0];
-			$msg = $this->getSearchResults($category, $skill, $froobFriendly);
-		} else {
-			$blob = '';
-			$command = 'whatbuffs' . ($froobFriendly ? 'froob' : '');
-			$suffix = $froobFriendly ? 'Froob' : '';
-			foreach ($skills as $skill) {
-				$blob .= Text::makeChatcmd($skill->fullName(), "/tell <myname> {$command} {$category} {$skill->value}") . "\n";
-			}
-			$msg = Text::makeBlob("WhatBuffs{$suffix} - Choose Skill", $blob);
+			return $this->getSearchResults($category, $skills[0], $froobFriendly);
 		}
+		$command = 'whatbuffs' . ($froobFriendly ? 'froob' : '');
+		$suffix = $froobFriendly ? 'Froob' : '';
+		$links = array_map(
+			static fn (Skill $skill): InlineContent => B::cmd("{$command} {$category} {$skill->value}", $skill->fullName()),
+			$skills
+		);
+		return $this->choiceWindow("WhatBuffs{$suffix} - Choose Skill", 'Choose a skill', $links);
+	}
 
-		return $msg;
+	/**
+	 * The amount of a buff in its skill's unit
+	 *
+	 * The number is the cell's content, so that the table aligns it.
+	 */
+	private static function amount(string $amount, Skill $skill): CellBuilder {
+		return B::td(B::text(B::strong($amount), $skill->unit()), align: Align::Right);
+	}
+
+	/**
+	 * A window to choose from a list of links, one per line
+	 *
+	 * @param list<InlineContent> $links
+	 */
+	private function choiceWindow(string $title, string $heading, array $links): Document {
+		return B::window($title)
+			->add(B::section($heading)->add(B::p(...self::lines($links))), B::footer(self::CREDITS))
+			->asDocument();
+	}
+
+	/**
+	 * The given lines, with line breaks between them
+	 *
+	 * @param list<InlineContent> $lines
+	 *
+	 * @return list<InlineContent>
+	 */
+	private static function lines(array $lines): array {
+		$result = [];
+		foreach ($lines as $line) {
+			if (count($result) > 0) {
+				$result []= B::br();
+			}
+			$result []= $line;
+		}
+		return $result;
 	}
 
 	/**
