@@ -347,8 +347,6 @@ class WishlistController extends ModuleInstance {
 
 		/**
 		 * @psalm-suppress InvalidArgument
-		 *
-		 * @mago-ignore analyzer:less-specific-argument
 		 */
 		$render = $this->renderCheckWishlist($wishlistGrouped, $context->char->name);
 		$msg = Text::makeBlob(
@@ -387,8 +385,6 @@ class WishlistController extends ModuleInstance {
 
 		/**
 		 * @psalm-suppress InvalidArgument
-		 *
-		 * @mago-ignore analyzer:less-specific-argument
 		 */
 		$render = $this->renderCheckWishlist($wishlistGrouped, $context->char->name);
 		$msg = Text::makeBlob(

@@ -83,7 +83,7 @@ class Formatter {
 		$document = $this->parser->parse($text);
 		$lines = [];
 		foreach ($document->iterator() as $node) {
-			$line = str_repeat(' ', $node->getDepth());
+			$line = str_repeat(' ', max(0, $node->getDepth()));
 			if ($node instanceof Text) {
 				$line .= $node->getLiteral();
 			} else {

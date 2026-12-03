@@ -349,8 +349,10 @@ class WhoisController extends ModuleInstance {
 				}
 			}
 			$isMember = count($rank) > 0;
+			// @mago-expect analysis:impossible-condition,redundant-logical-operation,redundant-logical-operation
 			if (!$wasMember && $isMember && isset($addAction)) {
 				$result->push($addAction);
+				// @mago-expect analysis:impossible-condition,redundant-logical-operation,redundant-logical-operation
 			} elseif ($wasMember && !$isMember && isset($delAction)) {
 				$result->push($delAction);
 			}

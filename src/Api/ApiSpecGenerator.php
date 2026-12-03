@@ -198,7 +198,6 @@ class ApiSpecGenerator {
 			} elseif (is_array($nameAndType[1])) {
 				$nameAndType[1] = array_values(array_diff($nameAndType[1], ['null']));
 				$newResult['properties'][$nameAndType[0]] = [
-					// @mago-ignore analysis:invalid-argument
 					'oneOf' => array_map(fn (string $class): array => $this->getClassRef($class, $refProp), $nameAndType[1]),
 				];
 			} else {
@@ -212,6 +211,7 @@ class ApiSpecGenerator {
 			}
 			if ($refType instanceof ReflectionNamedType && is_a($refType->getName(), BackedEnum::class, true)) {
 				$enum = $refType->getName();
+				// @mago-expect analysis:possibly-static-access-on-interface
 				$values = array_map(static fn (BackedEnum $x): string|int => $x->value, $enum::cases());
 				$newResult['properties'][$nameAndType[0]]['enum'] = $values;
 				if ($refType->allowsNull()) {

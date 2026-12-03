@@ -354,6 +354,7 @@ class ApiController extends ModuleInstance {
 			$params = $ref->getParameters();
 			// Convert any parameter to int if requested by the endpoint
 			for ($i = 1; $i < count($params); $i++) {
+				// @mago-expect analysis:impossible-condition
 				if (!$params[$i]->hasType()) {
 					continue;
 				}

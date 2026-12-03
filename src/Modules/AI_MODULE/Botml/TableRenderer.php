@@ -192,7 +192,7 @@ class TableRenderer implements NodeRendererInterface {
 
 		// Convert into spaces
 		$spaceWidth = 5; // Assume each space is 5 pixels wide in AO
-		$spacesNeeded = (int)ceil($missingPixels / $spaceWidth);
+		$spacesNeeded = max(0, (int)ceil($missingPixels / $spaceWidth));
 
 		$padding = str_repeat(' ', $spacesNeeded);
 
@@ -207,6 +207,8 @@ class TableRenderer implements NodeRendererInterface {
 			case TableCell::ALIGN_CENTER:
 				$leftSpaces = (int)floor($spacesNeeded / 2);
 				$rightSpaces = $spacesNeeded - $leftSpaces;
+				// $spacesNeeded is >= 0, so both halves are as well
+				// @mago-expect analysis:possibly-invalid-argument,possibly-invalid-argument
 				return str_repeat(' ', $leftSpaces) . $text . str_repeat(' ', $rightSpaces);
 
 			default:

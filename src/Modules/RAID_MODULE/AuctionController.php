@@ -449,6 +449,7 @@ class AuctionController extends ModuleInstance {
 		];
 		$quickSearch = $shortcuts[strtolower($search)] ?? [];
 		$query = $this->db->table(DBAuction::getTable());
+		// @mago-expect analysis:unreachable-else-clause
 		if (count($quickSearch) > 0) {
 			foreach ($quickSearch as $searchTerm) {
 				$query->orWhereIlike('item', $searchTerm);

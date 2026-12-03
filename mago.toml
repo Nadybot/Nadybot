@@ -52,6 +52,8 @@ no-redundant-method-override = { enabled = false }
 yoda-conditions = { enabled = false }
 class-name = { enabled = false }
 interface-name = { enabled = false }
+no-duplicate-match-arm = { enabled = false }
+no-unused-return-value = { enabled = false }
 
 [analyzer]
 ignore = ["mixed-assignment", "mixed-argument", "redundant-docblock-type", "redundant-cast", "avoid-catching-error", "redundant-isset-check", "redundant-null-coalesce", "redundant-comparison", "redundant-condition"]

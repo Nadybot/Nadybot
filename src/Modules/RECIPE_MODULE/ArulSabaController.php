@@ -451,7 +451,7 @@ class ArulSabaController extends ModuleInstance {
 			if ($maxAmount === 1) {
 				$amount = '';
 			} elseif ($ing->amount === 1) {
-				$amount = '<black>' . str_repeat('0', strlen((string)$maxAmount)-1) . '1×<end> ';
+				$amount = '<black>' . str_repeat('0', max(0, strlen((string)$maxAmount)-1)) . '1×<end> ';
 			} else {
 				$amount = Text::alignNumber($ing->amount, strlen((string)$maxAmount), 'orange') . '× ';
 			}

@@ -477,6 +477,7 @@ class SkillsController extends ModuleInstance {
 		$min = Util::interpolate($skillList[$i], $skillList[($i + 1)], $maMinList[$i], $maMinList[($i + 1)], $maSkill);
 		$max = Util::interpolate($skillList[$i], $skillList[($i + 1)], $maMaxList[$i], $maMaxList[($i + 1)], $maSkill);
 		$crit = Util::interpolate($skillList[$i], $skillList[($i + 1)], $maCritList[$i], $maCritList[($i + 1)], $maSkill);
+		// @mago-expect analysis:possibly-invalid-operand
 		$maBaseSpeed = (($maSkill - $skillList[$i]) * ($maFistSpeed[($i + 1)] - $maFistSpeed[$i])) / ($skillList[($i + 1)] - $skillList[$i]) + $maFistSpeed[$i]; // @phpstan-ignore-line
 		$maFistSpeed = round($maBaseSpeed, 2);
 		$dmg = "<highlight>{$min}<end>-<highlight>{$max}<end> (<highlight>{$crit}<end>)";
@@ -794,7 +795,7 @@ class SkillsController extends ModuleInstance {
 	}
 
 	protected function getAggdefBar(float $percent, int $length=50): string {
-		$bar = str_repeat('l', $length);
+		$bar = str_repeat('l', max(0, $length));
 		$markerPos = (int)round($percent / 100 * $length, 0);
 		$leftBar   = substr($bar, 0, $markerPos);
 		$rightBar  = substr($bar, $markerPos + 1);

@@ -113,8 +113,6 @@ class OnlinePlayer extends Player {
 
 		/**
 		 * @psalm-suppress MixedArgument
-		 *
-		 * @mago-ignore analysis:too-few-arguments
 		 */
 		return new static(...$op);
 	}

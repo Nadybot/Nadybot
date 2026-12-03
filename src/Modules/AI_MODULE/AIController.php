@@ -9,7 +9,7 @@ namespace Nadybot\Modules\AI_MODULE;
 use function Safe\json_encode;
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\Http\Client\{BufferedContent, HttpClientBuilder, Request, TimeoutException};
-use AO\Markup\{Content};
+use AO\Markup\Content;
 use BackedEnum;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
@@ -297,7 +297,7 @@ class AIController extends ModuleInstance {
 		if ($completion->choices[0] instanceof ToolCallChoice) {
 			$decoded = Safe::jsonDecodeObj($body);
 			if (
-				// @mago-expect analysis:redundant-type-comparison,redundant-type-comparison,redundant-type-comparison,redundant-type-comparison,redundant-type-comparison
+				// @mago-expect analysis:redundant-type-comparison
 				!property_exists($decoded, 'choices')
 				|| !is_array($decoded->choices)
 				|| count($decoded->choices) === 0

@@ -198,7 +198,7 @@ class NotumWarsController extends ModuleInstance {
 			'gas-new' => '75%',
 			'c-gas-new' => '<red>75%</red>',
 			'details' => '<item id="301560" ql="30">details</item>',
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
+			'site-short' => 'WW 6',
 			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
@@ -226,7 +226,7 @@ class NotumWarsController extends ModuleInstance {
 			'gas-new' => '75%',
 			'c-gas-new' => '<red>75%</red>',
 			'details' => '<item id="301560" ql="30">details</item>',
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
+			'site-short' => 'WW 6',
 			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
@@ -253,7 +253,7 @@ class NotumWarsController extends ModuleInstance {
 			'gas-new' => '25%',
 			'c-gas-new' => '<green>25%</green>',
 			'details' => '<item id="301560" ql="30">details</item>',
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
+			'site-short' => 'WW 6',
 			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
@@ -280,7 +280,7 @@ class NotumWarsController extends ModuleInstance {
 			...Playfield::EXAMPLE_TOKENS,
 
 			'details' => '<item id="301560" ql="30">details</item>',
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
+			'site-short' => 'WW 6',
 			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
@@ -305,7 +305,7 @@ class NotumWarsController extends ModuleInstance {
 			...Playfield::EXAMPLE_TOKENS,
 
 			'details' => '<item id="301560" ql="30">details</item>',
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
+			'site-short' => 'WW 6',
 			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
@@ -330,7 +330,7 @@ class NotumWarsController extends ModuleInstance {
 			...Playfield::EXAMPLE_TOKENS,
 
 			'details' => '<item id="301560" ql="30">details</item>',
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
+			'site-short' => 'WW 6',
 			'c-site-short' => '<neutral>WW 6</neutral>',
 			'tower-action' => 'plant',
 			'tower-type' => 'turret',

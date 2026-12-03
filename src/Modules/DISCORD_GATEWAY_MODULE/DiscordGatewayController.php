@@ -2169,9 +2169,7 @@ class DiscordGatewayController extends ModuleInstance {
 				$this->sessionId = null;
 				return;
 			} catch (WebsocketClosedException $e) {
-				/** @mago-ignore analysis:possibly-invalid-argument */
 				if ($this->canReconnect($e->getCode())) {
-					/** @mago-ignore analysis:possibly-invalid-argument */
 					if (!$this->canResumeSessionAfterClose($e->getCode())) {
 						$this->lastSequenceNumber = null;
 						$this->sessionId = null;

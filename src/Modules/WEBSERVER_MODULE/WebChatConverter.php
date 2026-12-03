@@ -160,7 +160,7 @@ class WebChatConverter extends ModuleInstance {
 			'/^((?:    )+)/m',
 			/** @param string[] $matches */
 			static function (array $matches): string {
-				return str_repeat('<indent />', (int)(strlen($matches[1])/4));
+				return str_repeat('<indent />', max(0, (int)(strlen($matches[1])/4)));
 			},
 			$message
 		);
