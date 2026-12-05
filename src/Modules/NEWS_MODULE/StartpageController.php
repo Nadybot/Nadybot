@@ -7,7 +7,7 @@ use function Amp\Future\await;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
-use AO\Markup\{Build as B, Content};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use Closure;
 use DateInterval;
 use DateTimeZone;
@@ -306,24 +306,24 @@ class StartpageController extends ModuleInstance {
 		foreach ($tiles as $name => $tile) {
 			unset($unusedTiles[$name]);
 		}
-		$blobLines = [];
 		ksort($unusedTiles);
+		$window = B::window('Pick a tile to insert');
+		$numSections = 0;
 		foreach ($unusedTiles as $name => $tile) {
-			$pickLink = Text::makeChatcmd('pick this', "/tell <myname> startpage pick {$pos} {$name}");
-			$line = "<header2>{$name} [{$pickLink}]<end>\n".
-				'<tab>' . implode("\n<tab>", explode("\n", $tile->description)) . "\n";
-			if (isset($tile->example)) {
-				$line .= "\n<tab>| " . implode("\n<tab>| ", explode("\n", $tile->example)) . "\n";
-			}
-			$blobLines []= $line;
+			$window->add(B::section(
+				B::text($name, ' [', B::cmd("startpage pick {$pos} {$name}", 'pick this'), ']'),
+				$tile->description,
+				isset($tile->example)
+					? B::quote($this->markup->document($tile->example))
+					: null,
+			));
+			$numSections++;
 		}
-		if (!count($blobLines)) {
-			$context->reply("You already assigned positions to all tiles.\n");
+		if ($numSections === 0) {
+			$context->reply('You already assigned positions to all tiles.');
 			return;
 		}
-		$blob = implode("\n", $blobLines);
-		$msg = Text::makeBlob('Pick a tile to insert', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the description of a tile */
@@ -333,11 +333,14 @@ class StartpageController extends ModuleInstance {
 		$allTiles = $this->getTiles();
 		$tile = $allTiles[$tileName] ?? null;
 		if (!isset($tile)) {
-			$context->reply("There is no tile <highlight>{$tileName}<end>.");
+			$context->reply(B::formatError('There is no tile <strong>{tile}</strong>.', tile: $tileName));
 			return;
 		}
-		$msg = "<highlight>{$tileName}<end>: " . str_replace("\n", ' ', $tile->description);
-		$context->reply($msg);
+		$context->reply(B::format(
+			'<strong>{tile}</strong>: {description}',
+			tile: $tileName,
+			description: str_replace("\n", ' ', $tile->description),
+		));
 	}
 
 	/** Assign &lt;tile name&gt; to position &lt;pos&gt; of the startpage */
@@ -351,12 +354,12 @@ class StartpageController extends ModuleInstance {
 	): void {
 		$currentTiles = $this->getActiveLayout();
 		if (isset($currentTiles[$tileName])) {
-			$context->reply('You already assigned a position to this tile.');
+			$context->reply(B::formatError('You already assigned a position to this tile.'));
 			return;
 		}
 		$allTiles = $this->getTiles();
 		if (!isset($allTiles[$tileName])) {
-			$context->reply("There is no tile <highlight>{$tileName}<end>.");
+			$context->reply(B::formatError('There is no tile <strong>{tile}</strong>.', tile: $tileName));
 			return;
 		}
 
@@ -377,19 +380,25 @@ class StartpageController extends ModuleInstance {
 	): void {
 		$currentTiles = $this->getActiveLayout();
 		if (!isset($currentTiles[$tileName])) {
-			$context->reply("<highlight>{$tileName}<end> is currently not on your startpage.");
+			$context->reply(B::formatError(
+				'<strong>{tile}</strong> is currently not on your startpage.',
+				tile: $tileName
+			));
 			return;
 		}
 		$delta = (strtolower($direction) === 'up') ? -1 : 1;
 		$tileKeys = array_keys($currentTiles);
 		$oldPos = array_search($tileName, $tileKeys, true);
 		if ($oldPos === false) {
-			$context->reply("<highlight>{$tileName}<end> is currently not on your startpage.");
+			$context->reply(B::formatError(
+				'<strong>{tile}</strong> is currently not on your startpage.',
+				tile: $tileName
+			));
 			return;
 		}
 		$newPos = $oldPos + $delta;
 		if ($newPos < 0 || $newPos >= count($tileKeys)) {
-			$context->reply("Cannot move <highlight>{$tileName}<end> further.");
+			$context->reply(B::formatError('Cannot move <strong>{tile}</strong> further.', tile: $tileName));
 			return;
 		}
 		$toMove = $tileKeys[$newPos];
@@ -410,7 +419,7 @@ class StartpageController extends ModuleInstance {
 	): void {
 		$currentTiles = $this->getActiveLayout();
 		if (!isset($currentTiles[$tileName])) {
-			$context->reply("<highlight>{$tileName}<end> is currently not used.");
+			$context->reply(B::formatError('<strong>{tile}</strong> is currently not used.', tile: $tileName));
 			return;
 		}
 		unset($currentTiles[$tileName]);
@@ -534,54 +543,69 @@ class StartpageController extends ModuleInstance {
 	protected function showStartpageLayout(CmdContext $context, bool $changed): void {
 		$tiles = $this->getActiveLayout();
 		if (!count($tiles)) {
-			$context->reply('The current startpage is empty. Use <highlight><symbol>startpage pick 0<end> to get started.');
+			$context->reply(B::format(
+				'The current startpage is empty. Use {cmd} to get started.',
+				cmd: B::cmd('startpage pick 0'),
+			));
 			return;
 		}
-		$blob = $this->renderLayout($tiles);
-		if ($changed) {
-			$msg = Text::makeBlob('New startpage layout', $blob);
-		} else {
-			$msg = Text::makeBlob('Current startpage layout', $blob);
-		}
-		$context->reply($msg);
-	}
-
-	protected function getInsertLine(int $num): string {
-		return '<tab><black>0 - <end>['.
-			Text::makeChatcmd('insert new', "/tell <myname> startpage pick {$num}").
-			"]\n";
+		$window = B::window($changed ? 'New startpage layout' : 'Current startpage layout');
+		$window->add($this->renderLayout($tiles));
+		$context->reply($window->asDocument());
 	}
 
 	/** @param iterable<string,NewsTile> $tiles */
-	protected function renderLayout(iterable $tiles): string {
-		$blobLines = [];
+	protected function renderLayout(iterable $tiles): Document {
+		$rows = [$this->getInsertLine(0)];
 		$i = 0;
 		$tiles = new Collection($tiles);
 		foreach ($tiles as $name => $tile) {
-			$blobLines []= $this->getInsertLine($i);
-			$descrLink = Text::makeChatcmd('details', "/tell <myname> startpage describe {$name}");
-			$remLink = Text::makeChatcmd('delete', "/tell <myname> startpage rem {$name}");
-			$moveUpLink = '<black>[up]<end>';
-			$moveDownLink = '<black>[down]<end>';
-			if ($i > 0) {
-				$moveUpLink = '[' . Text::makeChatcmd('up', "/tell <myname> startpage move {$name} up") . ']';
-			}
-			if ($i < count($tiles) - 1) {
-				$moveDownLink = '[' . Text::makeChatcmd('down', "/tell <myname> startpage move {$name} down") . ']';
-			}
-			$line = '<tab>' . Text::alignNumber($i+1, strlen((string)count($tiles))).
-				" - {$moveUpLink} {$moveDownLink}   <highlight>{$name}<end> [{$descrLink}] [{$remLink}]\n";
-			$blobLines []= $line;
+			$rows []= $this->layoutRow($i, $name, $tiles->count());
 			$i++;
 		}
-		$blobLines []= $this->getInsertLine($i);
-		$intro = "This is the order in which the individual tiles will be displayed.\n".
-			"You can move the tiles up and down to re-arrange them, or you can\n".
-			"delete those which you no longer want.\n".
-			'Use [insert new] to add a new tile at the chosen position.';
-		return "{$intro}\n\n".
-			"<header2>Your layout<end>\n\n".
-			implode("\n", $blobLines). "\n\n\n".
-			'[' . Text::makeChatcmd('preview', '/tell <myname> start') . ']';
+		$rows []= $this->getInsertLine($i);
+		return B::document(
+			B::p(
+				'This is the order in which the individual tiles will be displayed.',
+				B::br(),
+				'You can move the tiles up and down to re-arrange them, or you can',
+				B::br(),
+				'delete those which you no longer want.',
+				B::br(),
+				'Use [insert new] to add a new tile at the chosen position.',
+			),
+			B::section('Your layout', B::indent(B::join($rows, B::br()))),
+			B::p('[', B::cmd('start', 'preview'), ']'),
+		);
+	}
+
+	/** The first line of the layout editor, adding a new tile at the end */
+	private function getInsertLine(int $num): InlineContent {
+		return B::text(B::black("{$num} - "), '[', B::cmd("startpage pick {$num}", 'insert new'), ']');
+	}
+
+	/** One row of the layout editor: position, move links and the tile with its actions */
+	private function layoutRow(int $i, string $name, int $tileCount): InlineContent {
+		$upLink = ($i > 0)
+			? B::cmd("startpage move {$name} up", 'up')
+			: B::cmd(command: null, unavailable: true, label: '[up]');
+		$downLink = ($i < $tileCount - 1)
+			? B::cmd("startpage move {$name} down", 'down')
+			: B::cmd(command: null, unavailable: true, label: '[down]');
+		return B::text(
+			Text::alignNumber($i + 1, strlen((string)$tileCount)),
+			' - ',
+			$upLink,
+			' ',
+			$downLink,
+			'   ',
+			B::strong($name),
+			' [',
+			B::cmd("startpage describe {$name}", 'details'),
+			']',
+			' [',
+			B::cmd("startpage rem {$name}", 'delete'),
+			']',
+		);
 	}
 }
