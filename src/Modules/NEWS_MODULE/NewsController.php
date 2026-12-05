@@ -154,7 +154,7 @@ class NewsController extends ModuleInstance {
 					'<yellow>NEWS:</yellow> <strong>{news}</strong><br/>By {name} ({date})',
 					news: $latestNews->news,
 					name: $latestNews->name,
-					date: B::date($latestNews->time),
+					date: B::datetime($latestNews->time),
 				),
 				' ',
 				$window->link('more'),
@@ -512,7 +512,7 @@ class NewsController extends ModuleInstance {
 			$firstLine = explode("\n", $news->news)[0];
 			$firstWords = array_slice(Safe::pregSplit("/\s+/", $firstLine), 0, 5);
 			$lines []= B::text(
-				B::strong(B::date($news->time)),
+				B::strong(B::datetime($news->time)),
 				': ',
 				implode(' ', $firstWords),
 				'...',
@@ -564,7 +564,7 @@ class NewsController extends ModuleInstance {
 		}
 		$line []= $item->confirmed ? B::grey($item->news) : B::strong($item->news);
 		$line []= B::br();
-		$line []= B::text('By ', $item->name, ' ', B::date($item->time));
+		$line []= B::text('By ', $item->name, ' ', B::datetime($item->time));
 		$line []= B::text(' [', B::cmd("news rem {$item->id}", 'remove'), ']');
 		$pinAction = $item->sticky ? 'unpin' : 'pin';
 		$line []= B::text(' [', B::cmd("news {$pinAction} {$item->id}", $pinAction), ']');

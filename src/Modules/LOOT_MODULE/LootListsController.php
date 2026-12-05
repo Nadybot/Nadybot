@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\LOOT_MODULE;
 
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -13,8 +14,6 @@ use Nadybot\Core\{
 	DB,
 	ModuleInstance,
 	Nadybot,
-	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\{
@@ -215,13 +214,14 @@ class LootListsController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('alb')]
 	public function albCommand(CmdContext $context): void {
-		$blob = $this->findRaidLoot('Albtraum', 'Crystals & Crystalised Memories', $context);
-		$blob .= $this->findRaidLoot('Albtraum', 'Ancients', $context);
-		$blob .= $this->findRaidLoot('Albtraum', 'Samples', $context);
-		$blob .= $this->findRaidLoot('Albtraum', 'Rings and Preservation Units', $context);
-		$blob .= $this->findRaidLoot('Albtraum', 'Pocket Boss Crystals', $context);
-		$msg = Text::makeBlob('Albtraum Loot', $blob);
-		$context->reply($msg);
+		$window = B::window('Albtraum Loot')->add(
+			$this->findRaidLoot('Albtraum', 'Crystals & Crystalised Memories', $context),
+			$this->findRaidLoot('Albtraum', 'Ancients', $context),
+			$this->findRaidLoot('Albtraum', 'Samples', $context),
+			$this->findRaidLoot('Albtraum', 'Rings and Preservation Units', $context),
+			$this->findRaidLoot('Albtraum', 'Pocket Boss Crystals', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -232,10 +232,11 @@ class LootListsController extends ModuleInstance {
 	#[NCA\HandlesCommand('db1')]
 	#[NCA\Help\Group('loot-db')]
 	public function db1Command(CmdContext $context): void {
-		$blob = $this->findRaidLoot('DustBrigade', 'Armor', $context);
-		$blob .= $this->findRaidLoot('DustBrigade', 'DB1', $context);
-		$msg = Text::makeBlob('DB1 Loot', $blob);
-		$context->reply($msg);
+		$window = B::window('DB1 Loot')->add(
+			$this->findRaidLoot('DustBrigade', 'Armor', $context),
+			$this->findRaidLoot('DustBrigade', 'DB1', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -246,10 +247,11 @@ class LootListsController extends ModuleInstance {
 	#[NCA\HandlesCommand('db2')]
 	#[NCA\Help\Group('loot-db')]
 	public function db2Command(CmdContext $context): void {
-		$blob = $this->findRaidLoot('DustBrigade', 'Armor', $context);
-		$blob .= $this->findRaidLoot('DustBrigade', 'DB2', $context);
-		$msg = Text::makeBlob('DB2 Loot', $blob);
-		$context->reply($msg);
+		$window = B::window('DB2 Loot')->add(
+			$this->findRaidLoot('DustBrigade', 'Armor', $context),
+			$this->findRaidLoot('DustBrigade', 'DB2', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -260,9 +262,10 @@ class LootListsController extends ModuleInstance {
 	#[NCA\HandlesCommand('db3')]
 	#[NCA\Help\Group('loot-db')]
 	public function db3Command(CmdContext $context): void {
-		$blob = $this->findRaidLoot('DustBrigade', 'DB3', $context);
-		$msg = Text::makeBlob('DB3 Loot', $blob);
-		$context->reply($msg);
+		$window = B::window('DB3 Loot')->add(
+			$this->findRaidLoot('DustBrigade', 'DB3', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for Sector 7 */
@@ -270,12 +273,13 @@ class LootListsController extends ModuleInstance {
 	#[NCA\Help\Group('loot-apf')]
 	public function apf7Command(CmdContext $context): void {
 		$raid = 'Sector 7';
-		$blob = $this->findRaidLoot($raid, 'Misc', $context);
-		$blob .= $this->findRaidLoot($raid, 'NCU', $context);
-		$blob .= $this->findRaidLoot($raid, 'Weapons', $context);
-		$blob .= $this->findRaidLoot($raid, 'Viralbots', $context);
-		$msg = Text::makeBlob("{$raid} Loot", $blob);
-		$context->reply($msg);
+		$window = B::window("{$raid} Loot")->add(
+			$this->findRaidLoot($raid, 'Misc', $context),
+			$this->findRaidLoot($raid, 'NCU', $context),
+			$this->findRaidLoot($raid, 'Weapons', $context),
+			$this->findRaidLoot($raid, 'Viralbots', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Add all loot from Sector 13 to the loot list */
@@ -355,59 +359,29 @@ class LootListsController extends ModuleInstance {
 	#[NCA\Help\Group('loot-apf')]
 	public function apfThirteenCommand(CmdContext $context, #[Str('13')] string $sector): void {
 		$itemlink = $this->getApfItems();
-		$list = '';
-		// CRU
-		$list .= Text::makeImage(257_196) . "\n";
-		$list .= "Name: {$itemlink['ICE']}\n";
-		$list .= "Purpose: {$itemlink['ICEU']}\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield 5 times from the Boss.<end>\n\n";
-
-		// Token Credit Items
-		$list .= Text::makeImage(218_775) . "\n";
-		$list .= "Name: {$itemlink['KBAP']}\n";
-		$list .= Text::makeImage(218_758) . "\n";
-		$list .= "Name: {$itemlink['KVPU']}\n";
-		$list .= Text::makeImage(218_768) . "\n";
-		$list .= "Name: {$itemlink['KRI']}\n";
-		$list .= 'Purpose: '.
-			"<highlight>Kyr'Ozch Rank Identification, ".
-			"Kyr'Ozch Video Processing Unit ".
-			"and Kyr'Ozch Battlesuit Audio Processor ".
-			'can be traded at your faction vendor at the Alien Playfield Bar '.
-			"for Tokens or Credits.<end>\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield from the Boss (one from each type).<end>\n\n";
-
-		// Token Board
-		$list .= Text::makeImage(230_855) . "\n";
-		$list .= "Name: {$itemlink['BOARD']}\n";
-		$list .= "Purpose: - {$itemlink['OTAE']}\n";
-		$list .= "<tab><tab>     - {$itemlink['CMP']}\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield from the Boss.<end>\n\n";
-
-		// Action Probability Estimator
-		$list .= Text::makeImage(203_502) . "\n";
-		$list .= "Name: {$itemlink['APE']}\n";
-		$list .= "Purpose: - {$itemlink['EMCH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['CKCNH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['SKCGH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['BCOH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['GCCH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['HCSH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['OCPH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['SCMH']}\n";
-		$list .= "<tab><tab>     - {$itemlink['YCSH']}\n\n";
-
-		// Dynamic Gas Redistribution Valves
-		$list .= Text::makeImage(205_508) . "\n";
-		$list .= "Name: {$itemlink['DGRV']}\n";
-		$list .= "Purpose: - {$itemlink['HLOA']}\n";
-		$list .= "<tab><tab>     - {$itemlink['SKR2']}\n";
-		$list .= "<tab><tab>     - {$itemlink['SKR3']}\n";
-		$list .= "<tab><tab>     - {$itemlink['ASC']}\n\n";
-
-		$msg = Text::makeBlob("Loot table for sector {$sector}", $list);
-
-		$context->reply($msg);
+		$window = B::window("Loot table for sector {$sector}")->add(
+			$this->apfCommonItems('Drops on all Alien Playfield from the Boss (one from each type).'),
+			// Action Probability Estimator
+			B::p(B::img('rdb:203502'), B::br(), 'Name: ', $itemlink['APE'], B::br(), 'Purpose:'),
+			B::ul()
+				->addItem($itemlink['EMCH'])
+				->addItem($itemlink['CKCNH'])
+				->addItem($itemlink['SKCGH'])
+				->addItem($itemlink['BCOH'])
+				->addItem($itemlink['GCCH'])
+				->addItem($itemlink['HCSH'])
+				->addItem($itemlink['OCPH'])
+				->addItem($itemlink['SCMH'])
+				->addItem($itemlink['YCSH']),
+			// Dynamic Gas Redistribution Valves
+			B::p(B::img('rdb:205508'), B::br(), 'Name: ', $itemlink['DGRV'], B::br(), 'Purpose:'),
+			B::ul()
+				->addItem($itemlink['HLOA'])
+				->addItem($itemlink['SKR2'])
+				->addItem($itemlink['SKR3'])
+				->addItem($itemlink['ASC']),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for Sector 28 */
@@ -415,52 +389,20 @@ class LootListsController extends ModuleInstance {
 	#[NCA\Help\Group('loot-apf')]
 	public function apfTwentyEightCommand(CmdContext $context, #[Str('28')] string $sector): void {
 		$itemlink = $this->getApfItems();
-		$list = '';
-		// CRU
-		$list .= Text::makeImage(257_196) . "\n";
-		$list .= "Name: {$itemlink['ICE']}\n";
-		$list .= "Purpose: {$itemlink['ICEU']}\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield 5 times from the Boss.<end>\n\n";
-
-		// Token Credit Items
-		$list .= Text::makeImage(218_775) . "\n";
-		$list .= "Name: {$itemlink['KBAP']}\n";
-		$list .= Text::makeImage(218_758) . "\n";
-		$list .= "Name: {$itemlink['KVPU']}\n";
-		$list .= Text::makeImage(218_768) . "\n";
-		$list .= "Name: {$itemlink['KRI']}\n";
-		$list .= 'Purpose: '.
-			"<highlight>Kyr'Ozch Rank Identification, ".
-			"Kyr'Ozch Video Processing Unit ".
-			"and Kyr'Ozch Battlesuit Audio Processor ".
-			'can be traded at your faction vendor at the Alien Playfield Bar '.
-			"for Tokens or Credits.<end>\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfields from the Boss (one from each type).<end>\n\n";
-
-		// Token Board
-		$list .= Text::makeImage(230_855) . "\n";
-		$list .= "Name: {$itemlink['BOARD']}\n";
-		$list .= "Purpose: - {$itemlink['OTAE']}\n";
-		$list .= "<tab><tab>     - {$itemlink['CMP']}\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield from the Boss.<end>\n\n";
-
-		// APF Belt
-		$list .= Text::makeImage(11_618) . "\n";
-		$list .= "Name: {$itemlink['IAPU']}\n";
-		$list .= "Purpose: - {$itemlink['HVBCP']}\n\n";
-
-		// Notum coil
-		$list .= Text::makeImage(257_195) . "\n";
-		$list .= "Name: {$itemlink['NAC']}\n";
-		$list .= "Purpose: - {$itemlink['TAHSC']}\n";
-		$list .= "<tab><tab>     - {$itemlink['ONC']}\n";
-		$list .= "<tab><tab>     - {$itemlink['AKC12']}\n";
-		$list .= "<tab><tab>     - {$itemlink['AKC13']}\n";
-		$list .= "<tab><tab>     - {$itemlink['AKC5']}\n\n";
-
-		$msg = Text::makeBlob("Loot table for sector {$sector}", $list);
-
-		$context->reply($msg);
+		$window = B::window("Loot table for sector {$sector}")->add(
+			$this->apfCommonItems('Drops on all Alien Playfields from the Boss (one from each type).'),
+			// APF Belt
+			B::p(B::img('rdb:11618'), B::br(), 'Name: ', $itemlink['IAPU'], B::br(), 'Purpose: - ', $itemlink['HVBCP']),
+			// Notum coil
+			B::p(B::img('rdb:257195'), B::br(), 'Name: ', $itemlink['NAC'], B::br(), 'Purpose:'),
+			B::ul()
+				->addItem($itemlink['TAHSC'])
+				->addItem($itemlink['ONC'])
+				->addItem($itemlink['AKC12'])
+				->addItem($itemlink['AKC13'])
+				->addItem($itemlink['AKC5']),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for Sector 35 */
@@ -468,53 +410,22 @@ class LootListsController extends ModuleInstance {
 	#[NCA\Help\Group('loot-apf')]
 	public function apfThirtyFiveCommand(CmdContext $context, #[Str('35')] string $sector): void {
 		$itemlink = $this->getApfItems();
-		$list = '';
-
-		// CRU
-		$list .= Text::makeImage(257_196) . "\n";
-		$list .= "Name: {$itemlink['ICE']}\n";
-		$list .= "Purpose: {$itemlink['ICEU']}\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield 5 times from the Boss.<end>\n\n";
-
-		// Token Credit Items
-		$list .= Text::makeImage(218_775) . "\n";
-		$list .= "Name: {$itemlink['KBAP']}\n";
-		$list .= Text::makeImage(218_758) . "\n";
-		$list .= "Name: {$itemlink['KVPU']}\n";
-		$list .= Text::makeImage(218_768) . "\n";
-		$list .= "Name: {$itemlink['KRI']}\n";
-		$list .= 'Purpose: '.
-			"<highlight>Kyr'Ozch Rank Identification, ".
-			"Kyr'Ozch Video Processing Unit ".
-			"and Kyr'Ozch Battlesuit Audio Processor ".
-			'can be traded at your faction vendor at the Alien Playfield Bar '.
-			"for Tokens or Credits.<end>\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield from the Boss (one from each type).<end>\n\n";
-
-		// Token Board
-		$list .= Text::makeImage(230_855) . "\n";
-		$list .= "Name:{$itemlink['BOARD']}\n";
-		$list .= "Purpose: - {$itemlink['OTAE']}\n";
-		$list .= "<tab><tab>     - {$itemlink['CMP']}\n";
-		$list .= "Note: <highlight>Drops on all Alien Playfield from the Boss.<end>\n\n";
-
-		// Energy Redistribution Unit
-		$list .= Text::makeImage(257_197) . "\n";
-		$list .= "Name: {$itemlink['ERU']}\n";
-		$list .= "Purpose: - {$itemlink['BOB']}\n";
-		$list .= "<tab><tab>     - {$itemlink['DVLPR']}\n";
-		$list .= "<tab><tab>     - {$itemlink['VNGW']}\n\n";
-
-		// Visible Light Remodulation Device
-		$list .= Text::makeImage(235_270) . "\n";
-		$list .= "Name: {$itemlink['VLRD']}\n";
-		$list .= "Purpose: - {$itemlink['DVRPR']}\n";
-		$list .= "<tab><tab>     - {$itemlink['SSSS']}\n";
-		$list .= "<tab><tab>     - {$itemlink['EPP']}\n\n";
-
-		$msg = Text::makeBlob("Loot table for sector {$sector}", $list);
-
-		$context->reply($msg);
+		$window = B::window("Loot table for sector {$sector}")->add(
+			$this->apfCommonItems('Drops on all Alien Playfield from the Boss (one from each type).'),
+			// Energy Redistribution Unit
+			B::p(B::img('rdb:257197'), B::br(), 'Name: ', $itemlink['ERU'], B::br(), 'Purpose:'),
+			B::ul()
+				->addItem($itemlink['BOB'])
+				->addItem($itemlink['DVLPR'])
+				->addItem($itemlink['VNGW']),
+			// Visible Light Remodulation Device
+			B::p(B::img('rdb:235270'), B::br(), 'Name: ', $itemlink['VLRD'], B::br(), 'Purpose:'),
+			B::ul()
+				->addItem($itemlink['DVRPR'])
+				->addItem($itemlink['SSSS'])
+				->addItem($itemlink['EPP']),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for Sector 42 */
@@ -526,21 +437,23 @@ class LootListsController extends ModuleInstance {
 		#[StrChoice('west', 'north', 'east', 'boss')] string $side,
 	): void {
 		$key = 'Sector 42 ' . ucfirst(strtolower($side));
-		$blob = $this->findRaidLoot('APF', $key, $context);
-		$msg = Text::makeBlob("{$key} Loot", $blob);
-		$context->reply($msg);
+		$window = B::window("{$key} Loot")->add(
+			$this->findRaidLoot('APF', $key, $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the full Beast loot */
 	#[NCA\HandlesCommand('beast')]
 	#[NCA\Help\Group('loot-pande')]
 	public function beastCommand(CmdContext $context): void {
-		$blob = $this->findRaidLoot('Pande', 'Beast Armor', $context);
-		$blob .= $this->findRaidLoot('Pande', 'Beast Weapons', $context);
-		$blob .= $this->findRaidLoot('Pande', 'Stars', $context);
-		$blob .= $this->findRaidLoot('Pande', 'Shadowbreeds', $context);
-		$msg = Text::makeBlob('Beast Loot', $blob);
-		$context->reply($msg);
+		$window = B::window('Beast Loot')->add(
+			$this->findRaidLoot('Pande', 'Beast Armor', $context),
+			$this->findRaidLoot('Pande', 'Beast Weapons', $context),
+			$this->findRaidLoot('Pande', 'Stars', $context),
+			$this->findRaidLoot('Pande', 'Shadowbreeds', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -559,24 +472,22 @@ class LootListsController extends ModuleInstance {
 	public function pandeSubCommand(CmdContext $context, string $mob): void {
 		$msg = $this->getPandemoniumLoot('Pande', $mob, $context);
 		if (!isset($msg)) {
-			$context->reply("No loot found for <highlight>{$mob}<end>.");
+			$context->reply(B::formatError('No loot found for <strong>{mob}</strong>.', mob: $mob));
 			return;
 		}
 		$context->reply($msg);
 	}
 
-	public function getPandemoniumLoot(string $raid, string $category, CmdContext $context): ?string {
+	public function getPandemoniumLoot(string $raid, string $category, CmdContext $context): ?Document {
 		$category = ucwords(strtolower($category));
 		try {
-			$blob = $this->findRaidLoot($raid, $category, $context);
-		} catch (Exception $e) {
+			$loot = $this->findRaidLoot($raid, $category, $context);
+		} catch (Exception) {
 			return null;
 		}
-		if ($blob === '') {
-			return null;
-		}
-		$blob .= "\n\nPande Loot By Marinerecon (RK2)";
-		return Text::makeBlob("{$raid} \"{$category}\" Loot", $blob);
+		return B::window("{$raid} \"{$category}\" Loot")
+			->add($loot, B::footer('Pande Loot By Marinerecon (RK2)'))
+			->asDocument();
 	}
 
 	/**
@@ -587,37 +498,41 @@ class LootListsController extends ModuleInstance {
 	#[NCA\HandlesCommand('pande')]
 	#[NCA\Help\Group('loot-pande')]
 	public function pandeCommand(CmdContext $context): void {
-		$list  = '<header2>The Beast<end>';
-		$list .= "\n<tab>".Text::makeChatcmd('All Beast Loot (long)', '/tell <myname> beast');
-		$list .= "\n<tab>".Text::makeChatcmd('Beast Armor', '/tell <myname> beastarmor');
-		$list .= "\n<tab>".Text::makeChatcmd('Beast Weapons', '/tell <myname> beastweaps');
-		$list .= "\n<tab>".Text::makeChatcmd('Beast Stars', '/tell <myname> beaststars');
-		$list .= "\n\n<header2>The Night Heart<end>";
-		$list .= "\n<tab>".Text::makeChatcmd('TNH', '/tell <myname> tnh');
-		$list .= "\n\n<header2>West Zodiacs<end>";
-		$list .= "\n<tab>".Text::makeChatcmd('Aries', '/tell <myname> aries');
-		$list .= "\n<tab>".Text::makeChatcmd('Leo', '/tell <myname> leo');
-		$list .= "\n<tab>".Text::makeChatcmd('Virgo', '/tell <myname> virgo');
-		$list .= "\n\n<header2>East Zodiacs<end>";
-		$list .= "\n<tab>".Text::makeChatcmd('Aquarius', '/tell <myname> aquarius');
-		$list .= "\n<tab>".Text::makeChatcmd('Cancer', '/tell <myname> cancer');
-		$list .= "\n<tab>".Text::makeChatcmd('Gemini', '/tell <myname> gemini');
-		$list .= "\n<header2>Middle Zodiacs<end>";
-		$list .= "\n<tab>".Text::makeChatcmd('Libra', '/tell <myname> libra');
-		$list .= "\n<tab>".Text::makeChatcmd('Pisces', '/tell <myname> pisces');
-		$list .= "\n<tab>".Text::makeChatcmd('Taurus', '/tell <myname> taurus');
-		$list .= "\n\n<header2>North Zodiacs<end>";
-		$list .= "\n<tab>".Text::makeChatcmd('Capricorn', '/tell <myname> capricorn');
-		$list .= "\n<tab>".Text::makeChatcmd('Sagittarius', '/tell <myname> sagittarius');
-		$list .= "\n<tab>".Text::makeChatcmd('Scorpio', '/tell <myname> scorpio');
-		$list .= "\n\n<header2>Other<end>";
-		$list .= "\n<tab>".Text::makeChatcmd('Shadowbreeds', '/tell <myname> sb');
-		$list .= "\n<tab>".Text::makeChatcmd('Bastion', '/tell <myname> bastion');
-
-		$list .= "\n\nPandemonium Loot By Marinerecon (RK2)";
-
-		$msg = Text::makeBlob('Pandemonium Loot', $list);
-		$context->reply($msg);
+		$window = B::window('Pandemonium Loot')->add(
+			B::section('The Beast', B::p(B::join([
+				B::cmd('beast', 'All Beast Loot (long)'),
+				B::cmd('beastarmor', 'Beast Armor'),
+				B::cmd('beastweaps', 'Beast Weapons'),
+				B::cmd('beaststars', 'Beast Stars'),
+			], B::br()))),
+			B::section('The Night Heart', B::p(B::cmd('tnh', 'TNH'))),
+			B::section('West Zodiacs', B::p(B::join([
+				B::cmd('aries', 'Aries'),
+				B::cmd('leo', 'Leo'),
+				B::cmd('virgo', 'Virgo'),
+			], B::br()))),
+			B::section('East Zodiacs', B::p(B::join([
+				B::cmd('aquarius', 'Aquarius'),
+				B::cmd('cancer', 'Cancer'),
+				B::cmd('gemini', 'Gemini'),
+			], B::br()))),
+			B::section('Middle Zodiacs', B::p(B::join([
+				B::cmd('libra', 'Libra'),
+				B::cmd('pisces', 'Pisces'),
+				B::cmd('taurus', 'Taurus'),
+			], B::br()))),
+			B::section('North Zodiacs', B::p(B::join([
+				B::cmd('capricorn', 'Capricorn'),
+				B::cmd('sagittarius', 'Sagittarius'),
+				B::cmd('scorpio', 'Scorpio'),
+			], B::br()))),
+			B::section('Other', B::p(B::join([
+				B::cmd('sb', 'Shadowbreeds'),
+				B::cmd('bastion', 'Bastion'),
+			], B::br()))),
+			B::footer('Pandemonium Loot By Marinerecon (RK2)'),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -628,11 +543,12 @@ class LootListsController extends ModuleInstance {
 	#[NCA\HandlesCommand('vortexx')]
 	#[NCA\Help\Group('loot-lox')]
 	public function xanVortexxCommand(CmdContext $context): void {
-		$blob = $this->findRaidLoot('Vortexx', 'General', $context);
-		$blob .= $this->findRaidLoot('Vortexx', 'Symbiants', $context);
-		$blob .= $this->findRaidLoot('Vortexx', 'Spirits', $context);
-		$msg = Text::makeBlob('Vortexx loot', $blob);
-		$context->reply($msg);
+		$window = B::window('Vortexx loot')->add(
+			$this->findRaidLoot('Vortexx', 'General', $context),
+			$this->findRaidLoot('Vortexx', 'Symbiants', $context),
+			$this->findRaidLoot('Vortexx', 'Spirits', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -643,11 +559,12 @@ class LootListsController extends ModuleInstance {
 	#[NCA\HandlesCommand('mitaar')]
 	#[NCA\Help\Group('loot-lox')]
 	public function xanMitaarCommand(CmdContext $context): void {
-		$blob = $this->findRaidLoot('Mitaar', 'General', $context);
-		$blob .= $this->findRaidLoot('Mitaar', 'Symbiants', $context);
-		$blob .= $this->findRaidLoot('Mitaar', 'Spirits', $context);
-		$msg = Text::makeBlob('Mitaar loot', $blob);
-		$context->reply($msg);
+		$window = B::window('Mitaar loot')->add(
+			$this->findRaidLoot('Mitaar', 'General', $context),
+			$this->findRaidLoot('Mitaar', 'Symbiants', $context),
+			$this->findRaidLoot('Mitaar', 'Spirits', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -658,81 +575,231 @@ class LootListsController extends ModuleInstance {
 	#[NCA\HandlesCommand('12m')]
 	#[NCA\Help\Group('loot-lox')]
 	public function xan12mCommand(CmdContext $context): void {
-		$blob = $this->findRaidLoot('12Man', 'General', $context);
-		$blob .= $this->findRaidLoot('12Man', 'Symbiants', $context);
-		$blob .= $this->findRaidLoot('12Man', 'Spirits', $context);
-		$blob .= $this->findRaidLoot('12Man', 'Profession Gems', $context);
-		$msg = Text::makeBlob('12-Man loot', $blob);
-		$context->reply($msg);
+		$window = B::window('12-Man loot')->add(
+			$this->findRaidLoot('12Man', 'General', $context),
+			$this->findRaidLoot('12Man', 'Symbiants', $context),
+			$this->findRaidLoot('12Man', 'Spirits', $context),
+			$this->findRaidLoot('12Man', 'Profession Gems', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for the Pyramid of Home */
 	#[NCA\HandlesCommand('poh')]
 	public function pohCommand(CmdContext $context): void {
-		$blob = $this->findRaidLoot('Pyramid of Home', 'General', $context);
-		$blob .= $this->findRaidLoot('Pyramid of Home', 'HUD/NCU', $context);
-		$blob .= $this->findRaidLoot('Pyramid of Home', 'Weapons', $context);
-		$msg = Text::makeBlob('Pyramid of Home Loot', $blob);
-
-		$context->reply($msg);
+		$window = B::window('Pyramid of Home Loot')->add(
+			$this->findRaidLoot('Pyramid of Home', 'General', $context),
+			$this->findRaidLoot('Pyramid of Home', 'HUD/NCU', $context),
+			$this->findRaidLoot('Pyramid of Home', 'Weapons', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for the 201+ Temple of Three Winds */
 	#[NCA\HandlesCommand('totw')]
 	public function totwCommand(CmdContext $context): void {
-		$blob = $this->findRaidLoot('Temple of the Three Winds', 'Armor', $context);
-		$blob .= $this->findRaidLoot('Temple of the Three Winds', 'Symbiants', $context);
-		$blob .= $this->findRaidLoot('Temple of the Three Winds', 'Misc', $context);
-		$blob .= $this->findRaidLoot('Temple of the Three Winds', 'NCU', $context);
-		$blob .= $this->findRaidLoot('Temple of the Three Winds', 'Weapons', $context);
-		$blob .= $this->findRaidLoot('Temple of the Three Winds', 'Rings', $context);
-		$msg = Text::makeBlob('Temple of the Three Winds Loot', $blob);
-
-		$context->reply($msg);
+		$window = B::window('Temple of the Three Winds Loot')->add(
+			$this->findRaidLoot('Temple of the Three Winds', 'Armor', $context),
+			$this->findRaidLoot('Temple of the Three Winds', 'Symbiants', $context),
+			$this->findRaidLoot('Temple of the Three Winds', 'Misc', $context),
+			$this->findRaidLoot('Temple of the Three Winds', 'NCU', $context),
+			$this->findRaidLoot('Temple of the Three Winds', 'Weapons', $context),
+			$this->findRaidLoot('Temple of the Three Winds', 'Rings', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for the 201+ Condemned Subway */
 	#[NCA\HandlesCommand('subway')]
 	public function subwayCommand(CmdContext $context): void {
-		$blob  = $this->findRaidLoot('Subway', 'Armor', $context);
-		$blob .= $this->findRaidLoot('Subway', 'Weapons', $context);
-		$blob .= $this->findRaidLoot('Subway', 'Belt', $context);
-		$blob .= $this->findRaidLoot('Subway', 'Rings', $context);
-		$blob .= $this->findRaidLoot('Subway', 'HUD/Utils', $context);
-		$msg = Text::makeBlob('Subway Loot', $blob);
-
-		$context->reply($msg);
+		$window = B::window('Subway Loot')->add(
+			$this->findRaidLoot('Subway', 'Armor', $context),
+			$this->findRaidLoot('Subway', 'Weapons', $context),
+			$this->findRaidLoot('Subway', 'Belt', $context),
+			$this->findRaidLoot('Subway', 'Rings', $context),
+			$this->findRaidLoot('Subway', 'HUD/Utils', $context),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the loot list for Halloween */
 	#[NCA\HandlesCommand('halloween')]
 	public function halloweenCommand(CmdContext $context): void {
-		$guph = "Griefing Uncle Pumpkin-Heads can be found at the following locations:\n".
-			'<tab>- Level <black>0<end>10-<black>0<end>50: '.
-			Text::makeChatcmd('Holes in the Wall', '/waypoint 504 306 791') . "\n".
-			'<tab>- Level <black>0<end>50-100: '.
-			Text::makeChatcmd('Stret West Bank', '/waypoint 1411 1428 790') . "\n".
-			'<tab>- Level 100-150: '.
-			Text::makeChatcmd('2HO east of the grid', '/waypoint 850 1460 635') . "\n".
-			'<tab>- Level 125-180: '.
-			Text::makeChatcmd('4 Holes at the ferry', '/waypoint 1960 942 760') . "\n".
-			'<tab>- Level 150-200: '.
-			Text::makeChatcmd('Upper Stret East Bank', '/waypoint 1770 2391 650') . "\n".
-			'<tab>- Level 200-250: '.
-			Text::makeChatcmd('Broken Shores along the river', '/waypoint 1266 1889 665') . "\n".
-			"<tab>- Level <black>00<end>1-300: Notum Mining Area\n";
-		$blob = Safe::pregReplace("/(<header2>.*?<end>\n)/", "$1\n{$guph}", $this->findRaidLoot('Halloween', 'Griefing Uncle Pumpkin-Head', $context));
-		$blob .= "\n<pagebreak><header2>Ganking Uncle Pumpkin-Head<end>\n\n".
-			"They drop the same loot as the GUPHs, but have a higher chance to drop the rare items.\n";
-		$huph = 'They are only spawned by ARKs on Halloween events '.
-			"and cannot be found anywhere else.\n";
-		$blob .= Safe::pregReplace("/(<header2>.*?<end>\n)/", "<pagebreak>$1\n{$huph}", $this->findRaidLoot('Halloween', 'Harvesting Uncle Pumpkin-Head', $context));
-		$blob .= $this->findRaidLoot('Halloween', 'Solo Instance', $context);
-		$msg = Text::makeBlob('Halloween loot', $blob);
-		$context->reply($msg);
+		$blocks = [
+			B::pagebreak(),
+			B::h2('Griefing Uncle Pumpkin-Head'),
+			B::p('Griefing Uncle Pumpkin-Heads can be found at the following locations:'),
+			$this->guphLocations(),
+		];
+		array_push($blocks, ...$this->getLootLines('Halloween', 'Griefing Uncle Pumpkin-Head', $context));
+		array_push(
+			$blocks,
+			B::pagebreak(),
+			B::h2('Ganking Uncle Pumpkin-Head'),
+			B::p('They drop the same loot as the GUPHs, but have a higher chance to drop the rare items.'),
+			B::pagebreak(),
+			B::h2('Harvesting Uncle Pumpkin-Head'),
+			B::p('They are only spawned by ARKs on Halloween events and cannot be found anywhere else.'),
+		);
+		array_push($blocks, ...$this->getLootLines('Halloween', 'Harvesting Uncle Pumpkin-Head', $context));
+		$blocks []= $this->findRaidLoot('Halloween', 'Solo Instance', $context);
+		$window = B::window('Halloween loot')->add(...$blocks);
+		$context->reply($window->asDocument());
 	}
 
-	public function findRaidLoot(string $raid, string $category, CmdContext $context): string {
+	/**
+	 * Show the LoX bosses and what symbiants they drop
+	 *
+	 * @author Nadyita
+	 */
+	#[NCA\HandlesCommand('lox')]
+	#[NCA\Help\Group('loot-lox')]
+	public function loxCommand(CmdContext $context): void {
+		$window = B::window('LoX Hub Loot')->add(
+			B::section(B::cmd('vortexx', 'Ground Chief Vortexx'), B::ul()
+				->addItem('Eye')
+				->addItem('Left Arm')
+				->addItem('Right Wrist')
+				->addItem('Waist')),
+			B::section(B::cmd('12m', 'The Xan (aka 12-man)'), B::ul()
+				->addItem('Ear')
+				->addItem('Right Arm')
+				->addItem('Right Hand')
+				->addItem('Thigh')
+				->addItem('Feet')),
+			B::section(B::cmd('mitaar', 'The Alien Threat (aka Mitaar)'), B::ul()
+				->addItem('Brain')
+				->addItem('Chest')
+				->addItem('Left Wrist')
+				->addItem('Left Hand')),
+		);
+		$context->reply($window->asDocument());
+	}
+
+	/** The loot of one raid category: pagebreak, heading and one paragraph per item */
+	public function findRaidLoot(string $raid, string $category, CmdContext $context): Document {
+		return B::document(
+			B::pagebreak(),
+			B::h2($category),
+			...$this->getLootLines($raid, $category, $context),
+		);
+	}
+
+	/** @return array<string,InlineContent> */
+	protected function getApfItems(): array {
+		$itemlink = [];
+		$itemlink['ICE'] = B::item(257_968, 257_968, 1, 'Hacker ICE-Breaker Source');
+		$itemlink['BOARD'] = B::item(257_706, 257_706, 1, "Kyr'Ozch Helmet");
+		$itemlink['APE'] = B::item(257_960, 257_960, 250, 'Action Probability Estimator');
+		$itemlink['DGRV'] = B::item(257_962, 257_962, 250, 'Dynamic Gas Redistribution Valves');
+		$itemlink['KBAP'] = B::item(257_529, 257_529, 1, "Kyr'Ozch Battlesuit Audio Processor");
+		$itemlink['KVPU'] = B::item(257_533, 257_533, 1, "Kyr'Ozch Video Processing Unit");
+		$itemlink['KRI'] = B::item(257_531, 257_531, 1, "Kyr'Ozch Rank Identification");
+		$itemlink['ICEU'] = B::item(257_110, 257_110, 1, 'Intrusion Countermeasure Electronics Upgrade');
+		$itemlink['OTAE'] = B::item(257_112, 257_112, 1, 'Omni-Tek Award - Exemplar');
+		$itemlink['CMP'] = B::item(257_113, 257_113, 1, 'Clan Merits - Paragon');
+		$itemlink['EMCH'] = B::item(257_379, 257_379, 200, "Extruder's Molybdenum Crash Helmet");
+		$itemlink['CKCNH'] = B::item(257_115, 257_115, 200, "Conscientious Knight Commander Nizno's Helmet");
+		$itemlink['SKCGH'] = B::item(257_114, 257_114, 200, "Sworn Knight Commander Genevra's Helmet");
+		$itemlink['BCOH'] = B::item(257_383, 257_383, 300, "Blackmane's Combined Officer's Headwear");
+		$itemlink['GCCH'] = B::item(257_381, 257_381, 300, "Gannondorf's Combined Commando's Headwear");
+		$itemlink['HCSH'] = B::item(257_384, 257_384, 300, "Haitte's Combined Sharpshooter's Headwear");
+		$itemlink['OCPH'] = B::item(257_377, 257_377, 300, "Odum's Combined Paramedic's Headwear");
+		$itemlink['SCMH'] = B::item(257_380, 257_380, 300, "Sillum's Combined Mercenary's Headwear");
+		$itemlink['YCSH'] = B::item(257_382, 257_382, 300, "Yakomo's Combined Scout's Headwear");
+		$itemlink['HLOA'] = B::item(257_128, 257_128, 300, 'High Lord of Angst');
+		$itemlink['SKR2'] = B::item(257_967, 257_967, 300, "Silenced Kyr'Ozch Rifle - Type 2");
+		$itemlink['SKR3'] = B::item(257_131, 257_131, 300, "Silenced Kyr'Ozch Rifle - Type 3");
+		$itemlink['ASC'] = B::item(257_126, 257_126, 300, 'Amplified Sleek Cannon');
+		$itemlink['IAPU'] = B::item(257_959, 257_959, 1, 'Inertial Adjustment Processing Unit');
+		$itemlink['HVBCP'] = B::item(257_119, 257_119, 300, "Hadrulf's Viral Belt Component Platform");
+		$itemlink['NAC'] = B::item(257_963, 257_963, 250, 'Notum Amplification Coil');
+		$itemlink['TAHSC'] = B::item(257_124, 257_124, 300, 'Twice Augmented Hellspinner Shock Cannon');
+		$itemlink['ONC'] = B::item(257_118, 257_118, 250, "ObiTom's Nano Calculator");
+		$itemlink['AKC12'] = B::item(257_143, 257_143, 300, "Amplified Kyr'Ozch Carbine - Type 12");
+		$itemlink['AKC13'] = B::item(257_142, 257_142, 300, "Amplified Kyr'Ozch Carbine - Type 13");
+		$itemlink['AKC5'] = B::item(257_144, 257_144, 300, "Amplified Kyr'Ozch Carbine - Type 5");
+		$itemlink['ERU'] = B::item(257_961, 257_961, 250, 'Energy Redistribution Unit');
+		$itemlink['BOB'] = B::item(257_147, 257_147, 300, 'Blades of Boltar');
+		$itemlink['DVLPR'] = B::item(257_116, 257_116, 1, "De'Valos Lava Protection Ring");
+		$itemlink['VLRD'] = B::item(257_964, 257_964, 250, 'Visible Light Remodulation Device');
+		$itemlink['DVRPR'] = B::item(257_117, 257_117, 1, "De'Valos Radiation Protection Ring");
+		$itemlink['SSSS'] = B::item(257_141, 257_141, 300, 'Scoped Salabim Shotgun Supremo');
+		$itemlink['EPP'] = B::item(258_345, 258_345, 300, "Explosif's Polychromatic Pillows");
+		$itemlink['VNGW'] = B::item(257_123, 257_123, 300, 'Vektor ND Grand Wyrm');
+		return $itemlink;
+	}
+
+	/** The loot blocks all Alien Playfield sectors share: CRU, token/credit items and token board */
+	private function apfCommonItems(string $tokenItemsNote): Document {
+		$itemlink = $this->getApfItems();
+		return B::document(
+			B::p(
+				B::img('rdb:257196'),
+				B::br(),
+				'Name: ',
+				$itemlink['ICE'],
+				B::br(),
+				'Purpose: ',
+				$itemlink['ICEU'],
+				B::br(),
+				'Note: ',
+				B::strong('Drops on all Alien Playfield 5 times from the Boss.'),
+			),
+			B::p(
+				B::img('rdb:218775'),
+				B::br(),
+				'Name: ',
+				$itemlink['KBAP'],
+				B::br(),
+				B::img('rdb:218758'),
+				B::br(),
+				'Name: ',
+				$itemlink['KVPU'],
+				B::br(),
+				B::img('rdb:218768'),
+				B::br(),
+				'Name: ',
+				$itemlink['KRI'],
+				B::br(),
+				'Purpose: ',
+				B::strong(
+					"Kyr'Ozch Rank Identification, ".
+					"Kyr'Ozch Video Processing Unit ".
+					'and Kyr\'Ozch Battlesuit Audio Processor '.
+					'can be traded at your faction vendor at the Alien Playfield Bar '.
+					'for Tokens or Credits.'
+				),
+				B::br(),
+				'Note: ',
+				B::strong($tokenItemsNote),
+			),
+			B::p(B::img('rdb:230855'), B::br(), 'Name: ', $itemlink['BOARD'], B::br(), 'Purpose:'),
+			B::ul()
+				->addItem($itemlink['OTAE'])
+				->addItem($itemlink['CMP']),
+			B::p('Note: ', B::strong('Drops on all Alien Playfield from the Boss.')),
+		);
+	}
+
+	/** Where the GUPHs spawn on Halloween */
+	private function guphLocations(): Content {
+		return B::ul()
+			->addItem(B::text('Level 10-50: ', B::waypoint(x: 504, y: 306, pf: 791, label: 'Holes in the Wall')))
+			->addItem(B::text('Level 50-100: ', B::waypoint(x: 1_411, y: 1_428, pf: 790, label: 'Stret West Bank')))
+			->addItem(B::text('Level 100-150: ', B::waypoint(x: 850, y: 1_460, pf: 635, label: '2HO east of the grid')))
+			->addItem(B::text('Level 125-180: ', B::waypoint(x: 1_960, y: 942, pf: 760, label: '4 Holes at the ferry')))
+			->addItem(B::text('Level 150-200: ', B::waypoint(x: 1_770, y: 2_391, pf: 650, label: 'Upper Stret East Bank')))
+			->addItem(B::text('Level 200-250: ', B::waypoint(x: 1_266, y: 1_889, pf: 665, label: 'Broken Shores along the river')))
+			->addItem('Level 1-300: Notum Mining Area');
+	}
+
+	/**
+	 * One paragraph per loot item, with its action links, icons and comment
+	 *
+	 * @return list<Content>
+	 */
+	private function getLootLines(string $raid, string $category, CmdContext $context): array {
 		$sender = $context->char->name;
 
 		$loot = $this->db->table(RaidLoot::getTable(), 'r')
@@ -763,134 +830,48 @@ class LootListsController extends ModuleInstance {
 			$lootEnabled = $this->commandManager->cmdExecutable(LootController::CMD_LOOT_MANAGE, $sender, $context->permissionSet);
 		}
 
-		$blob = "\n<pagebreak><header2>{$category}<end>\n\n";
+		$lines = [];
 		$showLootPics = $this->showRaidLootPics;
 		foreach ($loot as $row) {
 			$actions = [];
 			if ($lootEnabled && $this->showLootLootLinks) {
-				$actions []= Text::makeChatcmd(
-					'loot',
-					"/tell <myname> loot add {$row->id}"
-				);
+				$actions []= B::cmd("loot add {$row->id}", 'loot');
 			}
 			if ($lootEnabled && $auctionsEnabled && $this->showLootAuctionLinks) {
-				$actions []= Text::makeChatcmd(
-					'auction',
-					"/tell <myname> loot auction {$row->id}"
-				);
+				$actions []= B::cmd("loot auction {$row->id}", 'auction');
 			}
 			if ($lootEnabled && $rafflesEnabled && $this->showLootRaffleLinks) {
-				$actions []= Text::makeChatcmd(
-					'raffle',
-					"/tell <myname> loot raffle {$row->id}"
-				);
+				$actions []= B::cmd("loot raffle {$row->id}", 'raffle');
 			}
-			if (isset($row->item)) {
-				if ($showLootPics) {
-					$name = $row->item->getIcon();
-				} else {
-					$name = $row->name;
-					if (count($actions)) {
-						$blob .= '[' . implode('] [', $actions) . '] - ';
-					}
-				}
-				$blob .= $row->item->getLink(text: $name);
+
+			$line = [];
+			if (isset($row->item) && $showLootPics) {
+				$line []= $row->item->itemLink(null, $row->item->iconImage());
 			} else {
 				if (count($actions)) {
-					$blob .= '[' . implode('] [', $actions) . '] - ';
+					$line []= B::text('[', B::join($actions, '] ['), '] - ');
 				}
-				$blob .= "<highlight>{$row->name}<end>";
+				$line []= isset($row->item)
+					? $row->item->itemLink(null, $row->name)
+					: B::strong($row->name);
 			}
 			if ($showLootPics && isset($row->item)) {
-				$blob .= "\n<highlight>{$row->name}<end>";
+				$line []= B::br();
+				$line []= B::strong($row->name);
 			}
 			if ($row->multiloot > 1) {
-				$blob .= ' x' . $row->multiloot;
+				$line []= ' x' . $row->multiloot;
 			}
 			if (strlen($row->comment) > 0) {
-				$blob .= " ({$row->comment})";
+				$line []= " ({$row->comment})";
 			}
 			if ($showLootPics) {
-				$blob .= "\n";
-				$blob .= Text::makeChatcmd('To Loot', "/tell <myname> loot add {$row->id}");
-				$blob .= "\n";
+				$line []= B::br();
+				$line []= B::cmd("loot add {$row->id}", 'To Loot');
 			}
-			$blob .= "\n";
+			$lines []= B::p(...$line);
 		}
 
-		return $blob;
-	}
-
-	/**
-	 * Show the LoX bosses and what symbiants they drop
-	 *
-	 * @author Nadyita
-	 */
-	#[NCA\HandlesCommand('lox')]
-	#[NCA\Help\Group('loot-lox')]
-	public function loxCommand(CmdContext $context): void {
-		$list  = Text::makeChatcmd('Ground Chief Vortexx', '/tell <myname> vortexx');
-		$list .= "\n<tab>- Eye\n";
-		$list .= "<tab>- Left Arm\n";
-		$list .= "<tab>- Right Wrist\n";
-		$list .= "<tab>- Waist\n\n";
-		$list .= Text::makeChatcmd('The Xan (aka 12-man)', '/tell <myname> 12m');
-		$list .= "\n<tab>- Ear\n";
-		$list .= "<tab>- Right Arm\n";
-		$list .= "<tab>- Right Hand\n";
-		$list .= "<tab>- Thigh\n";
-		$list .= "<tab>- Feet\n\n";
-		$list .= Text::makeChatcmd('The Alien Threat (aka Mitaar)', '/tell <myname> mitaar');
-		$list .= "\n<tab>- Brain\n";
-		$list .= "<tab>- Chest\n";
-		$list .= "<tab>- Left Wrist\n";
-		$list .= "<tab>- Left Hand\n";
-		$msg = Text::makeBlob('LoX Hub Loot', $list);
-		$context->reply($msg);
-	}
-
-	/** @return array<string,string> */
-	protected function getApfItems(): array {
-		$itemlink = [];
-		$itemlink['ICE'] = Text::makeItem(257_968, 257_968, 1, 'Hacker ICE-Breaker Source');
-		$itemlink['BOARD'] = Text::makeItem(257_706, 257_706, 1, "Kyr'Ozch Helmet");
-		$itemlink['APE'] = Text::makeItem(257_960, 257_960, 250, 'Action Probability Estimator');
-		$itemlink['DGRV'] = Text::makeItem(257_962, 257_962, 250, 'Dynamic Gas Redistribution Valves');
-		$itemlink['KBAP'] = Text::makeItem(257_529, 257_529, 1, "Kyr'Ozch Battlesuit Audio Processor");
-		$itemlink['KVPU'] = Text::makeItem(257_533, 257_533, 1, "Kyr'Ozch Video Processing Unit");
-		$itemlink['KRI'] = Text::makeItem(257_531, 257_531, 1, "Kyr'Ozch Rank Identification");
-		$itemlink['ICEU'] = Text::makeItem(257_110, 257_110, 1, 'Intrusion Countermeasure Electronics Upgrade');
-		$itemlink['OTAE'] = Text::makeItem(257_112, 257_112, 1, 'Omni-Tek Award - Exemplar');
-		$itemlink['CMP'] = Text::makeItem(257_113, 257_113, 1, 'Clan Merits - Paragon');
-		$itemlink['EMCH'] = Text::makeItem(257_379, 257_379, 200, "Extruder's Molybdenum Crash Helmet");
-		$itemlink['CKCNH'] = Text::makeItem(257_115, 257_115, 200, "Conscientious Knight Commander Nizno's Helmet");
-		$itemlink['SKCGH'] = Text::makeItem(257_114, 257_114, 200, "Sworn Knight Commander Genevra's Helmet");
-		$itemlink['BCOH'] = Text::makeItem(257_383, 257_383, 300, "Blackmane's Combined Officer's Headwear");
-		$itemlink['GCCH'] = Text::makeItem(257_381, 257_381, 300, "Gannondorf's Combined Commando's Headwear");
-		$itemlink['HCSH'] = Text::makeItem(257_384, 257_384, 300, "Haitte's Combined Sharpshooter's Headwear");
-		$itemlink['OCPH'] = Text::makeItem(257_377, 257_377, 300, "Odum's Combined Paramedic's Headwear");
-		$itemlink['SCMH'] = Text::makeItem(257_380, 257_380, 300, "Sillum's Combined Mercenary's Headwear");
-		$itemlink['YCSH'] = Text::makeItem(257_382, 257_382, 300, "Yakomo's Combined Scout's Headwear");
-		$itemlink['HLOA'] = Text::makeItem(257_128, 257_128, 300, 'High Lord of Angst');
-		$itemlink['SKR2'] = Text::makeItem(257_967, 257_967, 300, "Silenced Kyr'Ozch Rifle - Type 2");
-		$itemlink['SKR3'] = Text::makeItem(257_131, 257_131, 300, "Silenced Kyr'Ozch Rifle - Type 3");
-		$itemlink['ASC'] = Text::makeItem(257_126, 257_126, 300, 'Amplified Sleek Cannon');
-		$itemlink['IAPU'] = Text::makeItem(257_959, 257_959, 1, 'Inertial Adjustment Processing Unit');
-		$itemlink['HVBCP'] = Text::makeItem(257_119, 257_119, 300, "Hadrulf's Viral Belt Component Platform");
-		$itemlink['NAC'] = Text::makeItem(257_963, 257_963, 250, 'Notum Amplification Coil');
-		$itemlink['TAHSC'] = Text::makeItem(257_124, 257_124, 300, 'Twice Augmented Hellspinner Shock Cannon');
-		$itemlink['ONC'] = Text::makeItem(257_118, 257_118, 250, "ObiTom's Nano Calculator");
-		$itemlink['AKC12'] = Text::makeItem(257_143, 257_143, 300, "Amplified Kyr'Ozch Carbine - Type 12");
-		$itemlink['AKC13'] = Text::makeItem(257_142, 257_142, 300, "Amplified Kyr'Ozch Carbine - Type 13");
-		$itemlink['AKC5'] = Text::makeItem(257_144, 257_144, 300, "Amplified Kyr'Ozch Carbine - Type 5");
-		$itemlink['ERU'] = Text::makeItem(257_961, 257_961, 250, 'Energy Redistribution Unit');
-		$itemlink['BOB'] = Text::makeItem(257_147, 257_147, 300, 'Blades of Boltar');
-		$itemlink['DVLPR'] = Text::makeItem(257_116, 257_116, 1, "De'Valos Lava Protection Ring");
-		$itemlink['VLRD'] = Text::makeItem(257_964, 257_964, 250, 'Visible Light Remodulation Device');
-		$itemlink['DVRPR'] = Text::makeItem(257_117, 257_117, 1, "De'Valos Radiation Protection Ring");
-		$itemlink['SSSS'] = Text::makeItem(257_141, 257_141, 300, 'Scoped Salabim Shotgun Supremo');
-		$itemlink['EPP'] = Text::makeItem(258_345, 258_345, 300, "Explosif's Polychromatic Pillows");
-		$itemlink['VNGW'] = Text::makeItem(257_123, 257_123, 300, 'Vektor ND Grand Wyrm');
-		return $itemlink;
+		return $lines;
 	}
 }

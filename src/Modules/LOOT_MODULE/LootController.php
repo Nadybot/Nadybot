@@ -2,6 +2,9 @@
 
 namespace Nadybot\Modules\LOOT_MODULE;
 
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Builder\WindowBuilder;
+use AO\Markup\Export\AoXmlSerializer;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -9,6 +12,7 @@ use Nadybot\Core\{
 	CommandAlias,
 	CommandManager,
 	DB,
+	Markup,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
@@ -126,6 +130,9 @@ class LootController extends ModuleInstance {
 	#[NCA\Inject]
 	private ChatLeaderController $chatLeaderController;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/**
 	 * The currently rolled items
 	 *
@@ -154,13 +161,16 @@ class LootController extends ModuleInstance {
 		if (!count($this->loot)) {
 			return;
 		}
-		$lootList = ((array)$this->getCurrentLootList())[0];
-		$msg = "\n".
-			'<yellow>' . str_repeat('-', 76) . "<end>\n".
-			"<tab>There's loot being rolled: {$lootList}\n".
-			"<tab>Make sure you've added yourself to a slot if you want something.\n".
-			'<yellow>' . str_repeat('-', 76) . '<end>';
-		$this->chatBot->sendPrivate($msg);
+		$this->chatBot->sendPrivate(B::p(
+			B::yellow(str_repeat('-', 76)),
+			B::br(),
+			"There's loot being rolled: ",
+			$this->lootListWindow()->link(),
+			B::br(),
+			"Make sure you've added yourself to a slot if you want something.",
+			B::br(),
+			B::yellow(str_repeat('-', 76)),
+		));
 	}
 
 	/** Show a list of currently rolled loot */
@@ -194,21 +204,24 @@ class LootController extends ModuleInstance {
 
 		$lines = $rolls->map(
 			/** @param Collection<int,LootHistory> $items */
-			static function (Collection $items, int $roll): string {
+			static function (Collection $items, int $roll): InlineContent {
 				$firstItem = $items->firstOrFail();
-				$showLink = Text::makeChatcmd(
-					$items->count() . ' ' . Text::pluralize('item', $items->count()),
-					"/tell <myname> loot history {$firstItem->roll}"
+				$showLink = B::cmd(
+					"loot history {$firstItem->roll}",
+					$items->count() . ' ' . Text::pluralize('item', $items->count())
 				);
-				return '<tab>' . Util::date($firstItem->dt) . ' - '.
-					"{$showLink}, rolled by {$firstItem->rolled_by}";
+				return B::text(
+					B::datetime($firstItem->dt),
+					' - ',
+					$showLink,
+					', rolled by ',
+					$firstItem->rolled_by,
+				);
 			}
 		);
-		$msg = 'Last loot rolls (' . $lines->count() . ')';
-		$context->reply(Text::makeBlob(
-			$msg,
-			"<header2>Last loot rolls<end>\n" . $lines->join("\n")
-		));
+		$window = B::window('Last loot rolls (' . $lines->count() . ')')
+			->add(B::section('Last loot rolls', B::indent(B::join($lines->toList(), B::br()))));
+		$context->reply($window->asDocument());
 	}
 
 	/** View what was rolled/won in the given roll */
@@ -235,31 +248,35 @@ class LootController extends ModuleInstance {
 			->orderBy('pos')
 			->asObj(LootHistory::class);
 		if ($items->isEmpty()) {
-			$context->reply("There is no loot roll #<highlight>{$number}<end>.");
+			$context->reply(B::formatError('There is no loot roll #<strong>{roll}</strong>.', roll: (string)$number));
 			return;
 		}
 		$compressedList = $this->compressLootHistory($items);
-		$lines = $compressedList->map(function (LootHistory $item): string {
-			$line = "<header2>Slot #{$item->pos}:<end>";
-			if ($item->amount > 1) {
-				$line .= " {$item->amount}x";
-			}
-			$line .= " <highlight>{$item->display}<end>";
+		$lines = $compressedList->map(function (LootHistory $item): Content {
+			$title = B::text(
+				"Slot #{$item->pos}: ",
+				($item->amount > 1) ? "{$item->amount}x " : null,
+				$this->inlineDisplay($item->display),
+			);
 			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$line .= " {$item->comment}";
+				$title = B::text($title, " {$item->comment}");
 			}
-			$line .= "\n<tab>" . $this->getWinners(...$item->winners);
-
-			return $line;
+			return B::section($title, B::p($this->getWinners(...$item->winners)));
 		});
-		$rolledBy = $items->firstOrFail()->rolled_by;
-		$rolledTime = Util::date($items->firstOrFail()->dt);
-		$blob = "Loot #{$roll} was rolled <highlight>{$rolledTime}<end> by <highlight>{$rolledBy}<end>.\n\n";
-		$blob .= $lines->join("\n\n");
-		$context->reply(Text::makeBlob(
-			"Loot roll #{$roll} (" . $lines->count() . ' slots)',
-			$blob
-		));
+		$first = $items->firstOrFail();
+		$window = B::window('Loot roll #' . $roll . ' (' . $lines->count() . ' slots)')->add(
+			B::p(
+				'Loot #',
+				$roll,
+				' was rolled ',
+				B::strong(B::datetime($first->dt)),
+				' by ',
+				B::strong($first->rolled_by),
+				'.',
+			),
+			...$lines->toList(),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -281,31 +298,32 @@ class LootController extends ModuleInstance {
 			->limit($this->lootHistoryMaxEntries)
 			->asObj(LootHistory::class);
 		if ($items->isEmpty()) {
-			$context->reply("{$winner} hasn't won any items yet.");
+			$context->reply(B::formatError('{winner} hasn\'t won any items yet.', winner: (string)$winner));
 			return;
 		}
 		if (isset($lastOnly)) {
 			$items = $items->where('roll', $items->firstOrFail()->roll);
 		}
-		$lines = $items->map(static function (LootHistory $item): string {
-			$rollLink = Text::makeChatcmd(
-				Util::date($item->dt),
-				"/tell <myname> loot history {$item->roll}"
-			);
-			$line = "<tab>{$rollLink} - ";
+		$lines = $items->map(function (LootHistory $item): InlineContent {
+			$rollLink = B::cmd("loot history {$item->roll}", Util::date($item->dt));
+			$line = [$rollLink, ' - '];
 			if ($item->amount > 1) {
-				$line .= " 1/{$item->amount}";
+				$line []= ' 1/' . $item->amount;
 			}
-			$line .= " {$item->display}";
+			$line []= ' ';
+			$line []= $this->inlineDisplay($item->display);
 			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$line .= " {$item->comment}";
+				$line []= " {$item->comment}";
 			}
-			$line .= " - rolled by {$item->rolled_by}";
-			return $line;
+			$line []= ' - rolled by ';
+			$line []= $item->rolled_by;
+			return B::text(...$line);
 		});
-		$blob = "<header2>Last items won by {$winner}<end>\n".
-			$lines->join("\n");
-		$context->reply(Text::makeBlob("Last items won by {$winner}", $blob));
+		$context->reply(
+			B::window('Last items won by ' . $winner())
+				->add(B::section('Last items won by ' . $winner(), B::indent(B::join($lines->toList(), B::br()))))
+				->asDocument()
+		);
 	}
 
 	/**
@@ -335,7 +353,7 @@ class LootController extends ModuleInstance {
 			->asObj(LootHistory::class);
 		if ($items->isEmpty()) {
 			$context->reply(
-				"No items were rolled matching your search <highlight>{$search}<end>."
+				B::formatError('No items were rolled matching your search <strong>{search}</strong>.', search: $search)
 			);
 			return;
 		}
@@ -345,29 +363,28 @@ class LootController extends ModuleInstance {
 
 		$compressedList = $this->compressLootHistory($items);
 
-		$lines = $compressedList->map(function (LootHistory $item): string {
-			$rollLink = Text::makeChatcmd(
-				Util::date($item->dt),
-				"/tell <myname> loot history {$item->roll}"
-			);
-			$line = "<tab>{$rollLink} -";
+		$lines = $compressedList->map(function (LootHistory $item): InlineContent {
+			$rollLink = B::cmd("loot history {$item->roll}", Util::date($item->dt));
+			$line = [$rollLink, ' - '];
 			if ($item->amount > 1) {
-				$line .= " {$item->amount}x";
+				$line []= " {$item->amount}x";
 			}
-			$line .= " <highlight>{$item->display}<end>";
+			$line []= ' ';
+			$line []= $this->inlineDisplay($item->display);
 			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$line .= " {$item->comment}";
+				$line []= " {$item->comment}";
 			}
-			$line .= " - rolled by {$item->rolled_by}\n".
-				'<tab><tab>' . $this->getWinners(...$item->winners);
-
-			return $line;
+			$line []= ' - rolled by ';
+			$line []= $item->rolled_by;
+			$line []= B::br();
+			$line []= $this->getWinners(...$item->winners);
+			return B::text(...$line);
 		});
 
-		$blob = "<header2>Last rolled items matching '{$search}'<end>\n".
-			$lines->join("\n");
 		$context->reply(
-			Text::makeBlob("Last rolled items matching '{$search}'", $blob)
+			B::window("Last rolled items matching '{$search}'")
+				->add(B::section("Last rolled items matching '{$search}'", B::indent(B::join($lines->toList(), B::br()))))
+				->asDocument()
 		);
 	}
 
@@ -382,7 +399,7 @@ class LootController extends ModuleInstance {
 
 		$this->loot = [];
 		$this->residual = [];
-		$msg = "Loot has been cleared by <highlight>{$context->char->name}<end>.";
+		$msg = B::formatSuccess('Loot has been cleared by <strong>{who}</strong>.', who: $context->char->name);
 		$this->chatBot->sendPrivate($msg);
 
 		if ($context->isDM()) {
@@ -402,8 +419,7 @@ class LootController extends ModuleInstance {
 		$loot = $this->getLootEntryID($id);
 
 		if ($loot === null) {
-			$msg = "Could not find item with id <highlight>{$id}<end> to add.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find item with id <strong>{id}</strong> to add.', id: $id));
 			return;
 		}
 
@@ -422,14 +438,19 @@ class LootController extends ModuleInstance {
 				name: $loot->name,
 				icon: $loot->item?->icon,
 				added_by: $context->char->name,
-				display: $loot->item?->getLink($loot->ql, $loot->name) ?? $loot->name,
+				display: $this->displayLink($loot->item, $loot->ql, $loot->name) ?? $loot->name,
 				comment: $loot->comment,
 				multiloot: $loot->multiloot,
 			);
 		}
 
-		$msg = "{$context->char->name} added <highlight>{$item->name}<end> (x{$item->multiloot}). To add use <symbol>add {$key}.";
-		$this->chatBot->sendPrivate($msg);
+		$this->chatBot->sendPrivate(B::formatSuccess(
+			'{who} added <strong>{name}</strong> (x{amount}). To add use {cmd}.',
+			who: $context->char->name,
+			name: $item->name,
+			amount: $item->multiloot,
+			cmd: B::text(B::symbol(), "add {$key}"),
+		));
 	}
 
 	/** Auction off an item from a loot list */
@@ -439,11 +460,11 @@ class LootController extends ModuleInstance {
 		$loot = $this->getLootEntryID($id);
 
 		if ($loot === null) {
-			$msg = "Could not find item with id <highlight>{$id}<end> to add.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find item with id <strong>{id}</strong> to add.', id: $id));
 			return;
 		}
 
+		// The auction command parses the item out of the message, so it stays a BBML link
 		$item = $loot->name;
 		if (isset($loot->item)) {
 			$item = $loot->item->getLink($loot->ql, $loot->name);
@@ -464,11 +485,11 @@ class LootController extends ModuleInstance {
 		$loot = $this->getLootEntryID($id);
 
 		if ($loot === null) {
-			$msg = "Could not find item with id <highlight>{$id}<end> to add.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find item with id <strong>{id}</strong> to add.', id: $id));
 			return;
 		}
 
+		// The raffle command parses the item out of the message, so it stays a BBML link
 		$item = $loot->name;
 		if (isset($loot->item)) {
 			$item = $loot->item->getLink($loot->ql, $loot->name);
@@ -566,13 +587,25 @@ class LootController extends ModuleInstance {
 				added_by: $sender,
 				multiloot: $multiloot,
 				display: isset($itemHighID)
-					? Text::makeItem($itemLowID??$itemHighID, $itemHighID, $itemQL??1, $itemName)
+					? $this->displayFromIds($itemLowID??$itemHighID, $itemHighID, $itemQL??1, $itemName)
 					: $itemName,
 			);
 		}
 
-		$msg = "{$sender} added <highlight>{$item->display}<end> (x{$item->multiloot}) to Slot <highlight>#{$key}<end>.";
-		$msg .= " To add use <symbol>add {$key}, or <symbol>rem to remove yourself.";
+		$msg = B::text(
+			$sender,
+			' added ',
+			$this->inlineDisplay($item->display),
+			' (x',
+			$item->multiloot,
+			') to Slot ',
+			B::strong("#{$key}"),
+			'. To add use ',
+			B::text(B::symbol(), "add {$key}"),
+			', or ',
+			B::text(B::symbol(), 'rem'),
+			' to remove yourself.',
+		);
 		if ($suppressMessage) {
 			return;
 		}
@@ -590,13 +623,16 @@ class LootController extends ModuleInstance {
 
 		// validate item existence on loot list
 		if ($key === 0 || $key > count($this->loot)) {
-			$context->reply("There is no item at slot <highlight>#{$key}<end>.");
+			$context->reply(B::formatError('There is no item at slot <strong>#{slot}</strong>.', slot: $key));
 			return;
 		}
 		// if removing this item empties the list, clear the loot list properly
 		if (count($this->loot) <= 1) {
 			$this->loot = [];
-			$this->chatBot->sendPrivate("Item in slot <highlight>#{$key}<end> was the last item in the list. The list has been cleared.");
+			$this->chatBot->sendPrivate(B::formatSuccess(
+				'Item in slot <strong>#{slot}</strong> was the last item in the list. The list has been cleared.',
+				slot: $key,
+			));
 			return;
 		}
 		// remove the item by shifting lower items up one slot and remove last slot
@@ -606,7 +642,10 @@ class LootController extends ModuleInstance {
 			$loop++;
 		}
 		unset($this->loot[count($this->loot)]);
-		$this->chatBot->sendPrivate("Removing item in slot <highlight>#{$key}<end>.");
+		$this->chatBot->sendPrivate(B::formatSuccess(
+			'Removing item in slot <strong>#{slot}</strong>.',
+			slot: $key,
+		));
 	}
 
 	/** Create a new loot roll with the leftovers from the last roll */
@@ -620,8 +659,7 @@ class LootController extends ModuleInstance {
 
 		// Check if a residual list exits
 		if (!count($this->residual)) {
-			$msg = 'There are no remaining items to re-add.';
-			$context->reply($msg);
+			$context->reply(B::formatError('There are no remaining items to re-add.'));
 			return;
 		}
 
@@ -634,7 +672,11 @@ class LootController extends ModuleInstance {
 		// Reset residual list
 		$this->residual = [];
 		// Show winner list
-		$msg = "All remaining items have been re-added by <highlight>{$context->char->name}<end>. Check <symbol>loot.";
+		$msg = B::formatSuccess(
+			'All remaining items have been re-added by <strong>{who}</strong>. Check {loot}.',
+			who: $context->char->name,
+			loot: B::text(B::symbol(), 'loot'),
+		);
 		$this->chatBot->sendPrivate($msg);
 		if ($context->isDM()) {
 			$context->reply($msg);
@@ -655,41 +697,36 @@ class LootController extends ModuleInstance {
 
 		// Check if a residual list exits
 		if (!count($this->residual)) {
-			$msg = 'There are no remaining items to mark ffa.';
-			$context->reply($msg);
+			$context->reply(B::formatError('There are no remaining items to mark ffa.'));
 			return;
 		}
 
-		$list = '';
+		$window = B::window('These items are FFA');
 		$numItems = 0;
 		foreach ($this->residual as $key => $item) {
 			if ($item->icon !== null && $this->showLootPics) {
-				$list .= Text::makeImage($item->icon) . "\n";
-			}
-
-			$ml = '';
-			if ($item->multiloot > 1) {
-				$ml = $item->multiloot.'x ';
+				$window->add(B::p(B::img('rdb:' . $item->icon)));
 			}
 			$numItems += $item->multiloot;
-
-			$list .= "<header2>Slot #{$key}:<end> {$ml}<highlight>{$item->display}<end>";
+			$title = B::text(
+				"Slot #{$key}: ",
+				($item->multiloot > 1) ? "{$item->multiloot}x " : null,
+				$this->inlineDisplay($item->display),
+			);
 			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$list .= " ({$item->comment})";
+				$title = B::text($title, " ({$item->comment})");
 			}
+			$window->add(B::section($title));
 		}
 
 		// Reset residual list
 		$this->residual = [];
 		// Create FFA message
-		$msg = '';
-		if ($numItems > 1) {
-			$msg = Text::makeBlob('All remaining items', $list, 'These items are FFA').
-				" were declared <green>free for all<end> by <highlight>{$context->char->name}.";
-		} else {
-			$msg = Text::makeBlob('The remaining item', $list, 'This item is FFA').
-				" was declared <green>free for all<end> by <highlight>{$context->char->name}.";
-		}
+		$declared = ($numItems > 1)
+			? ['All remaining items', ' were declared ']
+			: ['The remaining item', ' was declared '];
+		$doc = $window->asDocument(link: $declared[0]);
+		$msg = B::append($doc, $declared[1], B::green('free for all'), ' by ', B::strong($context->char->name), '.');
 		$this->chatBot->sendPrivate($msg);
 		if ($context->isDM()) {
 			$context->reply($msg);
@@ -707,24 +744,18 @@ class LootController extends ModuleInstance {
 
 		// Check if a loot list exits
 		if (!count($this->loot)) {
-			$msg = 'There is nothing to roll atm.';
-			$context->reply($msg);
+			$context->reply(B::formatError('There is nothing to roll atm.'));
 			return;
 		}
 
 		srand(); // get a good seed
 
-		$list = '';
+		$window = B::window('Winner List');
 		// Roll the loot
 		$resnum = 1;
 		foreach ($this->loot as $key => $item) {
-			$list .= "Item: <header2>{$item->name}<end>\n";
+			$section = B::section($item->name);
 			$numUsers = count($item->users);
-			if ($numUsers === 1) {
-				$list .= 'Winner: ';
-			} else {
-				$list .= 'Winners: ';
-			}
 			$lootHistory = new LootHistory(
 				roll: $this->roll,
 				dt: time(),
@@ -738,7 +769,7 @@ class LootController extends ModuleInstance {
 				rolled_by: $context->char->name,
 			);
 			if ($numUsers === 0) {
-				$list .= "<grey>{$this->noOneAddedName}<end>\n\n";
+				$section->add(B::p('Winners: ', B::grey($this->noOneAddedName)));
 				$this->residual[$resnum] = $item;
 				$resnum++;
 				$lootHistory->winner = null;
@@ -755,13 +786,16 @@ class LootController extends ModuleInstance {
 						$this->db->insert($lootHistory);
 					}
 					$item->users = [];
-					$list .= implode(
-						', ',
-						array_map(
-							static fn (string $name): string => "<highlight>{$name}<end>",
-							$winners
+					$section->add(B::p(
+						($numUsers === 1) ? 'Winner: ' : 'Winners: ',
+						B::join(
+							array_map(
+								static fn (string $name): InlineContent => B::strong($name),
+								$winners
+							),
+							', '
 						)
-					);
+					));
 
 					if ($arrolNum < $item->multiloot) {
 						$newmultiloot = $item->multiloot - $arrolNum;
@@ -773,10 +807,10 @@ class LootController extends ModuleInstance {
 					$winner = array_rand($users, 1);
 					$lootHistory->winner = $winner;
 					$this->db->insert($lootHistory);
-					$list .= "<green>{$winner}<end>";
+					$section->add(B::p('Winner: ', B::green($winner)));
 				}
-				$list .= "\n\n";
 			}
+			$window->add($section);
 		}
 
 		// Reset loot
@@ -785,15 +819,23 @@ class LootController extends ModuleInstance {
 
 		// Show winner list
 		if (count($this->residual) > 0) {
-			$list .= "\n\n".
-				Text::makeChatcmd('Reroll remaining items', '/tell <myname> reroll').
-				'<tab>'.
-				Text::makeChatcmd('Announce remaining items FFA', '/tell <myname> ffa');
+			// The glued links are kept as they were, with a tab-wide invisible spacer
+			$window->add(B::p(
+				B::cmd('reroll', 'Reroll remaining items'),
+				B::black('0'),
+				B::cmd('ffa', 'Announce remaining items FFA'),
+			));
 		}
-		$msg = Text::makeBlob('Winner List', $list);
+		$msg = $window->asDocument();
 		if (count($this->residual) > 0) {
-			$msg .= ' (There are item(s) left to be rolled. To re-add, type <symbol>reroll, or '.
-				'use <symbol>ffa to make them free for all)';
+			$msg = B::append(
+				$msg,
+				' (There are item(s) left to be rolled. To re-add, type ',
+				B::symbol(),
+				'reroll, or use ',
+				B::symbol(),
+				'ffa to make them free for all)',
+			);
 		}
 
 		$this->chatBot->sendPrivate($msg);
@@ -831,11 +873,11 @@ class LootController extends ModuleInstance {
 		$this->loot[$slot]->users[$context->char->name] = true;
 
 		if ($found === false) {
-			$privMsg = "{$context->char->name} added to <highlight>\"{$this->loot[$slot]->name}\"<end>.";
-			$tellMsg = "You added to <highlight>\"{$this->loot[$slot]->name}\"<end>.";
+			$privMsg = B::formatSuccess('{who} added to "<strong>{name}</strong>".', who: $context->char->name, name: $this->loot[$slot]->name);
+			$tellMsg = B::formatSuccess('You added to "<strong>{name}</strong>".', name: $this->loot[$slot]->name);
 		} else {
-			$privMsg = "{$context->char->name} changed to <highlight>\"{$this->loot[$slot]->name}\"<end>.";
-			$tellMsg = "You changed to <highlight>\"{$this->loot[$slot]->name}\"<end>.";
+			$privMsg = B::formatSuccess('{who} changed to "<strong>{name}</strong>".', who: $context->char->name, name: $this->loot[$slot]->name);
+			$tellMsg = B::formatSuccess('You changed to "<strong>{name}</strong>".', name: $this->loot[$slot]->name);
 		}
 
 		if ($this->addOnLoot & 1) {
@@ -851,7 +893,10 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function remCommand(CmdContext $context): void {
 		if (count($this->loot) === 0) {
-			$this->chatBot->sendTell('There is nothing to remove you from.', $context->char->name);
+			$this->chatBot->sendTell(
+				B::formatError('There is nothing to remove you from.'),
+				$context->char->name
+			);
 			return;
 		}
 		foreach ($this->loot as $key => $item) {
@@ -862,11 +907,11 @@ class LootController extends ModuleInstance {
 
 		$player = $this->playerManager->byName($context->char->name);
 		if (!isset($player) || $player->gender === 'Neuter') {
-			$privMsg = "{$context->char->name} removed themselves from all rolls.";
+			$privMsg = B::formatSuccess('{who} removed themselves from all rolls.', who: $context->char->name);
 		} elseif ($player->gender === 'Female') {
-			$privMsg = "{$context->char->name} removed herself from all rolls.";
+			$privMsg = B::formatSuccess('{who} removed herself from all rolls.', who: $context->char->name);
 		} else {
-			$privMsg = "{$context->char->name} removed himself from all rolls.";
+			$privMsg = B::formatSuccess('{who} removed himself from all rolls.', who: $context->char->name);
 		}
 		$tellMsg = 'You removed yourself from all rolls.';
 		if ($this->addOnLoot & 1) {
@@ -878,52 +923,11 @@ class LootController extends ModuleInstance {
 	}
 
 	/** Get the current loot list */
-	public function getCurrentLootList(): string {
+	public function getCurrentLootList(): string|Document {
 		if (!count($this->loot)) {
-			$msg = 'No loot list exists yet.';
-			return $msg;
+			return 'No loot list exists yet.';
 		}
-
-		$flatroll = Text::makeChatcmd('<symbol>flatroll', '/tell <myname> flatroll');
-		$list = "Use {$flatroll} to roll.\n\n";
-		$players = 0;
-		$items = count($this->loot);
-		foreach ($this->loot as $key => $item) {
-			$add = Text::makeChatcmd('add', "/tell <myname> add {$key}");
-			$rem = Text::makeChatcmd('remove', '/tell <myname> rem');
-			$addedPlayers = count($item->users);
-			$players += $addedPlayers;
-
-			if ($item->icon !== null && $this->showLootPics) {
-				$list .= Text::makeImage($item->icon) . "\n";
-			}
-
-			$ml = '';
-			if ($item->multiloot > 1) {
-				$ml = $item->multiloot.'x ';
-			}
-
-			$list .= "<header2>Slot #{$key}:<end> {$ml}<highlight>{$item->display}<end>";
-			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$list .= " ({$item->comment})";
-			}
-			$list .= " - [{$add}] [{$rem}]";
-			if (count($item->users) > 0) {
-				$list .= "\n<tab>Players added (<highlight>{$addedPlayers}<end>): ";
-				$list .= implode(
-					', ',
-					array_map(
-						static fn (string $name): string => "<yellow>{$name}<end>",
-						array_keys($item->users)
-					)
-				);
-			}
-
-			$list .= "\n\n";
-		}
-		$msg = Text::makeBlob("Loot List (Items: {$items}, Players: {$players})", $list);
-
-		return $msg;
+		return $this->lootListWindow()->asDocument();
 	}
 
 	/** Add all items from a raid_loot to the loot list */
@@ -951,10 +955,6 @@ class LootController extends ModuleInstance {
 		});
 
 		foreach ($data as $row) {
-			$item = $row->name;
-			if (isset($row->item)) {
-				$item = $row->item->getLink($row->ql);
-			}
 			$this->loot[$count] = new LootItem(
 				comment: $row->comment,
 				icon: $row->item->icon ?? null,
@@ -962,8 +962,8 @@ class LootController extends ModuleInstance {
 				name: $row->name,
 				added_by: $addedBy,
 				display: ($row->comment === '')
-					? $item
-					: $item . " ({$row->comment})",
+					? ($this->displayLink($row->item, $row->ql) ?? $row->name)
+					: (($this->displayLink($row->item, $row->ql) ?? $row->name) . " ({$row->comment})"),
 			);
 
 			$count++;
@@ -996,10 +996,15 @@ class LootController extends ModuleInstance {
 		foreach ($items as $item) {
 			$this->addLootItem($item(), 1, $context->char->name, true);
 		}
-		$lootList = $this->getCurrentLootList();
-		$this->chatBot->sendPrivate(
-			"{$context->char->name} added " . count($items) . " items to the {$lootList}."
-		);
+		$lootList = count($this->loot)
+			? $this->lootListWindow()->link()
+			: B::text('No loot list exists yet.');
+		$this->chatBot->sendPrivate(B::document(
+			B::text($context->char->name, ' added ', count($items), ' items to the '),
+			' ',
+			$lootList,
+			'.',
+		));
 	}
 
 	protected function getLootEntryID(int $id): ?RaidLoot {
@@ -1020,18 +1025,105 @@ class LootController extends ModuleInstance {
 		return $raidLoot;
 	}
 
-	private function getWinners(string ...$winners): string {
-		$line = 'Winner';
-		if (count($winners) !== 1) {
-			$line .= 's';
+	/** The window with the current loot list, to be linked or replied to */
+	private function lootListWindow(): WindowBuilder {
+		$players = 0;
+		foreach ($this->loot as $item) {
+			$players += count($item->users);
 		}
+		$window = B::window('Loot List (Items: ' . count($this->loot) . ", Players: {$players})");
+		$window->add(B::p('Use ', B::cmd('flatroll'), ' to roll.'));
+		foreach ($this->loot as $key => $item) {
+			$add = B::cmd("add {$key}", 'add');
+			$rem = B::cmd('rem', 'remove');
+			$addedPlayers = count($item->users);
+
+			if ($item->icon !== null && $this->showLootPics) {
+				$window->add(B::p(B::img('rdb:' . $item->icon)));
+			}
+
+			$title = B::text(
+				'Slot #',
+				$key,
+				': ',
+				($item->multiloot > 1) ? "{$item->multiloot}x " : null,
+				$this->inlineDisplay($item->display),
+			);
+			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
+				$title = B::text($title, " ({$item->comment})");
+			}
+			$title = B::text($title, ' - [', $add, '] [', $rem, ']');
+			$section = B::section($title);
+			if ($addedPlayers > 0) {
+				$section->add(B::p(
+					'Players added (',
+					B::strong((string)$addedPlayers),
+					'): ',
+					B::join(
+						array_map(
+							static fn (string $name): InlineContent => B::yellow($name),
+							array_keys($item->users)
+						),
+						', '
+					)
+				));
+			}
+			$window->add($section);
+		}
+
+		return $window;
+	}
+
+	/** The winner(s) of a rolled slot */
+	private function getWinners(string ...$winners): InlineContent {
+		$prefix = (count($winners) === 1) ? 'Winner: ' : 'Winners: ';
 		if (count($winners) === 0) {
-			$line .= ': &lt;No one added&gt;';
-		} else {
-			$winners = Text::arraySprintf('<green>%s<end>', ...$winners);
-			$line .= ': ' . Text::enumerate(...$winners);
+			return B::text($prefix, '<No one added>');
 		}
-		return $line;
+		return B::text($prefix, B::join(
+			array_map(
+				static fn (string $winner): InlineContent => B::green($winner),
+				$winners
+			),
+			', '
+		));
+	}
+
+	/**
+	 * The stored display of a loot slot/history entry as inline content
+	 *
+	 * Display fields hold AoXML item links now, but were BBML item links
+	 * before, and can be plain names, so the format is detected.
+	 */
+	private function inlineDisplay(string $display): InlineContent {
+		if (str_starts_with($display, '<item')) {
+			return $this->markup->inlineAoXml($display) ?? B::text(strip_tags($display));
+		}
+		if (str_starts_with($display, '<a ')) {
+			return $this->markup->inlineBbml($display) ?? B::text(strip_tags($display));
+		}
+		return B::text($display);
+	}
+
+	/** The AoXML string of an item link for the display fields stored in the database */
+	private function displayLink(?AODBEntry $item, ?int $ql=null, ?string $label=null): ?string {
+		if (!isset($item)) {
+			return null;
+		}
+		return $this->displayFromIds(
+			$item->lowid,
+			$item->highid,
+			$ql ?? $item->lowql,
+			$label ?? $item->getNameAtQL($ql ?? $item->lowql),
+		);
+	}
+
+	/** The AoXML string of an item link by IDs for the display fields stored in the database */
+	private function displayFromIds(int $lowID, int $highID, int $ql, string $name): string {
+		return trim((new AoXmlSerializer())->export(
+			B::document(B::item($lowID, $highID, $ql, $name)),
+			$this->markup->context(),
+		));
 	}
 
 	/**

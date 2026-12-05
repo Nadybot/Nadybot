@@ -1,5 +1,6 @@
 ---
 name: Loot Module
+format: aoxml
 groups:
 
   - name: loot commands
@@ -189,7 +190,7 @@ groups:
       - command: apf 42 boss
         name: Show the loot of Sector 42 north
         expect:
-          - itemref://262656/262656/1
+          - '<item id="262656" ql="1"'
           - Kyr'Ozch Invasion Plan
           - loot raffle 561
       - command: db1
@@ -323,10 +324,10 @@ groups:
         name: Show the last loot rolls
         expect:
           - Last loot rolls \(1\)
-          - loot history (?<loot_roll>\d+)'>1 item</a>
+          - loot history (?<loot_roll>\d+)</cmd>
       - command: loot history {loot_roll}
         name: Show the history of the last loot roll
-        expect: '<header2>Slot #1:<end> 5x <highlight>test2<end>'
+        expect: '<section title="Slot #1: 5x test2">'
       - command: loot search last winner=<superadmin>
         name: Search for winners by name
         expect:

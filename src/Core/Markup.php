@@ -6,6 +6,7 @@ use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, DefaultTimeFormatter, LinkResolver, PlaceholderProvider, RenderContext, TemplateLinkResolver};
 use AO\Markup\Export\{
 	AnsiExporter,
+	AoXmlSerializer,
 	AomlExporter,
 	BbmlExporter,
 	DiscordExporter,
@@ -209,7 +210,7 @@ final class Markup {
 	}
 
 	/**
-	 * One message as BBML: markup keeps its names, so the receiving bot applies its own theme
+	 * One message as BBML: markup keeps its names, so the receiving bot applies its theme
 	 *
 	 * @param string|Content $message The message to export
 	 *
@@ -219,6 +220,16 @@ final class Markup {
 		return [
 			(new BbmlExporter())->export($this->styled($message), $this->context()),
 		];
+	}
+
+	/**
+	 * One message as AoXML: the lossless, target-less tree form of the message
+	 *
+	 * Strings are read as BBML, like they are at the sink; content and documents
+	 * stay as they are. Use this for relays to other AoXML bots and for tests.
+	 */
+	public function aoxml(string|Content $message): string {
+		return trim((new AoXmlSerializer())->export($this->styled($message), $this->context()));
 	}
 
 	/**

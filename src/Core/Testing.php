@@ -10,7 +10,7 @@ use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\DBSchema\{Alt, Member};
 use Nadybot\Core\Exceptions\{NonExistingTestException, ParseTestException};
-use Nadybot\Core\Testing\{CapturerFactory, MockCommandReply, TestCase, TestCollection, TestGroup, TestPosition, TestResult, TestResults};
+use Nadybot\Core\Testing\{CapturerFactory, MockCommandReply, TestCase, TestCollection, TestFormat, TestGroup, TestPosition, TestResult, TestResults};
 use Nadybot\Core\Types\CommandReply;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -518,7 +518,7 @@ class Testing {
 	 *
 	 * @return array{TestResult,array<string,string>}
 	 */
-	private function runTest(TestCase $test, array $placeholders, array &$testResultsById): array {
+	private function runTest(TestCase $test, array $placeholders, array &$testResultsById, TestFormat $format): array {
 		if (!$this->evaluateCondition($test->condition)) {
 			$this->logger->notice('  [S] ({condition}) {test}', [
 				'test' => $test->getName(),
@@ -546,7 +546,7 @@ class Testing {
 			return [TestResult::Skipped, $placeholders];
 		}
 
-		$reply = new MockCommandReply();
+		$reply = new MockCommandReply($format);
 		$command = $this->replacePlaceholders($test->command, $placeholders, false);
 		$cmdContext = $this->getContext($command, $reply);
 		$capturedOutput = '';
@@ -695,7 +695,7 @@ class Testing {
 		$testResultsById = [];
 		$this->validateTestIds($collection);
 		foreach ($collection->groups as $testGroup) {
-			$results->addResults($this->runTestGroup($testGroup, $testResultsById));
+			$results->addResults($this->runTestGroup($testGroup, $testResultsById, $collection->format));
 		}
 		return $results;
 	}
@@ -795,7 +795,7 @@ class Testing {
 	 *
 	 * @param array<string,TestResult> $testResultsById
 	 */
-	private function runTestGroup(TestGroup $group, array &$testResultsById): TestResults {
+	private function runTestGroup(TestGroup $group, array &$testResultsById, TestFormat $format): TestResults {
 		$results = new TestResults();
 		if (!$this->evaluateCondition($group->condition)) {
 			return $results->addTest(TestResult::Skipped);
@@ -805,7 +805,7 @@ class Testing {
 		]);
 		$placeholders = [];
 		foreach ($group->tests as $test) {
-			[$testResult, $placeholders] = $this->runTest($test, $placeholders, $testResultsById);
+			[$testResult, $placeholders] = $this->runTest($test, $placeholders, $testResultsById, $format);
 			$results->addTest($testResult);
 		}
 		return $results;
