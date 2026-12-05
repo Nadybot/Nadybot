@@ -7,7 +7,7 @@ use function Amp\Future\await;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
-use AO\Markup\{Content};
+use AO\Markup\{Build as B, Content};
 use Closure;
 use DateInterval;
 use DateTimeZone;
@@ -22,12 +22,12 @@ use Nadybot\Core\{
 	Collection,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Markup,
 	ModuleInstance,
 	Modules\BAN\BanController,
 	MyOrg,
 	Nadybot,
 	Registry,
-	Safe,
 	SettingManager,
 	Text,
 	Types\AccessLevel,
@@ -95,6 +95,9 @@ class StartpageController extends ModuleInstance {
 	#[NCA\Inject]
 	private MyOrg $myOrg;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Setup]
 	public function setup(): void {
 		$instances = Registry::getAllInstances();
@@ -156,14 +159,17 @@ class StartpageController extends ModuleInstance {
 				'<tab>Current time: <highlight>Mon, 18-Oct-2021 14:15:16<end> (RK year 29495)'
 		)
 	]
-	public function timeTile(string $sender): string {
-		$seeMoreLink = Text::makeChatcmd('see more', '/tell <myname> time');
+	public function timeTile(string $sender): Content {
 		$time = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$aoTime = $time->add(new DateInterval('P27474Y'));
-		$blob = "<header2>Time [{$seeMoreLink}]<end>\n".
-			'<tab>Current time: <highlight>' . $time->format('l, d-M-Y H:i:s T') . '<end> '.
-			'(RK year ' . $aoTime->format('Y') .')';
-		return $blob;
+		return B::section(
+			B::text('Time [', B::cmd('time', 'see more'), ']'),
+			B::text(
+				'Current time: ',
+				B::strong($time->format('l, d-M-Y H:i:s T')),
+				' (RK year ' . $aoTime->format('Y') . ')',
+			),
+		);
 	}
 
 	public function registerNewsTile(NewsTile $tile): bool {
@@ -241,17 +247,36 @@ class StartpageController extends ModuleInstance {
 		foreach ($tiles as $name => $tile) {
 			$calls []= async($tile->call(...), $sender);
 		}
-		$callResults = await($calls);
-		$dataParts = Safe::removeNull(array_values($callResults));
-		if (!count($dataParts)) {
+
+		/** @var list<null|string|Content> */
+		$results = array_values(await($calls));
+
+		/** @var list<Content> */
+		$parts = [];
+		foreach ($results as $result) {
+			if (!isset($result)) {
+				continue;
+			}
+			$parts []= is_string($result)
+				? $this->markup->document($result)
+				: $result;
+		}
+		if (!count($parts)) {
 			if ($showEmpty) {
 				$sendto->reply('Your startpage is currently <highlight>empty<end>.');
 			}
 			return;
 		}
-		$blob = implode("\n\n", $dataParts);
-		$msg = Text::makeBlob($this->getStartpageString($sender), $blob);
-		$sendto->reply($msg);
+		$window = B::window('Startpage');
+		foreach ($parts as $part) {
+			$window->add($part);
+		}
+		$linkText = $this->markup->inlineBbml($this->getStartpageString($sender));
+		$sendto->reply(
+			isset($linkText)
+				? $window->asDocument(link: $linkText)
+				: B::document($this->markup->document($this->getStartpageString($sender)), ' ', $window->link()),
+		);
 	}
 
 	/** Show your personal startpage */

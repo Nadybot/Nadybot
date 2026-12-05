@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\HELPBOT_MODULE;
 
 use function Safe\strtotime;
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use DateInterval;
 use DateTimeZone;
 use Exception;
@@ -290,7 +290,7 @@ class ArbiterController extends ModuleInstance {
 				"<tab>It's currently <highlight>DIO week<end>."
 		)
 	]
-	public function arbiterNewsTile(string $sender): ?string {
+	public function arbiterNewsTile(string $sender): ?Content {
 		/** @var list<ArbiterEvent> */
 		$upcomingEvents = [
 			$this->getNextBS(),
@@ -311,9 +311,11 @@ class ArbiterController extends ModuleInstance {
 			return null;
 		}
 		$currentEvent = array_shift($upcomingEvents);
-		$msg = "<header2>Arbiter<end>\n".
-			"<tab>It's currently <highlight>{$currentEvent->longName}<end>.";
-		return $msg;
+		return B::section('Arbiter', B::text(
+			"It's currently ",
+			B::strong($currentEvent->longName),
+			'.',
+		));
 	}
 
 	#[
@@ -325,7 +327,7 @@ class ArbiterController extends ModuleInstance {
 				'<tab>DIO week starts in <highlight>3 days 17 hrs 4 mins<end>.'
 		)
 	]
-	public function arbiterNewsForceTile(string $sender): string {
+	public function arbiterNewsForceTile(string $sender): Content {
 		/** @var list<ArbiterEvent> */
 		$upcomingEvents = [
 			$this->getNextBS(),
@@ -342,16 +344,22 @@ class ArbiterController extends ModuleInstance {
 		);
 
 		/** @psalm-var non-empty-list<ArbiterEvent> $upcomingEvents */
-		$msg = "<header2>Arbiter<end>\n";
 		if (!$upcomingEvents[0]->isActiveOn(time())) {
-			$msg .= "<tab>The arbiter is currently not here.\n";
 			$nextEvent = array_shift($upcomingEvents);
-			$msg .= "<tab><highlight>{$nextEvent->longName}<end> starts in ".
-				'<highlight>' . $this->niceTimeWithoutSecs($nextEvent->start - time()) . '<end>.';
-		} else {
-			$currentEvent = array_shift($upcomingEvents);
-			$msg .= "<tab>It's currently <highlight>{$currentEvent->longName}<end>.";
+			return B::section('Arbiter', B::text(
+				'The arbiter is currently not here.',
+				B::br(),
+				B::strong($nextEvent->longName),
+				' starts in ',
+				B::strong($this->niceTimeWithoutSecs($nextEvent->start - time())),
+				'.',
+			));
 		}
-		return $msg;
+		$currentEvent = array_shift($upcomingEvents);
+		return B::section('Arbiter', B::text(
+			"It's currently ",
+			B::strong($currentEvent->longName),
+			'.',
+		));
 	}
 }

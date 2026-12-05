@@ -3,7 +3,7 @@
 namespace Nadybot\Core\Modules\ADMIN;
 
 use AO\Markup\{Build as B, InlineContent};
-use AO\Markup\Builder\{ContainerBuilder, ListBuilder};
+use AO\Markup\Builder\{ListBuilder, SectionBuilder};
 use Nadybot\Core\{
 	AccessManager,
 	AdminManager,
@@ -171,9 +171,9 @@ class AdminController extends ModuleInstance {
 	 *                              often, they don't act as such and only
 	 *                              focus on technical administration.
 	 *
-	 * @return list<ContainerBuilder> The sections, each with a list of the characters
-	 *                                and their alts. If one of the admin access
-	 *                                levels is empty, then it is omitted.
+	 * @return list<SectionBuilder> The sections, each with a list of the characters
+	 *                              and their alts. If one of the admin access
+	 *                              levels is empty, then it is omitted.
 	 */
 	public function getLeaderList(bool $showOfflineAlts, bool $showSuperAdmins=true): array {
 		/** @var array<string,list<list<null|InlineContent|ListBuilder>>> */

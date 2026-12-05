@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\NEWS_MODULE;
 
+use AO\Markup\Content;
 use Closure;
 use InvalidArgumentException;
 use Nadybot\Core\Attributes\JSON;
@@ -71,10 +72,10 @@ class NewsTile {
 		}
 	}
 
-	public function call(string $sender): ?string {
+	public function call(string $sender): null|string|Content {
 		$func = $this->callback;
 		$result = $func($sender);
-		if (isset($result) && !is_string($result)) {
+		if (isset($result) && !is_string($result) && !($result instanceof Content)) {
 			throw new RuntimeException("The news tile {$this->name} didn't return proper data");
 		}
 		return $result;

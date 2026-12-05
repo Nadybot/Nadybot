@@ -13,7 +13,6 @@ use Nadybot\Core\{
 	EventManager,
 	Events\LogonEvent,
 	Hydrator,
-	Markup,
 	MessageHub,
 	ModuleInstance,
 	MyOrg,
@@ -71,9 +70,6 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 
 	#[NCA\Inject]
 	private MyOrg $myOrg;
-
-	#[NCA\Inject]
-	private Markup $markup;
 
 	public function getChannelName(): string {
 		return Source::SYSTEM . '(gsp)';
@@ -269,11 +265,11 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 				"<tab>GSP is now running <highlight>Shigy's odd end<end>. Location: <highlight>Borealis at the whompahs<end>."
 		)
 	]
-	public function gspShowTile(string $sender): ?string {
+	public function gspShowTile(string $sender): ?Content {
 		if (!$this->showRunning) {
 			return null;
 		}
-		return '<header2>GSP<end>' . "\n" . '<tab>' . $this->markup->bbml($this->getNotificationMessage())[0];
+		return B::section('GSP', $this->getNotificationMessage());
 	}
 
 	#[
@@ -287,7 +283,7 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 				'<tab>Location: <highlight>Borealis west of the wompahs (AO)<end>'
 		)
 	]
-	public function gspTile(string $sender): ?string {
+	public function gspTile(string $sender): ?Content {
 		try {
 			$client = $this->builder->build();
 
@@ -297,8 +293,7 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		} catch (Throwable) {
 			return null;
 		}
-		$tile = $this->markup->bbml($msg)[0];
-		return '<header2>GSP<end>' . "\n" . '<tab>' . str_replace("\n", "\n<tab>", $tile);
+		return B::section('GSP', $msg);
 	}
 
 	public function renderForGspTile(Response $response, string $body): Content {
