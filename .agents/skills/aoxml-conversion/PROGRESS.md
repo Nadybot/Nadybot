@@ -3,7 +3,7 @@
 _Last updated: 2026-12-06 (seeded — checkbox states beyond the reference modules are
 unverified)_
 
-**Stand:** 6 entries marked done (seeded from the docs); a code scan suggests 12 more
+**Stand:** 7 entries marked done (seeded from the docs); a code scan suggests 12 more
 modules already import the builder — see "In progress". Scope: 53 module dirs in
 `src/Modules/` + 18 sub-modules in `src/Core/Modules/` + shared Core code.
 
@@ -32,6 +32,9 @@ three are true.
 - [x] FUN_MODULE — data (CSV/typed fun rows) stays BBML-by-sink; user-typed rows go
       through `FunController::inlineFunContent()` (dual parse); `death top` is a
       right-aligned number table now
+- [x] DISC_MODULE — pasted disc via `PItem::itemLink()`, crystal link as `Disc::crystalLink()`
+      (replaces the BBML `getCrystalLink()`); the choice window keeps the old `\n<pagebreak>`
+      hints between rows as `B::pagebreak()` between `B::p()` choice lines
 
 ## In progress
 

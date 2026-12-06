@@ -79,8 +79,15 @@ instead.
   updated.") and refusals ("There is already a raffle in progress.", "You are currently
   not in the raffle.").
 - Echoes in them: `<strong>{x}</strong>` for ids, numbers and values; `<kbd>{x}</kbd>`
-  for what the *user typed*, like a rejected duration argument. Without formatting where
-  the old code had none (e.g. a winner name).
+  for what the *user typed*, echoed back **in the reply to that user**: their search term,
+  name or free text in commands (e.g. a rejected duration argument, `!disc errornotfound`).
+  `<kbd>` shows the round trip ("did you really mean this?"), not stored data: values read
+  back from the DB follow the old markup (`<highlight>` → `<strong>`) even if a player once
+  entered them, and window titles are plain-text attributes anyway, so "Items matching
+  `<kbd>x</kbd>`" can only appear in the reply text, never in a title. This rule wins over
+  keeping the old markup: a mistyped `<highlight>{search}<end>` becomes `<kbd>`, not
+  `<strong>`. Item parameters are typed but stay `B::item(...)` (a link, not text). Without
+  formatting where the old code had none (e.g. a winner name).
 - **Channel notifications and broadcast announcements keep their old markup shape.**
   "{name} has started a raffle timer for …" is a notification, not a success — only
   "You have started a raffle timer …" would be. `<on>joined</on>` stays `B::on('joined')`.
