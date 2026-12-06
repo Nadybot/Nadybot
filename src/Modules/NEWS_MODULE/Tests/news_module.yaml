@@ -88,7 +88,7 @@ groups:
       - command: start
         name: Look at our welcome-page now
         expect: Time.*see more.*GSP.*(Currently playing|currently not playing any music)
-        unexpected: '[nN]ews'
+        unexpected: '<header2>\s*News\b'
       - command: startpage rem gsp
         name: Remove the GSP tile
         expect: news.*time

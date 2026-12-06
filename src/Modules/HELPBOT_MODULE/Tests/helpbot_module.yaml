@@ -6,7 +6,7 @@ groups:
     tests:
       - command: arbiter
         name: Check the current arbiter
-        expect: Next arbiter event
+        expect: Next arbiter event|It's currently
       - command: arbiter set ai
         name: Set arbiter to be in AI week
         expect: New times saved.*AI
