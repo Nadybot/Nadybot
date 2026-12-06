@@ -5,6 +5,7 @@ namespace Nadybot\Modules\WHOIS_MODULE;
 use function Amp\async;
 use function Amp\Future\await;
 
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Package;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -20,7 +21,6 @@ use Nadybot\Core\{
 	Events\Event,
 	Events\PackageEvent,
 	Events\TimerEvent,
-	Markup,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Modules\BAN\BanController,
@@ -30,10 +30,8 @@ use Nadybot\Core\{
 	Nadybot,
 	ParamClass\PCharacter,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Dimension,
-	Util,
 };
 use Nadybot\Modules\COMMENT_MODULE\CommentController;
 use Psr\Log\LoggerInterface;
@@ -67,9 +65,6 @@ class WhoisController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
-
-	#[NCA\Inject]
-	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -181,20 +176,28 @@ class WhoisController extends ModuleInstance {
 			->asObj(NameHistory::class);
 		$count = count($players);
 
-		$blob = "<header2>Known names for {$charID}<end>\n";
 		if ($count === 0) {
-			$msg = "No history available for character id <highlight>{$charID}<end>. ".
-				"Either that character is currently inactive, or doesn't exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'No history available for character id <kbd>{charID}</kbd>. '.
+				"Either that character is currently inactive, or doesn't exist.",
+				charID: $charID,
+			));
 			return;
 		}
+		$rows = [];
 		foreach ($players as $player) {
-			$link = Text::makeChatcmd($player->name, "/tell <myname> lookup {$player->name}");
-			$blob .= "<tab>{$link} " . Util::date($player->dt) . "\n";
+			$rows []= B::text(
+				B::cmd("lookup {$player->name}", $player->name),
+				' ',
+				B::datetime($player->dt),
+			);
 		}
-		$msg = Text::makeBlob("Name History for {$charID} ({$count})", $blob);
+		$window = B::window("Name History for {$charID} ({$count})");
+		$window->add(
+			B::section("Known names for {$charID}")->add(B::join($rows, B::br()))
+		);
 
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the character id for a character */
@@ -209,38 +212,45 @@ class WhoisController extends ModuleInstance {
 			->asObj(NameHistory::class);
 		$count = count($players);
 
-		$blob = "<header2>Known IDs of {$name}<end>\n";
 		if ($count === 0) {
-			$msg = "No history available for character <highlight>{$name}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'No history available for character <kbd>{name}</kbd>.',
+				name: $name,
+			));
 			return;
 		}
+		$rows = [];
 		foreach ($players as $player) {
-			$link = Text::makeChatcmd((string)$player->charid, "/tell <myname> lookup {$player->charid}");
-			$blob .= "<tab>{$link} " . Util::date($player->dt) . "\n";
+			$rows []= B::text(
+				B::cmd("lookup {$player->charid}", (string)$player->charid),
+				' ',
+				B::datetime($player->dt),
+			);
 		}
-		$msg = Text::makeBlob("Character Ids for {$name} ({$count})", $blob);
+		$window = B::window("Character Ids for {$name} ({$count})");
+		$window->add(
+			B::section("Known IDs of {$name}")->add(B::join($rows, B::br()))
+		);
 
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
-	public function getNameHistory(int $charID, int $dimension): string {
+	public function getNameHistory(int $charID, int $dimension): Content {
 		$data = $this->db->table(NameHistory::getTable())
 			->where('charid', $charID)
 			->where('dimension', $dimension)
 			->orderByDesc('dt')
 			->asObj(NameHistory::class);
 
-		$blob = "<header2>Name History<end>\n";
-		if (count($data) > 0) {
-			foreach ($data as $row) {
-				$blob .= "<tab><highlight>{$row->name}<end> " . Util::date($row->dt) . "\n";
-			}
-		} else {
-			$blob .= "<tab>No name history available\n";
+		$history = B::section('Name History');
+		if (count($data) === 0) {
+			return $history->add('No name history available');
 		}
-
-		return $blob;
+		$rows = [];
+		foreach ($data as $row) {
+			$rows []= B::text(B::strong($row->name), ' ', B::datetime($row->dt));
+		}
+		return $history->add(B::join($rows, B::br()));
 	}
 
 	/** Show character info, online status, and name history for a character */
@@ -267,7 +277,10 @@ class WhoisController extends ModuleInstance {
 		}
 		$player = $this->playerManager->lookup($name, $dimension);
 		if (!isset($player)) {
-			$context->reply("Character <highlight>{$name}<end> does not exist.");
+			$context->reply(B::formatError(
+				'Character <kbd>{name}</kbd> does not exist.',
+				name: $name,
+			));
 			return;
 		}
 		$msg = $this->playerToWhois($player, $name, false, $dimension);
@@ -279,7 +292,10 @@ class WhoisController extends ModuleInstance {
 	public function whoisIdCommand(CmdContext $context, int $uid): void {
 		$name = $this->chatBot->getName($uid);
 		if (!isset($name)) {
-			$context->reply("The user ID {$uid} does not exist.");
+			$context->reply(B::formatError(
+				'The user ID {uid} does not exist.',
+				uid: $uid,
+			));
 			return;
 		}
 
@@ -366,33 +382,33 @@ class WhoisController extends ModuleInstance {
 	}
 
 	/** Get the links to look up and to show the history of $name on $dimension */
-	private function getNameLinks(string $name, int $dimension): string {
-		$historyCmd = "/tell <myname> history {$name}";
+	private function getNameLinks(string $name, int $dimension): ?InlineContent {
 		$links = [];
 
 		// !lookup only knows the names and IDs of our own dimension
 		if ($dimension === $this->config->main->dimension) {
-			$links []= Text::makeChatcmd('lookup', "/tell <myname> lookup {$name}");
+			$links []= B::cmd("lookup {$name}", '[lookup]');
 		}
 		if ($this->directoryRegistry->supports(DirectoryFeature::History, $dimension)) {
-			$links []= Text::makeChatcmd('history', $historyCmd . $this->dimSuffix($dimension));
+			$links []= B::cmd("history {$name}" . $this->dimSuffix($dimension), '[history]');
 		}
 
 		// Characters on Funcom's servers might have existed on the merged RK1 and RK2
 		if (Dimension::isFuncomDimension($dimension)) {
 			foreach ([1, 2] as $oldDimension) {
 				if ($this->directoryRegistry->supports(DirectoryFeature::History, $oldDimension)) {
-					$links []= Text::makeChatcmd(Dimension::nameOf($oldDimension), "{$historyCmd} {$oldDimension}");
+					$links []= B::cmd("history {$name} {$oldDimension}", '[' . Dimension::nameOf($oldDimension) . ']');
 				}
 			}
 		}
 		if (count($links) === 0) {
-			return '';
+			return null;
 		}
-		return ' [' . implode('] [', $links) . ']';
+		return B::text(' ', B::join($links, ' '));
 	}
 
-	private function playerToWhois(?Player $whois, string $name, bool $online, int $dimension): string {
+	/** Get the whois message for $name with detailed info, online status, comments and alts */
+	private function playerToWhois(?Player $whois, string $name, bool $online, int $dimension): Document {
 		// Everything the bot knows by itself (chat IDs, name history, alts, bans, ...)
 		// is only valid for its own dimension
 		$isOwnDimension = $dimension === $this->config->main->dimension;
@@ -401,71 +417,103 @@ class WhoisController extends ModuleInstance {
 			$charID = null;
 		}
 		$nameLinks = $this->getNameLinks($name, $dimension);
-		$charIdLinks = '';
+		$charIdLinks = null;
 		if ($isOwnDimension && $charID !== null) {
-			$charIdLinks = ' [' . Text::makeChatcmd('lookup', "/tell <myname> lookup {$charID}") . ']';
+			$charIdLinks = B::text(' ', B::cmd("lookup {$charID}", '[lookup]'));
 		}
 
 		if ($whois === null) {
-			$blob = "<orange>Note: Could not retrieve detailed info for character.<end>\n\n";
-			$blob .= "Name: <highlight>{$name}<end>{$nameLinks}\n";
+			$basic = B::window("Basic Info for {$name}")
+				->add(B::orange('Note: Could not retrieve detailed info for character.'));
+			$card = B::dl()
+				->addField('Name', B::text(B::strong($name), $nameLinks));
 			if (isset($charID)) {
-				$blob .= "Character ID: <highlight>{$charID}<end>{$charIdLinks}\n\n";
+				$card->addField(
+					'Character ID',
+					B::text(B::strong((string)$charID), $charIdLinks),
+				);
 			}
+			$basic->add($card);
 			if ($isOwnDimension && isset($charID)) {
-				$blob .= $this->getNameHistory($charID, $this->config->main->dimension);
+				$basic->add($this->getNameHistory($charID, $this->config->main->dimension));
 			}
-
-			$msg = Text::makeBlob("Basic Info for {$name}", $blob);
-			return $msg;
+			return $basic->asDocument();
 		}
 		$altInfo = $isOwnDimension ? $this->altsController->getAltInfo($name) : null;
 
-		$blob = 'Name: <highlight>' . $this->getFullName($whois) . "<end>{$nameLinks}\n";
+		$card = B::dl()->addField(
+			'Name',
+			B::text(B::strong($this->getFullName($whois)), $nameLinks),
+		);
 		$nick = $altInfo?->getNick();
 		if (isset($nick)) {
-			$blob .= "Nickname: <highlight>{$nick}<end>\n";
+			$card->addField('Nickname', B::strong($nick));
 		}
 		if (isset($whois->guild) && $whois->guild !== '') {
 			$orgLinks = [
-				Text::makeChatcmd('info', "/tell <myname> whoisorg {$whois->guild_id}" . $this->dimSuffix($dimension)),
+				B::cmd("whoisorg {$whois->guild_id}" . $this->dimSuffix($dimension), '[info]'),
 			];
 			// !orglist only works for orgs on our own dimension
 			if ($isOwnDimension) {
-				$orgLinks []= Text::makeChatcmd('see members', "/tell <myname> orglist {$whois->guild_id}");
+				$orgLinks []= B::cmd("orglist {$whois->guild_id}", '[see members]');
 			}
-			$blob .= "Org: <highlight>{$whois->guild}<end> (<highlight>{$whois->guild_id}<end>) [" . implode('] [', $orgLinks) . "]\n";
-			$blob .= "Org Rank: <highlight>{$whois->guild_rank}<end> (<highlight>{$whois->guild_rank_id}<end>)\n";
+			$card->addField('Org', B::text(
+				B::strong($whois->guild),
+				' (',
+				B::strong((string)$whois->guild_id),
+				') ',
+				B::join($orgLinks, ' '),
+			));
+			$card->addField('Org Rank', B::text(
+				B::strong($whois->guild_rank),
+				' (',
+				B::strong((string)$whois->guild_rank_id),
+				')',
+			));
 		}
-		$blob .= "Breed: <highlight>{$whois->breed}<end>\n";
-		$blob .= "Gender: <highlight>{$whois->gender}<end>\n";
-		$blob .= "Profession: <highlight>{$whois->profession?->value}<end> (<highlight>" . trim($whois->prof_title) . "<end>)\n";
-		$blob .= "Level: <highlight>{$whois->level}<end>\n";
-		$blob .= "AI Level: <green>{$whois->ai_level}<end> (<highlight>{$whois->ai_rank}<end>)\n";
-		$blob .= 'Faction: ' . $whois->faction->inColor() . "\n";
-		$blob .= "Head Id: <highlight>{$whois->head_id}<end>\n";
-		// $blob .= "PVP Rating: <highlight>{$whois->pvp_rating}<end>\n";
-		// $blob .= "PVP Title: <highlight>{$whois->pvp_title}<end>\n";
+		$card
+			->addField('Breed', B::strong($whois->breed))
+			->addField('Gender', B::strong($whois->gender))
+			->addField('Profession', B::text(
+				B::strong($whois->profession?->value),
+				' (',
+				B::strong(trim($whois->prof_title)),
+				')',
+			))
+			->addField('Level', B::strong($whois->level))
+			->addField('AI Level', B::text(
+				B::green($whois->ai_level),
+				' (',
+				B::strong($whois->ai_rank),
+				')',
+			))
+			->addField('Faction', $whois->faction->styled())
+			->addField('Head Id', B::strong($whois->head_id));
 		if ($isOwnDimension) {
-			$blob .= 'Status: ';
 			if ($online) {
-				$blob .= "<on>Online<end>\n";
+				$card->addField('Status', B::on('Online'));
 			} elseif ($charID === null) {
-				$blob .= "<off>Inactive<end>\n";
+				$card->addField('Status', B::off('Inactive'));
 			} else {
-				$blob .= "<off>Offline<end>\n";
+				$card->addField('Status', B::off('Offline'));
 			}
 		} else {
-			$blob .= 'Dimension: <highlight>' . Dimension::nameOf($whois->dimension) . "<end> ({$whois->dimension})\n";
+			$card->addField('Dimension', B::text(
+				B::strong(Dimension::nameOf($whois->dimension)),
+				" ({$whois->dimension})",
+			));
 		}
 		if ($charID !== null) {
-			$blob .= "Character ID: <highlight>{$charID}<end>{$charIdLinks}\n\n";
+			$card->addField(
+				'Character ID',
+				B::text(B::strong((string)$charID), $charIdLinks),
+			);
 		}
 
-		$blob .= "Source: <highlight>{$whois->source}<end>\n\n";
-
+		$window = B::window("Detailed Info for {$name}")
+			->add($card, B::p('Source: ', B::strong($whois->source)));
 		if ($isOwnDimension && $charID !== null) {
-			$blob .= $this->getNameHistory($charID, $this->config->main->dimension);
+			$window->add($this->getNameHistory($charID, $this->config->main->dimension));
 		}
 		if ($isOwnDimension && $this->altsController->getMainOf($name) === $name) {
 			$audits = $this->db->table(Audit::getTable())
@@ -479,56 +527,58 @@ class WhoisController extends ModuleInstance {
 				->asObj(Audit::class);
 			$breakPoints = $this->getAuditBreakpoints($audits);
 			if ($breakPoints->isNotEmpty()) {
-				/** @var Audit */
+				/** @var Audit $lastAction */
 				$lastAction = $breakPoints->last();
-				$blob .= "\n".
-					(
-						($lastAction->action === AuditAction::AddRank)
-						? 'Added to bot'
-						: 'Removed from bot'
-					) . ': <highlight>' . Util::date($lastAction->time->getTimestamp()).
-					"<end> by <highlight>{$lastAction->actor}<end>";
+				$window->add(B::p(
+					($lastAction->action === AuditAction::AddRank)
+						? 'Added to bot: '
+						: 'Removed from bot: ',
+					B::strong(B::datetime($lastAction->time->getTimestamp())),
+					' by ',
+					B::strong($lastAction->actor),
+				));
 			}
 		}
-
 		if ($isOwnDimension && isset($charID)) {
 			$isBanned = $this->banController->isOnBanlist($charID);
 			if ($isBanned) {
 				if (isset($whois->guild_id) && $this->banController->orgIsBanned($whois->guild_id)) {
-					$blob .= "\n".
-						"<red>{$whois->guild} is banned on this bot<end>";
+					$window->add(B::p(B::red("{$whois->guild} is banned on this bot")));
 				} else {
-					$blob .= "\n".
-						"<red>{$whois->name} is banned on this bot<end>";
+					$window->add(B::p(B::red("{$whois->name} is banned on this bot")));
 				}
 			}
 		}
 
-		$msg = $this->markup->bbml($this->playerManager->getInfo($whois))[0];
+		$pieces = [$this->playerManager->getInfo($whois)];
 		if ($isOwnDimension) {
+			$pieces []= ' :: ';
 			if ($online) {
-				$msg .= ' :: <on>Online<end>';
+				$pieces []= B::on('Online');
 			} elseif ($charID === null) {
-				$msg .= ' :: <off>Inactive<end>';
+				$pieces []= B::off('Inactive');
 			} else {
-				$msg .= ' :: <off>Offline<end>';
+				$pieces []= B::off('Offline');
 			}
 		}
-		$msg .= ' :: ' . Text::makeBlob('More Info', $blob, "Detailed Info for {$name}");
+		$pieces []= ' :: ';
+		$pieces []= $window->link('More Info');
 		if ($isOwnDimension && $this->whoisAddComments) {
 			$numComments = $this->commentController->countComments(null, $whois->name);
 			if ($numComments) {
-				$comText = ($numComments > 1) ? "{$numComments} Comments" : '1 Comment';
-				$blob = Text::makeChatcmd("Read {$comText}", "/tell <myname> comments get {$whois->name}").
-					' if you have the necessary access level.';
-				$msg .= ' :: ' . Text::makeBlob($comText, $blob);
+				$comText = B::count($numComments, 'Comment');
+				$comments = B::window($comText)->add(B::p(
+					B::cmd("comments get {$whois->name}", "Read {$comText}"),
+					' if you have the necessary access level.',
+				));
+				$pieces []= ' :: ';
+				$pieces []= $comments->link();
 			}
 		}
-
+		$msg = B::document(...$pieces);
 		if (!isset($altInfo) || count($altInfo->getAllValidatedAlts()) === 0) {
 			return $msg;
 		}
-		$altsBlob = $this->markup->bbml($altInfo->getAltsWindow(compact: true))[0];
-		return "{$msg} :: {$altsBlob}";
+		return B::document($msg, ' :: ', $altInfo->getAltsLink(compact: true));
 	}
 }

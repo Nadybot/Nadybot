@@ -77,7 +77,8 @@ instead.
 - **`B::formatSuccess()` and `B::formatError()` are direct feedback to the acting user.**
   Confirmations ("You were removed from all raffle slots.", "The bank database has been
   updated.") and refusals ("There is already a raffle in progress.", "You are currently
-  not in the raffle.").
+  not in the raffle."). When the user's input was echoed inside (`<highlight>{search}<end>`
+  in a "not found" reply), it becomes `<kbd>` (see below).
 - Echoes in them: `<strong>{x}</strong>` for ids, numbers and values; `<kbd>{x}</kbd>`
   for what the *user typed*, echoed back **in the reply to that user**: their search term,
   name or free text in commands (e.g. a rejected duration argument, `!disc errornotfound`).
@@ -186,5 +187,12 @@ instead.
   command in a window** (`B::window('Death counter')->add(B::text('Use ',
   B::cmd('death register'), ' to take part.'))`, then `->link('[take part]')` as a
   format slot — windows of links in the reply are collected automatically).
+- **Composing on one line: the *link*, not the *document*.** A `Document` (e.g. an
+  `AltInfo::getAltsWindow()`) splices its body in as a **block** — ` :: ` before it
+  ends the line and the popup drops to a paragraph of its own. For the old
+  `"`$msg :: $blob"` same-line composition, take the inline piece instead
+  (`AltInfo::getAltsLink()` returns the popup link) and pass it into
+  `B::document(...)` after the `' :: '` separator; its window is carried along
+  automatically. Same rule for other providers that expose both.
 - Run `php -l` on every new file before the boot takes 2 minutes to fail on a parse
   error; module tests boot the whole bot (see `module-tests`).

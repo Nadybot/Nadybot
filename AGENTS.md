@@ -54,3 +54,4 @@ load it (`@module-tests`) before running any bot tests.
 - No commits, all commits are done by a real person
 - If you write a method that can be tested with unit tests: write unit tests
 - If you modify a method that can be tested with unit tests, but doesn't have any: write unit tests
+- If you encounter something that might be worth being a new skill, clarify if you should create a new skill

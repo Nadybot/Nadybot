@@ -1,4 +1,4 @@
----
+format: aoxml
 name: Whois Module
 groups:
   - name: Whois command
@@ -13,6 +13,7 @@ groups:
         name: Non-existent characters give errors
         expect: Character.*does not exist
       - command: whois nady 5
+        id: whois-nady5
         requires: whois-superadmin
         name: We can get information about chars on RK5
         expect: "220"
@@ -21,8 +22,8 @@ groups:
         requires: whois-superadmin
         name: Also on RK19
         expect:
-          - 'Dimension: <highlight>RK19<end> \(6\)'
-          - 'Character ID: <highlight>\d+<end>'
+          - '<dt>Dimension</dt><dd><strong>RK19</strong> \(6\)</dd>'
+          - '<dt>Character ID</dt><dd><strong>\d+</strong></dd>'
       - command: whois 960756792
         requires: whois-superadmin
         name: We can get information about a UID
@@ -59,7 +60,7 @@ groups:
     tests:
       - command: lookup <superadmin>
         name: Get the UID for ourself
-        expect: tell [<]myname[>] lookup (?<uid>\d+)
+        expect: <cmd[^>]*>lookup (?<uid>\d+)</cmd>
       - command: lookup {uid}
         name: And now look up the name for the UID
         expect:
@@ -71,14 +72,13 @@ groups:
 
   - name: Findplayer command
     tests:
-      - command: findplayer e
+      - command: findplayer nady
         name: We can search for known characters by substrings
         expect:
-          - Search results for "e" \(\d+\)
-          - Male|Female
+          - Search results for &quot;nady&quot; \(\d+\)
+          - Female
         requires:
-          - whois-deylaw
-          - history-regolus
+          - whois-nady5
       - command: findplayer b4erbel
         name: If no match is found, give an error
         expect: Could not find any players matching

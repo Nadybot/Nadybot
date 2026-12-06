@@ -2,14 +2,13 @@
 
 namespace Nadybot\Modules\WHOIS_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Config\BotConfig,
-	Markup,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\PlayerManager,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -31,9 +30,6 @@ class FindPlayerController extends ModuleInstance {
 	#[NCA\Inject]
 	private PlayerManager $playerManager;
 
-	#[NCA\Inject]
-	private Markup $markup;
-
 	/** Find a player by name in the local database */
 	#[NCA\HandlesCommand('findplayer')]
 	public function findplayerCommand(CmdContext $context, string $search): void {
@@ -44,16 +40,20 @@ class FindPlayerController extends ModuleInstance {
 		$count = $players->count();
 
 		if ($count === 0) {
-			$msg = "Could not find any players matching <highlight>{$search}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Could not find any players matching <kbd>{search}</kbd>.',
+				search: $search,
+			));
 			return;
 		}
-		$blob = "<header2>Results<end>\n";
+		$rows = [];
 		foreach ($players as $player) {
-			$blob .= '<tab>' . $this->markup->bbml($this->playerManager->getInfo($player, false))[0] . "\n";
+			$rows []= $this->playerManager->getInfo($player, false);
 		}
-		$msg = Text::makeBlob("Search results for \"{$search}\" ({$count})", $blob);
-
-		$context->reply($msg);
+		$window = B::window("Search results for \"{$search}\" ({$count})");
+		$window->add(
+			B::section('Results')->add(B::join($rows, B::br()))
+		);
+		$context->reply($window->asDocument());
 	}
 }
