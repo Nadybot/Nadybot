@@ -1,9 +1,9 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-06 (ITEMS_MODULE finished; "In progress" re-classified from a
-BBML-marker scan: `Text::make*`/`<highlight>`/`<header2>` files vs builder imports)_
+_Last updated: 2026-12-06 (ALIEN_MODULE finished — its test round switched
+Tests/alien.yaml to `format: aoxml` and passed)_
 
-**Stand:** 9 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
+**Stand:** 10 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
 DISC, ITEMS converted in rounds). The "In progress" extents are grep-scan facts
 (BBML-marker files per module), not yet test-verified except where noted.
 
@@ -41,13 +41,14 @@ three are true.
       titles (old `<header2>` content had it raw too — parity), boss immortal expectations now
       match the `<dt>…</dt><dd>…</dd>` serialization. Legacy `AODBEntry::getLink()/getIcon()`
       stay: shared helpers for the not-yet-converted BANK/LOOT/RECIPE/etc.
+- [x] ALIEN_MODULE — code was already fully converted, this round finished it with the test
+      migration: `Tests/alien.yaml` now `format: aoxml` (`<section title>` for the leprocs
+      choice list, `<item id="…" ql="…">` instead of the `itemref://` expect); 74/74 tests pass.
 
 ## In progress
 
 _Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
 
-- [ ] `ALIEN_MODULE` — code-side fully converted (3 controllers, zero BBML-emitting
-      files); only the test round is left (`Tests/alien.yaml` needs `format: aoxml` + run)
 - [ ] `PVP_MODULE` — furthest along of the partial ones: 7 files on `B::`, 6 still
       emitting BBML (GasInfo, TrackerArgumentParser, LandController, SiteTrackerController,
       AttacksController, NotumWarsController)
