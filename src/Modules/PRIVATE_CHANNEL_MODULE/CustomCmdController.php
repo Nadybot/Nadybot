@@ -11,15 +11,16 @@ use Nadybot\Core\{
 	BotRunner,
 	CmdContext,
 	CommandManager,
+	Config\BotConfig,
 	DB,
 	DBSchema\CmdCfg,
 	DBSchema\CmdPermissionSet,
 	Events\SettingEvent,
 	Exceptions\UserException,
 	Filesystem,
+	Markup,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -50,10 +51,16 @@ class CustomCmdController extends ModuleInstance {
 	private CommandManager $cmdManager;
 
 	#[NCA\Inject]
+	private BotConfig $config;
+
+	#[NCA\Inject]
 	private DB $db;
 
 	#[NCA\Inject]
 	private Filesystem $fs;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\SettingChangeHandler('custom_cmd_dir')]
 	public function checkCustomCmdDir(string $setting, string $old, string $new): void {
@@ -129,12 +136,11 @@ class CustomCmdController extends ModuleInstance {
 			},
 			array_shift($lines)
 		);
-		$context->reply(
-			Text::makeBlob(
-				$firstLine,
-				$headerHadTags ? $content : implode("\n", $lines),
-			)
+		$window = B::window(
+			str_replace('<myname>', $this->config->main->character, $firstLine)
 		);
+		$body = $headerHadTags ? $content : implode("\n", $lines);
+		$context->reply($window->add($this->markup->importBbml($body))->asDocument());
 	}
 
 	private function registerCustomCommands(string $path, bool $activate=false): void {

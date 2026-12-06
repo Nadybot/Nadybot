@@ -1,4 +1,5 @@
 ---
+format: aoxml
 name: Private Channel Module
 groups:
 
@@ -160,10 +161,10 @@ groups:
           - Nadyita.* has been removed.*Regolus.* has been removed
       - command: checkaccess Nadyita
         name: Check access level of Dummy 1
-        expect: <highlight>all<end>
+        expect: <strong>all</strong>
       - command: checkaccess Regolus
         name: Check access level of Dummy 2
-        expect: <highlight>all<end>
+        expect: <strong>all</strong>
 
       - command: test join <superadmin>
         name: Let's join the private channel outself

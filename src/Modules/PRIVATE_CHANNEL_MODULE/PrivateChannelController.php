@@ -4,8 +4,8 @@ namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
 use Amp\File\FilesystemException;
 use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Node\Align;
 use AO\{Package, Utils};
-use Exception;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -29,6 +29,7 @@ use Nadybot\Core\{
 	Events\LeaveMyPrivEvent,
 	Events\LogonEvent,
 	Events\SyncEvent,
+	Exceptions\UserException,
 	Filesystem,
 	Markup,
 	MessageHub,
@@ -54,7 +55,6 @@ use Nadybot\Core\{
 	Types\AccessLevelProvider,
 	Types\Profession,
 	Types\SettingMode,
-	Util,
 };
 use Nadybot\Core\SettingHandlers\ColorSettingHandler;
 use Nadybot\Core\Types\TemplateFormat;
@@ -340,30 +340,37 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	#[NCA\SettingChangeHandler('welcome_msg_string')]
 	public function validateWelcomeMsg(string $setting, string $old, string $new): void {
 		if (Safe::pregMatches('|&lt;link&gt;.+?&lt;/link&gt;|', $new)) {
-			throw new Exception(
-				'You have to use <highlight><symbol>htmldecode settings save ...<end> if your settings contain '.
-				'tags like &lt;link&gt;, because the AO client escapes the tags. '.
-				'This command is part of the DEV_MODULE.'
+			throw new UserException(
+				B::format(
+					'You have to use <strong>{syntax}</strong> if your settings contain '.
+					'tags like &lt;link&gt;, because the AO client escapes the tags. '.
+					'This command is part of the DEV_MODULE.',
+					syntax: B::strong(B::symbol(), 'htmldecode settings save ...'),
+				)
 			);
 		}
 		if (!Safe::pregMatches('|<link>.+?</link>|', $new)) {
-			throw new Exception(
-				'Your message must contain a block of <highlight>&lt;link&gt;&lt;/link&gt;<end> which will '.
-				'then be a popup with the actual welcome message. The link text sits between '.
-				'the tags, e.g. <highlight>&lt;link&gt;click me&lt;/link&gt;<end>.'
+			throw new UserException(
+				B::format(
+					'Your message must contain a block of {tags} which will '.
+					'then be a popup with the actual welcome message. The link text sits between '.
+					'the tags, e.g. {example}.',
+					tags: B::strong('&lt;link&gt;&lt;/link&gt;'),
+					example: B::strong('&lt;link&gt;click me&lt;/link&gt;'),
+				)
 			);
 		}
 		if (substr_count($new, '<link>') > 1 || substr_count($new, '</link>') > 1) {
-			throw new Exception(
-				'Your message can only contain a single block of <highlight>&lt;link&gt;&lt;/link&gt;<end>.'
+			throw new UserException(
+				B::format('Your message can only contain a single block of {tags}.', tags: B::strong('&lt;link&gt;&lt;/link&gt;'))
 			);
 		}
 		if (substr_count($new, '<') !== substr_count($new, '>')) {
-			throw new Exception('Your text seems to be invalid HTML.');
+			throw new UserException('Your text seems to be invalid HTML.');
 		}
 		$stripped = strip_tags($new);
 		if (Safe::pregMatches('/[<>]/', $stripped)) {
-			throw new Exception('Your text seems to generate invalid HTML.');
+			throw new UserException('Your text seems to generate invalid HTML.');
 		}
 	}
 
@@ -379,24 +386,24 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			$context->reply('This bot has no members.');
 			return;
 		}
-		$list = "<header2>Members of <myname><end>\n";
+		$lines = [];
 		foreach ($members as $member) {
 			$online = $this->buddylistManager->isOnline($member->name);
 			if ($this->chatBot->inChatlist($member->name)) {
-				$status = '(<on>Online and in channel<end>)';
+				$status = B::on('Online and in channel');
 			} elseif ($online === true) {
-				$status = '(<on>Online<end>)';
+				$status = B::on('Online');
 			} elseif ($online === false) {
-				$status = '(<off>Offline<end>)';
+				$status = B::off('Offline');
 			} else {
-				$status = '(<orange>Unknown<end>)';
+				$status = B::orange('Unknown');
 			}
-
-			$list .= "<tab>{$member->name} {$status}\n";
+			$lines []= B::text($member->name, ' (', $status, ')');
 		}
-
-		$msg = Text::makeBlob("Members ({$count})", $list);
-		$context->reply($msg);
+		$window = B::window("Members ({$count})")->add(
+			B::section("Members of {$this->config->main->character}")->add(B::join($lines, B::br()))
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show members who have not logged on for a specified amount of time */
@@ -410,8 +417,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$duration ??= new PDuration('1y');
 		$time = $duration->toSecs();
 		if ($time < 1) {
-			$msg = 'You must enter a valid time parameter.';
-			$context->reply($msg);
+			$context->reply('You must enter a valid time parameter.');
 			return;
 		}
 
@@ -421,7 +427,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			return;
 		}
 
-		$timeString = Util::unixtimeToReadable($time, false);
+		$durationText = B::duration($time);
 		$time = time() - $time;
 
 		/** Main char => information about the char last online of the main */
@@ -458,32 +464,34 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			return;
 		}
 
-		$blob = 'Members who have not logged on for '.
-			"<highlight>{$timeString}<end>.\n\n".
-			"<header2>Inactive bot members<end>\n";
-
-		$lines = [];
+		$section = B::section('Inactive bot members');
 		foreach ($inactiveMembers as $inactiveMember) {
-			$remLink = Text::makeChatcmd(
-				'kick',
-				"/tell <myname> member remall {$inactiveMember->name}",
+			$lastSeen = isset($inactiveMember->last_online)
+				? B::text(
+					B::datetime($inactiveMember->last_online->dt),
+					' on ',
+					$inactiveMember->last_online->name,
+				)
+				: B::strong('never');
+			$section->add(
+				B::pagebreak(),
+				B::p(
+					B::text(
+						$inactiveMember->name,
+						' - last seen: ',
+						$lastSeen,
+						' [',
+						B::cmd('member remall ' . $inactiveMember->name, 'kick'),
+						']',
+					)
+				)
 			);
-			$line = "<pagebreak><tab>{$inactiveMember->name} - ".
-				'last seen: ';
-			if (isset($inactiveMember->last_online)) {
-				$line .= '<highlight>'.
-					Util::date($inactiveMember->last_online->dt).
-					"<end> on {$inactiveMember->last_online->name}";
-			} else {
-				$line .= '<highlight>never<end>';
-			}
-			$lines []= $line . " [{$remLink}]";
 		}
-		$msg = Text::makeBlob(
-			'Inactive Org Members (' . $inactiveMembers->count() . ')',
-			$blob . implode("\n", $lines)
+		$window = B::window('Inactive Org Members (' . $inactiveMembers->count() . ')')->add(
+			B::p('Members who have not logged on for ', $durationText, '.'),
+			$section,
 		);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -497,13 +505,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		#[Str('add')] string $action,
 		PCharacter $char
 	): void {
-		try {
-			$msg = $this->addUser($char(), $context->char->name);
-		} catch (Exception $e) {
-			$msg = $e->getMessage();
-		}
-
-		$context->reply($msg);
+		$context->reply($this->addUser($char(), $context->char->name));
 	}
 
 	/** Remove someone from the bot's member list */
@@ -514,9 +516,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		#[Remove] string $action,
 		PCharacter $member
 	): void {
-		$msg = $this->removeUser($member(), $context->char->name);
-
-		$context->reply($msg);
+		$context->reply($this->removeUser($member(), $context->char->name, typedName: true));
 	}
 
 	/** Remove someone and all their alts from the bot's member list */
@@ -529,17 +529,15 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	): void {
 		$main = $this->altsController->getMainOf($member());
 		$alts = $this->altsController->getAltsOf($main);
-		$lines = [];
+		$list = B::ul();
 		foreach ($alts as $alt) {
-			$lines []= '<tab>- ' . $this->removeUser($alt, $context->char->name);
+			$list->addItem($this->removeUser($alt, $context->char->name));
 		}
 
 		$context->reply(
-			Text::makeBlob(
-				"Removed alts of {$main} (" . count($alts) . ')',
-				"<header2>Alts of {$main}<end>\n".
-				implode("\n", $lines)
-			)
+			B::window('Removed alts of ' . $main . ' (' . count($alts) . ')')
+				->add(B::section('Alts of ' . $main)->add($list))
+				->asDocument()
 		);
 	}
 
@@ -553,30 +551,32 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$name = $char();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$msg = "Character <highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		}
 		if ($this->config->main->character === $name) {
-			$msg = 'You cannot invite the bot to its own private channel.';
-			$context->reply($msg);
+			$context->reply(B::formatError('You cannot invite the bot to its own private channel.'));
 			return;
 		}
 		if ($this->chatBot->inChatlist($name)) {
-			$msg = "<highlight>{$name}<end> is already in the private channel.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is already in the private channel.', name: $name));
 			return;
 		}
 		if ($this->isLockedFor($context->char->name)) {
-			$context->reply("The private channel is currently <off>locked<end>: {$this->lockReason}");
+			$context->reply(B::formatError(
+				'The private channel is currently <off>locked</off>: {reason}',
+				reason: $this->lockReason
+			));
 			return;
 		}
 		if (!$this->inviteBannedChars && ($this->banController->isOnBanlist($uid))) {
-			$msg = "<highlight>{$name}<end> is banned from <highlight><myname><end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'<kbd>{name}</kbd> is banned from <strong>{myname}</strong>.',
+				name: $name,
+				myname: B::myname(),
+			));
 			return;
 		}
-		$msg = "Invited <highlight>{$name}<end> to this channel.";
 		$this->inviteChar($name);
 		$audit = new Audit(
 			actor: $context->char->name,
@@ -584,10 +584,13 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			action: AuditAction::Invite,
 		);
 		$this->accessManager->addAudit($audit);
-		$msg2 = "You have been invited to the <highlight><myname><end> channel by <highlight>{$context->char->name}<end>.";
-		$this->chatBot->sendMassTell($msg2, $name);
+		$this->chatBot->sendMassTell(B::format(
+			'You have been invited to the {myname} channel by {name}.',
+			myname: B::strong(B::myname()),
+			name: B::strong($context->char->name),
+		), $name);
 
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Invited <kbd>{name}</kbd> to this channel.', name: $name));
 	}
 
 	/**
@@ -600,17 +603,16 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$name = $char();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$msg = "Character <highlight>{$name}<end> does not exist.";
+			$msg = B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name);
 		} elseif (!$this->chatBot->inChatlist($name)) {
-			$msg = "Character <highlight>{$name}<end> is not in the private channel.";
+			$msg = B::formatError('Character <kbd>{name}</kbd> is not in the private channel.', name: $name);
 		} else {
 			if ($this->accessManager->compareCharacterAccessLevels($context->char->name, $name) > 0) {
-				$msg = "<highlight>{$name}<end> has been kicked from the private channel";
-				if (isset($reason)) {
-					$msg .= ": <highlight>{$reason}<end>";
-				} else {
-					$msg .= '.';
-				}
+				$msg = B::format(
+					'{name} has been kicked from the private channel{reason}',
+					name: B::strong($name),
+					reason: isset($reason) ? B::text(': ', B::strong($reason)) : '.',
+				);
 				$this->chatBot->sendPrivate($msg);
 				$this->kickChar($name);
 				$audit = new Audit(
@@ -621,7 +623,10 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 				);
 				$this->accessManager->addAudit($audit);
 			} else {
-				$msg = "You do not have the required access level to kick <highlight>{$name}<end>.";
+				$msg = B::formatError(
+					'You do not have the required access level to kick <kbd>{name}</kbd>.',
+					name: $name
+				);
 			}
 		}
 		if ($context->isDM()) {
@@ -647,16 +652,18 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			);
 			$this->db->insert($memberObj);
 			$this->members[$context->char->name] = $memberObj;
-			$msg = 'You have been added as a member of this bot. '.
-				'Use <highlight><symbol>autoinvite<end> to control '.
-				'your auto invite preference.';
+			$msg = B::formatSuccess(
+				'You have been added as a member of this bot. '.
+				'Use {syntax} to control your auto invite preference.',
+				syntax: B::strong(B::symbol(), 'autoinvite'),
+			);
 			$event = new MemberAddEvent(sender: $context->char->name);
 			$this->eventManager->dispatch($event);
 		} else {
 			$this->db->table(Member::getTable())
 				->where('name', $context->char->name)
 				->update(['autoinv' => $onOrOff]);
-			$msg = 'Your auto invite preference has been updated.';
+			$msg = B::formatSuccess('Your auto invite preference has been updated.');
 		}
 
 		$context->reply($msg);
@@ -707,15 +714,24 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 				$tl7++;
 			}
 		}
-		$msg = "<highlight>{$numonline}<end> in total: ".
-			"TL1: <highlight>{$tl1}<end>, ".
-			"TL2: <highlight>{$tl2}<end>, ".
-			"TL3: <highlight>{$tl3}<end>, ".
-			"TL4: <highlight>{$tl4}<end>, ".
-			"TL5: <highlight>{$tl5}<end>, ".
-			"TL6: <highlight>{$tl6}<end>, ".
-			"TL7: <highlight>{$tl7}<end>";
-		$context->reply($msg);
+		$context->reply(B::format(
+			'<strong>{n}</strong> in total: '.
+			'TL1: <strong>{tl1}</strong>, '.
+			'TL2: <strong>{tl2}</strong>, '.
+			'TL3: <strong>{tl3}</strong>, '.
+			'TL4: <strong>{tl4}</strong>, '.
+			'TL5: <strong>{tl5}</strong>, '.
+			'TL6: <strong>{tl6}</strong>, '.
+			'TL7: <strong>{tl7}</strong>',
+			n: $numonline,
+			tl1: $tl1,
+			tl2: $tl2,
+			tl3: $tl3,
+			tl4: $tl4,
+			tl5: $tl5,
+			tl6: $tl6,
+			tl7: $tl7,
+		));
 	}
 
 	/** Show how many people are in the private channel, grouped by profession */
@@ -743,21 +759,23 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		)->toArray();
 		$numOnline = $chars->count();
 		if (!$this->countEmptyProfs && !$numOnline) {
-			$context->reply('<highlight>0<end> in total.');
+			$context->reply(B::format('<strong>0</strong> in total.'));
 			return;
 		}
-		$msg = "<highlight>{$numOnline}<end> in total: ";
 		$parts = [];
 		foreach (Profession::cases() as $prof) {
 			$count = $online[$prof->value] ?? 0;
 			if ($count === 0 && !$this->countEmptyProfs) {
 				continue;
 			}
-			$parts []= "<highlight>{$count}<end> {$prof->short()}";
+			$parts []= B::text(B::strong((string)$count), ' ', $prof->short());
 		}
-		$msg .= implode(', ', $parts);
 
-		$context->reply($msg);
+		$context->reply(B::text(
+			B::strong((string)$numOnline),
+			' in total: ',
+			B::join($parts, ', '),
+		));
 	}
 
 	/** Show how many people are in the private channel, grouped by organization */
@@ -800,19 +818,22 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		});
 		$orgStats = $orgStats->flatten()->sortByDesc('avgLevel')->sortByDesc('numPlayers');
 
-		$lines = $orgStats->map(static function (OrgCount $org) use ($online): string {
-			$guild = $org->orgName ?? '(none)';
-			$percent = Text::alignNumber(
-				(int)round($org->numPlayers * 100 / $online->count(), 0),
-				3
-			);
-			$avgLevel = round($org->avgLevel, 1);
-			return "<tab>{$percent}% <highlight>{$guild}<end> - {$org->numPlayers} member(s), average level {$avgLevel}";
-		});
-		$blob = "<header2>Org statistics<end>\n" . $lines->join("\n");
+		/** @var Collection<int,OrgCount> $orgStats */
 
-		$msg = Text::makeBlob('Organizations (' . $lines->count() . ')', $blob);
-		$context->reply($msg);
+		$table = B::table(border: false);
+		foreach ($orgStats as $org) {
+			$percent = (int)round($org->numPlayers * 100 / $online->count(), 0);
+			$avgLevel = round($org->avgLevel, 1);
+			$guild = $org->orgName ?? '(none)';
+			$table->addRow(
+				B::td($percent . '%', align: Align::Right),
+				B::text(B::strong($guild), ' - ', $org->numPlayers, ' member(s), average level ', $avgLevel),
+			);
+		}
+		$window = B::window('Organizations (' . $orgStats->count() . ')')->add(
+			B::section('Org statistics', $table)
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show how many people are in the private channel of a given profession */
@@ -843,20 +864,19 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		}
 		$numOnline = $data->count();
 		if ($numOnline === 0) {
-			$msg = "<highlight>{$numOnline}<end> {$prof->value}s.";
-			$context->reply($msg);
+			$context->reply(B::format('<strong>{n}</strong> {prof}s.', n: $numOnline, prof: $prof->value));
 			return;
 		}
-		$msg = "<highlight>{$numOnline}<end> {$prof->value}:";
+		$msg = B::text(B::strong((string)$numOnline), ' ', $prof->value, ':');
 
 		foreach ($data as $row) {
 			/** @var OnlinePlayer $row */
 			if ($row->afk !== '') {
-				$afk = ' <red>*AFK*<end>';
+				$afk = B::text(' ', B::red('*AFK*'));
 			} else {
-				$afk = '';
+				$afk = null;
 			}
-			$msg .= " [<highlight>{$row->name}<end> - {$row->level}{$afk}]";
+			$msg = B::text($msg, ' [', B::strong($row->name), ' - ', $row->level, $afk, ']');
 		}
 		$context->reply($msg);
 	}
@@ -872,8 +892,10 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	/** Kick everyone off the bot's private channel after 10 seconds */
 	#[NCA\HandlesCommand('kickall')]
 	public function kickallCommand(CmdContext $context): void {
-		$msg = "Everyone will be kicked from this channel in 10 seconds. [by <highlight>{$context->char->name}<end>]";
-		$this->chatBot->sendPrivate($msg);
+		$this->chatBot->sendPrivate(B::format(
+			'Everyone will be kicked from this channel in 10 seconds. [by {name}]',
+			name: B::strong($context->char->name),
+		));
 		EventLoop::delay(10, function (string $callbackId): void {
 			$this->chatBot->sendPackage(
 				package: new Package\Out\PrivateChannelKickAll()
@@ -886,12 +908,14 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	#[NCA\Help\Group('private-channel')]
 	public function joinCommand(CmdContext $context): void {
 		if ($this->isLockedFor($context->char->name)) {
-			$context->reply("The private channel is currently <off>locked<end>: {$this->lockReason}");
+			$context->reply(B::formatError(
+				'The private channel is currently <off>locked</off>: {reason}',
+				reason: $this->lockReason
+			));
 			return;
 		}
 		if ($this->chatBot->inChatlist($context->char->name)) {
-			$msg = 'You are already in the private channel.';
-			$context->reply($msg);
+			$context->reply(B::formatError('You are already in the private channel.'));
 			return;
 		}
 		$this->inviteChar($context->char->name);
@@ -909,9 +933,11 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		);
 		$this->db->insert($memberObj);
 		$this->members[$context->char->name] = $memberObj;
-		$msg = 'You have been added as a member of this bot. '.
-			'Use <highlight><symbol>autoinvite<end> to control your '.
-			'auto invite preference.';
+		$msg = B::formatSuccess(
+			'You have been added as a member of this bot. '.
+			'Use {syntax} to control your auto invite preference.',
+			syntax: B::strong(B::symbol(), 'autoinvite'),
+		);
 		$event = new MemberAddEvent(sender: $context->char->name);
 		$this->eventManager->dispatch($event);
 		$context->reply($msg);
@@ -938,18 +964,25 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		}
 		if (strlen($this->lockReason)) {
 			$this->settingManager->save('lock_reason', trim($reason));
-			$context->reply('Lock reason changed.');
+			$context->reply(B::formatSuccess('Lock reason changed.'));
 			return true;
 		}
 		$this->settingManager->save('lock_reason', trim($reason));
-		$this->chatBot->sendPrivate("The private chat has been <off>locked<end> by {$context->char->name}: <highlight>{$this->lockReason}<end>");
+		$this->chatBot->sendPrivate(B::format(
+			'The private chat has been <off>locked</off> by {name}: {reason}',
+			name: B::strong($context->char->name),
+			reason: $this->lockReason,
+		));
 		foreach ($this->chatBot->getChatlist() as $char => $online) {
 			$alChar = $this->accessManager->getAccessLevelForCharacter($char);
 			if ($alChar->lowerThan($this->lockMinrank)) {
 				$this->kickChar($char);
 			}
 		}
-		$context->reply("You <off>locked<end> the private channel: {$this->lockReason}");
+		$context->reply(B::formatSuccess(
+			'You <off>locked</off> the private channel: {reason}',
+			reason: $this->lockReason,
+		));
 		$audit = new Audit(
 			actor: $context->char->name,
 			action: AuditAction::Lock,
@@ -964,12 +997,12 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	#[NCA\Help\Group('lock')]
 	public function unlockCommand(CmdContext $context): void {
 		if (!$this->isLocked()) {
-			$context->reply('The private channel is currently not locked.');
+			$context->reply(B::formatError('The private channel is currently not locked.'));
 			return;
 		}
 		$this->settingManager->save('lock_reason', '');
-		$this->chatBot->sendPrivate('The private chat is now <on>open<end> again.');
-		$context->reply('You <on>unlocked<end> the private channel.');
+		$this->chatBot->sendPrivate(B::format('The private chat is now <on>open</on> again.'));
+		$context->reply(B::formatSuccess('You <on>unlocked</on> the private channel.'));
 		$audit = new Audit(
 			actor: $context->char->name,
 			action: AuditAction::Unlock,
@@ -983,10 +1016,11 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		if (!$this->isLocked()) {
 			return;
 		}
-		$msg = 'Reminder: the private channel is currently <off>locked<end>!';
-		$rMessage = $this->markup->routableMessage($msg);
-		$rMessage->prependPath(new Source(Source::SYSTEM, 'lock-reminder'));
-		$this->messageHub->handle($rMessage);
+		$msg = $this->markup->routableMessage(
+			B::format('Reminder: the private channel is currently <off>locked</off>!')
+		);
+		$msg->prependPath(new Source(Source::SYSTEM, 'lock-reminder'));
+		$this->messageHub->handle($msg);
 	}
 
 	/** Adds all members as buddies */
@@ -1021,13 +1055,17 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		if ($this->banController->isOnBanlist($uid)) {
 			return;
 		}
-		$channelName = 'the <highlight><myname><end> channel';
+		$myname = B::strong(B::myname());
+		$channelName = B::text('the ', $myname, ' channel');
 		if ($this->chatBot->guildChannelStatus === false) {
-			$channelName = '<highlight><myname><end>';
+			$channelName = $myname;
 		}
-		$msg = "You have been auto invited to {$channelName}. ".
-			'Use <highlight><symbol>autoinvite<end> to control '.
-			'your auto invite preference.';
+		$msg = B::format(
+			'You have been auto invited to {channel}. '.
+			'Use {syntax} to control your auto invite preference.',
+			channel: $channelName,
+			syntax: B::strong(B::symbol(), 'autoinvite'),
+		);
 		$this->inviteChar($uid);
 		$this->chatBot->sendMassTell($msg, $sender);
 	}
@@ -1137,10 +1175,11 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 				$faction
 			)
 		);
-		$this->chatBot->sendPrivate(
-			"<highlight>{$whois->name}<end> has been auto-banned. ".
-			"Reason: <{$faction}>{$faction}<end>."
-		);
+		$this->chatBot->sendPrivate(B::format(
+			'{name} has been auto-banned. Reason: {faction}.',
+			name: B::strong($whois->name),
+			faction: B::style($faction, $faction),
+		));
 		$this->kickChar($whois->name);
 		$audit = new Audit(
 			actor: $this->config->main->character,
@@ -1231,19 +1270,26 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		}
 		$msg = $this->welcomeMsgString;
 		if (count($matches = Safe::pregMatch("/^(.*)<link>(.*?)<\/link>(.*)$/", $msg))) {
-			$msg = Text::makeBlob($matches[2], $content);
-			$msg = "{$matches[1]}{$msg}{$matches[3]}";
+			$window = B::window(str_replace('<myname>', $this->config->main->character, $matches[2]))
+				->add($this->markup->importBbml($content));
+			$msg = B::document(
+				$this->markup->inlineBbml($matches[1]) ?? $this->markup->importBbml($matches[1]),
+				$window->link(),
+				$this->markup->inlineBbml($matches[3]) ?? $this->markup->importBbml($matches[3]),
+			);
 		} else {
-			$msg = Text::makeBlob('Welcome to <myname>!', $content);
+			$msg = B::window('Welcome to ' . $this->config->main->character . '!')
+				->add($this->markup->importBbml($content))
+				->asDocument();
 		}
 		$this->chatBot->sendMassTell($msg, $event->sender);
 	}
 
-	public function removeUser(string $name, string $sender): string {
+	public function removeUser(string $name, string $sender, bool $typedName=false): InlineContent {
 		$name = Utils::normalizeCharacter($name);
 
 		if (!$this->db->table(Member::getTable())->where('name', $name)->delete()) {
-			return "<highlight>{$name}<end> is not a member of this bot.";
+			return B::formatError('{name} is not a member of this bot.', name: self::namePiece($name, $typedName));
 		}
 		unset($this->members[$name]);
 		$this->buddylistManager->remove($name, 'member');
@@ -1256,7 +1302,10 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			value: (string)AccessLevel::Member->toInt(),
 		);
 		$this->accessManager->addAudit($audit);
-		return "<highlight>{$name}<end> has been removed as a member of this bot.";
+		return B::formatSuccess(
+			'{name} has been removed as a member of this bot.',
+			name: self::namePiece($name, $typedName),
+		);
 	}
 
 	/** Check if the private channel is currently locked */
@@ -1279,7 +1328,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	public function lastOnlineCommand(CmdContext $context, PCharacter $char): void {
 		$uid = $this->chatBot->getUid($char());
 		if ($uid === null) {
-			$context->reply("Character {$char} doesn't exist.");
+			$context->reply(B::formatError("Character {name} doesn't exist.", name: (string)$char));
 			return;
 		}
 		$main = $this->altsController->getMainOf($char());
@@ -1289,27 +1338,26 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			->orderByDesc('dt')
 			->asObj(LastOnline::class);
 		if ($lastSeen->isEmpty()) {
-			$context->reply("<highlight>{$char}<end> has never logged in.");
+			$context->reply(B::formatError('<kbd>{name}</kbd> has never logged in.', name: (string)$char));
 			return;
 		}
-		$blob = $lastSeen->map(function (LastOnline $info): string {
-			if ($this->buddylistManager->isOnline($info->name)) {
-				return "<highlight>{$info->name}<end> is currently <on>online<end>";
+		$rows = [];
+		foreach ($lastSeen as $info) {
+			$online = $this->buddylistManager->isOnline($info->name);
+			if ($online) {
+				$row = B::text(B::strong($info->name), ' is currently ', B::on('online'));
+			} else {
+				$row = B::text(B::strong($info->name), ' last seen at ', B::datetime($info->dt));
 			}
-			return "<highlight>{$info->name}<end> last seen at " . Util::date($info->dt);
-		})->uasort(static function (string $line1, string $line2): int {
-			$oneHas = str_contains($line1, '<on>');
-			$twoHas = str_contains($line2, '<on>');
-			if ($oneHas === $twoHas) {
-				return 0;
-			}
-			return $oneHas ? -1 : 1;
-		})->join("\n");
-		$msg = Text::makeBlob(
-			"Last Logon Info for {$char}",
-			$blob,
+			$rows []= ['online' => $online, 'row' => $row];
+		}
+		usort($rows, static fn (array $row1, array $row2): int =>
+			$row1['online'] === $row2['online'] ? 0 : ($row1['online'] ? -1 : 1));
+		$lines = array_map(static fn (array $row): InlineContent => $row['row'], $rows);
+		$window = B::window('Last Logon Info for ' . (string)$char)->add(
+			B::p(B::join($lines, B::br()))
 		);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** @return array{"admin-level": ?string, "c-admin-level": ?InlineContent, "access-level": ?string} */
@@ -1432,29 +1480,42 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		);
 	}
 
-	private function addUser(string $name, string $sender): string {
+	/** The name of a character, typed by the user or read back from the database */
+	private static function namePiece(string $name, bool $typed): InlineContent {
+		return $typed ? B::kbd($name) : B::strong($name);
+	}
+
+	private function addUser(string $name, string $sender): InlineContent {
 		$autoInvite = $this->autoinviteDefault;
 		$name = Utils::normalizeCharacter($name);
 		$uid = $this->chatBot->getUid($name);
 		if ($this->config->main->character === $name) {
-			throw new Exception('You cannot add the bot as a member of itself.');
+			throw new UserException('You cannot add the bot as a member of itself.');
 		} elseif ($uid === null) {
-			throw new Exception("Character <highlight>{$name}<end> does not exist.");
+			throw new UserException(
+				B::format('Character <kbd>{name}</kbd> does not exist.', name: $name)
+			);
 		}
 		$maxBuddies = $this->chatBot->getBuddyListSize();
 		$numBuddies = $this->buddylistManager->getUsedBuddySlots();
 		if ($autoInvite && $numBuddies >= $maxBuddies) {
-			throw new Exception(
-				'The buddylist already contains '.
-				"{$numBuddies}/{$maxBuddies} characters. ".
-				'In order to be able to add more members, you need '.
-				'to setup AOChatProxy (https://github.com/Nadybot/aochatproxy).'
+			throw new UserException(
+				B::format(
+					'The buddylist already contains '.
+					'{num}/{max} characters. '.
+					'In order to be able to add more members, you need '.
+					'to setup AOChatProxy (https://github.com/Nadybot/aochatproxy).',
+					num: $numBuddies,
+					max: $maxBuddies,
+				)
 			);
 		}
 		// always add in case they were removed from the buddy list for some reason
 		$this->buddylistManager->addName($name, 'member');
 		if ($this->db->table(Member::getTable())->where('name', $name)->exists()) {
-			return "<highlight>{$name}<end> is already a member of this bot.";
+			throw new UserException(
+				B::format('{name} is already a member of this bot.', name: B::kbd($name))
+			);
 		}
 		$memberObj = new Member(
 			name: $name,
@@ -1472,7 +1533,10 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			value: (string)AccessLevel::Member->toInt(),
 		);
 		$this->accessManager->addAudit($audit);
-		return "<highlight>{$name}<end> has been added as a member of this bot.";
+		return B::formatSuccess(
+			'{name} has been added as a member of this bot.',
+			name: B::kbd($name),
+		);
 	}
 
 	private function kickChar(string $name): void {

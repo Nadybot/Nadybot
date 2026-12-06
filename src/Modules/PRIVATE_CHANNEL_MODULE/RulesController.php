@@ -3,15 +3,17 @@
 namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
 use Amp\File\FilesystemException;
+use AO\Markup\Build as B;
+use AO\Markup\Builder\WindowBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Config\BotConfig,
 	Events\JoinMyPrivEvent,
 	Filesystem,
+	Markup,
 	ModuleInstance,
 	Nadybot,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -41,6 +43,9 @@ class RulesController extends ModuleInstance {
 	#[NCA\Inject]
 	private BotConfig $config;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/** See the rules for this bot */
 	#[NCA\HandlesCommand('rules')]
 	#[NCA\Untestable]
@@ -60,8 +65,7 @@ class RulesController extends ModuleInstance {
 			$context->reply('This bot has rules defined, but I was unable to read them.');
 			return;
 		}
-		$msg = Text::makeBlob("<myname>'s rules", $content);
-		$context->reply($msg);
+		$context->reply($this->getRulesWindow($content, 'rules')->asDocument());
 	}
 
 	/** See the raid rules for this bot */
@@ -83,8 +87,7 @@ class RulesController extends ModuleInstance {
 			$context->reply('This bot has raid rules defined, but I was unable to read them.');
 			return;
 		}
-		$msg = Text::makeBlob("<myname>'s raid rules", $content);
-		$context->reply($msg);
+		$context->reply($this->getRulesWindow($content, 'raid rules')->asDocument());
 	}
 
 	/** If you defined rules, send them to people joining the private channel */
@@ -99,7 +102,15 @@ class RulesController extends ModuleInstance {
 		} catch (FilesystemException) {
 			return;
 		}
-		$msg = Text::makeBlob("<myname>'s rules", $content);
-		$this->chatBot->sendMassTell($msg, $eventObj->sender);
+		$this->chatBot->sendMassTell(
+			$this->getRulesWindow($content, 'rules')->asDocument(),
+			$eventObj->sender
+		);
+	}
+
+	/** The rules file as a popup window of this bot */
+	private function getRulesWindow(string $content, string $what): WindowBuilder {
+		return B::window($this->config->main->character . "'s {$what}")
+			->add($this->markup->importBbml($content));
 	}
 }

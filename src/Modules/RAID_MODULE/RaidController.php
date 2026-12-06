@@ -1192,7 +1192,9 @@ class RaidController extends ModuleInstance {
 				$this->logger->info('{name} is yet too young', ['name' => $mainData->name]);
 				continue;
 			}
-			$result = strip_tags($this->privateChannelController->removeUser($member, $this->config->main->character));
+			$result = $this->markup->plain(
+				$this->privateChannelController->removeUser($member, $this->config->main->character)
+			);
 			$this->logger->notice('Removing {member}: {result}', [
 				'member' => $member,
 				'result' => $result,

@@ -1,11 +1,12 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-06 (WHOIS_MODULE and PACKAGE_MODULE finished — code +
-`format: aoxml` tests, `composer test` passes)_
+_Last updated: 2026-12-06 (PRIVATE_CHANNEL_MODULE finished — code + `format: aoxml` tests,
+`composer test` passes; WHOIS_MODULE and PACKAGE_MODULE finished earlier in the day)_
 
-**Stand:** 12 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
-DISC, ITEMS, WHOIS, PACKAGE converted in rounds). The "In progress" extents are
-grep-scan facts (BBML-marker files per module), not yet test-verified except where noted.
+**Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
+DISC, ITEMS, WHOIS, PACKAGE, PRIVATE_CHANNEL converted in rounds). The "In progress"
+extents are grep-scan facts (BBML-marker files per module), not yet test-verified except
+where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
 `format: aoxml` **and** the module's tests pass. A module stays "In progress" until all
@@ -57,6 +58,16 @@ three are true.
       decision); tests `format: aoxml` with skip-when for the pkg server (both skip when
       pkg.aobots.org is unreachable/404, as before), 7 unit tests on the real controller
       cover the rendering (EXTRA-state paths need a DB and are not unit-tested).
+- [x] PRIVATE_CHANNEL_MODULE — members/inactive/org-stats/lastonline as windows with
+      sections (see decisions), rules/welcome/custom-cmd text files as windows fed by
+      `Markup::importBbml()`, `removeUser()` returns `InlineContent` now (the RAID demote
+      logger renders it via `Markup::plain()`), `addUser()`/`validateWelcomeMsg()` throw
+      `UserException` so CONFIG's save path error-styles them; `Text::alignNumber()` percent
+      column became a table cell `align: Align::Right` (like death top), `lastonline` sorts a
+      flag instead of sniffing `<on>` out of built strings; `<myname>` in window/section titles
+      interpolates `$this->config->main->character` (attribute values resolve no placeholders);
+      tests `format: aoxml`, 54/54 pass (`checkaccess` expects became `<strong>all</strong>`),
+      RAID tests re-run after the one-line caller change: 166/166.
 
 ## In progress
 
@@ -69,8 +80,9 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
 - [ ] `BANK_MODULE` — 2 BBML files, 1 on the builder
 - [ ] `BASIC_CHAT_MODULE` — 6 BBML files
 - [ ] `GUILD_MODULE` — 4 BBML files
-- [ ] `PRIVATE_CHANNEL_MODULE` — 3 BBML files, 1 on the builder
-- [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68)
+- [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68); the
+      `removeUser()` caller in RaidController was already brought onto `Markup::plain()` in
+      the PRIVATE_CHANNEL round
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -83,6 +95,49 @@ _Nothing known yet. Seed entries as: module — reason — what would unblock it
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 
+- 2026-12-06 (PRIVATE_CHANNEL) — `<myname>` does not resolve in window/section *titles*:
+  attribute values are plain text (AoXML §3.4), and the game renderer escapes the title, it
+  does not resolve placeholders in it. Titles that the old blob filled from `<myname>`
+  interpolate `$this->config->main->character` instead — `"<myname>'s rules"`,
+  `Members of <myname>`, the welcome `<link>` label and the custom-cmd first line (which
+  intentionally keeps `<myname>` in the body) all get the name substituted in the title
+  only. In content, `B::myname()`/`B::symbol()` stay placeholders.
+- 2026-12-06 (PRIVATE_CHANNEL) — `removeUser()` now returns `InlineContent` (`B::formatError`
+  /`B::formatSuccess`) and takes `bool $typedName=false`: `members del <char>` echoes the
+  typed (normalized) name in `<kbd>`, `members remall <main>`'s per-alt window rows echo
+  database names in `<strong>`. The one unconverted caller (`RaidController` demote logger)
+  renders it with `Markup::plain()` — same plain text `strip_tags()` gave the log. Refusals
+  that came as `Exception` + `getMessage()` (`addUser()`, `validateWelcomeMsg()`) are
+  `UserException` now, so `CommandManager`/`SettingsController` reply them through
+  `markup->error()` — the same `<error>` styling `B::formatError()` would give; "X is already
+  a member" became a `UserException` too instead of a returned highlighted line.
+- 2026-12-06 (PRIVATE_CHANNEL) — file-based blobs (`data/rules.txt`, `data/raidrules.txt`,
+  `data/welcome.txt`, custom text-file commands) keep their files as-is and ship to the sink
+  as AoXML: the window body is `Markup::importBbml($content)` (the old code passed the raw
+  file string through the BBML sink, so this is the same parse, just done in the module).
+  The welcome message's `<link>…</link>` setting text is split by the same regex, the pieces
+  come back as `Markup::inlineBbml($prefix)` around `B::document(…, $window->link(), …)`,
+  with `Markup::importBbml()` as fallback when a piece is more than one line (inline pieces
+  drop blocks; the fallback splices them as blocks).
+- 2026-12-06 (PRIVATE_CHANNEL) — `lastonline`'s old sort fed built lines through
+  `uasort(str_contains('<on>'))`; now each row is `[bool $online, InlineContent]` sorted by
+  the flag before rendering (`B::join($rows, B::br())` in a `B::p`, no tab rows existed).
+- 2026-12-06 (PRIVATE_CHANNEL) — one row per org in `count org` keeps the FUN death-top
+  rule: `Text::alignNumber(…, 3)` percent column → `B::table(border: false)` with the cell
+  `align: Align::Right`, percent and `%` together in the left cell so the row reads
+  `100% Team Rainbow - …` like before; guild name stays `<strong>`, `member(s)`/`average
+  level` stay plain text after the number piece.
+- 2026-12-06 (PRIVATE_CHANNEL) — library gap, left for the aomarkup project (see AGENTS.md):
+  `AO\Markup\Builder\LiBuilder` implements only `Builder`, not `Content`, so
+  `B::section()->add(B::li(…))` and `B::window()->add(B::li(…))` do not compile, although
+  Builder.md's "Content is implemented by every node and builder" implies it
+  (`ListBuilder::add(LiBuilder|ListItem …)` and `->addItem()` are the only ways to put
+  items in). What would unblock `B::li()` outside a list: implement `Content` on
+  `LiBuilder`. Worked around here per the DISC precedent: per-row pagebreak-hinted rows
+  (`members inactive`) are one `B::p()` each between `B::pagebreak()`s inside the section;
+  real bullet rows (`members remall`, old literal `- ` prefix) go through
+  `B::ul()->addItem(…)` — and the tab-rows of `!members` became `B::join($rows, B::br())`
+  like WHOIS's name history, no invented bullets.
 - 2026-12-06 (PACKAGE) — `renderHTML()`, the package server's HTML→markup translator, is a
   real AoXML tree builder now (DOMDocument walk), replacing the flat BBML-regex chain:
   `<h1>` → `B::section(title:)`, paragraphs → `B::p()`, `<ul>`/`<ol>` → real lists,
