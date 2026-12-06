@@ -2,9 +2,9 @@
 
 namespace Nadybot\Modules\RAFFLE_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{Registry, Safe};
 use Nadybot\Modules\ITEMS_MODULE\ItemsController;
-
 use Nadybot\Modules\SPIRITS_MODULE\SpiritsController;
 
 class RaffleItem {
@@ -24,6 +24,43 @@ class RaffleItem {
 		/** @var string */
 		$text = Safe::pregReplace("/['\"](itemref:\/\/\d+\/\d+\/\d+)['\"]/", '$1', $text);
 		return new self(amount: $amount, item: $text);
+	}
+
+	/** The item as markup: `10x ` and every item link with its QL where it's not clear from the name */
+	public function display(): InlineContent {
+		$parts = [];
+		if ($this->amount > 1) {
+			$parts []= "{$this->amount}x ";
+		}
+		array_push($parts, ...$this->itemParts($this->item));
+		return B::text(...$parts);
+	}
+
+	/** An item link by IDs, with its QL before it if that's not clear from the name */
+	public static function displayFromIds(int $lowID, int $highID, int $ql, string $text): InlineContent {
+		return B::text(
+			self::qlVisible($lowID, $highID, $text) ? "QL{$ql} " : '',
+			B::item($lowID, $highID, $ql, $text),
+		);
+	}
+
+	/** Shall the QL of the item be shown before the link, because the name alone is ambiguous? */
+	public static function qlVisible(int $lowID, int $highID, string $text): bool {
+		if ($lowID !== $highID) {
+			return true;
+		}
+		if (Registry::getInstance(ItemsController::class)->hasItemGroup($lowID)) {
+			return true;
+		}
+		foreach (['Unit Aban', 'Unit Beta', 'Unit Alpha'] as $unit) {
+			if (str_contains($text, $unit)) {
+				return true;
+			}
+		}
+		if (str_contains($text, 'Spirit')) {
+			return Registry::getInstance(SpiritsController::class)->isSpirit($lowID);
+		}
+		return false;
 	}
 
 	public function toString(): string {
@@ -62,5 +99,35 @@ class RaffleItem {
 			return $item;
 		}
 		return $this->amount . 'x ' . $item;
+	}
+
+	/**
+	 * The text of $item with every item anchor made into a link, plain otherwise
+	 *
+	 * @return list<string|InlineContent>
+	 */
+	private function itemParts(string $item): array {
+		$pos = 0;
+		$anchors = Safe::pregMatchOffsetAll(
+			"/<a[^>]*?href=['\"]?itemref:\/\/(\d+)\/(\d+)\/(\d+)['\"]?[^>]*?>(.*?)<\/a>/is",
+			$item
+		);
+		$parts = [];
+		foreach ($anchors[0] as $i => [$anchor, $offset]) {
+			if ($offset > $pos) {
+				$parts []= substr($item, $pos, $offset - $pos);
+			}
+			$parts []= self::displayFromIds(
+				(int)$anchors[1][$i][0],
+				(int)$anchors[2][$i][0],
+				(int)$anchors[3][$i][0],
+				$anchors[4][$i][0],
+			);
+			$pos = $offset + strlen($anchor);
+		}
+		if (strlen($rest = substr($item, $pos))) {
+			$parts []= $rest;
+		}
+		return $parts;
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\RAFFLE_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{Safe, Types\CommandReply};
 
 class Raffle {
@@ -32,13 +33,23 @@ class Raffle {
 		$this->start = $this->lastAnnounce = $start ?? time();
 	}
 
-	public function toString(string $prefix=''): string {
-		$list = $this->toList();
-		$items = [];
-		for ($i = 0; $i < count($list); $i++) {
-			$items []= ((count($list) > 1) ? 'Item ' . ($i + 1) . ': ' : '') . "<highlight>{$list[$i]}<end>";
+	/**
+	 * The raffle as markup: one line per slot, "Item N: " before each but a single slot
+	 *
+	 * @return list<InlineContent>
+	 */
+	public function display(): array {
+		$multiple = count($this->slots) > 1;
+		$lines = [];
+		foreach ($this->slots as $i => $slot) {
+			$parts = [];
+			if ($multiple) {
+				$parts []= 'Item ' . ($i + 1) . ': ';
+			}
+			$parts []= B::strong($slot->display());
+			$lines []= B::text(...$parts);
 		}
-		return $prefix . implode("\n{$prefix}", $items);
+		return $lines;
 	}
 
 	public function fromString(string $text): void {
@@ -58,15 +69,6 @@ class Raffle {
 			$slot->fromString($part);
 			$this->slots []= $slot;
 		}
-	}
-
-	/** @return list<string> */
-	public function toList(): array {
-		$slots = [];
-		foreach ($this->slots as $slot) {
-			$slots []= $slot->toString();
-		}
-		return $slots;
 	}
 
 	/** @return list<string> */

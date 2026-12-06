@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Nadybot\Modules\RAFFLE_MODULE;
 
 use Amp\Sync\KeyedMutex;
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\WindowBuilder;
+use AO\Markup\Widget\WidgetNode;
 use AO\SendPriority;
 use Nadybot\Core\{
 	AccessManager,
@@ -22,10 +25,10 @@ use Nadybot\Core\{
 	ParamClass\PDuration,
 	PrivateChannelCommandReply,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Util,
 };
+use Nadybot\Core\Markup\Widgets\Frame;
 use Nadybot\Modules\RAID_MODULE\RaidController;
 
 /**
@@ -134,24 +137,32 @@ class RaffleController extends ModuleInstance {
 	#[NCA\Inject]
 	private KeyedMutex $mutex;
 
-	public function getRaffleAdminPage(string $sender): string {
-		$blob = "<header2>Join / Leave<end>\n" .
-			'<tab>' . Text::makeChatcmd('Join the raffle', '/tell <myname> raffle join') . "\n" .
-			'<tab>' . Text::makeChatcmd('Leave the raffle', '/tell <myname> raffle leave') . "\n\n" .
-			"<header2>Announce<end>\n" .
-			'<tab>' . Text::makeChatcmd('Announce raffle', '/tell <myname> raffle announce') . "\n" .
-			'<tab>' . Text::makeChatcmd('Announce raffle closing soon', "/tell <myname> raffle announce {$sender}'s raffle will be closing soon") . "\n" .
-			'<tab>' . Text::makeChatcmd('Announce raffle still open', "/tell <myname> raffle announce {$sender}'s raffle is still running") . "\n\n" .
-			"<header2>End the raffle<end>\n" .
-			'<tab>' . Text::makeChatcmd('Cancel the raffle', '/tell <myname> raffle cancel') . "\n" .
-			'<tab>' . Text::makeChatcmd('Show winners', '/tell <myname> raffle end') . "\n" .
-			'<tab>Set a timer:';
+	public function getRaffleAdminWindow(string $sender): WindowBuilder {
+		$timerButtons = [];
 		foreach (['20s', '30s', '40s', '1m', '2m'] as $time) {
-			$blob .= ' [' . Text::makeChatcmd($time, "/tell <myname> raffle timer {$time}") . ']';
+			$timerButtons []= B::text('[', B::cmd("raffle timer {$time}", $time), ']');
 		}
-		$blob .= "\n";
-
-		return $blob;
+		$window = B::window('Raffle Admin Menu');
+		$window->add(
+			B::section('Join / Leave', B::join([
+				B::cmd('raffle join', 'Join the raffle'),
+				B::cmd('raffle leave', 'Leave the raffle'),
+			], B::br())),
+			B::section('Announce', B::join([
+				B::cmd('raffle announce', 'Announce raffle'),
+				B::cmd("raffle announce {$sender}'s raffle will be closing soon", 'Announce raffle closing soon'),
+				B::cmd("raffle announce {$sender}'s raffle is still running", 'Announce raffle still open'),
+			], B::br())),
+			B::section(
+				'End the raffle',
+				B::join([
+					B::cmd('raffle cancel', 'Cancel the raffle'),
+					B::cmd('raffle end', 'Show winners'),
+				], B::br()),
+				B::text('Set a timer: ', B::join($timerButtons, ' ')),
+			),
+		);
+		return $window;
 	}
 
 	/**
@@ -210,12 +221,11 @@ class RaffleController extends ModuleInstance {
 		$this->eventManager->dispatch($event);
 
 		$this->announceRaffleStart($raffle);
-		$adminMsg = 'You can control the raffle via the ' .
-			Text::makeBlob(
-				'Raffle Admin Menu',
-				$this->getRaffleAdminPage($context->char->name)
-			) . '.';
-		$this->chatBot->sendTell($adminMsg, $context->char->name, SendPriority::High);
+		$this->chatBot->sendTell(
+			B::p('You can control the raffle via the ', $this->getRaffleAdminWindow($context->char->name)->link(), '.'),
+			$context->char->name,
+			SendPriority::High,
+		);
 	}
 
 	/**
@@ -270,12 +280,11 @@ class RaffleController extends ModuleInstance {
 			$event = new RaffleStartEvent(raffle: $raffle);
 			$this->eventManager->dispatch($event);
 			$this->announceRaffleStart($raffle);
-			$adminMsg = 'You can control the raffle via the ' .
-				Text::makeBlob(
-					'Raffle Admin Menu',
-					$this->getRaffleAdminPage($context->char->name)
-				) . '.';
-			$this->chatBot->sendTell($adminMsg, $context->char->name, SendPriority::High);
+			$this->chatBot->sendTell(
+				B::p('You can control the raffle via the ', $this->getRaffleAdminWindow($context->char->name)->link(), '.'),
+				$context->char->name,
+				SendPriority::High,
+			);
 			return;
 		}
 		foreach ($raffle->slots as $slot) {
@@ -292,17 +301,26 @@ class RaffleController extends ModuleInstance {
 	}
 
 	public function announceRaffleStart(Raffle $raffle): void {
-		$msg = "\n<yellow>:::<end> <red>{$raffle->raffler} has started a raffle<end> <yellow>:::<end>\n" .
-			$this->fancyFrame($raffle->toString('<tab>'));
-		$blob = $this->getJoinLeaveBlob();
+		$joinWindow = $this->getJoinLeaveWindow();
+		$parts = [
+			B::br(),
+			B::yellow(':::'), ' ', B::red("{$raffle->raffler} has started a raffle"), ' ', B::yellow(':::'),
+			B::br(),
+			$this->framedRaffle($raffle),
+			B::br(),
+		];
 		if (isset($raffle->end) && $raffle->end > 0) {
-			$endTime = Util::unixtimeToReadable($raffle->end - $raffle->start);
-			$msg .= "The raffle will end in <highlight>{$endTime}<end> :: [" .
-				Text::makeBlob('Join', $blob, 'Raffle actions') . ']';
+			array_push(
+				$parts,
+				'The raffle will end in ',
+				B::duration($raffle->end - $raffle->start),
+				' :: ',
+				$joinWindow->link('Join'),
+			);
 		} else {
-			$msg .= Text::makeBlob('Join the raffle', $blob, 'Raffle actions');
+			$parts []= $joinWindow->link('Join the raffle');
 		}
-		$raffle->sendto->reply($msg);
+		$raffle->sendto->reply(B::p(...$parts));
 	}
 
 	/** Cancel the running raffle immediately, no one wins */
@@ -319,12 +337,19 @@ class RaffleController extends ModuleInstance {
 
 		$cancelMinRank = $this->raffleCancelotherRank;
 		if (($raffle->raffler !== $context->char->name) && !$this->accessManager->checkAccess($context->char->name, $cancelMinRank)) {
-			$msg = "Only the owner or a {$cancelMinRank->displayName()} may cancel the raffle.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Only the owner or a {rank} may cancel the raffle.',
+				rank: $cancelMinRank->displayName(),
+			));
 			return;
 		}
-		$msg = "The raffle was <off>cancelled<end> by <highlight>{$context->char->name}<end>.";
-		$raffle->sendto->reply($msg);
+		$raffle->sendto->reply(B::p(
+			'The raffle was ',
+			B::off('cancelled'),
+			' by ',
+			B::strong($context->char->name),
+			'.',
+		));
 		$event = new RaffleCancelEvent(raffle: $raffle);
 		$this->eventManager->dispatch($event);
 		$this->raffle = null;
@@ -379,15 +404,17 @@ class RaffleController extends ModuleInstance {
 		}
 		$time = $duration->toSecs();
 		if ($time === 0) {
-			$context->reply("<highlight>{$duration}<end> is not a valid time interval.");
+			$context->reply(B::formatError('<kbd>{duration}</kbd> is not a valid time interval.', duration: (string)$duration));
 			return;
 		}
 		$this->raffle->end = time() + $time;
 
-		$this->raffle->sendto->reply(
-			"<highlight>{$context->char->name}<end> has started a raffle timer for " .
-				'<highlight>' . Util::unixtimeToReadable($time) . '<end>.'
-		);
+		$this->raffle->sendto->reply(B::p(
+			B::strong($context->char->name),
+			' has started a raffle timer for ',
+			B::duration($time),
+			'.',
+		));
 		$this->announceRaffle();
 	}
 
@@ -442,24 +469,26 @@ class RaffleController extends ModuleInstance {
 		$raid = $this->raidController->raid;
 		if ($allowOnlyRaiders && isset($raid)) {
 			if (!isset($raid->raiders[$context->char->name]) || isset($raid->raiders[$context->char->name]->left)) {
-				$msg = 'You must be in the raid to join the raffle.';
-				$context->reply($msg);
+				$context->reply(B::formatError('You must be in the raid to join the raffle.'));
 				return;
 			}
 		}
 
 		if (!isset($slot)) {
 			if (count($raffle->slots) > 1) {
-				$msg = 'There is more than 1 item being raffled. Please say which slot to join.';
-				$context->reply($msg);
+				$context->reply(B::formatError(
+					'There is more than 1 item being raffled. Please say which slot to join.',
+				));
 				return;
 			}
 			$slot = 1;
 		}
 		$slot--;
 		if (!isset($raffle->slots[$slot])) {
-			$msg = 'There is no item being raffled in slot <highlight>' . ($slot + 1) . '<end>.';
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'There is no item being raffled in slot <strong>{slot}</strong>.',
+				slot: $slot + 1,
+			));
 			return;
 		}
 		$myMain = $this->altsController->getMainOf($context->char->name);
@@ -470,27 +499,30 @@ class RaffleController extends ModuleInstance {
 				$sameChar = $participant === $context->char->name;
 				$sameMain = $myMain === $this->altsController->getMainOf($participant);
 				if ($sameChar && !$sameSlot && !$raffle->allowMultiJoin) {
-					$msg = 'You are already in the raffle for ' .
-						$raffle->slots[$slotNum]->toString() . ' and ' .
-						'not allowed to join on multiple items.';
-					$context->reply($msg);
+					$context->reply(B::formatError(
+						'You are already in the raffle for {slot} and not allowed to join on multiple items.',
+						slot: $raffle->slots[$slotNum]->display(),
+					));
 					return;
 				} elseif ($sameMain && !$sameSlot && !$raffle->allowMultiJoin) {
-					$msg = 'You are already in the raffle for ' .
-						$raffle->slots[$slotNum]->toString() . ' with ' .
-						"{$participant} and not allowed to join on multiple items.";
-					$context->reply($msg);
+					$context->reply(B::formatError(
+						'You are already in the raffle for {slot} with {who} and not allowed to join on multiple items.',
+						slot: $raffle->slots[$slotNum]->display(),
+						who: $participant,
+					));
 					return;
 				} elseif ($sameChar && $sameSlot) {
-					$msg = 'You are already in the raffle for ' .
-						$raffle->slots[$slot]->toString() . '.';
-					$context->reply($msg);
+					$context->reply(B::formatError(
+						'You are already in the raffle for {slot}.',
+						slot: $raffle->slots[$slot]->display(),
+					));
 					return;
 				} elseif ($sameMain && $sameSlot) {
-					$msg = 'You are already in the raffle for ' .
-						$raffle->slots[$slot]->toString() . ' with ' .
-						$participant . '.';
-					$context->reply($msg);
+					$context->reply(B::formatError(
+						'You are already in the raffle for {slot} with {who}.',
+						slot: $raffle->slots[$slot]->display(),
+						who: $participant,
+					));
 					return;
 				}
 			}
@@ -500,17 +532,17 @@ class RaffleController extends ModuleInstance {
 		$this->eventManager->dispatch($event);
 
 		if ($this->raffleAnnounceParticipants) {
-			$msg = "<highlight>{$context->char->name}<end> <on>joined<end> the raffle";
+			$parts = [B::strong($context->char->name), ' ', B::on('joined'), ' the raffle'];
 			if (count($raffle->slots) > 1) {
-				$msg .= ' for ' . $raffle->slots[$slot]->toString();
+				$parts []= ' for ';
+				$parts []= $raffle->slots[$slot]->display();
 			}
-			$msg .= '.';
-			$raffle->sendto->reply($msg);
+			$parts []= '.';
+			$raffle->sendto->reply(B::p(...$parts));
 			return;
 		}
 		$this->chatBot->sendMassTell(
-			'You <on>joined<end> the raffle for <highlight>' .
-				$raffle->slots[$slot]->toString() . '<end>.',
+			B::p('You ', B::on('joined'), ' the raffle for ', B::strong($raffle->slots[$slot]->display()), '.'),
 			$context->char->name
 		);
 	}
@@ -530,8 +562,7 @@ class RaffleController extends ModuleInstance {
 		if (!isset($slot)) {
 			$slot = 0;
 			if (!$raffle->isInRaffle($context->char->name)) {
-				$msg = 'You are currently not in the raffle.';
-				$context->reply($msg);
+				$context->reply(B::formatError('You are currently not in the raffle.'));
 				return;
 			}
 			foreach ($raffle->slots as $raffleSlot) {
@@ -540,43 +571,46 @@ class RaffleController extends ModuleInstance {
 			$event = new RaffleLeaveEvent(raffle: $raffle, player: $context->char->name);
 			$this->eventManager->dispatch($event);
 			if ($this->raffleAnnounceParticipants) {
-				$raffle->sendto->reply(
-					"<highlight>{$context->char->name}<end> left the raffle."
-				);
+				$raffle->sendto->reply(B::p(
+					B::strong($context->char->name),
+					' left the raffle.',
+				));
 				return;
 			}
-			$msg = 'You were removed from all raffle slots.';
-			$context->reply($msg);
+			$context->reply(B::formatSuccess('You were removed from all raffle slots.'));
 			return;
 		}
 		$slot -= 1;
 		if (!isset($raffle->slots[$slot])) {
-			$msg = 'There is no item being raffled in slot <highlight>' . ($slot + 1) . '<end>.';
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'There is no item being raffled in slot <strong>{slot}</strong>.',
+				slot: $slot + 1,
+			));
 			return;
 		}
 
 		if (!$raffle->slots[$slot]->removeParticipant($context->char->name)) {
-			$msg = 'You were not in the raffle for ' .
-				$raffle->slots[$slot]->toString() . '.';
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'You were not in the raffle for {slot}.',
+				slot: $raffle->slots[$slot]->display(),
+			));
 			return;
 		}
 
 		$event = new RaffleLeaveEvent(raffle: $raffle, player: $context->char->name);
 		$this->eventManager->dispatch($event);
 		if ($this->raffleAnnounceParticipants) {
-			$msg = "<highlight>{$context->char->name}<end> <off>left<end> the raffle";
+			$parts = [B::strong($context->char->name), ' ', B::off('left'), ' the raffle'];
 			if (count($raffle->slots) > 1) {
-				$msg .= ' for ' . $raffle->slots[$slot]->toString();
+				$parts []= ' for ';
+				$parts []= $raffle->slots[$slot]->display();
 			}
-			$msg .= '.';
-			$raffle->sendto->reply($msg);
+			$parts []= '.';
+			$raffle->sendto->reply(B::p(...$parts));
 			return;
 		}
 		$this->chatBot->sendMassTell(
-			'You <off>left<end> the raffle for <highlight>' .
-				$raffle->slots[$slot]->toString() . '<end>.',
+			B::p('You ', B::off('left'), ' the raffle for ', B::strong($raffle->slots[$slot]->display()), '.'),
 			$context->char->name
 		);
 	}
@@ -672,127 +706,137 @@ class RaffleController extends ModuleInstance {
 	}
 
 	public function announceRaffleResults(Raffle $raffle): void {
-		$bonusPoints = $this->raffleBonusPerLoss;
-		$showBonus = $bonusPoints > 0;
-		$blob = '';
-		if ($bonusPoints > 0) {
-			$blob .= "This raffle used the bonus points system.\n" .
-				'Winners got their bonus points set to <highlight>0<end>, ' .
-				"losers gained <highlight>{$bonusPoints}<end> " .
-				"bonus points for all upcoming raffles until they won.\n" .
-				'The raffled points, including added bonus points, are ' .
-				"in brackets, followed by the bonus points participants had for this raffle.\n\n";
-		}
-		$blob .= "These are the raffle results.\n\n";
-		foreach ($raffle->slots as $slot) {
-			$blob .= '<header2>' . $slot->toString() . "<end>\n";
-			if (!count($slot->result)) {
-				$blob .= "<tab>No one joined for this item.\n\n";
-				continue;
-			}
-			foreach ($slot->result as $player) {
-				$blob .= '<tab>- ' .
-					($player->won ? '<green>' : '<red>') .
-					"{$player->player}<end> (" .
-					$player->points .
-					($showBonus ? ":{$player->bonus_points}" : '') .
-					")\n";
-			}
-			$blob .= "\n";
-		}
 		if (!count($raffle->getParticipantNames())) {
-			$msg = 'No one joined the raffle.';
-			$raffle->sendto->reply($msg);
+			$raffle->sendto->reply('No one joined the raffle.');
 			return;
 		}
 		if (count($raffle->slots) > 1) {
-			$msg = Text::makeBlob('Raffle results', $blob);
-			$raffle->sendto->reply($msg);
+			$raffle->sendto->reply(
+				B::window('Raffle results')->add(...$this->resultBlocks($raffle))->asDocument()
+			);
 			return;
 		}
-		$blobMsg = Text::makeBlob('Details', $blob, 'Raffle result details');
 		if (count($raffle->slots) === 0) {
 			throw new \Exception('Invalid raffle state. Raffle without slots.');
 		}
+		$window = B::window('Raffle result details')->add(...$this->resultBlocks($raffle));
 		$winners = $raffle->slots[0]->getWinnerNames();
 		if ($raffle->slots[0]->amount === 1 || count($winners) === 1) {
 			$winner = $winners[0];
-			$msg = 'The winner of <highlight>' . $raffle->slots[0]->toString() . '<end>' .
-				" is: <highlight>{$winner}<end> :: [{$blobMsg}]";
-		} else {
-			$msg = 'The winners of <highlight>' . $raffle->slots[0]->toString() .
-				"<end> are :: [{$blobMsg}]:\n" .
-				'<tab>- <highlight>' .
-				implode("<end>\n<tab>- <highlight>", $winners) .
-				'<end>';
+			$raffle->sendto->reply(B::document(B::p(
+				'The winner of ',
+				B::strong($raffle->slots[0]->display()),
+				' is: ',
+				B::strong($winner),
+				' :: [',
+				$window->link('Details'),
+				']',
+			)));
+			return;
 		}
-		$raffle->sendto->reply($msg);
+		$lines = array_map(
+			static fn (string $winner): InlineContent => B::text('- ', B::strong($winner)),
+			$winners
+		);
+		$raffle->sendto->reply(B::document(
+			B::p(
+				'The winners of ',
+				B::strong($raffle->slots[0]->display()),
+				' are :: [',
+				$window->link('Details'),
+				']:',
+			),
+			B::indent(B::join($lines, B::br())),
+		));
 	}
 
-	protected function fancyFrame(string $text): string {
-		return '<yellow>' . str_repeat('-', 70) . "<end>\n" .
-			trim($text) . "\n" .
-			'<yellow>' . str_repeat('-', 70) . "<end>\n";
+	/** The window with the links to join and leave the raffle */
+	protected function getJoinLeaveWindow(): WindowBuilder {
+		$bonusPerLoss = $this->raffleBonusPerLoss;
+		$window = B::window('Raffle actions');
+		if ($bonusPerLoss > 0) {
+			$window->add(B::p(B::join([
+				'This raffle uses the bonus points system.',
+				B::br(),
+				'Winners of any items will get their bonus points set to ',
+				B::strong('0'),
+				'.',
+				B::br(),
+				'Losers will get their bonus points increased by ',
+				B::strong((string)$bonusPerLoss),
+				' points for all upcoming raffles until they won.',
+			])));
+		}
+		$window->add(
+			B::p('[', B::cmd('raffle leave', 'Leave All'), '] Leave raffle for all items'),
+			B::section('Item(s) for raffle', ...$this->getJoinLeaveLines()),
+		);
+		return $window;
 	}
 
-	/** @return list<string> */
-	protected function getJoinLeaveLinks(): array {
+	/**
+	 * One line per item being raffled with the links to join and leave it
+	 *
+	 * @return list<InlineContent>
+	 */
+	protected function getJoinLeaveLines(): array {
 		if (!isset($this->raffle)) {
 			return [];
 		}
-		$result = [];
-		$items = $this->raffle->toList();
-		for ($i = 0; $i < count($items); $i++) {
-			$joinLink = Text::makeChatcmd('Join', '/tell <myname> raffle join ' . ($i + 1));
-			$leaveLink = Text::makeChatcmd('Leave', '/tell <myname> raffle leave ' . ($i + 1));
-			$result[] = ((count($items) > 1) ? 'Item ' . ($i + 1) . ': ' : '') . "[{$joinLink}] [{$leaveLink}] - <highlight>{$items[$i]}<end>";
+		$multiple = count($this->raffle->slots) > 1;
+		$lines = [];
+		foreach ($this->raffle->slots as $i => $slot) {
+			$parts = [];
+			if ($multiple) {
+				$parts []= 'Item ' . ($i + 1) . ': ';
+			}
+			$parts []= '[';
+			$parts []= B::cmd('raffle join ' . ($i + 1), 'Join');
+			$parts []= '] [';
+			$parts []= B::cmd('raffle leave ' . ($i + 1), 'Leave');
+			$parts []= '] - ';
+			$parts []= B::strong($slot->display());
+			$lines []= B::text(...$parts);
 		}
-		return $result;
+		return $lines;
 	}
 
-	protected function getJoinLeaveBlob(): string {
-		$bonusPerLoss = $this->raffleBonusPerLoss;
-		$blob = '';
-		if ($bonusPerLoss > 0) {
-			$blob = "This raffle uses the bonus points system.\n" .
-				'Winners of any items will get their bonus points set ' .
-				"to <highlight>0<end>.\n" .
-				'Losers will get their bonus points increased by ' .
-				"<highlight>{$bonusPerLoss}<end> points for all upcoming " .
-				"raffles until they won.\n\n";
-		}
-		$blob .= '[' . Text::makeChatcmd('Leave All', '/tell <myname> raffle leave') . ']' .
-			" Leave raffle for all items\n\n" .
-			"<header2>Item(s) for raffle<end>\n" .
-			'<tab>' . implode("\n<tab>", $this->getJoinLeaveLinks()) . "\n";
-		return $blob;
-	}
-
-	protected function getRaffleAnnouncement(?string $extra=null): string {
+	protected function getRaffleAnnouncement(?string $extra=null): string|Content {
 		if (!isset($this->raffle)) {
 			return static::NO_RAFFLE_ERROR;
 		}
 		$this->raffle->lastAnnounce = time();
 
 		$numParticipants = count($this->raffle->getParticipantNames());
-		$participantsString = "<highlight>{$numParticipants}<end> people are in the raffle";
-		if ($numParticipants === 1) {
-			$participantsString = '<highlight>1<end> person is in the raffle';
-		}
+		$people = $numParticipants === 1
+			? ' person is in the raffle'
+			: ' people are in the raffle';
 
-		$msg = "\n";
+		$parts = [B::br()];
 		if (isset($extra)) {
-			$msg .= "<yellow>:::<end> <red>{$extra}<end> <yellow>:::<end>\n";
+			array_push(
+				$parts,
+				B::yellow(':::'),
+				' ',
+				B::red($extra),
+				' ',
+				B::yellow(':::'),
+				B::br(),
+			);
 		}
-		$msg .= $this->fancyFrame($this->raffle->toString('<tab>'));
+		array_push($parts, $this->framedRaffle($this->raffle), B::br());
 		if (isset($this->raffle->end)) {
-			$endTime = Util::unixtimeToReadable($this->raffle->end - time());
-			$msg .= "The raffle will end in <highlight>{$endTime}<end>. ";
+			array_push($parts, 'The raffle will end in ', B::duration($this->raffle->end - time()), '. ');
 		}
-		$msg .= $participantsString . ' :: [';
-		$blob = $this->getJoinLeaveBlob();
-		$msg .= Text::makeBlob('Join', $blob, 'Raffle actions') . ']';
-		return $msg;
+		array_push(
+			$parts,
+			B::strong((string)$numParticipants),
+			$people,
+			' :: [',
+			$this->getJoinLeaveWindow()->link('Join'),
+			']',
+		);
+		return B::p(...$parts);
 	}
 
 	protected function announceRaffle(?string $extra=null): void {
@@ -867,19 +911,84 @@ class RaffleController extends ModuleInstance {
 		));
 	}
 
+	/**
+	 * The blocks of the results window: bonus points explanation and the result of every slot
+	 *
+	 * @return list<Content>
+	 */
+	private function resultBlocks(Raffle $raffle): array {
+		$blocks = [];
+		$bonusPoints = $this->raffleBonusPerLoss;
+		$showBonus = $bonusPoints > 0;
+		if ($showBonus) {
+			$blocks []= B::p(B::join([
+				'This raffle used the bonus points system.',
+				B::br(),
+				'Winners got their bonus points set to ',
+				B::strong('0'),
+				', losers gained ',
+				B::strong((string)$bonusPoints),
+				' bonus points for all upcoming raffles until they won.',
+				B::br(),
+				'The raffled points, including added bonus points, are in brackets, followed by the bonus points participants had for this raffle.',
+			]));
+		}
+		$blocks []= B::p('These are the raffle results.');
+		foreach ($raffle->slots as $slot) {
+			$lines = array_map(
+				static fn (RaffleResultItem $player): InlineContent => B::text(
+					'- ',
+					$player->won ? B::green($player->player) : B::red($player->player),
+					" ({$player->points}" . ($showBonus ? ":{$player->bonus_points}" : '') . ')',
+				),
+				$slot->result
+			);
+			if (!count($lines)) {
+				$blocks []= B::section(B::text($slot->display()), B::p('No one joined for this item.'));
+				continue;
+			}
+			$blocks []= B::section(B::text($slot->display()), B::p(B::join($lines, B::br())));
+		}
+		return $blocks;
+	}
+
+	/** The raffle in a fancy frame with its rule lines */
+	private function framedRaffle(Raffle $raffle): WidgetNode {
+		$content = [];
+		foreach ($raffle->display() as $i => $line) {
+			if ($i > 0) {
+				$content []= B::br();
+			}
+			$content []= $line;
+		}
+		return Frame::of(...$content);
+	}
+
 	private function announceRaffleAdd(Raffle $currentRaffle, Raffle $addedItems): void {
 		$count = count($addedItems->slots);
-		$items = Text::pluralize('item', $count);
-		$msg = "\n<yellow>:::<end> <red>{$addedItems->raffler} has added {$count} {$items} to the raffle<end> <yellow>:::<end>\n" .
-			$this->fancyFrame($addedItems->toString('<tab>'));
-		$blob = $this->getJoinLeaveBlob();
+		$joinWindow = $this->getJoinLeaveWindow();
+		$parts = [
+			B::br(),
+			B::yellow(':::'), ' ', B::red(
+				"{$addedItems->raffler} has added ",
+				B::count($count, 'item'),
+				' to the raffle',
+			), ' ', B::yellow(':::'),
+			B::br(),
+			$this->framedRaffle($addedItems),
+			B::br(),
+		];
 		if (isset($currentRaffle->end) && $currentRaffle->end > 0) {
-			$endTime = Util::unixtimeToReadable($currentRaffle->end - time());
-			$msg .= "The raffle will end in <highlight>{$endTime}<end> :: [" .
-				Text::makeBlob('Join', $blob, 'Raffle actions') . ']';
+			array_push(
+				$parts,
+				'The raffle will end in ',
+				B::duration($currentRaffle->end - time()),
+				' :: ',
+				$joinWindow->link('Join'),
+			);
 		} else {
-			$msg .= Text::makeBlob('Join the raffle', $blob, 'Raffle actions');
+			$parts []= $joinWindow->link('Join the raffle');
 		}
-		$currentRaffle->sendto->reply($msg);
+		$currentRaffle->sendto->reply(B::p(...$parts));
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\RAFFLE_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\Safe;
 
 class RaffleSlot {
@@ -29,17 +30,16 @@ class RaffleSlot {
 		}
 	}
 
-	public function toString(): string {
-		$items = array_map(
-			static function (RaffleItem $item): string {
-				return $item->toString();
-			},
+	/** The slot as markup: the number of items in orange and every item with its QL */
+	public function display(): InlineContent {
+		$items = B::join(array_map(
+			static fn (RaffleItem $item): InlineContent => $item->display(),
 			$this->items
-		);
-		if ($this->amount <= 1) {
-			return implode(', ', $items);
+		));
+		if ($this->amount > 1) {
+			return B::text(B::orange("{$this->amount}×"), ' ', $items);
 		}
-		return "<orange>{$this->amount}×</font> " . implode(', ', $items);
+		return $items;
 	}
 
 	public function isSameAs(RaffleSlot $slot): bool {

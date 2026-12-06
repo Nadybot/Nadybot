@@ -17,12 +17,13 @@ use AO\Markup\Import\{BbmlImporter, Fidelity};
 use AO\Markup\Node\{Fragment, Paragraph, Preformatted};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Transform\Paginator;
-use AO\Markup\Widget\WidgetRegistry;
+use AO\Markup\Widget\{AsWidget, Widget, WidgetRegistry};
 use DateTimeZone;
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\{Markup\MessageStyles, Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage, Types\Dimension, Types\TemplateFormat};
 use Psr\Log\LoggerInterface;
+use ReflectionClass;
 
 /**
  * Render messages, no matter if BBML strings or AO Markup documents, for different targets
@@ -35,6 +36,7 @@ use Psr\Log\LoggerInterface;
 final class Markup {
 	/** The widgets modules can extend with #[AsWidget] */
 	public WidgetRegistry $widgetRegistry;
+
 	#[NCA\Logger]
 	private LoggerInterface $logger;
 
@@ -55,6 +57,7 @@ final class Markup {
 	#[NCA\Setup]
 	public function setup(): void {
 		B::setLogger($this->logger);
+		$this->autoRegisterWidgets();
 	}
 
 	/**
@@ -368,6 +371,42 @@ final class Markup {
 	/** The text of a message, without any formatting */
 	public function plain(string|Content $message): string {
 		return trim((new PlainExporter())->export($this->document($message), $this->context()));
+	}
+
+	/**
+	 * Add every declared AoXML widget of the core and all modules to the registry
+	 *
+	 * The core and the modules provide widgets by having a class implement
+	 * `AO\Markup\Widget\Widget` with an `#[AsWidget]` attribute, like setting
+	 * handlers provide `SettingHandler`s. No registration needed. A name
+	 * collision warns and the later class wins.
+	 */
+	private function autoRegisterWidgets(): void {
+		foreach (get_declared_classes() as $class) {
+			if (!is_subclass_of($class, Widget::class)) {
+				continue;
+			}
+			$reflection = new ReflectionClass($class);
+			$widgetAttrs = $reflection->getAttributes(AsWidget::class);
+			if (count($widgetAttrs) === 0) {
+				continue;
+			}
+
+			/** @var AsWidget */
+			$widgetAttr = $widgetAttrs[0]->newInstance();
+			$existing = $this->widgetRegistry->get($widgetAttr->name);
+			if (isset($existing) && $existing !== $class) {
+				$this->logger->warning(
+					'The widget <{name}> of <{class}> overwrites the one of <{existing}>.',
+					[
+						'name' => $widgetAttr->name,
+						'class' => $class,
+						'existing' => $existing,
+					]
+				);
+			}
+			$this->widgetRegistry->register($class);
+		}
 	}
 
 	/**
