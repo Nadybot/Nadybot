@@ -1,11 +1,11 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-06 (seeded — checkbox states beyond the reference modules are
-unverified)_
+_Last updated: 2026-12-06 (ITEMS_MODULE finished; "In progress" re-classified from a
+BBML-marker scan: `Text::make*`/`<highlight>`/`<header2>` files vs builder imports)_
 
-**Stand:** 7 entries marked done (seeded from the docs); a code scan suggests 12 more
-modules already import the builder — see "In progress". Scope: 53 module dirs in
-`src/Modules/` + 18 sub-modules in `src/Core/Modules/` + shared Core code.
+**Stand:** 9 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
+DISC, ITEMS converted in rounds). The "In progress" extents are grep-scan facts
+(BBML-marker files per module), not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
 `format: aoxml` **and** the module's tests pass. A module stays "In progress" until all
@@ -35,20 +35,30 @@ three are true.
 - [x] DISC_MODULE — pasted disc via `PItem::itemLink()`, crystal link as `Disc::crystalLink()`
       (replaces the BBML `getCrystalLink()`); the choice window keeps the old `\n<pagebreak>`
       hints between rows as `B::pagebreak()` between `B::p()` choice lines
+- [x] ITEMS_MODULE — code converted in earlier commits (`da9e20289`, `80cb29da3`,
+      `cf3750876`), this round verified it against SKILL.md (kbd/strong slots, dl, right-aligned
+      tables) and switched Tests to `format: aoxml`; user search stays verbatim in window/section
+      titles (old `<header2>` content had it raw too — parity), boss immortal expectations now
+      match the `<dt>…</dt><dd>…</dd>` serialization. Legacy `AODBEntry::getLink()/getIcon()`
+      stay: shared helpers for the not-yet-converted BANK/LOOT/RECIPE/etc.
 
 ## In progress
 
-_Per-file checkboxes only here — see "How to update". Both hints below should be removed
-once the modules are classified._
+_Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
 
-_From a `use AO\Markup\Build as B;` code scan (2026-12-06), these modules already import
-the builder, but imports alone don't prove conversion. Verify and re-classify:_
-
-- [ ] `AI_MODULE`, `ALIEN_MODULE`, `BANK_MODULE`, `BASIC_CHAT_MODULE`,
-      `GUILD_MODULE`, `ITEMS_MODULE`, `PACKAGE_MODULE`, `PRIVATE_CHANNEL_MODULE`,
-      `PVP_MODULE`, `RAID_MODULE`, `WHOIS_MODULE` — from scan, extent unknown
-- [ ] `PVP_MODULE` — scan shows the widest builder use (49 files: NotumWars/Attacks
-      controllers, handlers, feed messages); likely furthest along, verify first
+- [ ] `ALIEN_MODULE` — code-side fully converted (3 controllers, zero BBML-emitting
+      files); only the test round is left (`Tests/alien.yaml` needs `format: aoxml` + run)
+- [ ] `PVP_MODULE` — furthest along of the partial ones: 7 files on `B::`, 6 still
+      emitting BBML (GasInfo, TrackerArgumentParser, LandController, SiteTrackerController,
+      AttacksController, NotumWarsController)
+- [ ] `AI_MODULE` — 4 BBML files, no builder imports yet
+- [ ] `BANK_MODULE` — 2 BBML files, 1 on the builder
+- [ ] `BASIC_CHAT_MODULE` — 6 BBML files
+- [ ] `GUILD_MODULE` — 4 BBML files
+- [ ] `PACKAGE_MODULE` — 1 BBML file, 1 on the builder; smallest full conversion
+- [ ] `PRIVATE_CHANNEL_MODULE` — 3 BBML files, 1 on the builder
+- [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68)
+- [ ] `WHOIS_MODULE` — 2 BBML files; smallest scope after PACKAGE
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
