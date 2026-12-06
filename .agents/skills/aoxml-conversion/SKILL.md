@@ -14,8 +14,18 @@ unchanged, every exporter renders from it.
 Read before converting: `vendor/nadybot/aomarkup/docs/Builder.md` (builder API),
 `docs/AoXML.md` (the format), `docs/Nadybot.md`; living examples in
 `vendor/nadybot/aomarkup/tests/Samples/`. Converted modules are the coding reference:
-NEWS_MODULE, LOOT_MODULE, RAFFLE_MODULE. `vendor/nadybot/aomarkup` is read-only
-(see AGENTS.md): if the library lacks something, stop and describe the need instead.
+the canonical list is in `PROGRESS.md` next to this skill. `vendor/nadybot/aomarkup` is
+read-only (see AGENTS.md): if the library lacks something, stop and describe the need
+instead.
+
+## Workflow
+
+- The migration status lives in `PROGRESS.md` next to this skill: done, in progress and
+  deferred modules (deferred always with reason and unblock condition), plus past
+  decisions. Update it whenever a module is finished, a blocker arises, or a decision is
+  made — not only at the end of a session.
+- Grain: one line per module; per-file sub-checkboxes are allowed only while a module
+  sits in "In progress" and are collapsed once it is done.
 
 ## Mapping old → AoXML
 

@@ -16,7 +16,10 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
 - Modules build documents with the builder (`use AO\Markup\Build as B;`), or `B::format()`
   for one-liners. BBML strings still work and are imported at the sink. Modules do not
   paginate; they give `<pagebreak/>` hints, the sink splits by its own limits.
-- Already converted, use them as reference: HELPBOT_MODULE, `!history`, the GSP module.
+- Migration status (converted, in progress, deferred — the canonical list, replacing any
+  hand-written module lists) is tracked in `.agents/skills/aoxml-conversion/PROGRESS.md`.
+  Use a module from "Done" there as conversion reference, and update the file whenever a
+  conversion round finishes or something gets deferred.
 
 ## vendor/ is read-only
 - Never change anything under `vendor/`, not with edit tools and not from the shell.
@@ -49,3 +52,5 @@ load it (`@module-tests`) before running any bot tests.
 ## Conventions
 - Code, comments, docs and commit messages in English.
 - No commits, all commits are done by a real person
+- If you write a method that can be tested with unit tests: write unit tests
+- If you modify a method that can be tested with unit tests, but doesn't have any: write unit tests
