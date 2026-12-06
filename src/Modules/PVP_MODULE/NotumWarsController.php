@@ -119,8 +119,6 @@ use Safe\Exceptions\JsonException;
 ]*/
 class NotumWarsController extends ModuleInstance {
 	public const string TOWER_API = 'https://towers.aobots.org/api/sites/';
-	public const string ATTACKS_API = 'https://towers.aobots.org/api/attacks/';
-	public const string OUTCOMES_API = 'https://towers.aobots.org/api/outcomes/';
 
 	/**
 	 * Breakpoints of QLs that start a new tower type
@@ -135,6 +133,14 @@ class NotumWarsController extends ModuleInstance {
 		201 => 6,
 		226 => 7,
 	];
+
+	/** URL of the tower attack history API */
+	#[NCA\Setting\Text(accessLevel: AccessLevel::Admin)]
+	public string $towerAttacksApiUrl = 'https://towers.aobots.org/api/attacks/';
+
+	/** URL of the tower victory history API */
+	#[NCA\Setting\Text(accessLevel: AccessLevel::Admin)]
+	public string $towerOutcomesApiUrl = 'https://towers.aobots.org/api/outcomes/';
 
 	/** @var array<int,PlayfieldState> */
 	public array $state = [];
@@ -482,7 +488,7 @@ class NotumWarsController extends ModuleInstance {
 		/** @var ?int */
 		$maxTS = $this->db->table(DBTowerAttack::getTable())->max('timestamp');
 		$client = $this->http->build();
-		$uri = self::ATTACKS_API;
+		$uri = $this->towerAttacksApiUrl;
 		if (!isset($maxTS)) {
 			$maxTS = time() - 31*3_600*24;
 		}
@@ -549,7 +555,7 @@ class NotumWarsController extends ModuleInstance {
 		/** @var ?int */
 		$maxTS = $this->db->table(DBOutcome::getTable())->max('timestamp');
 		$client = $this->http->build();
-		$uri = self::OUTCOMES_API;
+		$uri = $this->towerOutcomesApiUrl;
 		if (!isset($maxTS)) {
 			$maxTS = time() - 31*3_600*24;
 		}
