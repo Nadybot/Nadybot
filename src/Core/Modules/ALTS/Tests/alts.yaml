@@ -173,7 +173,7 @@ groups:
         expect: Your nickname is <highlight>Ben<end>
       - command: whois <superadmin>
         name: Our nick name should show in the whois
-        expect: 'Nickname: <highlight>Ben<end>'
+        expect: 'Nickname:\s+<highlight><highlight>Ben<end>'
       - command: nick rem
         name: Clear our nick name
         expect: Nickname cleared
@@ -182,4 +182,4 @@ groups:
         expect: You don't have a nickname set
       - command: whois <superadmin>
         name: Our nick name should no longer show in the whois
-        unexpected: 'Nickname: <highlight>Ben<end>'
+        unexpected: 'Nickname:\s+<highlight><highlight>Ben<end>'

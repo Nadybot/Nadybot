@@ -99,20 +99,20 @@ groups:
       - command: whois Rikoltanto
         name: Cache someone's user data
         expect: Detailed Info for Rikoltanto
-        unexpected: "Level: <highlight>999<end>"
+        unexpected: "<highlight>999<end>"
       - command: executesql UPDATE players SET level=999 WHERE name='Rikoltanto'
         name: Change the dummy's level to 999
         expect: Query run successfully
       - command: whois Rikoltanto
         name: Check broken user data
-        expect: "Level: <highlight>999<end>"
+        expect: 'Level:\s+<highlight><highlight>999<end>'
       - command: executesql DELETE FROM players WHERE name='Rikoltanto'
         name: Delete the broken cache
         expect: Query run successfully
       - command: whois Rikoltanto
         name: Check the information is good again
         expect: Detailed Info for Rikoltanto
-        unexpected: "Level: <highlight>999<end>"
+        unexpected: "<highlight>999<end>"
 
       - command: sendtell Rikoltanto Howdyyy
         name: Let the bot send a tell to someone
