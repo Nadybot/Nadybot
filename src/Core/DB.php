@@ -877,8 +877,8 @@ class DB {
 					'database' => $config->name,
 					'username' => $config->username,
 					'password' => $config->password,
-					'charset' => 'utf8',
-					'collation' => 'utf8_unicode_ci',
+					'charset' => 'utf8mb4',
+					'collation' => 'utf8mb4_unicode_ci',
 					'options' => [\PDO::MYSQL_ATTR_FOUND_ROWS => true],
 					'prefix' => '',
 				]);
