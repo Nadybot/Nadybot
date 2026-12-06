@@ -1,11 +1,11 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-06 (WHOIS_MODULE finished — code + `format: aoxml` tests,
-15/15 module tests and `composer test` pass)_
+_Last updated: 2026-12-06 (WHOIS_MODULE and PACKAGE_MODULE finished — code +
+`format: aoxml` tests, `composer test` passes)_
 
-**Stand:** 11 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
-DISC, ITEMS, WHOIS converted in rounds). The "In progress" extents are grep-scan facts
-(BBML-marker files per module), not yet test-verified except where noted.
+**Stand:** 12 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
+DISC, ITEMS, WHOIS, PACKAGE converted in rounds). The "In progress" extents are
+grep-scan facts (BBML-marker files per module), not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
 `format: aoxml` **and** the module's tests pass. A module stays "In progress" until all
@@ -49,6 +49,14 @@ three are true.
       `getInfo()`/`getAltsWindow()` already returned AoXML, the old `markup->bbml()` calls
       dropped; first module to use `B::kbd()` for user-typed echoes; tests `format: aoxml`,
       15/15 pass (the fresh-DB-broken `findplayer e` expect adapted — see decision).
+- [x] PACKAGE_MODULE — smallest full conversion, done in one round: `renderHTML()` was
+      rewritten from a flat BBML-regex chain into a real HTML→AoXML tree (DOM walk,
+      see decision), `package list`/`package info` are windows with sections and pagebreaks,
+      the detail window's info card is a `<dl>`; dead `displayPackageDetail()` removed;
+      user-typed package names became `<kbd>` incl. the 6 previously converted spots (see
+      decision); tests `format: aoxml` with skip-when for the pkg server (both skip when
+      pkg.aobots.org is unreachable/404, as before), 7 unit tests on the real controller
+      cover the rendering (EXTRA-state paths need a DB and are not unit-tested).
 
 ## In progress
 
@@ -61,7 +69,6 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
 - [ ] `BANK_MODULE` — 2 BBML files, 1 on the builder
 - [ ] `BASIC_CHAT_MODULE` — 6 BBML files
 - [ ] `GUILD_MODULE` — 4 BBML files
-- [ ] `PACKAGE_MODULE` — 1 BBML file, 1 on the builder; smallest full conversion
 - [ ] `PRIVATE_CHANNEL_MODULE` — 3 BBML files, 1 on the builder
 - [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68)
 
@@ -75,6 +82,36 @@ _Nothing known yet. Seed entries as: module — reason — what would unblock it
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
+
+- 2026-12-06 (PACKAGE) — `renderHTML()`, the package server's HTML→markup translator, is a
+  real AoXML tree builder now (DOMDocument walk), replacing the flat BBML-regex chain:
+  `<h1>` → `B::section(title:)`, paragraphs → `B::p()`, `<ul>`/`<ol>` → real lists,
+  `<pre>` → `B::pre()` (whitespace kept — the old chain dropped it), em/code/strong →
+  `B::i`/`B::strong`, links → `B::u(B::blue(...))` without href (parity: the old chain
+  also discarded the URL; the game cannot follow http), `<blockquote>` → `>> ` prefix,
+  unknown tags are transparent containers whose text (and known inline children) are kept.
+  Rendering deviates visibly from the old blob on purpose: real lists and section indent
+  instead of `<tab>*` lines. Whitespace handling: pushes collapse runs to one space and
+  `trimTextPieces()` trims at the edges and around line breaks.
+- 2026-12-06 (PACKAGE) — kbd rule applied *retroactively* to the error paths converted in
+  an earlier round (which had used `<strong>`): every echo of a user-typed package/module
+  name (and a user-requested version in a refusal) is `<kbd>` now ("did you really mean
+  this?"), while data read back from the server/DB/filesystem stays `<strong>` (installed
+  version, missing extensions, paths, Nadybot's own version). Success confirmations
+  (`<kbd>{package}</kbd> <strong>{version}</strong> installed successfully`) follow the
+  same split. Deviation: the upgrade line skips the old `from (empty)` artifact when the
+  installed version was unknown (`<kbd>{package}</kbd> successfully upgraded to X`).
+- 2026-12-06 (PACKAGE) — The module tests depend on the live pkg API, which currently
+  answers 404 everywhere (SPAWNTIME_MODULE no longer exists). Following the WHOIS
+  precedent, the expects were migrated to the AoXML shape (`Details for …` window title,
+  `<section title="SPAWNTIME_MODULE">`) and skip-when extended so a missing/changed
+  server skips instead of failing ("No such module", HTTP/empty-response errors,
+  connection errors). In the current environment both tests skip (TLS to
+  pkg.aobots.org fails), like they did before the conversion; the rendering is pinned by
+  7 new unit tests (`tests/Modules/PACKAGE_MODULE/PackageControllerTest.php`) that run
+  the real `renderPackageList()`/`renderHTML()`/`getPackageDetail()` against the
+  AoXmlSerializer. Test config gotcha noted: PHP configs load through `tmpfile()` in
+  /tmp, so `__DIR__` in a derived test config points to /tmp — use absolute paths.
 
 - 2026-12-06 (WHOIS) — The `Field: <highlight>value<end>` info card of the whois reply is
   `<dl>` now (`<dt>Field</dt><dd>value</dd>`). This accepts the exporters' field-name
