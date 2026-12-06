@@ -2,7 +2,8 @@
 
 namespace Nadybot\Modules\FUN_MODULE;
 
-use AO\Markup\{Build as B};
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Node\Align;
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -17,7 +18,6 @@ use Nadybot\Core\{
 	ModuleInstance,
 	ParamClass\PUuid,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Markup;
@@ -88,6 +88,9 @@ class DeathController extends ModuleInstance {
 	#[NCA\Inject]
 	private PlayerManager $playerManager;
 
+	#[NCA\Inject]
+	private FunController $fun;
+
 	#[NCA\Setup]
 	public function setup(): void {
 		$this->db->loadCSVFile($this->moduleName, __DIR__ . '/death.csv');
@@ -113,13 +116,13 @@ class DeathController extends ModuleInstance {
 	public function deathCommand(CmdContext $context): void {
 		$death = $this->getDeath($context->char->name);
 		if (!isset($death)) {
-			$context->reply(
-				"Your character isn't registered in the current death counter. ".
-				'Use <highlight><symbol>death register<end> to take part.'
-			);
+			$context->reply($this->notRegisteredReply());
 			return;
 		}
-		$context->reply("You have died <highlight>{$death->counter}<end> times.");
+		$context->reply(B::format(
+			'You have died <strong>{counter}</strong> times.',
+			counter: $death->counter,
+		));
 	}
 
 	/** Increase or decrease your personal death counter */
@@ -134,22 +137,23 @@ class DeathController extends ModuleInstance {
 			if ($this->autoRegisterDeath) {
 				$death = $this->registerDeathCharacter($context->char->name);
 			} else {
-				$context->reply(
-					"Your character isn't registered in the current death counter. ".
-					'Use <highlight><symbol>death register<end> to take part.'
-				);
+				$context->reply($this->notRegisteredReply());
 				return;
 			}
 		}
 		if ($action === '-') {
 			$delta = min($death->counter, $delta);
 			if ($death->counter === 0) {
-				$context->reply('You cannot die less often than never...');
+				$context->reply(B::formatError('You cannot die less often than never...'));
 				return;
 			}
 			$death->counter -= $delta;
 			$this->db->update($death);
-			$context->reply("Death counter reduced by <red>{$delta}<end> to <highlight>{$death->counter}<end>.");
+			$context->reply(B::formatSuccess(
+				'Death counter reduced by <red>{delta}</red> to <strong>{counter}</strong>.',
+				delta: B::red((string)$delta),
+				counter: $death->counter,
+			));
 			return;
 		}
 		$death->counter += $delta;
@@ -179,11 +183,13 @@ class DeathController extends ModuleInstance {
 	): void {
 		$death = $this->getDeath($context->char->name);
 		if (isset($death)) {
-			$context->reply('Your character is already registered in the current death counter.');
+			$context->reply(B::formatError(
+				'Your character is already registered in the current death counter.'
+			));
 			return;
 		}
 		$this->registerDeathCharacter($context->char->name);
-		$context->reply('Thank you for registering. And now go hunting.');
+		$context->reply(B::formatSuccess('Thank you for registering. And now go hunting.'));
 	}
 
 	/** Show the top number of deaths. The default is top 10 */
@@ -222,12 +228,14 @@ class DeathController extends ModuleInstance {
 	): void {
 		$death = $this->getDeath($context->char->name);
 		if (!isset($death)) {
-			$context->reply("Your character isn't registered in the current death counter.");
+			$context->reply(B::formatError(
+				"Your character isn't registered in the current death counter."
+			));
 			return;
 		}
 		$death->counter = 0;
 		$this->db->update($death);
-		$context->reply('Death counter reset to 0.');
+		$context->reply(B::formatSuccess('Death counter reset to 0.'));
 	}
 
 	/** Remove yourself from the current death counting */
@@ -238,13 +246,15 @@ class DeathController extends ModuleInstance {
 	): void {
 		$death = $this->getDeath($context->char->name);
 		if (!isset($death)) {
-			$context->reply("Your character isn't registered in the current death counter.");
+			$context->reply(B::formatError(
+				"Your character isn't registered in the current death counter."
+			));
 			return;
 		}
 		$this->db->table(Death::getTable())
 			->where('character', $context->char->name)
 			->delete();
-		$context->reply('Character removed from counting.');
+		$context->reply(B::formatSuccess('Character removed from counting.'));
 	}
 
 	/** Restart the death list and unregister everyone */
@@ -254,7 +264,7 @@ class DeathController extends ModuleInstance {
 		#[Str('restart')] string $action,
 	): void {
 		$this->db->table(Death::getTable())->truncate();
-		$context->reply('Death list completely wiped and everyone unregistered.');
+		$context->reply(B::formatSuccess('Death list completely wiped and everyone unregistered.'));
 	}
 
 	/** Reset everyone on the death list to 0 deaths */
@@ -264,7 +274,7 @@ class DeathController extends ModuleInstance {
 		#[Str('wipe')] string $action,
 	): void {
 		$this->db->table(Death::getTable())->update(['counter' => 0]);
-		$context->reply('Death list wiped and everyone set to 0 deaths.');
+		$context->reply(B::formatSuccess('Death list wiped and everyone set to 0 deaths.'));
 	}
 
 	/**
@@ -312,28 +322,30 @@ class DeathController extends ModuleInstance {
 	#[NCA\HandlesCommand('deathmsg')]
 	/** List all custom death messages */
 	public function listDeathMessages(CmdContext $context): void {
-		$lines = $this->db->table(Fun::getTable())
+		$messages = $this->db->table(Fun::getTable())
 			->where('type', 'death-custom')
 			->asObj(Fun::class)
-			->map(static function (Fun $entry) use ($context): string {
-				$delLink = Text::makeChatcmd(
-					'remove',
-					'/tell <myname> ' . $context->getCommand() . ' rem ' . (string)$entry->id
+			->map(function (Fun $entry) use ($context): InlineContent {
+				$remLink = B::cmd(
+					$context->getCommand() . ' rem ' . (string)$entry->id,
+					'remove'
 				);
-				return "<tab>- [{$delLink}] {$entry->content}";
+				return B::text('[', $remLink, '] ', $this->fun->inlineFunContent($entry->content));
 			});
-		if ($lines->isEmpty()) {
-			$context->reply(
-				'No custom death messages defined. Use <highlight><symbol>'.
-				$context->getCommand() . ' add &lt;death message&gt;<end> to add one.'
-			);
+		if ($messages->isEmpty()) {
+			$context->reply(B::formatError(
+				'No custom death messages defined. Use {syntax} to add one.',
+				syntax: B::strong(B::symbol(), 'deathmsg add <death message>'),
+			));
 			return;
 		}
-		$msg = Text::makeBlob(
-			'Defined custom death messages',
-			"<header2>Death messages<end>\n" . $lines->join("\n")
-		);
-		$context->reply($msg);
+		$list = B::ul();
+		foreach ($messages as $message) {
+			$list->addItem($message);
+		}
+		$window = B::window('Defined custom death messages');
+		$window->add(B::section('Death messages', $list));
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -360,7 +372,10 @@ class DeathController extends ModuleInstance {
 			content: $deathMessage,
 		);
 		$this->db->insert($fun);
-		$context->reply("New death message added as <highlight>{$fun->id}<end>.");
+		$context->reply(B::formatSuccess(
+			'New death message added as <strong>{id}</strong>.',
+			id: (string)$fun->id,
+		));
 	}
 
 	#[NCA\HandlesCommand('deathmsg')]
@@ -375,10 +390,32 @@ class DeathController extends ModuleInstance {
 			->where('type', 'death-custom')
 			->delete($id);
 		if (!$deleted) {
-			$context->reply("The death message <highlight>{$id}<end> doesn't exist.");
+			$context->reply(B::formatError(
+				"The death message <strong>{id}</strong> doesn't exist.",
+				id: $id,
+			));
 			return;
 		}
-		$context->reply("Death message <highlight>{$id}<end> deleted successfully.");
+		$context->reply(B::formatSuccess(
+			'Death message <strong>{id}</strong> deleted successfully.',
+			id: $id,
+		));
+	}
+
+	/**
+	 * The error reply to send if the calling character isn't registered
+	 *
+	 * A `<cmd>` link only clicks inside a window's content, never in the plain
+	 * text of the message, so the command goes into a window and the reply
+	 * carries a link to it.
+	 */
+	private function notRegisteredReply(): Content {
+		$takePart = B::window('Death counter')
+			->add(B::text('Use ', B::cmd('death register'), ' to take part.'));
+		return B::formatError(
+			"Your character isn't registered in the current death counter. {link}",
+			link: $takePart->link('[take part]'),
+		);
 	}
 
 	/**
@@ -484,17 +521,15 @@ class DeathController extends ModuleInstance {
 	 *
 	 * @param Collection<int,Death> $topDeaths
 	 */
-	private function renderTopDeaths(Collection $topDeaths): string {
+	private function renderTopDeaths(Collection $topDeaths): Content {
 		if ($topDeaths->isEmpty()) {
-			return 'No one has registered for dying yet.';
+			return B::text('No one has registered for dying yet.');
 		}
-		$maxDeaths = $topDeaths->max('counter');
+		$table = B::table(border: false);
+		foreach ($topDeaths as $death) {
+			$table->addRow(B::td((string)$death->counter, align: Align::Right), $death->character);
+		}
 		$text = 'The top ' . $topDeaths->count() . ' deaths';
-		$blob = "<header2>{$text}<end>\n";
-		$blob .= $topDeaths->map(static function (Death $death) use ($maxDeaths): string {
-			return Text::alignNumber($death->counter, strlen((string)$maxDeaths)).
-				"<tab>{$death->character}";
-		})->join("\n");
-		return Text::makeBlob($text, $blob);
+		return B::window($text)->add(B::section($text, $table))->asDocument();
 	}
 }

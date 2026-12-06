@@ -148,5 +148,36 @@ instead.
   and spread once.
 - `B::cmd()`'s first parameter is mandatory: for an unavailable command use
   `command: null` with `unavailable: true`, not an empty string.
+- **`B::section($title)` brings its own indent.** It is the `<header2>…<end>\n<tab>…`
+  pair of the old blob: title line plus content indented once. An extra `B::indent()`
+  inside it double-indents every line; it is only correct where the old content within
+  the group was deeper (`<tab><tab>`). For line lists the mapping is `B::ul()`/`B::ol()`
+  items — they render at the section's indent, no indent of their own needed.
+- **`ListBuilder::addItem(...$pieces)` adds ONE item made of the pieces**, and adjacent
+  inline pieces merge into one paragraph: `->addItem(...$rows)` collapses all rows into
+  a single bullet on one line. Add one row per call (`->addItem($row)` in a loop) or
+  `->add(B::li(...), …)`; spreading is only right when the pieces belong to one item.
+- **`<ol>` over `<ul>` whenever the row order carries meaning** — a log of events in
+  time (fights, kills, timers) is ordered, so its rows list in an `<ol>`.
+- **One `<li>` is one row.** Never stack two rows inside one item with `B::br()` (or
+  `B::join($rows, B::br())` as item content) to emulate the old blank lines between
+  row groups — such content is layout by hand, reads as one broken line, and hides the
+  row structure. Line breaks only go inside one logical row (a wrapped entry), and
+  visibly separated rows are not Nadybot's job to lay out: if a list ever needs them,
+  that is a feature of the list itself — one option on `<ol>`/`<ul>` that renders an
+  empty line between items (e.g. `B::ul(separated: true)` → `<ul separated="true">`,
+  AOML: empty line before every item but the first, default off) — and it would be a
+  request to the library, not a `B::br()` stack in the module. Blank lines between row
+  groups are simply lost with the list mapping, like the fight round-up in FUN_MODULE.
+- **`<cmd>` links only click inside popups.** The game client delivers `chatcmd://`
+  links in window content only; in the plain text of a message (a reply without a
+  window) the link renders but does not click. That is why some old command references
+  were plain highlighted text, e.g. "Use `!death register` to take part." in a tell
+  line — do not turn such a reference into a bare `B::cmd()` there. **If the old markup
+  was already a link, `Text::makeChatcmd` → `B::cmd` maps 1:1; if it was NOT a link,
+  always ask the owner whether it should stay plain text or the reply should carry the
+  command in a window** (`B::window('Death counter')->add(B::text('Use ',
+  B::cmd('death register'), ' to take part.'))`, then `->link('[take part]')` as a
+  format slot — windows of links in the reply are collected automatically).
 - Run `php -l` on every new file before the boot takes 2 minutes to fail on a parse
   error; module tests boot the whole bot (see `module-tests`).

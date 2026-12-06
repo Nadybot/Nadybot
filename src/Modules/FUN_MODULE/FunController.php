@@ -2,11 +2,13 @@
 
 namespace Nadybot\Modules\FUN_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
+	Markup,
 	ModuleInstance,
 	Types\AccessLevel,
 };
@@ -74,6 +76,9 @@ class FunController extends ModuleInstance {
 	#[NCA\Inject]
 	private DB $db;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Setup]
 	public function setup(): void {
 		$this->db->loadCSVFile($this->moduleName, __DIR__ . '/beer.csv');
@@ -116,6 +121,19 @@ class FunController extends ModuleInstance {
 		$msg = str_replace('*creds*', (string)$cred, $msg);
 
 		return $msg;
+	}
+
+	/**
+	 * The stored content of a fun row as inline content
+	 *
+	 * Players write these rows themselves, so they can be plain text,
+	 * BBML (the colour arts of the CSV files) or pasted game markup.
+	 */
+	public function inlineFunContent(string $content): InlineContent {
+		if (str_starts_with($content, '<item')) {
+			return $this->markup->inlineAoXml($content) ?? B::text(strip_tags($content));
+		}
+		return $this->markup->inlineBbml($content) ?? B::text(strip_tags($content));
 	}
 
 	/** Show a random funny line/quote/compliment, or a specific one given with &lt;num&gt; */

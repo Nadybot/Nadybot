@@ -2,12 +2,12 @@
 
 namespace Nadybot\Modules\FUN_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
 	ParamClass\PCharacter,
-	Text,
 	Types\AccessLevel,
 	Util,
 };
@@ -42,8 +42,9 @@ class FightController extends ModuleInstance {
 
 		// Checks if user is trying to get Chuck Norris to fight another Chuck Norris
 		if ($this->isChuckNorris($player1) && $this->isChuckNorris($player2)) {
-			$msg = "There's only enough room in this world for one Chuck Norris!";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				"There's only enough room in this world for one Chuck Norris!"
+			));
 			return;
 		}
 
@@ -54,29 +55,28 @@ class FightController extends ModuleInstance {
 				"{$player1} can't fight {$player2}, it may break the voids of space and time!",
 				"As much as I'd love to see {$player1} punching himself/herself in the face, it just isn't theoretical...", ];
 
-			$context->reply(Util::randomArrayValue($twin));
+			$context->reply(B::error(Util::randomArrayValue($twin)));
 			return;
 		}
 
 		$fighter1 = $this->getFighter($player1);
 		$fighter2 = $this->getFighter($player2);
 
-		$list = "<header2>Fight {$player1} vs {$player2}<end>\n\n";
+		$hits = [];
 		while ($fighter1->hp > 0 && $fighter2->hp > 0) {
-			$list .= '<tab>' . $this->doAttack($fighter1, $fighter2);
-			$list .= '<tab>' . $this->doAttack($fighter2, $fighter1);
-			$list .= "\n";
+			$hits []= $this->doAttack($fighter1, $fighter2);
+			$hits []= $this->doAttack($fighter2, $fighter1);
 		}
 
 		if ($fighter1->hp > $fighter2->hp) {
-			$list .= "\nAnd the winner is …… <highlight>{$player1}!<end>";
-			$msg = Text::makeBlob("{$player1} vs {$player2}: {$player1} wins!", $list);
+			$winner = B::text('And the winner is …… ', B::strong("{$player1}!"));
+			$msg = $this->fightWindow($player1, $player2, "{$player1} wins!", $winner, $hits);
 		} elseif ($fighter2->hp > $fighter1->hp) {
-			$list .= "\nAnd the winner is …… <highlight>{$player2}!<end>";
-			$msg = Text::makeBlob("{$player1} vs {$player2}: {$player2} wins!", $list);
+			$winner = B::text('And the winner is …… ', B::strong("{$player2}!"));
+			$msg = $this->fightWindow($player1, $player2, "{$player2} wins!", $winner, $hits);
 		} else {
-			$list .= "\nIt's a tie!!";
-			$msg = Text::makeBlob("{$player1} vs {$player2}: It's a tie!", $list);
+			$winner = B::text("It's a tie!!");
+			$msg = $this->fightWindow($player1, $player2, "It's a tie!", $winner, $hits);
 		}
 
 		$context->reply($msg);
@@ -136,16 +136,23 @@ class FightController extends ModuleInstance {
 		);
 	}
 
-	public function doAttack(Fighter $attacker, Fighter $defender): string {
+	public function doAttack(Fighter $attacker, Fighter $defender): InlineContent {
 		$dmg = rand($attacker->minDamage, $attacker->maxDamage);
 		if ($this->isCriticalHit($attacker, $dmg)) {
-			$crit = ' <red>Critical Hit!<end>';
+			$crit = B::red('Critical Hit!');
 		} else {
-			$crit = '';
+			$crit = null;
 		}
-
 		$defender->hp -= $dmg;
-		return "<highlight>{$attacker->name}<end> hits <highlight>{$defender->name}<end> {$attacker->weapon} for {$dmg} {$attacker->damageType}.{$crit}\n";
+		return B::text(
+			B::strong($attacker->name),
+			' hits ',
+			B::strong($defender->name),
+			" {$attacker->weapon} for ",
+			$dmg,
+			" {$attacker->damageType}.",
+			$crit,
+		);
 	}
 
 	public function isCriticalHit(Fighter $fighter, int $dmg): bool {
@@ -155,5 +162,36 @@ class FightController extends ModuleInstance {
 	public function isChuckNorris(string $name): bool {
 		$name = strtolower($name);
 		return $name === 'chuck' || $name === 'chuck norris' || $name === 'chucknorris';
+	}
+
+	/**
+	 * The window with the fight round-up
+	 *
+	 * The window title keeps the outcome visible without opening the popup,
+	 * like the title of the old blob did. One `<li>` is one row of the log: an
+	 * attack is one row, and the old blob's empty lines between round pairs are
+	 * lost with the list mapping — they are not recreated by stacking line
+	 * breaks inside the items.
+	 *
+	 * @param list<InlineContent> $hits
+	 */
+	private function fightWindow(
+		string $player1,
+		string $player2,
+		string $outcome,
+		InlineContent $line,
+		array $hits,
+	): Content {
+		$roundUp = B::ol();
+		foreach ($hits as $hit) {
+			$roundUp->addItem($hit);
+		}
+		return B::window("{$player1} vs {$player2}: {$outcome}")
+			->add(B::section(
+				"Fight {$player1} vs {$player2}",
+				$roundUp,
+				$line,
+			))
+			->asDocument();
 	}
 }

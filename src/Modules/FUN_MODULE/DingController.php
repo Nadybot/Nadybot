@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\FUN_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -68,7 +69,7 @@ class DingController extends ModuleInstance {
 			];
 		} elseif ($level === 100) {
 			$dingText = [
-				"Congratz! <red>Level 100<end> - {$context->char->name} you rock!",
+				B::text('Congratz! ', B::red('Level 100'), " - {$context->char->name} you rock!"),
 				'Congratulations! Time to twink up for T.I.M!',
 				"Gratz, you're half way to 200. More missions, MORE!",
 				"Woot! Congrats, don't forget to put on your 1k token board.",
@@ -77,12 +78,12 @@ class DingController extends ModuleInstance {
 			$dingText = [
 				'S10 time!!!',
 				'Time to ungimp yourself! Hooray! Congrats =)',
-				'What starts with A, and ends with Z? <green>ALIUMZ!<end>',
+				B::text('What starts with A, and ends with Z? ', B::green('ALIUMZ!')),
 				'Wow, is it that time already? TL 5 really? You sure are moving along! Gratz',
 			];
 		} elseif ($level === 180) {
 			$dingText = [
-				'Congratz! Now go kill some <green>aliumz<end> at S13/28/35!!',
+				B::text('Congratz! Now go kill some ', B::green('aliumz'), ' at S13/28/35!!'),
 				'Only 20 more froob levels to go! HOORAH!',
 				'Yay, only 10 more levels until TL 6! Way to go!',
 			];

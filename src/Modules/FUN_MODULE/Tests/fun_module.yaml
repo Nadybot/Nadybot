@@ -1,5 +1,6 @@
 ---
 name: Fun Module
+format: aoxml
 groups:
 
   - name: Ding
@@ -54,34 +55,36 @@ groups:
     tests:
       - command: death
         name: Unregistered characters won't see death counts
-        expect: character isn't registered
+        expect:
+          - character isn't registered
+          - <window id="[^"]+" title="Death counter"
       - command: death register
         name: Let's register our character
         expect: Thank you for registering
       - command: death
         name: Now our count should be 0
-        expect: <highlight>0<end>
+        expect: <strong>0</strong>
       - command: death +1
         name: Register one death
-        expect: <highlight>1<end>
+        expect: <strong>1</strong>
       - command: death -2
         name: Try to remove two deaths...
-        expect: <highlight>0<end>
+        expect: <strong>0</strong>
       - command: death +10
         name: Register 10 deaths
-        expect: <highlight>10<end>
+        expect: <strong>10</strong>
       - command: death reset
         name: Reset the counter
         expect: Death counter reset
       - command: death +20
         name: Register 20 deaths
-        expect: <highlight>20<end>
+        expect: <strong>20</strong>
       - command: death top
         name: We even have a top list
-        expect: 20<tab><superadmin>
+        expect: 20</td><td><superadmin></td>
       - command: death top all
         name: We even have a top list without limits
-        expect: 20<tab><superadmin>
+        expect: 20</td><td><superadmin></td>
       - command: settings save alts_require_confirmation 0
         name: Alts don't require confirmation
         expect: has been saved with new value
@@ -96,34 +99,34 @@ groups:
         expect: Thank you for registering
       - command: runas regolus death
         name: Now their count should be 0
-        expect: <highlight>0<end>
+        expect: <strong>0</strong>
       - command: runas Regolus death +5
         name: Now let them die 5x
-        expect: <highlight>5<end>
+        expect: <strong>5</strong>
       - command: death top
         name: The regular top list is for characters
         expect:
-          - 20<tab><superadmin>
-          - 5<tab>Regolus
+          - 20</td><td><superadmin></td>
+          - 5</td><td>Regolus</td>
       - command: death players top
         name: But there is one for players with the alts summed up
         expect:
-          - 25<tab><superadmin>
+          - 25</td><td><superadmin></td>
       - command: death players top all
         name: Also available without limit
         expect:
-          - 25<tab><superadmin>
+          - 25</td><td><superadmin></td>
       - command: runas Regolus death unregister
         name: Let the dummy unregister
         expect: Character removed from counting
       - command: death top
         name: The regular top list Doesn't show the dummy anymore
-        expect: 20<tab><superadmin>
-        unexpected: 5<tab>Regolus
+        expect: 20</td><td><superadmin></td>
+        unexpected: 5</td><td>Regolus</td>
       - command: death players top all
         name: And the players top list doesn't add them anymore
         expect:
-          - 20<tab><superadmin>
+          - 20</td><td><superadmin></td>
       - command: altsadmin <superadmin> rem Regolus
         name: Remove the dummy from our alt list
         expect: Regolus is no longer
@@ -132,7 +135,7 @@ groups:
         expect: Death list wiped
       - command: death
         name: Now our count should be back to 0
-        expect: <highlight>0<end>
+        expect: <strong>0</strong>
       - command: death restart
         name: We can also unregister everyone
         expect: Death list completely wiped
@@ -145,7 +148,7 @@ groups:
         expect: No custom death messages defined
       - command: deathmsg add Going down
         name: Let's create one
-        expect: New death message added as <highlight>(?<msg_id>[0-9a-f-]{36})<end>
+        expect: New death message added as <strong>(?<msg_id>[0-9a-f-]{36})</strong>
       - command: deathmsg
         name: Now it should show ip
         expect:
@@ -165,7 +168,7 @@ groups:
         expect: No custom greeting defined
       - command: greeting add You again, *name*?
         name: Add a custom greeting
-        expect: New greeting added as <highlight>(?<greeting_id>[0-9a-f-]{36})<end>
+        expect: New greeting added as <strong>(?<greeting_id>[0-9a-f-]{36})</strong>
       - command: greeting on
         name: Enable greeting messages for ourself and our alts
         expect: Receiving greetings is now.*enabled
