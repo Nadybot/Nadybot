@@ -8,9 +8,11 @@ use AO\Markup\Export\{
 	AnsiExporter,
 	AoXmlSerializer,
 	AomlExporter,
+	BaseExporter,
 	BbmlExporter,
 	DiscordExporter,
 	HtmlExporter,
+	NativeRenderer,
 	PlainExporter,
 };
 use AO\Markup\Import\{BbmlImporter, Fidelity};
@@ -19,11 +21,21 @@ use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Transform\Paginator;
 use AO\Markup\Widget\{AsWidget, Widget, WidgetRegistry};
 use DateTimeZone;
+use Nadybot\Core\{
+	Markup\AsNativeRenderer,
+	Markup\MessageStyles,
+	Markup\NativeRendererFormat,
+	Markup\SettingTheme,
+	Modules\COLORS\ColorsController,
+	Routing\RoutableMessage,
+	Types\Dimension,
+	Types\TemplateFormat,
+};
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Config\BotConfig;
-use Nadybot\Core\{Markup\MessageStyles, Markup\SettingTheme, Modules\COLORS\ColorsController, Routing\RoutableMessage, Types\Dimension, Types\TemplateFormat};
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use SplObjectStorage;
 
 /**
  * Render messages, no matter if BBML strings or AO Markup documents, for different targets
@@ -36,6 +48,16 @@ use ReflectionClass;
 final class Markup {
 	/** The widgets modules can extend with #[AsWidget] */
 	public WidgetRegistry $widgetRegistry;
+
+	/**
+	 * The native renderers of one export format, by widget class
+	 *
+	 * The SplObjectStorage is the outer level, holding one map per
+	 * NativeRendererFormat; object keys, strong references.
+	 *
+	 * @var SplObjectStorage<NativeRendererFormat,array<class-string<Widget>,NativeRenderer<Widget>>>
+	 */
+	private SplObjectStorage $nativeRenderers;
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
@@ -51,6 +73,7 @@ final class Markup {
 
 	public function __construct() {
 		$this->widgetRegistry = WidgetRegistry::withBuiltins();
+		$this->nativeRenderers = new SplObjectStorage();
 	}
 
 	/** Make the builder report its warnings to the bot's log */
@@ -58,6 +81,7 @@ final class Markup {
 	public function setup(): void {
 		B::setLogger($this->logger);
 		$this->autoRegisterWidgets();
+		$this->autoRegisterNativeRenderers();
 	}
 
 	/**
@@ -266,7 +290,7 @@ final class Markup {
 
 	/** One message as HTML */
 	public function html(string|Content $message): string {
-		return (new HtmlExporter())->export($this->styled($message), $this->context());
+		return $this->htmlExporter()->export($this->styled($message), $this->context());
 	}
 
 	/**
@@ -279,7 +303,40 @@ final class Markup {
 	 * @return list<array<string,mixed>>
 	 */
 	public function discord(string|Content $message, ?LinkResolver $links=null): array {
-		return (new DiscordExporter())->toMessages($this->styled($message), $this->context($links));
+		return $this->discordExporter()->toMessages($this->styled($message), $this->context($links));
+	}
+
+	/**
+	 * Register a native renderer for one widget in one export format
+	 *
+	 * The renderer's render() is called where the widget would be rendered, and
+	 * its result is the output of that exporter at that position (e.g. Markdown
+	 * for Discord). Renderers are shared across all messages, so render() must
+	 * keep no per-message state. Registering a renderer for a widget that
+	 * already has one in this format warns and the newer renderer wins.
+	 *
+	 * @param NativeRenderer<Widget> $renderer The renderer, bound to its widget class by getWidgetClass()
+	 * @param NativeRendererFormat   $format   The export format: Discord, Html
+	 */
+	public function registerNativeRenderer(NativeRenderer $renderer, NativeRendererFormat $format): void {
+		/** @var array<class-string<Widget>,NativeRenderer<Widget>> $byWidget */
+		$byWidget = [];
+		if (isset($this->nativeRenderers[$format])) {
+			$byWidget = $this->nativeRenderers[$format];
+		}
+		$existing = $byWidget[$renderer->getWidgetClass()] ?? null;
+		if (isset($existing) && $existing !== $renderer) {
+			$this->logger->warning(
+				'The native renderer for {format} of {class} overwrites the one of {existing}.',
+				[
+					'class' => $renderer::class,
+					'format' => $format->name,
+					'existing' => $existing::class,
+				]
+			);
+		}
+		$byWidget[$renderer->getWidgetClass()] = $renderer;
+		$this->nativeRenderers[$format] = $byWidget;
 	}
 
 	/**
@@ -410,6 +467,46 @@ final class Markup {
 	}
 
 	/**
+	 * Add every declared native renderer of the core and all modules to the registry
+	 *
+	 * Like widgets, renderers are provided by having a class implement
+	 * `AO\Markup\Export\NativeRenderer` with an `#[AsNativeRenderer]` attribute;
+	 * no registration needed. The attribute carries the export format, the widget
+	 * class comes from getWidgetClass(). A collision warns and the later class
+	 * wins. A renderer class whose constructor needs parameters cannot be
+	 * auto-registered and warns.
+	 */
+	private function autoRegisterNativeRenderers(): void {
+		foreach (get_declared_classes() as $class) {
+			if (!is_subclass_of($class, NativeRenderer::class)) {
+				continue;
+			}
+			$reflection = new ReflectionClass($class);
+			$rendererAttrs = $reflection->getAttributes(AsNativeRenderer::class);
+			if (count($rendererAttrs) === 0) {
+				continue;
+			}
+
+			/** @var AsNativeRenderer */
+			$rendererAttr = $rendererAttrs[0]->newInstance();
+			$constructor = $reflection->getConstructor();
+			if (isset($constructor) && $constructor->getNumberOfRequiredParameters() > 0) {
+				$this->logger->warning(
+					'The native renderer {class} needs constructor arguments and cannot be auto-registered.',
+					[
+						'class' => $class,
+					]
+				);
+				continue;
+			}
+
+			/** @var NativeRenderer<Widget> */
+			$renderer = $reflection->newInstance();
+			$this->registerNativeRenderer($renderer, $rendererAttr->format);
+		}
+	}
+
+	/**
 	 * Show dates and times in the bot's time zone, like Util::date() does
 	 *
 	 * The bot sets PHP's default time zone from its timezone setting.
@@ -446,6 +543,30 @@ final class Markup {
 	/** The AOML exporter for the bot's dimension: only Lost Eden can show emojis */
 	private function aomlExporter(): AomlExporter {
 		return new AomlExporter(emoji: $this->config->main->dimension === Dimension::LostEden->value);
+	}
+
+	/** The Discord exporter with the native renderers registered for Discord */
+	private function discordExporter(): DiscordExporter {
+		$exporter = new DiscordExporter();
+		$this->addNativeRenderers($exporter, NativeRendererFormat::Discord);
+		return $exporter;
+	}
+
+	/** The HTML exporter with the native renderers registered for Html */
+	private function htmlExporter(): HtmlExporter {
+		$exporter = new HtmlExporter();
+		$this->addNativeRenderers($exporter, NativeRendererFormat::Html);
+		return $exporter;
+	}
+
+	/** Add the native renderers registered for $format to a freshly built exporter */
+	private function addNativeRenderers(BaseExporter $exporter, NativeRendererFormat $format): void {
+		if (!isset($this->nativeRenderers[$format])) {
+			return;
+		}
+		foreach ($this->nativeRenderers[$format] as $renderer) {
+			$exporter->addNativeRenderer($renderer);
+		}
 	}
 
 	/** The fidelity to import Nadybot's own BBML with, from the `markup_bbml_fidelity` setting */

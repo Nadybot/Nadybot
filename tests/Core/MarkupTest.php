@@ -3,10 +3,16 @@
 namespace Nadybot\Tests\Core;
 
 use AO\Markup\{Build as B, Document};
+use AO\Markup\Context\RenderContext;
+use AO\Markup\Export\NativeRenderer;
 use AO\Markup\Node\Preformatted;
+use AO\Markup\Widget\Builtin\Unavailable;
+use AO\Markup\Widget\WidgetNode;
 use Nadybot\Core\{Blob, Markup};
 use Nadybot\Core\Config\{BotConfig, Credentials, Database, General, Paths};
 use Nadybot\Core\DB\DBType;
+use Nadybot\Core\Markup\{AsNativeRenderer, NativeRendererFormat};
+use Nadybot\Core\Markup\Widgets\{Frame, FrameDiscordRenderer};
 use Nadybot\Core\Modules\COLORS\ColorsController;
 use Nadybot\Core\SettingManager;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -122,6 +128,59 @@ class MarkupTest extends TestCase {
 		$this->assertCount(1, $messages);
 		$this->assertSame('Banlist', $messages[0]['embeds'][0]['title']);
 		$this->assertSame('Ban', $messages[0]['embeds'][0]['fields'][0]['name']);
+	}
+
+	// ─── native renderers ───────────────────────────────────────
+
+	#[Test]
+	public function discordRendersARegisteredWidgetNatively(): void {
+		$this->markup->registerNativeRenderer(new TestFrameRendererA(), NativeRendererFormat::Discord);
+		$messages = $this->markup->discord(Frame::of('hello'));
+		$this->assertCount(1, $messages);
+		$this->assertSame('frame-renderer-a', $messages[0]['content']);
+	}
+
+	#[Test]
+	public function nativeRenderersLastOneWins(): void {
+		$this->markup->registerNativeRenderer(new TestFrameRendererA(), NativeRendererFormat::Discord);
+		$this->markup->registerNativeRenderer(new TestFrameRendererB(), NativeRendererFormat::Discord);
+		$content = $this->markup->discord(Frame::of('x'))[0]['content'];
+		$this->assertStringContainsString('frame-renderer-b', $content);
+		$this->assertStringNotContainsString('frame-renderer-a', $content);
+	}
+
+	#[Test]
+	public function nativeRenderersAreFormatSpecific(): void {
+		$this->markup->registerNativeRenderer(new TestFrameHtmlRenderer(), NativeRendererFormat::Html);
+		$this->assertStringContainsString('frame-renderer-html', $this->markup->html(Frame::of('x')));
+		$this->assertStringNotContainsString(
+			'frame-renderer-html',
+			$this->markup->discord(Frame::of('x'))[0]['content']
+		);
+	}
+
+	#[Test]
+	public function discordKeepsTheBuiltInNativeRenderers(): void {
+		$content = $this->markup->discord(B::text('Until ', B::datetime(1)))[0]['content'];
+		$this->assertStringContainsString('<t:1:f>', $content);
+	}
+
+	#[Test]
+	public function setupAutoRegistersDeclaredNativeRenderers(): void {
+		// Declare the classes first: setup() auto-registers every declared one
+		$this->assertTrue(class_exists(FrameDiscordRenderer::class));
+		$this->assertTrue(class_exists(AutoTestUnavailableRenderer::class));
+		$markup = $this->createMarkup(self::SETTINGS);
+		$markup->setup();
+		$this->assertSame(
+			FrameDiscordRenderer::RULE . "\nhello\n" . FrameDiscordRenderer::RULE,
+			$markup->discord(Frame::of('hello'))[0]['content']
+		);
+		$this->assertSame(
+			'auto-unavailable-renderer',
+			$markup->discord(B::unavailable())[0]['content']
+		);
+		$this->assertStringContainsString(str_repeat('-', 70), $markup->aoml(Frame::of('hello'))[0]);
 	}
 
 	// ─── imports ────────────────────────────────────────────────
@@ -346,5 +405,50 @@ class MarkupTest extends TestCase {
 			$property = new \ReflectionProperty($instance::class, $name);
 			$property->setValue($instance, $value);
 		}
+	}
+}
+
+/** A Discord renderer for frames with a findable output */
+final class TestFrameRendererA implements NativeRenderer {
+	public function getWidgetClass(): string {
+		return Frame::class;
+	}
+
+	public function render(WidgetNode $node, RenderContext $context): string {
+		return 'frame-renderer-a';
+	}
+}
+
+/** A second Discord renderer for frames, to test that the newer one wins */
+final class TestFrameRendererB implements NativeRenderer {
+	public function getWidgetClass(): string {
+		return Frame::class;
+	}
+
+	public function render(WidgetNode $node, RenderContext $context): string {
+		return 'frame-renderer-b';
+	}
+}
+
+/** An HTML renderer for frames with a findable output */
+final class TestFrameHtmlRenderer implements NativeRenderer {
+	public function getWidgetClass(): string {
+		return Frame::class;
+	}
+
+	public function render(WidgetNode $node, RenderContext $context): string {
+		return 'frame-renderer-html';
+	}
+}
+
+/** A Discord renderer for <unavailable>, auto-registered by its attribute */
+#[AsNativeRenderer(NativeRendererFormat::Discord)]
+final class AutoTestUnavailableRenderer implements NativeRenderer {
+	public function getWidgetClass(): string {
+		return Unavailable::class;
+	}
+
+	public function render(WidgetNode $node, RenderContext $context): string {
+		return 'auto-unavailable-renderer';
 	}
 }
