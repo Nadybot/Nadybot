@@ -34,5 +34,18 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
   check staged files (`git diff --cached`).
 - Style: `vendor/bin/php-cs-fixer.phar fix` (`.php-cs-fixer.dist.php`, nadystyle); tabs.
 
+## Module tests (bot test mode)
+Nadybot also has functional tests run by the bot itself, in modules' `Tests/` YAML files.
+- If your change touches files of a module, the tests of exactly that module must pass
+  before finishing. Run them selectively, never the full suite for a single-module change;
+  if you touch `src/Core/` or shared code instead, run the full battery.
+- Never run them against a reused database: tests need a derived config whose SQLite
+  database sits in a temporary directory and is fresh on every run.
+
+The exact workflow (test discovery, `--test-file` selection, command shape, derived config
+with the temp database) is in the `module-tests` skill at `.agents/skills/module-tests/` —
+load it (`@module-tests`) before running any bot tests.
+
 ## Conventions
 - Code, comments, docs and commit messages in English.
+- No commits, all commits are done by a real person
