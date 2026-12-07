@@ -95,6 +95,15 @@ three are true.
       (no callers outside the module); the never-auto-callers check throws `UserException`.
       Tests `format: aoxml`, 76/76 pass (`say org` skipped, needs an org bot), unit tests for
       the rally window/tile, groups and the caller enumeration.
+- [x] AI_MODULE — the AI's Markdown answer goes through AOMarkup's `MarkdownImporter`
+      (`sections: true`, bot name and symbol for game links); `Botml` is gone. The module
+      keeps only its own handling in `AIController::markdownReply()`: the characters the
+      game cannot show, the `[[summary]]` as window title, the line-or-window choice (more
+      than two lines, 300 characters, or commands used — their links only click in a
+      window) and the "Commands used" footer as `B::cmd()`. Tool output (bot markup) is
+      `Markup::importBbml()`. The conversation history keeps the AI's raw Markdown instead
+      of the rendered string. Translations are text, the language list a `<dl>`. No YAML
+      tests (all commands untestable); unit tests for `markdownReply()`.
 
 ## In progress
 
@@ -113,11 +122,6 @@ reply-infrastructure type hints, not conversion signals.
 ## Deferred
 
 _Seed entries as: module — reason — what would unblock it._
-
-- AI_MODULE — the AI answers in Markdown, which `Botml` turns into a BBML string; importing
-  Markdown into AoXML belongs into AOMarkup (decision 2026-12-07), whose `MarkdownImporter`
-  is still a stub — unblocked when aomarkup-87 has built it (requested 2026-12-07); then
-  `Botml` goes away and only the summary/window/footer handling stays in the module.
 
 ## Decisions
 

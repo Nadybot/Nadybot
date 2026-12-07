@@ -9,11 +9,12 @@ namespace Nadybot\Modules\AI_MODULE;
 use function Safe\json_encode;
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\Http\Client\{BufferedContent, HttpClientBuilder, Request, TimeoutException};
-use AO\Markup\Content;
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Import\MarkdownImporter;
 use BackedEnum;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
-use Nadybot\Core\{Attributes as NCA, CmdContext, CommandManager, Hydrator, Markup, ModuleInstance, Registry, Safe, Text};
+use Nadybot\Core\{Attributes as NCA, CmdContext, CommandManager, Hydrator, Markup, ModuleInstance, Registry, Safe, SettingManager};
 use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\Exceptions\{StopExecutionException, UserException};
 use Nadybot\Core\Routing\Source;
@@ -161,6 +162,9 @@ class AIController extends ModuleInstance {
 	#[NCA\Inject]
 	private CommandManager $commandManager;
 
+	#[NCA\Inject]
+	private SettingManager $settingManager;
+
 	#[NCA\Logger]
 	private LoggerInterface $logger;
 
@@ -215,7 +219,7 @@ class AIController extends ModuleInstance {
 	): void {
 		$key = $this->getHistoryKey($context);
 		if (!isset($key)) {
-			$context->reply('AI chat is not available in this context.');
+			$context->reply(B::error('AI chat is not available in this context.'));
 			return;
 		}
 		$conversation = $this->conversationStore->getOrCreate($key);
@@ -244,8 +248,7 @@ class AIController extends ModuleInstance {
 				if ($result->content === '' || $result->content === '""') {
 					return;
 				}
-				$result = $this->addCommandsFooter($result);
-				$result = $this->formatContentForBot($result);
+				$reply = $this->formatReply($result);
 			} catch (UserException $e) {
 				$context->reply($this->markup->error($e->markup));
 				return;
@@ -254,14 +257,14 @@ class AIController extends ModuleInstance {
 					'error' => $e->getMessage(),
 					'exception' => $e,
 				]);
-				$context->reply('An error occurred while processing your request. Please check the logs for more details.');
+				$context->reply(B::error('An error occurred while processing your request. Please check the logs for more details.'));
 				return;
 			}
 			$conversation->push(Conversation::msg(
 				Role::ASSISTANT,
 				$result->content,
 			));
-			$context->reply($result->content);
+			$context->reply($reply);
 			if ($this->aiHistoryMode === self::HISTORY_MODE_COMPACT) {
 				try {
 					$this->compactWithSummary($conversation);
@@ -277,10 +280,35 @@ class AIController extends ModuleInstance {
 		}
 	}
 
-	/** Format the AI reply to support some basic markdown */
-	public function formatAiReply(string $reply): string {
-		$formatter = new Botml\Formatter($this->logger);
-		return trim($formatter->format($reply));
+	/**
+	 * Turn the Markdown answer of an AI into a reply: a short answer as it is, a longer one
+	 * (more than two lines or 300 characters) or one with commands in a window, titled with
+	 * the answer's leading "[[summary]]"
+	 *
+	 * @param list<string> $commandsUsed Bot commands the AI ran for this answer, without prefix
+	 */
+	public static function markdownReply(MarkdownImporter $importer, string $markdown, array $commandsUsed=[]): Document {
+		$markdown = trim(str_replace(
+			["\u{2011}", "\u{202F}", "\u{2013}", "\u{2192}", "\u{AD}"],
+			['-', ' ', '-', '->', ''],
+			$markdown
+		));
+		$title = 'AI reply';
+		$summary = Safe::pregMatch('/^\[\[(.*?)\]\]\s*/s', $markdown);
+		if (count($summary) > 0) {
+			$title = trim($summary[1]);
+			$markdown = substr($markdown, strlen($summary[0]));
+		}
+		$content = [$importer->import($markdown)];
+		if (count($commandsUsed) > 0) {
+			$content []= B::p('Commands used: ', B::join(
+				array_map(static fn (string $command): InlineContent => B::cmd($command), $commandsUsed),
+			));
+		}
+		if (count($commandsUsed) > 0 || substr_count($markdown, "\n") > 1 || strlen($markdown) > 300) {
+			return B::window($title)->add(...$content)->asDocument();
+		}
+		return B::document(...$content);
 	}
 
 	/**
@@ -502,47 +530,18 @@ class AIController extends ModuleInstance {
 		return $sendTo->output;
 	}
 
-	/**
-	 * Append a footer listing all commands used during tool calls.
-	 *
-	 * Only affects MARKDOWN results; AOML results are returned unchanged.
-	 */
-	private function addCommandsFooter(Models\SendCommandResult $result): Models\SendCommandResult {
-		if ($result->format !== ReplyFormat::MARKDOWN || count($result->commandsUsed) === 0) {
-			return $result;
+	/** The reply to an AI result: tool output is bot markup already, the AI's own answer Markdown */
+	private function formatReply(Models\SendCommandResult $result): Document {
+		if ($result->format === ReplyFormat::AOML) {
+			return $this->markup->importBbml($result->content);
 		}
-		$commands = array_map(
-			static fn (string $command): string => Text::makeChatcmd("<symbol>{$command}", "/tell <myname> {$command}"),
-			$result->commandsUsed
+		$importer = new MarkdownImporter(
+			$this->logger,
+			botName: $this->config->main->character,
+			symbol: $this->settingManager->getString('symbol') ?? '!',
+			sections: true,
 		);
-		$footer = "\n\nCommands used: " . implode(', ', $commands);
-		return new Models\SendCommandResult(
-			$result->content . $footer,
-			$result->format,
-			$result->commandsUsed,
-		);
-	}
-
-	/** Convert a SendCommandResult to bot-ready AOML format. */
-	private function formatContentForBot(Models\SendCommandResult $result): Models\SendCommandResult {
-		return match ($result->format) {
-			ReplyFormat::AOML => $result,
-			ReplyFormat::MARKDOWN => $this->formatMarkdownForBot($result),
-		};
-	}
-
-	/** Run the full markdown-to-AOML formatting pipeline. */
-	private function formatMarkdownForBot(Models\SendCommandResult $result): Models\SendCommandResult {
-		$formatted = $this->formatAiReply($result->content);
-		$summaries = Safe::pregMatch('/^\[\[(.*?)\]\]\s*/s', $formatted);
-		if (count($summaries) > 0) {
-			$formatted = substr($formatted, strlen($summaries[0]));
-		}
-		if (substr_count($formatted, "\n") > 1 || strlen($formatted) > 300) {
-			$summary = count($summaries) > 0 ? $summaries[1] : 'AI reply';
-			$formatted = Text::makeBlob($summary, $formatted);
-		}
-		return new Models\SendCommandResult($formatted, ReplyFormat::AOML);
+		return self::markdownReply($importer, $result->content, $result->commandsUsed);
 	}
 
 	/**
