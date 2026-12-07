@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE;
 
-use AO\Markup\Build as B;
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Remove,
@@ -18,9 +18,7 @@ use Nadybot\Core\{
 	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
-	Text,
-	Types\AccessLevel,
-	Util
+	Types\AccessLevel
 };
 use Nadybot\Core\Modules\MESSAGES\MessageHubController;
 use Nadybot\Modules\PVP_MODULE\{
@@ -183,34 +181,31 @@ class SiteTrackerController extends ModuleInstance {
 		$this->trackers[$entry->id->toString()] = $entry;
 		$numMatches = $this->countMatches($entry);
 		$channel = $entry->getChannelName();
-		$details = '';
+		$details = null;
 		if (!$this->msgHub->hasRouteFor($channel)) {
-			$privCmd = "<symbol>route add {$channel} -> aopriv";
-			$orgCmd = "<symbol>route add {$channel} -> aoorg";
-			$privLink = Text::makeChatcmd('do it', "/tell <myname> {$privCmd}");
-			$orgLink = Text::makeChatcmd('do it', "/tell <myname> {$orgCmd}");
-
-			$blob = "To be able to see the events that your tracker generates,\n".
-				"you need to create a route from <highlight>{$channel}<end> to where you'd\n".
-				"like to see the notifications:\n\n".
-				"<tab><highlight>{$privCmd}<end> [{$privLink}]\n".
-				"<tab><i>To display them in the bot's private channel</i>\n\n";
+			$routes = B::ul()->addItem(self::routeHint("route add {$channel} -> aopriv", "To display them in the bot's private channel", true));
 			if (isset($this->config->orgId)) {
-				$blob .=
-					"<tab><highlight>{$orgCmd}<end> [{$orgLink}]\n".
-					"<tab><i>To display them in the guild channel</i>\n\n";
+				$routes->addItem(self::routeHint("route add {$channel} -> aoorg", 'To display them in the guild channel', true));
 			}
-			$blob .=
-				"<tab><highlight><symbol>route add {$channel} -> discordpriv(foo)<end>\n".
-				"<tab><i>To display them in the Discord-channel 'foo'.";
-			$details = ' You need to add a route in order to see the events '.
-				'this tracker generates [' . Text::makeBlob(
-					'see how',
-					$blob,
-					'How to configure routing for a tower tracker'
-				) . ']';
+			$routes->addItem(self::routeHint("route add {$channel} -> discordpriv(foo)", "To display them in the Discord-channel 'foo'.", false));
+			$window = B::window('How to configure routing for a tower tracker')->add(
+				B::p(
+					'To be able to see the events that your tracker generates, you need to create a route from ',
+					B::strong($channel),
+					" to where you'd like to see the notifications:",
+				),
+				$routes,
+			);
+			$details = B::text(
+				' You need to add a route in order to see the events this tracker generates [',
+				$window->link('see how'),
+				']',
+			);
 		}
-		$context->reply("Tracker #{$entry->id} installed successfully, matching {$numMatches} sites.{$details}");
+		$context->reply(B::document(B::p(
+			B::success("Tracker #{$entry->id} installed successfully, matching {$numMatches} sites."),
+			$details,
+		)));
 	}
 
 	/** Delete a site trackers */
@@ -224,7 +219,7 @@ class SiteTrackerController extends ModuleInstance {
 		$id = $id();
 		$tracker = $this->trackers[$id] ?? null;
 		if (!isset($tracker)) {
-			$context->reply("No tracker <highlight>{$id}<end> found.");
+			$context->reply(B::formatError('No tracker <kbd>{id}</kbd> found.', id: $id));
 			return;
 		}
 		$this->db->table(TrackerEntry::getTable())->delete($id);
@@ -236,7 +231,7 @@ class SiteTrackerController extends ModuleInstance {
 			}
 		}
 		unset($this->trackers[$id]);
-		$context->reply("Tracker <highlight>{$id}<end> successfully removed.");
+		$context->reply(B::formatSuccess('Tracker <strong>{id}</strong> successfully removed.', id: $id));
 	}
 
 	/** Show all currently setup site trackers */
@@ -247,18 +242,14 @@ class SiteTrackerController extends ModuleInstance {
 		#[Str('list')] ?string $subAction,
 	): void {
 		if (!count($this->trackers)) {
-			$context->reply('No registered trackers.');
+			$context->reply(B::text('No registered trackers.'));
 			return;
 		}
 		$blocks = [];
 		foreach ($this->trackers as $tracker) {
 			$blocks []= $this->renderTracker($tracker);
 		}
-		$msg = Text::makeBlob(
-			'Registered trackers (' . count($this->trackers) . ')',
-			implode("\n\n", $blocks)
-		);
-		$context->reply($msg);
+		$context->reply(B::window('Registered trackers (' . count($this->trackers) . ')')->add(...$blocks)->asDocument());
 	}
 
 	/** Show all sites matched by a site tracker */
@@ -272,7 +263,7 @@ class SiteTrackerController extends ModuleInstance {
 		$id = $id();
 		$tracker = $this->trackers[$id] ?? null;
 		if (!isset($tracker)) {
-			$context->reply("No tracker <highlight>{$id}<end> found.");
+			$context->reply(B::formatError('No tracker <kbd>{id}</kbd> found.', id: $id));
 			return;
 		}
 
@@ -280,13 +271,12 @@ class SiteTrackerController extends ModuleInstance {
 			->filter(static fn (SiteUpdate $site): bool => $tracker->matches($site))
 			->sortBy('site_id')
 			->sortBy('playfield_id');
-		$blob = $this->nwCtrl->renderHotSites(null, ...$sites->toArray());
 		$expression = Safe::pregReplace('/\s+'.implode('\s+', array_map('preg_quote', $tracker->events)).'$/', '', $tracker->expression);
-		$msg = Text::makeBlob(
-			"Sites matching tracker '{$expression}' (" . $sites->count() . ')',
-			$blob
+		$context->reply(
+			B::window("Sites matching tracker '{$expression}' (" . $sites->count() . ')')
+				->add(...$this->nwCtrl->renderHotSites(null, ...$sites->toArray()))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Show all available site tracker patterns */
@@ -303,38 +293,33 @@ class SiteTrackerController extends ModuleInstance {
 			$refClass = new ReflectionClass($class);
 			foreach ($refClass->getAttributes(Argument::class) as $attr) {
 				$spec = $attr->newInstance();
-				$block = "<header2>{$spec->names[0]}<end>\n";
-				if (count($spec->names) > 1) {
-					$block .= '<tab>Aliases: <highlight>'.
-						implode('<end>, <highlight>', array_values(array_slice($spec->names, 1))).
-						"<end>\n";
-				}
-				if (count($spec->examples)) {
-					$block .= "<tab>Examples: <highlight>{$spec->names[0]}=".
-						implode("<end>, <highlight>{$spec->names[0]}=", $spec->examples).
-						"<end>\n";
-				}
-				$block .= "<tab>Type: <highlight>{$spec->type}<end>\n";
-				$block .= "\n<tab><i>" . implode("</i>\n<tab><i>", explode("\n", $spec->description)).
-					'</i>';
-				$blocks []= $block;
+				$name = $spec->names[0];
+				$fields = B::dl()
+					->addField('Aliases', (count($spec->names) > 1) ? self::strongList(array_slice($spec->names, 1)) : null)
+					->addField('Examples', count($spec->examples) ? self::strongList(array_map(
+						static fn (string $example): string => "{$name}={$example}",
+						$spec->examples,
+					)) : null)
+					->addField('Type', B::strong($spec->type));
+				$blocks []= B::section($name, $fields, B::p(B::i(Safe::pregReplace('/\s*\n\s*/', ' ', $spec->description))));
 			}
 		}
-		$blob = "The following is a list of patterns you can use to limit the\n".
-			"scope of your site trackers. Your trackers can use any number\n".
-			"of patterns, separated by space.\n".
-			"Unless you specify the events you want to receive, you\n".
-			"will receive <i>all</i> events for the matching tower sites.\n".
-			'See ' . Text::makeChatcmd(
-				'<symbol>nw track events',
-				'/tell <myname> <symbol>nw track events'
-			) . " for a list of events to use in '<highlight><symbol>nw track add<end>'.\n\n".
-			implode("\n\n", $blocks);
-		$msg = Text::makeBlob(
-			'Available patterns (' . count($blocks) . ')',
-			$blob
+		$intro = B::p(
+			'The following is a list of patterns you can use to limit the scope of your site trackers. ',
+			'Your trackers can use any number of patterns, separated by space. ',
+			'Unless you specify the events you want to receive, you will receive ',
+			B::i('all'),
+			' events for the matching tower sites. See ',
+			B::cmd('nw track events'),
+			" for a list of events to use in '",
+			B::strong(B::symbol(), 'nw track add'),
+			"'.",
 		);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Available patterns (' . count($blocks) . ')')
+				->add($intro, ...$blocks)
+				->asDocument()
+		);
 	}
 
 	/** Show all available site tracker events */
@@ -344,55 +329,65 @@ class SiteTrackerController extends ModuleInstance {
 		#[Str('track', 'tracker')] string $action,
 		#[Str('event', 'events')] string $subAction,
 	): void {
-		$blocks = [];
+		$events = B::ul();
 		foreach (self::EVENTS as $event) {
-			$blocks []= "<tab>{$event}";
+			$events->addItem($event);
 		}
-		$blob = "If you're setting up a site tracker, you can limit the\n".
-			"type of events you want to receive for the matching sites.\n".
-			"For example, you might be interested in all events for your\n".
-			"own org's sites, but only in attacks for the sites of other\n".
-			"orgs in your alliance.\n".
-			"Events can always use wildcard-operators, so '<highlight>site-*<end>'\n".
-			"will match site-planted, site-destroyed, site-hot, and site-cold.\n".
-			"You can also give multiple events, just as you need it.\n\n".
-			"<header2>Available site tracker events<end>\n".
-			implode("\n", $blocks);
-		$msg = Text::makeBlob(
-			'Available events (' . count($blocks) . ')',
-			$blob
+		$intro = B::p(
+			"If you're setting up a site tracker, you can limit the type of events you want to receive ",
+			'for the matching sites. For example, you might be interested in all events for your ',
+			"own org's sites, but only in attacks for the sites of other orgs in your alliance. ",
+			"Events can always use wildcard-operators, so '",
+			B::strong('site-*'),
+			"' will match site-planted, site-destroyed, site-hot, and site-cold. ",
+			'You can also give multiple events, just as you need it.',
 		);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Available events (' . count(self::EVENTS) . ')')
+				->add($intro, B::section('Available site tracker events', $events))
+				->asDocument()
+		);
 	}
 
-	private function renderTracker(TrackerEntry $tracker): string {
+	private function renderTracker(TrackerEntry $tracker): Content {
 		$expression = Safe::pregReplace('/\s+'.implode('\s+', array_map('preg_quote', $tracker->events)).'$/', '', $tracker->expression);
-		$showSitesLink = Text::makeChatcmd(
-			'show',
-			"/tell <myname> <symbol>nw track show {$tracker->id}"
-		);
-		$deleteLink = Text::makeChatcmd(
-			'delete',
-			"/tell <myname> <symbol>nw track rm {$tracker->id}"
-		);
-		$block = "<header2>{$expression}<end>\n".
-			"<tab>ID: <highlight>{$tracker->id}<end> [{$deleteLink}]\n".
-			'<tab>Created: <highlight>' . Util::date($tracker->created_on) . '<end> '.
-			"by <highlight>{$tracker->created_by}<end>\n".
-			'<tab>Events: <highlight>' . implode('<end>, <highlight>', $tracker->events) . "<end>\n".
-			'<tab>Matches: <highlight>' . $this->countMatches($tracker) . '<end> sites ['.
-			$showSitesLink . ']';
+		$fields = B::dl()
+			->addField('ID', B::text(B::strong($tracker->id), ' [', B::cmd("nw track rm {$tracker->id}", 'delete'), ']'))
+			->addField('Created', B::text(B::strong(B::datetime($tracker->created_on)), ' by ', B::strong($tracker->created_by)))
+			->addField('Events', self::strongList($tracker->events))
+			->addField('Matches', B::text(
+				B::strong($this->countMatches($tracker)),
+				' sites [',
+				B::cmd("nw track show {$tracker->id}", 'show'),
+				']',
+			));
 		if (!$this->msgHub->hasRouteFor($tracker->getChannelName())) {
-			$block .= "\n<tab><red>No message route for this tracker<end>";
-		} else {
-			$receivers = $this->msgHub->getReceiversFor($tracker->getChannelName());
-			if (count($receivers) > 0) {
-				$block .= "\n<tab>Routed to: " . Text::enumerate(
-					...Text::arraySprintf('<highlight>%s<end>', ...$receivers)
-				);
-			}
+			return B::section($expression, $fields, B::p(B::red('No message route for this tracker')));
 		}
-		return $block;
+		$receivers = $this->msgHub->getReceiversFor($tracker->getChannelName());
+		if (count($receivers) > 0) {
+			$fields->addField('Routed to', B::join(array_map(B::strong(...), $receivers), ', ', ' and '));
+		}
+		return B::section($expression, $fields);
+	}
+
+	/**
+	 * The given values, each emphasized, separated by commas
+	 *
+	 * @param array<string> $values
+	 */
+	private static function strongList(array $values): InlineContent {
+		return B::join(array_map(static fn (string $value): InlineContent => B::strong($value), array_values($values)), ', ');
+	}
+
+	/** One way to route the tracker's events: the command, a link to run it if possible, and what it does */
+	private static function routeHint(string $command, string $description, bool $runnable): InlineContent {
+		return B::text(
+			B::strong(B::symbol(), $command),
+			$runnable ? B::text(' [', B::cmd($command, 'do it'), ']') : null,
+			B::br(),
+			B::i($description),
+		);
 	}
 
 	private function countMatches(TrackerEntry $entry): int {

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\TIMERS_MODULE;
 
+use AO\Markup\{Build as B, Content};
 use Closure;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -63,8 +64,7 @@ class CountdownController extends ModuleInstance {
 		$cooldown = $this->cdCooldown;
 
 		if ($this->lastCountdown >= (time() - $cooldown)) {
-			$msg = "You can only start a countdown once every {$cooldown} seconds.";
-			$context->reply($msg);
+			$context->reply(B::formatError('You can only start a countdown once every {cooldown}.', cooldown: B::count($cooldown, 'second')));
 			return;
 		}
 
@@ -81,28 +81,32 @@ class CountdownController extends ModuleInstance {
 		$this->eventManager->dispatch($sEvent);
 	}
 
-	/** @psalm-param callable(string) $callback */
+	/** @psalm-param callable(Content) $callback */
 	public function startCountdown(callable $callback, string $message): void {
 		$this->lastCountdown = time();
 
 		for ($i = 5; $i > 0; $i--) {
-			if ($i > 3) {
-				$color = '<red>';
-			} elseif ($i > 1) {
-				$color = '<orange>';
-			} else {
-				$color = '<yellow>';
-			}
-			$msg = "[{$color}-------&gt; {$i} &lt;-------<end>]";
+			$msg = self::countdownLine($i);
 			EventLoop::delay(6 - $i, static function (string $callbackId) use ($callback, $msg): void {
 				$callback($msg);
 			});
 		}
 
-		$msg = "[<green>------&gt; {$message} &lt;-------<end>]";
+		$msg = B::text('[', B::green("------> {$message} <-------"), ']');
 		EventLoop::delay(6, static function (string $callbackId) use ($callback, $msg): void {
 			$callback($msg);
 		});
+	}
+
+	/** The line to show $remaining seconds before the countdown ends */
+	public static function countdownLine(int $remaining): Content {
+		$arrows = "-------> {$remaining} <-------";
+		$line = match (true) {
+			$remaining > 3 => B::red($arrows),
+			$remaining > 1 => B::orange($arrows),
+			default => B::yellow($arrows),
+		};
+		return B::text('[', $line, ']');
 	}
 
 	/** Process externally started countdowns */
@@ -118,9 +122,9 @@ class CountdownController extends ModuleInstance {
 		$this->startCountdown($callback, $event->message);
 	}
 
-	/** @return Closure(string):void */
+	/** @return Closure(Content):void */
 	protected function getDmCallback(): Closure {
-		return function (string $text): void {
+		return function (Content $text): void {
 			if ($this->cdTellLocation & self::LOC_PRIV) {
 				$this->chatBot->sendPrivate($text, true);
 			}

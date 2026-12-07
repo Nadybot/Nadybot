@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE;
 
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\NonGreedy,
@@ -299,7 +299,7 @@ class AttacksController extends ModuleInstance {
 		$siteName = $pf->short();
 		if (isset($site)) {
 			$siteName .= " {$site->site_id}";
-			$siteName = $this->detailsLink($siteName, $this->nwCtrl->renderSite($site, false, false, null));
+			$siteName = self::detailsLink($siteName, $this->nwCtrl->renderSite($site, false, false, null));
 		}
 		$tokens = array_merge(
 			$whois->getTokens('att-'),
@@ -391,7 +391,7 @@ class AttacksController extends ModuleInstance {
 		$siteName = $pf->short();
 		if (isset($site)) {
 			$siteName .= " {$site->site_id}";
-			$siteName = $this->detailsLink($siteName, $this->nwCtrl->renderSite($site, false, false, null));
+			$siteName = self::detailsLink($siteName, $this->nwCtrl->renderSite($site, false, false, null));
 		}
 		$tokens = array_merge(
 			[
@@ -430,7 +430,7 @@ class AttacksController extends ModuleInstance {
 
 		$details = $this->renderAttackInfo($event, $site->playfield);
 		$shortSite = "{$site->playfield->short()} {$site->site_id}";
-		$detailsLink = $this->detailsLink($shortSite, $details, "Attack on {$shortSite}");
+		$detailsLink = self::detailsLink($shortSite, $details, "Attack on {$shortSite}");
 
 		$tokens = array_merge(
 			$event->attack->getTokens(),
@@ -488,7 +488,7 @@ class AttacksController extends ModuleInstance {
 		$msg = B::format(
 			'{msg} [{details}]',
 			msg: $this->markup->renderTemplate($format, TemplateFormat::AoXml, $tokens),
-			details: $this->detailsLink($shortSite, $details),
+			details: self::detailsLink($shortSite, $details),
 		);
 
 		if (isset($site->org_id) && $this->config->orgId === $site->org_id) {
@@ -621,35 +621,25 @@ class AttacksController extends ModuleInstance {
 			->whereNull('attacker_faction')
 			->asObj(DBOutcome::class);
 
-		$blob = "<header2>Attacks<end>\n".
-			'<tab><clan>Clans<end> have attacked '.
-			$this->times($attacks->where('att_faction', Faction::Clan)->count()) . ".\n".
-			'<tab><neutral>Neutrals<end> have attacked '.
-			$this->times($attacks->where('att_faction', Faction::Neutral)->count()) . ".\n".
-			'<tab><omni>Omnis<end> have attacked '.
-			$this->times($attacks->where('att_faction', Faction::Omni)->count()) . '.'.
-			"\n\n".
-			"<header2>Victories<end>\n".
-			'<tab><clan>Clans<end> have lost '.
-			$this->sites($victories->where('losing_faction', Faction::Clan)->count()) . ".\n".
-			'<tab><neutral>Neutrals<end> have lost '.
-			$this->sites($victories->where('losing_faction', Faction::Neutral)->count()) . ".\n".
-			'<tab><omni>Omnis<end> have lost '.
-			$this->sites($victories->where('losing_faction', Faction::Omni)->count()) . '.'.
-			"\n\n" .
-			"<header2>Abandonments<end>\n".
-			'<tab><clan>Clans<end> have abandoned '.
-			$this->sites($abandonments->where('losing_faction', Faction::Clan)->count()) . ".\n".
-			'<tab><neutral>Neutrals<end> have abandoned '.
-			$this->sites($abandonments->where('losing_faction', Faction::Neutral)->count()) . ".\n".
-			'<tab><omni>Omnis<end> have abandoned '.
-			$this->sites($abandonments->where('losing_faction', Faction::Omni)->count()) . '.';
-
-		$msg = Text::makeBlob(
-			'Tower stats for the last ' . Util::unixtimeToReadable(time() - $from),
-			$blob
+		$factions = [Faction::Clan, Faction::Neutral, Faction::Omni];
+		$attackList = B::ul();
+		$victoryList = B::ul();
+		$abandonList = B::ul();
+		foreach ($factions as $faction) {
+			$name = $faction->styled($faction->value . 's');
+			$attackList->addItem(B::text($name, ' have attacked ', self::times($attacks->where('att_faction', $faction)->count()), '.'));
+			$victoryList->addItem(B::text($name, ' have lost ', self::sites($victories->where('losing_faction', $faction)->count()), '.'));
+			$abandonList->addItem(B::text($name, ' have abandoned ', self::sites($abandonments->where('losing_faction', $faction)->count()), '.'));
+		}
+		$context->reply(
+			B::window('Tower stats for the last ' . Util::unixtimeToReadable(time() - $from))
+				->add(
+					B::section('Attacks', $attackList),
+					B::section('Victories', $victoryList),
+					B::section('Abandonments', $abandonList),
+				)
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Show the last tower victories */
@@ -725,7 +715,7 @@ class AttacksController extends ModuleInstance {
 				'<tab>22-Oct-2021 18:20 UTC - Nady (<clan>Team Rainbow<end>) attacked <u>CLON 6</u> (QL 35-50):'
 		)
 	]
-	public function towerOwnTile(string $sender): ?string {
+	public function towerOwnTile(string $sender): ?Content {
 		try {
 			$whois = $this->playerManager->byName($sender);
 			$text = $this->getTowerSelfTile($whois);
@@ -769,95 +759,101 @@ class AttacksController extends ModuleInstance {
 		return null;
 	}
 
-	/** Return <highlight>{$count} tower time(s)<end> */
-	private function times(int $count): string {
-		return "<highlight>{$count} " . Text::pluralize('time', $count) . '<end>';
+	/** "{$count} time(s)", emphasized */
+	private static function times(int $count): InlineContent {
+		return B::strong(B::count($count, 'time'));
 	}
 
-	/** Return <highlight>{$count} tower site(s)<end> */
-	private function sites(int $count): string {
-		return "<highlight>{$count} tower " . Text::pluralize('site', $count) . '<end>';
+	/** "{$count} tower site(s)", emphasized */
+	private static function sites(int $count): InlineContent {
+		return B::strong(B::count($count, 'tower site'));
 	}
 
-	private function renderAttackInfo(TowerAttackInfoEvent $info, Playfield $pf): string {
+	private function renderAttackInfo(TowerAttackInfoEvent $info, Playfield $pf): Content {
 		$attack = $info->attack;
 		$attacker = $attack->attacker;
 		$site = $info->site;
 		assert(isset($site));
-		$blob = '';
+		$blocks = [];
 		if ($info->attack->isFake) {
-			$blob .= "<highlight>Warning:<end> The attacker is very likely a pet with a fake name!\n\n";
+			$blocks []= B::p(B::strong('Warning:'), ' The attacker is very likely a pet with a fake name!');
 		}
-		$blob .= "<header2>Attacker<end>\n";
-		$blob .= "<tab>Name: <highlight>{$attacker->name}<end>\n";
-		if (isset($attacker->breed) && strlen($attacker->breed)) {
-			$blob .= "<tab>Breed: <highlight>{$attacker->breed}<end>\n";
-		}
-		if (isset($attacker->gender) && strlen($attacker->gender)) {
-			$blob .= "<tab>Gender: <highlight>{$attacker->gender}<end>\n";
-		}
-
-		if (isset($attacker->profession)) {
-			$blob .= '<tab>Profession: ' . $attacker->profession->inColor() . "\n";
-		}
+		$fields = B::dl()
+			->addField('Name', B::strong($attacker->name))
+			->addField('Breed', (isset($attacker->breed) && strlen($attacker->breed)) ? B::strong($attacker->breed) : null)
+			->addField('Gender', (isset($attacker->gender) && strlen($attacker->gender)) ? B::strong($attacker->gender) : null)
+			->addField('Profession', isset($attacker->profession) ? B::strong($attacker->profession->value) : null);
 		if (isset($attacker->level, $attacker->ai_level)) {
 			$levelInfo = $this->lvlCtrl->getLevelInfo($attacker->level);
 			if (isset($levelInfo)) {
-				$blob .= "<tab>Level: <highlight>{$attacker->level}/<green>{$attacker->ai_level}<end> ({$levelInfo->pvpMin}-{$levelInfo->pvpMax})<end>\n";
+				$fields->addField('Level', B::strong(
+					"{$attacker->level}/",
+					B::green($attacker->ai_level),
+					" ({$levelInfo->pvpMin}-{$levelInfo->pvpMax})",
+				));
 			}
 		}
-
 		$attFaction = $attacker->faction ?? $attacker->org?->faction;
-		if (isset($attFaction)) {
-			$blob .= "<tab>Alignment: {$attFaction->inColor()}\n";
-		}
-
+		$fields->addField('Alignment', $attFaction?->styled());
 		if (isset($attacker->org)) {
-			$blob .= "<tab>Organization: <highlight>{$attacker->org->name}<end>\n";
-			if (isset($attacker->org_rank)) {
-				$blob .= "<tab>Organization Rank: <highlight>{$attacker->org_rank}<end>\n";
-			}
+			$fields->addField('Organization', B::strong($attacker->org->name));
+			$fields->addField('Organization Rank', isset($attacker->org_rank) ? B::strong($attacker->org_rank) : null);
 		}
+		$blocks []= B::section('Attacker', $fields);
 
-		$blob .= "\n";
+		$blocks []= B::section('Defender', B::dl()
+			->addField('Organization', B::strong($attack->defender->name))
+			->addField('Alignment', $attack->defender->faction->styled()));
 
-		$blob .= "<header2>Defender<end>\n";
-		$blob .= "<tab>Organization: <highlight>{$attack->defender->name}<end>\n";
-		$blob .= '<tab>Alignment: ' . $attack->defender->faction->inColor() . "\n\n";
-
-		$baseLink = Text::makeChatcmd("{$pf->short()} {$site->site_id}", "/tell <myname> nw lc {$pf->short()} {$site->site_id}");
-		$attackWaypoint = Text::makeChatcmd(
-			"{$attack->location->x}x{$attack->location->y}",
-			"/waypoint {$attack->location->x} {$attack->location->y} {$pf->value}"
-		);
-		$blob .= "<header2>Waypoints<end>\n";
-		$blob .= "<tab>Site: <highlight>{$baseLink} ({$site->min_ql}-{$site->max_ql})<end>\n";
-		$blob .= "<tab>Attack: <highlight>{$pf->long()} ({$attackWaypoint})<end>\n";
-
-		return $blob;
+		$blocks []= B::section('Waypoints', B::dl()
+			->addField('Site', B::strong(
+				B::cmd("nw lc {$pf->short()} {$site->site_id}", "{$pf->short()} {$site->site_id}"),
+				" ({$site->min_ql}-{$site->max_ql})",
+			))
+			->addField('Attack', B::strong(
+				"{$pf->long()} (",
+				B::waypoint(
+					$attack->location->x,
+					$attack->location->y,
+					$pf->value,
+					"{$attack->location->x}x{$attack->location->y}",
+				),
+				')',
+			)));
+		return B::document(...$blocks);
 	}
 
-	private function renderDBOutcome(DBOutcome $outcome, FeedMessage\SiteUpdate $site, Playfield $pf): string {
-		$blob = 'Time: ' . Util::date($outcome->timestamp) . ' ('.
-			'<highlight>' . Util::unixtimeToReadable(time() - $outcome->timestamp).
-			"<end> ago)\n";
-		if (isset($outcome->attacker_org, $outcome->attacker_faction)) {
-			$blob .= 'Winner: ' . $outcome->attacker_faction->inColor($outcome->attacker_org) . "\n";
-		} else {
-			$blob .= "Winner: <grey>abandoned<end>\n";
-		}
-		$blob .= 'Loser: ' . $outcome->losing_faction->inColor($outcome->losing_org) . "\n";
-		$siteLink = Text::makeChatcmd(
-			"{$pf->short()} {$site->site_id}",
-			"/tell <myname> <symbol>nw lc {$pf->short()} {$site->site_id}"
-		);
-		$blob .= "Site: {$siteLink} (QL {$site->min_ql}-{$site->max_ql})";
-
-		return $blob;
+	private function renderDBOutcome(DBOutcome $outcome, FeedMessage\SiteUpdate $site, Playfield $pf): Content {
+		return B::dl()
+			->addField('Time', self::timeAndAge($outcome->timestamp))
+			->addField('Winner', isset($outcome->attacker_org, $outcome->attacker_faction)
+				? $outcome->attacker_faction->styled($outcome->attacker_org)
+				: B::grey('abandoned'))
+			->addField('Loser', $outcome->losing_faction->styled($outcome->losing_org))
+			->addField('Site', B::text(
+				B::cmd("nw lc {$pf->short()} {$site->site_id}", "{$pf->short()} {$site->site_id}"),
+				" (QL {$site->min_ql}-{$site->max_ql})",
+			));
 	}
 
-	/** @return list<string> */
-	private function nwAttacksCmd(QueryBuilder $query, string $title, string $command, int $page, ?bool $group): array {
+	/** The date and time, followed by how long ago that was */
+	private static function timeAndAge(int $timestamp): InlineContent {
+		return B::text(B::datetime($timestamp), ' (', B::strong(B::duration(time() - $timestamp)), ' ago)');
+	}
+
+	/** Links to the previous and next page, if the list has more than one */
+	private static function pager(string $baseCommand, int $page, int $total): ?Content {
+		if ($total <= 15) {
+			return null;
+		}
+		return B::p(
+			($page > 1) ? B::cmd("{$baseCommand} " . ($page - 1), '<<<') : '<<<',
+			"   Page {$page}   ",
+			($page * 15 < $total) ? B::cmd("{$baseCommand} " . ($page + 1), '>>>') : null,
+		);
+	}
+
+	private function nwAttacksCmd(QueryBuilder $query, string $title, string $command, int $page, ?bool $group): Content {
 		$numAttacks = $query->count();
 
 		/**
@@ -881,8 +877,7 @@ class AttacksController extends ModuleInstance {
 		);
 	}
 
-	/** @return list<string> */
-	private function nwOutcomesCmd(QueryBuilder $query, string $title, string $command, int $page): array {
+	private function nwOutcomesCmd(QueryBuilder $query, string $title, string $command, int $page): Content {
 		$numOutcomes = $query->count();
 		$attacks = $query
 			->orderByDesc('timestamp')
@@ -983,7 +978,6 @@ class AttacksController extends ModuleInstance {
 		return $grouped;
 	}
 
-	/** @return list<string> */
 	private function renderAttackList(
 		string $baseCommand,
 		int $page,
@@ -991,103 +985,81 @@ class AttacksController extends ModuleInstance {
 		string $title,
 		?bool $groupTowerAttacks,
 		DBTowerAttack ...$attacks
-	): array {
+	): Content {
 		if (!count($attacks)) {
-			return ['No tower attacks found.'];
+			return B::text('No tower attacks found.');
 		}
-		$groupTowerAttacks ??= $this->groupTowerAttacks;
-		if ($groupTowerAttacks) {
-			$groups = $this->groupAttackList(...$attacks);
-
-			$blocks = $groups->map(
-				/** @param Collection<int,DBTowerAttack> $attacks */
-				function (Collection $attacks): string {
-					$first = $attacks->firstOrFail();
-
-					$last = $attacks->last();
-					$pf = $first->playfield;
-					$site = $this->nwCtrl->state[$pf->value][$first->site_id] ?? null;
-					assert(isset($last));
-					assert(isset($site));
-
-					$outcome = $this->db->table(DBOutcome::getTable())
-						->where('losing_org', $first->def_org)
-						->where('timestamp', '>', $last->timestamp)
-						->where('timestamp', '<', $last->timestamp + 6 * 3_600)
-						->where('playfield_id', $site->playfield->value)
-						->where('site_id', $site->site_id)
-						->whereNotNull('attacker_org')
-						->orderBy('timestamp')
-						->firstObj(DBOutcome::class);
-
-					$blocks = [];
-
-					foreach ($attacks as $attack) {
-						$blocks []= Util::date($attack->timestamp) . ': '.
-							$this->renderDBAttacker($attack);
-					}
-					return "<header2>{$pf->short()} {$first->site_id}<end>".
-						(
-							isset($first->ql)
-						? " (QL {$first->ql}) ["
-						: " (QL {$site->min_ql}-{$site->max_ql}) ["
-						).
-						Text::makeChatcmd(
-							'details',
-							"/tell <myname> <symbol>nw lc {$pf->short()} {$first->site_id}"
-						) . "]\n".
-						'<tab>Defender: ' . $first->def_faction->inColor($first->def_org) . "\n".
-						(
-							isset($outcome->attacker_faction, $outcome->attacker_org)
-								? '<tab>Won by ' . $outcome->attacker_faction->inColor($outcome->attacker_org).
-									' at ' . Util::date($outcome->timestamp) . "\n\n"
-								: "\n"
-						) . '<tab>'.
-						implode("\n<tab>", $blocks);
-				}
-			)->toList();
-		} else {
-			$blocks = [];
-			foreach ($attacks as $attack) {
-				$blocks []= $this->renderDBAttack($attack);
-			}
-		}
-		$prevLink = '&lt;&lt;&lt;';
-		if ($page > 1) {
-			$prevLink = Text::makeChatcmd(
-				$prevLink,
-				"/tell <myname> {$baseCommand} " . ($page-1)
-			);
-		}
-		$nextLink = '';
-		if ($page * 15 < $numAttacks) {
-			$nextLink = Text::makeChatcmd(
-				'&gt;&gt;&gt;',
-				"/tell <myname> {$baseCommand} " . ($page+1)
-			);
-		}
-		$blob = '';
-		if ($numAttacks > 15) {
-			$blob = "{$prevLink}<tab>Page {$page}<tab>{$nextLink}\n\n";
-		}
-		$blob .= implode("\n\n", $blocks);
-		$msg = Text::makeBlob(
-			$title,
-			$blob
-		);
-		return (array)$msg;
+		return B::window($title)
+			->add(
+				self::pager($baseCommand, $page, $numAttacks),
+				...$this->attackBlocks($groupTowerAttacks ?? $this->groupTowerAttacks, ...$attacks),
+			)
+			->asDocument();
 	}
 
-	/** @return list<string> */
+	/**
+	 * The attacks, either grouped into attack phases per site, or one by one
+	 *
+	 * @return list<Content>
+	 */
+	private function attackBlocks(bool $groupTowerAttacks, DBTowerAttack ...$attacks): array {
+		if (!$groupTowerAttacks) {
+			return array_map($this->renderDBAttack(...), array_values($attacks));
+		}
+		$blocks = [];
+		foreach ($this->groupAttackList(...$attacks) as $phase) {
+			$first = $phase->firstOrFail();
+			$last = $phase->last();
+			$pf = $first->playfield;
+			$site = $this->nwCtrl->state[$pf->value][$first->site_id] ?? null;
+			assert(isset($last));
+			assert(isset($site));
+
+			$outcome = $this->db->table(DBOutcome::getTable())
+				->where('losing_org', $first->def_org)
+				->where('timestamp', '>', $last->timestamp)
+				->where('timestamp', '<', $last->timestamp + 6 * 3_600)
+				->where('playfield_id', $site->playfield->value)
+				->where('site_id', $site->site_id)
+				->whereNotNull('attacker_org')
+				->orderBy('timestamp')
+				->firstObj(DBOutcome::class);
+
+			$fields = B::dl()->addField('Defender', $first->def_faction->styled($first->def_org));
+			if (isset($outcome->attacker_faction, $outcome->attacker_org)) {
+				$fields->addField('Won by', B::text(
+					$outcome->attacker_faction->styled($outcome->attacker_org),
+					' at ',
+					B::datetime($outcome->timestamp),
+				));
+			}
+			$list = B::ol();
+			foreach ($phase as $attack) {
+				$list->addItem(B::text(B::datetime($attack->timestamp), ': ', $this->renderDBAttacker($attack)));
+			}
+			$blocks []= B::section(
+				B::text(
+					"{$pf->short()} {$first->site_id}",
+					isset($first->ql) ? " (QL {$first->ql}) [" : " (QL {$site->min_ql}-{$site->max_ql}) [",
+					B::cmd("nw lc {$pf->short()} {$first->site_id}", 'details'),
+					']',
+				),
+				$fields,
+				$list,
+			);
+		}
+		return $blocks;
+	}
+
 	private function renderOutcomeList(
 		string $baseCommand,
 		int $page,
 		int $numAttacks,
 		string $title,
 		DBOutcome ...$outcomes
-	): array {
+	): Content {
 		if (!count($outcomes)) {
-			return ['No tower victories found.'];
+			return B::text('No tower victories found.');
 		}
 		$blocks = [];
 		foreach ($outcomes as $outcome) {
@@ -1098,111 +1070,84 @@ class AttacksController extends ModuleInstance {
 			}
 			$blocks []= $this->renderDBOutcome($outcome, $site, $pf);
 		}
-		$prevLink = '&lt;&lt;&lt;';
-		if ($page > 1) {
-			$prevLink = Text::makeChatcmd(
-				$prevLink,
-				"/tell <myname> {$baseCommand} " . ($page-1)
-			);
-		}
-		$nextLink = '';
-		if ($page * 15 < $numAttacks) {
-			$nextLink = Text::makeChatcmd(
-				'&gt;&gt;&gt;',
-				"/tell <myname> {$baseCommand} " . ($page+1)
-			);
-		}
-		$blob = '';
-		if ($numAttacks > 15) {
-			$blob = "{$prevLink}<tab>Page {$page}<tab>{$nextLink}\n\n";
-		}
-		$blob .= implode("\n\n", $blocks);
-		$msg = Text::makeBlob(
-			$title,
-			$blob
-		);
-		return (array)$msg;
+		return B::window($title)
+			->add(self::pager($baseCommand, $page, $numAttacks), ...$blocks)
+			->asDocument();
 	}
 
 	/** Render info about an attacker for !nw attacks */
-	private function renderDBAttacker(DBTowerAttack $attack): string {
-		$attColor = strtolower($attack->att_faction->value ?? 'Unknown');
-		$blob = "<{$attColor}>{$attack->att_name}<end>";
+	private function renderDBAttacker(DBTowerAttack $attack): InlineContent {
+		$faction = $attack->att_faction ?? Faction::Unknown;
+		$parts = [$faction->styled($attack->att_name)];
 		if (isset($attack->att_level, $attack->att_ai_level, $attack->att_profession)) {
-			$blob .= " ({$attack->att_level}/<green>{$attack->att_ai_level}<end>";
+			$parts []= " ({$attack->att_level}/";
+			$parts []= B::green($attack->att_ai_level);
 			if (isset($attack->att_gender)) {
-				$blob .= ", {$attack->att_gender}";
+				$parts []= ", {$attack->att_gender}";
 			}
 			if (isset($attack->att_breed)) {
-				$blob .= " {$attack->att_breed}";
+				$parts []= " {$attack->att_breed}";
 			}
-			$blob .= " <highlight>{$attack->att_profession->value}<end>";
+			$parts []= ' ';
+			$parts []= B::strong($attack->att_profession->value);
 			if (isset($attack->att_org_rank)) {
-				$blob .= ", {$attack->att_org_rank}";
+				$parts []= ", {$attack->att_org_rank}";
 			}
 			if (isset($attack->att_org)) {
-				$blob .= " of <{$attColor}>{$attack->att_org}<end>)";
-			} else {
-				$blob .= ')';
+				$parts []= ' of ';
+				$parts []= $faction->styled($attack->att_org);
 			}
+			$parts []= ')';
 		} elseif (isset($attack->att_org)) {
-			$blob .= " <{$attColor}>{$attack->att_org}<end>";
+			$parts []= ' ';
+			$parts []= $faction->styled($attack->att_org);
 		}
-		return $blob;
+		return B::text(...$parts);
 	}
 
 	/** Render a single, un-grouped !nw attacks line */
-	private function renderDBAttack(DBTowerAttack $attack): string {
-		$blob = 'Time: ' . Util::date($attack->timestamp).
-			' (<highlight>'.
-			Util::unixtimeToReadable(time() - $attack->timestamp).
-			"<end> ago)\n";
-		$blob .= 'Attacker: ' . $this->renderDBAttacker($attack) . "\n";
-		$blob .= 'Defender: ' . $attack->def_faction->inColor($attack->def_org);
+	private function renderDBAttack(DBTowerAttack $attack): Content {
 		$site = $this->nwCtrl->state[$attack->playfield->value][$attack->site_id] ?? null;
 		$pf = $attack->playfield;
-		if (isset($site)) {
-			$blob .= "\nSite: " . Text::makeChatcmd(
-				"{$pf->short()} {$attack->site_id}",
-				"/tell <myname> nw lc {$pf->short()} {$attack->site_id}"
-			) . " (QL {$site->min_ql}-{$site->max_ql})";
-		}
-		return $blob;
+		return B::dl()
+			->addField('Time', self::timeAndAge($attack->timestamp))
+			->addField('Attacker', $this->renderDBAttacker($attack))
+			->addField('Defender', $attack->def_faction->styled($attack->def_org))
+			->addField('Site', isset($site)
+				? B::text(
+					B::cmd("nw lc {$pf->short()} {$attack->site_id}", "{$pf->short()} {$attack->site_id}"),
+					" (QL {$site->min_ql}-{$site->max_ql})",
+				)
+				: null);
 	}
 
-	private function getTowerSelfTile(?Player $whois): ?string {
+	private function getTowerSelfTile(?Player $whois): ?Content {
 		if (!isset($whois) || !isset($whois->guild)) {
 			return null;
 		}
-		$query = $this->db->table(DBTowerAttack::getTable())
+		$attacks = $this->db->table(DBTowerAttack::getTable())
 			->where('def_org', $whois->guild)
 			->where('timestamp', '>=', time() - (3 * 24 * 3_600))
-			->limit(5);
-		if ($query->count() === 0) {
+			->orderByDesc('timestamp')
+			->limit(5)
+			->asObj(DBTowerAttack::class);
+		if ($attacks->isEmpty()) {
 			return null;
 		}
-		// This is a hacky way, until I make this function even more generic
-		$blob = Text::getPopups($this->nwAttacksCmd(
-			$query,
-			'Tower Attacks',
-			'nw attacks',
-			1,
-			true,
-		)[0])[0];
-		$blob = Safe::pregReplace('/^.+?<header2>/s', '<header2>', $blob);
-		$blob = '<tab>' . implode("\n<tab>", explode("\n", $blob));
-		$moreLink = Text::makeChatcmd('see more', "/tell <myname> nw attacks org {$whois->guild} 1");
-		return "<header2>Notum Wars [{$moreLink}]<end>\n{$blob}";
+		return B::section(
+			B::text('Notum Wars [', B::cmd("nw attacks org {$whois->guild} 1", 'see more'), ']'),
+			...$this->attackBlocks(true, ...$attacks->toArray()),
+		);
 	}
 
 	/**
-	 * A link to a window with BBML details of a site or an attack
+	 * A link to a window with the details of a site or an attack
 	 *
 	 * @param string  $title       The link text
-	 * @param string  $bbml        The content of the window, as BBML
+	 * @param Content $details     The content of the window
 	 * @param ?string $windowTitle The title of the window, if not the link text
 	 */
-	private function detailsLink(string $title, string $bbml, ?string $windowTitle=null): InlineContent {
-		return B::window($windowTitle ?? $title)->add($this->markup->importBbml($bbml))->link($title);
+	private static function detailsLink(string $title, Content $details, ?string $windowTitle=null): InlineContent {
+		return B::window($windowTitle ?? $title)->add($details)->link($title);
 	}
 }

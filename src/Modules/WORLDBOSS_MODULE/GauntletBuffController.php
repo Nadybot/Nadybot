@@ -252,8 +252,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 					$tokens['c-duration'] = B::strong($tokens['duration']);
 					$alertMessage = $this->markup->renderTemplate($this->gauntletExpiryWarning, TemplateFormat::AoXml, $tokens);
 				}
-				// Alerts are stored, so they keep their message as BBML
-				$alerts []= new Alert(message: $this->markup->bbml($alertMessage)[0], time: $time - $alertTime);
+				$alerts []= new Alert(message: $this->markup->aoxml($alertMessage), time: $time - $alertTime);
 			}
 		}
 		$data = [];
@@ -273,7 +272,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function gaubuffcallback(Timer $timer, Alert $alert): void {
-		$rMsg = $this->markup->routableMessage($alert->message);
+		$rMsg = $this->markup->routableMessage($this->markup->parse($alert->message));
 		$rMsg->appendPath(new Source(
 			Source::SYSTEM,
 			'gauntlet-buff'

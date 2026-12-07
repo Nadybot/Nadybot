@@ -1,5 +1,6 @@
 ---
 name: Timers Module
+format: aoxml
 groups:
 
   - name: Timers
@@ -24,10 +25,16 @@ groups:
         expect:
           - Timers \(\d+\)
           - <superadmin>
-          - (?<timer_id>[0-9a-f-]{36})
+          - <cmd label="Remove">timers rem (?<timer_id>[0-9a-f-]{36})</cmd>
       - command: timers view <superadmin>
         name: We can also get timer details by using the timer's name
-        expect: Timer <highlight><superadmin><end> has .* left
+        expect: Timer <strong><superadmin></strong> has <strong><duration seconds="\d+"/></strong> left
+      - command: timers view nope
+        name: An unknown name is not found
+        expect: Could not find a timer named <kbd>nope</kbd>
+      - command: timers add 1h <superadmin>
+        name: There can only be one timer with a name
+        expect: A timer named <kbd><superadmin></kbd> is already running
       - command: test sleep 5
         name: Wait for 5s
         expect: ^$
@@ -48,10 +55,10 @@ groups:
           - (?<timer2_id>[0-9a-f-]{36})
       - command: timers rem {timer2_id}
         name: We can remove the timer by its ID
-        expect: Removed timer.*astonishing
+        expect: Removed timer <strong>astonishing</strong>
       - command: timers rem {timer2_id}
         name: But not a second time
-        expect: Could not find timer
+        expect: Could not find timer <kbd>{timer2_id}</kbd>
 
   - name: Repeating timers
     tests:
@@ -60,14 +67,14 @@ groups:
         expect: Help \(rtimer\)
       - command: rtimer add 1s 1s yummy
         name: Setup a repeating timer that repeats every second
-        expect: Repeating timer.*will go off in 1 sec and repeat every 1 sec
+        expect: Repeating timer <strong>yummy</strong> will go off in <duration seconds="1"/> and repeat every <duration seconds="1"/>
       - command: timers
         name: We should see the timer in our list
         expect:
           - Timers \(\d+\)
           - <superadmin>
           - yummy
-          - Repeats every 1 sec
+          - <dt>Repeats every</dt><dd><duration seconds="1"/></dd>
           - (?<timer_id>[0-9a-f-]{36})
       - command: test sleep 3
         name: Wait for 3s
@@ -77,7 +84,7 @@ groups:
         expect: '{timer_id}'
       - command: timers rem {timer_id}
         name: We can remove a repeating timer by its ID as well
-        expect: Removed timer.*yummy
+        expect: Removed timer <strong>yummy</strong>
 
   - name: Stopwatch
     tests:
@@ -89,7 +96,7 @@ groups:
         expect: Stopwatch started
       - command: stopwatch start
         name: Try starting it again
-        expect: You already have a stopwatch running
+        expect: You already have a stopwatch running. Use <strong><symbol/>stopwatch stop</strong> to stop it
       - command: test sleep 2
         name: Wait for 2s
         expect: ^$
@@ -101,14 +108,15 @@ groups:
         expect: ^$
       - command: stopwatch lap yummy
         name: Add a lap with name
-        expect: Lap.*added
+        expect: Lap <strong>yummy</strong> added
       - command: stopwatch show
         name: Look at the stopwatch
         expect:
           - Your stopwatch times
-          - Start
-          - Lap
-          - yummy
+          - <dt>Start</dt>
+          - <dt>Lap</dt><dd>\+00:0\d</dd>
+          - <dt>Lap</dt><dd>\+00:0\d \(yummy\)</dd>
+          - <dt>Now</dt>
       - command: test sleep 2
         name: Wait for 2s
         expect: ^$
@@ -116,9 +124,9 @@ groups:
         name: Stop the stopwatch
         expect:
           - Your stopwatch times
-          - Start
-          - Lap
+          - <dt>Start</dt>
           - yummy
+          - <dt>End</dt>
 
   - name: Countdown
     tests:
@@ -127,4 +135,4 @@ groups:
         expect: ^$
       - command: countdown MESSAGE!
         name: Test rate limit
-        expect: You can only start a countdown once every
+        expect: You can only start a countdown once every \d+ seconds

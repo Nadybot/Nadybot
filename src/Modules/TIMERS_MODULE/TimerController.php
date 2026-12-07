@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\TIMERS_MODULE;
 
+use AO\Markup\{Build as B, Content};
 use Exception;
 use Nadybot\Core\{
 	AccessManager,
@@ -24,7 +25,6 @@ use Nadybot\Core\{
 	RouteResult,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\MessageEmitter,
 	Util,
@@ -208,7 +208,7 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function sendAlertMessage(Timer $timer, Alert $alert): void {
-		$msg = $alert->message;
+		$msg = $this->markup->parse($alert->message);
 		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->appendPath(new Source(Source::SYSTEM, 'timers'));
 		if (!isset($timer->mode) || $timer->mode === '') {
@@ -273,8 +273,7 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 
 		$timer = $this->get($name);
 		if ($timer !== null) {
-			$msg = "A timer with the name <highlight>{$name}<end> is already running.";
-			$context->reply($msg);
+			$context->reply(B::formatError('A timer with the name <kbd>{name}</kbd> is already running.', name: $name));
 			return;
 		}
 
@@ -282,14 +281,12 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 		$runTime = $interval->toSecs();
 
 		if ($runTime < 1) {
-			$msg = 'You must enter a valid time parameter for the run time.';
-			$context->reply($msg);
+			$context->reply(B::error('You must enter a valid time parameter for the run time.'));
 			return;
 		}
 
 		if ($initialRunTime < 1) {
-			$msg = 'You must enter a valid time parameter for the initial run time.';
-			$context->reply($msg);
+			$context->reply(B::error('You must enter a valid time parameter for the initial run time.'));
 			return;
 		}
 
@@ -301,11 +298,12 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 		$origin = ($sendto instanceof MessageEmitter) ? $sendto->getChannelName() : null;
 		$this->add($name, $context->char->name, $alertChannel, $alerts, 'timercontroller.repeatingTimerCallback', (string)$runTime, $origin);
 
-		$initialTimerSet = Util::unixtimeToReadable($initialRunTime);
-		$timerSet = Util::unixtimeToReadable($runTime);
-		$msg = "Repeating timer <highlight>{$name}<end> will go off in {$initialTimerSet} and repeat every {$timerSet}.";
-
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'Repeating timer <strong>{name}</strong> will go off in {initial} and repeat every {interval}.',
+			name: $name,
+			initial: B::duration($initialRunTime),
+			interval: B::duration($runTime),
+		));
 
 		$sTimer = new SyncTimerEvent(
 			name: $name,
@@ -324,22 +322,18 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 	public function timersViewCommand(CmdContext $context, #[Str('view')] string $action, string $id): void {
 		$timer = $this->get($id);
 		if ($timer === null) {
-			if (!Uuid::isValid($id)) {
-				$msg = "Could not find timer <highlight>{$id}<end>.";
-			} else {
-				$msg = "Could not find a timer named <highlight>{$id}<end>.";
-			}
-			$context->reply($msg);
+			$context->reply(
+				Uuid::isValid($id)
+					? B::formatError('Could not find timer <kbd>{id}</kbd>.', id: $id)
+					: B::formatError('Could not find a timer named <kbd>{id}</kbd>.', id: $id)
+			);
 			return;
 		}
-		$timeLeft = 'an unknown amount of time';
-		if (isset($timer->endtime)) {
-			$timeLeft = Util::unixtimeToReadable($timer->endtime - time());
-		}
-		$name = $timer->name;
-
-		$msg = "Timer <highlight>{$name}<end> has <highlight>{$timeLeft}<end> left.";
-		$context->reply($msg);
+		$context->reply(B::format(
+			'Timer <strong>{name}</strong> has <strong>{left}</strong> left.',
+			name: $timer->name,
+			left: isset($timer->endtime) ? B::duration($timer->endtime - time()) : 'an unknown amount of time',
+		));
 	}
 
 	/**
@@ -353,16 +347,17 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 		$id = $id();
 		$timer = $this->get($id);
 		if ($timer === null) {
-			$msg = "Could not find timer <highlight>#{$id}<end>.";
-		} elseif ($timer->owner !== $context->char->name && !$this->accessManager->checkAccess($context->char->name, AccessLevel::Mod)) {
-			$msg = 'You must own this timer or have moderator access in order to remove it.';
-		} else {
-			$event = new TimerDelEvent(timer: $timer);
-			$this->eventManager->dispatch($event);
-			$this->remove($id);
-			$msg = "Removed timer <highlight>{$timer->name}<end>.";
+			$context->reply(B::formatError('Could not find timer <kbd>{id}</kbd>.', id: $id));
+			return;
 		}
-		$context->reply($msg);
+		if ($timer->owner !== $context->char->name && !$this->accessManager->checkAccess($context->char->name, AccessLevel::Mod)) {
+			$context->reply(B::error('You must own this timer or have moderator access in order to remove it.'));
+			return;
+		}
+		$event = new TimerDelEvent(timer: $timer);
+		$this->eventManager->dispatch($event);
+		$this->remove($id);
+		$context->reply(B::formatSuccess('Removed timer <strong>{name}</strong>.', name: $timer->name));
 	}
 
 	/** Add a new timer that triggers after &lt;duration&gt; */
@@ -377,23 +372,25 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 		$name ??= $context->char->name;
 
 		$runTime = $duration->toSecs();
+		$error = $this->checkNewTimer($name, $runTime);
+		if (isset($error)) {
+			$context->reply($error);
+			return;
+		}
 		$alertChannel = $this->getTimerAlertChannel($context);
 
 		$sendto = $context->sendto;
 		$origin = ($sendto instanceof MessageEmitter) ? $sendto->getChannelName() : null;
-		$msg = $this->addTimer($context->char->name, $name, $runTime, $alertChannel, null, $origin);
-		$sendto?->reply($msg);
-		if (Safe::pregMatches('/has been set for/', $msg)) {
-			$sTimer = new SyncTimerEvent(
-				name: $name,
-				endtime: time() + $runTime,
-				settime: time(),
-				interval: null,
-				owner: $context->char->name,
-				forceSync: $context->forceSync,
-			);
-			$this->eventManager->dispatch($sTimer);
-		}
+		$context->reply($this->addTimer($context->char->name, $name, $runTime, $alertChannel, null, $origin));
+		$sTimer = new SyncTimerEvent(
+			name: $name,
+			endtime: time() + $runTime,
+			settime: time(),
+			interval: null,
+			owner: $context->char->name,
+			forceSync: $context->forceSync,
+		);
+		$this->eventManager->dispatch($sTimer);
 	}
 
 	/** Show all currently running timers and repeating timers */
@@ -403,38 +400,29 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 		$timers = $this->getAllTimers();
 		$count = count($timers);
 		if ($count === 0) {
-			$msg = 'No timers currently running.';
-			$context->reply($msg);
+			$context->reply(B::text('No timers currently running.'));
 			return;
 		}
-		$blob = '';
 		// Sort timers by time until going off
 		usort($timers, static function (Timer $a, Timer $b): int {
 			// @mago-ignore analysis:possibly-null-operand,possibly-null-operand
 			return $a->endtime <=> $b->endtime; // @phpstan-ignore-line
 		});
+		$window = B::window("Timers ({$count})");
 		foreach ($timers as $timer) {
-			$timeLeft = '&lt;unknown&gt;';
-			if (isset($timer->endtime)) {
-				$timeLeft = Util::unixtimeToReadable($timer->endtime - time());
-			}
-			$name = $timer->name;
-			$owner = $timer->owner;
-
-			$removeLink = Text::makeChatcmd('Remove', "/tell <myname> timers rem {$timer->id}");
-
-			$repeatingInfo = '';
+			$repeats = null;
 			if ($timer->callback === 'timercontroller.repeatingTimerCallback') {
-				$repeatingTimeString = Util::unixtimeToReadable((int)$timer->data);
-				$repeatingInfo = " (Repeats every {$repeatingTimeString})";
+				$repeats = B::duration((int)$timer->data);
 			}
-
-			$blob .= "Name: <highlight>{$name}<end> {$removeLink}\n";
-			$blob .= "Time left: <highlight>{$timeLeft}<end> {$repeatingInfo}\n";
-			$blob .= "Set by: <highlight>{$owner}<end>\n\n";
+			$window->add(B::section(
+				B::text($timer->name, ' ', B::cmd("timers rem {$timer->id}", 'Remove')),
+				B::dl()
+					->addField('Time left', isset($timer->endtime) ? B::strong(B::duration($timer->endtime - time())) : 'unknown')
+					->addField('Repeats every', $repeats)
+					->addField('Set by', B::strong($timer->owner)),
+			));
 		}
-		$msg = Text::makeBlob("Timers ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -452,10 +440,14 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 
 		foreach ($alertTimes as $alertTime) {
 			$time = Util::parseTime($alertTime);
-			$timeString = Util::unixtimeToReadable($time);
 			if ($endTime - $time > time()) {
 				$alerts []= new Alert(
-					message: "Reminder: Timer <highlight>{$name}<end> has <highlight>{$timeString}<end> left. [set by <highlight>{$sender}<end>]",
+					message: $this->markup->aoxml(B::format(
+						'Reminder: Timer <strong>{name}</strong> has <strong>{left}</strong> left. [set by <strong>{sender}</strong>]',
+						name: $name,
+						left: B::duration($time),
+						sender: $sender,
+					)),
 					time: $endTime - $time,
 				);
 			}
@@ -463,9 +455,11 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 
 		if ($endTime > time()) {
 			$alerts []= new Alert(
-				message: ($name === $sender)
-					? "<highlight>{$sender}<end>, your timer has gone off."
-					: "<highlight>{$sender}<end>, your timer named <highlight>{$name}<end> has gone off.",
+				message: $this->markup->aoxml(
+					($name === $sender)
+						? B::format('<strong>{sender}</strong>, your timer has gone off.', sender: $sender)
+						: B::format('<strong>{sender}</strong>, your timer named <strong>{name}</strong> has gone off.', sender: $sender, name: $name)
+				),
 				time: $endTime
 			);
 		}
@@ -482,25 +476,14 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 	 * @param ?string      $channel Where to show (comma-separated)
 	 * @param ?list<Alert> $alerts  List of alerts when to display things
 	 *
-	 * @return string Message to display
+	 * @return Content Message to display
 	 *
 	 * @throws SQLException
 	 */
-	public function addTimer(string $sender, string $name, int $runTime, ?string $channel=null, ?array $alerts=null, ?string $origin=null): string {
-		if ($name === '') {
-			return '';
-		}
-
-		if ($this->get($name) !== null) {
-			return "A timer named <highlight>{$name}<end> is already running.";
-		}
-
-		if ($runTime < 1) {
-			return 'You must enter a valid time parameter.';
-		}
-
-		if (strlen($name) > 255) {
-			return 'You cannot use timer names longer than 255 characters.';
+	public function addTimer(string $sender, string $name, int $runTime, ?string $channel=null, ?array $alerts=null, ?string $origin=null): Content {
+		$error = $this->checkNewTimer($name, $runTime);
+		if (isset($error)) {
+			return $error;
 		}
 
 		$endTime = time() + $runTime;
@@ -511,8 +494,11 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 
 		$this->add($name, $sender, $channel, $alerts, 'timercontroller.timerCallback', null, $origin);
 
-		$timerset = Util::unixtimeToReadable($runTime);
-		return "Timer <highlight>{$name}<end> has been set for <highlight>{$timerset}<end>.";
+		return B::formatSuccess(
+			'Timer <strong>{name}</strong> has been set for <strong>{time}</strong>.',
+			name: $name,
+			time: B::duration($runTime),
+		);
 	}
 
 	/** @param list<Alert> $alerts */
@@ -622,13 +608,13 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 
 		$sendto = $context->sendto;
 		$origin = ($sendto instanceof MessageEmitter) ? $sendto->getChannelName() : null;
-		return $this->addTimer(
+		return $this->markup->plain($this->addTimer(
 			sender: $context->char->name,
 			name: $name,
 			runTime: $duration,
 			channel: $alertChannel,
 			origin: $origin,
-		);
+		));
 	}
 
 	/** Sync external timers to local timers */
@@ -658,5 +644,22 @@ class TimerController extends ModuleInstance implements MessageEmitter {
 			return 'msg';
 		}
 		return '';
+	}
+
+	/** Why a timer with this name and run time cannot be created, or null if it can */
+	private function checkNewTimer(string $name, int $runTime): ?Content {
+		if ($name === '') {
+			return B::error('You must give the timer a name.');
+		}
+		if ($this->get($name) !== null) {
+			return B::formatError('A timer named <kbd>{name}</kbd> is already running.', name: $name);
+		}
+		if ($runTime < 1) {
+			return B::error('You must enter a valid time parameter.');
+		}
+		if (strlen($name) > 255) {
+			return B::error('You cannot use timer names longer than 255 characters.');
+		}
+		return null;
 	}
 }

@@ -104,14 +104,37 @@ three are true.
       `Markup::importBbml()`. The conversation history keeps the AI's raw Markdown instead
       of the rendered string. Translations are text, the language list a `<dl>`. No YAML
       tests (all commands untestable); unit tests for `markdownReply()`.
+- [x] PVP_MODULE — `NotumWarsController::renderSite()` is a section with a `<dl>` (shared by
+      `!nw lc`, the attack/victory announcements, plant timers and org site lists); hot sites
+      a `<ul>` per group with `<pagebreak/>` between groups; tower types, tower quantities
+      and top contracts are tables; attack phases a section each with an `<ol>` of attacks;
+      single attacks/victories a `<dl>` each; stats a `<ul>` per section. The `tower-own-new`
+      tile returns `Content`, built from the same attack blocks (it used to cut the rendered
+      BBML apart; its `example:` stays BBML, parked with the other examples). Plant timer
+      alerts are stored as AoXML (see TIMERS_MODULE). Tracker pattern descriptions are flowing text now (their hard line
+      breaks only served the old fixed width). Left over on purpose: `GasInfo::dump()` and
+      `Gas::colored()`, debug output whose only caller (`nw test`) is commented out.
+      Fixed on the way: tracker expressions that don't parse threw a plain `Exception`, so
+      users only saw the generic error; `TrackerArgumentParserException` is a `UserException`
+      now and marks the error position. Tests `format: aoxml`, 57/57 (one new for the parse
+      error), unit tests for `TrackerArgumentParser`.
+- [x] TIMERS_MODULE — timer alerts store their message as AoXML (see decision), the
+      migration `MigrateAlertsToAoXml` converts the stored BBML ones; the plant timers of
+      PVP, the city waves of CITY and the Gauntlet buff timers of WORLDBOSS write and read
+      them the same way. `!timers` is a window with one section per timer (the name and a
+      `[Remove]` link as title, a `<dl>`), durations are `<duration>`; `addTimer()` returns
+      `Content` (OSController sends it, the AI tool renders it with `Markup::plain()`), the
+      success check of `!timers add` no longer greps the reply text. The stopwatch times
+      are a `<dl>` (`Stopwatch::render()` replaces `toString()`), the countdown lines are
+      built with raw colours. Fixed on the way: `!timers view` swapped its two "not found"
+      replies (a UUID was reported as an unknown name and vice versa). Tests
+      `format: aoxml`, 69/69 together with CITY and WORLDBOSS, PVP 57/57; unit tests for
+      the migration, the stopwatch and the countdown line.
 
 ## In progress
 
 _Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
 
-- [ ] `PVP_MODULE` — furthest along of the partial ones: 7 files on `B::`, 6 still
-      emitting BBML (GasInfo, TrackerArgumentParser, LandController, SiteTrackerController,
-      AttacksController, NotumWarsController)
 - [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68); the
       `removeUser()` caller in RaidController was already brought onto `Markup::plain()` in
       the PRIVATE_CHANNEL round
@@ -127,6 +150,15 @@ _Seed entries as: module — reason — what would unblock it._
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 
+- 2026-12-07 (TIMERS) — Timer alerts (`Alert::$message`) are AoXML: producers write
+  `Markup::aoxml($content)`, consumers read `Markup::parse($alert->message)`. Stored BBML
+  is migrated, there is no dual parse. The export format (`ExportAlert::$message`, shared
+  with other bots) stays BBML: `TimersExporter` converts on export and import.
+
+- 2026-12-07 (PVP) — Lists paged by the database (`!nw attacks`, `!nw victory`) keep their
+  page navigation as the first paragraph of the window: `<<<   Page N   >>>`, the arrows as
+  `B::cmd()` to the previous/next page, `<<<` as plain text on page 1, no `>>>` on the last
+  page. This is paging of the query, not of the message size.
 - 2026-12-07 (BASIC_CHAT) — Links that run a command of the game client (`/assist`,
   `/macro`, `/text`) are `B::client($command, $label)`, never `B::cmd()`. Waypoints are
   `B::waypoint()`, which takes whole coordinates: rally coordinates from F9 (`2091.6`) are

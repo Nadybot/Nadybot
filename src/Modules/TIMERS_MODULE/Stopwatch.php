@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\TIMERS_MODULE;
 
+use AO\Markup\{Build as B, Content};
 use DateTimeInterface;
 use Safe\DateTimeImmutable;
 
@@ -24,19 +25,19 @@ class Stopwatch {
 		$this->start = $start ?? new DateTimeImmutable();
 	}
 
-	/** Get a textual representation of the timer */
-	public function toString(): string {
-		$descr = 'Start:    ' . $this->start->format('Y-M-d H:i:s T') . "\n";
+	/** The start, the laps and the time elapsed since the last one */
+	public function render(): Content {
+		$times = B::dl()->addField('Start', $this->start->format('Y-M-d H:i:s T'));
 		$last = $this->start;
 		foreach ($this->laps as $lap) {
-			$descr .= $lap->toString($last);
+			$times->addField('Lap', B::text('+' . $lap->time->diff($last)->format('%I:%S'), isset($lap->name) ? " ({$lap->name})" : null));
 			$last = $lap->time;
 		}
 		if (isset($this->end)) {
-			$descr .= 'End:    +' . $this->end->diff($last)->format('%I:%S');
+			$times->addField('End', '+' . $this->end->diff($last)->format('%I:%S'));
 		} else {
-			$descr .= 'Now:   +' . (new DateTimeImmutable())->diff($last)->format('%I:%S');
+			$times->addField('Now', '+' . (new DateTimeImmutable())->diff($last)->format('%I:%S'));
 		}
-		return $descr;
+		return $times;
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\CITY_MODULE;
 
+use AO\Markup\{Build as B, Content};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -82,7 +83,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 		return Source::SYSTEM . '(city-wave)';
 	}
 
-	public function sendWaveMessage(string $message): void {
+	public function sendWaveMessage(string|Content $message): void {
 		$e = $this->markup->routableMessage($message);
 		$e->prependPath(new Source(
 			Source::SYSTEM,
@@ -171,7 +172,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function sendAlertMessage(Timer $timer, Alert $alert): void {
-		$this->sendWaveMessage($alert->message);
+		$this->sendWaveMessage($this->markup->parse($alert->message));
 		$wave = $alert->extra[self::WAVE] ?? null;
 		if (!isset($wave)) {
 			return;
@@ -202,9 +203,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 			$lastTime += $time;
 
 			$alerts []= new Alert(
-				message: ($wave === 9)
-					? 'General Incoming.'
-					: "Wave {$wave} incoming.",
+				message: $this->markup->aoxml(B::text(($wave === 9) ? 'General Incoming.' : "Wave {$wave} incoming.")),
 				time: $lastTime,
 				extra: [self::WAVE => $wave],
 			);
@@ -222,6 +221,6 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function timerCallback(Timer $timer, Alert $alert): void {
-		$this->sendWaveMessage($alert->message);
+		$this->sendWaveMessage($this->markup->parse($alert->message));
 	}
 }

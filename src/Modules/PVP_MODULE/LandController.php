@@ -4,6 +4,7 @@ namespace Nadybot\Modules\PVP_MODULE;
 
 use function Amp\delay;
 
+use AO\Markup\{Build as B, Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
@@ -11,7 +12,6 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	ModuleInstance,
 	ParamClass\PTowerSite,
-	Text,
 	Types\AccessLevel,
 	Types\Dimension,
 	Types\Playfield
@@ -49,19 +49,19 @@ class LandController extends ModuleInstance {
 	): void {
 		$dimension = $this->config->main->dimension;
 		if (!$this->nwCtrl->supportsTowerAPI($dimension)) {
-			$context->reply('There is no Tower-API for ' . Dimension::nameOf($dimension) . ' yet.');
+			$context->reply(B::error('There is no Tower-API for ' . Dimension::nameOf($dimension) . ' yet.'));
 			return;
 		}
 		$maxWait ??= 60;
 		$start = time();
 		while (!count($this->nwCtrl->state)) {
 			if (time() - $start > $maxWait) {
-				$context->reply("The Tower-API is still not ready after {$maxWait}s");
+				$context->reply(B::error("The Tower-API is still not ready after {$maxWait}s"));
 				return;
 			}
 			delay(0.1);
 		}
-		$context->reply('The Tower-API is now ready to be used.');
+		$context->reply(B::text('The Tower-API is now ready to be used.'));
 	}
 
 	/** List all playfields with tower sites */
@@ -75,18 +75,22 @@ class LandController extends ModuleInstance {
 		}
 		$lines = [];
 		foreach ($this->nwCtrl->state as $pfId => $pfState) {
-			$lines[$pfState->longName] = Text::makeChatcmd(
-				$pfState->longName,
-				"/tell <myname> nw lc {$pfState->shortName}"
-			) . " <highlight>({$pfState->shortName})<end>";
+			$lines[$pfState->longName] = B::text(
+				B::cmd("nw lc {$pfState->shortName}", $pfState->longName),
+				' ',
+				B::strong("({$pfState->shortName})"),
+			);
 		}
 		ksort($lines);
-		$msg = Text::makeBlob(
-			'Land Control Index',
-			"<header2>Playfields with notum fields<end>\n".
-			'<tab>' . implode("\n<tab>", $lines)
+		$list = B::ul();
+		foreach ($lines as $line) {
+			$list->addItem($line);
+		}
+		$context->reply(
+			B::window('Land Control Index')
+				->add(B::section('Playfields with notum fields', $list))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Show the status of all tower sites in a playfield */
@@ -101,21 +105,14 @@ class LandController extends ModuleInstance {
 		}
 		$sites = $this->nwCtrl->state[$playfield->value] ?? null;
 		if (!isset($sites)) {
-			$msg = "No tower sites found on <highlight>{$playfield->long()}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No tower sites found on <strong>{playfield}</strong>.', playfield: $playfield->long()));
 			return;
 		}
 		$blocks = array_map(
-			function (FeedMessage\SiteUpdate $site): string {
-				return $this->nwCtrl->renderSite($site);
-			},
+			fn (FeedMessage\SiteUpdate $site): Content => $this->nwCtrl->renderSite($site),
 			$sites->sorted()
 		);
-		$msg = Text::makeBlob(
-			"All bases in {$playfield->long()}",
-			implode("\n\n", $blocks)
-		);
-		$context->reply($msg);
+		$context->reply(B::window("All bases in {$playfield->long()}")->add(...$blocks)->asDocument());
 	}
 
 	/** Show the status of a single tower site */
@@ -130,27 +127,25 @@ class LandController extends ModuleInstance {
 		}
 		$siteInfo = $this->nwCtrl->state[$site->pf->value][$site->site] ?? null;
 		if (!isset($siteInfo)) {
-			$msg = "No tower sites <highlight>{$site->pf->short()} {$site->site}<end> found.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No tower sites <strong>{site}</strong> found.', site: "{$site->pf->short()} {$site->site}"));
 			return;
 		}
-		$blob = $this->nwCtrl->renderSite($siteInfo);
-		$msg = Text::makeBlob(
-			"{$site->pf->short()} {$site->site} ({$siteInfo->name})",
-			$blob,
+		$context->reply(
+			B::window("{$site->pf->short()} {$site->site} ({$siteInfo->name})")
+				->add($this->nwCtrl->renderSite($siteInfo))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Check if the Tower-API can be used, and if not, tell the user why */
 	private function isTowerAPIReady(CmdContext $context): bool {
 		$dimension = $this->config->main->dimension;
 		if (!$this->nwCtrl->supportsTowerAPI($dimension)) {
-			$context->reply('There is no Tower-API for ' . Dimension::nameOf($dimension) . ' yet.');
+			$context->reply(B::error('There is no Tower-API for ' . Dimension::nameOf($dimension) . ' yet.'));
 			return false;
 		}
 		if (!count($this->nwCtrl->state)) {
-			$context->reply('The Tower-API is still initializing.');
+			$context->reply(B::error('The Tower-API is still initializing.'));
 			return false;
 		}
 		return true;
