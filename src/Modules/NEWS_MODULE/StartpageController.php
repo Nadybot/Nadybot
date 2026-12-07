@@ -7,7 +7,9 @@ use function Amp\Future\await;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
-use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\Builder\TableBuilder;
+use AO\Markup\Node\Align;
 use Closure;
 use DateInterval;
 use DateTimeZone;
@@ -29,7 +31,6 @@ use Nadybot\Core\{
 	Nadybot,
 	Registry,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\SettingMode,
@@ -239,7 +240,7 @@ class StartpageController extends ModuleInstance {
 		$tiles = $this->getActiveLayout();
 		if (!count($tiles)) {
 			if ($showEmpty) {
-				$sendto->reply('Your startpage is currently <highlight>empty<end>.');
+				$sendto->reply(B::format('Your startpage is currently <strong>empty</strong>.'));
 			}
 			return;
 		}
@@ -263,11 +264,11 @@ class StartpageController extends ModuleInstance {
 		}
 		if (!count($parts)) {
 			if ($showEmpty) {
-				$sendto->reply('Your startpage is currently <highlight>empty<end>.');
+				$sendto->reply(B::format('Your startpage is currently <strong>empty</strong>.'));
 			}
 			return;
 		}
-		$window = B::window('Startpage');
+		$window = B::window($this->markup->plain($this->getStartpageString($sender)));
 		foreach ($parts as $part) {
 			$window->add($part);
 		}
@@ -320,7 +321,7 @@ class StartpageController extends ModuleInstance {
 			$numSections++;
 		}
 		if ($numSections === 0) {
-			$context->reply('You already assigned positions to all tiles.');
+			$context->reply(B::error('You already assigned positions to all tiles.'));
 			return;
 		}
 		$context->reply($window->asDocument());
@@ -333,7 +334,7 @@ class StartpageController extends ModuleInstance {
 		$allTiles = $this->getTiles();
 		$tile = $allTiles[$tileName] ?? null;
 		if (!isset($tile)) {
-			$context->reply(B::formatError('There is no tile <strong>{tile}</strong>.', tile: $tileName));
+			$context->reply(B::formatError('There is no tile <kbd>{tile}</kbd>.', tile: $tileName));
 			return;
 		}
 		$context->reply(B::format(
@@ -359,7 +360,7 @@ class StartpageController extends ModuleInstance {
 		}
 		$allTiles = $this->getTiles();
 		if (!isset($allTiles[$tileName])) {
-			$context->reply(B::formatError('There is no tile <strong>{tile}</strong>.', tile: $tileName));
+			$context->reply(B::formatError('There is no tile <kbd>{tile}</kbd>.', tile: $tileName));
 			return;
 		}
 
@@ -381,7 +382,7 @@ class StartpageController extends ModuleInstance {
 		$currentTiles = $this->getActiveLayout();
 		if (!isset($currentTiles[$tileName])) {
 			$context->reply(B::formatError(
-				'<strong>{tile}</strong> is currently not on your startpage.',
+				'<kbd>{tile}</kbd> is currently not on your startpage.',
 				tile: $tileName
 			));
 			return;
@@ -391,14 +392,14 @@ class StartpageController extends ModuleInstance {
 		$oldPos = array_search($tileName, $tileKeys, true);
 		if ($oldPos === false) {
 			$context->reply(B::formatError(
-				'<strong>{tile}</strong> is currently not on your startpage.',
+				'<kbd>{tile}</kbd> is currently not on your startpage.',
 				tile: $tileName
 			));
 			return;
 		}
 		$newPos = $oldPos + $delta;
 		if ($newPos < 0 || $newPos >= count($tileKeys)) {
-			$context->reply(B::formatError('Cannot move <strong>{tile}</strong> further.', tile: $tileName));
+			$context->reply(B::formatError('Cannot move <kbd>{tile}</kbd> further.', tile: $tileName));
 			return;
 		}
 		$toMove = $tileKeys[$newPos];
@@ -419,7 +420,7 @@ class StartpageController extends ModuleInstance {
 	): void {
 		$currentTiles = $this->getActiveLayout();
 		if (!isset($currentTiles[$tileName])) {
-			$context->reply(B::formatError('<strong>{tile}</strong> is currently not used.', tile: $tileName));
+			$context->reply(B::formatError('<kbd>{tile}</kbd> is currently not used.', tile: $tileName));
 			return;
 		}
 		unset($currentTiles[$tileName]);
@@ -543,9 +544,11 @@ class StartpageController extends ModuleInstance {
 	protected function showStartpageLayout(CmdContext $context, bool $changed): void {
 		$tiles = $this->getActiveLayout();
 		if (!count($tiles)) {
+			$getStarted = B::window('Startpage')
+				->add(B::text('Use ', B::cmd('startpage pick 0'), ' to get started.'));
 			$context->reply(B::format(
-				'The current startpage is empty. Use {cmd} to get started.',
-				cmd: B::cmd('startpage pick 0'),
+				'The current startpage is empty. {link}',
+				link: $getStarted->link('[get started]'),
 			));
 			return;
 		}
@@ -556,14 +559,15 @@ class StartpageController extends ModuleInstance {
 
 	/** @param iterable<string,NewsTile> $tiles */
 	protected function renderLayout(iterable $tiles): Document {
-		$rows = [$this->getInsertLine(0)];
+		$table = B::table(border: false);
+		$this->addInsertRow($table, 0);
 		$i = 0;
 		$tiles = new Collection($tiles);
 		foreach ($tiles as $name => $tile) {
-			$rows []= $this->layoutRow($i, $name, $tiles->count());
+			$this->addLayoutRow($table, $i, $name, $tiles->count());
 			$i++;
 		}
-		$rows []= $this->getInsertLine($i);
+		$this->addInsertRow($table, $i);
 		return B::document(
 			B::p(
 				'This is the order in which the individual tiles will be displayed.',
@@ -574,27 +578,25 @@ class StartpageController extends ModuleInstance {
 				B::br(),
 				'Use [insert new] to add a new tile at the chosen position.',
 			),
-			B::section('Your layout', B::indent(B::join($rows, B::br()))),
+			B::section('Your layout', $table),
 			B::p('[', B::cmd('start', 'preview'), ']'),
 		);
 	}
 
-	/** The first line of the layout editor, adding a new tile at the end */
-	private function getInsertLine(int $num): InlineContent {
-		return B::text(B::black("{$num} - "), '[', B::cmd("startpage pick {$num}", 'insert new'), ']');
+	/** A row of the layout editor to insert a new tile at position $num */
+	private function addInsertRow(TableBuilder $table, int $num): void {
+		$table->addRow(null, null, B::text('[', B::cmd("startpage pick {$num}", 'insert new'), ']'));
 	}
 
 	/** One row of the layout editor: position, move links and the tile with its actions */
-	private function layoutRow(int $i, string $name, int $tileCount): InlineContent {
+	private function addLayoutRow(TableBuilder $table, int $i, string $name, int $tileCount): void {
 		$upLink = ($i > 0)
 			? B::cmd("startpage move {$name} up", 'up')
 			: B::cmd(command: null, unavailable: true, label: '[up]');
 		$downLink = ($i < $tileCount - 1)
 			? B::cmd("startpage move {$name} down", 'down')
 			: B::cmd(command: null, unavailable: true, label: '[down]');
-		return B::text(
-			Text::alignNumber($i + 1, strlen((string)$tileCount)),
-			' - ',
+		$table->addRow(B::td($i + 1, align: Align::Right), '-', B::text(
 			$upLink,
 			' ',
 			$downLink,
@@ -606,6 +608,6 @@ class StartpageController extends ModuleInstance {
 			' [',
 			B::cmd("startpage rem {$name}", 'delete'),
 			']',
-		);
+		));
 	}
 }

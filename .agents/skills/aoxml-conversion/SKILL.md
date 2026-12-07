@@ -1,5 +1,5 @@
 ---
-name: AoXML output conversion
+name: aoxml-conversion
 description: Convert Nadybot module replies from BBML strings (Text::makeBlob/makeChatcmd, <highlight>, <header2>, <tab>) to AoXML built with the AO\Markup\Build ("B::…") builders, and convert the module's test YAML to the format-aoxml style. Use this whenever a module's output code or its Tests/*.yaml is touched, whenever replies are added or reshaped, and when reviewing rendered markup, item links, windows/popups or B:: builders — even if the user doesn't say "AoXML".
 ---
 
@@ -176,7 +176,9 @@ instead.
   empty line between items (e.g. `B::ul(separated: true)` → `<ul separated="true">`,
   AOML: empty line before every item but the first, default off) — and it would be a
   request to the library, not a `B::br()` stack in the module. Blank lines between row
-  groups are simply lost with the list mapping, like the fight round-up in FUN_MODULE.
+  groups are simply lost with the list mapping. If the group itself is what the list
+  counts, the group is the row: a fight round with its two attacks is one `<li>` with a
+  `B::br()` between the attacks, so the `<ol>` numbers rounds (FUN_MODULE).
 - **`<cmd>` links only click inside popups.** The game client delivers `chatcmd://`
   links in window content only; in the plain text of a message (a reply without a
   window) the link renders but does not click. That is why some old command references

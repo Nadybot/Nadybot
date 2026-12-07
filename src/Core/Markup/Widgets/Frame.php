@@ -3,8 +3,9 @@
 namespace Nadybot\Core\Markup\Widgets;
 
 use AO\Markup\{Build as B, InlineContent};
-use AO\Markup\Node\{Fragment, LineBreak, Node, Paragraph, Style, StyleName, Text};
-use AO\Markup\Widget\{AsWidget, ExpansionContext, Widget, WidgetNode};
+use AO\Markup\Builder\WidgetBuilder;
+use AO\Markup\Node\{Fragment, LineBreak, Node, Style, StyleName, Text};
+use AO\Markup\Widget\{AsWidget, ExpansionContext, Widget};
 use Stringable;
 
 /**
@@ -52,10 +53,8 @@ final class Frame implements Widget {
 	}
 
 	/** A frame around $content */
-	public static function of(null|string|int|float|Stringable|InlineContent ...$content): WidgetNode {
-		$paragraph = B::p(...$content)->build();
-		assert($paragraph instanceof Paragraph);
-		return new WidgetNode(new Frame(), ...$paragraph->children);
+	public static function of(null|string|int|float|Stringable|InlineContent ...$content): WidgetBuilder {
+		return B::widget(new Frame(), ...$content);
 	}
 
 	/** One yellow rule line */

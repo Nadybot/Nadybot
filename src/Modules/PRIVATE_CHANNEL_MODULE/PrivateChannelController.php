@@ -345,7 +345,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 					'You have to use <strong>{syntax}</strong> if your settings contain '.
 					'tags like &lt;link&gt;, because the AO client escapes the tags. '.
 					'This command is part of the DEV_MODULE.',
-					syntax: B::strong(B::symbol(), 'htmldecode settings save ...'),
+					syntax: B::text(B::symbol(), 'htmldecode settings save ...'),
 				)
 			);
 		}
@@ -355,14 +355,14 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 					'Your message must contain a block of {tags} which will '.
 					'then be a popup with the actual welcome message. The link text sits between '.
 					'the tags, e.g. {example}.',
-					tags: B::strong('&lt;link&gt;&lt;/link&gt;'),
-					example: B::strong('&lt;link&gt;click me&lt;/link&gt;'),
+					tags: B::strong('<link></link>'),
+					example: B::strong('<link>click me</link>'),
 				)
 			);
 		}
 		if (substr_count($new, '<link>') > 1 || substr_count($new, '</link>') > 1) {
 			throw new UserException(
-				B::format('Your message can only contain a single block of {tags}.', tags: B::strong('&lt;link&gt;&lt;/link&gt;'))
+				B::format('Your message can only contain a single block of {tags}.', tags: B::strong('<link></link>'))
 			);
 		}
 		if (substr_count($new, '<') !== substr_count($new, '>')) {
@@ -383,7 +383,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			->asObj(Member::class);
 		$count = $members->count();
 		if ($count === 0) {
-			$context->reply('This bot has no members.');
+			$context->reply(B::text('This bot has no members.'));
 			return;
 		}
 		$lines = [];
@@ -417,13 +417,13 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$duration ??= new PDuration('1y');
 		$time = $duration->toSecs();
 		if ($time < 1) {
-			$context->reply('You must enter a valid time parameter.');
+			$context->reply(B::error('You must enter a valid time parameter.'));
 			return;
 		}
 
 		$members = $this->db->table(Member::getTable())->asObj(Member::class);
 		if ($members->isEmpty()) {
-			$context->reply('This bot has no members.');
+			$context->reply(B::text('This bot has no members.'));
 			return;
 		}
 
@@ -460,7 +460,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		->values();
 
 		if ($inactiveMembers->isEmpty()) {
-			$context->reply('There are no inactive members in the database.');
+			$context->reply(B::text('There are no inactive members in the database.'));
 			return;
 		}
 
@@ -468,7 +468,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		foreach ($inactiveMembers as $inactiveMember) {
 			$lastSeen = isset($inactiveMember->last_online)
 				? B::text(
-					B::datetime($inactiveMember->last_online->dt),
+					B::strong(B::datetime($inactiveMember->last_online->dt)),
 					' on ',
 					$inactiveMember->last_online->name,
 				)
@@ -1270,11 +1270,11 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		}
 		$msg = $this->welcomeMsgString;
 		if (count($matches = Safe::pregMatch("/^(.*)<link>(.*?)<\/link>(.*)$/", $msg))) {
-			$window = B::window(str_replace('<myname>', $this->config->main->character, $matches[2]))
+			$window = B::window($this->markup->plain($matches[2]))
 				->add($this->markup->importBbml($content));
 			$msg = B::document(
 				$this->markup->inlineBbml($matches[1]) ?? $this->markup->importBbml($matches[1]),
-				$window->link(),
+				$window->link($this->markup->inlineBbml($matches[2])),
 				$this->markup->inlineBbml($matches[3]) ?? $this->markup->importBbml($matches[3]),
 			);
 		} else {
@@ -1328,7 +1328,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	public function lastOnlineCommand(CmdContext $context, PCharacter $char): void {
 		$uid = $this->chatBot->getUid($char());
 		if ($uid === null) {
-			$context->reply(B::formatError("Character {name} doesn't exist.", name: (string)$char));
+			$context->reply(B::formatError("Character <kbd>{name}</kbd> doesn't exist.", name: (string)$char));
 			return;
 		}
 		$main = $this->altsController->getMainOf($char());

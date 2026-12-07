@@ -19,6 +19,7 @@ use Nadybot\Core\{
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
 	Hydrator,
+	Markup,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	MyOrg,
@@ -83,6 +84,9 @@ class NewsController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private MyOrg $myOrg;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
@@ -152,7 +156,7 @@ class NewsController extends ModuleInstance {
 			return B::document(
 				B::format(
 					'<yellow>NEWS:</yellow> <strong>{news}</strong><br/>By {name} ({date})',
-					news: $latestNews->news,
+					news: $this->newsText($latestNews->news),
 					name: $latestNews->name,
 					date: B::datetime($latestNews->time),
 				),
@@ -210,7 +214,7 @@ class NewsController extends ModuleInstance {
 	public function newsCommand(CmdContext $context): void {
 		$msg = $this->getNews($context->char->name, false);
 
-		$context->reply($msg ?? 'No News recorded yet.');
+		$context->reply($msg ?? B::text('No News recorded yet.'));
 	}
 
 	/** Confirm having read a news entry */
@@ -509,7 +513,7 @@ class NewsController extends ModuleInstance {
 		}
 		$lines = [];
 		foreach ($unreadNews as $news) {
-			$firstLine = explode("\n", $news->news)[0];
+			$firstLine = strip_tags(explode("\n", $news->news)[0]);
 			$firstWords = array_slice(Safe::pregSplit("/\s+/", $firstLine), 0, 5);
 			$lines []= B::text(
 				B::strong(B::datetime($news->time)),
@@ -520,7 +524,7 @@ class NewsController extends ModuleInstance {
 		}
 		return B::section(
 			B::text('News [', B::cmd('news', 'see all'), ']'),
-			...$lines,
+			B::p(B::join($lines, B::br())),
 		);
 	}
 
@@ -555,6 +559,16 @@ class NewsController extends ModuleInstance {
 		return $window;
 	}
 
+	/**
+	 * The text of a news entry, which is BBML as it was typed or synced
+	 *
+	 * Pasted item links stay links; a text that does not fit on one line
+	 * loses its markup.
+	 */
+	private function newsText(string $news): InlineContent {
+		return $this->markup->inlineBbml($news) ?? B::text(strip_tags($news));
+	}
+
 	/** The pin icon (if pinned), the text, the by-line and the action links of one news item */
 	private function renderNewsItem(INews $item): InlineContent {
 		$line = [];
@@ -562,7 +576,8 @@ class NewsController extends ModuleInstance {
 			$line []= B::img('tdb:GFX_GUI_PINBUTTON_PRESSED');
 			$line []= ' ';
 		}
-		$line []= $item->confirmed ? B::grey($item->news) : B::strong($item->news);
+		$news = $this->newsText($item->news);
+		$line []= $item->confirmed ? B::grey($news) : B::strong($news);
 		$line []= B::br();
 		$line []= B::text('By ', $item->name, ' ', B::datetime($item->time));
 		$line []= B::text(' [', B::cmd("news rem {$item->id}", 'remove'), ']');

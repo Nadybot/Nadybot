@@ -69,6 +69,11 @@ class PackageController extends ModuleInstance {
 	/** @var string */
 	public const string API = 'https://pkg.aobots.org/api';
 
+	/** HTML elements that are blocks in a package description */
+	private const array HTML_BLOCKS = [
+		'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'pre', 'blockquote', 'table', 'section',
+	];
+
 	#[NCA\Logger]
 	private LoggerInterface $logger;
 
@@ -183,11 +188,14 @@ class PackageController extends ModuleInstance {
 			return B::document();
 		}
 		$dom = new DOMDocument();
-		libxml_use_internal_errors(true);
-
-		/** @phpstan-ignore-next-line */
-		$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
-		libxml_clear_errors();
+		$useInternalErrors = libxml_use_internal_errors(true);
+		try {
+			/** @phpstan-ignore-next-line */
+			$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+		} finally {
+			libxml_clear_errors();
+			libxml_use_internal_errors($useInternalErrors);
+		}
 		$body = $dom->getElementsByTagName('body')->item(0);
 		return B::document(...$this->convertHtmlBody($body === null ? [] : $body->childNodes));
 	}
@@ -627,6 +635,10 @@ class PackageController extends ModuleInstance {
 					$section = $newSection;
 					break;
 				case 'h2':
+				case 'h3':
+				case 'h4':
+				case 'h5':
+				case 'h6':
 					$flushParagraph();
 					$this->collectInline($node->childNodes, $pieces);
 					$this->trimTextPieces($pieces);
@@ -663,21 +675,38 @@ class PackageController extends ModuleInstance {
 						if (!$li instanceof DOMElement || strtolower($li->nodeName) !== 'li') {
 							continue;
 						}
-						$pieces = [];
-						$this->collectInline($li->childNodes, $pieces);
-						$this->trimTextPieces($pieces);
-						if (count($pieces)) {
-							$list->addItem(...$pieces);
+						// An item can hold paragraphs and lists of its own
+						$itemBlocks = $this->convertHtmlBody($li->childNodes);
+						if (count($itemBlocks)) {
+							$list->add(B::li()->add(...$itemBlocks));
 						}
 					}
 					$pushBlock($list);
 					break;
 				default:
-					$this->collectInline([$node], $inline);
+					if (!self::hasBlockElements($node)) {
+						$this->collectInline([$node], $inline);
+						break;
+					}
+					// A container like <div> with blocks inside
+					$flushParagraph();
+					foreach ($this->convertHtmlBody($node->childNodes) as $block) {
+						$pushBlock($block);
+					}
 			}
 		}
 		$flushParagraph();
 		return $blocks;
+	}
+
+	/** Whether $element has elements inside that are blocks, not inline content */
+	private static function hasBlockElements(DOMElement $element): bool {
+		foreach ($element->getElementsByTagName('*') as $child) {
+			if (in_array(strtolower($child->nodeName), self::HTML_BLOCKS, true)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -686,13 +715,24 @@ class PackageController extends ModuleInstance {
 	 *
 	 * @param iterable<int,DOMNode>      $nodes
 	 * @param list<InlineContent|string> $inline
+	 * @param bool                       $keepLines Keep the line breaks of
+	 *                                              the text, like in <code>
 	 *
 	 * @param-out list<InlineContent|string>         $inline
 	 */
-	private function collectInline(iterable $nodes, array &$inline): void {
+	private function collectInline(iterable $nodes, array &$inline, bool $keepLines=false): void {
 		foreach ($nodes as $node) {
 			if ($node instanceof DOMText) {
-				$this->pushText($inline, $node->textContent);
+				if (!$keepLines) {
+					$this->pushText($inline, $node->textContent);
+					continue;
+				}
+				foreach (explode("\n", $node->textContent) as $i => $line) {
+					if ($i > 0) {
+						$this->pushLineBreak($inline);
+					}
+					$this->pushText($inline, $line);
+				}
 				continue;
 			}
 			if (!$node instanceof DOMElement) {
@@ -706,14 +746,20 @@ class PackageController extends ModuleInstance {
 					$this->pushLineBreak($inline);
 					break;
 				case 'em':
-					$this->collectInline($node->childNodes, $pieces);
+					$this->collectInline($node->childNodes, $pieces, $keepLines);
 					if (count($pieces)) {
 						$inline []= B::i(...$pieces);
 					}
 					break;
 				case 'code':
+					$this->collectInline($node->childNodes, $pieces, true);
+					$this->trimTextPieces($pieces);
+					if (count($pieces)) {
+						$inline []= B::strong(...$pieces);
+					}
+					break;
 				case 'strong':
-					$this->collectInline($node->childNodes, $pieces);
+					$this->collectInline($node->childNodes, $pieces, $keepLines);
 					if (count($pieces)) {
 						$inline []= B::strong(...$pieces);
 					}
@@ -731,7 +777,7 @@ class PackageController extends ModuleInstance {
 					}
 					break;
 				default:
-					$this->collectInline($node->childNodes, $inline);
+					$this->collectInline($node->childNodes, $inline, $keepLines);
 			}
 		}
 	}
@@ -942,12 +988,12 @@ class PackageController extends ModuleInstance {
 			->addField('Name', $firstPackage->name)
 			->addField('Author', $firstPackage->author);
 		if ($firstPackage->state === static::BUILT_INT) {
-			$details->addField('Status', B::strong('Included in Nadybot now'));
+			$details->addField('Status', 'Included in Nadybot now');
 		} elseif (isset($installedVersion)) {
 			$details->addField(
 				'Installed',
 				B::text(
-					B::strong($installedVersion !== '' ? $installedVersion : 'yes, unknown version'),
+					$installedVersion !== '' ? $installedVersion : 'yes, unknown version',
 					' [',
 					B::cmd("package uninstall {$firstPackage->name}", 'uninstall'),
 					']'

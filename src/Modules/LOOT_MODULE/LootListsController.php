@@ -287,7 +287,7 @@ class LootListsController extends ModuleInstance {
 	#[NCA\Help\Group('loot-apf')]
 	public function apf13Command(CmdContext $context): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -299,7 +299,7 @@ class LootListsController extends ModuleInstance {
 	#[NCA\Help\Group('loot-apf')]
 	public function apf28Command(CmdContext $context): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -311,7 +311,7 @@ class LootListsController extends ModuleInstance {
 	#[NCA\Help\Group('loot-apf')]
 	public function apf35Command(CmdContext $context): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -326,7 +326,7 @@ class LootListsController extends ModuleInstance {
 		#[StrChoice('west', 'north', 'east', 'boss')] string $side,
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -340,7 +340,7 @@ class LootListsController extends ModuleInstance {
 		}
 		// adding apf stuff
 		$this->lootController->addRaidToLootList($addedBy, 'APF', $sectorKey);
-		$msg = "Sector {$sectorKey} loot table was added to the loot list.";
+		$msg = B::text("{$sectorKey} loot table was added to the loot list.");
 		$this->chatBot->sendPrivate($msg);
 
 		$msg = $this->lootController->getCurrentLootList();
@@ -472,7 +472,7 @@ class LootListsController extends ModuleInstance {
 	public function pandeSubCommand(CmdContext $context, string $mob): void {
 		$msg = $this->getPandemoniumLoot('Pande', $mob, $context);
 		if (!isset($msg)) {
-			$context->reply(B::formatError('No loot found for <strong>{mob}</strong>.', mob: $mob));
+			$context->reply(B::formatError('No loot found for <kbd>{mob}</kbd>.', mob: $mob));
 			return;
 		}
 		$context->reply($msg);
@@ -795,7 +795,8 @@ class LootListsController extends ModuleInstance {
 	}
 
 	/**
-	 * One paragraph per loot item, with its action links, icons and comment
+	 * The loot items with their action links, icons and comments: one line per
+	 * item, or one paragraph per item when the pictures are shown
 	 *
 	 * @return list<Content>
 	 */
@@ -869,9 +870,15 @@ class LootListsController extends ModuleInstance {
 				$line []= B::br();
 				$line []= B::cmd("loot add {$row->id}", 'To Loot');
 			}
-			$lines []= B::p(...$line);
+			$lines []= B::text(...$line);
 		}
-
-		return $lines;
+		if ($showLootPics) {
+			// With pictures, every item is a paragraph of its own
+			return array_map(static fn (InlineContent $line): Content => B::p($line), $lines);
+		}
+		if (!count($lines)) {
+			return [];
+		}
+		return [B::p(B::join($lines, B::br()))];
 	}
 }

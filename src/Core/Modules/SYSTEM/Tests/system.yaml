@@ -105,7 +105,7 @@ groups:
         expect: Query run successfully
       - command: whois Rikoltanto
         name: Check broken user data
-        expect: 'Level:\s+<highlight><highlight>999<end>'
+        expect: 'Level:\s+<highlight>999<end>'
       - command: executesql DELETE FROM players WHERE name='Rikoltanto'
         name: Delete the broken cache
         expect: Query run successfully

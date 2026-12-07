@@ -129,7 +129,7 @@ groups:
         name: Add Sector 13 loot to the loot table
         capture: aopriv
         expect-captured:
-          - Sector Sector 13 loot table was added
+          - Sector 13 loot table was added
           - Loot List
           - Dynamic Gas Redistribution Valves
       - command: loot
@@ -139,7 +139,7 @@ groups:
         name: Add Sector 28 loot to the loot table
         capture: aopriv
         expect-captured:
-          - Sector Sector 28 loot table was added
+          - Sector 28 loot table was added
           - Loot List
           - Inertial Adjustment Processing Unit
       - command: loot
@@ -149,7 +149,7 @@ groups:
         name: Add Sector 35 loot to the loot table
         capture: aopriv
         expect-captured:
-          - Sector Sector 35 loot table was added
+          - Sector 35 loot table was added
           - Loot List
           - Visible Light Remodulation Device
       - command: loot

@@ -21,7 +21,7 @@ groups:
         name: Cache dummy whois information
         expect:
           - Detailed Info for Regolus
-          - 'Character ID:\s+<highlight><highlight>(?<uid>\d+)<end>'
+          - 'Character ID:\s+<highlight>(?<uid>\d+)\b'
       - command: track
         name: Our current tracking list is empty
         expect: No characters are on the track list

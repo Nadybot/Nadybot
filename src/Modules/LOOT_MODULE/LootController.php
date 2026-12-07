@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\LOOT_MODULE;
 
-use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Builder\WindowBuilder;
 use AO\Markup\Export\AoXmlSerializer;
 use Nadybot\Core\{
@@ -162,6 +162,7 @@ class LootController extends ModuleInstance {
 			return;
 		}
 		$this->chatBot->sendPrivate(B::p(
+			B::br(),
 			B::yellow(str_repeat('-', 76)),
 			B::br(),
 			"There's loot being rolled: ",
@@ -194,7 +195,7 @@ class LootController extends ModuleInstance {
 			->limit($this->lootHistoryMaxEntries)
 			->asObj(LootHistory::class);
 		if ($items->isEmpty()) {
-			$context->reply('There are not rolls recorded on this bot.');
+			$context->reply(B::text('There are not rolls recorded on this bot.'));
 			return;
 		}
 		$compressedList = $this->compressLootHistory($items);
@@ -220,7 +221,7 @@ class LootController extends ModuleInstance {
 			}
 		);
 		$window = B::window('Last loot rolls (' . $lines->count() . ')')
-			->add(B::section('Last loot rolls', B::indent(B::join($lines->toList(), B::br()))));
+			->add(B::section('Last loot rolls', B::p(B::join($lines->toList(), B::br()))));
 		$context->reply($window->asDocument());
 	}
 
@@ -237,7 +238,7 @@ class LootController extends ModuleInstance {
 		if (strtolower($number) === 'last') {
 			$number = $this->db->table(LootHistory::getTable())->max('roll');
 			if ((int)$number < 1) {
-				$context->reply('There is no last roll to display.');
+				$context->reply(B::error('There is no last roll to display.'));
 				return;
 			}
 		}
@@ -308,9 +309,8 @@ class LootController extends ModuleInstance {
 			$rollLink = B::cmd("loot history {$item->roll}", Util::date($item->dt));
 			$line = [$rollLink, ' - '];
 			if ($item->amount > 1) {
-				$line []= ' 1/' . $item->amount;
+				$line []= "1/{$item->amount} ";
 			}
-			$line []= ' ';
 			$line []= $this->inlineDisplay($item->display);
 			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
 				$line []= " {$item->comment}";
@@ -321,7 +321,7 @@ class LootController extends ModuleInstance {
 		});
 		$context->reply(
 			B::window('Last items won by ' . $winner())
-				->add(B::section('Last items won by ' . $winner(), B::indent(B::join($lines->toList(), B::br()))))
+				->add(B::section('Last items won by ' . $winner(), B::p(B::join($lines->toList(), B::br()))))
 				->asDocument()
 		);
 	}
@@ -341,7 +341,7 @@ class LootController extends ModuleInstance {
 	): void {
 		$search = trim($search);
 		if (strlen($search) < 1) {
-			$context->reply('You have to give a string to search for.');
+			$context->reply(B::error('You have to give a string to search for.'));
 			return;
 		}
 
@@ -353,7 +353,7 @@ class LootController extends ModuleInstance {
 			->asObj(LootHistory::class);
 		if ($items->isEmpty()) {
 			$context->reply(
-				B::formatError('No items were rolled matching your search <strong>{search}</strong>.', search: $search)
+				B::formatError('No items were rolled matching your search <kbd>{search}</kbd>.', search: $search)
 			);
 			return;
 		}
@@ -367,10 +367,9 @@ class LootController extends ModuleInstance {
 			$rollLink = B::cmd("loot history {$item->roll}", Util::date($item->dt));
 			$line = [$rollLink, ' - '];
 			if ($item->amount > 1) {
-				$line []= " {$item->amount}x";
+				$line []= "{$item->amount}x ";
 			}
-			$line []= ' ';
-			$line []= $this->inlineDisplay($item->display);
+			$line []= B::strong($this->inlineDisplay($item->display));
 			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
 				$line []= " {$item->comment}";
 			}
@@ -381,9 +380,13 @@ class LootController extends ModuleInstance {
 			return B::text(...$line);
 		});
 
+		$list = B::ul();
+		foreach ($lines as $line) {
+			$list->addItem($line);
+		}
 		$context->reply(
 			B::window("Last rolled items matching '{$search}'")
-				->add(B::section("Last rolled items matching '{$search}'", B::indent(B::join($lines->toList(), B::br()))))
+				->add(B::section("Last rolled items matching '{$search}'", $list))
 				->asDocument()
 		);
 	}
@@ -393,13 +396,13 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function lootClearCommand(CmdContext $context, #[Str('clear')] string $action): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
 		$this->loot = [];
 		$this->residual = [];
-		$msg = B::formatSuccess('Loot has been cleared by <strong>{who}</strong>.', who: $context->char->name);
+		$msg = B::format('Loot has been cleared by <strong>{who}</strong>.', who: $context->char->name);
 		$this->chatBot->sendPrivate($msg);
 
 		if ($context->isDM()) {
@@ -412,7 +415,7 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function lootAddByIdCommand(CmdContext $context, #[Str('add')] string $action, int $id): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -444,7 +447,7 @@ class LootController extends ModuleInstance {
 			);
 		}
 
-		$this->chatBot->sendPrivate(B::formatSuccess(
+		$this->chatBot->sendPrivate(B::format(
 			'{who} added <strong>{name}</strong> (x{amount}). To add use {cmd}.',
 			who: $context->char->name,
 			name: $item->name,
@@ -504,7 +507,7 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function lootAddCommand(CmdContext $context, #[Str('add')] string $action, string $item): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -522,7 +525,7 @@ class LootController extends ModuleInstance {
 		string $items
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -617,7 +620,7 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function lootRemCommand(CmdContext $context, #[Remove] string $action, int $key): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -629,7 +632,7 @@ class LootController extends ModuleInstance {
 		// if removing this item empties the list, clear the loot list properly
 		if (count($this->loot) <= 1) {
 			$this->loot = [];
-			$this->chatBot->sendPrivate(B::formatSuccess(
+			$this->chatBot->sendPrivate(B::format(
 				'Item in slot <strong>#{slot}</strong> was the last item in the list. The list has been cleared.',
 				slot: $key,
 			));
@@ -642,7 +645,7 @@ class LootController extends ModuleInstance {
 			$loop++;
 		}
 		unset($this->loot[count($this->loot)]);
-		$this->chatBot->sendPrivate(B::formatSuccess(
+		$this->chatBot->sendPrivate(B::format(
 			'Removing item in slot <strong>#{slot}</strong>.',
 			slot: $key,
 		));
@@ -653,7 +656,7 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function rerollCommand(CmdContext $context): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -672,7 +675,7 @@ class LootController extends ModuleInstance {
 		// Reset residual list
 		$this->residual = [];
 		// Show winner list
-		$msg = B::formatSuccess(
+		$msg = B::format(
 			'All remaining items have been re-added by <strong>{who}</strong>. Check {loot}.',
 			who: $context->char->name,
 			loot: B::text(B::symbol(), 'loot'),
@@ -691,7 +694,7 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function ffaCommand(CmdContext $context): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -738,7 +741,7 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function flatrollCommand(CmdContext $context): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -819,10 +822,9 @@ class LootController extends ModuleInstance {
 
 		// Show winner list
 		if (count($this->residual) > 0) {
-			// The glued links are kept as they were, with a tab-wide invisible spacer
 			$window->add(B::p(
 				B::cmd('reroll', 'Reroll remaining items'),
-				B::black('0'),
+				B::br(),
 				B::cmd('ffa', 'Announce remaining items FFA'),
 			));
 		}
@@ -873,10 +875,10 @@ class LootController extends ModuleInstance {
 		$this->loot[$slot]->users[$context->char->name] = true;
 
 		if ($found === false) {
-			$privMsg = B::formatSuccess('{who} added to "<strong>{name}</strong>".', who: $context->char->name, name: $this->loot[$slot]->name);
+			$privMsg = B::format('{who} added to "<strong>{name}</strong>".', who: $context->char->name, name: $this->loot[$slot]->name);
 			$tellMsg = B::formatSuccess('You added to "<strong>{name}</strong>".', name: $this->loot[$slot]->name);
 		} else {
-			$privMsg = B::formatSuccess('{who} changed to "<strong>{name}</strong>".', who: $context->char->name, name: $this->loot[$slot]->name);
+			$privMsg = B::format('{who} changed to "<strong>{name}</strong>".', who: $context->char->name, name: $this->loot[$slot]->name);
 			$tellMsg = B::formatSuccess('You changed to "<strong>{name}</strong>".', name: $this->loot[$slot]->name);
 		}
 
@@ -907,13 +909,13 @@ class LootController extends ModuleInstance {
 
 		$player = $this->playerManager->byName($context->char->name);
 		if (!isset($player) || $player->gender === 'Neuter') {
-			$privMsg = B::formatSuccess('{who} removed themselves from all rolls.', who: $context->char->name);
+			$privMsg = B::format('{who} removed themselves from all rolls.', who: $context->char->name);
 		} elseif ($player->gender === 'Female') {
-			$privMsg = B::formatSuccess('{who} removed herself from all rolls.', who: $context->char->name);
+			$privMsg = B::format('{who} removed herself from all rolls.', who: $context->char->name);
 		} else {
-			$privMsg = B::formatSuccess('{who} removed himself from all rolls.', who: $context->char->name);
+			$privMsg = B::format('{who} removed himself from all rolls.', who: $context->char->name);
 		}
-		$tellMsg = 'You removed yourself from all rolls.';
+		$tellMsg = B::formatSuccess('You removed yourself from all rolls.');
 		if ($this->addOnLoot & 1) {
 			$this->chatBot->sendMassTell($tellMsg, $context->char->name);
 		}
@@ -923,9 +925,9 @@ class LootController extends ModuleInstance {
 	}
 
 	/** Get the current loot list */
-	public function getCurrentLootList(): string|Document {
+	public function getCurrentLootList(): Content {
 		if (!count($this->loot)) {
-			return 'No loot list exists yet.';
+			return B::text('No loot list exists yet.');
 		}
 		return $this->lootListWindow()->asDocument();
 	}
@@ -955,15 +957,19 @@ class LootController extends ModuleInstance {
 		});
 
 		foreach ($data as $row) {
+			$link = $this->displayLink($row->item, $row->ql);
+			$display = $link ?? $row->name;
+			if ($row->comment !== '') {
+				// A link is stored as AoXML, a plain name as plain text
+				$display .= ' (' . (isset($link) ? htmlspecialchars($row->comment, \ENT_QUOTES | \ENT_XML1) : $row->comment) . ')';
+			}
 			$this->loot[$count] = new LootItem(
 				comment: $row->comment,
 				icon: $row->item->icon ?? null,
 				multiloot: $row->multiloot,
 				name: $row->name,
 				added_by: $addedBy,
-				display: ($row->comment === '')
-					? ($this->displayLink($row->item, $row->ql) ?? $row->name)
-					: (($this->displayLink($row->item, $row->ql) ?? $row->name) . " ({$row->comment})"),
+				display: $display,
 			);
 
 			$count++;
@@ -990,7 +996,7 @@ class LootController extends ModuleInstance {
 	#[NCA\Help\Group('loot')]
 	public function mlootCommand(CmdContext $context, #[SpaceOptional] PItem ...$items): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		foreach ($items as $item) {
@@ -1001,7 +1007,6 @@ class LootController extends ModuleInstance {
 			: B::text('No loot list exists yet.');
 		$this->chatBot->sendPrivate(B::document(
 			B::text($context->char->name, ' added ', count($items), ' items to the '),
-			' ',
 			$lootList,
 			'.',
 		));

@@ -5,9 +5,8 @@ namespace Nadybot\Tests\Core;
 use AO\Markup\{Build as B, Document};
 use AO\Markup\Context\RenderContext;
 use AO\Markup\Export\NativeRenderer;
-use AO\Markup\Node\Preformatted;
-use AO\Markup\Widget\Builtin\Unavailable;
-use AO\Markup\Widget\WidgetNode;
+use AO\Markup\Node\{Node, Preformatted, Text};
+use AO\Markup\Widget\{AsWidget, ExpansionContext, Widget, WidgetNode};
 use Nadybot\Core\{Blob, Markup};
 use Nadybot\Core\Config\{BotConfig, Credentials, Database, General, Paths};
 use Nadybot\Core\DB\DBType;
@@ -169,7 +168,7 @@ class MarkupTest extends TestCase {
 	public function setupAutoRegistersDeclaredNativeRenderers(): void {
 		// Declare the classes first: setup() auto-registers every declared one
 		$this->assertTrue(class_exists(FrameDiscordRenderer::class));
-		$this->assertTrue(class_exists(AutoTestUnavailableRenderer::class));
+		$this->assertTrue(class_exists(AutoTestRenderer::class));
 		$markup = $this->createMarkup(self::SETTINGS);
 		$markup->setup();
 		$this->assertSame(
@@ -177,10 +176,18 @@ class MarkupTest extends TestCase {
 			$markup->discord(Frame::of('hello'))[0]['content']
 		);
 		$this->assertSame(
-			'auto-unavailable-renderer',
-			$markup->discord(B::unavailable())[0]['content']
+			'auto-test-renderer',
+			$markup->discord(B::widget(new AutoTestWidget()))[0]['content']
 		);
 		$this->assertStringContainsString(str_repeat('-', 70), $markup->aoml(Frame::of('hello'))[0]);
+	}
+
+	#[Test]
+	public function setupAutoRegistersDeclaredWidgets(): void {
+		$this->assertTrue(class_exists(AutoTestWidget::class));
+		$markup = $this->createMarkup(self::SETTINGS);
+		$markup->setup();
+		$this->assertSame(['auto-test-fallback'], $markup->aoml($markup->parse('<autotest/>')));
 	}
 
 	// ─── imports ────────────────────────────────────────────────
@@ -441,14 +448,27 @@ final class TestFrameHtmlRenderer implements NativeRenderer {
 	}
 }
 
-/** A Discord renderer for <unavailable>, auto-registered by its attribute */
+/** A widget only for these tests, auto-registered by its attribute */
+#[AsWidget('autotest')]
+final class AutoTestWidget implements Widget {
+	public function fallback(ExpansionContext $ctx, Node ...$children): Node {
+		return new Text('auto-test-fallback');
+	}
+}
+
+/**
+ * A Discord renderer for the test widget, auto-registered by its attribute
+ *
+ * It renders a widget that only these tests use, so it changes nothing for
+ * other tests once it is declared.
+ */
 #[AsNativeRenderer(NativeRendererFormat::Discord)]
-final class AutoTestUnavailableRenderer implements NativeRenderer {
+final class AutoTestRenderer implements NativeRenderer {
 	public function getWidgetClass(): string {
-		return Unavailable::class;
+		return AutoTestWidget::class;
 	}
 
 	public function render(WidgetNode $node, RenderContext $context): string {
-		return 'auto-unavailable-renderer';
+		return 'auto-test-renderer';
 	}
 }

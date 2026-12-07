@@ -1,5 +1,5 @@
 ---
-name: Module Tests
+name: module-tests
 description: Run Nadybot's module-level integration tests (the bot's --test-run mode) whenever files of a module were touched, e.g. src/Modules/*_MODULE/** or src/Core/Modules/**/*. Select tests per module with --test-file, derive a test config whose SQLite database lives in a temporary directory and is fresh on every run. Also use when writing or editing YAML test files in a module's Tests/ directory.
 ---
 

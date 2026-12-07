@@ -151,7 +151,7 @@ class DeathController extends ModuleInstance {
 			$this->db->update($death);
 			$context->reply(B::formatSuccess(
 				'Death counter reduced by <red>{delta}</red> to <strong>{counter}</strong>.',
-				delta: B::red((string)$delta),
+				delta: $delta,
 				counter: $death->counter,
 			));
 			return;
@@ -335,7 +335,7 @@ class DeathController extends ModuleInstance {
 		if ($messages->isEmpty()) {
 			$context->reply(B::formatError(
 				'No custom death messages defined. Use {syntax} to add one.',
-				syntax: B::strong(B::symbol(), 'deathmsg add <death message>'),
+				syntax: B::strong(B::symbol(), $context->getCommand() . ' add <death message>'),
 			));
 			return;
 		}

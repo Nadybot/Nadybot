@@ -95,6 +95,17 @@ _Nothing known yet. Seed entries as: module — reason — what would unblock it
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 
+- 2026-12-07 (review of the weekend rounds) — A `<dd>` value is already emphasised, so
+  field values carry no `B::strong()`; a plain addition in brackets after a value is the
+  `unit` (`B::dd($rank, unit: "({$id})")`), which stays unemphasised. `B::join()` is only
+  for lists (its default separator is `', '`); concatenation is `B::p(...)`/`B::text(...)`.
+  Number columns that were `Text::alignNumber()` are table cells (`B::td($n, align:
+  Align::Right)`), never the BBML string inside `B::text()`. Stored BBML that users typed
+  (news) goes through `Markup::inlineBbml()` with a `strip_tags()` fallback. Entries with a
+  second line (loot search: item, then winners) are one `<li>` each.
+- 2026-12-07 — A command reference in a reply without a window (startpage "get started")
+  becomes a popup link with the `<cmd>` inside, like FUN's `[take part]`.
+
 - 2026-12-06 (PRIVATE_CHANNEL) — `<myname>` does not resolve in window/section *titles*:
   attribute values are plain text (AoXML §3.4), and the game renderer escapes the title, it
   does not resolve placeholders in it. Titles that the old blob filled from `<myname>`
@@ -127,13 +138,9 @@ _Log dated, newest first; only decisions not already covered by `SKILL.md`._
   `align: Align::Right`, percent and `%` together in the left cell so the row reads
   `100% Team Rainbow - …` like before; guild name stays `<strong>`, `member(s)`/`average
   level` stay plain text after the number piece.
-- 2026-12-06 (PRIVATE_CHANNEL) — library gap, left for the aomarkup project (see AGENTS.md):
-  `AO\Markup\Builder\LiBuilder` implements only `Builder`, not `Content`, so
-  `B::section()->add(B::li(…))` and `B::window()->add(B::li(…))` do not compile, although
-  Builder.md's "Content is implemented by every node and builder" implies it
-  (`ListBuilder::add(LiBuilder|ListItem …)` and `->addItem()` are the only ways to put
-  items in). What would unblock `B::li()` outside a list: implement `Content` on
-  `LiBuilder`. Worked around here per the DISC precedent: per-row pagebreak-hinted rows
+- 2026-12-06 (PRIVATE_CHANNEL) — `B::li()` only exists inside a `B::ul()`/`B::ol()`: a list
+  item outside a list makes no sense, so `LiBuilder` is rightly not `Content` (no library
+  request). Following the DISC precedent: per-row pagebreak-hinted rows
   (`members inactive`) are one `B::p()` each between `B::pagebreak()`s inside the section;
   real bullet rows (`members remall`, old literal `- ` prefix) go through
   `B::ul()->addItem(…)` — and the tab-rows of `!members` became `B::join($rows, B::br())`
@@ -192,7 +199,8 @@ _Log dated, newest first; only decisions not already covered by `SKILL.md`._
   flat `<ol>`, one attack per item, numbered by order; the old empty lines between
   round pairs are lost with the list mapping on purpose — stacking item rows with
   `B::br()` to recreate them is forbidden (one `<li>` = one row); separated list rows,
-  if ever needed, would be a feature of `<ol>`/`<ul>` itself and a library request.
+  if ever needed, would be a feature of `<ol>`/`<ul>` itself and a library request. (Superseded on
+  2026-12-07: the round-up counts rounds, one `<li>` per round with its two attacks.)
 - 2026-12-06 — FUN_MODULE finished. One-liners use `B::format()`/`formatError()`/`formatSuccess()`
   with `<strong>` slots, like RAFFLE does (verified). New decision: `<cmd>` links only click
   inside popups, so a command reference that was plain highlighted text in a windowless reply

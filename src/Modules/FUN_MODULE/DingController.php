@@ -35,7 +35,7 @@ class DingController extends ModuleInstance {
 			'Gratz! But what are we looking at? I need a level next time.',
 		];
 
-		$context->reply(Util::randomArrayValue($dingText));
+		$context->reply(B::text(Util::randomArrayValue($dingText)));
 	}
 
 	/** Show a cheesy ding reply */
@@ -46,7 +46,7 @@ class DingController extends ModuleInstance {
 		#[NCA\Parameter\Str('dong')] string $action
 	): void {
 		$msg =	'Ditch, Bitch!';
-		$context->reply($msg);
+		$context->reply(B::text($msg));
 	}
 
 	/** Show a ding gratz message for dinging &lt;level&gt; */
@@ -134,6 +134,6 @@ class DingController extends ModuleInstance {
 			];
 		}
 
-		$context->reply(Util::randomArrayValue($dingText));
+		$context->reply(B::text(Util::randomArrayValue($dingText)));
 	}
 }

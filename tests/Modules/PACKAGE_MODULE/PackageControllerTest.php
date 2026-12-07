@@ -137,7 +137,7 @@ $ line one
 		<dl>
 			<dt>Name</dt><dd>SPAWNTIME_MODULE</dd>
 			<dt>Author</dt><dd>Nadyita</dd>
-			<dt>Status</dt><dd><strong>Included in Nadybot now</strong></dd>
+			<dt>Status</dt><dd>Included in Nadybot now</dd>
 		</dl>
 	</section>
 
@@ -167,6 +167,61 @@ EOXML
 	#[Test]
 	public function rendersASolitaryLineBreakAsItsOwnLine(): void {
 		$this->assertSame('<br/>', $this->render($this->controller()->renderHTML('<br />')));
+	}
+
+	#[Test]
+	public function rendersNestedListsAsNestedItems(): void {
+		$this->assertSame(<<<'EOXML'
+<ul>
+	<li>
+		Parent
+
+		<ul>
+			<li>sub1</li>
+			<li>sub2</li>
+		</ul>
+	</li>
+	<li>Two</li>
+</ul>
+EOXML
+			, $this->render($this->controller()->renderHTML(
+				'<ul><li>Parent<ul><li>sub1</li><li>sub2</li></ul></li><li>Two</li></ul>'
+			)));
+	}
+
+	#[Test]
+	public function rendersTheBlocksOfContainersAsBlocks(): void {
+		$this->assertSame(<<<'EOXML'
+<section title="Title">
+	a
+
+	<u>Sub</u>
+
+	text after
+</section>
+EOXML
+			, $this->render($this->controller()->renderHTML(
+				'<div><h1>Title</h1><p>a</p><h3>Sub</h3>text after</div>'
+			)));
+	}
+
+	#[Test]
+	public function keepsTheLineBreaksOfInlineCode(): void {
+		$this->assertSame(
+			"<strong>x\ny</strong> and <i>z</i>",
+			$this->render($this->controller()->renderHTML("<p><code>x\ny</code> and <em>z</em></p>"))
+		);
+	}
+
+	#[Test]
+	public function restoresTheLibxmlErrorHandling(): void {
+		$previous = libxml_use_internal_errors(false);
+		try {
+			$this->controller()->renderHTML('<p>a</p>');
+			$this->assertFalse(libxml_use_internal_errors());
+		} finally {
+			libxml_use_internal_errors($previous);
+		}
 	}
 
 	private function controller(): PackageController {

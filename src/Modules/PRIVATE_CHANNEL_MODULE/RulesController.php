@@ -57,12 +57,12 @@ class RulesController extends ModuleInstance {
 		$rulesPath = "{$this->config->paths->data}/rules.txt";
 		try {
 			if (!$this->fs->exists($rulesPath)) {
-				$context->reply('This bot does not have any rules defined yet.');
+				$context->reply(B::text('This bot does not have any rules defined yet.'));
 				return;
 			}
 			$content = $this->fs->read($rulesPath);
 		} catch (FilesystemException) {
-			$context->reply('This bot has rules defined, but I was unable to read them.');
+			$context->reply(B::error('This bot has rules defined, but I was unable to read them.'));
 			return;
 		}
 		$context->reply($this->getRulesWindow($content, 'rules')->asDocument());
@@ -79,12 +79,12 @@ class RulesController extends ModuleInstance {
 		$rulesPath = "{$this->config->paths->data}/raidrules.txt";
 		try {
 			if (!$this->fs->exists($rulesPath)) {
-				$context->reply('This bot does not have any raid rules defined yet.');
+				$context->reply(B::text('This bot does not have any raid rules defined yet.'));
 				return;
 			}
 			$content = $this->fs->read($rulesPath);
 		} catch (FilesystemException) {
-			$context->reply('This bot has raid rules defined, but I was unable to read them.');
+			$context->reply(B::error('This bot has raid rules defined, but I was unable to read them.'));
 			return;
 		}
 		$context->reply($this->getRulesWindow($content, 'raid rules')->asDocument());

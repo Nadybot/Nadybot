@@ -209,7 +209,7 @@ class GreetController extends ModuleInstance {
 		if ($greetings->isEmpty()) {
 			$context->reply(B::formatError(
 				'No custom greeting defined. Use {syntax} to add one.',
-				syntax: B::strong(B::symbol(), 'greeting add <greeting>'),
+				syntax: B::strong(B::symbol(), $context->getCommand() . ' add <greeting>'),
 			));
 			return;
 		}

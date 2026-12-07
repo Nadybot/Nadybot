@@ -6,8 +6,7 @@ namespace Nadybot\Modules\RAFFLE_MODULE;
 
 use Amp\Sync\KeyedMutex;
 use AO\Markup\{Build as B, Content, InlineContent};
-use AO\Markup\Builder\WindowBuilder;
-use AO\Markup\Widget\WidgetNode;
+use AO\Markup\Builder\{WidgetBuilder, WindowBuilder};
 use AO\SendPriority;
 use Nadybot\Core\{
 	AccessManager,
@@ -158,8 +157,8 @@ class RaffleController extends ModuleInstance {
 				B::join([
 					B::cmd('raffle cancel', 'Cancel the raffle'),
 					B::cmd('raffle end', 'Show winners'),
+					B::text('Set a timer: ', B::join($timerButtons, ' ')),
 				], B::br()),
-				B::text('Set a timer: ', B::join($timerButtons, ' ')),
 			),
 		);
 		return $window;
@@ -313,9 +312,10 @@ class RaffleController extends ModuleInstance {
 			array_push(
 				$parts,
 				'The raffle will end in ',
-				B::duration($raffle->end - $raffle->start),
-				' :: ',
+				B::strong(B::duration($raffle->end - $raffle->start)),
+				' :: [',
 				$joinWindow->link('Join'),
+				']',
 			);
 		} else {
 			$parts []= $joinWindow->link('Join the raffle');
@@ -331,7 +331,7 @@ class RaffleController extends ModuleInstance {
 	): void {
 		$raffle = $this->raffle;
 		if (!isset($raffle)) {
-			$context->reply(static::NO_RAFFLE_ERROR);
+			$context->reply(B::error(static::NO_RAFFLE_ERROR));
 			return;
 		}
 
@@ -362,7 +362,7 @@ class RaffleController extends ModuleInstance {
 		#[Str('end')] string $action
 	): void {
 		if (!isset($this->raffle)) {
-			$context->reply(static::NO_RAFFLE_ERROR);
+			$context->reply(B::error(static::NO_RAFFLE_ERROR));
 			return;
 		}
 
@@ -390,7 +390,7 @@ class RaffleController extends ModuleInstance {
 		PDuration $duration
 	): void {
 		if (!isset($this->raffle)) {
-			$context->reply(static::NO_RAFFLE_ERROR);
+			$context->reply(B::error(static::NO_RAFFLE_ERROR));
 			return;
 		}
 
@@ -435,7 +435,7 @@ class RaffleController extends ModuleInstance {
 		?string $message
 	): void {
 		if (!isset($this->raffle)) {
-			$context->reply(static::NO_RAFFLE_ERROR);
+			$context->reply(B::error(static::NO_RAFFLE_ERROR));
 			return;
 		}
 
@@ -462,7 +462,7 @@ class RaffleController extends ModuleInstance {
 	): void {
 		$raffle = $this->raffle;
 		if (!isset($raffle)) {
-			$context->reply(static::NO_RAFFLE_ERROR);
+			$context->reply(B::error(static::NO_RAFFLE_ERROR));
 			return;
 		}
 		$allowOnlyRaiders = $this->raffleAllowOnlyRaiders;
@@ -556,7 +556,7 @@ class RaffleController extends ModuleInstance {
 	): void {
 		$raffle = $this->raffle;
 		if (!isset($raffle)) {
-			$context->reply(static::NO_RAFFLE_ERROR);
+			$context->reply(B::error(static::NO_RAFFLE_ERROR));
 			return;
 		}
 		if (!isset($slot)) {
@@ -707,7 +707,7 @@ class RaffleController extends ModuleInstance {
 
 	public function announceRaffleResults(Raffle $raffle): void {
 		if (!count($raffle->getParticipantNames())) {
-			$raffle->sendto->reply('No one joined the raffle.');
+			$raffle->sendto->reply(B::text('No one joined the raffle.'));
 			return;
 		}
 		if (count($raffle->slots) > 1) {
@@ -755,7 +755,7 @@ class RaffleController extends ModuleInstance {
 		$bonusPerLoss = $this->raffleBonusPerLoss;
 		$window = B::window('Raffle actions');
 		if ($bonusPerLoss > 0) {
-			$window->add(B::p(B::join([
+			$window->add(B::p(
 				'This raffle uses the bonus points system.',
 				B::br(),
 				'Winners of any items will get their bonus points set to ',
@@ -765,11 +765,11 @@ class RaffleController extends ModuleInstance {
 				'Losers will get their bonus points increased by ',
 				B::strong((string)$bonusPerLoss),
 				' points for all upcoming raffles until they won.',
-			])));
+			));
 		}
 		$window->add(
 			B::p('[', B::cmd('raffle leave', 'Leave All'), '] Leave raffle for all items'),
-			B::section('Item(s) for raffle', ...$this->getJoinLeaveLines()),
+			B::section('Item(s) for raffle', B::p(B::join($this->getJoinLeaveLines(), B::br()))),
 		);
 		return $window;
 	}
@@ -801,9 +801,9 @@ class RaffleController extends ModuleInstance {
 		return $lines;
 	}
 
-	protected function getRaffleAnnouncement(?string $extra=null): string|Content {
+	protected function getRaffleAnnouncement(?string $extra=null): Content {
 		if (!isset($this->raffle)) {
-			return static::NO_RAFFLE_ERROR;
+			return B::error(static::NO_RAFFLE_ERROR);
 		}
 		$this->raffle->lastAnnounce = time();
 
@@ -826,7 +826,7 @@ class RaffleController extends ModuleInstance {
 		}
 		array_push($parts, $this->framedRaffle($this->raffle), B::br());
 		if (isset($this->raffle->end)) {
-			array_push($parts, 'The raffle will end in ', B::duration($this->raffle->end - time()), '. ');
+			array_push($parts, 'The raffle will end in ', B::strong(B::duration($this->raffle->end - time())), '. ');
 		}
 		array_push(
 			$parts,
@@ -921,7 +921,7 @@ class RaffleController extends ModuleInstance {
 		$bonusPoints = $this->raffleBonusPerLoss;
 		$showBonus = $bonusPoints > 0;
 		if ($showBonus) {
-			$blocks []= B::p(B::join([
+			$blocks []= B::p(
 				'This raffle used the bonus points system.',
 				B::br(),
 				'Winners got their bonus points set to ',
@@ -931,7 +931,7 @@ class RaffleController extends ModuleInstance {
 				' bonus points for all upcoming raffles until they won.',
 				B::br(),
 				'The raffled points, including added bonus points, are in brackets, followed by the bonus points participants had for this raffle.',
-			]));
+			);
 		}
 		$blocks []= B::p('These are the raffle results.');
 		foreach ($raffle->slots as $slot) {
@@ -953,7 +953,7 @@ class RaffleController extends ModuleInstance {
 	}
 
 	/** The raffle in a fancy frame with its rule lines */
-	private function framedRaffle(Raffle $raffle): WidgetNode {
+	private function framedRaffle(Raffle $raffle): WidgetBuilder {
 		$content = [];
 		foreach ($raffle->display() as $i => $line) {
 			if ($i > 0) {
@@ -982,9 +982,10 @@ class RaffleController extends ModuleInstance {
 			array_push(
 				$parts,
 				'The raffle will end in ',
-				B::duration($currentRaffle->end - time()),
-				' :: ',
+				B::strong(B::duration($currentRaffle->end - time())),
+				' :: [',
 				$joinWindow->link('Join'),
+				']',
 			);
 		} else {
 			$parts []= $joinWindow->link('Join the raffle');

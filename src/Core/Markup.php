@@ -36,6 +36,7 @@ use Nadybot\Core\Config\BotConfig;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use SplObjectStorage;
+use Throwable;
 
 /**
  * Render messages, no matter if BBML strings or AO Markup documents, for different targets
@@ -444,6 +445,9 @@ final class Markup {
 				continue;
 			}
 			$reflection = new ReflectionClass($class);
+			if (!$reflection->isInstantiable()) {
+				continue;
+			}
 			$widgetAttrs = $reflection->getAttributes(AsWidget::class);
 			if (count($widgetAttrs) === 0) {
 				continue;
@@ -482,6 +486,9 @@ final class Markup {
 				continue;
 			}
 			$reflection = new ReflectionClass($class);
+			if (!$reflection->isInstantiable()) {
+				continue;
+			}
 			$rendererAttrs = $reflection->getAttributes(AsNativeRenderer::class);
 			if (count($rendererAttrs) === 0) {
 				continue;
@@ -500,8 +507,20 @@ final class Markup {
 				continue;
 			}
 
-			/** @var NativeRenderer<Widget> */
-			$renderer = $reflection->newInstance();
+			try {
+				/** @var NativeRenderer<Widget> */
+				$renderer = $reflection->newInstance();
+			} catch (Throwable $e) {
+				$this->logger->warning(
+					'The native renderer {class} cannot be created: {error}',
+					[
+						'class' => $class,
+						'error' => $e->getMessage(),
+						'exception' => $e,
+					]
+				);
+				continue;
+			}
 			$this->registerNativeRenderer($renderer, $rendererAttr->format);
 		}
 	}

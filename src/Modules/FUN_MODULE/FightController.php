@@ -62,21 +62,23 @@ class FightController extends ModuleInstance {
 		$fighter1 = $this->getFighter($player1);
 		$fighter2 = $this->getFighter($player2);
 
-		$hits = [];
+		$rounds = [];
 		while ($fighter1->hp > 0 && $fighter2->hp > 0) {
-			$hits []= $this->doAttack($fighter1, $fighter2);
-			$hits []= $this->doAttack($fighter2, $fighter1);
+			$rounds []= B::join([
+				$this->doAttack($fighter1, $fighter2),
+				$this->doAttack($fighter2, $fighter1),
+			], B::br());
 		}
 
 		if ($fighter1->hp > $fighter2->hp) {
 			$winner = B::text('And the winner is …… ', B::strong("{$player1}!"));
-			$msg = $this->fightWindow($player1, $player2, "{$player1} wins!", $winner, $hits);
+			$msg = $this->fightWindow($player1, $player2, "{$player1} wins!", $winner, $rounds);
 		} elseif ($fighter2->hp > $fighter1->hp) {
 			$winner = B::text('And the winner is …… ', B::strong("{$player2}!"));
-			$msg = $this->fightWindow($player1, $player2, "{$player2} wins!", $winner, $hits);
+			$msg = $this->fightWindow($player1, $player2, "{$player2} wins!", $winner, $rounds);
 		} else {
 			$winner = B::text("It's a tie!!");
-			$msg = $this->fightWindow($player1, $player2, "It's a tie!", $winner, $hits);
+			$msg = $this->fightWindow($player1, $player2, "It's a tie!", $winner, $rounds);
 		}
 
 		$context->reply($msg);
@@ -139,7 +141,7 @@ class FightController extends ModuleInstance {
 	public function doAttack(Fighter $attacker, Fighter $defender): InlineContent {
 		$dmg = rand($attacker->minDamage, $attacker->maxDamage);
 		if ($this->isCriticalHit($attacker, $dmg)) {
-			$crit = B::red('Critical Hit!');
+			$crit = B::text(' ', B::red('Critical Hit!'));
 		} else {
 			$crit = null;
 		}
@@ -168,23 +170,21 @@ class FightController extends ModuleInstance {
 	 * The window with the fight round-up
 	 *
 	 * The window title keeps the outcome visible without opening the popup,
-	 * like the title of the old blob did. One `<li>` is one row of the log: an
-	 * attack is one row, and the old blob's empty lines between round pairs are
-	 * lost with the list mapping — they are not recreated by stacking line
-	 * breaks inside the items.
+	 * like the title of the old blob did. One `<li>` is one round of the log,
+	 * so the list counts rounds; the two attacks of a round are its lines.
 	 *
-	 * @param list<InlineContent> $hits
+	 * @param list<InlineContent> $rounds
 	 */
 	private function fightWindow(
 		string $player1,
 		string $player2,
 		string $outcome,
 		InlineContent $line,
-		array $hits,
+		array $rounds,
 	): Content {
 		$roundUp = B::ol();
-		foreach ($hits as $hit) {
-			$roundUp->addItem($hit);
+		foreach ($rounds as $round) {
+			$roundUp->addItem($round);
 		}
 		return B::window("{$player1} vs {$player2}: {$outcome}")
 			->add(B::section(

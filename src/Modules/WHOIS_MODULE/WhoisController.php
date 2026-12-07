@@ -426,11 +426,11 @@ class WhoisController extends ModuleInstance {
 			$basic = B::window("Basic Info for {$name}")
 				->add(B::orange('Note: Could not retrieve detailed info for character.'));
 			$card = B::dl()
-				->addField('Name', B::text(B::strong($name), $nameLinks));
+				->addField('Name', B::text($name, $nameLinks));
 			if (isset($charID)) {
 				$card->addField(
 					'Character ID',
-					B::text(B::strong((string)$charID), $charIdLinks),
+					B::text((string)$charID, $charIdLinks),
 				);
 			}
 			$basic->add($card);
@@ -443,11 +443,11 @@ class WhoisController extends ModuleInstance {
 
 		$card = B::dl()->addField(
 			'Name',
-			B::text(B::strong($this->getFullName($whois)), $nameLinks),
+			B::text($this->getFullName($whois), $nameLinks),
 		);
 		$nick = $altInfo?->getNick();
 		if (isset($nick)) {
-			$card->addField('Nickname', B::strong($nick));
+			$card->addField('Nickname', $nick);
 		}
 		if (isset($whois->guild) && $whois->guild !== '') {
 			$orgLinks = [
@@ -458,37 +458,19 @@ class WhoisController extends ModuleInstance {
 				$orgLinks []= B::cmd("orglist {$whois->guild_id}", '[see members]');
 			}
 			$card->addField('Org', B::text(
-				B::strong($whois->guild),
-				' (',
-				B::strong((string)$whois->guild_id),
-				') ',
+				"{$whois->guild} ({$whois->guild_id}) ",
 				B::join($orgLinks, ' '),
 			));
-			$card->addField('Org Rank', B::text(
-				B::strong($whois->guild_rank),
-				' (',
-				B::strong((string)$whois->guild_rank_id),
-				')',
-			));
+			$card->addField('Org Rank', B::dd($whois->guild_rank, unit: "({$whois->guild_rank_id})"));
 		}
 		$card
-			->addField('Breed', B::strong($whois->breed))
-			->addField('Gender', B::strong($whois->gender))
-			->addField('Profession', B::text(
-				B::strong($whois->profession?->value),
-				' (',
-				B::strong(trim($whois->prof_title)),
-				')',
-			))
-			->addField('Level', B::strong($whois->level))
-			->addField('AI Level', B::text(
-				B::green($whois->ai_level),
-				' (',
-				B::strong($whois->ai_rank),
-				')',
-			))
+			->addField('Breed', $whois->breed)
+			->addField('Gender', $whois->gender)
+			->addField('Profession', B::dd($whois->profession?->value, unit: '(' . trim($whois->prof_title) . ')'))
+			->addField('Level', $whois->level)
+			->addField('AI Level', B::dd(B::green($whois->ai_level), unit: "({$whois->ai_rank})"))
 			->addField('Faction', $whois->faction->styled())
-			->addField('Head Id', B::strong($whois->head_id));
+			->addField('Head Id', $whois->head_id);
 		if ($isOwnDimension) {
 			if ($online) {
 				$card->addField('Status', B::on('Online'));
@@ -498,15 +480,12 @@ class WhoisController extends ModuleInstance {
 				$card->addField('Status', B::off('Offline'));
 			}
 		} else {
-			$card->addField('Dimension', B::text(
-				B::strong(Dimension::nameOf($whois->dimension)),
-				" ({$whois->dimension})",
-			));
+			$card->addField('Dimension', B::dd(Dimension::nameOf($whois->dimension), unit: "({$whois->dimension})"));
 		}
 		if ($charID !== null) {
 			$card->addField(
 				'Character ID',
-				B::text(B::strong((string)$charID), $charIdLinks),
+				B::text((string)$charID, $charIdLinks),
 			);
 		}
 

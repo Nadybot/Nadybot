@@ -31,3 +31,5 @@
 /tags
 /tags.lock
 /tags.temp
+/.claude/*
+!/.claude/skills
