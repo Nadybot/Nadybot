@@ -97,13 +97,17 @@ jobs:
       - name: Checkout sources
         uses: actions/checkout@v7
 
+      - name: Install libuv headers
+        if: ${{ runner.os == 'Linux' && matrix.libuv == 'uv' }}
+        run: sudo apt-get update && sudo apt-get install -y libuv1-dev
+
       - name: Setup PHP with PECL extension
         uses: shivammathur/setup-php@v2
         if: ${{ matrix.php != 'system' }}
         with:
           php-version: '8.3'
           coverage: none
-          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, pdo_pgsql, openssl, fileinfo, yaml ${{ (matrix.libuv == 'uv') && ', uv' || '' }}
+          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, pdo_pgsql, openssl, fileinfo, yaml ${{ (matrix.libuv == 'uv') && ((runner.os == 'Linux') && ', uv-beta' || ', uv') || '' }}
 
       - name: Print PHP version
         run: |
