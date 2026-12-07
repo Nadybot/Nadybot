@@ -23,6 +23,7 @@ use Nadybot\Core\{
 use Nadybot\Modules\ITEMS_MODULE\{
 	AODBItem,
 	ItemsController,
+	ItemsImportedEvent,
 };
 use Nadylib\Type;
 use Safe\Exceptions\JsonException;
@@ -56,37 +57,13 @@ class RecipeController extends ModuleInstance {
 	/** Initializes the recipe database */
 	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
 	public function connectEvent(ConnectEvent $event): void {
-		$this->path = __DIR__ . '/recipes/';
-		try {
-			$fileNames = $this->fs->listFiles($this->path);
-		} catch (FilesystemException $e) {
-			throw new Exception("Could not open '{$this->path}' for loading recipes: " . $e->getMessage(), 0, $e);
-		}
+		$this->loadRecipes();
+	}
 
-		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
-		foreach ($fileNames as $fileName) {
-			if (!count($args = Safe::pregMatch("/(\d+)\.(txt|json)$/", $fileName))) {
-				continue;
-			}
-			if (isset($recipes[(int)$args[1]])) {
-				if (($this->fs->getModificationTime($this->path . $fileName)) === $recipes[(int)$args[1]]->date) {
-					continue;
-				}
-			}
-			// if file has the correct extension, load recipe into database
-			if ($args[2] === 'txt') {
-				$recipe = $this->parseTextFile((int)$args[1], $fileName);
-			} elseif ($args[2] === 'json') {
-				$recipe = $this->parseJSONFile((int)$args[1], $fileName);
-			} else {
-				continue;
-			}
-			if (isset($recipes[(int)$args[1]])) {
-				$this->db->update($recipe);
-			} else {
-				$this->db->insert($recipe);
-			}
-		}
+	/** Loads the recipes again that could not link their items before */
+	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
+	public function itemsImportedEvent(ItemsImportedEvent $event): void {
+		$this->loadRecipes();
 	}
 
 	/** Show a specific recipe */
@@ -164,6 +141,45 @@ class RecipeController extends ModuleInstance {
 		$recipeText .= $this->formatRecipeText($row->recipe);
 
 		return Text::makeBlob("Recipe for {$recipeName}", $recipeText);
+	}
+
+	/**
+	 * Load the recipe files that are new or changed since they were loaded
+	 *
+	 * A recipe whose items can't be found yet isn't stored, so a later call loads it.
+	 */
+	private function loadRecipes(): void {
+		$this->path = __DIR__ . '/recipes/';
+		try {
+			$fileNames = $this->fs->listFiles($this->path);
+		} catch (FilesystemException $e) {
+			throw new Exception("Could not open '{$this->path}' for loading recipes: " . $e->getMessage(), 0, $e);
+		}
+
+		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
+		foreach ($fileNames as $fileName) {
+			if (!count($args = Safe::pregMatch("/(\d+)\.(txt|json)$/", $fileName))) {
+				continue;
+			}
+			if (isset($recipes[(int)$args[1]])) {
+				if (($this->fs->getModificationTime($this->path . $fileName)) === $recipes[(int)$args[1]]->date) {
+					continue;
+				}
+			}
+			// if file has the correct extension, load recipe into database
+			if ($args[2] === 'txt') {
+				$recipe = $this->parseTextFile((int)$args[1], $fileName);
+			} elseif ($args[2] === 'json') {
+				$recipe = $this->parseJSONFile((int)$args[1], $fileName);
+			} else {
+				continue;
+			}
+			if (isset($recipes[(int)$args[1]])) {
+				$this->db->update($recipe);
+			} else {
+				$this->db->insert($recipe);
+			}
+		}
 	}
 
 	private function parseTextFile(int $id, string $fileName): Recipe {

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\ITEMS_MODULE;
 
+use function Amp\async;
 use function Safe\{inflate_add, inflate_init, json_decode};
 
 use Amp\{CancelledException, TimeoutCancellation};
@@ -15,8 +16,10 @@ use Nadybot\Core\{
 	CSV\Reader,
 	CmdContext,
 	DB,
+	EventManager,
 	Filesystem,
 	ModuleInstance,
+	Nadybot,
 	Safe,
 	SettingManager,
 	Types\AccessLevel,
@@ -104,6 +107,9 @@ class ItemDataController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private ItemsController $itemsController;
+
+	#[NCA\Inject]
+	private EventManager $eventManager;
 
 	private bool $updateRunning = false;
 
@@ -267,6 +273,11 @@ class ItemDataController extends ModuleInstance {
 		$this->settingManager->save('item_data_version', $result->version);
 		$this->settingManager->save('item_data_source', $url);
 		$this->settingManager->save('item_not_in_game_hash', $notInGameHash);
+
+		// Not awaited: during the setup, the import runs in the bot's open transaction,
+		// which the handlers would wait for
+		$event = new ItemsImportedEvent(version: $result->version);
+		async(fn () => $this->eventManager->dispatch($event))->catch(Nadybot::asyncErrorHandler(...));
 
 		$message = "Imported item data {$result->version}: ".
 			$result->items() . " items ({$result->familyItems} in {$result->groups} groups, ".

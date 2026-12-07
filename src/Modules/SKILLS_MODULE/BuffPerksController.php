@@ -22,10 +22,12 @@ use Nadybot\Core\{
 	Types\Profession,
 	Types\SettingMode,
 	Types\Skill,
+	Types\Status,
 };
 use Nadybot\Modules\ITEMS_MODULE\{
 	ExtBuff,
 	ItemsController,
+	ItemsImportedEvent,
 };
 use Nadybot\Modules\NANO_MODULE\NanoController;
 use Psr\Log\LoggerInterface;
@@ -80,6 +82,12 @@ class BuffPerksController extends ModuleInstance {
 	#[NCA\Setup]
 	public function setup(): void {
 		async($this->initPerksDatabase(...))->catch(Nadybot::asyncErrorHandler(...));
+	}
+
+	/** Link the perk actions to their items again, they were missing if the item data came later */
+	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
+	public function itemsImportedEvent(ItemsImportedEvent $event): void {
+		$this->initPerksDatabase();
 	}
 
 	/** See which perks are available for your level and profession */
