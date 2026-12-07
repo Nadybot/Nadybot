@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
-use AO\Markup\{Build as B};
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	AccessManager,
@@ -15,7 +15,6 @@ use Nadybot\Core\{
 	Nadybot,
 	ParamClass\PCharacter,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\AccessLevelProvider,
 	Types\SettingMode,
@@ -99,7 +98,7 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 	public function leaderCommand(CmdContext $context): void {
 		if ($this->leader === $context->char->name) {
 			$this->leader = null;
-			$this->chatBot->sendPrivate('Raid Leader cleared.');
+			$this->chatBot->sendPrivate(B::text('Raid Leader cleared.'));
 			$event = new LeaderClearEvent(player: $context->char->name);
 			$this->eventManager->dispatch($event);
 			return;
@@ -120,19 +119,19 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 		}
 	}
 
-	public function setLeader(string $name, string $sender): ?string {
+	public function setLeader(string $name, string $sender): ?Content {
 		$name = Utils::normalizeCharacter($name);
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			return "Character <highlight>{$name}<end> does not exist.";
+			return B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name);
 		}
 		if (!$this->chatBot->inChatlist($name)) {
-			return "Character <highlight>{$name}<end> is not in the private channel.";
+			return B::formatError('Character <kbd>{name}</kbd> is not in the private channel.', name: $name);
 		}
 		if (isset($this->leader)
 			&& $sender !== $this->leader
 			&& $this->accessManager->compareCharacterAccessLevels($sender, $this->leader) <= 0) {
-			return "You cannot take Raid Leader from <highlight>{$this->leader}<end>.";
+			return B::formatError('You cannot take Raid Leader from <strong>{leader}</strong>.', leader: $this->leader);
 		}
 		$this->leader = $name;
 		$this->chatBot->sendPrivate($this->getLeaderStatusText());
@@ -145,21 +144,21 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 	#[NCA\HandlesCommand('leaderecho')]
 	public function leaderEchoOnCommand(CmdContext $context, bool $on): void {
 		if (!$this->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		$this->settingManager->save('leaderecho', $on ? '1' : '0');
-		$this->chatBot->sendPrivate('Leader echo has been ' . $this->getEchoStatusText());
+		$this->chatBot->sendPrivate(B::text('Leader echo has been ', $this->getEchoStatusText()));
 	}
 
 	/** Shows the current echoing state */
 	#[NCA\HandlesCommand('leaderecho')]
 	public function leaderEchoCommand(CmdContext $context): void {
 		if (!$this->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
-		$this->chatBot->sendPrivate('Leader echo is currently ' . $this->getEchoStatusText());
+		$this->chatBot->sendPrivate(B::text('Leader echo is currently ', $this->getEchoStatusText()));
 	}
 
 	/** Repeats what the leader says in the color of leaderecho_color setting */
@@ -182,8 +181,7 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 			return;
 		}
 		$this->leader = null;
-		$msg = 'Raid Leader cleared.';
-		$this->chatBot->sendPrivate($msg);
+		$this->chatBot->sendPrivate(B::text('Raid Leader cleared.'));
 	}
 
 	public function getLeader(): ?string {
@@ -200,20 +198,19 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 	}
 
 	/** Returns echo's status message based on 'leaderecho' setting. */
-	private function getEchoStatusText(): string {
-		if ($this->leaderecho) {
-			$status = '<on>Enabled<end>';
-		} else {
-			$status = '<off>Disabled<end>';
-		}
-		return $status;
+	private function getEchoStatusText(): InlineContent {
+		return $this->leaderecho ? B::on('Enabled') : B::off('Disabled');
 	}
 
 	/** Returns current leader and echo's current status. */
-	private function getLeaderStatusText(): string {
+	private function getLeaderStatusText(): InlineContent {
 		$cmd = $this->leaderecho ? 'off' : 'on';
-		$status = $this->getEchoStatusText();
-		$msg = "{$this->leader} is now Raid Leader. Leader echo is currently {$status}. You can change it with <symbol>leaderecho {$cmd}";
-		return $msg;
+		return B::text(
+			"{$this->leader} is now Raid Leader. Leader echo is currently ",
+			$this->getEchoStatusText(),
+			'. You can change it with ',
+			B::symbol(),
+			"leaderecho {$cmd}",
+		);
 	}
 }

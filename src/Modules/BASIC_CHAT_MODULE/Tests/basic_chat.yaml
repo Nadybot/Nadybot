@@ -1,5 +1,6 @@
 ---
 name: Basic Chat Module
+format: aoxml
 groups:
 
   - name: Assist
@@ -52,7 +53,7 @@ groups:
         capture: aopriv
         expect-captured: Regolus.*has.*joined.*the raid
       - command: assist random 1
-        expect: Set <highlight>(Regolus|<superadmin>)<end> to be the new caller
+        expect: Set <strong>(Regolus|<superadmin>)</strong> to be the new caller
       - command: test leave <superadmin>
         capture: aopriv
         expect-captured: <superadmin>.*was.*removed.*from the raid.
@@ -107,9 +108,9 @@ groups:
       - command: rally clear
         expect: has been cleared.
       - command: rally 2091.6, 3803.3, 49.6 (2091.6 3803.3 y 49.6 505)
-        expect: /waypoint 2091.6 3803.3 505
+        expect: '<waypoint x="2092" y="3803" pf="505">'
       - command: rally (2091.6 3803.3 y 49.6 505)
-        expect: /waypoint 2091.6 3803.3 505
+        expect: '<waypoint x="2092" y="3803" pf="505">'
       - command: rally
         expect: "Rally: 2091.6x3803.3 AV"
       - command: rally clear
@@ -202,12 +203,12 @@ groups:
       - command: group divide 2
         name: Divide into 2 groups
         expect:
-          - <header2>Group 1<end>
+          - <section title="Group 1">
           - Regolus
           - Rikoltanto
           - Nadya
           - Nady
-          - <header2>Group 2<end>
+          - <section title="Group 2">
       - command: group clear
         name: Clear the groups
         expect: All grouping cleared

@@ -2,14 +2,18 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	EventManager,
+	Markup,
 	ModuleInstance,
 	Nadybot,
+	SettingHandlers\ColorSettingHandler,
 	Types\AccessLevel,
 };
+use Nadybot\Core\Markup\Widgets\Frame;
 use Nadybot\Modules\GUILD_MODULE\GuildController;
 
 /**
@@ -50,6 +54,9 @@ class ChatSayController extends ModuleInstance {
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private ChatLeaderController $chatLeaderController;
 
 	#[NCA\Inject]
@@ -62,19 +69,19 @@ class ChatSayController extends ModuleInstance {
 	#[NCA\HandlesCommand('say')]
 	public function sayOrgCommand(CmdContext $context, #[NCA\Parameter\Str('org')] string $channel, string $message): void {
 		if (!$this->guildController->isGuildBot()) {
-			$context->reply('You can only use this command on a bot in a guild.');
+			$context->reply(B::error('You can only use this command on a bot in a guild.'));
 			return;
 		}
 		if ($this->chatBot->guildChannelStatus === false) {
-			$context->reply('The bot is currently muted on the org channel.');
+			$context->reply(B::error('The bot is currently muted on the org channel.'));
 			return;
 		}
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
-		$this->chatBot->sendGuild("{$context->char->name}: {$message}");
+		$this->chatBot->sendGuild(B::text("{$context->char->name}: ", $this->typed($message)));
 		$event = new SayEvent(
 			player: $context->char->name,
 			message: $message
@@ -86,11 +93,11 @@ class ChatSayController extends ModuleInstance {
 	#[NCA\HandlesCommand('say')]
 	public function sayPrivCommand(CmdContext $context, #[NCA\Parameter\Str('priv')] string $channel, string $message): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
-		$this->chatBot->sendPrivate("{$context->char->name}: {$message}");
+		$this->chatBot->sendPrivate(B::text("{$context->char->name}: ", $this->typed($message)));
 		$event = new SayEvent(
 			player: $context->char->name,
 			message: $message,
@@ -103,14 +110,17 @@ class ChatSayController extends ModuleInstance {
 	#[NCA\Help\Group('cmd')]
 	public function cmdCommand(CmdContext $context, string $message): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
-		$msg = "\n".
-			"<yellow>------------------------------------------<end>\n".
-			"<tab>{$this->bcmCmdColor}{$message}<end>\n".
-			'<yellow>------------------------------------------<end>';
+		$msg = B::text(
+			B::br(),
+			B::widget(
+				new Frame(42),
+				B::color(ColorSettingHandler::hexOf($this->bcmCmdColor) ?? '#FF0000', $this->typed($message)),
+			),
+		);
 
 		if ($context->isDM()) {
 			$this->chatBot->sendGuild($msg, true);
@@ -130,11 +140,11 @@ class ChatSayController extends ModuleInstance {
 	#[NCA\Help\Group('cmd')]
 	public function tellCommand(CmdContext $context, string $message): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
-		$message = "{$this->bcmTellColor}{$message}<end>";
+		$message = B::color(ColorSettingHandler::hexOf($this->bcmTellColor) ?? '#FFFF00', $this->typed($message));
 		for ($i = 0; $i < 3; $i++) {
 			if ($context->isDM()) {
 				$this->chatBot->sendGuild($message, true);
@@ -143,5 +153,10 @@ class ChatSayController extends ModuleInstance {
 				$context->reply($message);
 			}
 		}
+	}
+
+	/** A message as the raid leader typed it, with item links they pasted */
+	private function typed(string $message): InlineContent {
+		return $this->markup->inlineBbml($message) ?? B::text(strip_tags($message));
 	}
 }

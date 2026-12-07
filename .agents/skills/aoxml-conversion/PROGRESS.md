@@ -84,6 +84,17 @@ three are true.
       `format: aoxml`, but the YAML is `condition: orgbot` and is skipped locally (the test
       character is in no org, the org id only comes from a real org) — CI runs it; the
       org-only output is covered by unit tests in `tests/Modules/GUILD_MODULE/`.
+- [x] BASIC_CHAT_MODULE — callers as one section per list (rich title with `[Clear]`), the
+      callers an `<ol>`, game-client links (`/assist`, `/macro`, `/text`) as `B::client()`;
+      caller history an `<ol>` of changes; groups as sections with `<ul>`; `!cmd` uses the
+      `Frame` widget (42 wide), colour settings via `B::color(ColorSettingHandler::hexOf())`;
+      raid-leader text (`say`, `cmd`, `tell`, topic) goes through `Markup::inlineBbml()`
+      (pasted item links); rally is a `<waypoint>` (see decision), its news tile returns
+      `Content` (the tile `example:` stays BBML, parked with the other examples);
+      `setLeader()`/`get()`/`buildTopicMessage()`/`getAssistMessage()` return content now
+      (no callers outside the module); the never-auto-callers check throws `UserException`.
+      Tests `format: aoxml`, 76/76 pass (`say org` skipped, needs an org bot), unit tests for
+      the rally window/tile, groups and the caller enumeration.
 
 ## In progress
 
@@ -93,7 +104,6 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       emitting BBML (GasInfo, TrackerArgumentParser, LandController, SiteTrackerController,
       AttacksController, NotumWarsController)
 - [ ] `AI_MODULE` — 4 BBML files, no builder imports yet
-- [ ] `BASIC_CHAT_MODULE` — 6 BBML files
 - [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68); the
       `removeUser()` caller in RaidController was already brought onto `Markup::plain()` in
       the PRIVATE_CHANNEL round
@@ -109,6 +119,10 @@ _Nothing known yet. Seed entries as: module — reason — what would unblock it
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 
+- 2026-12-07 (BASIC_CHAT) — Links that run a command of the game client (`/assist`,
+  `/macro`, `/text`) are `B::client($command, $label)`, never `B::cmd()`. Waypoints are
+  `B::waypoint()`, which takes whole coordinates: rally coordinates from F9 (`2091.6`) are
+  rounded (`2092`), as the rally sync event already did.
 - 2026-12-07 (GUILD) — A paged log keeps its numbering across pages: `B::ol($offset + 1)`.
   Alternating highlight of whole entries (old `recentseen` zebra stripes) is layout and is
   dropped; list items separate the entries now.

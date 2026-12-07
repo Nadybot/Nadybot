@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -11,7 +12,6 @@ use Nadybot\Core\{
 	Nadybot,
 	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\Playfield,
@@ -66,13 +66,12 @@ class ChatRallyController extends ModuleInstance {
 		#[NCA\Parameter\Str('clear')] string $action
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
 		$this->clear();
-		$msg = 'Rally has been cleared.';
-		$context->reply($msg);
+		$context->reply(B::success('Rally has been cleared.'));
 		$rEvent = new SyncRallyClearEvent(
 			owner: $context->char->name,
 			forceSync: $context->forceSync,
@@ -92,7 +91,7 @@ class ChatRallyController extends ModuleInstance {
 		#[NCA\Parameter\WordStr] string $playfield
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -114,7 +113,7 @@ class ChatRallyController extends ModuleInstance {
 		} else {
 			$pfObj = Playfield::tryFromName($playfieldName);
 			if ($pfObj === null) {
-				$context->reply("Could not find playfield '{$playfieldName}'");
+				$context->reply(B::formatError('Could not find playfield <kbd>{pf}</kbd>.', pf: $playfieldName));
 				return;
 			}
 			$playfieldId = $pfObj->value;
@@ -137,7 +136,7 @@ class ChatRallyController extends ModuleInstance {
 	#[NCA\Help\Example('rally (10.9 30.0 y 20.1 550)')]
 	public function rallySet1Command(CmdContext $context, string $pasteFromF9): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -146,7 +145,7 @@ class ChatRallyController extends ModuleInstance {
 			$yCoords = $matches[2];
 			$playfieldId = (int)$matches[3];
 		} else {
-			$context->reply('This does not look like full coordinates. Please press shift+F9 and paste the first line starting with a dash.');
+			$context->reply(B::error('This does not look like full coordinates. Please press shift+F9 and paste the first line starting with a dash.'));
 			return;
 		}
 
@@ -195,28 +194,30 @@ class ChatRallyController extends ModuleInstance {
 		$sender = $eventObj->sender;
 
 		$rally = $this->get();
-		if ($rally !== '') {
+		if (isset($rally)) {
 			$this->chatBot->sendMassTell($rally, $sender);
 		}
 	}
 
-	public function set(string $name, int $playfieldId, string $xCoords, string $yCoords): string {
+	public function set(string $name, int $playfieldId, string $xCoords, string $yCoords): ?Content {
 		/** @psalm-suppress MixedArgument */
 		$this->settingManager->save('rally', implode(':', array_map('strval', func_get_args())));
 
 		return $this->get();
 	}
 
-	public function get(): string {
+	public function get(): ?Content {
 		$data = $this->rally;
 		if (!str_contains($data, ':')) {
-			return '';
+			return null;
 		}
 		[$name, $playfieldId, $xCoords, $yCoords] = explode(':', $data);
-		$link = Text::makeChatcmd("Rally: {$xCoords}x{$yCoords} {$name}", "/waypoint {$xCoords} {$yCoords} {$playfieldId}");
-		$blob = "Click here to use rally: {$link}";
-		$blob .= "\n\n" . Text::makeChatcmd('Clear Rally', '/tell <myname> rally clear');
-		return Text::makeBlob("Rally: {$xCoords}x{$yCoords} {$name}", $blob);
+		$title = "Rally: {$xCoords}x{$yCoords} {$name}";
+		$window = B::window($title)->add(
+			B::p('Click here to use rally: ', self::waypoint($xCoords, $yCoords, $playfieldId, $title)),
+			B::p(B::cmd('rally clear', 'Clear Rally')),
+		);
+		return $window->asDocument();
 	}
 
 	public function clear(): void {
@@ -225,9 +226,8 @@ class ChatRallyController extends ModuleInstance {
 
 	public function replyCurrentRally(CommandReply $sendto): void {
 		$rally = $this->get();
-		if ($rally === '') {
-			$msg = 'No rally set.';
-			$sendto->reply($msg);
+		if (!isset($rally)) {
+			$sendto->reply(B::text('No rally set.'));
 			return;
 		}
 		$sendto->reply($rally);
@@ -241,13 +241,17 @@ class ChatRallyController extends ModuleInstance {
 				'<tab>We are rallying <u>here</u>'
 		)
 	]
-	public function rallyTile(string $sender): ?string {
+	public function rallyTile(string $sender): ?Content {
 		$data = $this->rally;
 		if (!str_contains($data, ':')) {
 			return null;
 		}
 		[$name, $playfieldId, $xCoords, $yCoords] = explode(':', $data);
-		$link = Text::makeChatcmd('here', "/waypoint {$xCoords} {$yCoords} {$playfieldId}");
-		return "<header2>Rally<end>\n<tab>We are rallying {$link}";
+		return B::section('Rally', B::p('We are rallying ', self::waypoint($xCoords, $yCoords, $playfieldId, 'here')));
+	}
+
+	/** A waypoint link to the stored coordinates, rounded to whole metres */
+	private static function waypoint(string $x, string $y, string $playfieldId, string $label): InlineContent {
+		return B::waypoint((int)round(floatval($x)), (int)round(floatval($y)), (int)$playfieldId, $label);
 	}
 }

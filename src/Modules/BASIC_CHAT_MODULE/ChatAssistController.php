@@ -2,8 +2,8 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Utils;
-use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
 	BuddylistManager,
@@ -11,12 +11,12 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	DBSchema\Player,
 	EventManager,
+	Exceptions\UserException,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	MyOrg,
 	Nadybot,
 	ParamClass\PCharacter,
-	Text,
 	Types\AccessLevel,
 	Types\Profession,
 	Util,
@@ -102,7 +102,7 @@ class ChatAssistController extends ModuleInstance {
 			try {
 				Profession::fromName($prof);
 			} catch (Throwable $e) {
-				throw new Exception("<highlight>{$prof}<end> is not a recognized profession", 0, $e);
+				throw new UserException(B::format('<kbd>{prof}</kbd> is not a recognized profession.', prof: $prof), 0, $e);
 			}
 		}
 	}
@@ -148,49 +148,63 @@ class ChatAssistController extends ModuleInstance {
 		);
 	}
 
-	public function getAssistMessage(): string {
-		$blob = '';
+	/**
+	 * One section per list of callers
+	 *
+	 * @return list<Content>
+	 */
+	public function getAssistMessage(): array {
+		$sections = [];
 		foreach ($this->callers as $name => $callerList) {
-			$clearLink = Text::makeChatcmd('Clear', "/tell <myname> callers clear {$callerList->name}");
-			if (strlen($name)) {
-				$blob .= "<header2>{$callerList->name} [{$clearLink}]<end>\n";
-			} else {
-				$blob .= "<header2>Callers [{$clearLink}]<end>\n";
-			}
-			for ($i = 0; $i < count($callerList->callers); $i++) {
-				$caller = $callerList->callers[$i]->name;
-				$blob .= '<tab>' . ($i + 1) . '. <highlight>' . $caller . '<end>'.
-					' [' . Text::makeChatcmd('Macro', "/macro {$caller} /assist {$caller}") . ']'.
-					' [' . Text::makeChatcmd('Assist', "/assist {$caller}") . ']'.
-					' [' . Text::makeChatcmd('Remove', "/tell <myname> callers rem {$name}.{$caller}") . ']'.
-					"\n";
-			}
-			$blob .= "\n<tab>Macro: <highlight>/macro ";
-			if (strlen($name)) {
-				$blob .= $callerList->name;
-			} else {
-				$blob .= $this->config->main->character;
-			}
-			$blob .= ' /assist ' . implode(' \\n /assist ', $callerList->getNames());
-			$blob .= "<end>\n<tab>Once: ".
-				Text::makeChatcmd(
-					'Assist',
-					'/assist ' . implode(' \\n /assist ', $callerList->getNames())
+			$title = B::text(
+				strlen($name) ? $callerList->name : 'Callers',
+				' [',
+				B::cmd("callers clear {$callerList->name}", 'Clear'),
+				']',
+			);
+			$list = B::ol();
+			foreach ($callerList->callers as $caller) {
+				$list->addItem(
+					B::strong($caller->name),
+					' [',
+					B::client("/macro {$caller->name} /assist {$caller->name}", 'Macro'),
+					'] [',
+					B::client("/assist {$caller->name}", 'Assist'),
+					'] [',
+					B::cmd("callers rem {$name}.{$caller->name}", 'Remove'),
+					']',
 				);
-			$blob .= "\n\n\n";
+			}
+			$assists = '/assist ' . implode(' \\n /assist ', $callerList->getNames());
+			$macroName = strlen($name) ? $callerList->name : $this->config->main->character;
+			$sections []= B::section(
+				$title,
+				$list,
+				B::p(
+					'Macro: ',
+					B::strong("/macro {$macroName} {$assists}"),
+					B::br(),
+					'Once: ',
+					B::client($assists, 'Assist'),
+				),
+			);
 		}
-		return $blob;
+		return $sections;
+	}
+
+	/** The popup link to the current callers, with $label as link text */
+	public function getAssistLink(string $label): InlineContent {
+		return B::window('Current callers')->add(...$this->getAssistMessage())->link($label);
 	}
 
 	/** Show the current caller(s) and assist macro */
 	#[NCA\HandlesCommand('assist')]
 	public function assistCommand(CmdContext $context): void {
 		if (!count($this->callers)) {
-			$msg = 'No callers have been set yet.';
-			$context->reply($msg);
+			$context->reply(B::text('No callers have been set yet.'));
 			return;
 		}
-		$context->reply(Text::makeBlob('Current callers', $this->getAssistMessage()));
+		$context->reply(B::window('Current callers')->add(...$this->getAssistMessage())->asDocument());
 	}
 
 	/** Remove a player from all or only a specific assist list */
@@ -203,7 +217,7 @@ class ChatAssistController extends ModuleInstance {
 		string $toRemove
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		$parts = explode('.', $toRemove, 2);
@@ -234,14 +248,12 @@ class ChatAssistController extends ModuleInstance {
 			);
 		}
 		if (!$removed) {
-			$msg = "<highlight>{$toRemove}<end> is not in the list of callers.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is not in the list of callers.', name: $toRemove));
 			return;
 		}
 		$this->storeBackup($backup);
 		$this->cleanupEmptyLists();
-		$msg = "Removed <highlight>{$toRemove}<end> from the list of callers.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Removed <kbd>{name}</kbd> from the list of callers.', name: $toRemove));
 	}
 
 	/** Clear a specific assist list */
@@ -261,7 +273,7 @@ class ChatAssistController extends ModuleInstance {
 		#[Regexp('.*')] string $assistList
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -272,20 +284,20 @@ class ChatAssistController extends ModuleInstance {
 			$name = $this->callers[$assistList]->name;
 			unset($this->callers[$assistList]);
 			if ($assistList === '') {
-				$msg = 'Global callers have been cleared';
+				$msg = B::text('Global callers have been cleared');
 			} else {
-				$msg = "Callers for <highlight>{$name}<end> have been cleared";
+				$msg = B::format('Callers for <strong>{name}</strong> have been cleared', name: $name);
 			}
 		} elseif ($assistList === 'mine') {
 			foreach ($this->callers as $list) {
 				$list->removeCallersAddedBy($context->char->name, false, false);
 			}
-			$msg = 'All your callers have been cleared';
+			$msg = B::text('All your callers have been cleared');
 		} elseif ($assistList === 'notmine') {
 			foreach ($this->callers as $list) {
 				$list->removeCallersAddedBy($context->char->name, false, true);
 			}
-			$msg = 'All callers not added by you have been cleared.';
+			$msg = B::text('All callers not added by you have been cleared');
 		} else {
 			/** @var list<Caller> */
 			$removed = [];
@@ -294,16 +306,13 @@ class ChatAssistController extends ModuleInstance {
 			}
 			$addedBy = array_unique(array_column($removed, 'addedBy'));
 			if (!count($addedBy)) {
-				$context->reply("No callers found that were added by <highlight>{$assistList}<end>.");
+				$context->reply(B::formatError('No callers found that were added by <kbd>{search}</kbd>.', search: $assistList));
 				return;
 			}
-			$addedBy = Text::arraySprintf('<highlight>%s<end>', ...$addedBy);
-			$search = Text::enumerate(...$addedBy);
-			$msg = "All callers added by {$search} have been cleared";
+			$msg = B::text('All callers added by ', self::enumerate(...$addedBy), ' have been cleared');
 		}
 		$countAfter = $this->countCallers();
-		$msg .= ' (' . ($countBefore - $countAfter) . "/{$countBefore})";
-		$context->reply($msg);
+		$context->reply(B::success($msg, ' (' . ($countBefore - $countAfter) . "/{$countBefore})"));
 		$this->cleanupEmptyLists();
 		$this->storeBackup($backup);
 
@@ -315,11 +324,11 @@ class ChatAssistController extends ModuleInstance {
 	#[NCA\HandlesCommand(ChatAssistController::CMD_SET_ADD_CLEAR)]
 	public function assistClearCommand(CmdContext $context, #[Str('clear')] string $action): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		$this->clearCallers($context->char->name, $context->message);
-		$context->reply('Callers have been cleared.');
+		$context->reply(B::success('Callers have been cleared.'));
 	}
 
 	/**
@@ -345,7 +354,7 @@ class ChatAssistController extends ModuleInstance {
 		PCharacter ...$callers
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		$errors = [];
@@ -355,13 +364,13 @@ class ChatAssistController extends ModuleInstance {
 			$name = $callers[$i]();
 			$uid = $this->chatBot->getUid($name);
 			if (!isset($uid)) {
-				$errors []= "Character <highlight>{$name}<end> does not exist.";
+				$errors []= B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name);
 			} elseif (
 				!$this->myOrg->isMember($name)
 				&& !$this->buddylistManager->isUidOnline($uid)
 				&& !$this->chatBot->inChatlist($name)
 			) {
-				$errors []= "Character <highlight>{$name}<end> is not in this bot.";
+				$errors []= B::formatError('Character <kbd>{name}</kbd> is not in this bot.', name: $name);
 			} else {
 				$newCallers []= $name;
 			}
@@ -371,7 +380,7 @@ class ChatAssistController extends ModuleInstance {
 			}
 		}
 		if (count($errors)) {
-			$context->reply(implode("\n", $errors));
+			$context->reply(B::join($errors, B::br()));
 			return;
 		}
 
@@ -391,14 +400,12 @@ class ChatAssistController extends ModuleInstance {
 		);
 		$this->storeBackup($backup);
 
-		$blob = Text::makeBlob('list of callers', $this->getAssistMessage());
+		$link = $this->getAssistLink('list of callers');
 		if ($groupName === '') {
-			$blob = "Callers set, here is the {$blob}";
+			$context->reply(B::success('Callers set, here is the ', $link));
 		} else {
-			$blob = "Callers set for <highlight>{$groupName}<end>, here is the {$blob}";
+			$context->reply(B::formatSuccess('Callers set for <kbd>{group}</kbd>, here is the {link}', group: $groupName, link: $link));
 		}
-
-		$context->reply($blob);
 		$event = new AssistSetEvent(
 			lists: array_values($this->callers),
 		);
@@ -414,7 +421,7 @@ class ChatAssistController extends ModuleInstance {
 		PCharacter $caller
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -425,14 +432,14 @@ class ChatAssistController extends ModuleInstance {
 		$name = Utils::normalizeCharacter($name);
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$context->reply("Character <highlight>{$name}<end> does not exist.");
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		} elseif (
 			!$this->myOrg->isMember($name)
 			&& !$this->buddylistManager->isUidOnline($uid)
 			&& !$this->chatBot->inChatlist($name)
 		) {
-			$context->reply("Character <highlight>{$name}<end> is not in this bot.");
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> is not in this bot.', name: $name));
 			return;
 		}
 		$backup = $this->backupCallers($context->char->name, $context->message);
@@ -442,26 +449,23 @@ class ChatAssistController extends ModuleInstance {
 				name: $assistList,
 				callers: [new Caller($name, $context->char->name)],
 			);
-			$msg = "Added <highlight>{$name}<end> to the new list of callers";
-			if (strlen($assistList)) {
-				$msg .= " \"<highlight>{$assistList}<end>\"";
-			}
+			$msg = B::text('Added ', B::kbd($name), ' to the new list of callers');
 		} else {
 			if ($this->callers[$groupKey]->isInList($name)) {
-				$context->reply("<highlight>{$name}<end> is already in the list of callers.");
+				$context->reply(B::formatError('<kbd>{name}</kbd> is already in the list of callers.', name: $name));
 				return;
 			}
 			array_unshift($this->callers[$groupKey]->callers, new Caller($name, $context->char->name));
-			$msg = "Added <highlight>{$name}<end> to the list of callers";
-			if (strlen($assistList)) {
-				$msg .= " \"<highlight>{$assistList}<end>\"";
-			}
+			$msg = B::text('Added ', B::kbd($name), ' to the list of callers');
 		}
 		$this->storeBackup($backup);
 
-		$blob = $this->getAssistMessage();
-		$msg .= '. ' . Text::makeBlob('List of callers', $blob);
-		$context->reply($msg);
+		$context->reply(B::success(
+			$msg,
+			strlen($assistList) ? B::text(' "', B::kbd($assistList), '"') : null,
+			'. ',
+			$this->getAssistLink('List of callers'),
+		));
 		$event = new AssistAddEvent(
 			lists: array_values($this->callers),
 		);
@@ -476,22 +480,19 @@ class ChatAssistController extends ModuleInstance {
 		?int $steps
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		if (!count($this->lastCallers)) {
-			$context->reply('No last caller configuration found.');
+			$context->reply(B::error('No last caller configuration found.'));
 			return;
 		}
 		$steps ??= 1;
 		$this->callers = Util::arrayLast($this->lastCallers)->callers;
-		$msg = 'Callers configuration restored. ';
-		if (count($this->callers) > 0) {
-			$msg .= Text::makeBlob('List of callers', $this->getAssistMessage());
-		} else {
-			$msg .= 'No callers set.';
-		}
-		$context->reply($msg);
+		$context->reply(B::success(
+			'Callers configuration restored. ',
+			(count($this->callers) > 0) ? $this->getAssistLink('List of callers') : 'No callers set.',
+		));
 		$event = new AssistSetEvent(
 			lists: array_values($this->callers),
 		);
@@ -502,28 +503,30 @@ class ChatAssistController extends ModuleInstance {
 	#[NCA\HandlesCommand(ChatAssistController::CMD_SET_ADD_CLEAR)]
 	public function assistHistoryCommand(CmdContext $context, #[Str('history')] string $action): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		if (!count($this->lastCallers)) {
-			$context->reply('No last caller configuration found.');
+			$context->reply(B::error('No last caller configuration found.'));
 			return;
 		}
 		$undo = $count = count($this->lastCallers);
-		$blob = "<header2>Last changes to callers<end>\n";
+		$list = B::ol();
 		foreach ($this->lastCallers as $backup) {
-			$undoLink = Text::makeChatcmd(
-				'Undo to here',
-				"/tell <myname> callers undo {$undo}"
+			$list->addItem(
+				'[',
+				B::cmd("callers undo {$undo}", 'Undo to here'),
+				']',
+				B::br(),
+				B::datetime($backup->time->getTimestamp()),
+				' ',
+				B::strong(B::symbol(), $backup->command),
+				" ({$backup->changer})",
 			);
 			$undo--;
-			$blob .= "<tab>[{$undoLink}]\n".
-				'<tab>'.
-				Util::date($backup->time->getTimestamp()).
-				"<tab><highlight><symbol>{$backup->command}<end> ({$backup->changer})\n";
 		}
-		$msg = Text::makeBlob("Caller history ({$count})", $blob);
-		$context->reply($msg);
+		$window = B::window("Caller history ({$count})")->add(B::section('Last changes to callers', $list));
+		$context->reply($window->asDocument());
 	}
 
 	/** Create an assist macro for a single character */
@@ -532,15 +535,13 @@ class ChatAssistController extends ModuleInstance {
 		$name = $char();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$context->reply("No player named <highlight>{$name}<end> found.");
+			$context->reply(B::formatError('No player named <kbd>{name}</kbd> found.', name: $name));
 			return;
 		}
-		$blob = "<header2>Assist macro<end>\n".
-			'<tab>' . Text::makeChatcmd('Click me for a macro', "/macro {$name} /assist {$name}");
-		$context->reply(
-			'Please all '.
-			Text::makeBlob("assist {$name}", $blob, "Quick assist macro for {$name}")
+		$window = B::window("Quick assist macro for {$name}")->add(
+			B::section('Assist macro', B::p(B::client("/macro {$name} /assist {$name}", 'Click me for a macro'))),
 		);
+		$context->reply(B::text('Please all ', $window->link("assist {$name}")));
 	}
 
 	/** Set a given number of random raid members to be callers */
@@ -551,15 +552,15 @@ class ChatAssistController extends ModuleInstance {
 		int $numCallers
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 		if (!isset($this->raidController->raid)) {
-			$context->reply('Picking random callers only works in raids.');
+			$context->reply(B::error('Picking random callers only works in raids.'));
 			return;
 		}
 		if ($numCallers < 1) {
-			$context->reply('You have to pick at least 1 caller.');
+			$context->reply(B::error('You have to pick at least 1 caller.'));
 			return;
 		}
 		$potentialCallers = [];
@@ -569,12 +570,12 @@ class ChatAssistController extends ModuleInstance {
 			}
 		}
 		if (!count($potentialCallers)) {
-			$context->reply('There is no one in the raid right now.');
+			$context->reply(B::error('There is no one in the raid right now.'));
 			return;
 		}
 		$potentialCallers = $this->removeNeverCallers(...$potentialCallers);
 		if (!count($potentialCallers)) {
-			$context->reply('There are no potential callers in the raid.');
+			$context->reply(B::error('There are no potential callers in the raid.'));
 			return;
 		}
 		$pickedCallerIDs = (array)array_rand(
@@ -595,20 +596,20 @@ class ChatAssistController extends ModuleInstance {
 			name: '',
 			callers: $pickedCallers,
 		);
-		$callers = Text::arraySprintf('<highlight>%s<end>', ...$callerNames);
-		$msg = 'Set ' . Text::enumerate(...$callers) . ' to be the new callers';
 		$this->storeBackup($backup);
 
-		$blob = $this->getAssistMessage();
-		$msg .= '. ' . Text::makeBlob('List of callers', $blob);
-		$context->reply($msg);
+		$context->reply(B::success(
+			'Set ',
+			self::enumerate(...$callerNames),
+			' to be the new callers. ',
+			$this->getAssistLink('List of callers'),
+		));
 		$event = new AssistSetEvent(
 			lists: array_values($this->callers),
 		);
 		$this->eventManager->dispatch($event);
 	}
 
-	/** Store a caller backup */
 	protected function storeBackup(CallerBackup $backup): void {
 		$this->lastCallers []= $backup;
 		$this->lastCallers = array_slice(
@@ -638,5 +639,11 @@ class ChatAssistController extends ModuleInstance {
 		})->pluckStrings('name')
 		->values()
 		->toList();
+	}
+
+	/** Store a caller backup */
+	/** "<strong>A</strong>, <strong>B</strong> and <strong>C</strong>" */
+	private static function enumerate(string ...$names): InlineContent {
+		return B::join(array_map(static fn (string $name): InlineContent => B::strong($name), $names), ', ', ' and ');
 	}
 }
