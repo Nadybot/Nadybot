@@ -11,53 +11,42 @@ jobs:
         db: [sqlite, mariadb, postgres]
         libuv: ['', 'uv']
         os: [ubuntu-latest, ubuntu-24.04-arm]
-        # Windows and macOS only run with SQLite
-        include:
-          - db: sqlite
-            libuv: ''
-            os: windows-latest
-            php: auto
-          - db: sqlite
-            libuv: 'uv'
-            os: windows-latest
-            php: auto
-          - db: sqlite
-            libuv: ''
-            os: macos-latest
-            php: auto
-          - db: sqlite
-            libuv: 'uv'
-            os: macos-latest
-            php: auto
-          # FreeBSD: currently no self-hosted runner available
-          # - db: sqlite
-          #   libuv: 'uv'
-          #   os: ['freebsd', 'libuv', 'php81']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['freebsd', 'nouv', 'php81']
-          #   php: system
-          # - db: sqlite
-          #   libuv: 'uv'
-          #   os: ['freebsd', 'libuv', 'php84']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['freebsd', 'nouv', 'php84']
-          #   php: system
-          # - db: sqlite
-          #   libuv: 'ev'
-          #   os: ['freebsd', 'libev', 'php84']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['linux', 'nouv', 'ppc64', 'php83']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['linux', 'nouv', 'ppc64le', 'php84']
-          #   php: system
+        # FreeBSD: currently no self-hosted runner available
+        # - db: sqlite
+        #   libuv: 'uv'
+        #   os: ['freebsd', 'libuv', 'php81']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['freebsd', 'nouv', 'php81']
+        #   php: system
+        # - db: sqlite
+        #   libuv: 'uv'
+        #   os: ['freebsd', 'libuv', 'php84']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['freebsd', 'nouv', 'php84']
+        #   php: system
+        # - db: sqlite
+        #   libuv: 'ev'
+        #   os: ['freebsd', 'libev', 'php84']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['linux', 'nouv', 'ppc64', 'php83']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['linux', 'nouv', 'ppc64le', 'php84']
+        #   php: system
+        # Windows and macOS only run with SQLite. macOS only runs for tags: its runners
+        # are often not available, and GitHub then fails the whole run
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"db":"sqlite","libuv":"","os":"windows-latest","php":"auto"},{"db":"sqlite","libuv":"uv","os":"windows-latest","php":"auto"}',
+            startsWith(github.ref, 'refs/tags/') && ',{"db":"sqlite","libuv":"","os":"macos-latest","php":"auto"},{"db":"sqlite","libuv":"uv","os":"macos-latest","php":"auto"}' || ''
+          )) }}
 
     name: "Run tests on ${{ join(matrix.os, '+') }} (db: ${{ matrix.db }}, event loop: ${{ (matrix.libuv == '') && 'none' || matrix.libuv }})"
     runs-on: ${{ matrix.os }}

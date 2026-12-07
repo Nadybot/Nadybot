@@ -8,7 +8,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS only runs for tags: its runners are often not available, and GitHub then
+        # fails the whole run
+        os: ${{ fromJSON(startsWith(github.ref, 'refs/tags/') && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
         php: [8.3, 8.4]
         from: [null, budabot4.db, nadybot5.0.0.db]
 
