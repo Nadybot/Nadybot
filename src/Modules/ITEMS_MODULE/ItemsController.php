@@ -320,7 +320,9 @@ class ItemsController extends ModuleInstance {
 			return true;
 		});
 
-		$groups = $data->groupByInt('group_id');
+		$groups = $data
+			->filter(static fn (ItemSearchResult $item): bool => isset($item->group_id))
+			->groupByInt('group_id');
 
 		/** @var array<int,bool> */
 		$groupsProcessed = [];
