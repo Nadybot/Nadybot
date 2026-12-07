@@ -486,10 +486,6 @@ class CommandManager implements MessageEmitter {
 
 	/** Get command config for a command */
 	public function get(string $command, ?string $permissionSet=null): ?CmdCfg {
-		$subCmd = $this->subcommandManager->subcommands[$command][$permissionSet]??null;
-		if (isset($subCmd)) {
-			return $subCmd;
-		}
 		$query = $this->db->table(CmdCfg::getTable())
 			->where('cmd', strtolower($command));
 
