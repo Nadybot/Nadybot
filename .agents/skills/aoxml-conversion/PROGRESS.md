@@ -103,7 +103,6 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
 - [ ] `PVP_MODULE` — furthest along of the partial ones: 7 files on `B::`, 6 still
       emitting BBML (GasInfo, TrackerArgumentParser, LandController, SiteTrackerController,
       AttacksController, NotumWarsController)
-- [ ] `AI_MODULE` — 4 BBML files, no builder imports yet
 - [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68); the
       `removeUser()` caller in RaidController was already brought onto `Markup::plain()` in
       the PRIVATE_CHANNEL round
@@ -113,7 +112,12 @@ reply-infrastructure type hints, not conversion signals.
 
 ## Deferred
 
-_Nothing known yet. Seed entries as: module — reason — what would unblock it._
+_Seed entries as: module — reason — what would unblock it._
+
+- AI_MODULE — the AI answers in Markdown, which `Botml` turns into a BBML string; importing
+  Markdown into AoXML belongs into AOMarkup (decision 2026-12-07), whose `MarkdownImporter`
+  is still a stub — unblocked when aomarkup-87 has built it (requested 2026-12-07); then
+  `Botml` goes away and only the summary/window/footer handling stays in the module.
 
 ## Decisions
 
