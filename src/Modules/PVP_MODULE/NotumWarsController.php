@@ -11,6 +11,7 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
 	Attributes\Parameter\StrChoice,
+	BotRunner,
 	CmdContext,
 	Collection,
 	Config\BotConfig,
@@ -133,6 +134,12 @@ class NotumWarsController extends ModuleInstance {
 		201 => 6,
 		226 => 7,
 	];
+
+	/** Fixed attack history for test runs, so the tests don't depend on the live tower wars */
+	private const string TEST_ATTACKS_URL = 'https://confs.nadybot.org/attacks.json';
+
+	/** Fixed victory history for test runs, so the tests don't depend on the live tower wars */
+	private const string TEST_OUTCOMES_URL = 'https://confs.nadybot.org/outcomes.json';
 
 	/** URL of the tower attack history API */
 	#[NCA\Setting\Text(accessLevel: AccessLevel::Admin)]
@@ -481,18 +488,19 @@ class NotumWarsController extends ModuleInstance {
 	/** Load all attacks from the API */
 	#[NCA\HandlesEvent]
 	public function initAttacksFromApi(?ConnectEvent $event=null): void {
-		if (!$this->supportsTowerAPI($this->config->main->dimension)) {
+		$testRun = BotRunner::getArguments()->testRun;
+		if (!$testRun && !$this->supportsTowerAPI($this->config->main->dimension)) {
 			return;
 		}
-
-		/** @var ?int */
-		$maxTS = $this->db->table(DBTowerAttack::getTable())->max('timestamp');
 		$client = $this->http->build();
-		$uri = $this->towerAttacksApiUrl;
-		if (!isset($maxTS)) {
-			$maxTS = time() - 31*3_600*24;
+		if ($testRun) {
+			$uri = self::TEST_ATTACKS_URL;
+		} else {
+			/** @var ?int */
+			$maxTS = $this->db->table(DBTowerAttack::getTable())->max('timestamp');
+			$maxTS ??= time() - 31*3_600*24;
+			$uri = $this->towerAttacksApiUrl . '?' . http_build_query(['since' => $maxTS+1]);
 		}
-		$uri .= '?' . http_build_query(['since' => $maxTS+1]);
 
 		$response = $client->request(new Request($uri));
 		if ($response->getStatus() !== 200) {
@@ -548,18 +556,19 @@ class NotumWarsController extends ModuleInstance {
 	/** Load all tower outcomes from the API */
 	#[NCA\HandlesEvent]
 	public function initOutcomesFromApi(?ConnectEvent $event=null): void {
-		if (!$this->supportsTowerAPI($this->config->main->dimension)) {
+		$testRun = BotRunner::getArguments()->testRun;
+		if (!$testRun && !$this->supportsTowerAPI($this->config->main->dimension)) {
 			return;
 		}
-
-		/** @var ?int */
-		$maxTS = $this->db->table(DBOutcome::getTable())->max('timestamp');
 		$client = $this->http->build();
-		$uri = $this->towerOutcomesApiUrl;
-		if (!isset($maxTS)) {
-			$maxTS = time() - 31*3_600*24;
+		if ($testRun) {
+			$uri = self::TEST_OUTCOMES_URL;
+		} else {
+			/** @var ?int */
+			$maxTS = $this->db->table(DBOutcome::getTable())->max('timestamp');
+			$maxTS ??= time() - 31*3_600*24;
+			$uri = $this->towerOutcomesApiUrl . '?' . http_build_query(['since' => $maxTS+1]);
 		}
-		$uri .= '?' . http_build_query(['since' => $maxTS+1]);
 
 		$response = $client->request(new Request($uri));
 		if ($response->getStatus() !== 200) {

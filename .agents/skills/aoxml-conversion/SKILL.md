@@ -135,7 +135,8 @@ instead.
   assertions usually keep matching through a string→content conversion. Run the module's
   tests exactly as the `module-tests` skill describes, then `composer test` (phpstan
   needs `-d memory_limit=2G`, psalm `--threads=1`).
-- Keep the full-suite baseline in mind (8 pre-existing PVP tracker failures).
+- The full suite has no known failures: test runs load the PVP attack and victory history
+  from fixed dummy data, so every failure is a real one.
 
 ## Pitfalls that cost time
 
