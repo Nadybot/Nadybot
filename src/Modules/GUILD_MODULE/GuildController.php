@@ -837,7 +837,9 @@ class GuildController extends ModuleInstance {
 
 		$groups = [
 			'breed' => $members->sortBy('breed')->groupByString('breed'),
-			'profession' => $members->sortBy('profession')->groupByString('profession'),
+			'profession' => $members
+				->sortUsing(static fn (Player $p): string => $p->profession->value ?? '')
+				->groupByString('profession'),
 			'gender' => $members->sortBy('gender')->groupByString('gender'),
 			'title level' => $members->sortBy('level')->groupByString(
 				static fn (Player $p): string => 'TL ' . TitleLevel::fromLevel($p->level ?? 1)->value
