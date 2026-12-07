@@ -4,7 +4,7 @@ namespace Nadybot\Tests\Core;
 
 use AO\Markup\{Build as B, Document};
 use AO\Markup\Context\RenderContext;
-use AO\Markup\Export\NativeRenderer;
+use AO\Markup\Export\{ContentRenderer, NativeRenderer};
 use AO\Markup\Node\{Node, Preformatted, Text};
 use AO\Markup\Widget\{AsWidget, ExpansionContext, Widget, WidgetNode};
 use Nadybot\Core\{Blob, Markup};
@@ -130,6 +130,19 @@ class MarkupTest extends TestCase {
 	}
 
 	// ─── native renderers ───────────────────────────────────────
+
+	#[Test]
+	public function discordFrameKeepsItemLinksAndEmphasis(): void {
+		$markup = $this->createMarkup(self::SETTINGS);
+		$markup->registerNativeRenderer(new FrameDiscordRenderer(), NativeRendererFormat::Discord);
+		$content = $markup->discord(Frame::of(B::strong('2×'), ' ', B::item(275_909, 275_909, 1, 'Gelatinous Lump')))[0]['content'];
+		$this->assertSame(
+			FrameDiscordRenderer::RULE . "\n"
+				. '**2×** [Gelatinous Lump](https://auno.org/ao/db.php?id=275909&ql=1)' . "\n"
+				. FrameDiscordRenderer::RULE,
+			$content
+		);
+	}
 
 	#[Test]
 	public function discordRendersARegisteredWidgetNatively(): void {
@@ -421,7 +434,7 @@ final class TestFrameRendererA implements NativeRenderer {
 		return Frame::class;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		return 'frame-renderer-a';
 	}
 }
@@ -432,7 +445,7 @@ final class TestFrameRendererB implements NativeRenderer {
 		return Frame::class;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		return 'frame-renderer-b';
 	}
 }
@@ -443,7 +456,7 @@ final class TestFrameHtmlRenderer implements NativeRenderer {
 		return Frame::class;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		return 'frame-renderer-html';
 	}
 }
@@ -468,7 +481,7 @@ final class AutoTestRenderer implements NativeRenderer {
 		return AutoTestWidget::class;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		return 'auto-test-renderer';
 	}
 }

@@ -3,8 +3,7 @@
 namespace Nadybot\Core\Markup\Widgets;
 
 use AO\Markup\Context\RenderContext;
-use AO\Markup\Export\Discord\Markdown;
-use AO\Markup\Export\{NativeRenderer, TextContent};
+use AO\Markup\Export\{ContentRenderer, NativeRenderer};
 use AO\Markup\Widget\WidgetNode;
 use Nadybot\Core\Markup\{AsNativeRenderer, NativeRendererFormat};
 
@@ -14,8 +13,8 @@ use Nadybot\Core\Markup\{AsNativeRenderer, NativeRendererFormat};
  * The fallback's rule lines are 70 characters and yellow, aligned for the game's
  * font. Discord's proportional font makes them wrap and look ragged, so Discord
  * gets one short rule line instead, like DiscordRenderer's own one. The framed
- * content is the plain text of its children: the fallback's indentation would be
- * collapsed by Discord anyway.
+ * content is rendered as Discord Markdown, with its item links and emphasis, but
+ * without the fallback's indentation, which Discord would collapse anyway.
  *
  * @implements NativeRenderer<Frame>
  */
@@ -28,9 +27,9 @@ final class FrameDiscordRenderer implements NativeRenderer {
 		return Frame::class;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		return self::RULE . "\n"
-			. Markdown::escape(TextContent::of(...$node->children)) . "\n"
+			. $content->inline(...$node->children) . "\n"
 			. self::RULE;
 	}
 }
