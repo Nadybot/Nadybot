@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\GUILD_MODULE;
 
+use AO\Markup\Build as B;
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -13,7 +15,6 @@ use Nadybot\Core\{
 	Modules\PLAYER_LOOKUP\Guild,
 	Modules\PLAYER_LOOKUP\GuildManager,
 	MyOrg,
-	Text,
 	Types\AccessLevel,
 	Types\AccessLevelProvider,
 	Types\CommandReply,
@@ -99,7 +100,7 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 	#[NCA\Help\Group('org-ranks')]
 	public function maprankListCommand(CmdContext $context): void {
 		if (!$this->guildController->isGuildBot()) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 		$org = $this->guildManager->byId($this->config->orgId??0, null, false);
@@ -108,7 +109,7 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 
 	public function displayRankMappings(?Guild $guild, CmdContext $context): void {
 		if (!isset($guild)) {
-			$context->reply('Unable to find information about organization. Maybe PORK is down.');
+			$context->reply(B::error('Unable to find information about organization. Maybe PORK is down.'));
 			return;
 		}
 		$maps = $this->getMappings();
@@ -127,21 +128,22 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 		);
 		$ranks = $guild->governing_form->getOrgRanks();
 		if ($maps->isEmpty()) {
-			$context->reply('There are currently no org rank to bot rank mappings defined.');
+			$context->reply(B::text('There are currently no org rank to bot rank mappings defined.'));
 			return;
 		}
-		$blob = "<header2>Mapped ranks<end>\n";
+		$table = B::table();
 		foreach ($ranks as $rank => $rankName) {
 			$accessLevel = $this->getEffectiveAccessLevel($rank);
-			$blob .= '<tab>'.
-				"{$rank} - {$rankName}: <highlight>{$accessLevel->displayName()}<end>";
-			if (isset($mapKeys[$rank])) {
-				$blob .= ' [' . Text::makeChatcmd('remove', "/tell <myname> maprank del {$rank}") . ']';
-			}
-			$blob .= "\n";
+			$table->addRow(
+				B::td($rank, align: Align::Right),
+				$rankName,
+				B::strong($accessLevel->displayName()),
+				isset($mapKeys[$rank]) ? B::text('[', B::cmd("maprank del {$rank}", 'remove'), ']') : null,
+			);
 		}
-		$msg = Text::makeBlob("Defined mappings ({$maps->count()})", $blob);
-		$context->reply($msg);
+		$window = B::window("Defined mappings ({$maps->count()})")
+			->add(B::section('Mapped ranks', $table));
+		$context->reply($window->asDocument());
 	}
 
 	/** Give &lt;access level&gt; rights to every org member rank &lt;rank id&gt; or higher */
@@ -165,7 +167,7 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 		#[NCA\Parameter\WordStr] string $accessLevel
 	): void {
 		if (!$this->guildController->isGuildBot()) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 		$org = $this->guildManager->byId($this->config->orgId??0, null, false);
@@ -174,31 +176,35 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 
 	public function setRankMapping(?Guild $guild, int $rank, string $accessLevel, string $sender, CommandReply $sendto): void {
 		if (!isset($guild)) {
-			$sendto->reply("This org's governing form cannot be determined.");
+			$sendto->reply(B::error("This org's governing form cannot be determined."));
 			return;
 		}
 		$ranks = $guild->governing_form->getOrgRanks();
 		$alEnum = AccessLevel::tryFromName($accessLevel);
 		if (!isset($alEnum)) {
-			$sendto->reply(
-				"<highlight>{$alEnum}<end> is not a valid access level. ".
-				"Please use the short form like 'admin', 'mod' or 'rl'."
-			);
+			$sendto->reply(B::formatError(
+				"<kbd>{level}</kbd> is not a valid access level. Please use the short form like 'admin', 'mod' or 'rl'.",
+				level: $accessLevel,
+			));
 			return;
 		}
 		$senderAL = $this->accessManager->getAccessLevelForCharacter($sender);
 		$senderHasHigherAL = $senderAL->higherThan($alEnum);
 		if ($senderAL !== AccessLevel::Superadmin && !$senderHasHigherAL) {
-			$sendto->reply('You can only manage access levels below your own.');
+			$sendto->reply(B::error('You can only manage access levels below your own.'));
 			return;
 		}
 		if (!isset($ranks[$rank])) {
-			$sendto->reply("{$guild->governing_form->value} doesn't have a rank #{$rank}.");
+			$sendto->reply(B::formatError(
+				"{form} doesn't have a rank <kbd>#{rank}</kbd>.",
+				form: $guild->governing_form->value,
+				rank: $rank,
+			));
 			return;
 		}
 		$currentEAL = $this->getEffectiveAccessLevel($rank);
 		if ($alEnum->lowerThan($currentEAL)) {
-			$sendto->reply('You cannot assign declining access levels.');
+			$sendto->reply(B::error('You cannot assign declining access levels.'));
 			return;
 		}
 		$alName = $alEnum->displayName();
@@ -217,7 +223,11 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 			->where('min_rank', $rankMapping->min_rank)
 			->firstObj(OrgRankMapping::class);
 		if (isset($alEntry, $rankEntry)) {
-			$sendto->reply("You have already assigned rank mapping for both {$alName} and {$rankName}.");
+			$sendto->reply(B::formatError(
+				'You have already assigned rank mapping for both <strong>{al}</strong> and <strong>{rank}</strong>.',
+				al: $alName,
+				rank: $rankName,
+			));
 			return;
 		}
 		if (isset($alEntry)) {
@@ -227,7 +237,11 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 		} else {
 			$this->db->insert($rankMapping);
 		}
-		$sendto->reply("Every <highlight>{$rankName}<end> or higher will now be mapped to <highlight>{$alName}<end>.");
+		$sendto->reply(B::formatSuccess(
+			'Every <strong>{rank}</strong> or higher will now be mapped to <strong>{al}</strong>.',
+			rank: $rankName,
+			al: $alName,
+		));
 	}
 
 	/** Remove the special rights for an org rank */
@@ -239,7 +253,7 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 		int $rankId
 	): void {
 		if (!$this->guildController->isGuildBot()) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 		$org = $this->guildManager->byId($this->config->orgId??0, null, false);
@@ -248,12 +262,16 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 
 	public function delRankMapping(?Guild $guild, int $rank, string $sender, CmdContext $context): void {
 		if (!isset($guild)) {
-			$context->reply("This org's governing form cannot be determined.");
+			$context->reply(B::error("This org's governing form cannot be determined."));
 			return;
 		}
 		$ranks = $guild->governing_form->getOrgRanks();
 		if (!isset($ranks[$rank])) {
-			$context->reply("{$guild->governing_form->value} doesn't have a rank #{$rank}.");
+			$context->reply(B::formatError(
+				"{form} doesn't have a rank <kbd>#{rank}</kbd>.",
+				form: $guild->governing_form->value,
+				rank: $rank,
+			));
 			return;
 		}
 
@@ -261,23 +279,26 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 			->where('min_rank', $rank)
 			->firstObj(OrgRankMapping::class);
 		if (!isset($oldEntry)) {
-			$context->reply("You haven't defined any access level for <highlight>{$ranks[$rank]}<end>.");
+			$context->reply(B::formatError(
+				"You haven't defined any access level for <strong>{rank}</strong>.",
+				rank: $ranks[$rank],
+			));
 			return;
 		}
 		$senderAL = $this->accessManager->getAccessLevelForCharacter($sender);
 		$senderHasHigherAL = $senderAL->higherThan($oldEntry->access_level);
 		if ($senderAL !== AccessLevel::Superadmin && !$senderHasHigherAL) {
-			$context->reply('You can only manage access levels below your own.');
+			$context->reply(B::error('You can only manage access levels below your own.'));
 			return;
 		}
 		$this->db->table(OrgRankMapping::getTable())
 			->where('min_rank', $rank)
 			->delete();
-		$context->reply(
-			"The access level mapping <highlight>{$ranks[$rank]}<end> to ".
-			"<highlight>{$oldEntry->access_level->displayName()}<end> ".
-			'was deleted successfully.'
-		);
+		$context->reply(B::formatSuccess(
+			'The access level mapping <strong>{rank}</strong> to <strong>{al}</strong> was deleted successfully.',
+			rank: $ranks[$rank],
+			al: $oldEntry->access_level->displayName(),
+		));
 	}
 
 	/** Get a list of all your org's ranks */
@@ -285,7 +306,7 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 	#[NCA\Help\Group('org-ranks')]
 	public function ranksCommand(CmdContext $context): void {
 		if (!$this->guildController->isGuildBot()) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 		$org = $this->guildManager->byId($this->config->orgId??0, null, false);
@@ -294,19 +315,16 @@ class GuildRankController extends ModuleInstance implements AccessLevelProvider 
 
 	public function displayGuildRanks(?Guild $guild, CommandReply $sendto): void {
 		if (!isset($guild)) {
-			$sendto->reply("This org's governing form cannot be determined.");
+			$sendto->reply(B::error("This org's governing form cannot be determined."));
 			return;
 		}
 		$ranks = $guild->governing_form->getOrgRanks();
-		$blob = "<header2>Org ranks of {$guild->governing_form->value}<end>\n";
+		$list = B::dl();
 		foreach ($ranks as $id => $name) {
-			$blob .= "<tab>{$id}: <highlight>{$name}<end>\n";
+			$list->addField((string)$id, $name);
 		}
-		$msg = Text::makeBlob(
-			"Ranks of {$guild->governing_form->value} (" . count($ranks) . ')',
-			$blob,
-			$guild->governing_form->value,
-		);
-		$sendto->reply($msg);
+		$window = B::window("Ranks of {$guild->governing_form->value} (" . count($ranks) . ')')
+			->add(B::section("Org ranks of {$guild->governing_form->value}", $list));
+		$sendto->reply($window->asDocument());
 	}
 }

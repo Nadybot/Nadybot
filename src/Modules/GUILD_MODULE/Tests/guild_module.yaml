@@ -1,5 +1,6 @@
 ---
 name: Guild Module
+format: aoxml
 condition: orgbot
 groups:
 
@@ -57,14 +58,14 @@ groups:
       - command: orghistory
         name: Kicking and inviting should both show in !orghistory
         expect:
-          - kicked <highlight>Regolus<end>
-          - invited <highlight>Regolus<end>
+          - kicked <strong>Regolus</strong>
+          - invited <strong>Regolus</strong>
       - command: orghistory Regolus
         name: We can even limit the history to that char
         expect:
           - Org History for Regolus
-          - kicked <highlight>Regolus<end>
-          - invited <highlight>Regolus<end>
+          - kicked <strong>Regolus</strong>
+          - invited <strong>Regolus</strong>
       - command: orghistory 999999
         name: '!orghistory has paging'
         expect: No org history has been recorded
@@ -135,7 +136,7 @@ groups:
       - command: orgstats
         name: Get statistrics about our org
         expect:
-          - '<highlight>Faction<end>: <(omni|clan|neutral)>'
+          - '<dt>Faction</dt><dd><(omni|clan|neutral)>'
           - Numbers by breed
           - Numbers by profession
 
@@ -143,7 +144,7 @@ groups:
     tests:
       - command: checkaccess Regolus
         name: Check our dummy has no access on this bot
-        expect: <highlight>all<end>
+        expect: <strong>all</strong>
       - command: notify rem Regolus
         name: Try to remove them from the org member list, which shouldn't work
         expect: has already been removed
@@ -155,13 +156,13 @@ groups:
         expect: is already on the Notify list
       - command: checkaccess Regolus
         name: Check our dummy now has "guild" access
-        expect: <highlight>guild<end>
+        expect: <strong>guild</strong>
       - command: notify rem Regolus
         name: Remove them from temporary member
         expect: Removed.*from the Notify list.
       - command: checkaccess Regolus
         name: Finally, check our dummy has no access on this bot anymore
-        expect: <highlight>all<end>
+        expect: <strong>all</strong>
 
   - name: Org ranks
     tests:

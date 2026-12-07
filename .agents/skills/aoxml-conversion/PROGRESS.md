@@ -75,6 +75,15 @@ three are true.
       carries `list<Content>` sections for the logon tell; stored wish items go through
       `Markup::inlineBbml()` (dual parse, old quoted itemrefs unquoted first); tests
       `format: aoxml`, 51/51 pass, unit tests for `amountPrefix()`/`fulfilmentText()`.
+- [x] GUILD_MODULE — lastseen/recentseen/inactivemem as windows with lists, `orghistory` as
+      `<ol>` (paged with `start`, see decision), `ranks` as a `<dl>`, `maprank` and the
+      orgstats numbers as tables with a right-aligned first column (like PRIVATE_CHANNEL's
+      org stats), orgstats rendering moved into `GuildController::orgStats()`; refusals and
+      confirmations `formatError`/`formatSuccess` with `<kbd>` for typed names; fixed the old
+      `maprank … to <invalid>` reply that echoed the null enum instead of the input. Tests
+      `format: aoxml`, but the YAML is `condition: orgbot` and is skipped locally (the test
+      character is in no org, the org id only comes from a real org) — CI runs it; the
+      org-only output is covered by unit tests in `tests/Modules/GUILD_MODULE/`.
 
 ## In progress
 
@@ -85,7 +94,6 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       AttacksController, NotumWarsController)
 - [ ] `AI_MODULE` — 4 BBML files, no builder imports yet
 - [ ] `BASIC_CHAT_MODULE` — 6 BBML files
-- [ ] `GUILD_MODULE` — 4 BBML files
 - [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68); the
       `removeUser()` caller in RaidController was already brought onto `Markup::plain()` in
       the PRIVATE_CHANNEL round
@@ -101,6 +109,9 @@ _Nothing known yet. Seed entries as: module — reason — what would unblock it
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 
+- 2026-12-07 (GUILD) — A paged log keeps its numbering across pages: `B::ol($offset + 1)`.
+  Alternating highlight of whole entries (old `recentseen` zebra stripes) is layout and is
+  dropped; list items separate the entries now.
 - 2026-12-07 (BANK) — Sub-rows that belong to one row (the fulfilments of a wish, old
   `<tab><tab><grey>…`) are a nested `<ul>` inside that row's `<li>`
   (`B::li(B::p($line))->add($nestedList)`), not extra lines in the item and not an

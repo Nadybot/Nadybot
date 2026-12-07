@@ -2,7 +2,8 @@
 
 namespace Nadybot\Modules\GUILD_MODULE;
 
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Node\Align;
 use AO\Utils;
 use Nadybot\Core\{
 	AccessManager,
@@ -38,11 +39,9 @@ use Nadybot\Core\{
 	Routing\Source,
 	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\SettingMode,
 	Types\TitleLevel,
-	Util,
 };
 use Nadybot\Core\SettingHandlers\ColorSettingHandler;
 use Nadybot\Core\Types\TemplateFormat;
@@ -208,12 +207,12 @@ class GuildController extends ModuleInstance {
 	public function logonMessageShowCommand(CmdContext $context): void {
 		$logonMessage = $this->preferences->get($context->char->name, 'logon_msg');
 
-		if ($logonMessage === null || $logonMessage === '') {
-			$msg = 'Your logon message has not been set.';
-		} else {
-			$msg = "{$context->char->name} logon: {$logonMessage}";
+		$message = $this->userMessage($logonMessage);
+		if ($message === null) {
+			$context->reply(B::text('Your logon message has not been set.'));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(B::text("{$context->char->name} logon: ", $message));
 	}
 
 	/** Set your new logon message. 'clear' to remove it */
@@ -221,14 +220,15 @@ class GuildController extends ModuleInstance {
 	public function logonMessageSetCommand(CmdContext $context, string $logonMessage): void {
 		if ($logonMessage === 'clear') {
 			$this->preferences->save($context->char->name, 'logon_msg', '');
-			$msg = 'Your logon message has been cleared.';
+			$msg = B::success('Your logon message has been cleared.');
 		} elseif (strlen($logonMessage) <= $this->maxLogonMsgSize) {
 			$this->preferences->save($context->char->name, 'logon_msg', $logonMessage);
-			$msg = 'Your logon message has been set.';
+			$msg = B::success('Your logon message has been set.');
 		} else {
-			$msg = 'Your logon message is too large. '.
-				'Your logon message may contain a maximum of '.
-				"{$this->maxLogonMsgSize} characters.";
+			$msg = B::formatError(
+				'Your logon message is too large. Your logon message may contain a maximum of <strong>{max}</strong> characters.',
+				max: $this->maxLogonMsgSize,
+			);
 		}
 		$context->reply($msg);
 	}
@@ -238,12 +238,12 @@ class GuildController extends ModuleInstance {
 	public function logoffMessageShowCommand(CmdContext $context): void {
 		$logoffMessage = $this->preferences->get($context->char->name, 'logoff_msg');
 
-		if ($logoffMessage === null || $logoffMessage === '') {
-			$msg = 'Your logoff message has not been set.';
-		} else {
-			$msg = "{$context->char->name} logoff: {$logoffMessage}";
+		$message = $this->userMessage($logoffMessage);
+		if ($message === null) {
+			$context->reply(B::text('Your logoff message has not been set.'));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(B::text("{$context->char->name} logoff: ", $message));
 	}
 
 	/** Set your new logoff message. 'clear' to remove it */
@@ -251,14 +251,15 @@ class GuildController extends ModuleInstance {
 	public function logoffMessageSetCommand(CmdContext $context, string $logoffMessage): void {
 		if ($logoffMessage === 'clear') {
 			$this->preferences->save($context->char->name, 'logoff_msg', '');
-			$msg = 'Your logoff message has been cleared.';
+			$msg = B::success('Your logoff message has been cleared.');
 		} elseif (strlen($logoffMessage) <= $this->maxLogoffMsgSize) {
 			$this->preferences->save($context->char->name, 'logoff_msg', $logoffMessage);
-			$msg = 'Your logoff message has been set.';
+			$msg = B::success('Your logoff message has been set.');
 		} else {
-			$msg = 'Your logoff message is too large. '.
-				'Your logoff message may contain a maximum of '.
-				"{$this->maxLogoffMsgSize} characters.";
+			$msg = B::formatError(
+				'Your logoff message is too large. Your logoff message may contain a maximum of <strong>{max}</strong> characters.',
+				max: $this->maxLogoffMsgSize,
+			);
 		}
 		$context->reply($msg);
 	}
@@ -268,16 +269,15 @@ class GuildController extends ModuleInstance {
 	public function lastSeenCommand(CmdContext $context, PCharacter $name): void {
 		$uid = $this->chatBot->getUid($name());
 		if ($uid === null) {
-			$msg = "Character <highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name()));
 			return;
 		}
 		$altInfo = $this->altsController->getAltInfo($name());
 		$onlineAlts = $altInfo->getOnlineAlts();
 
-		$blob = '';
+		$list = B::ul();
 		foreach ($onlineAlts as $onlineAlt) {
-			$blob .= "<highlight>{$onlineAlt}<end> is currently online.\n";
+			$list->addItem(B::strong($onlineAlt), ' is currently online.');
 		}
 
 		$alts = $altInfo->getAllAlts();
@@ -293,18 +293,17 @@ class GuildController extends ModuleInstance {
 				// skip
 				continue;
 			} elseif (!isset($row->logged_off) || $row->logged_off === 0) {
-				$blob .= "<highlight>{$row->name}<end> has never logged on.\n";
+				$list->addItem(B::strong($row->name), ' has never logged on.');
 			} else {
-				$blob .= "<highlight>{$row->name}<end> last seen at " . Util::date($row->logged_off) . ".\n";
+				$list->addItem(B::strong($row->name), ' last seen at ', B::datetime($row->logged_off), '.');
 			}
 		}
 
-		$msg = "Character <highlight>{$name}<end> is not a member of the org.";
-		if ($data->count() !== 0) {
-			$msg = Text::makeBlob("Last Seen Info for {$altInfo->main}", $blob);
+		if ($data->count() === 0) {
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> is not a member of the org.', name: $name()));
+			return;
 		}
-
-		$context->reply($msg);
+		$context->reply(B::window("Last Seen Info for {$altInfo->main}")->add($list)->asDocument());
 	}
 
 	/**
@@ -319,18 +318,17 @@ class GuildController extends ModuleInstance {
 	)]
 	public function recentSeenCommand(CmdContext $context, PDuration $duration): void {
 		if (!$this->isGuildBot()) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 
 		$time = $duration->toSecs();
 		if ($time < 1) {
-			$msg = 'You must enter a valid time parameter.';
-			$context->reply($msg);
+			$context->reply(B::error('You must enter a valid time parameter.'));
 			return;
 		}
 
-		$timeString = Util::unixtimeToReadable($time, false);
+		$duration = $time;
 		$time = time() - $time;
 
 		$members = $this->db->table(OrgMember::getTable())
@@ -348,16 +346,14 @@ class GuildController extends ModuleInstance {
 			});
 
 		if ($members->count() === 0) {
-			$context->reply('No members recorded.');
+			$context->reply(B::text('No members recorded.'));
 			return;
 		}
 
 		$members = $members->groupByString('main');
 
 		$numRecentCount = 0;
-		$highlight = false;
-
-		$blob = "Org members who have logged off within the last <highlight>{$timeString}<end>.\n\n";
+		$list = B::ul();
 
 		$prevToon = '';
 		foreach ($members as $main => $memberAlts) {
@@ -368,23 +364,25 @@ class GuildController extends ModuleInstance {
 			}
 			$prevToon = $member->main;
 			$numRecentCount++;
-			$alts = Text::makeChatcmd('alts', "/tell <myname> alts {$member->main}");
-			$logged = $member->logged_off??time();
-			$lastToon = $member->name;
-
-			$character = "<pagebreak><highlight>{$member->main}<end> [{$alts}]\n".
-				"<tab>Last seen as {$lastToon} on ".
-				Util::date($logged) . "\n\n";
-			if ($highlight === true) {
-				$blob .= "<highlight>{$character}<end>";
-				$highlight = false;
-			} else {
-				$blob .= $character;
-				$highlight = true;
-			}
+			$list->addItem(
+				B::strong($member->main),
+				' [',
+				B::cmd("alts {$member->main}", 'alts'),
+				']',
+				B::br(),
+				"Last seen as {$member->name} on ",
+				B::datetime($member->logged_off ?? time()),
+			);
 		}
-		$msg = Text::makeBlob("{$numRecentCount} recently seen org members", $blob);
-		$context->reply($msg);
+		$window = B::window("{$numRecentCount} recently seen org members")->add(
+			B::p(
+				'Org members who have logged off within the last ',
+				B::strong(B::duration($duration)),
+				'.',
+			),
+			$list,
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -402,8 +400,7 @@ class GuildController extends ModuleInstance {
 		$uid = $this->chatBot->getUid($name);
 
 		if ($uid === null) {
-			$msg = "<highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		}
 
@@ -413,8 +410,7 @@ class GuildController extends ModuleInstance {
 			->pluckStrings('mode')->first();
 
 		if ($mode !== null && $mode !== 'del') {
-			$msg = "<highlight>{$name}<end> is already on the Notify list.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is already on the Notify list.', name: $name));
 			return;
 		}
 		$this->db->upsert(new OrgMember(
@@ -433,7 +429,7 @@ class GuildController extends ModuleInstance {
 		}
 		$this->buddylistManager->addName($name, 'org');
 		$this->myOrg->setMemberLevel($name, 6);
-		$msg = "<highlight>{$name}<end> has been added to the Notify list.";
+		$msg = B::formatSuccess('<kbd>{name}</kbd> has been added to the Notify list.', name: $name);
 
 		$context->reply($msg);
 	}
@@ -449,8 +445,7 @@ class GuildController extends ModuleInstance {
 		$uid = $this->chatBot->getUid($name);
 
 		if ($uid === null) {
-			$msg = "<highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		}
 
@@ -460,9 +455,9 @@ class GuildController extends ModuleInstance {
 			->pluckStrings('mode')->first();
 
 		if ($mode === null) {
-			$msg = "<highlight>{$name}<end> is not on the guild roster.";
+			$msg = B::formatError('<kbd>{name}</kbd> is not on the guild roster.', name: $name);
 		} elseif ($mode === 'del') {
-			$msg = "<highlight>{$name}<end> has already been removed from the Notify list.";
+			$msg = B::formatError('<kbd>{name}</kbd> has already been removed from the Notify list.', name: $name);
 		} else {
 			$this->db->table(OrgMember::getTable())
 				->where('name', $name)
@@ -470,7 +465,7 @@ class GuildController extends ModuleInstance {
 			$this->delMemberFromOnline($name);
 			$this->buddylistManager->remove($name, 'org');
 			$this->myOrg->delMember($name);
-			$msg = "Removed <highlight>{$name}<end> from the Notify list.";
+			$msg = B::formatSuccess('Removed <kbd>{name}</kbd> from the Notify list.', name: $name);
 		}
 
 		$context->reply($msg);
@@ -480,15 +475,14 @@ class GuildController extends ModuleInstance {
 	#[NCA\HandlesCommand('updateorg')]
 	#[NCA\Untestable]
 	public function updateorgCommand(CmdContext $context): void {
-		$context->reply('Starting Roster update');
+		$context->reply(B::text('Starting Roster update'));
 		try {
 			$this->updateMyOrgRoster(true);
 		} catch (Throwable $e) {
-			$context->reply('There was an error during the roster update: '.
-				$e->getMessage());
+			$context->reply(B::error('There was an error during the roster update: ', $e->getMessage()));
 			return;
 		}
-		$context->reply('Finished Roster update');
+		$context->reply(B::success('Finished Roster update'));
 	}
 
 	public function updateMyOrgRoster(bool $forceUpdate=false): void {
@@ -521,7 +515,7 @@ class GuildController extends ModuleInstance {
 		#[NCA\Parameter\Str('online')] ?string $onlineOnly,
 	): void {
 		if (!$this->isGuildBot() || !isset($this->config->orgId)) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 
@@ -531,7 +525,7 @@ class GuildController extends ModuleInstance {
 			->select('p.*')
 			->asObj(Player::class);
 		if ($members->isEmpty()) {
-			$context->reply("I don't have data for any of our fellow org members.");
+			$context->reply(B::text("I don't have data for any of our fellow org members."));
 			return;
 		}
 		if (isset($onlineOnly)) {
@@ -539,53 +533,14 @@ class GuildController extends ModuleInstance {
 				return $this->buddylistManager->isOnline($player->name) ?? false;
 			});
 			if ($members->isEmpty()) {
-				$context->reply("There's no one online but me right now.");
+				$context->reply(B::text("There's no one online but me right now."));
 				return;
 			}
 		}
 
-		/** @param Collection<int,Player> $players */
-		$statsFunc = static function (Collection $players, string $key) use ($members): string {
-			/** @var Collection<array-key, Player> $players */
-			$count = $players->count();
-			$percentage = Text::alignNumber(
-				(int)round($count * 100 / $members->count(), 0),
-				3
-			);
-			return "\n<tab>{$percentage} % <highlight>{$key}<end>: {$count} ".
-				Text::pluralize('member', $count).
-				', level ' . (int)$players->min('level') . ' / <highlight>'.
-				round($players->avg('level') ?? 0, 0) . '<end> / '.
-				(int)$players->max('level');
-		};
-		$tlFunc = static function (Player $p): string {
-			return 'TL ' . TitleLevel::fromLevel($p->level ?? 1)->value;
-		};
-
-		$blob = '<header2>' . ($org->orgname ?? $this->config->general->orgName) . "<end>\n";
-		if (isset($org)) {
-			$blob .= '<tab><highlight>Faction<end>: ' . $org->orgside->inColor() . "\n".
-			"<tab><highlight>Government<end>: {$org->governing_form->value}\n";
-		}
-
-		$blob .= '<tab><highlight>Members<end>: ' . $members->count() . "\n".
-			'<tab><highlight>Min level<end>: ' . (string)$members->min('level') . "\n".
-			'<tab><highlight>Avg level<end>: ' . round($members->avg('level') ?? 0, 0) . "\n".
-			'<tab><highlight>Max level<end>: ' . (string)$members->max('level') . "\n\n".
-			'<header2>Numbers by breed<end>'.
-			$members->sortBy('breed')->groupByString('breed')
-			->map($statsFunc)->join('').
-			"\n\n<header2>Numbers by profession<end>".
-			$members->sortBy('profession')->groupByString('profession')
-			->map($statsFunc)->join('').
-			"\n\n<header2>Numbers by gender<end>".
-			$members->sortBy('gender')->groupByString('gender')
-			->map($statsFunc)->join('').
-			"\n\n<header2>Numbers by title level<end>".
-			$members->sortBy('level')->groupByString($tlFunc)
-			->map($statsFunc)->join('');
-		$msg = Text::makeBlob('Org statistics', $blob);
-		$context->reply($msg);
+		$window = B::window('Org statistics')
+			->add(...self::orgStats($org, $org->orgname ?? $this->config->general->orgName, $members));
+		$context->reply($window->asDocument());
 	}
 
 	/** Download guild roster XML and update guild members */
@@ -858,6 +813,58 @@ class GuildController extends ModuleInstance {
 			->where('channel_type', 'guild')
 			->where('added_by', $this->db->getBotname())
 			->delete();
+	}
+
+	/**
+	 * The sections of the org statistics: the org, then the members by breed,
+	 * profession, gender and title level
+	 *
+	 * @param Collection<int,Player> $members
+	 *
+	 * @return list<Content>
+	 */
+	private static function orgStats(?Guild $org, string $orgName, Collection $members): array {
+		$info = B::dl();
+		if (isset($org)) {
+			$info->addField('Faction', $org->orgside->styled())
+				->addField('Government', $org->governing_form->value);
+		}
+		$info->addField('Members', $members->count())
+			->addField('Min level', (int)$members->min('level'))
+			->addField('Avg level', round($members->avg('level') ?? 0, 0))
+			->addField('Max level', (int)$members->max('level'));
+		$sections = [B::section($orgName, $info)];
+
+		$groups = [
+			'breed' => $members->sortBy('breed')->groupByString('breed'),
+			'profession' => $members->sortBy('profession')->groupByString('profession'),
+			'gender' => $members->sortBy('gender')->groupByString('gender'),
+			'title level' => $members->sortBy('level')->groupByString(
+				static fn (Player $p): string => 'TL ' . TitleLevel::fromLevel($p->level ?? 1)->value
+			),
+		];
+		foreach ($groups as $name => $group) {
+			$table = B::table();
+			foreach ($group as $key => $players) {
+				$count = $players->count();
+				$table->addRow(
+					B::td((int)round($count * 100 / $members->count(), 0) . ' %', align: Align::Right),
+					B::text(
+						B::strong($key),
+						': ',
+						B::count($count, 'member'),
+						', level ',
+						(int)$players->min('level'),
+						' / ',
+						B::strong(round($players->avg('level') ?? 0, 0)),
+						' / ',
+						(int)$players->max('level'),
+					),
+				);
+			}
+			$sections []= B::section("Numbers by {$name}", $table);
+		}
+		return $sections;
 	}
 
 	/** Someone was kicked from/has left our org */
