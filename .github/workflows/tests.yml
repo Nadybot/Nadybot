@@ -86,7 +86,7 @@ jobs:
           POSTGRES_USER: nadybot
           POSTGRES_DB: nadybot
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U nadybot"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -99,11 +99,11 @@ jobs:
 
       - name: Setup PHP with PECL extension
         uses: shivammathur/setup-php@v2
-        if: ${{ matrix.php == 'auto' }}
+        if: ${{ matrix.php != 'system' }}
         with:
           php-version: '8.3'
           coverage: none
-          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, openssl, fileinfo, yaml ${{ (matrix.libuv == 'uv') && ', uv' || '' }}
+          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, pdo_pgsql, openssl, fileinfo, yaml ${{ (matrix.libuv == 'uv') && ', uv' || '' }}
 
       - name: Print PHP version
         run: |
