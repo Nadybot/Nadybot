@@ -523,9 +523,13 @@ class QueryBuilder extends Builder {
 		$fileName = $this->fs->tempnam($this->config->paths->cache . \DIRECTORY_SEPARATOR, 'db_');
 		$this->fs->write($fileName, $code);
 		try {
-			// Sometimes, the same class is requested multiple times async
+			// Sometimes, the same class is requested multiple times async. The check
+			// guards against that: there is no suspension point between it and the
+			// require. require_once would not help: each request writes its own temp
+			// file, and on Windows tempnam() reuses names of deleted files, so
+			// require_once may skip a new file whose path was included before.
 			if (!class_exists($className . self::CLASS_SEP . 'compiler', false)) {
-				require_once $fileName;
+				require $fileName;
 			}
 		} finally {
 			$this->fs->deleteFile($fileName);
