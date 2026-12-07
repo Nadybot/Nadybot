@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\BANK_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Builder\LiBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Quantity,
@@ -15,13 +17,12 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Events\LogonEvent,
 	Exceptions\UserException,
+	Markup,
 	ModuleInstance,
 	Nadybot,
 	QueryBuilder,
 	Safe,
-	Text,
 	Types\AccessLevel,
-	Util,
 };
 use Nadybot\Core\Modules\ALTS\AltsController;
 use Nadybot\Core\ParamClass\{PCharacter, PDuration, PUuid};
@@ -69,6 +70,9 @@ class WishlistController extends ModuleInstance {
 	#[NCA\Inject]
 	private AltsController $altsController;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/** Put characters someone wished from to the buddylist */
 	#[NCA\HandlesEvent]
 	public function addPeopleOnWishlistToBuddylist(ConnectEvent $event): void {
@@ -92,10 +96,9 @@ class WishlistController extends ModuleInstance {
 		}
 
 		$render = $this->renderCheckWishlist($wishlistGrouped, $event->sender);
-		$msg = Text::makeBlob(
-			"People are wishing items from you ({$render->numItems})",
-			$render->blob
-		);
+		$msg = B::window("People are wishing items from you ({$render->numItems})")
+			->add(...$render->sections)
+			->asDocument();
 		$this->chatBot->sendMassTell($msg, $event->sender);
 	}
 
@@ -117,7 +120,7 @@ class WishlistController extends ModuleInstance {
 				return $this->altsController->getMainOf($wish->created_by);
 			});
 		if ($wishlistGrouped->isEmpty()) {
-			$context->reply('No one wishes for anything.');
+			$context->reply(B::text('No one wishes for anything.'));
 			return;
 		}
 		$charGroups = [];
@@ -152,30 +155,19 @@ class WishlistController extends ModuleInstance {
 			)->sortUsing(static function (Wish $wish): int {
 				return $wish->created_on;
 			});
-			$lines = [];
-			$lines []= "<header2>{$char}<end>";
+			$list = B::ul();
 			foreach ($wishlist as $wish) {
 				/** @var Wish $wish */
 				$numItems++;
-				$line = '<tab>';
-				if ($wish->amount > 1) {
-					$remaining = $wish->getRemaining();
-					if ($remaining !== $wish->amount) {
-						$line .= "{$remaining} of {$wish->amount} ";
-					} else {
-						$line .= "{$remaining} ";
-					}
-				}
-				$line .= '<highlight>' . $this->fixItemLinks($wish->item) . '<end>';
-				$lines []= $line;
+				$list->addItem(B::text(self::amountPrefix($wish), B::strong($this->wishItem($wish->item))));
 			}
-			$charGroups []= implode("\n", $lines);
+			$charGroups []= B::section($char, $list);
 		}
-		$blob = Text::makeBlob(
-			"The global wishlist ({$numItems})",
-			implode("\n\n", $charGroups)
+		$context->reply(
+			B::window("The global wishlist ({$numItems})")
+				->add(...$charGroups)
+				->asDocument()
 		);
-		$context->reply($blob);
 	}
 
 	/** Show your wishlist, optionally also old fulfilled ones */
@@ -211,66 +203,51 @@ class WishlistController extends ModuleInstance {
 
 		$wishlistGrouped = $this->addFulfilments($wishlist)->groupByString('created_by');
 		if ($wishlistGrouped->isEmpty()) {
-			$context->reply('Your wishlist is empty.');
+			$context->reply(B::text('Your wishlist is empty.'));
 			return;
 		}
 		$charGroups = [];
 		$numItems = 0;
 		foreach ($wishlistGrouped as $char => $charsWishlist) {
-			$lines = [];
+			$list = B::ul();
 			$charsWishlist = $charsWishlist->sortUsing(static function (Wish $wish): int {
 				if ($wish->fulfilled) {
 					return \PHP_INT_MAX;
 				}
 				return $wish->created_on;
 			});
-			$lines []= "<header2>{$char}<end>";
 			foreach ($charsWishlist as $wish) {
 				/** @var Wish $wish */
 				$numItems++;
-				$line = '<tab>';
-				if ($wish->fulfilled || $wish->isExpired()) {
-					$line .= '<grey>';
-				}
-				if ($wish->amount > 1) {
-					$remaining = $wish->getRemaining();
-					if ($remaining !== $wish->amount) {
-						$line .= "{$remaining} of {$wish->amount} ";
-					} else {
-						$line .= "{$remaining} ";
-					}
-				}
-				if ($wish->fulfilled || $wish->isExpired()) {
-					$line .= $this->fixItemLinks($wish->item);
-					if (!$wish->fulfilled) {
-						$line .= ' (<i>expired</i>)';
-					}
-				} else {
-					$line .= '<highlight>' . $this->fixItemLinks($wish->item) . '<end>';
-				}
-				if (isset($wish->from)) {
-					$line .= " (from {$wish->from})";
-				}
-				$delLink = Text::makeChatcmd('del', "/tell <myname> wish rem {$wish->id}");
-				$line .= " [{$delLink}]";
-				if ($wish->fulfilled || $wish->isExpired()) {
-					$line .= '<end>';
-				}
-				$lines []= $line;
+				$done = $wish->fulfilled || $wish->isExpired();
+				$item = $this->wishItem($wish->item);
+				$line = B::text(
+					self::amountPrefix($wish),
+					$done ? $item : B::strong($item),
+					($done && !$wish->fulfilled) ? B::text(' (', B::i('expired'), ')') : null,
+					isset($wish->from) ? " (from {$wish->from})" : null,
+					' [',
+					B::cmd("wish rem {$wish->id}", 'del'),
+					']',
+				);
+				$fulfilments = [];
 				foreach ($wish->fulfilments as $fulfilment) {
-					$delLink = Text::makeChatcmd('del', "/tell <myname> wish rem fulfilment {$fulfilment->id}");
-					$lines []= "<tab><tab><grey>{$fulfilment->amount} given by {$fulfilment->fulfilled_by} on ".
-						Util::date($fulfilment->fulfilled_on).
-						" [{$delLink}]<end>";
+					$fulfilments []= B::grey(
+						self::fulfilmentText($fulfilment),
+						' [',
+						B::cmd("wish rem fulfilment {$fulfilment->id}", 'del'),
+						']',
+					);
 				}
+				$list->add(self::wishItemWithFulfilments($done ? B::grey($line) : $line, $fulfilments));
 			}
-			$charGroups []= implode("\n", $lines);
+			$charGroups []= B::section($char, $list);
 		}
-		$blob = Text::makeBlob(
-			"Your wishlist ({$numItems})",
-			implode("\n\n", $charGroups)
+		$context->reply(
+			B::window("Your wishlist ({$numItems})")
+				->add(...$charGroups)
+				->asDocument()
 		);
-		$context->reply($blob);
 	}
 
 	/**
@@ -306,7 +283,7 @@ class WishlistController extends ModuleInstance {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if (!isset($uid)) {
-			$context->reply("The character <highlight>{$char}<end> does not exist.");
+			$context->reply(B::formatError('The character <kbd>{char}</kbd> does not exist.', char: $char()));
 			return;
 		}
 		$alts = [$char()];
@@ -341,7 +318,7 @@ class WishlistController extends ModuleInstance {
 			}
 		);
 		if ($wishlistGrouped->isEmpty()) {
-			$context->reply("{$char}'s wishlist is empty.");
+			$context->reply(B::text("{$char}'s wishlist is empty."));
 			return;
 		}
 
@@ -349,11 +326,11 @@ class WishlistController extends ModuleInstance {
 		 * @psalm-suppress InvalidArgument
 		 */
 		$render = $this->renderCheckWishlist($wishlistGrouped, $context->char->name);
-		$msg = Text::makeBlob(
-			"{$char}'s wishlists ({$render->numItems})",
-			$render->blob
+		$context->reply(
+			B::window("{$char}'s wishlists ({$render->numItems})")
+				->add(...$render->sections)
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Search through other people's wishlist */
@@ -379,7 +356,7 @@ class WishlistController extends ModuleInstance {
 			->filter(static fn (Wish $w): bool => $w->amount > 0 && !$w->isExpired())
 			->groupByString('created_by');
 		if ($wishlistGrouped->isEmpty()) {
-			$context->reply("No one is wishing for {$what}.");
+			$context->reply(B::format('No one is wishing for <kbd>{what}</kbd>.', what: $what));
 			return;
 		}
 
@@ -387,11 +364,11 @@ class WishlistController extends ModuleInstance {
 		 * @psalm-suppress InvalidArgument
 		 */
 		$render = $this->renderCheckWishlist($wishlistGrouped, $context->char->name);
-		$msg = Text::makeBlob(
-			"Others' wishlists with '{$what}' ({$render->numItems})",
-			$render->blob
+		$context->reply(
+			B::window("Others' wishlists with '{$what}' ({$render->numItems})")
+				->add(...$render->sections)
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Check if anyone requested any items from you */
@@ -405,15 +382,15 @@ class WishlistController extends ModuleInstance {
 		$allChars = [$mainChar, ...$alts];
 		$wishlistGrouped = $this->getOthersNeeds(...$allChars);
 		if ($wishlistGrouped->isEmpty()) {
-			$context->reply('No one is wishing anything from you.');
+			$context->reply(B::text('No one is wishing anything from you.'));
 			return;
 		}
 		$render = $this->renderCheckWishlist($wishlistGrouped, ...$allChars);
-		$msg = Text::makeBlob(
-			"Others' wishlists ({$render->numItems})",
-			$render->blob
+		$context->reply(
+			B::window("Others' wishlists ({$render->numItems})")
+				->add(...$render->sections)
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/**
@@ -457,7 +434,7 @@ class WishlistController extends ModuleInstance {
 	): void {
 		$uid = $this->chatBot->getUid($character());
 		if ($uid === null) {
-			$context->reply("The character <highlight>{$character}<end> does not exist.");
+			$context->reply(B::formatError('The character <kbd>{char}</kbd> does not exist.', char: $character()));
 			return;
 		}
 		$fromChars = $this->getActiveFroms();
@@ -468,7 +445,7 @@ class WishlistController extends ModuleInstance {
 			amount: $amount ?? 1,
 		);
 		$this->db->insert($entry);
-		$context->reply("Item added to your wishlist as {$entry->id}.");
+		$context->reply(B::formatSuccess('Item added to your wishlist as {id}.', id: (string)$entry->id));
 		if (!in_array($entry->from, $fromChars, true)) {
 			$this->buddylistManager->addName($character(), 'wishlist');
 		}
@@ -496,7 +473,7 @@ class WishlistController extends ModuleInstance {
 			expires_on: isset($expireDuration) ? time() + $expireDuration : null,
 		);
 		$this->db->insert($entry);
-		$context->reply("Item added to your wishlist as {$entry->id}.");
+		$context->reply(B::formatSuccess('Item added to your wishlist as {id}.', id: (string)$entry->id));
 	}
 
 	/** Delete all your, and optionally all your alts', wishlists */
@@ -511,11 +488,10 @@ class WishlistController extends ModuleInstance {
 			isset($all),
 			true
 		);
-		$context->reply(
-			"Removed <highlight>{$numDeleted} ".
-			Text::pluralize('wish', $numDeleted) . '<end> '.
-			'from your wishlist.'
-		);
+		$context->reply(B::formatSuccess(
+			'Removed <strong>{wishes}</strong> from your wishlist.',
+			wishes: B::count($numDeleted, 'wish', 'wishes'),
+		));
 	}
 
 	/** Delete your, and optionally all your alts', fulfilled wishes */
@@ -530,11 +506,11 @@ class WishlistController extends ModuleInstance {
 			isset($all),
 			false
 		);
-		$context->reply(
-			"Removed <highlight>{$numDeleted} fulfilled ".
-			Text::pluralize('wish', $numDeleted) . '<end> '.
-			'from your wishlist.'
-		);
+		$context->reply(B::formatSuccess(
+			'Removed <strong>{num} fulfilled {wishes}</strong> from your wishlist.',
+			num: $numDeleted,
+			wishes: $numDeleted === 1 ? 'wish' : 'wishes',
+		));
 	}
 
 	/** Remove an item from your or one of your alt's wishlist */
@@ -553,7 +529,7 @@ class WishlistController extends ModuleInstance {
 			->where('id', $id)
 			->firstObj(Wish::class);
 		if (!isset($entry)) {
-			$context->reply("No item #{$id} on your wishlist.");
+			$context->reply(B::formatError('No item <kbd>{id}</kbd> on your wishlist.', id: $id));
 			return;
 		}
 		$oldFrom = $this->getActiveFroms();
@@ -565,14 +541,15 @@ class WishlistController extends ModuleInstance {
 			$this->db->table(Wish::getTable())->delete($id);
 		} catch (Throwable) {
 			$this->db->rollback();
-			$context->reply('An unknown error occurred while removing the item from your wishlist.');
+			$context->reply(B::error('An unknown error occurred while removing the item from your wishlist.'));
 			return;
 		}
 		$this->db->commit();
-		$context->reply(
-			"Removed <highlight>{$entry->amount}x {$entry->item}<end> ".
-			'from your wishlist.'
-		);
+		$context->reply(B::formatSuccess(
+			'Removed <strong>{amount}x {item}</strong> from your wishlist.',
+			amount: $entry->amount,
+			item: $this->wishItem($entry->item),
+		));
 		$newFrom = $this->getActiveFroms();
 		$toDelete = array_diff($oldFrom, $newFrom);
 		foreach ($toDelete as $char) {
@@ -597,7 +574,7 @@ class WishlistController extends ModuleInstance {
 			->where('id', $fulfilmentId)
 			->firstObj(WishFulfilment::class);
 		if (!isset($fullfillment)) {
-			$context->reply("There is no fulfilment #{$fulfilmentId}.");
+			$context->reply(B::formatError('There is no fulfilment <kbd>{id}</kbd>.', id: $fulfilmentId));
 			return;
 		}
 
@@ -606,13 +583,13 @@ class WishlistController extends ModuleInstance {
 			->firstObj(Wish::class);
 		if (!isset($entry)) {
 			$this->db->table(WishFulfilment::getTable())->delete($fulfilmentId);
-			$context->reply("There is no fulfilment #{$fulfilmentId}.");
+			$context->reply(B::formatError('There is no fulfilment <kbd>{id}</kbd>.', id: $fulfilmentId));
 			return;
 		}
 		$canAccess = in_array($fullfillment->fulfilled_by, $allChars, true)
 			|| in_array($entry->created_by, $allChars, true);
 		if (!$canAccess) {
-			$context->reply("You don't have the right to remove this fulfilment.");
+			$context->reply(B::error("You don't have the right to remove this fulfilment."));
 			return;
 		}
 		$newNumFulfilled = (int)$this->db->table(WishFulfilment::getTable())
@@ -629,14 +606,16 @@ class WishlistController extends ModuleInstance {
 			}
 		} catch (Throwable) {
 			$this->db->rollback();
-			$context->reply('An unknown error occurred when removing the fulfilment');
+			$context->reply(B::error('An unknown error occurred when removing the fulfilment'));
 			return;
 		}
 		$this->db->commit();
-		$context->reply(
-			"Removed the fulfilment of <highlight>{$fullfillment->amount}x {$entry->item}<end> ".
-			"from {$entry->created_by}'s wishlist."
-		);
+		$context->reply(B::formatSuccess(
+			"Removed the fulfilment of <strong>{amount}x {item}</strong> from {name}'s wishlist.",
+			amount: $fullfillment->amount,
+			item: $this->wishItem($entry->item),
+			name: $entry->created_by,
+		));
 		if (isset($entry->from)) {
 			$this->buddylistManager->addName($entry->from, 'wishlist');
 		}
@@ -664,7 +643,7 @@ class WishlistController extends ModuleInstance {
 			->where('id', $id)
 			->firstObj(Wish::class);
 		if (!isset($entry)) {
-			$context->reply("No item #{$id} on your wishlist or wished from you.");
+			$context->reply(B::formatError('No item <kbd>{id}</kbd> on your wishlist or wished from you.', id: $id));
 			return;
 		}
 		$fulfilments = $this->db->table(WishFulfilment::getTable())
@@ -674,7 +653,7 @@ class WishlistController extends ModuleInstance {
 		/** @var int */
 		$numFulfilled = $fulfilments->sum(static fn (WishFulfilment $f): int => $f->amount);
 		if ($numFulfilled >= $entry->amount) {
-			$context->reply('This wish has already been fulfilled.');
+			$context->reply(B::error('This wish has already been fulfilled.'));
 			return;
 		}
 		$fulfilment = new WishFulfilment(
@@ -693,14 +672,16 @@ class WishlistController extends ModuleInstance {
 			}
 		} catch (Throwable) {
 			$this->db->rollback();
-			$context->reply('An unknown error occurred when marking the wish fulfilled');
+			$context->reply(B::error('An unknown error occurred when marking the wish fulfilled'));
 			return;
 		}
 		$this->db->commit();
-		$context->reply(
-			"Marked <highlight>{$fulfilment->amount}x {$entry->item}<end> ".
-			"as fulfilled on {$entry->created_by}'s wishlist."
-		);
+		$context->reply(B::formatSuccess(
+			"Marked <strong>{amount}x {item}</strong> as fulfilled on {name}'s wishlist.",
+			amount: $fulfilment->amount,
+			item: $this->wishItem($entry->item),
+			name: $entry->created_by,
+		));
 		$newFrom = $this->getActiveFroms();
 		$toDelete = array_diff($oldFrom, $newFrom);
 		foreach ($toDelete as $char) {
@@ -724,7 +705,7 @@ class WishlistController extends ModuleInstance {
 			->where('id', $id)
 			->firstObj(Wish::class);
 		if (!isset($entry)) {
-			$context->reply("No item {$id} wished from you.");
+			$context->reply(B::formatError('No item <kbd>{id}</kbd> wished from you.', id: $id));
 			return;
 		}
 		$oldFrom = $this->getActiveFroms();
@@ -736,14 +717,16 @@ class WishlistController extends ModuleInstance {
 			$this->db->table(Wish::getTable())->delete($id);
 		} catch (Throwable) {
 			$this->db->rollback();
-			$context->reply('An unknown error occurred when denying the wish.');
+			$context->reply(B::error('An unknown error occurred when denying the wish.'));
 			return;
 		}
 		$this->db->commit();
-		$context->reply(
-			"Denied <highlight>{$entry->amount}x {$entry->item}<end> ".
-			"from {$entry->created_by}'s wishlist."
-		);
+		$context->reply(B::formatSuccess(
+			"Denied <strong>{amount}x {item}</strong> from {name}'s wishlist.",
+			amount: $entry->amount,
+			item: $this->wishItem($entry->item),
+			name: $entry->created_by,
+		));
 		$newFrom = $this->getActiveFroms();
 		$toDelete = array_diff($oldFrom, $newFrom);
 		foreach ($toDelete as $char) {
@@ -812,66 +795,96 @@ class WishlistController extends ModuleInstance {
 		return $numDeleted;
 	}
 
-	private function fixItemLinks(string $item): string {
+	/**
+	 * The item of a wish as it was typed: plain text or pasted item links
+	 *
+	 * Quotes around the itemrefs were removed by older versions, so they
+	 * are optional.
+	 */
+	private function wishItem(string $item): InlineContent {
 		$item = Safe::pregReplace('|"(itemref://\d+/\d+/\d+)"|', '$1', $item);
-		return $item;
+		return $this->markup->inlineBbml($item) ?? B::text(strip_tags($item));
+	}
+
+	/** "2 of 3 " or "3 " before the item of a wish for more than one */
+	private static function amountPrefix(Wish $wish): ?string {
+		if ($wish->amount <= 1) {
+			return null;
+		}
+		$remaining = $wish->getRemaining();
+		if ($remaining !== $wish->amount) {
+			return "{$remaining} of {$wish->amount} ";
+		}
+		return "{$remaining} ";
+	}
+
+	/** "1 given by Nady on <date>" */
+	private static function fulfilmentText(WishFulfilment $fulfilment): InlineContent {
+		return B::text(
+			"{$fulfilment->amount} given by {$fulfilment->fulfilled_by} on ",
+			B::datetime($fulfilment->fulfilled_on),
+		);
+	}
+
+	/**
+	 * One wish as a list item, with its fulfilments as a list inside it
+	 *
+	 * @param list<InlineContent> $fulfilments
+	 */
+	private static function wishItemWithFulfilments(InlineContent $line, array $fulfilments): LiBuilder {
+		$li = B::li(B::p($line));
+		if (count($fulfilments)) {
+			$list = B::ul();
+			foreach ($fulfilments as $fulfilment) {
+				$list->addItem($fulfilment);
+			}
+			$li->add($list);
+		}
+		return $li;
 	}
 
 	/** @param Collection<string,Collection<int,Wish>> $wishlistGrouped */
 	private function renderCheckWishlist(Collection $wishlistGrouped, string ...$allChars): RenderedWishlist {
 		$numItems = 0;
-
-		/** @param Collection<int,Wish> $wishlist */
-		$blob = $wishlistGrouped->map(function (Collection $wishlist, string $char) use ($allChars, &$numItems): string {
-			/** @return list<string> */
-			$groupLines = $wishlist->map(function (Wish $wish) use (&$numItems, $allChars): array {
-				$lines = [];
+		$sections = [];
+		foreach ($wishlistGrouped as $char => $wishlist) {
+			$list = B::ul();
+			foreach ($wishlist as $wish) {
 				$numItems++;
-				$line = '<tab>';
-				if ($wish->amount > 1) {
-					$remaining = $wish->getRemaining();
-					if ($remaining !== $wish->amount) {
-						$line .= "{$remaining} of {$wish->amount} ";
-					} else {
-						$line .= "{$remaining} ";
-					}
-				}
-				$line = "{$line}<highlight>" . $this->fixItemLinks($wish->item) . '<end>';
+				$line = [
+					self::amountPrefix($wish),
+					B::strong($this->wishItem($wish->item)),
+				];
 				if (isset($wish->expires_on)) {
-					$line .= ' (<i>expires in ' . Util::unixtimeToReadable($wish->expires_on - time(), false) . '</i>)';
-				}
-				$do1Link = Text::makeChatcmd('give 1', "/tell <myname> wish fulfil 1x {$wish->id}");
-				$doAllLink = null;
-				if ($wish->getRemaining() > 1) {
-					$doAllLink = Text::makeChatcmd('give all', "/tell <myname> wish fulfil {$wish->id}");
+					$expiresIn = $wish->expires_on - time();
+					// Whole minutes, like the old display without seconds
+					if ($expiresIn >= 60) {
+						$expiresIn -= $expiresIn % 60;
+					}
+					$line []= B::text(' (', B::i('expires in ', B::duration($expiresIn)), ')');
 				}
 				if (isset($wish->from) && in_array($wish->from, $allChars, true)) {
-					$denyLink = Text::makeChatcmd('deny', "/tell <myname> wish deny {$wish->id}");
-					$line .= " [{$do1Link}]";
-					if (isset($doAllLink)) {
-						$line .= " [{$doAllLink}]";
+					$line []= B::text(' [', B::cmd("wish fulfil 1x {$wish->id}", 'give 1'), ']');
+					if ($wish->getRemaining() > 1) {
+						$line []= B::text(' [', B::cmd("wish fulfil {$wish->id}", 'give all'), ']');
 					}
-					$line .= " [{$denyLink}]";
+					$line []= B::text(' [', B::cmd("wish deny {$wish->id}", 'deny'), ']');
 				}
-				$lines []= $line;
+				$fulfilments = [];
 				foreach ($wish->fulfilments as $fulfilment) {
-					$delLink = null;
-					if (in_array($fulfilment->fulfilled_by, $allChars, true)) {
-						$delLink = Text::makeChatcmd('del', "/tell <myname> wish rem fulfilment {$fulfilment->id}");
-					}
-					$line = "<tab><tab><grey>{$fulfilment->amount} given by {$fulfilment->fulfilled_by} on ".
-						Util::date($fulfilment->fulfilled_on);
-					if (isset($delLink)) {
-						$line .= " [{$delLink}]<end>";
-					}
-					$lines []= $line;
+					$fulfilments []= B::grey(
+						self::fulfilmentText($fulfilment),
+						in_array($fulfilment->fulfilled_by, $allChars, true)
+							? B::text(' [', B::cmd("wish rem fulfilment {$fulfilment->id}", 'del'), ']')
+							: null,
+					);
 				}
-				return $lines;
-			});
-			return "<header2>{$char}<end>\n" . $groupLines->flatten()->join("\n");
-		})->join("\n\n");
+				$list->add(self::wishItemWithFulfilments(B::text(...$line), $fulfilments));
+			}
+			$sections []= B::section($char, $list);
+		}
 
-		return new RenderedWishlist(blob: $blob, numItems: $numItems);
+		return new RenderedWishlist(sections: $sections, numItems: $numItems);
 	}
 
 	/** @return list<string> */

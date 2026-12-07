@@ -1,5 +1,6 @@
 ---
 name: Bank Module
+format: aoxml
 groups:
 
   - name: Browsing
@@ -21,7 +22,9 @@ groups:
       - command: bank browse xbank1 1
         expect: Could not find container with id
       - command: bank browse xbank1 135551661
-        expect: "Items in #024 - Medium Backpack - Spirits"
+        expect:
+          - '<section title="Items in #024 - Medium Backpack - Spirits">'
+          - '\[<cmd label="ask">wish from Xbank1 (QL\d+ )?<item id="\d+(/\d+)?" ql="\d+">[^<]+</item> from #024 - Medium Backpack - Spirits</cmd>\]' 
       - command: bank browse xbank1 a
         expect: Help \(bank\)
       - command: bank search breathing
@@ -48,27 +51,27 @@ groups:
         expect: added to your wishlist as (?<wish_id>[a-f0-9-]{36})
       - command: wish
         name: Check it's really on our wishlist
-        expect: <highlight>S35<end>.*wish rem {wish_id}
+        expect: <strong>S35</strong>.*wish rem {wish_id}
       - command: mod add Regolus
         name: Add a dummy to the bot
         expect: has been promoted
       - command: runas Regolus wish search S35
         name: Have the dummy search for our wish
         expect:
-          - <header2><superadmin><end>
-          - <highlight>S35<end>
+          - <section title="<superadmin>">
+          - <strong>S35</strong>
       - command: wish add 1s S28
         name: Add an item to our wishlist for only 1 second
         expect: added to your wishlist as (?<wish2_id>[a-f0-9-]{36})
       - command: wish
         name: Check it's really on our wishlist
-        expect: <highlight>S28<end>.*wish rem {wish2_id}
+        expect: <strong>S28</strong>.*wish rem {wish2_id}
       - command: test sleep 2
         name: Wait 2s
         expect: ^$
       - command: wish
         name: Check it's no longer on our wishlist
-        unexpected: <highlight>S28<end>.*wish rem {wish2_id}
+        unexpected: S28.*wish rem {wish2_id}
       - command: wish rem {wish2_id}
         name: We can still delete it, so the history is gone
         expect: Removed.*from your wishlist.
@@ -101,14 +104,14 @@ groups:
         expect: added to your wishlist as (?<wish5_id>[a-f0-9-]{36})
       - command: wish
         name: Check our wishlist that all counts are recorded
-        expect: 3 <highlight>Infuser<end>
+        expect: 3 <strong>Infuser</strong>
       - command: wish fulfil 1 {wish5_id}
         name: Mark 1 fulfilled
         expect: Marked.*1x Infuser.*as fulfilled
       - command: wish
         name: Check our updated wishlist that all counts are recorded
         expect:
-          - 2 of 3 <highlight>Infuser<end>
+          - 2 of 3 <strong>Infuser</strong>
           - 1 given by
       - command: wish fulfil 2 {wish5_id}
         name: Mark the other 2 fulfilled
@@ -142,14 +145,14 @@ groups:
         expect: wish rem fulfilment (?<fulfilment_id>[a-f0-9-]{36})
       - command: wish rem fulfilment {fulfilment_id}
         name: Delete the fulfilment
-        expect: Removed the fulfilment of <highlight>1x S35<end>
+        expect: Removed the fulfilment of <strong>1x S35</strong>
       - command: wish
         name: Check our wishlist
         expect: S35
         unexpected: wish rem fulfilment
       - command: wish wipe
         name: Wipe our wishlist
-        expect: Removed <highlight>1 wish<end> from your wishlist
+        expect: Removed <strong>1 wish</strong> from your wishlist
       - command: wish
         name: Our own wishlist is now empty
         expect: Your wishlist is empty

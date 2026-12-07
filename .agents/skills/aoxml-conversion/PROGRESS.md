@@ -68,6 +68,13 @@ three are true.
       interpolates `$this->config->main->character` (attribute values resolve no placeholders);
       tests `format: aoxml`, 54/54 pass (`checkaccess` expects became `<strong>all</strong>`),
       RAID tests re-run after the one-line caller change: 166/166.
+- [x] BANK_MODULE — bank browse/search as windows with sections, items via
+      `RaffleItem::displayFromIds()`, the `[ask]` link is a `<cmd>` with the `<item>` inside
+      (no more `RaffleItem::toString()` here); wishlists are one `<ul>` per character section,
+      fulfilments a nested `<ul>` in the wish's `<li>` (see decision); `RenderedWishlist`
+      carries `list<Content>` sections for the logon tell; stored wish items go through
+      `Markup::inlineBbml()` (dual parse, old quoted itemrefs unquoted first); tests
+      `format: aoxml`, 51/51 pass, unit tests for `amountPrefix()`/`fulfilmentText()`.
 
 ## In progress
 
@@ -77,7 +84,6 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       emitting BBML (GasInfo, TrackerArgumentParser, LandController, SiteTrackerController,
       AttacksController, NotumWarsController)
 - [ ] `AI_MODULE` — 4 BBML files, no builder imports yet
-- [ ] `BANK_MODULE` — 2 BBML files, 1 on the builder
 - [ ] `BASIC_CHAT_MODULE` — 6 BBML files
 - [ ] `GUILD_MODULE` — 4 BBML files
 - [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68); the
@@ -95,6 +101,11 @@ _Nothing known yet. Seed entries as: module — reason — what would unblock it
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 
+- 2026-12-07 (BANK) — Sub-rows that belong to one row (the fulfilments of a wish, old
+  `<tab><tab><grey>…`) are a nested `<ul>` inside that row's `<li>`
+  (`B::li(B::p($line))->add($nestedList)`), not extra lines in the item and not an
+  `B::indent()`. Amounts that are already shown as remaining in `wish show`/`wish search`
+  (the old code overwrote `amount` with the remainder) stay that way — parity, not a bug.
 - 2026-12-07 (review of the weekend rounds) — A `<dd>` value is already emphasised, so
   field values carry no `B::strong()`; a plain addition in brackets after a value is the
   `unit` (`B::dd($rank, unit: "({$id})")`), which stays unemphasised. `B::join()` is only
