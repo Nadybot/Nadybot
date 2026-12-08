@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
+_Last updated: 2026-12-08 (SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
 raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
@@ -172,6 +172,11 @@ three are true.
       `Miy&amp;#39;s` in item links), it is plain text now and `getLink()` escapes it; the
       YAML's last test was glued to the one before by a missing line break and never ran.
       Tests `format: aoxml`, 13/13.
+- [x] SPIRITS_MODULE — the spirits are a `<ul>`, each with icon, item link and the
+      requirements on a second line (`SpiritsController::renderSpirit()`, like the icon lists
+      of ALIEN and BOSSLOOT); the requirements keep their old `Level=1` text, separated by
+      commas instead of runs of spaces. Not found replies are errors, the typed search
+      `<kbd>`. Tests `format: aoxml`, 20/20, a unit test for the spirit line.
 
 ## In progress
 
@@ -197,7 +202,7 @@ them for modules listed as done above, which are not repeated here._
       CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
       WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20),
       TRADEBOT_MODULE (19; also the comments link), WHEREIS_MODULE (14),
-      WHATLOCKS_MODULE (11), WHOMPAH_MODULE (9), EXPORT_MODULE (8), SPIRITS_MODULE (8)
+      WHATLOCKS_MODULE (11), WHOMPAH_MODULE (9), EXPORT_MODULE (8)
 - [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML
       converters, parked, see the core notes), news tile examples of ALTS and others
 
