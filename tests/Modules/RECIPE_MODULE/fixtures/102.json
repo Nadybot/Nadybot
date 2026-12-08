@@ -19,7 +19,8 @@
 			"ways": [
 				{
 					"source": {"item": "tool", "consumed": false},
-					"target": {"item": "salesman", "consumed": true}
+					"target": {"item": "salesman", "consumed": true},
+					"skills": [{"skillId": 160}, {"skillId": 163}]
 				}
 			]
 		},
@@ -28,7 +29,8 @@
 			"ways": [
 				{
 					"source": {"item": "interface", "consumed": false},
-					"target": {"item": "inactive", "consumed": true}
+					"target": {"item": "inactive", "consumed": true},
+					"skills": [{"skillId": 160}, {"skillId": 163}]
 				}
 			]
 		},
@@ -37,11 +39,13 @@
 			"ways": [
 				{
 					"source": {"item": "fragment", "consumed": true},
-					"target": {"item": "activated", "consumed": true}
+					"target": {"item": "activated", "consumed": true},
+					"skills": [{"skillId": 160}, {"skillId": 163}]
 				},
 				{
 					"source": {"item": "chip", "consumed": true},
-					"target": {"item": "activated", "consumed": true}
+					"target": {"item": "activated", "consumed": true},
+					"skills": [{"skillId": 160}, {"skillId": 163}]
 				}
 			]
 		},
@@ -50,7 +54,8 @@
 			"ways": [
 				{
 					"source": {"item": "stabilized", "consumed": true},
-					"target": {"item": "transformed", "consumed": true}
+					"target": {"item": "transformed", "consumed": true},
+					"skills": [{"skillId": 160}, {"skillId": 163}]
 				}
 			]
 		}

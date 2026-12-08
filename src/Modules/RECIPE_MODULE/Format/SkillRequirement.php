@@ -7,7 +7,8 @@ use Nadybot\Core\Types\Skill;
 /**
  * A skill a way needs: a fixed value, or factor × QL of the source or target
  *
- * Either $value is set, or $factor and $of are.
+ * Either $value is set, or $factor and $of are, or none of them if the skill
+ * is needed but not how much.
  */
 final class SkillRequirement {
 	public function __construct(
@@ -16,5 +17,10 @@ final class SkillRequirement {
 		public readonly ?float $factor=null,
 		public readonly ?Side $of=null,
 	) {
+	}
+
+	/** Whether the recipe says how much of the skill is needed */
+	public function isKnown(): bool {
+		return $this->value !== null || $this->factor !== null;
 	}
 }

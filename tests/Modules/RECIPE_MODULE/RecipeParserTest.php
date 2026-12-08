@@ -65,6 +65,18 @@ class RecipeParserTest extends TestCase {
 	}
 
 	#[Test]
+	public function aSkillWithoutValueIsNeededButNotHowMuch(): void {
+		$recipe = (new RecipeParser())->parse(self::encode(self::minimal(static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 160], ['skillId' => 163, 'value' => 500]];
+		})));
+		$skills = $recipe->steps[0]->ways[0]->skills;
+		$this->assertNotNull($skills);
+		$this->assertSame(Skill::NanoProgramming, $skills[0]->skill);
+		$this->assertFalse($skills[0]->isKnown());
+		$this->assertTrue($skills[1]->isKnown());
+	}
+
+	#[Test]
 	public function acceptsAoXmlNotes(): void {
 		$recipe = (new RecipeParser())->parse(self::encode(self::minimal(static function (array &$r): void {
 			$r['notes'] = 'Use a <item id="150922" ql="10">Screwdriver</item>, see <cmd>recipe 51</cmd>.';
@@ -116,12 +128,9 @@ class RecipeParserTest extends TestCase {
 		yield 'skill by name' => [static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 'ME', 'value' => 1]];
 		}, 'steps[0].ways[0].skills[0].skillId: must be a skill ID'];
-		yield 'skill without amount' => [static function (array &$r): void {
-			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 125]];
-		}, 'steps[0].ways[0].skills[0]: a skill needs either value, or factor and of'];
 		yield 'skill with value and factor' => [static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 125, 'value' => 1, 'factor' => 2, 'of' => 'target']];
-		}, 'steps[0].ways[0].skills[0]: a skill needs either value, or factor and of'];
+		}, 'steps[0].ways[0].skills[0]: a skill has either value, or factor and of, not both'];
 		yield 'skill factor without of' => [static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 125, 'factor' => 2]];
 		}, 'steps[0].ways[0].skills[0]: factor and of belong together'];

@@ -459,6 +459,27 @@
 							"value"
 						]
 					}
+				},
+				{
+					"not": {
+						"anyOf": [
+							{
+								"required": [
+									"value"
+								]
+							},
+							{
+								"required": [
+									"factor"
+								]
+							},
+							{
+								"required": [
+									"of"
+								]
+							}
+						]
+					}
 				}
 			]
 		}

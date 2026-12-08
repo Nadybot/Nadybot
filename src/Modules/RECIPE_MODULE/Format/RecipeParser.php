@@ -201,8 +201,11 @@ final class RecipeParser {
 		}
 		$hasValue = array_key_exists('value', $obj);
 		$hasFactor = array_key_exists('factor', $obj) || array_key_exists('of', $obj);
-		if ($hasValue === $hasFactor) {
-			throw InvalidRecipeException::at($path, 'a skill needs either value, or factor and of');
+		if ($hasValue && $hasFactor) {
+			throw InvalidRecipeException::at($path, 'a skill has either value, or factor and of, not both');
+		}
+		if (!$hasValue && !$hasFactor) {
+			return new SkillRequirement(skill: $skill);
 		}
 		if ($hasValue) {
 			$value = $obj['value'];

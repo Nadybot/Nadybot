@@ -173,6 +173,9 @@ e.g. 125 Mechanical Engineering, 126 Electrical Engineering, 158 Weapon Smithing
 | `value` | either this | The skill value needed |
 | `factor`, `of` | or both of these | The value is `factor` × the QL of `of` (`source` or `target`) |
 
+A skill with neither `value` nor `factor` is needed, but it is unknown how much:
+`{"skillId": 160}`.
+
 No `skills` field means the skills are unknown; `"skills": []` means no skill is needed.
 
 ## Notes
