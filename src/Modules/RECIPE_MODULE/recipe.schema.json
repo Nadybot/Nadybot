@@ -1,0 +1,466 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://nadybot.org/schemas/recipe.schema.json",
+	"title": "Nadybot recipe",
+	"description": "A tradeskill recipe, see src/Modules/RECIPE_MODULE/docs/RecipeFormat.md",
+	"type": "object",
+	"required": [
+		"name",
+		"items",
+		"steps"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"name": {
+			"type": "string",
+			"minLength": 1
+		},
+		"author": {
+			"type": "string",
+			"minLength": 1
+		},
+		"items": {
+			"type": "object",
+			"minProperties": 1,
+			"propertyNames": {
+				"type": "string",
+				"pattern": "^[A-Za-z0-9_-]+$"
+			},
+			"additionalProperties": {
+				"$ref": "#/definitions/itemRef"
+			}
+		},
+		"steps": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"$ref": "#/definitions/step"
+			}
+		},
+		"notes": {
+			"$ref": "#/definitions/notes"
+		}
+	},
+	"definitions": {
+		"side": {
+			"type": "string",
+			"enum": [
+				"source",
+				"target"
+			]
+		},
+		"notes": {
+			"type": "string",
+			"minLength": 1,
+			"description": "AoXML"
+		},
+		"alias": {
+			"type": "string",
+			"pattern": "^[A-Za-z0-9_-]+$"
+		},
+		"ql": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"qlRule": {
+			"type": "object",
+			"description": "factor × the QL of the other item of the combine",
+			"required": [
+				"factor",
+				"of"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"factor": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"of": {
+					"$ref": "#/definitions/side"
+				}
+			}
+		},
+		"itemRef": {
+			"type": "object",
+			"required": [
+				"lowId",
+				"highId"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"lowId": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"highId": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"ql": {
+					"$ref": "#/definitions/ql"
+				},
+				"minQl": {
+					"$ref": "#/definitions/ql"
+				},
+				"maxQl": {
+					"$ref": "#/definitions/ql"
+				}
+			},
+			"oneOf": [
+				{
+					"required": [
+						"ql"
+					],
+					"not": {
+						"anyOf": [
+							{
+								"required": [
+									"minQl"
+								]
+							},
+							{
+								"required": [
+									"maxQl"
+								]
+							}
+						]
+					}
+				},
+				{
+					"required": [
+						"minQl",
+						"maxQl"
+					],
+					"not": {
+						"required": [
+							"ql"
+						]
+					}
+				}
+			]
+		},
+		"step": {
+			"type": "object",
+			"required": [
+				"result",
+				"ways"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"result": {
+					"$ref": "#/definitions/result"
+				},
+				"ways": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"$ref": "#/definitions/way"
+					}
+				},
+				"notes": {
+					"$ref": "#/definitions/notes"
+				}
+			}
+		},
+		"result": {
+			"type": "object",
+			"required": [
+				"item"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"item": {
+					"$ref": "#/definitions/alias"
+				},
+				"ql": {
+					"type": "object",
+					"required": [
+						"sameAs"
+					],
+					"additionalProperties": false,
+					"properties": {
+						"sameAs": {
+							"$ref": "#/definitions/side"
+						}
+					}
+				}
+			}
+		},
+		"way": {
+			"type": "object",
+			"required": [
+				"source",
+				"target"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"source": {
+					"$ref": "#/definitions/use"
+				},
+				"target": {
+					"$ref": "#/definitions/use"
+				},
+				"skills": {
+					"type": "array",
+					"description": "Leave out if unknown, an empty list if no skill is needed",
+					"items": {
+						"$ref": "#/definitions/skill"
+					}
+				},
+				"notes": {
+					"$ref": "#/definitions/notes"
+				}
+			}
+		},
+		"use": {
+			"type": "object",
+			"required": [
+				"item",
+				"consumed"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"item": {
+					"$ref": "#/definitions/alias"
+				},
+				"consumed": {
+					"type": "boolean"
+				},
+				"minQl": {
+					"oneOf": [
+						{
+							"$ref": "#/definitions/ql"
+						},
+						{
+							"$ref": "#/definitions/qlRule"
+						}
+					]
+				},
+				"maxQl": {
+					"oneOf": [
+						{
+							"$ref": "#/definitions/ql"
+						},
+						{
+							"$ref": "#/definitions/qlRule"
+						}
+					]
+				}
+			}
+		},
+		"skill": {
+			"type": "object",
+			"required": [
+				"skillId"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"skillId": {
+					"type": "integer",
+					"description": "The skill ID of the game",
+					"enum": [
+						1,
+						16,
+						17,
+						18,
+						19,
+						20,
+						21,
+						22,
+						33,
+						35,
+						39,
+						45,
+						51,
+						52,
+						53,
+						90,
+						91,
+						92,
+						93,
+						94,
+						95,
+						96,
+						97,
+						100,
+						101,
+						102,
+						103,
+						104,
+						105,
+						106,
+						107,
+						108,
+						109,
+						110,
+						111,
+						112,
+						113,
+						114,
+						115,
+						116,
+						117,
+						118,
+						119,
+						120,
+						121,
+						122,
+						123,
+						124,
+						125,
+						126,
+						127,
+						128,
+						129,
+						130,
+						131,
+						132,
+						133,
+						134,
+						135,
+						136,
+						137,
+						138,
+						139,
+						140,
+						141,
+						142,
+						143,
+						144,
+						145,
+						146,
+						147,
+						148,
+						149,
+						150,
+						151,
+						152,
+						153,
+						154,
+						155,
+						156,
+						157,
+						158,
+						159,
+						160,
+						161,
+						162,
+						163,
+						164,
+						165,
+						166,
+						167,
+						168,
+						180,
+						181,
+						201,
+						205,
+						206,
+						207,
+						208,
+						216,
+						217,
+						218,
+						219,
+						221,
+						225,
+						226,
+						227,
+						228,
+						229,
+						230,
+						231,
+						232,
+						233,
+						234,
+						276,
+						277,
+						278,
+						279,
+						280,
+						281,
+						282,
+						311,
+						315,
+						316,
+						317,
+						318,
+						319,
+						343,
+						360,
+						364,
+						379,
+						380,
+						381,
+						382,
+						383,
+						391,
+						475,
+						476,
+						477,
+						478,
+						479,
+						480,
+						481,
+						482,
+						483,
+						532,
+						535,
+						536,
+						566,
+						593,
+						615,
+						684,
+						689
+					]
+				},
+				"value": {
+					"type": "integer",
+					"minimum": 0
+				},
+				"factor": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"of": {
+					"$ref": "#/definitions/side"
+				}
+			},
+			"oneOf": [
+				{
+					"required": [
+						"value"
+					],
+					"not": {
+						"anyOf": [
+							{
+								"required": [
+									"factor"
+								]
+							},
+							{
+								"required": [
+									"of"
+								]
+							}
+						]
+					}
+				},
+				{
+					"required": [
+						"factor",
+						"of"
+					],
+					"not": {
+						"required": [
+							"value"
+						]
+					}
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,181 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://nadybot.org/schemas/item_sources.schema.json",
+	"title": "Nadybot item sources",
+	"description": "Where to get items, independent of recipes, see src/Modules/RECIPE_MODULE/docs/RecipeFormat.md",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"required": [
+			"item",
+			"sources"
+		],
+		"additionalProperties": false,
+		"properties": {
+			"item": {
+				"type": "object",
+				"required": [
+					"lowId",
+					"highId"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"lowId": {
+						"type": "integer",
+						"minimum": 1
+					},
+					"highId": {
+						"type": "integer",
+						"minimum": 1
+					}
+				}
+			},
+			"sources": {
+				"type": "array",
+				"minItems": 1,
+				"items": {
+					"oneOf": [
+						{
+							"type": "object",
+							"required": [
+								"type",
+								"name"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"type": {
+									"const": "shop"
+								},
+								"name": {
+									"type": "string",
+									"minLength": 1
+								},
+								"playfield": {
+									"type": "string",
+									"minLength": 1
+								},
+								"minQl": {
+									"$ref": "#/definitions/ql"
+								},
+								"maxQl": {
+									"$ref": "#/definitions/ql"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"required": [
+								"type",
+								"mob"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"type": {
+									"const": "drop"
+								},
+								"mob": {
+									"type": "string",
+									"minLength": 1
+								},
+								"playfield": {
+									"type": "string",
+									"minLength": 1
+								},
+								"minQl": {
+									"$ref": "#/definitions/ql"
+								},
+								"maxQl": {
+									"$ref": "#/definitions/ql"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"required": [
+								"type",
+								"name"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"type": {
+									"const": "quest"
+								},
+								"name": {
+									"type": "string",
+									"minLength": 1
+								},
+								"playfield": {
+									"type": "string",
+									"minLength": 1
+								},
+								"minQl": {
+									"$ref": "#/definitions/ql"
+								},
+								"maxQl": {
+									"$ref": "#/definitions/ql"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"required": [
+								"type",
+								"name"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"type": {
+									"const": "dungeon"
+								},
+								"name": {
+									"type": "string",
+									"minLength": 1
+								},
+								"playfield": {
+									"type": "string",
+									"minLength": 1
+								},
+								"minQl": {
+									"$ref": "#/definitions/ql"
+								},
+								"maxQl": {
+									"$ref": "#/definitions/ql"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"required": [
+								"type",
+								"text"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"type": {
+									"const": "other"
+								},
+								"text": {
+									"type": "string",
+									"minLength": 1,
+									"description": "AoXML"
+								},
+								"minQl": {
+									"$ref": "#/definitions/ql"
+								},
+								"maxQl": {
+									"$ref": "#/definitions/ql"
+								}
+							}
+						}
+					]
+				}
+			}
+		}
+	},
+	"definitions": {
+		"ql": {
+			"type": "integer",
+			"minimum": 1
+		}
+	}
+}

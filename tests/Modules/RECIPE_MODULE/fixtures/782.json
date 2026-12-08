@@ -1,0 +1,37 @@
+{
+	"$schema": "../../../../src/Modules/RECIPE_MODULE/recipe.schema.json",
+	"name": "Perfected Diamondine Kick Pistol",
+	"author": "Illork",
+	"items": {
+		"pistol": {"lowId": 165168, "highId": 165168, "ql": 200},
+		"iapu": {"lowId": 257959, "highId": 257959, "ql": 250},
+		"screwdriver": {"lowId": 150922, "highId": 150922, "ql": 10},
+		"lowrecoil": {"lowId": 257109, "highId": 257109, "ql": 300},
+		"perfected": {"lowId": 301901, "highId": 301901, "ql": 300}
+	},
+	"steps": [
+		{
+			"result": {"item": "lowrecoil"},
+			"ways": [
+				{
+					"source": {"item": "iapu", "consumed": true},
+					"target": {"item": "pistol", "consumed": true}
+				}
+			]
+		},
+		{
+			"result": {"item": "perfected"},
+			"ways": [
+				{
+					"source": {"item": "screwdriver", "consumed": false},
+					"target": {"item": "lowrecoil", "consumed": true},
+					"skills": [
+						{"skillId": 158, "value": 2250},
+						{"skillId": 125, "value": 2175},
+						{"skillId": 126, "value": 2100}
+					]
+				}
+			]
+		}
+	]
+}

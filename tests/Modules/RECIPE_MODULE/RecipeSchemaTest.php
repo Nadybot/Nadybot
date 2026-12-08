@@ -1,0 +1,41 @@
+<?php declare(strict_types=1);
+
+namespace Nadybot\Tests\Modules\RECIPE_MODULE;
+
+use JsonSchema\Validator;
+use Nadybot\Core\Types\Skill;
+use PHPUnit\Framework\Attributes\{CoversNothing, DataProvider, Test};
+use PHPUnit\Framework\TestCase;
+
+/** The JSON schemas for editors have to agree with the parser */
+#[CoversNothing]
+class RecipeSchemaTest extends TestCase {
+	private const MODULE = __DIR__ . '/../../../src/Modules/RECIPE_MODULE';
+
+	/** @return iterable<string,array{string,string}> */
+	public static function examples(): iterable {
+		yield 'recipe 782' => [__DIR__ . '/fixtures/782.json', 'recipe.schema.json'];
+		yield 'recipe 102' => [__DIR__ . '/fixtures/102.json', 'recipe.schema.json'];
+		yield 'item sources' => [__DIR__ . '/fixtures/item_sources.json', 'item_sources.schema.json'];
+	}
+
+	#[Test]
+	#[DataProvider('examples')]
+	public function theExamplesFollowTheSchema(string $file, string $schema): void {
+		$validator = new Validator();
+		$data = json_decode((string)file_get_contents($file), false, 512, \JSON_THROW_ON_ERROR);
+		$validator->validate($data, (object)['$ref' => 'file://' . realpath(self::MODULE . "/{$schema}")]);
+		$this->assertTrue($validator->isValid(), json_encode($validator->getErrors(), \JSON_THROW_ON_ERROR));
+	}
+
+	#[Test]
+	public function theSchemaKnowsExactlyTheSkillIds(): void {
+		$schema = json_decode((string)file_get_contents(self::MODULE . '/recipe.schema.json'), true, 512, \JSON_THROW_ON_ERROR);
+		$this->assertIsArray($schema);
+		$ids = $schema['definitions']['skill']['properties']['skillId']['enum'] ?? null;
+		$this->assertIsArray($ids);
+		$expected = array_map(static fn (Skill $skill): int => $skill->value, Skill::cases());
+		sort($expected);
+		$this->assertSame($expected, $ids);
+	}
+}

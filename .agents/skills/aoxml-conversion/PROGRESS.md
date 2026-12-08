@@ -234,7 +234,13 @@ three are true.
 
 _Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
 
-_Nothing at the moment._
+- [ ] RECIPE_MODULE — rewrite instead of conversion: recipes move to a presentation-neutral
+      JSON format (`docs/RecipeFormat.md`, `Format\RecipeParser`, steps with alternative
+      ways, derived ingredients, AoXML notes) that is rendered at display time. Round 1
+      (2026-12-08): spec, schemas, parser, item checker, derived ingredients, unit tests;
+      not wired into `!recipe` yet. Pending: storage/search, rendering, converting the txt
+      combine recipes and the 4 old JSON ones. Arul Saba and the construction-kit manuals
+      (416 txt) are out of scope for now.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -249,7 +255,7 @@ them for modules listed as done above, which are not repeated here._
 - [ ] SKILLS_MODULE (165), IMPLANT_MODULE (154), RELAY_MODULE (115), TRACKER_MODULE (84),
       WORLDBOSS_MODULE (83; its Gauntlet timers already store AoXML),
       DISCORD_GATEWAY_MODULE (73), DEV_MODULE (55), MASSMSG_MODULE (55), NANO_MODULE (53),
-      ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
+      ONLINE_MODULE (47), HIGHNET_MODULE (38),
       ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33),
       GUIDE_MODULE (27)
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and the

@@ -1,0 +1,15 @@
+[
+	{
+		"item": {"lowId": 150922, "highId": 150922},
+		"sources": [
+			{"type": "shop", "name": "Basic Tradeskill Store", "minQl": 1, "maxQl": 200}
+		]
+	},
+	{
+		"item": {"lowId": 136624, "highId": 136625},
+		"sources": [
+			{"type": "drop", "mob": "Many mobs"},
+			{"type": "other", "text": "Get them from <cmd>recipe 102</cmd>."}
+		]
+	}
+]
