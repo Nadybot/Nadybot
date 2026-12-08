@@ -1,0 +1,68 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Awakened Burden of Competence",
+	"author": "Illork",
+	"items": {
+		"portable-notum-infusion-device": {
+			"lowId": 302932,
+			"highId": 302932,
+			"ql": 300
+		},
+		"inert-sigil-of-machiavelli": {
+			"lowId": 302928,
+			"highId": 302928,
+			"ql": 300
+		},
+		"charged-sigil-of-machiavelli": {
+			"lowId": 302929,
+			"highId": 302929,
+			"ql": 300
+		},
+		"burden-of-competence": {
+			"lowId": 244718,
+			"highId": 244718,
+			"ql": 300
+		},
+		"awakened-burden-of-competence": {
+			"lowId": 302730,
+			"highId": 302730,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "charged-sigil-of-machiavelli"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "portable-notum-infusion-device",
+						"consumed": false
+					},
+					"target": {
+						"item": "inert-sigil-of-machiavelli",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "awakened-burden-of-competence"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "charged-sigil-of-machiavelli",
+						"consumed": true
+					},
+					"target": {
+						"item": "burden-of-competence",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

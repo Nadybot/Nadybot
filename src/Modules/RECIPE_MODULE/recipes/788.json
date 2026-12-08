@@ -1,0 +1,68 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Awakened Sleeves of Senseless Violence",
+	"author": "Illork",
+	"items": {
+		"portable-notum-infusion-device": {
+			"lowId": 302932,
+			"highId": 302932,
+			"ql": 300
+		},
+		"inert-sigil-of-alighieri": {
+			"lowId": 302926,
+			"highId": 302926,
+			"ql": 300
+		},
+		"charged-sigil-of-alighieri": {
+			"lowId": 302927,
+			"highId": 302927,
+			"ql": 300
+		},
+		"sleeves-of-senseless-violence": {
+			"lowId": 244705,
+			"highId": 244705,
+			"ql": 300
+		},
+		"awakened-sleeves-of-senseless-violence": {
+			"lowId": 302723,
+			"highId": 302723,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "charged-sigil-of-alighieri"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "portable-notum-infusion-device",
+						"consumed": false
+					},
+					"target": {
+						"item": "inert-sigil-of-alighieri",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "awakened-sleeves-of-senseless-violence"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "charged-sigil-of-alighieri",
+						"consumed": true
+					},
+					"target": {
+						"item": "sleeves-of-senseless-violence",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

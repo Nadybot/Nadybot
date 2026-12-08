@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\RECIPE_MODULE;
 
 use Amp\File\FilesystemException;
-use EventSauce\ObjectHydrator\UnableToHydrateObject;
+use AO\Markup\{Build as B, Document};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -12,21 +12,27 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Exceptions\UserException,
 	Filesystem,
-	Hydrator,
+	Markup,
 	ModuleInstance,
 	ParamClass\PItem,
+	QueryBuilder,
 	Safe,
 	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
 use Nadybot\Modules\ITEMS_MODULE\{
-	AODBItem,
+	AODBEntry,
 	ItemsController,
 	ItemsImportedEvent,
 };
-use Nadylib\Type;
-use Safe\Exceptions\JsonException;
+use Nadybot\Modules\RECIPE_MODULE\Format\{
+	InvalidRecipeException,
+	RecipeDefinition,
+	RecipeItemChecker,
+	RecipeParser,
+};
+use Psr\Log\LoggerInterface;
 
 /**
  * @author Tyrence
@@ -52,6 +58,12 @@ class RecipeController extends ModuleInstance {
 	#[NCA\Inject]
 	private ItemsController $itemsController;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Logger]
+	private LoggerInterface $logger;
+
 	private string $path;
 
 	/** Initializes the recipe database */
@@ -73,11 +85,10 @@ class RecipeController extends ModuleInstance {
 		$row = $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
 
 		if ($row === null) {
-			$msg = "Could not find recipe with id <highlight>{$id}<end>.";
-		} else {
-			$msg = $this->createRecipeBlob($row);
+			$context->reply(B::format('Could not find recipe with id <strong>{id}</strong>.', id: $id));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply($this->createRecipeBlob($row));
 	}
 
 	/** Search for a recipe */
@@ -88,11 +99,9 @@ class RecipeController extends ModuleInstance {
 		if (PItem::matches($search)) {
 			$item = new PItem($search);
 			$search = $item->name;
-
-			$query->whereIlike('recipe', "%{$item->lowID}%")
-				->orWhereIlike('recipe', "%{$item->name}%");
+			$this->addItemSearch($query, $item);
 		} else {
-			$this->db->addWhereFromParams($query, explode(' ', $search), 'recipe');
+			$this->db->addWhereFromParams($query, explode(' ', $search), 'search');
 		}
 
 		$data = $query->asObjArr(Recipe::class);
@@ -100,13 +109,11 @@ class RecipeController extends ModuleInstance {
 		$count = count($data);
 
 		if ($count === 0) {
-			$msg = 'Could not find any recipes matching your search criteria.';
-			$context->reply($msg);
+			$context->reply(B::text('Could not find any recipes matching your search criteria.'));
 			return;
 		}
 		if ($count === 1) {
-			$msg = $this->createRecipeBlob($data[0]);
-			$context->reply($msg);
+			$context->reply($this->createRecipeBlob($data[0]));
 			return;
 		}
 		$blob = "<header2>Recipes containing \"{$search}\"<end>\n";
@@ -132,7 +139,11 @@ class RecipeController extends ModuleInstance {
 		return $input;
 	}
 
-	public function createRecipeBlob(Recipe $row): string {
+	public function createRecipeBlob(Recipe $row): string|Document {
+		if ($row->format === RecipeFileFormat::Json) {
+			$recipe = (new RecipeParser())->parse($row->recipe);
+			return $this->renderer()->render($row->id, $recipe)->asDocument();
+		}
 		$recipeName = $row->name;
 		$author = ($row->author === '') ? 'Unknown' : $row->author;
 
@@ -144,9 +155,76 @@ class RecipeController extends ModuleInstance {
 	}
 
 	/**
+	 * The lower-case text that a word search looks in: the recipe's name and the names of its items
+	 *
+	 * @param callable(int):?AODBEntry $findItem
+	 */
+	public static function searchText(RecipeDefinition $recipe, callable $findItem): string {
+		$names = [$recipe->name];
+		foreach ($recipe->items as $ref) {
+			$entry = $findItem($ref->lowId);
+			if ($entry === null || $entry->lowid !== $ref->lowId) {
+				continue;
+			}
+			$names[] = $entry->name;
+			if (isset($entry->high_name) && $entry->high_name !== $entry->name) {
+				$names[] = $entry->high_name;
+			}
+		}
+		return mb_strtolower(implode("\n", array_unique($names)));
+	}
+
+	/**
+	 * The rows of the item index for a recipe: its low and high IDs with their role
+	 *
+	 * @return list<RecipeItemIndex>
+	 */
+	public static function indexRows(int $id, RecipeDefinition $recipe): array {
+		$rows = [];
+		foreach ($recipe->itemRoles() as $alias => $role) {
+			$ref = $recipe->items[$alias];
+			foreach (array_unique([$ref->lowId, $ref->highId]) as $itemId) {
+				$rows["{$itemId}/{$role->value}"] = new RecipeItemIndex(recipe_id: $id, item_id: $itemId, role: $role);
+			}
+		}
+		return array_values($rows);
+	}
+
+	/**
+	 * Find recipes with a dragged item: JSON recipes through the item index,
+	 * text recipes by the item's ID or name in their text
+	 */
+	private function addItemSearch(QueryBuilder $query, PItem $item): void {
+		$recipeIds = $this->db->table(RecipeItemIndex::getTable())
+			->whereIn('item_id', array_values(array_unique([$item->lowID, $item->highID])))
+			->select('recipe_id');
+		$query->where(static function (QueryBuilder $query) use ($recipeIds, $item): void {
+			$query->where(static function (QueryBuilder $query) use ($recipeIds): void {
+				$query->where('format', RecipeFileFormat::Json->value)
+					->whereIn('id', $recipeIds);
+			})->orWhere(static function (QueryBuilder $query) use ($item): void {
+				$query->where('format', RecipeFileFormat::Text->value)
+					->where(static function (QueryBuilder $query) use ($item): void {
+						$query->whereIlike('recipe', "%{$item->lowID}%")
+							->orWhereIlike('recipe', "%{$item->name}%");
+					});
+			});
+		});
+	}
+
+	private function renderer(): RecipeRenderer {
+		return new RecipeRenderer(
+			$this->itemsController->findById(...),
+			$this->markup->parse(...),
+		);
+	}
+
+	/**
 	 * Load the recipe files that are new or changed since they were loaded
 	 *
-	 * A recipe whose items can't be found yet isn't stored, so a later call loads it.
+	 * A text recipe whose file is broken is skipped and logged, as is a JSON
+	 * recipe that does not follow the format. A JSON recipe whose items are not
+	 * in the item database is stored with a warning.
 	 */
 	private function loadRecipes(): void {
 		$this->path = __DIR__ . '/recipes/';
@@ -158,30 +236,37 @@ class RecipeController extends ModuleInstance {
 
 		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
 		foreach ($fileNames as $fileName) {
-			if (!count($args = Safe::pregMatch("/(\d+)\.(txt|json)$/", $fileName))) {
+			if (!count($args = Safe::pregMatch("/^(\d+)\.(txt|json)$/", $fileName))) {
 				continue;
 			}
-			if (isset($recipes[(int)$args[1]])) {
-				if (($this->fs->getModificationTime($this->path . $fileName)) === $recipes[(int)$args[1]]->date) {
+			$id = (int)$args[1];
+			if (isset($recipes[$id])) {
+				if (($this->fs->getModificationTime($this->path . $fileName)) === $recipes[$id]->date) {
 					continue;
 				}
 			}
-			// if file has the correct extension, load recipe into database
-			if ($args[2] === 'txt') {
-				$recipe = $this->parseTextFile((int)$args[1], $fileName);
-			} elseif ($args[2] === 'json') {
-				$recipe = $this->parseJSONFile((int)$args[1], $fileName);
-			} else {
+			try {
+				$recipe = ($args[2] === 'txt')
+					? $this->parseTextFile($id, $fileName)
+					: $this->parseJSONFile($id, $fileName);
+			} catch (UserException | InvalidRecipeException $e) {
+				$this->logger->error('Recipe {file} could not be loaded: {error}', [
+					'file' => $fileName,
+					'error' => $e->getMessage(),
+					'exception' => $e,
+				]);
 				continue;
 			}
-			if (isset($recipes[(int)$args[1]])) {
+			if (isset($recipes[$id])) {
 				$this->db->update($recipe);
 			} else {
 				$this->db->insert($recipe);
 			}
+			$recipes[$id] = $recipe;
 		}
 	}
 
+	/** @throws UserException */
 	private function parseTextFile(int $id, string $fileName): Recipe {
 		/** @psalm-var non-empty-list<string> */
 		$lines = explode("\n", $this->fs->read($this->path . $fileName));
@@ -190,85 +275,43 @@ class RecipeController extends ModuleInstance {
 			throw new UserException('Broken recipe data');
 		}
 		$authorLine = trim(array_shift($lines));
-		$recipe = new Recipe(
+		$name = (strlen($nameLine) > 6) ? substr($nameLine, 6) : 'Unknown';
+		$text = implode("\n", $lines);
+		return new Recipe(
 			id: $id,
-			name: (strlen($nameLine) > 6) ? substr($nameLine, 6) : 'Unknown',
+			name: $name,
 			author: (strlen($authorLine) > 8) ? substr($authorLine, 8) : 'Unknown',
-			recipe: implode("\n", $lines),
+			recipe: $text,
 			date: $this->fs->getModificationTime($this->path . $fileName),
+			format: RecipeFileFormat::Text,
+			search: mb_strtolower($name . "\n" . strip_tags($text)),
 		);
-
-		return $recipe;
 	}
 
+	/** @throws InvalidRecipeException */
 	private function parseJSONFile(int $id, string $fileName): Recipe {
-		try {
-			$json = Safe::jsonDecode(
-				$this->fs->read($this->path . $fileName),
-				Type\dict(Type\string(), Type\mixed())
-			);
-
-			$data = Hydrator::literalHydrate(RecipeData::class, $json);
-		} catch (JsonException $e) {
-			throw new UserException("Could not read '{$fileName}': invalid JSON", 0, $e);
-		} catch (UnableToHydrateObject | Type\Exception\AssertException $e) {
-			throw new UserException("Invalid recipe data in '{$fileName}': unsupported format", 0, $e);
+		$json = $this->fs->read($this->path . $fileName);
+		$definition = (new RecipeParser())->parse($json);
+		$findItem = $this->itemsController->findById(...);
+		foreach ((new RecipeItemChecker($findItem))->problems($definition) as $problem) {
+			$this->logger->warning('Recipe {file}: {problem}', [
+				'file' => $fileName,
+				'problem' => $problem,
+			]);
 		}
 
-		/** @var array<string,AODBItem> */
-		$items = [];
-		foreach ($data->items as $item) {
-			$dbItem = $this->itemsController->findById($item->item_id)?->atQL($item->ql);
-			if ($dbItem === null) {
-				throw new UserException("Could not find item '{$item->item_id}'");
-			}
-			$items[$item->alias] = $dbItem;
-			$items[$item->alias]->ql = $item->ql;
-		}
-
-		$recipe = "<font color=#FFFF00>------------------------------</font>\n";
-		$recipe .= "<font color=#FF0000>Ingredients</font>\n";
-		$recipe .= "<font color=#FFFF00>------------------------------</font>\n\n";
-		$ingredients = $items;
-		foreach ($data->steps as $step) {
-			unset($ingredients[$step->result]);
-		}
-		foreach ($ingredients as $ingredient) {
-			$recipe .= $ingredient->getIcon() . "\n";
-			$recipe .= $ingredient->getLink() . "\n\n\n";
-		}
-
-		$recipe .= "<pagebreak><yellow>------------------------------<end>\n";
-		$recipe .= "<red>Recipe<end>\n";
-		$recipe .= "<yellow>------------------------------<end>\n\n";
-		$stepNum = 1;
-		foreach ($data->steps as $step) {
-			$recipe .= "<pagebreak><header2>Step {$stepNum}<end>\n";
-			$stepNum++;
-			$source = $items[$step->source];
-			$target = $items[$step->target];
-			$result = $items[$step->result];
-			$recipe .= '<tab>'.
-				$source->getLink(text: $source->getIcon()).
-				'<tab><img src=tdb://id:GFX_GUI_CONTROLCENTER_BIGARROW_RIGHT_STATE1><tab>'.
-				$target->getLink(text: $target->getIcon()).
-				'<tab><img src=tdb://id:GFX_GUI_CONTROLCENTER_BIGARROW_RIGHT_STATE1><tab>'.
-				$result->getLink(text: $result->getIcon()).
-				"\n";
-			$recipe .= "<tab>{$source->name} ".
-				"<highlight>+<end> {$target->name} <highlight>=<end> ".
-				$result->getLink() . "\n";
-			if (isset($step->skills) && strlen($step->skills)) {
-				$recipe .= "<tab><yellow>Skills: {$step->skills}<end>\n";
-			}
-			$recipe .= "\n\n";
+		$this->db->table(RecipeItemIndex::getTable())->where('recipe_id', $id)->delete();
+		foreach (self::indexRows($id, $definition) as $row) {
+			$this->db->insert($row);
 		}
 		return new Recipe(
 			id: $id,
-			name: $data->name ?? '<unnamed>',
-			author: $data->author ?? '<unknown>',
+			name: $definition->name,
+			author: $definition->author ?? '',
+			recipe: $json,
 			date: $this->fs->getModificationTime($this->path . $fileName),
-			recipe: $recipe,
+			format: RecipeFileFormat::Json,
+			search: self::searchText($definition, $findItem),
 		);
 	}
 

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 class RecipeParserTest extends TestCase {
 	#[Test]
 	public function readsARecipeWithAllFields(): void {
-		$recipe = (new RecipeParser())->parse(self::fixture('782.json'));
+		$recipe = (new RecipeParser())->parse(self::fixture('779.json'));
 		$this->assertSame('Perfected Diamondine Kick Pistol', $recipe->name);
 		$this->assertSame('Illork', $recipe->author);
 		$this->assertSame(['pistol', 'iapu', 'screwdriver', 'lowrecoil', 'perfected'], array_keys($recipe->items));
@@ -181,6 +181,21 @@ class RecipeParserTest extends TestCase {
 		$this->expectException(InvalidRecipeException::class);
 		$this->expectExceptionMessage($error);
 		(new RecipeParser())->parse(self::encode(self::minimal($break)));
+	}
+
+	/** @return iterable<string,array{string}> */
+	public static function moduleRecipes(): iterable {
+		foreach (glob(__DIR__ . '/../../../src/Modules/RECIPE_MODULE/recipes/*.json') ?: [] as $file) {
+			yield basename($file) => [$file];
+		}
+	}
+
+	#[Test]
+	#[DataProvider('moduleRecipes')]
+	public function theModulesRecipesParse(string $file): void {
+		$json = file_get_contents($file);
+		$this->assertIsString($json);
+		$this->assertNotSame('', (new RecipeParser())->parse($json)->name);
 	}
 
 	#[Test]

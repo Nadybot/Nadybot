@@ -1,283 +1,500 @@
 {
-	"name":"Sauna",
-	"author":"Nadyita",
-	"items":[
-		{
-			"alias":"Hacker Tool",
-			"item_id":87810,
-			"ql":1
+	"$schema": "../recipe.schema.json",
+	"name": "Sauna",
+	"author": "Nadyita",
+	"items": {
+		"hacker-tool": {
+			"lowId": 87810,
+			"highId": 87810,
+			"ql": 1
 		},
-		{
-			"alias":"Floorplan for Swimming Pool",
-			"item_id":254795,
-			"ql":100
+		"floorplan-for-swimming-pool": {
+			"lowId": 254795,
+			"highId": 254795,
+			"ql": 100
 		},
-		{
-			"alias":"Hacked Floorplan (nodrop)",
-			"item_id":287176,
-			"ql":100
+		"hacked-floorplan-nodrop": {
+			"lowId": 287176,
+			"highId": 287176,
+			"ql": 100
 		},
-		{
-			"alias":"Nanite Reconstruction Box",
-			"item_id":287177,
-			"ql":100
+		"nanite-reconstruction-box": {
+			"lowId": 287177,
+			"highId": 287177,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit (nodrop)",
-			"item_id":287178,
-			"ql":100
+		"floorplan-recompiler-unit-nodrop": {
+			"lowId": 287178,
+			"highId": 287178,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 1 (nodrop)",
-			"item_id":287179,
-			"ql":100
+		"nanite-reconstruction-toilerbots-abies-grandis": {
+			"lowId": 287126,
+			"highId": 287126,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 2 (nodrop)",
-			"item_id":287180,
-			"ql":100
+		"floorplan-recompiler-unit-step-1-nodrop": {
+			"lowId": 287179,
+			"highId": 287179,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 3 (nodrop)",
-			"item_id":287181,
-			"ql":100
+		"peridotite": {
+			"lowId": 287131,
+			"highId": 287131,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 4 (nodrop)",
-			"item_id":287182,
-			"ql":100
+		"floorplan-recompiler-unit-step-2-nodrop": {
+			"lowId": 287180,
+			"highId": 287180,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 5 (nodrop)",
-			"item_id":287183,
-			"ql":100
+		"nanite-reconstruction-toilerbots-betula-pendula": {
+			"lowId": 287127,
+			"highId": 287127,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 6 (nodrop)",
-			"item_id":287184,
-			"ql":100
+		"floorplan-recompiler-unit-step-3-nodrop": {
+			"lowId": 287181,
+			"highId": 287181,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 7 (nodrop)",
-			"item_id":287185,
-			"ql":100
+		"essence-of-eucalyptus": {
+			"lowId": 287133,
+			"highId": 287133,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 8 (nodrop)",
-			"item_id":287186,
-			"ql":100
+		"floorplan-recompiler-unit-step-4-nodrop": {
+			"lowId": 287182,
+			"highId": 287182,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 9 (nodrop)",
-			"item_id":287187,
-			"ql":100
+		"thermal-radiation-unit": {
+			"lowId": 287134,
+			"highId": 287134,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 10 (nodrop)",
-			"item_id":287188,
-			"ql":100
+		"floorplan-recompiler-unit-step-5-nodrop": {
+			"lowId": 287183,
+			"highId": 287183,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 11 (nodrop)",
-			"item_id":287189,
-			"ql":100
+		"metal-grate": {
+			"lowId": 287135,
+			"highId": 287135,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 12 (nodrop)",
-			"item_id":287190,
-			"ql":100
+		"floorplan-recompiler-unit-step-6-nodrop": {
+			"lowId": 287184,
+			"highId": 287184,
+			"ql": 100
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 13 (nodrop)",
-			"item_id":287191,
-			"ql":100
+		"inorganic-crystalline-oxide-tiles": {
+			"lowId": 287136,
+			"highId": 287136,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan Recompiler Unit Step 14 (nodrop)",
-			"item_id":287192,
-			"ql":100
+		"floorplan-recompiler-unit-step-7-nodrop": {
+			"lowId": 287185,
+			"highId": 287185,
+			"ql": 100
 		},
-		{
-			"alias":"Nanite Reconstruction ToilerBots - Abies Grandis",
-			"item_id":287126,
-			"ql":200
+		"nanite-reconstruction-toilerbots-thuja-plicata": {
+			"lowId": 287128,
+			"highId": 287128,
+			"ql": 200
 		},
-		{
-			"alias":"Peridotite",
-			"item_id":287131,
-			"ql":200
+		"floorplan-recompiler-unit-step-8-nodrop": {
+			"lowId": 287186,
+			"highId": 287186,
+			"ql": 100
 		},
-		{
-			"alias":"Nanite Reconstruction ToilerBots - Betula Pendula",
-			"item_id":287127,
-			"ql":200
+		"copper-pail": {
+			"lowId": 287143,
+			"highId": 287143,
+			"ql": 200
 		},
-		{
-			"alias":"Essence of Eucalyptus",
-			"item_id":287133,
-			"ql":200
+		"floorplan-recompiler-unit-step-9-nodrop": {
+			"lowId": 287187,
+			"highId": 287187,
+			"ql": 100
 		},
-		{
-			"alias":"Thermal Radiation Unit",
-			"item_id":287134,
-			"ql":200
+		"copper-ladle": {
+			"lowId": 287144,
+			"highId": 287144,
+			"ql": 200
 		},
-		{
-			"alias":"Metal Grate",
-			"item_id":287135,
-			"ql":200
+		"floorplan-recompiler-unit-step-10-nodrop": {
+			"lowId": 287188,
+			"highId": 287188,
+			"ql": 100
 		},
-		{
-			"alias":"Inorganic Crystalline Oxide Tiles",
-			"item_id":287136,
-			"ql":200
+		"mercury-vapor-excitation-globe": {
+			"lowId": 287145,
+			"highId": 287145,
+			"ql": 200
 		},
-		{
-			"alias":"Nanite Reconstruction ToilerBots - Thuja Plicata",
-			"item_id":287128,
-			"ql":200
+		"floorplan-recompiler-unit-step-11-nodrop": {
+			"lowId": 287189,
+			"highId": 287189,
+			"ql": 100
 		},
-		{
-			"alias":"Copper Pail",
-			"item_id":287143,
-			"ql":200
+		"wall-mounted-titanium-rod": {
+			"lowId": 287146,
+			"highId": 287146,
+			"ql": 200
 		},
-		{
-			"alias":"Copper Ladle",
-			"item_id":287144,
-			"ql":200
+		"floorplan-recompiler-unit-step-12-nodrop": {
+			"lowId": 287190,
+			"highId": 287190,
+			"ql": 100
 		},
-		{
-			"alias":"Mercury Vapor Excitation Globe",
-			"item_id":287145,
-			"ql":200
+		"mercury-based-temperature-gauge": {
+			"lowId": 287147,
+			"highId": 287147,
+			"ql": 200
 		},
-		{
-			"alias":"Wall-Mounted Titanium Rod",
-			"item_id":287146,
-			"ql":200
+		"floorplan-recompiler-unit-step-13-nodrop": {
+			"lowId": 287191,
+			"highId": 287191,
+			"ql": 100
 		},
-		{
-			"alias":"Mercury-Based Temperature Gauge",
-			"item_id":287147,
-			"ql":200
+		"dual-core-psychrometer": {
+			"lowId": 287148,
+			"highId": 287148,
+			"ql": 200
 		},
-		{
-			"alias":"Dual-Core Psychrometer",
-			"item_id":287148,
-			"ql":200
+		"floorplan-recompiler-unit-step-14-nodrop": {
+			"lowId": 287192,
+			"highId": 287192,
+			"ql": 100
 		},
-		{
-			"alias":"Gofle-Hair Brush",
-			"item_id":287149,
-			"ql":200
+		"gofle-hair-brush": {
+			"lowId": 287149,
+			"highId": 287149,
+			"ql": 200
 		},
-		{
-			"alias":"Floorplan: BFSHKASXCXZZZXXHHHHSASF!111 (nodrop)",
-			"item_id":287193,
-			"ql":100
+		"floorplan-bfshkasxcxzzzxxhhhhsasf-111-nodrop": {
+			"lowId": 287193,
+			"highId": 287193,
+			"ql": 100
 		},
-		{
-			"alias":"Regular Building Structure",
-			"item_id":254807,
-			"ql":100
+		"regular-building-structure": {
+			"lowId": 247772,
+			"highId": 254807,
+			"ql": 100
 		},
-		{
-			"alias":"Unaligned Building Structure: BFSHKASXCXZZZXXHHHHSASF!111 (nodrop)",
-			"item_id":287202,
-			"ql":100
+		"unaligned-building-structure-bfshkasxcxzzzxxhhhhsasf-111-nodrop": {
+			"lowId": 287202,
+			"highId": 287202,
+			"ql": 100
 		}
-	],
-	"steps":[
+	},
+	"steps": [
 		{
-			"source":"Hacker Tool",
-			"target":"Floorplan for Swimming Pool",
-			"result":"Hacked Floorplan (nodrop)"
+			"result": {
+				"item": "hacked-floorplan-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "floorplan-for-swimming-pool",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Hacked Floorplan (nodrop)",
-			"target":"Nanite Reconstruction Box",
-			"result":"Floorplan Recompiler Unit (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacked-floorplan-nodrop",
+						"consumed": true
+					},
+					"target": {
+						"item": "nanite-reconstruction-box",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Nanite Reconstruction ToilerBots - Abies Grandis",
-			"target":"Floorplan Recompiler Unit (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 1 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-1-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "nanite-reconstruction-toilerbots-abies-grandis",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Peridotite",
-			"target":"Floorplan Recompiler Unit Step 1 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 2 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-2-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "peridotite",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-1-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Nanite Reconstruction ToilerBots - Betula Pendula",
-			"target":"Floorplan Recompiler Unit Step 2 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 3 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-3-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "nanite-reconstruction-toilerbots-betula-pendula",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-2-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Essence of Eucalyptus",
-			"target":"Floorplan Recompiler Unit Step 3 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 4 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-4-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "essence-of-eucalyptus",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-3-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Thermal Radiation Unit",
-			"target":"Floorplan Recompiler Unit Step 4 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 5 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-5-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "thermal-radiation-unit",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-4-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Metal Grate",
-			"target":"Floorplan Recompiler Unit Step 5 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 6 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-6-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "metal-grate",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-5-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Inorganic Crystalline Oxide Tiles",
-			"target":"Floorplan Recompiler Unit Step 6 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 7 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-7-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "inorganic-crystalline-oxide-tiles",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-6-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Nanite Reconstruction ToilerBots - Thuja Plicata",
-			"target":"Floorplan Recompiler Unit Step 7 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 8 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-8-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "nanite-reconstruction-toilerbots-thuja-plicata",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-7-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Copper Pail",
-			"target":"Floorplan Recompiler Unit Step 8 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 9 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-9-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "copper-pail",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-8-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Copper Ladle",
-			"target":"Floorplan Recompiler Unit Step 9 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 10 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-10-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "copper-ladle",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-9-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Mercury Vapor Excitation Globe",
-			"target":"Floorplan Recompiler Unit Step 10 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 11 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-11-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "mercury-vapor-excitation-globe",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-10-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Wall-Mounted Titanium Rod",
-			"target":"Floorplan Recompiler Unit Step 11 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 12 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-12-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "wall-mounted-titanium-rod",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-11-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Mercury-Based Temperature Gauge",
-			"target":"Floorplan Recompiler Unit Step 12 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 13 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-13-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "mercury-based-temperature-gauge",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-12-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Dual-Core Psychrometer",
-			"target":"Floorplan Recompiler Unit Step 13 (nodrop)",
-			"result":"Floorplan Recompiler Unit Step 14 (nodrop)"
+			"result": {
+				"item": "floorplan-recompiler-unit-step-14-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "dual-core-psychrometer",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-13-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Gofle-Hair Brush",
-			"target":"Floorplan Recompiler Unit Step 14 (nodrop)",
-			"result":"Floorplan: BFSHKASXCXZZZXXHHHHSASF!111 (nodrop)"
+			"result": {
+				"item": "floorplan-bfshkasxcxzzzxxhhhhsasf-111-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gofle-hair-brush",
+						"consumed": true
+					},
+					"target": {
+						"item": "floorplan-recompiler-unit-step-14-nodrop",
+						"consumed": true
+					}
+				}
+			]
 		},
 		{
-			"source":"Floorplan: BFSHKASXCXZZZXXHHHHSASF!111 (nodrop)",
-			"target":"Regular Building Structure",
-			"result":"Unaligned Building Structure: BFSHKASXCXZZZXXHHHHSASF!111 (nodrop)"
+			"result": {
+				"item": "unaligned-building-structure-bfshkasxcxzzzxxhhhhsasf-111-nodrop"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "floorplan-bfshkasxcxzzzxxhhhhsasf-111-nodrop",
+						"consumed": true
+					},
+					"target": {
+						"item": "regular-building-structure",
+						"consumed": true
+					}
+				}
+			]
 		}
 	]
 }

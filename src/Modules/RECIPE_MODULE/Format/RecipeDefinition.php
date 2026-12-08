@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\RECIPE_MODULE\Format;
 
+use Nadybot\Modules\RECIPE_MODULE\RecipeItemRole;
+
 /** A recipe in the presentation-neutral format, see docs/RecipeFormat.md */
 final class RecipeDefinition {
 	/**
@@ -30,5 +32,30 @@ final class RecipeDefinition {
 			$results[$step->result->item] = true;
 		}
 		return $results;
+	}
+
+	/**
+	 * What each item is for the recipe: needed, an intermediate or a result
+	 *
+	 * @return array<string,RecipeItemRole> by alias
+	 */
+	public function itemRoles(): array {
+		$usedLater = [];
+		foreach ($this->steps as $step) {
+			foreach ($step->ways as $way) {
+				$usedLater[$way->source->item] = true;
+				$usedLater[$way->target->item] = true;
+			}
+		}
+		$results = $this->resultAliases();
+		$roles = [];
+		foreach (array_keys($this->items) as $alias) {
+			$roles[$alias] = match (true) {
+				!isset($results[$alias]) => RecipeItemRole::Needed,
+				isset($usedLater[$alias]) => RecipeItemRole::Intermediate,
+				default => RecipeItemRole::Result,
+			};
+		}
+		return $roles;
 	}
 }

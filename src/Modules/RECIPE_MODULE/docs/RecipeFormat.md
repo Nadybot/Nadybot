@@ -213,6 +213,20 @@ On top of the schema, the parser checks:
 `RecipeItemChecker` checks against the item database that the low ID exists, the high ID
 belongs to it, and the QLs are within the item's QL range.
 
+## In the bot
+
+- Recipes are `recipes/<id>.json`; the number is the recipe's ID (`!recipe 779`), so it never
+  changes once a recipe is published. One file is one recipe with one final product: a
+  process that ends in one of several products is one recipe per product.
+- The bot reads new and changed files when it connects and after an item import, into the
+  shared table `recipes` (the JSON as it is, `format` = `json`, and `search`: the name and
+  the item names in lower case). A file that does not follow the format is logged as an
+  error and skipped; items that are not in the item database are logged as a warning, the
+  recipe is stored anyway and shows them as "Item not in game!".
+- The table `recipe_items` lists the low and high ID of every item with its role
+  (`needed`, `intermediate`, `result`); a dragged item finds the recipes through it.
+- A word search looks in `search`: every word has to be in the name or in an item name.
+
 ## Item sources
 
 Where to get an item is kept in one file for all recipes, by item. Whether an item can be

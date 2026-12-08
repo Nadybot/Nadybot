@@ -237,10 +237,13 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
 - [ ] RECIPE_MODULE — rewrite instead of conversion: recipes move to a presentation-neutral
       JSON format (`docs/RecipeFormat.md`, `Format\RecipeParser`, steps with alternative
       ways, derived ingredients, AoXML notes) that is rendered at display time. Round 1
-      (2026-12-08): spec, schemas, parser, item checker, derived ingredients, unit tests;
-      not wired into `!recipe` yet. Pending: storage/search, rendering, converting the txt
-      combine recipes and the 4 old JSON ones. Arul Saba and the construction-kit manuals
-      (416 txt) are out of scope for now.
+      (2026-12-08): spec, schemas, parser, item checker, derived ingredients, unit tests.
+      Round 2 (2026-12-08): storage (`format`/`search` columns, `recipe_items` index with
+      `RecipeItemRole`), search by item index and item names, the 4 old JSON recipes
+      converted (782 split into one recipe per product: 782, 785–792), old JSON parser
+      removed, interim `RecipeRenderer` window. Pending: converting the txt combine
+      recipes, the real rendering, converting the txt output and Tests to `format: aoxml`.
+      Arul Saba and the construction-kit manuals (416 txt) are out of scope for now.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.

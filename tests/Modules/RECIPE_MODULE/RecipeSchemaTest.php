@@ -14,9 +14,12 @@ class RecipeSchemaTest extends TestCase {
 
 	/** @return iterable<string,array{string,string}> */
 	public static function examples(): iterable {
-		yield 'recipe 782' => [__DIR__ . '/fixtures/782.json', 'recipe.schema.json'];
+		yield 'recipe 779' => [__DIR__ . '/fixtures/779.json', 'recipe.schema.json'];
 		yield 'recipe 102' => [__DIR__ . '/fixtures/102.json', 'recipe.schema.json'];
 		yield 'item sources' => [__DIR__ . '/fixtures/item_sources.json', 'item_sources.schema.json'];
+		foreach (glob(self::MODULE . '/recipes/*.json') ?: [] as $file) {
+			yield 'recipes/' . basename($file) => [$file, 'recipe.schema.json'];
+		}
 	}
 
 	#[Test]

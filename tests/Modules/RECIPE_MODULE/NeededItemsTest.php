@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 class NeededItemsTest extends TestCase {
 	#[Test]
 	public function aChainNeedsEverythingThatIsNoResult(): void {
-		$needed = NeededItems::of((new RecipeParser())->parse(self::fixture('782.json')));
+		$needed = NeededItems::of((new RecipeParser())->parse(self::fixture('779.json')));
 		$this->assertSame(
 			['1 iapu', '1 pistol', '1 screwdriver (kept)'],
 			self::describe($needed->required),

@@ -26,6 +26,20 @@ groups:
         expect:
           - Recipes containing
           - Jewels
+      - command: recipe 779
+        name: JSON recipes show what one needs and their steps
+        expect:
+          - Recipe for Perfected Diamondine Kick Pistol
+          - Ingredients
+          - Screwdriver
+          - not used up
+          - Step 2
+      - command: recipe <a href='itemref://253214/253214/1'>Izgimmer Speed-modified Cyberdeck</a>
+        name: Dropped items find JSON recipes through the item index
+        expect: Recipe for Unchipping Cyberdecks
+      - command: recipe psychrometer
+        name: A word search finds JSON recipes by the names of their items
+        expect: Recipe for Sauna
 
   - name: Arulsaba command
     tests:
