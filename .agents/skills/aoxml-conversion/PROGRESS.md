@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
+_Last updated: 2026-12-08 (CITY_MODULE, QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
 raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
@@ -205,6 +205,11 @@ three are true.
 - [x] WEATHER_MODULE — the details are two `<dl>`s (place, conditions) and the sources as
       `<footer>`, links as `<url>` (`linkUrls()` for the licence text), the update time as
       `<datetime>`. Tests `format: aoxml`, 3/3 (live APIs), unit tests for `linkUrls()`.
+- [x] CITY_MODULE — the cloak history is a table (time, action, character) in a window, the
+      status messages are `InlineContent` in `CloakStatus` (logon tell, news tile as a section);
+      "possible in …" is a `<duration>` without seconds (`CloakController::remaining()`, same
+      text as `unixtimeToReadable($s, false)`). Tests `format: aoxml`, 15/15, unit tests for
+      `remaining()`.
 - [x] EXPORT_MODULE — only one-liners: errors and confirmations with the file as `<strong>`,
       typed access levels as `<kbd>`. No module tests (they would export/import the test bot).
 - [x] TRADEBOT_MODULE — the colour list is a section per tradebot with a table, the colour
@@ -235,8 +240,7 @@ them for modules listed as done above, which are not repeated here._
       DISCORD_GATEWAY_MODULE (73), DEV_MODULE (55), MASSMSG_MODULE (55), NANO_MODULE (53),
       ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
       ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33), MOB_MODULE (31),
-      CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
-      WEBSERVER_MODULE (24)
+      GUIDE_MODULE (27), WEBSERVER_MODULE (24)
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and the
       `<header2>` blob of `GasInfo`
 - [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML

@@ -119,7 +119,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$wave = $this->getWave();
 		if ($wave !== null) {
-			$context->reply('A raid is already in progress.');
+			$context->reply(B::formatError('A raid is already in progress.'));
 		} else {
 			$this->startWaveCounter($context->char->name);
 		}
@@ -133,10 +133,10 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$wave = $this->getWave();
 		if ($wave === null) {
-			$msg = 'There is no raid in progress at this time.';
+			$msg = B::formatError('There is no raid in progress at this time.');
 		} else {
 			$this->timerController->remove(self::TIMER_NAME);
-			$msg = "Wave counter stopped by {$context->char->name}.";
+			$msg = B::formatSuccess('Wave counter stopped by {name}.', name: $context->char->name);
 		}
 		$context->reply($msg);
 	}
@@ -146,11 +146,11 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	public function citywaveCommand(CmdContext $context): void {
 		$wave = $this->getWave();
 		if ($wave === null) {
-			$msg = 'There is no raid in progress at this time.';
+			$msg = B::text('There is no raid in progress at this time.');
 		} elseif ($wave === 9) {
-			$msg = 'Waiting for General.';
+			$msg = B::text('Waiting for General.');
 		} else {
-			$msg = "Waiting for wave {$wave}.";
+			$msg = B::text("Waiting for wave {$wave}.");
 		}
 		$context->reply($msg);
 	}
@@ -190,9 +190,9 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 		$this->eventManager->dispatch($event);
 
 		if ($name === null) {
-			$this->sendWaveMessage('Wave counter started.');
+			$this->sendWaveMessage(B::text('Wave counter started.'));
 		} else {
-			$this->sendWaveMessage("Wave counter started by {$name}.");
+			$this->sendWaveMessage(B::text("Wave counter started by {$name}."));
 		}
 		$lastTime = time();
 		$wave = 1;

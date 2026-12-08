@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\CITY_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -19,10 +20,8 @@ use Nadybot\Core\{
 	Registry,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\MessageEmitter,
-	Util,
 };
 use Nadybot\Modules\WEBSERVER_MODULE\StatsController;
 
@@ -107,39 +106,44 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 			->limit(20)
 			->asObj(OrgCity::class);
 		if ($data->count() === 0) {
-			$msg = 'Unknown status on cloak!';
-			$context->reply($msg);
+			$context->reply(B::text('Unknown status on cloak!'));
 			return;
 		}
 
 		/** @var OrgCity */
-		$firstRow = $data->shift();
+		$firstRow = $data->first();
 		$timeSinceChange = time() - $firstRow->time;
-		$timeString = Util::unixtimeToReadable(3_600 - $timeSinceChange, false);
+		$remaining = self::remaining(3_600 - $timeSinceChange);
 
 		if ($timeSinceChange >= 3_600 && $firstRow->action === 'off') {
-			$msg = 'The cloaking device is <off>disabled<end>. It is possible to enable it.';
+			$msg = B::format('The cloaking device is <off>disabled</off>. It is possible to enable it.');
 		} elseif ($timeSinceChange < 3_600 && $firstRow->action === 'off') {
-			$msg = "The cloaking device is <off>disabled<end>. It is possible in {$timeString} to enable it.";
+			$msg = B::format('The cloaking device is <off>disabled</off>. It is possible in {time} to enable it.', time: $remaining);
 		} elseif ($timeSinceChange >= 3_600 && $firstRow->action === 'on') {
-			$msg = 'The cloaking device is <on>enabled<end>. It is possible to disable it.';
+			$msg = B::format('The cloaking device is <on>enabled</on>. It is possible to disable it.');
 		} elseif ($timeSinceChange < 3_600 && $firstRow->action === 'on') {
-			$msg = "The cloaking device is <on>enabled<end>. It is possible in {$timeString} to disable it.";
+			$msg = B::format('The cloaking device is <on>enabled</on>. It is possible in {time} to disable it.', time: $remaining);
 		} else {
-			$msg = 'The cloaking device is in an unknown state.';
+			$msg = B::text('The cloaking device is in an unknown state.');
 		}
 
-		$list = 'Time: <highlight>' . Util::date($firstRow->time) . "<end>\n";
-		$list .= 'Action: <highlight>Cloaking device turned ' . $firstRow->action . "<end>\n";
-		$list .= 'Character: <highlight>' . $firstRow->player . "<end>\n\n";
-
+		$table = B::table()->addHeaderRow(B::th('Time'), B::th('Action'), B::th('Character'));
 		foreach ($data as $row) {
-			$list .= 'Time: <highlight>' . Util::date($row->time) . "<end>\n";
-			$list .= 'Action: <highlight>Cloaking device turned ' . $row->action . "<end>\n";
-			$list .= 'Character: <highlight>' . $row->player . "<end>\n\n";
+			$table->addRow(B::datetime($row->time), "turned {$row->action}", $row->player);
 		}
-		$blob = "{$msg} " . Text::makeBlob('Cloak History', $list);
-		$context->reply($blob);
+		$window = B::window('Cloak History')->add($table);
+		$context->reply(B::document($msg, ' ', $window->link()));
+	}
+
+	/**
+	 * A time left in the format of the duration widget, without the seconds
+	 *
+	 * Durations under a minute keep their seconds, like Util::unixtimeToReadable($seconds, false).
+	 */
+	public static function remaining(int $seconds): InlineContent {
+		$duration = B::duration($seconds < 60 ? $seconds : $seconds - $seconds % 60);
+		assert($duration instanceof InlineContent);
+		return $duration;
 	}
 
 	/** Manually set the cloak status to on (in case the bot was offline when it was raised) */
@@ -152,14 +156,14 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 		$row = $this->getLastOrgEntry(true);
 
 		if ($row !== null && $row->action === 'on') {
-			$msg = 'The cloaking device is already <on>enabled<end>.';
+			$msg = B::formatError('The cloaking device is already <on>enabled</on>.');
 		} else {
 			$this->db->insert(new OrgCity(
 				time: time(),
 				action: 'on',
 				player: "{$context->char->name}*",
 			));
-			$msg = "The cloaking device has been manually enabled in the bot (you must still enable the cloak if it's disabled).";
+			$msg = B::formatSuccess("The cloaking device has been manually enabled in the bot (you must still enable the cloak if it's disabled).");
 		}
 
 		$context->reply($msg);
@@ -198,7 +202,7 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 		return $query->firstObj(OrgCity::class);
 	}
 
-	public function sendCloakMessage(string $message): void {
+	public function sendCloakMessage(string|Content $message): void {
 		$e = $this->markup->routableMessage($message);
 		$e->prependPath(new Source(
 			Source::SYSTEM,
@@ -222,13 +226,16 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 			$canSendReminder = !isset($this->lastReminderSent)
 				|| (time() - $this->lastReminderSent) > $interval;
 			if ($timeSinceChange >= 60*60 && $canSendReminder) {
-				$timeString = Util::unixtimeToReadable(time() - $row->time, false);
-				$this->sendCloakMessage("The cloaking device was disabled by <highlight>{$row->player}<end> {$timeString} ago. It is possible to enable it.");
+				$this->sendCloakMessage(B::format(
+					'The cloaking device was disabled by <strong>{player}</strong> {time} ago. It is possible to enable it.',
+					player: $row->player,
+					time: self::remaining($timeSinceChange),
+				));
 				$this->lastReminderSent = time();
 			}
 		} elseif ($row->action === 'on') {
 			if ($timeSinceChange >= 60*60 && $timeSinceChange < 61*60) {
-				$this->sendCloakMessage('The cloaking device was enabled one hour ago. Alien attacks can now be initiated.');
+				$this->sendCloakMessage(B::text('The cloaking device was enabled one hour ago. Alien attacks can now be initiated.'));
 			}
 		}
 	}
@@ -242,20 +249,22 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 		}
 
 		$timeSinceChange = time() - $row->time;
-		$timeString = Util::unixtimeToReadable(3_600 - $timeSinceChange, false);
+		$canEnableIn = B::format(
+			'The cloaking device is <off>disabled</off>. It is possible in {time} to enable it.',
+			time: self::remaining(3_600 - $timeSinceChange),
+		);
 
-		$msg = null;
 		// 10 minutes before, send tell to player
 		if ($timeSinceChange >= 49*60 && $timeSinceChange <= 50*60) {
-			$msg = "The cloaking device is <off>disabled<end>. It is possible in {$timeString} to enable it.";
+			$msg = $canEnableIn;
 		} elseif ($timeSinceChange >= 58*60 && $timeSinceChange <= 59*60) {
 			// 1 minute before send tell to player
-			$msg = "The cloaking device is <off>disabled<end>. It is possible in {$timeString} to enable it.";
+			$msg = $canEnableIn;
 			// @phpstan-ignore-next-line
 		} elseif ($timeSinceChange >= 59*60 && ($timeSinceChange % (60*5) <= 60)) {
 			// when cloak can be raised, send tell to player and
 			// every 5 minutes after, send tell to player
-			$msg = 'The cloaking device is <off>disabled<end>. Please enable it now.';
+			$msg = B::format('The cloaking device is <off>disabled</off>. Please enable it now.');
 		} else {
 			return;
 		}
@@ -296,12 +305,12 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 				'<tab>The cloaking device is <on>enabled<end>. It is possible to disable it.'
 		)
 	]
-	public function cloakStatusTile(string $sender): ?string {
+	public function cloakStatusTile(string $sender): ?Content {
 		$data = $this->getCloakStatus();
 		if (!isset($data)) {
 			return null;
 		}
-		return "<header2>City<end>\n<tab>{$data->message}";
+		return B::section('City', B::p($data->message));
 	}
 
 	protected function getCloakStatus(): ?CloakStatus {
@@ -311,42 +320,40 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 			return null;
 		}
 		$timeSinceChange = time() - $row->time;
-		$timeString = Util::unixtimeToReadable(3_600 - $timeSinceChange, false);
+		$remaining = self::remaining(3_600 - $timeSinceChange);
 
 		if ($timeSinceChange >= 60*60 && $row->action === 'off') {
 			return new CloakStatus(
 				status: 1,
-				message: 'The cloaking device is <off>disabled<end>. '.
-					'It is possible to enable it.'
+				message: B::format('The cloaking device is <off>disabled</off>. It is possible to enable it.'),
 			);
 		} elseif ($timeSinceChange < 60*30 && $row->action === 'off') {
-			$msg = 'RAID IN PROGRESS, <red>DO NOT ENTER CITY!<end>';
 			$wave = $this->cityWaveController->getWave();
-			if ($wave === 9) {
-				$msg .= ' - Waiting for <highlight>General<end>.';
-			} elseif (isset($wave)) {
-				$msg .= " - Waiting for <highlight>wave {$wave}<end>.";
-			}
-			return new CloakStatus(status: 1, message: $msg);
+			$waitingFor = match (true) {
+				$wave === 9 => B::format(' - Waiting for <strong>General</strong>.'),
+				isset($wave) => B::format(' - Waiting for <strong>wave {wave}</strong>.', wave: $wave),
+				default => null,
+			};
+			return new CloakStatus(
+				status: 1,
+				message: B::text(B::format('RAID IN PROGRESS, <red>DO NOT ENTER CITY!</red>'), $waitingFor),
+			);
 		} elseif ($timeSinceChange < 60*60 && $row->action === 'off') {
 			return new CloakStatus(
 				status: 1,
-				message: 'Cloaking device is <off>disabled<end>. '.
-					"It is possible in <highlight>{$timeString}<end> to enable it."
+				message: B::format('Cloaking device is <off>disabled</off>. It is possible in <strong>{time}</strong> to enable it.', time: $remaining),
 			);
 		} elseif ($timeSinceChange >= 60*60 && $row->action === 'on') {
 			return new CloakStatus(
 				status: 2,
-				message: 'The cloaking device is <on>enabled<end>. '.
-					'It is possible to disable it.'
+				message: B::format('The cloaking device is <on>enabled</on>. It is possible to disable it.'),
 			);
 		} elseif ($timeSinceChange < 60*60 && $row->action === 'on') {
 			return new CloakStatus(
 				status: 2,
-				message: 'The cloaking device is <on>enabled<end>. '.
-					"It is possible in <highlight>{$timeString}<end> to disable it."
+				message: B::format('The cloaking device is <on>enabled</on>. It is possible in <strong>{time}</strong> to disable it.', time: $remaining),
 			);
 		}
-		return new CloakStatus(status: 1, message: 'Unknown status on city cloak!');
+		return new CloakStatus(status: 1, message: B::text('Unknown status on city cloak!'));
 	}
 }

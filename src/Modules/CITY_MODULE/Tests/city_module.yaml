@@ -1,5 +1,6 @@
 ---
 name: City Module
+format: aoxml
 groups:
 
   - name: Cloak
@@ -15,7 +16,14 @@ groups:
         expect: has been manually enabled
       - command: cloak
         name: Get known cloak status
-        expect: cloaking device is <on>enabled<end>
+        expect:
+          - The cloaking device is <on>enabled</on>. It is possible in <duration seconds="\d+"/> to disable it.
+          - <popup window="window1">Cloak History</popup>
+          - <window id="window1" title="Cloak History">
+          - <td>turned on</td>
+      - command: cloak on
+        name: Force cloak to on when it is already on
+        expect: The cloaking device is already <on>enabled</on>.</red>
       - command: test cloaklower
         name: Parse "cloak lowered" org message
         condition: "!orgbot"
