@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
+_Last updated: 2026-12-08 (WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
 raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
@@ -182,6 +182,11 @@ three are true.
       their faction's style, neutral cities stay green (`WhompahController::cityName()`).
       "Could not find city" is an error with the typed city as `<kbd>` (no "Error!" prefix).
       Tests `format: aoxml`, 5/5, unit tests for the city colours.
+- [x] WHATLOCKS_MODULE — the skill counts and the locking items are tables with a
+      right-aligned first column (count, lock time) instead of `alignNumber()` and `<black>`
+      padding; `prettyDuration()` became `shortDuration()`, which only drops the leading
+      zero units. The skill choice is a window with a `<ul>` of commands. Tests
+      `format: aoxml`, 5/5, unit tests for the durations and the choice.
 
 ## In progress
 
@@ -207,7 +212,7 @@ them for modules listed as done above, which are not repeated here._
       CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
       WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20),
       TRADEBOT_MODULE (19; also the comments link), WHEREIS_MODULE (14),
-      WHATLOCKS_MODULE (11), EXPORT_MODULE (8)
+      EXPORT_MODULE (8)
 - [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML
       converters, parked, see the core notes), news tile examples of ALTS and others
 
