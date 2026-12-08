@@ -11,7 +11,7 @@ use Nadybot\Core\{Blob, Markup};
 use Nadybot\Core\Config\{BotConfig, Credentials, Database, General, Paths};
 use Nadybot\Core\DB\DBType;
 use Nadybot\Core\Markup\{AsNativeRenderer, NativeRendererFormat};
-use Nadybot\Core\Markup\Widgets\{Frame, FrameDiscordRenderer};
+use Nadybot\Core\Markup\Widgets\{Frame, FrameDiscordRenderer, Gradient, GradientStyle};
 use Nadybot\Core\Modules\COLORS\ColorsController;
 use Nadybot\Core\SettingManager;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -141,6 +141,47 @@ class MarkupTest extends TestCase {
 				. '**2×** [Gelatinous Lump](https://auno.org/ao/db.php?id=275909&ql=1)' . "\n"
 				. FrameDiscordRenderer::RULE,
 			$content
+		);
+	}
+
+	#[Test]
+	public function discordFrameShowsItsTitleInsteadOfTheRules(): void {
+		$markup = $this->createMarkup(self::SETTINGS);
+		$markup->registerNativeRenderer(new FrameDiscordRenderer(), NativeRendererFormat::Discord);
+		$content = $markup->discord(B::widget(new Frame(title: 'AUC*TION'), 'Nady won.'))[0]['content'];
+		$this->assertSame(
+			FrameDiscordRenderer::TITLE_RULE . ' AUC\\*TION ' . FrameDiscordRenderer::TITLE_RULE . "\n" . 'Nady won.',
+			$content
+		);
+	}
+
+	#[Test]
+	public function discordFramePutsTheRainbowAroundItsRules(): void {
+		$markup = $this->createMarkup(self::SETTINGS);
+		$markup->registerNativeRenderer(new FrameDiscordRenderer(), NativeRendererFormat::Discord);
+		$rule = "\u{1F308} " . FrameDiscordRenderer::RULE . " \u{1F308}";
+		$this->assertSame(
+			"{$rule}\nNady won.\n{$rule}",
+			$markup->discord(B::widget(new Frame(color: 'rainbow'), 'Nady won.'))[0]['content'],
+		);
+		$this->assertSame(
+			"\u{1F308} " . FrameDiscordRenderer::TITLE_RULE . ' AUCTION ' . FrameDiscordRenderer::TITLE_RULE . " \u{1F308}\nNady won.",
+			$markup->discord(B::widget(new Frame(color: 'rainbow', title: 'AUCTION'), 'Nady won.'))[0]['content'],
+		);
+	}
+
+	#[Test]
+	public function discordShowsTheEmojisOfAGradient(): void {
+		$content = $this->markup->discord(B::text(B::widget(new Gradient(style: GradientStyle::Rainbow), 'Hi!'), ' Nady won.'))[0]['content'];
+		$this->assertSame("\u{1F308} Hi! \u{1F308} Nady won.", $content);
+	}
+
+	/** The game shows the colours, and no space that goes with the emojis */
+	#[Test]
+	public function aomlShowsTheColoursOfAGradient(): void {
+		$this->assertSame(
+			'<font color=#FF0000>H</font><font color=#FFA500>i</font> Nady won.',
+			$this->markup->aoml(B::text(B::widget(new Gradient(style: GradientStyle::Rainbow), 'Hi'), ' Nady won.'))[0],
 		);
 	}
 

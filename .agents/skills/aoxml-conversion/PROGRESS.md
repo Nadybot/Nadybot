@@ -137,8 +137,8 @@ three are true.
       coloured with their sign), raid lists, checks, blocks, duals and leaders are `<ul>`s
       (the leader list follows ADMIN's `getLeaderList()` and takes its sections as they
       are), rewards a section each with a `<dl>`. `joinRaid()`/`leaveRaid()` return content.
-      Auction borders and the winner layouts are raw colours (`B::color()` for the pink and
-      rainbow lines) and start with a line break (chat prefix rule). Raid descriptions,
+      Auction borders and the winner layouts are `<frame>` and `<gradient>` widgets (see
+      decision) and start with a line break (chat prefix rule). Raid descriptions,
       auctioned items (`DBAuction::$item`, from `RaffleItem::toAoXml()`) and points log and
       reward reasons are stored as AoXML (see decision, `StoredText`); the
       comments of COMMENT_MODULE are still BBML and imported. The `raid` news tile returns
@@ -163,6 +163,15 @@ _Seed entries as: module — reason — what would unblock it._
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
+
+- 2026-12-08 (RAID) — Announcement layouts are widgets: `<frame>` got `color` (raw
+  colour, `#RRGGBB` or `rainbow`) and `title` (one rule with the title, no bottom rule),
+  and `<gradient>` colours text with a `style` (`rainbow`) or blends `from`/`to`. A style
+  puts its emoji on both sides as `<emoji alt="">🌈 </emoji>`, the spaces going with the
+  emoji (AOMarkup keeps them since 2026-12-08): the game shows the colours, Discord the
+  emojis, HTML both. A rainbow frame has 🌈 around its rule lines in Discord. A
+  generic `<style>` was rejected (it is CSS in HTML), a `<rainbow>` element for not being
+  reusable. The auction uses the raffle's frame look: 70 characters, indented content.
 
 - 2026-12-08 (RAID) — What users type and the bot stores (raid descriptions, auctioned
   items, points log and reward reasons) is stored as AoXML, like the timer alerts: the

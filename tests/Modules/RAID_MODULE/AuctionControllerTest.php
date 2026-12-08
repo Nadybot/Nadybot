@@ -13,11 +13,12 @@ use PHPUnit\Framework\TestCase;
 class AuctionControllerTest extends TestCase {
 	/** @return iterable<string,array{int,string}> */
 	public static function winnerLayouts(): iterable {
-		$dashes = str_repeat('-', 65);
 		yield 'simple' => [1, 'X won.'];
-		yield 'yellow border' => [2, "<br/><yellow>{$dashes}</yellow>\nX won.\n<yellow>{$dashes}</yellow>"];
-		yield 'yellow header' => [3, '<br/><yellow>' . str_repeat('-', 25) . '[ AUCTION ]' . str_repeat('-', 25) . "</yellow>\nX won."];
-		yield 'pink border' => [4, "<br/><color value=\"#FF1493\">{$dashes}</color>\nX won.\n<color value=\"#FF1493\">{$dashes}</color>"];
+		yield 'yellow border' => [2, '<br/><frame>X won.</frame>'];
+		yield 'yellow header' => [3, '<br/><frame title="AUCTION">X won.</frame>'];
+		yield 'pink border' => [4, '<br/><frame color="#FF1493">X won.</frame>'];
+		yield 'rainbow border' => [5, '<br/><frame color="rainbow">X won.</frame>'];
+		yield 'congratulations' => [6, '<br/><gradient style="rainbow">CONGRATULATIONS!</gradient> X won.'];
 	}
 
 	/** A wide line never shares the first line with the sender of the message */
@@ -28,21 +29,16 @@ class AuctionControllerTest extends TestCase {
 	}
 
 	#[Test]
-	public function paintsTheRainbowInChunks(): void {
-		$aoxml = self::aoxml((new AuctionController())->getAuctionWinnerLayout(6, B::text('X won.')));
-		$this->assertStringStartsWith('<br/><color value="#FF0000">C</color><color value="#FFA500">O</color>', $aoxml);
-		$this->assertStringEndsWith('</color>  X won.', $aoxml);
+	public function framesEveryLineOfAnAnnouncement(): void {
+		$this->assertSame(
+			"<br/><frame>A\nB</frame>",
+			self::aoxml(AuctionController::announcementLayout(2, B::text('A'), B::text('B'))),
+		);
 	}
 
 	#[Test]
-	public function hasNoBordersForTheSimpleLayout(): void {
-		$auction = new AuctionController();
-		$auction->auctionAnnouncementLayout = 1;
-		$this->assertSame([null, null], $auction->getAnnouncementBorders());
-		$auction->auctionAnnouncementLayout = 3;
-		[$top, $bottom] = $auction->getAnnouncementBorders();
-		$this->assertNotNull($top);
-		$this->assertNull($bottom);
+	public function putsTheLinesOfASimpleAnnouncementBelowEachOther(): void {
+		$this->assertSame("A\nB", self::aoxml(AuctionController::announcementLayout(1, B::text('A'), B::text('B'))));
 	}
 
 	private static function aoxml(InlineContent $content): string {

@@ -4,7 +4,6 @@ namespace Nadybot\Modules\RAID_MODULE;
 
 use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Node\Align;
-use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
@@ -23,6 +22,7 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\CommandReply,
 };
+use Nadybot\Core\Markup\Widgets\{Frame, Gradient, GradientStyle};
 use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\RAFFLE_MODULE\RaffleItem;
 use Revolt\EventLoop;
@@ -669,33 +669,46 @@ class AuctionController extends ModuleInstance {
 	}
 
 	/**
-	 * The lines above and below an auction announcement, if any
+	 * The lines of an announcement in the frame of a layout setting
 	 *
-	 * @return array{0:?InlineContent,1:?InlineContent}
+	 * A frame starts on a line of its own, because the first line of a
+	 * message shares its line with the sender.
 	 */
-	public function getAnnouncementBorders(): array {
-		$shortDash = str_repeat('-', 25);
-		$longDash = str_repeat('-', 65);
-		return match ($this->auctionAnnouncementLayout) {
-			5 => [self::rainbow($longDash, 5), self::rainbow($longDash, 5)],
-			4 => [B::color('#FF1493', $longDash), B::color('#FF1493', $longDash)],
-			3 => [B::yellow("{$shortDash}[ AUCTION ]{$shortDash}"), null],
-			2 => [B::yellow($longDash), B::yellow($longDash)],
-			default => [null, null],
+	public static function announcementLayout(int $layout, InlineContent ...$lines): InlineContent {
+		$frame = match ($layout) {
+			5 => new Frame(color: GradientStyle::Rainbow->value),
+			4 => new Frame(color: '#FF1493'),
+			3 => new Frame(title: 'AUCTION'),
+			2 => new Frame(),
+			default => null,
 		};
+		$content = [];
+		foreach ($lines as $i => $line) {
+			if ($i > 0) {
+				$content []= B::br();
+			}
+			$content []= $line;
+		}
+		if (!isset($frame)) {
+			return B::text(...$content);
+		}
+		return B::text(B::br(), B::widget($frame, ...$content));
 	}
 
 	public function getAuctionAnnouncement(Auction $auction): InlineContent {
-		[$top, $bottom] = $this->getAnnouncementBorders();
-		return self::framed($top, B::format(
-			'<strong>{auctioneer}</strong> started an auction for <strong>{item}</strong>!{br}'.
-			'You have <strong>{seconds} seconds</strong> to place bids :: {info}',
-			auctioneer: $auction->auctioneer,
-			item: $auction->item->display(),
-			br: B::br(),
-			seconds: $auction->end - time(),
-			info: $this->biddingInfoLink(),
-		), $bottom);
+		return self::announcementLayout(
+			$this->auctionAnnouncementLayout,
+			B::format(
+				'<strong>{auctioneer}</strong> started an auction for <strong>{item}</strong>!',
+				auctioneer: $auction->auctioneer,
+				item: $auction->item->display(),
+			),
+			B::format(
+				'You have <strong>{seconds} seconds</strong> to place bids :: {info}',
+				seconds: $auction->end - time(),
+				info: $this->biddingInfoLink(),
+			),
+		);
 	}
 
 	/** Announce a new auction */
@@ -729,15 +742,15 @@ class AuctionController extends ModuleInstance {
 	}
 
 	public function getAuctionWinnerLayout(int $type, InlineContent $winner): InlineContent {
-		$longDash = str_repeat('-', 65);
-		return match ($type) {
-			6 => B::text(B::br(), self::rainbow('CONGRATULATIONS!'), '  ', $winner),
-			5 => self::framed(self::rainbow($longDash, 5), $winner, self::rainbow($longDash, 5)),
-			4 => self::framed(B::color('#FF1493', $longDash), $winner, B::color('#FF1493', $longDash)),
-			3 => self::framed(B::yellow(str_repeat('-', 25) . '[ AUCTION ]' . str_repeat('-', 25)), $winner, null),
-			2 => self::framed(B::yellow($longDash), $winner, B::yellow($longDash)),
-			default => $winner,
-		};
+		if ($type === 6) {
+			return B::text(
+				B::br(),
+				B::widget(new Gradient(style: GradientStyle::Rainbow), 'CONGRATULATIONS!'),
+				' ',
+				$winner,
+			);
+		}
+		return self::announcementLayout($type, $winner);
 	}
 
 	/** Announce the cancellation of an auction */
@@ -781,39 +794,5 @@ class AuctionController extends ModuleInstance {
 			end: $auction->end,
 			reimbursed: false,
 		)) > 0;
-	}
-
-	protected static function rainbow(string $text, int $length=1): InlineContent {
-		if ($length < 1) {
-			throw new InvalidArgumentException('Argument$length to ' . __FUNCTION__ . '() cannot be less than 1');
-		}
-		$colors = [
-			'FF0000',
-			'FFa500',
-			'FFFF00',
-			'00BB00',
-			'6666FF',
-			'EE82EE',
-		];
-		$parts = [];
-		foreach (str_split($text, $length) as $i => $chunk) {
-			$parts []= B::color('#' . $colors[$i % count($colors)], $chunk);
-		}
-		return B::text(...$parts);
-	}
-
-	/**
-	 * A message between two lines, starting on a line of its own
-	 *
-	 * The first line of a message shares its line with the sender, so a
-	 * wide line is never the first one.
-	 */
-	private static function framed(?InlineContent $top, InlineContent $message, ?InlineContent $bottom): InlineContent {
-		return B::text(
-			B::br(),
-			isset($top) ? B::text($top, B::br()) : null,
-			$message,
-			isset($bottom) ? B::text(B::br(), $bottom) : null,
-		);
 	}
 }
