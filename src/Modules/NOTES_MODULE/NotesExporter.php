@@ -3,6 +3,7 @@
 namespace Nadybot\Modules\NOTES_MODULE;
 
 use InvalidArgumentException;
+
 use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
@@ -11,6 +12,7 @@ use Nadybot\Core\{
 	Types\ExporterInterface,
 	Types\ImporterInterface
 };
+use Nadybot\Core\Markup\StoredText;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -32,7 +34,7 @@ class NotesExporter extends ModuleInstance implements ExporterInterface, Importe
 					owner: new ExportCharacter(name: $note->owner),
 					author: new ExportCharacter(name: $note->added_by),
 					creationTime: $note->dt,
-					text: $note->note,
+					text: StoredText::toBbml($note->note),
 				);
 				if ($note->reminder === Note::REMIND_ALL) {
 					$data->remind = 'all';
@@ -68,7 +70,7 @@ class NotesExporter extends ModuleInstance implements ExporterInterface, Importe
 				$db->insert(new Note(
 					owner: $owner,
 					added_by: $note->author?->tryGetName() ?? $owner,
-					note: $note->text,
+					note: StoredText::fromBbml($note->text),
 					dt: $note->creationTime ?? null,
 					reminder: $reminderInt,
 				));

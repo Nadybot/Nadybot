@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\COMMENT_MODULE\Migrations;
 
 use Nadybot\Core\Attributes as NCA;
-use Nadybot\Core\{DB, Markup\StoredText, QueryBuilder, Types\SchemaMigration};
+use Nadybot\Core\{DB, Markup\StoredText, Types\SchemaMigration};
 use Nadybot\Core\DBSchema\Setting;
 use Psr\Log\LoggerInterface;
 
@@ -15,21 +15,6 @@ class MigrateCommentsToAoXml implements SchemaMigration {
 			->where('name', 'table_name_comments')
 			->firstObj(Setting::class)
 			->value ?? 'comments_<myname>';
-		$comments = $db->table($table)
-			->where(static function (QueryBuilder $query): void {
-				$query->where('comment', 'like', '%<%')
-					->orWhere('comment', 'like', '%>%')
-					->orWhere('comment', 'like', '%&%');
-			})
-			->select('comment')
-			->distinct()
-			->pluckStrings('comment')
-			->toList();
-		foreach ($comments as $comment) {
-			$converted = StoredText::fromBbml($comment);
-			if ($converted !== $comment) {
-				$db->table($table)->where('comment', $comment)->update(['comment' => $converted]);
-			}
-		}
+		StoredText::migrateColumn($db, $table, 'comment');
 	}
 }

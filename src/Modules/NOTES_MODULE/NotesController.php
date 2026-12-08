@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\NOTES_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\WindowBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter as Par,
@@ -13,12 +15,13 @@ use Nadybot\Core\{
 	DB,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Modules\PREFERENCES\Preferences,
 	Nadybot,
 	ParamClass\PUuid,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Modules\ALTS\AltNewMainEvent;
@@ -102,6 +105,9 @@ class NotesController extends ModuleInstance {
 	#[NCA\Inject]
 	private Preferences $preferences;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Setup]
 	public function setup(): void {
 		$this->commandAlias->register($this->moduleName, 'notes rem', 'reminders rem');
@@ -120,13 +126,14 @@ class NotesController extends ModuleInstance {
 		$count = count($notes);
 
 		if ($count === 0) {
-			$msg = "No notes for {$context->char->name}.";
-			$context->reply($msg);
+			$context->reply(B::text("No notes for {$context->char->name}."));
 			return;
 		}
-		$blob = $this->renderNotes($notes, $context->char->name);
-		$msg = Text::makeBlob("Notes for {$context->char->name} ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Notes for {$context->char->name} ({$count})")
+				->add(...$this->renderNotes($notes, $context->char->name))
+				->asDocument()
+		);
 	}
 
 	/** Show all your notes with reminders */
@@ -142,19 +149,22 @@ class NotesController extends ModuleInstance {
 		$count = count($notes);
 
 		if ($count === 0) {
-			$msg = "No reminders for {$context->char->name}.";
-			$context->reply($msg);
+			$context->reply(B::text("No reminders for {$context->char->name}."));
 			return;
 		}
-		$blob = trim($this->renderNotes($notes, $context->char->name));
-		$blob .= "\n\n<i>Reminders are sent every time you logon or enter the bot's ".
-			"private channel.\n".
-			'To change the format in which the bot sends reminders, '.
-			'you can use the '.
-			Text::makeChatcmd('!reminderformat', '/tell <myname> reminderformat').
-			' command.</i>';
-		$msg = Text::makeBlob("Reminders for {$context->char->name} ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Reminders for {$context->char->name} ({$count})")
+				->add(
+					...$this->renderNotes($notes, $context->char->name),
+				)
+				->add(B::p(B::i(
+					"Reminders are sent every time you logon or enter the bot's private channel. ",
+					'To change the format in which the bot sends reminders, you can use the ',
+					B::cmd('reminderformat'),
+					' command.',
+				)))
+				->asDocument()
+		);
 	}
 
 	/** Save a note into the database and return the id */
@@ -164,7 +174,7 @@ class NotesController extends ModuleInstance {
 		$note = new Note(
 			added_by: $sender,
 			owner: $main,
-			note: $noteText,
+			note: StoredText::fromAoml($noteText),
 			reminder: $reminder,
 		);
 
@@ -180,9 +190,7 @@ class NotesController extends ModuleInstance {
 		string $note
 	): void {
 		$this->saveNote($note, $context->char->name);
-		$msg = 'Note added successfully.';
-
-		$context->reply($msg);
+		$context->reply(B::success('Note added successfully.'));
 	}
 
 	/** Add a note and be reminded about it on logon */
@@ -198,9 +206,7 @@ class NotesController extends ModuleInstance {
 			$reminder = Note::REMIND_SELF;
 		}
 		$this->saveNote($note, $context->char->name, $reminder);
-		$msg = 'Reminder added successfully.';
-
-		$context->reply($msg);
+		$context->reply(B::success('Reminder added successfully.'));
 	}
 
 	/** Remove a note from your list */
@@ -219,13 +225,11 @@ class NotesController extends ModuleInstance {
 			->where('id', $id)
 			->where('owner', $main)
 			->delete();
-		if ($numRows === 0) {
-			$msg = 'Note could not be found or note does not belong to you.';
-		} else {
-			$msg = 'Note deleted successfully.';
-		}
-
-		$context->reply($msg);
+		$context->reply(
+			($numRows === 0)
+				? B::error('Note could not be found or note does not belong to you.')
+				: B::success('Note deleted successfully.')
+		);
 	}
 
 	/** Change the reminder type of a note */
@@ -258,11 +262,10 @@ class NotesController extends ModuleInstance {
 			->where('owner', $main)
 			->update(['reminder' => $reminder]);
 		if (!$updated) {
-			$context->reply("No note or reminder {$id} found for you.");
+			$context->reply(B::formatError('No note or reminder <kbd>{id}</kbd> found for you.', id: $id));
 			return;
 		}
-		$msg = 'Reminder changed successfully.';
-		$context->reply($msg);
+		$context->reply(B::success('Reminder changed successfully.'));
 	}
 
 	/** Sends a tell to players on logon showing their reminders */
@@ -318,30 +321,22 @@ class NotesController extends ModuleInstance {
 	 * @param string                   $format The format to render the messages with
 	 * @param iterable<array-key,Note> $notes  The notes we are reminded about
 	 *
-	 * @return string The rendered message
+	 * @return InlineContent The rendered message, one line per reminder
 	 */
-	public function getReminderMessage(string $format, iterable $notes): string {
+	public function getReminderMessage(string $format, iterable $notes): InlineContent {
 		$notes = new Collection($notes);
+		$lines = $notes->map(function (Note $note) use ($format): InlineContent {
+			$text = B::strong(StoredText::display($this->markup, $note->note));
+			if ($format === static::FORMAT_GROUPED) {
+				return B::text("For {$note->added_by}: ", $text);
+			}
+			$addedBy = ($format === static::FORMAT_INDIVIDUAL2) ? B::yellow($note->added_by) : $note->added_by;
+			return B::text(':: ', B::red('Reminder for ', $addedBy), ' :: ', $text);
+		})->toList();
 		if ($format === static::FORMAT_GROUPED) {
-			$msgs = $notes->map(
-				static function (Note $note): string {
-					return "For {$note->added_by}: <highlight>{$note->note}<end>";
-				},
-			);
-			$msg = ':: <red>Reminder' . (count($msgs) > 1 ? 's' : '') . "<end> ::\n".
-				$msgs->join("\n");
-		} else {
-			$msg = $notes->map(
-				static function (Note $note) use ($format): string {
-					$addedBy = $note->added_by;
-					if ($format === static::FORMAT_INDIVIDUAL2) {
-						$addedBy = "<yellow>{$addedBy}<end>";
-					}
-					return ":: <red>Reminder for {$addedBy}<end> :: <highlight>{$note->note}<end>";
-				}
-			)->join("\n");
+			array_unshift($lines, B::text(':: ', B::red(count($lines) > 1 ? 'Reminders' : 'Reminder'), ' ::'));
 		}
-		return $msg;
+		return B::join($lines, B::br());
 	}
 
 	/** Show the format of your reminder */
@@ -349,39 +344,50 @@ class NotesController extends ModuleInstance {
 	#[NCA\Help\Group('notes')]
 	public function reminderformatShowCommand(CmdContext $context): void {
 		$reminderFormat = $this->getReminderFormat($context->char->name);
-		$exampleNote1 = new Note(
-			added_by: $context->char->name,
-			owner: $context->char->name,
-			note: 'Example text about something super important',
-		);
-		$exampleNote2 = new Note(
-			added_by: 'Nadyita',
-			owner: 'Nadyita',
-			note: "Don't forget to buy grenades!",
-		);
-		$exampleNotes = [$exampleNote1, $exampleNote2];
-		$formats = static::VALID_FORMATS;
-		$blob = "When you logon or enter the bot's private channel, the bot will\n".
-			"send you a tell with all your reminders.\n\n".
-			"You can choose between one of the following formats what this tell\n".
-			"should look like:\n\n";
-		foreach ($formats as $format) {
-			$useThisLinks = Text::makeChatcmd(
-				'use this',
-				"/tell <myname> reminderformat {$format}"
-			);
-			$blob .= '<pagebreak><header2>'.
-				"{$format} [{$useThisLinks}]".
-				(($reminderFormat === $format) ? ' (<highlight>active<end>)' : '').
-				"<end>\n";
-			$example = implode("\n<tab>", explode("\n", $this->getReminderMessage($format, $exampleNotes)));
-			$blob .= "<tab>{$example}\n\n";
-		}
-		$blob .= "\n<i>Your reminder format preference is the same for all of your alts</i>.";
+		$context->reply(B::format(
+			'Your reminder format is <strong>{choice}</strong> :: [{details}]',
+			choice: $reminderFormat,
+			details: $this->reminderFormatsWindow($context->char->name, $reminderFormat)->link('Details'),
+		));
+	}
 
-		$blobLink = Text::makeBlob('Details', $blob, 'The available reminder formats');
-		$msg = "Your reminder format is <highlight>{$reminderFormat}<end> :: [{$blobLink}]";
-		$context->reply($msg);
+	/** The available reminder formats, each with an example and a link to use it */
+	public function reminderFormatsWindow(string $sender, string $active): WindowBuilder {
+		$exampleNotes = [
+			new Note(
+				added_by: $sender,
+				owner: $sender,
+				note: 'Example text about something super important',
+			),
+			new Note(
+				added_by: 'Nadyita',
+				owner: 'Nadyita',
+				note: "Don't forget to buy grenades!",
+			),
+		];
+		$window = B::window('The available reminder formats')
+			->add(
+				B::p(
+					"When you logon or enter the bot's private channel, the bot will ".
+					'send you a tell with all your reminders.'
+				),
+				B::p('You can choose between one of the following formats what this tell should look like:'),
+			);
+		foreach (static::VALID_FORMATS as $format) {
+			$window->add(
+				B::pagebreak(),
+				B::section(
+					B::text(
+						"{$format} [",
+						B::cmd("reminderformat {$format}", 'use this'),
+						']',
+						($active === $format) ? B::text(' (', B::strong('active'), ')') : null,
+					),
+					B::p($this->getReminderMessage($format, $exampleNotes)),
+				),
+			);
+		}
+		return $window->add(B::p(B::i('Your reminder format preference is the same for all of your alts.')));
 	}
 
 	/** Change the format of your reminder */
@@ -391,15 +397,16 @@ class NotesController extends ModuleInstance {
 		$format = strtolower($format);
 		$formats = static::VALID_FORMATS;
 		if (!in_array($format, $formats, true)) {
-			$formats = Text::arraySprintf('<highlight>%s<end>', ...$formats);
-			$formatString = Text::enumerate(...$formats);
-			$context->reply("Valid options are {$formatString}.");
+			$context->reply(B::formatError(
+				'Valid options are {formats}.',
+				formats: B::join(array_map(B::strong(...), $formats), ', ', ' and '),
+			));
 			return;
 		}
 		$altInfo = $this->altsController->getAltInfo($context->char->name);
 		$main = $altInfo->getValidatedMain($context->char->name);
 		$this->preferences->save($main, 'reminder_format', $format);
-		$context->reply("Your reminder format has been set to <highlight>{$format}<end>.");
+		$context->reply(B::formatSuccess('Your reminder format has been set to <strong>{choice}</strong>.', choice: $format));
 	}
 
 	#[
@@ -411,7 +418,7 @@ class NotesController extends ModuleInstance {
 				'<tab>You have <highlight>2 notes<end> [<u>show</u>]'
 		)
 	]
-	public function notesNewsTile(string $sender): ?string {
+	public function notesNewsTile(string $sender): ?Content {
 		$altInfo = $this->altsController->getAltInfo($sender);
 		$main = $altInfo->getValidatedMain($sender);
 
@@ -423,13 +430,28 @@ class NotesController extends ModuleInstance {
 		if ($count === 0) {
 			return null;
 		}
-		$blob = "<header2>Notes<end>\n".
-			"<tab>You have <highlight>{$count} ".
-			Text::pluralize('note', $count).
-			'<end> ['.
-			Text::makeChatcmd('show', '/tell <myname> notes').
-			']';
-		return $blob;
+		return B::section('Notes', B::p(
+			'You have ',
+			B::strong(B::count($count, 'note')),
+			' [',
+			B::cmd('notes', 'show'),
+			']',
+		));
+	}
+
+	/**
+	 * One note with a link to remove it and, depending on the format, links to set its reminder
+	 *
+	 * @param int $format 0: no reminder links, 1: compact, 2: verbose
+	 */
+	public function renderNote(Note $note, int $format): InlineContent {
+		$text = StoredText::display($this->markup, $note->note);
+		$remove = B::text('[', B::cmd("notes rem {$note->id}", 'remove'), ']');
+		return match ($format) {
+			1 => B::text($remove, ' ', $text, ' ', $this->renderReminderLinks($note, $format)),
+			2 => B::text(B::strong($text), ' ', $remove, ' Reminders: ', $this->renderReminderLinks($note, $format)),
+			default => B::text($remove, ' ', $text),
+		};
 	}
 
 	/** Make sure all notes with owner $sender are assigned to the main */
@@ -458,77 +480,55 @@ class NotesController extends ModuleInstance {
 	}
 
 	/**
-	 * Render an array of Notes into a blob
+	 * Render notes as one section per author
 	 *
 	 * @param iterable<Note> $notes
+	 *
+	 * @return list<Content>
 	 */
-	protected function renderNotes(iterable $notes, string $sender): string {
-		$blob = '';
-		$current = '';
+	protected function renderNotes(iterable $notes, string $sender): array {
 		$format = $this->reminderFormat;
 		if (!$this->commandManager->cmdExecutable('reminders', $sender)) {
 			$format = 0;
 		}
-		foreach ($notes as $note) {
-			if ($note->added_by !== $current) {
-				$blob .= "\n<pagebreak><header2>{$note->added_by}<end>\n";
-				$current = $note->added_by;
-			}
-			$deleteLink = Text::makeChatcmd('remove', "/tell <myname> notes rem {$note->id}");
 
-			$reminderLinks = $this->renderReminderLinks($note, $format);
-			if ($format === 0) {
-				$blob .= "<tab>[{$deleteLink}] {$note->note}\n\n";
-			} elseif ($format === 1) {
-				$blob .= "<tab>[{$deleteLink}] {$note->note}<tab>{$reminderLinks}\n\n";
-			} else {
-				$blob .= "<tab>- <highlight>{$note->note}<end> [{$deleteLink}]<tab>Reminders: {$reminderLinks}\n\n";
-			}
+		/** @var array<string,list<Note>> */
+		$byAuthor = [];
+		foreach ($notes as $note) {
+			$byAuthor[$note->added_by] ??= [];
+			$byAuthor[$note->added_by] []= $note;
 		}
-		return $blob;
+		$blocks = [];
+		foreach ($byAuthor as $author => $authorNotes) {
+			$list = B::ul();
+			foreach ($authorNotes as $note) {
+				$list->addItem($this->renderNote($note, $format));
+			}
+			if (count($blocks) > 0) {
+				$blocks []= B::pagebreak();
+			}
+			$blocks []= B::section($author, $list);
+		}
+		return $blocks;
 	}
 
-	protected function renderReminderLinks(Note $note, int $format): string {
-		$labels = match ($format) {
-			1 => ['O', 'S', 'A'],
-			2 => ['off', 'self', 'all'],
-			default => null,
-		};
-		if ($labels === null) {
-			return '';
-		}
-		$links = [];
-		$remindOffLink  = Text::makeChatcmd(
-			$labels[Note::REMIND_NONE],
-			"/tell <myname> reminders set off {$note->id}"
-		);
-		$remindSelfLink = Text::makeChatcmd(
-			$labels[Note::REMIND_SELF],
-			"/tell <myname> reminders set self {$note->id}"
-		);
-		$remindAllLink  = Text::makeChatcmd(
-			$labels[Note::REMIND_ALL],
-			"/tell <myname> reminders set all {$note->id}"
-		);
-		if (($note->reminder & Note::REMIND_ALL) === 0) {
-			$links []= $remindAllLink;
-		} else {
-			$links []= "<on>{$labels[2]}<end>";
-		}
-		if (($note->reminder & Note::REMIND_SELF) === 0) {
-			$links []= $remindSelfLink;
-		} else {
-			$links []= "<yellow>{$labels[1]}<end>";
-		}
-		if ($note->reminder !== Note::REMIND_NONE) {
-			$links []= $remindOffLink;
-		} else {
-			$links []= "<off>{$labels[0]}<end>";
-		}
+	protected function renderReminderLinks(Note $note, int $format): InlineContent {
+		$labels = ($format === 1) ? ['O', 'S', 'A'] : ['off', 'self', 'all'];
+		$links = [
+			(($note->reminder & Note::REMIND_ALL) === 0)
+				? B::cmd("reminders set all {$note->id}", $labels[Note::REMIND_ALL])
+				: B::on($labels[Note::REMIND_ALL]),
+			(($note->reminder & Note::REMIND_SELF) === 0)
+				? B::cmd("reminders set self {$note->id}", $labels[Note::REMIND_SELF])
+				: B::yellow($labels[Note::REMIND_SELF]),
+			($note->reminder !== Note::REMIND_NONE)
+				? B::cmd("reminders set off {$note->id}", $labels[Note::REMIND_NONE])
+				: B::off($labels[Note::REMIND_NONE]),
+		];
 		if ($format === 1) {
-			return '(' . implode('|', $links) . ')';
+			return B::text('(', B::join($links, '|'), ')');
 		}
-		return '[' . implode('] [', $links) . ']';
+		return B::text('[', B::join($links, '] ['), ']');
 	}
 
 	/** Show all reminder for character $sender */

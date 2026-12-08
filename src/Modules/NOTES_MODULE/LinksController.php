@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\NOTES_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use InvalidArgumentException;
 use Nadybot\Core\{
 	AccessManager,
@@ -11,9 +12,10 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	DB,
 	ExportCharacter,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	ParamClass\PUuid,
-	Text,
 	Types\AccessLevel,
 	Types\ExporterInterface,
 	Types\ImporterInterface,
@@ -49,6 +51,14 @@ class LinksController extends ModuleInstance implements ImporterInterface, Expor
 	#[NCA\Inject]
 	private AccessManager $accessManager;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
+	/** A URL the game client sent, without its entities */
+	public static function url(string $aoml): string {
+		return html_entity_decode($aoml, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+	}
+
 	/** Show all links */
 	#[NCA\HandlesCommand('links')]
 	public function linksListCommand(CmdContext $context): void {
@@ -56,24 +66,29 @@ class LinksController extends ModuleInstance implements ImporterInterface, Expor
 			->orderBy('name')
 			->asObj(Link::class);
 		if ($links->count() === 0) {
-			$msg = 'No links found.';
-			$context->reply($msg);
+			$context->reply(B::text('No links found.'));
 			return;
 		}
 
-		$blob = "<header2>All my links<end>\n";
+		$list = B::ul();
 		foreach ($links as $link) {
-			$remove = Text::makeChatcmd('remove', "/tell <myname> links rem {$link->id}");
-			if ($this->showfullurls) {
-				$website = Text::makeChatcmd($link->website, "/start {$link->website}");
-			} else {
-				$website = '[' . Text::makeChatcmd('visit', "/start {$link->website}") . ']';
-			}
-			$blob .= "<tab>{$website} <highlight>{$link->comments}<end> (by {$link->name}) [{$remove}]\n";
+			$list->addItem($this->renderLink($link));
 		}
+		$context->reply(B::window('Links')->add(B::section('All my links', $list))->asDocument());
+	}
 
-		$msg = Text::makeBlob('Links', $blob);
-		$context->reply($msg);
+	/** One link of the list: the URL, its description, who added it and a link to remove it */
+	public function renderLink(Link $link): InlineContent {
+		return B::text(
+			$this->showfullurls
+				? B::url($link->website, $link->website)
+				: B::text('[', B::url($link->website, 'visit'), ']'),
+			' ',
+			B::strong(StoredText::display($this->markup, $link->comments)),
+			" (by {$link->name}) [",
+			B::cmd("links rem {$link->id}", 'remove'),
+			']',
+		);
 	}
 
 	/** Add a link to the list */
@@ -84,21 +99,19 @@ class LinksController extends ModuleInstance implements ImporterInterface, Expor
 		#[Par\WordStr] string $url,
 		string $comments
 	): void {
-		$website = htmlspecialchars($url);
+		$website = self::url($url);
 		if (filter_var($website, \FILTER_VALIDATE_URL) === false) {
-			$msg = "<highlight>{$website}<end> is not a valid URL.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{url}</kbd> is not a valid URL.', url: $website));
 			return;
 		}
 
 		$this->db->insert(new Link(
 			name: $context->char->name,
 			website: $website,
-			comments: $comments,
+			comments: StoredText::fromAoml($comments),
 			dt: time(),
 		));
-		$msg = 'Link added successfully.';
-		$context->reply($msg);
+		$context->reply(B::success('Link added successfully.'));
 	}
 
 	/** Remove a link from the list */
@@ -110,15 +123,17 @@ class LinksController extends ModuleInstance implements ImporterInterface, Expor
 			->where('id', $id)
 			->firstObj(Link::class);
 		if ($obj === null) {
-			$msg = "Link with ID <highlight>{$id}<end> could not be found.";
+			$context->reply(B::formatError('Link with ID <kbd>{id}</kbd> could not be found.', id: $id));
 		} elseif ($obj->name === $context->char->name
 			|| $this->accessManager->compareCharacterAccessLevels($context->char->name, $obj->name) > 0) {
 			$this->db->table(Link::getTable())->delete($id);
-			$msg = "Link with ID <highlight>{$id}<end> deleted successfully.";
+			$context->reply(B::formatSuccess('Link with ID <kbd>{id}</kbd> deleted successfully.', id: $id));
 		} else {
-			$msg = "You do not have permission to delete links added by <highlight>{$obj->name}<end>";
+			$context->reply(B::formatError(
+				'You do not have permission to delete links added by <strong>{name}</strong>.',
+				name: $obj->name,
+			));
 		}
-		$context->reply($msg);
 	}
 
 	/** @return list<ExportLink> */
@@ -130,7 +145,7 @@ class LinksController extends ModuleInstance implements ImporterInterface, Expor
 					createdBy: new ExportCharacter(name: $link->name),
 					creationTime: $link->dt,
 					url: $link->website,
-					description: $link->comments,
+					description: StoredText::toBbml($link->comments),
 				);
 			})->toList();
 	}
@@ -150,7 +165,7 @@ class LinksController extends ModuleInstance implements ImporterInterface, Expor
 				$this->db->insert(new Link(
 					name: $link->createdBy?->tryGetName() ?? $this->config->main->character,
 					website: $link->url,
-					comments: $link->description ?? '',
+					comments: StoredText::fromBbml($link->description ?? ''),
 					dt: $link->creationTime ?? null,
 				));
 			}

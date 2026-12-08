@@ -1,7 +1,7 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (COMMENT_MODULE finished with the raid comments; new scan of the
-modules that still emit BBML, see "Not started")_
+_Last updated: 2026-12-08 (NOTES_MODULE finished; COMMENT_MODULE with the raid comments
+earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
 DISC, ITEMS, WHOIS, PACKAGE, PRIVATE_CHANNEL converted in rounds). The "In progress"
@@ -155,6 +155,16 @@ three are true.
       way: `!comment del` never checked the write access (`checkAccess() < 0` on a bool),
       "successfully changes" typo. Tests `format: aoxml`, 40/40, RAID 171/171; unit tests
       for the comment lines and the reputation colours.
+- [x] NOTES_MODULE — notes, org notes and link descriptions are stored as AoXML
+      (`StoredText`, migrations per table via `StoredText::migrateColumn()`), exports and
+      the org note sync to other bots carry BBML. Link URLs are stored as the plain URL
+      (they were escaped twice before) and shown with `B::url()`. Notes are a section per
+      author with a `<ul>`, the reminder links of the three `reminder_format`s stay inline;
+      org notes and links are a `<ul>` each. The logon reminders are content now
+      (`getReminderMessage()`), the reminder formats a window of sections with an example
+      each; the news tile returns `Content` (its `example:` stays BBML). Tests
+      `format: aoxml`, 36/36, unit tests for the note formats, reminder formats, links and
+      org notes.
 
 ## In progress
 
@@ -175,7 +185,7 @@ them for modules listed as done above, which are not repeated here._
 - [ ] SKILLS_MODULE (165), IMPLANT_MODULE (154), RELAY_MODULE (115), TRACKER_MODULE (84),
       WORLDBOSS_MODULE (83; its Gauntlet timers already store AoXML),
       DISCORD_GATEWAY_MODULE (73), DEV_MODULE (55), MASSMSG_MODULE (55), NANO_MODULE (53),
-      NOTES_MODULE (52), ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
+      ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
       ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33), MOB_MODULE (31),
       CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
       WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20),

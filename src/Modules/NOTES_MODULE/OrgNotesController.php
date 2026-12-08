@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\NOTES_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -10,12 +11,12 @@ use Nadybot\Core\{
 	DB,
 	EventManager,
 	Exceptions\InsufficientAccessException,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	ParamClass\PUuid,
-	Text,
 	Types\AccessLevel,
-	Util,
 };
 use Ramsey\Uuid\Uuid;
 
@@ -49,6 +50,9 @@ class OrgNotesController extends ModuleInstance {
 	#[NCA\Inject]
 	private AltsController $altsController;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/**
 	 * Get all org notes
 	 *
@@ -69,7 +73,7 @@ class OrgNotesController extends ModuleInstance {
 	public function createOrgNote(string $creator, string $text, bool $forceSync=false): OrgNote {
 		$note = new OrgNote(
 			added_by: $creator,
-			note: $text,
+			note: StoredText::fromAoml($text),
 		);
 		$this->db->insert($note);
 
@@ -117,26 +121,29 @@ class OrgNotesController extends ModuleInstance {
 	public function cmdShowOrgNotes(CmdContext $context): void {
 		$notes = $this->getOrgNotes();
 		if ($notes->isEmpty()) {
-			$context->reply('Org notes (0)');
+			$context->reply(B::text('Org notes (0)'));
 			return;
 		}
-		$chunks = [];
+		$list = B::ul();
 		foreach ($notes as $note) {
-			$removeLink = '';
-			if ($this->canDeleteOrgNote($note, $context->char->name)) {
-				$removeLink = ' [' . Text::makeChatcmd(
-					'remove',
-					"/tell <myname> orgnote rem {$note->id}"
-				) . ']';
-			}
-			$chunks []= "<tab>{$note->added_by} on ".
-				Util::date($note->added_on).
-				"\n<tab>- <highlight>{$note->note}<end>{$removeLink}";
+			$list->addItem($this->renderOrgNote($note, $this->canDeleteOrgNote($note, $context->char->name)));
 		}
-		$blob = "<header2>Notes in your org/alliance<end>\n\n".
-			implode("\n\n", $chunks);
-		$msg = Text::makeBlob('Org notes (' . $notes->count() . ')', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Org notes (' . $notes->count() . ')')
+				->add(B::section('Notes in your org/alliance', $list))
+				->asDocument()
+		);
+	}
+
+	/** One org note: the text, who added it when, and a link to remove it if allowed */
+	public function renderOrgNote(OrgNote $note, bool $canDelete): InlineContent {
+		return B::text(
+			B::strong(StoredText::display($this->markup, $note->note)),
+			" (by {$note->added_by} on ",
+			B::datetime($note->added_on),
+			')',
+			$canDelete ? B::text(' [', B::cmd("orgnote rem {$note->id}", 'remove'), ']') : null,
+		);
 	}
 
 	/** Create a new, organization-wide notes */
@@ -147,7 +154,7 @@ class OrgNotesController extends ModuleInstance {
 		string $text
 	): void {
 		$note = $this->createOrgNote($context->char->name, $text, $context->forceSync);
-		$context->reply("Note <highlight>#{$note->id}<end> created.");
+		$context->reply(B::formatSuccess('Note <strong>{id}</strong> created.', id: $note->id->toString()));
 	}
 
 	/** Remove an organization-wide note */
@@ -161,14 +168,14 @@ class OrgNotesController extends ModuleInstance {
 		try {
 			$removed = $this->removeOrgNoteId($id, $context->char->name, $context->forceSync);
 		} catch (InsufficientAccessException $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 			return;
 		}
 		if ($removed) {
-			$context->reply("Org note <highlight>#{$id}<end> deleted.");
+			$context->reply(B::formatSuccess('Org note <kbd>{id}</kbd> deleted.', id: $id));
 			return;
 		}
-		$context->reply("No org note <highlight>#{$id}<end> found.");
+		$context->reply(B::formatError('No org note <kbd>{id}</kbd> found.', id: $id));
 	}
 
 	/** Sync externally created org notes */

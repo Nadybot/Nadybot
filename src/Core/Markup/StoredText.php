@@ -8,7 +8,7 @@ use AO\Markup\Document;
 use AO\Markup\Export\{AoXmlSerializer, BbmlExporter};
 use AO\Markup\Import\BbmlImporter;
 use AO\Markup\Parser\AoXmlParser;
-use Nadybot\Core\Markup;
+use Nadybot\Core\{DB, Markup, QueryBuilder};
 
 /**
  * Text that users typed and the bot stores as AoXML
@@ -43,6 +43,31 @@ final class StoredText {
 	public static function display(Markup $markup, string $aoxml): InlineContent {
 		return $markup->inlineAoXml($aoxml)
 			?? B::text(html_entity_decode(strip_tags($aoxml), \ENT_QUOTES | \ENT_XML1, 'UTF-8'));
+	}
+
+	/**
+	 * Convert the stored BBML of a column to AoXML, for migrations
+	 *
+	 * Only values with markup or entities in them are converted, every
+	 * distinct value once.
+	 */
+	public static function migrateColumn(DB $db, string $table, string $column): void {
+		$values = $db->table($table)
+			->where(static function (QueryBuilder $query) use ($column): void {
+				$query->where($column, 'like', '%<%')
+					->orWhere($column, 'like', '%>%')
+					->orWhere($column, 'like', '%&%');
+			})
+			->select($column)
+			->distinct()
+			->pluckStrings($column)
+			->toList();
+		foreach ($values as $value) {
+			$converted = self::fromBbml($value);
+			if ($converted !== $value) {
+				$db->table($table)->where($column, $value)->update([$column => $converted]);
+			}
+		}
 	}
 
 	private static function serialize(Document $document): string {

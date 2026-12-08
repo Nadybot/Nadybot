@@ -6,7 +6,6 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
 	Markup\StoredText,
-	QueryBuilder,
 	Types\SchemaMigration,
 };
 use Nadybot\Modules\RAID_MODULE\{
@@ -30,28 +29,7 @@ class MigrateStoredTextToAoXml implements SchemaMigration {
 			[RaidReward::getTable(), 'reason'],
 		];
 		foreach ($columns as [$table, $column]) {
-			$this->migrateColumn($db, $table, $column);
-		}
-	}
-
-	/** Convert every distinct value of a column that has markup or entities in it */
-	private function migrateColumn(DB $db, string $table, string $column): void {
-		$values = $db->table($table)
-			->where(static function (QueryBuilder $query) use ($column): void {
-				$query->where($column, 'like', '%<%')
-					->orWhere($column, 'like', '%>%')
-					->orWhere($column, 'like', '%&%');
-			})
-			->select($column)
-			->distinct()
-			->pluckStrings($column)
-			->toList();
-		foreach ($values as $value) {
-			$converted = StoredText::fromBbml($value);
-			if ($converted === $value) {
-				continue;
-			}
-			$db->table($table)->where($column, $value)->update([$column => $converted]);
+			StoredText::migrateColumn($db, $table, $column);
 		}
 	}
 }
