@@ -1,7 +1,7 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-06 (PRIVATE_CHANNEL_MODULE finished — code + `format: aoxml` tests,
-`composer test` passes; WHOIS_MODULE and PACKAGE_MODULE finished earlier in the day)_
+_Last updated: 2026-12-08 (COMMENT_MODULE finished with the raid comments; new scan of the
+modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
 DISC, ITEMS, WHOIS, PACKAGE, PRIVATE_CHANNEL converted in rounds). The "In progress"
@@ -140,12 +140,21 @@ three are true.
       Auction borders and the winner layouts are `<frame>` and `<gradient>` widgets (see
       decision) and start with a line break (chat prefix rule). Raid descriptions,
       auctioned items (`DBAuction::$item`, from `RaffleItem::toAoXml()`) and points log and
-      reward reasons are stored as AoXML (see decision, `StoredText`); the
-      comments of COMMENT_MODULE are still BBML and imported. The `raid` news tile returns
+      reward reasons are stored as AoXML (see decision, `StoredText`), like the comments
+      of COMMENT_MODULE that `!raid notes` shows. The `raid` news tile returns
       `Content` (its `example:` stays BBML, parked with the other examples). Fixed on the
       way: `!raidblock` went on after "doesn't exist", "was removed to the raid", "haven't
-      won". Tests `format: aoxml`, 166/166 (with NEWS 192/192), unit tests for the auction
-      layouts.
+      won". Tests `format: aoxml`, 171/171, unit tests for the auction layouts.
+- [x] COMMENT_MODULE — comments are stored as AoXML (`StoredText`, moved to
+      `Nadybot\Core\Markup` so COMMENT does not depend on RAID; migration
+      `MigrateCommentsToAoXml`, the exporter converts to and from BBML). `formatComments()`
+      returns blocks: a section per character (or main) with a `<ul>` of comments, which
+      `!comment get/list` and `!raid notes` put into their windows. Categories are a section
+      each with a `<dl>`; `!reputation` lists are `<ul>`s with the comment green or red, the
+      counts a `<dl>`. Typed names and categories are `<kbd>` in the replies. Fixed on the
+      way: `!comment del` never checked the write access (`checkAccess() < 0` on a bool),
+      "successfully changes" typo. Tests `format: aoxml`, 40/40, RAID 171/171; unit tests
+      for the comment lines and the reputation colours.
 
 ## In progress
 
@@ -155,6 +164,26 @@ _Nothing at the moment._
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
+
+## Not started
+
+_Scan of 2026-12-08: modules whose PHP still emits BBML (`makeBlob`, `makeChatcmd`,
+`<highlight>`, `<end>`, `<header2>`, `<tab>`, `makeItem(`), marker count in brackets.
+Migrations and the news tile `example:` texts (parked) are left out; the counts include
+them for modules listed as done above, which are not repeated here._
+
+- [ ] SKILLS_MODULE (165), IMPLANT_MODULE (154), RELAY_MODULE (115), TRACKER_MODULE (84),
+      WORLDBOSS_MODULE (83; its Gauntlet timers already store AoXML),
+      DISCORD_GATEWAY_MODULE (73), DEV_MODULE (55), MASSMSG_MODULE (55), NANO_MODULE (53),
+      NOTES_MODULE (52), ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
+      ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33), MOB_MODULE (31),
+      CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
+      WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20),
+      TRADEBOT_MODULE (19; also the comments link), WHEREIS_MODULE (14),
+      WHATLOCKS_MODULE (11), WHOMPAH_MODULE (9), EXPORT_MODULE (8), SPIRITS_MODULE (8),
+      BESTQL_MODULE (6)
+- [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML
+      converters, parked, see the core notes), news tile examples of ALTS and others
 
 ## Deferred
 

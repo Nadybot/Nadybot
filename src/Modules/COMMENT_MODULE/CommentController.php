@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\COMMENT_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Exception;
 use Illuminate\Database\Schema\Blueprint;
 use Nadybot\Core\{
@@ -15,16 +16,16 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	DB,
 	Exceptions\SQLException,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Nadybot,
 	ParamClass\PCharacter,
 	ParamClass\PUuid,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\SettingMode,
-	Util,
 };
 use Psr\Log\LoggerInterface;
 use ValueError;
@@ -87,6 +88,9 @@ class CommentController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private BotConfig $config;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Setup]
 	public function setup(): void {
@@ -222,29 +226,28 @@ class CommentController extends ModuleInstance {
 		$categories = $this->db->table(CommentCategory::getTable())
 			->asObj(CommentCategory::class);
 		if (count($categories) === 0) {
-			$context->reply('There are currently no comment categories defined.');
+			$context->reply(B::text('There are currently no comment categories defined.'));
 			return;
 		}
-		$blob = '';
-		foreach ($categories as $category) {
-			$blob .= "<pagebreak><header2>{$category->name}<end>\n".
-				'<tab>Created: <highlight>' . Util::date($category->created_at) . "<end>\n".
-				"<tab>Creator: <highlight>{$category->created_by}<end>\n".
-				"<tab>Read Access: <highlight>{$category->min_al_read->displayName()}<end>\n".
-				"<tab>Write Access: <highlight>{$category->min_al_write->displayName()}<end>\n".
-				'<tab>Action: ';
-			if ($category->user_managed) {
-				$blob .= Text::makeChatcmd(
-					'delete',
-					"/tell <myname> comment category rem {$category->name}"
+		$window = B::window('Comment categories (' . count($categories) . ')');
+		foreach ($categories->values() as $i => $category) {
+			$info = B::dl()
+				->addField('Created', B::datetime($category->created_at))
+				->addField('Creator', $category->created_by)
+				->addField('Read Access', $category->min_al_read->displayName())
+				->addField('Write Access', $category->min_al_write->displayName())
+				->addField(
+					'Action',
+					$category->user_managed
+						? B::cmd("comment category rem {$category->name}", 'delete')
+						: B::i('System categories cannot be deleted.')
 				);
-			} else {
-				$blob .= '<i>System categories cannot be deleted.</i>';
+			if ($i > 0) {
+				$window->add(B::pagebreak());
 			}
-			$blob .= "\n\n";
+			$window->add(B::section($category->name, $info));
 		}
-		$msg = Text::makeBlob('Comment categories (' . count($categories) . ')', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -262,34 +265,33 @@ class CommentController extends ModuleInstance {
 		$cat = $this->getCategory($category);
 		if (isset($cat)) {
 			if ($cat->user_managed === false) {
-				$context->reply("You cannot delete the built-in category <highlight>{$category}<end>.");
+				$context->reply(B::formatError('You cannot delete the built-in category <kbd>{category}</kbd>.', category: $category));
 				return;
 			}
 			$senderAl = $this->accessManager->getAccessLevelForCharacter($context->char->name);
 			if ($senderAl->lowerThan($cat->min_al_read) || $senderAl->lowerThan($cat->min_al_write)) {
-				$context->reply(
-					'You can only delete categories to which you have read and write access.'
-				);
+				$context->reply(B::error('You can only delete categories to which you have read and write access.'));
 				return;
 			}
 		} else {
-			$context->reply("The comment category <highlight>{$category}<end> does not exist.");
+			$context->reply(B::formatError('The comment category <kbd>{category}</kbd> does not exist.', category: $category));
 			return;
 		}
 		$deleted = $this->deleteCategory($category);
 		if ($deleted === null) {
-			$context->reply("The comment category <highlight>{$category}<end> does not exist.");
+			$context->reply(B::formatError('The comment category <kbd>{category}</kbd> does not exist.', category: $category));
 			return;
 		}
-		$msg = "Successfully deleted the comment category <highlight>{$category}<end>";
 		if ($deleted === 0) {
-			$msg .= '.';
-		} elseif ($deleted === 1) {
-			$msg .= ' and <highlight>1 comment<end> in that category.';
-		} else {
-			$msg .= " and <highlight>{$deleted} comments<end> in that category.";
+			$context->reply(B::formatSuccess('Successfully deleted the comment category <kbd>{category}</kbd>.', category: $category));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'Successfully deleted the comment category <kbd>{category}</kbd> '.
+			'and <strong>{comments}</strong> in that category.',
+			category: $category,
+			comments: B::count($deleted, 'comment'),
+		));
 	}
 
 	/**
@@ -310,7 +312,7 @@ class CommentController extends ModuleInstance {
 			$alForReading = AccessLevel::fromName($alForReading);
 			$alForWriting = AccessLevel::fromName($alForWriting);
 		} catch (ValueError $e) {
-			$context->reply('Invalid access level  provided');
+			$context->reply(B::error('Invalid access level provided.'));
 			return;
 		}
 		$cat = $this->getCategory($category);
@@ -322,21 +324,21 @@ class CommentController extends ModuleInstance {
 				min_al_write: $alForWriting,
 			);
 			$this->saveCategory($cat);
-			$context->reply("Category <highlight>{$category}<end> successfully created.");
+			$context->reply(B::formatSuccess('Category <kbd>{category}</kbd> successfully created.', category: $category));
 			return;
 		}
 		$alOfSender = $this->accessManager->getAccessLevelForCharacter($context->char->name);
 		if ($alOfSender->lowerThan($cat->min_al_read) || $alOfSender->lowerThan($cat->min_al_write)) {
-			$context->reply(
+			$context->reply(B::error(
 				'You can only change the required access levels of categories '.
 				'to which you have read and write access.'
-			);
+			));
 			return;
 		}
 		$cat->min_al_read = $alForReading;
 		$cat->min_al_write = $alForWriting;
 		$this->db->update($cat);
-		$context->reply("Access levels for category <highlight>{$category}<end> successfully changes.");
+		$context->reply(B::formatSuccess('Access levels for category <kbd>{category}</kbd> successfully changed.', category: $category));
 	}
 
 	/** Add a new comment &lt;comment text&lt; about &lt;char&gt; in the category &lt;category&gt; */
@@ -361,40 +363,41 @@ class CommentController extends ModuleInstance {
 
 		$cat = $this->getCategory($category);
 		if ($cat === null) {
-			$context->reply("The category <highlight>{$category}<end> does not exist.");
+			$context->reply(B::formatError('The category <kbd>{category}</kbd> does not exist.', category: $category));
 			return;
 		}
 		$uid = $this->chatBot->getUid($character);
 		if (!isset($uid)) {
-			$context->reply("No player named <highlight>{$character}<end> found.");
+			$context->reply(B::formatError('No player named <kbd>{character}</kbd> found.', character: $character));
 			return;
 		}
 		if (!$this->accessManager->checkAccess($context->char->name, $cat->min_al_write)) {
-			$context->reply(
-				"You don't have the required access level to create comments of type ".
-				"<highlight>{$category}<end>."
-			);
+			$context->reply(B::formatError(
+				"You don't have the required access level to create comments of type <kbd>{category}</kbd>.",
+				category: $category,
+			));
 			return;
 		}
 		if ($this->altsController->getMainOf($context->char->name) === $this->altsController->getMainOf($character)) {
-			$context->reply('You cannot comment on yourself.');
+			$context->reply(B::error('You cannot comment on yourself.'));
 			return;
 		}
 		$comment = new Comment(
 			category: $cat->name,
 			character: $character,
-			comment: trim($commentText),
+			comment: StoredText::fromAoml(trim($commentText)),
 			created_by: $context->char->name,
 		);
 		$cooldown = $this->saveComment($comment);
 		if ($cooldown > 0) {
-			$context->reply(
-				'You have to wait <highlight>' . Util::unixtimeToReadable($cooldown) . '<end> '.
-				"before posting another comment about <highlight>{$character}<end>."
-			);
+			$context->reply(B::formatError(
+				'You have to wait <strong>{cooldown}</strong> before posting another comment about <kbd>{character}</kbd>.',
+				cooldown: B::duration($cooldown),
+				character: $character,
+			));
 			return;
 		}
-		$context->reply("Comment about <highlight>{$character}<end> successfully saved.");
+		$context->reply(B::formatSuccess('Comment about <kbd>{character}</kbd> successfully saved.', character: $character));
 	}
 
 	/**
@@ -426,7 +429,7 @@ class CommentController extends ModuleInstance {
 		$character = $char();
 		$uid = $this->chatBot->getUid($character);
 		if (!isset($uid)) {
-			$context->reply("No player named <highlight>{$character}<end> found.");
+			$context->reply(B::formatError('No player named <kbd>{character}</kbd> found.', character: $character));
 			return;
 		}
 
@@ -434,14 +437,14 @@ class CommentController extends ModuleInstance {
 			$categoryName = $category;
 			$category = $this->getCategory($categoryName);
 			if ($category === null) {
-				$context->reply("The category <highlight>{$categoryName}<end> does not exist.");
+				$context->reply(B::formatError('The category <kbd>{category}</kbd> does not exist.', category: $categoryName));
 				return;
 			}
 			if (!$this->accessManager->checkAccess($context->char->name, $category->min_al_read)) {
-				$context->reply(
-					"You don't have the required access level to read comments of type ".
-					"<highlight>{$categoryName}<end>."
-				);
+				$context->reply(B::formatError(
+					"You don't have the required access level to read comments of type <kbd>{category}</kbd>.",
+					category: $categoryName,
+				));
 				return;
 			}
 		}
@@ -450,17 +453,22 @@ class CommentController extends ModuleInstance {
 		$comments = $this->getComments($category, $character);
 		$comments = $this->filterInaccessibleComments($comments, $context->char->name);
 		if (!count($comments)) {
-			$msg = "No comments found for <highlight>{$character}<end>".
-			(isset($category) ? " in category <highlight>{$category->name}<end>." : '.');
-			$context->reply($msg);
+			$context->reply(
+				isset($category)
+				? B::formatError(
+					'No comments found for <kbd>{character}</kbd> in category <strong>{category}</strong>.',
+					character: $character,
+					category: $category->name,
+				)
+				: B::formatError('No comments found for <kbd>{character}</kbd>.', character: $character)
+			);
 			return;
 		}
 		$formatted = $this->formatComments($comments, false, !isset($category));
-		$msg = "Comments about {$character}".
+		$title = "Comments about {$character}".
 			(isset($category) ? " in category {$category->name}" : '').
 			' (' . count($comments) . ')';
-		$msg = Text::makeBlob($msg, $formatted->blob);
-		$context->reply($msg);
+		$context->reply(B::window($title)->add(...$formatted->blocks)->asDocument());
 	}
 
 	/** Get a list of all comments of category &lt;category&gt; about all characters */
@@ -472,14 +480,14 @@ class CommentController extends ModuleInstance {
 	): void {
 		$category = $this->getCategory($categoryName);
 		if ($category === null) {
-			$context->reply("The category <highlight>{$categoryName}<end> does not exist.");
+			$context->reply(B::formatError('The category <kbd>{category}</kbd> does not exist.', category: $categoryName));
 			return;
 		}
 		if (!$this->accessManager->checkAccess($context->char->name, $category->min_al_read)) {
-			$context->reply(
-				"You don't have the required access level to read comments of type ".
-				"<highlight>{$categoryName}<end>."
-			);
+			$context->reply(B::formatError(
+				"You don't have the required access level to read comments of type <kbd>{category}</kbd>.",
+				category: $categoryName,
+			));
 			return;
 		}
 
@@ -488,15 +496,15 @@ class CommentController extends ModuleInstance {
 			->orderBy('created_at')
 			->asObj(Comment::class);
 		if (!count($comments)) {
-			$msg = "No comments found in category <highlight>{$categoryName}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No comments found in category <kbd>{category}</kbd>.', category: $categoryName));
 			return;
 		}
 		$formatted = $this->formatComments($comments, false, false);
-		$msg = "Comments in {$categoryName} ".
-			'(' . count($comments) . ')';
-		$msg = Text::makeBlob($msg, $formatted->blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Comments in {$categoryName} (" . count($comments) . ')')
+				->add(...$formatted->blocks)
+				->asDocument()
+		);
 	}
 
 	/**
@@ -530,7 +538,7 @@ class CommentController extends ModuleInstance {
 	}
 
 	/**
-	 * Format the blob for a list of comments
+	 * Format a list of comments as one section per character, or per main
 	 *
 	 * @param iterable<array-key,Comment> $comments
 	 */
@@ -553,34 +561,38 @@ class CommentController extends ModuleInstance {
 		} else {
 			$grouped = $chars;
 		}
-		$blob = '';
+		$blocks = [];
 		foreach ($grouped as $main => $mainsComments) {
-			$blob .= "<pagebreak><header2>{$main}<end>\n";
-			$blob .= '<tab>' . implode(
-				"\n<tab>",
-				array_map(
-					$this->formatComment(...),
-					$mainsComments,
-					array_fill(0, count($mainsComments), $addCategory)
-				)
-			) . "\n\n";
+			$list = B::ul();
+			foreach ($mainsComments as $comment) {
+				$list->addItem($this->formatComment($comment, $addCategory));
+			}
+			if (count($blocks) > 0) {
+				$blocks []= B::pagebreak();
+			}
+			$blocks []= B::section($main, $list);
 		}
 		return new FormattedComments(
 			numChars: count($chars),
 			numComments: $numComments,
 			numMains: count($grouped),
-			blob: $blob,
+			blocks: $blocks,
 		);
 	}
 
 	/** Format a single comment */
-	public function formatComment(Comment $comment, bool $addCategory=false): string {
-		$line = "{$comment->comment} (<highlight>{$comment->created_by}<end>, ".
-			($addCategory ? "<highlight>{$comment->category}<end>, " : '').
-			Util::date($comment->created_at) . ') ['.
-			Text::makeChatcmd('delete', "/tell <myname> comment del {$comment->id}").
-			']';
-		return $line;
+	public function formatComment(Comment $comment, bool $addCategory=false): InlineContent {
+		return B::text(
+			StoredText::display($this->markup, $comment->comment),
+			' (',
+			B::strong($comment->created_by),
+			', ',
+			$addCategory ? B::text(B::strong($comment->category), ', ') : null,
+			B::datetime($comment->created_at),
+			') [',
+			B::cmd("comment del {$comment->id}", 'delete'),
+			']',
+		);
 	}
 
 	/** Delete a comment about a player by its ID */
@@ -596,22 +608,22 @@ class CommentController extends ModuleInstance {
 			->where('id', $id)
 			->firstObj(Comment::class);
 		if (!isset($comment)) {
-			$context->reply("The comment <highlight>#{$id}<end> does not exist.");
+			$context->reply(B::formatError('The comment <kbd>{id}</kbd> does not exist.', id: $id));
 			return;
 		}
 		$cat = $this->getCategory($comment->category);
 		if (!isset($cat)) {
-			$context->reply("The category <highlight>{$comment->category}<end> does not exist.");
+			$context->reply(B::formatError('The category <strong>{category}</strong> does not exist.', category: $comment->category));
 			return;
 		}
-		if ($this->accessManager->checkAccess($context->char->name, $cat->min_al_write) < 0) {
-			$context->reply("You don't have the necessary access level to delete this comment.");
+		if (!$this->accessManager->checkAccess($context->char->name, $cat->min_al_write)) {
+			$context->reply(B::error("You don't have the necessary access level to delete this comment."));
 			return;
 		}
 		$this->db->table(Comment::getTable())
 			->where('id', $id)
 			->delete();
-		$context->reply('Comment deleted.');
+		$context->reply(B::success('Comment deleted.'));
 	}
 
 	/**

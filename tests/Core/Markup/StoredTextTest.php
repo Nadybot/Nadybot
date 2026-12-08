@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Nadybot\Tests\Modules\RAID_MODULE;
+namespace Nadybot\Tests\Core\Markup;
 
-use Nadybot\Modules\RAID_MODULE\StoredText;
+use Nadybot\Core\Markup\StoredText;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 

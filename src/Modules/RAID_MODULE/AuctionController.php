@@ -13,6 +13,7 @@ use Nadybot\Core\{
 	DB,
 	EventManager,
 	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,

@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Nadybot\Modules\RAID_MODULE;
+namespace Nadybot\Core\Markup;
 
 use AO\Markup\{Build as B, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
@@ -11,11 +11,11 @@ use AO\Markup\Parser\AoXmlParser;
 use Nadybot\Core\Markup;
 
 /**
- * The texts the raid module stores as AoXML
+ * Text that users typed and the bot stores as AoXML
  *
- * Raid descriptions and points log reasons are what raid leaders typed, and
- * the auctioned items what auctioneers typed: text, usually with pasted item
- * links. They are stored as AoXML, and exported to other bots as BBML.
+ * Raid descriptions, points log reasons, auctioned items and comments about
+ * players are text, often with pasted item links. They are stored as AoXML,
+ * and exported to other bots as BBML.
  */
 final class StoredText {
 	/**

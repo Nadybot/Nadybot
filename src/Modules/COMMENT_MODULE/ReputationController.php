@@ -2,15 +2,16 @@
 
 namespace Nadybot\Modules\COMMENT_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Config\BotConfig,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	ParamClass\PCharacter,
-	Text,
 	Types\AccessLevel,
-	Util,
 };
 
 /**
@@ -34,6 +35,9 @@ class ReputationController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private CommentController $commentController;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	public function getReputationCategory(): CommentCategory {
 		$repCat = $this->commentController->getCategory(static::CAT_REPUTATION);
@@ -60,12 +64,9 @@ class ReputationController extends ModuleInstance {
 		$count = count($comments);
 
 		if ($count === 0) {
-			$msg = 'There are no characters on the reputation list.';
-			$context->reply($msg);
+			$context->reply(B::text('There are no characters on the reputation list.'));
 			return;
 		}
-
-		$blob = '';
 
 		/** @var array<string,Reputation> */
 		$charReputation = [];
@@ -76,26 +77,24 @@ class ReputationController extends ModuleInstance {
 			$charReputation[$comment->character]->comments []= $comment;
 			$charReputation[$comment->character]->total += str_starts_with($comment->comment, '+1') ? 1 : -1;
 		}
-		$count = 0;
-		$blobs = [];
+		$window = B::window('Reputation List (' . count($charReputation) . ')');
+		$first = true;
 		foreach ($charReputation as $char => $charData) {
-			$count++;
-			$blob = sprintf('<pagebreak><header2>%s<end> (%+d)', $char, $charData->total);
-			$comments = array_slice($charData->comments, 0, 3);
-			foreach ($comments as $comment) {
-				$color = str_starts_with($comment->comment, '+1') ? 'green' : 'red';
-				$blob .= "\n<tab><{$color}>{$comment->comment}<end> ".
-					"(<highlight>{$comment->created_by}<end>, ".
-					Util::date($comment->created_at) . ')';
+			$list = B::ul();
+			foreach (array_slice($charData->comments, 0, 3) as $comment) {
+				$list->addItem($this->commentText($comment), ' (', B::strong($comment->created_by), ', ', B::datetime($comment->created_at), ')');
 			}
-			if (count($charData->comments) > 3 && count($comments) > 0) {
-				$detailsLink = Text::makeChatcmd('see all', "/tell <myname> reputation {$comments[0]->character} all");
-				$blob .= "\n<tab>[{$detailsLink}]";
+			$section = B::section(sprintf('%s (%+d)', $char, $charData->total), $list);
+			if (count($charData->comments) > 3) {
+				$section->add(B::p('[', B::cmd("reputation {$char} all", 'see all'), ']'));
 			}
-			$blobs []= $blob;
+			if (!$first) {
+				$window->add(B::pagebreak());
+			}
+			$window->add($section);
+			$first = false;
 		}
-		$msg = Text::makeBlob("Reputation List ({$count})", implode("\n\n", $blobs));
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Add positive or negative reputation to a character */
@@ -146,36 +145,42 @@ class ReputationController extends ModuleInstance {
 		}
 
 		if (!count($comments)) {
-			$msg = "<highlight>{$name}<end> has no reputation.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> has no reputation.', name: $name));
 			return;
 		}
 
-		$blob = "Positive reputation:  <green>{$numPositive}<end>\n";
-		$blob .= "Negative reputation: <red>{$numNegative}<end>\n\n";
-		if (!isset($all)) {
-			$blob .= '<header2>Last ' . count($comments) . " comments about {$name}<end>\n";
-		} else {
-			$blob .= "<header>All comments about {$name}<end>\n";
-		}
-
+		$list = B::ul();
 		foreach ($comments as $comment) {
-			if (str_starts_with($comment->comment, '+1')) {
-				$blob .= '<green>';
-			} else {
-				$blob .= '<red>';
-			}
-
-			$time = Util::unixtimeToReadable(time() - $comment->created_at, false);
-			$blob .= "<tab>{$comment->comment}<end> (<highlight>{$comment->created_by}<end>, {$time} ago)\n";
+			$list->addItem(
+				$this->commentText($comment),
+				' (',
+				B::strong($comment->created_by),
+				', ',
+				B::duration(time() - $comment->created_at),
+				' ago)',
+			);
 		}
-
+		$window = B::window("Reputation for {$name} (+{$numPositive} -{$numNegative})")
+			->add(
+				B::dl()
+					->addField('Positive reputation', B::green($numPositive))
+					->addField('Negative reputation', B::red($numNegative)),
+				B::section(
+					isset($all)
+						? "All comments about {$name}"
+						: 'Last ' . count($comments) . " comments about {$name}",
+					$list,
+				),
+			);
 		if (!isset($all) && $numComments > count($comments)) {
-			$blob .= "\n" . Text::makeChatcmd('Show all comments', "/tell <myname> reputation {$name} all");
+			$window->add(B::p(B::cmd("reputation {$name} all", 'Show all comments')));
 		}
+		$context->reply($window->asDocument());
+	}
 
-		$msg = Text::makeBlob("Reputation for {$name} (+{$numPositive} -{$numNegative})", $blob);
-
-		$context->reply($msg);
+	/** The text of a reputation comment, green if it is positive, red otherwise */
+	public function commentText(Comment $comment): InlineContent {
+		$text = StoredText::display($this->markup, $comment->comment);
+		return str_starts_with($comment->comment, '+1') ? B::green($text) : B::red($text);
 	}
 }

@@ -1,5 +1,6 @@
 ---
 name: Comment Module
+format: aoxml
 groups:
 
   - name: Reputation
@@ -23,7 +24,7 @@ groups:
       - command: reputation 1 +1 Nice guy overall, cannot recommend enough
         expect: Help \(reputation\)
       - command: reputation Nadyita +1 Nice guy overall, cannot recommend enough
-        expect: Comment about <highlight>Nadyita<end> successfully saved
+        expect: Comment about <kbd>Nadyita</kbd> successfully saved
       - command: reputation Nadyita -1 This guy sucks, don't go near him
         name: Test rate limit
         expect: You have to wait
@@ -44,7 +45,7 @@ groups:
           - Positive reputation
           - Negative reputation
       - command: reputation
-        expect: <header2>Nadyita<end>
+        expect: <section title="Nadyita \(\+1\)">
 
   - name: Comments
     tests:
@@ -56,7 +57,7 @@ groups:
         expect: has been saved
       - command: comment categories
         name: List categories
-        expect: <header2>reputation<end>
+        expect: <section title="reputation">
       - command: comment categories add test member
         name: Create new test-category
         expect: successfully created
@@ -112,7 +113,7 @@ groups:
           - Comments about Nadyita \(2\)
           - Another whopper
           - Stupid comment
-          - comment del (?<comment1_id>[0-9a-f-]{36}).* comment del (?<comment2_id>[0-9a-f-]{36}).*
+          - comment del (?<comment1_id>[0-9a-f-]{36})[\s\S]*comment del (?<comment2_id>[0-9a-f-]{36})
       - command: comment rem {comment1_id}
         name: Delete the first comment
         expect: Comment deleted

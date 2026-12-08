@@ -7,6 +7,7 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
 	ExportCharacter,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\ExporterInterface,
 	Types\ImporterInterface

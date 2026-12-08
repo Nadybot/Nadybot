@@ -8,6 +8,7 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	DB,
 	ExportCharacter,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\ExporterInterface,
 	Types\ImporterInterface

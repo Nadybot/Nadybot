@@ -11,6 +11,7 @@ use Nadybot\Core\{
 	CmdContext,
 	DB,
 	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltsController,

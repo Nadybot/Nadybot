@@ -5,6 +5,7 @@ namespace Nadybot\Modules\RAID_MODULE\Migrations\Raid;
 use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
+	Markup\StoredText,
 	QueryBuilder,
 	Types\SchemaMigration,
 };
@@ -14,7 +15,6 @@ use Nadybot\Modules\RAID_MODULE\{
 	RaidLog,
 	RaidPointsLog,
 	RaidReward,
-	StoredText,
 };
 use Psr\Log\LoggerInterface;
 

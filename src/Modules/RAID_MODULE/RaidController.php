@@ -28,6 +28,7 @@ use Nadybot\Core\{
 	Events\MyPrivateChannelMsgEvent,
 	Events\SendPrivEvent,
 	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
@@ -1051,10 +1052,9 @@ class RaidController extends ModuleInstance {
 			return;
 		}
 		$format = $this->commentController->formatComments($comments, true);
-		// The comments are still BBML
 		$context->reply(
 			B::window("Comments ({$format->numComments}) about the current raiders ({$format->numMains})")
-				->add($this->markup->importBbml($format->blob))
+				->add(...$format->blocks)
 				->asDocument()
 		);
 	}
