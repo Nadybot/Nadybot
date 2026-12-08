@@ -6,7 +6,7 @@ use AO\Markup\{Build as B, Content};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
 use Nadybot\Modules\BASIC_CHAT_MODULE\ChatRallyController;
-use PHPUnit\Framework\Attributes\{CoversClass, Test};
+use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ChatRallyController::class)]
@@ -53,6 +53,31 @@ class ChatRallyControllerTest extends TestCase {
 				AOXML,
 			$this->render($tile),
 		);
+	}
+
+	#[Test]
+	public function readsTheStoredRally(): void {
+		$this->assertSame(['4HO', 760, 10.9, 30.0], ChatRallyController::parseRally('4HO:760:10.9:30'));
+	}
+
+	/** @return iterable<string,array{string}> */
+	public static function brokenRallies(): iterable {
+		yield 'too few parts' => ['4HO:760:10.9'];
+		yield 'too many parts' => ['4HO:760:10.9:30:1'];
+		yield 'playfield no number' => ['4HO:abc:10.9:30'];
+		yield 'x no number' => ['4HO:760:x:30'];
+		yield 'y empty' => ['4HO:760:10.9:'];
+	}
+
+	/** Broken data in the setting shows no rally instead of one at 0x0 */
+	#[Test]
+	#[DataProvider('brokenRallies')]
+	public function hasNoRallyForBrokenData(string $data): void {
+		$this->assertNull(ChatRallyController::parseRally($data));
+		$controller = new ChatRallyController();
+		$controller->rally = $data;
+		$this->assertNull($controller->get());
+		$this->assertNull($controller->rallyTile('Nady'));
 	}
 
 	private function render(Content $content): string {

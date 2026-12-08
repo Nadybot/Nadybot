@@ -207,11 +207,11 @@ class ChatRallyController extends ModuleInstance {
 	}
 
 	public function get(): ?Content {
-		$data = $this->rally;
-		if (!str_contains($data, ':')) {
+		$rally = self::parseRally($this->rally);
+		if (!isset($rally)) {
 			return null;
 		}
-		[$name, $playfieldId, $xCoords, $yCoords] = explode(':', $data);
+		[$name, $playfieldId, $xCoords, $yCoords] = $rally;
 		$title = "Rally: {$xCoords}x{$yCoords} {$name}";
 		$window = B::window($title)->add(
 			B::p('Click here to use rally: ', self::waypoint($xCoords, $yCoords, $playfieldId, $title)),
@@ -242,16 +242,33 @@ class ChatRallyController extends ModuleInstance {
 		)
 	]
 	public function rallyTile(string $sender): ?Content {
-		$data = $this->rally;
-		if (!str_contains($data, ':')) {
+		$rally = self::parseRally($this->rally);
+		if (!isset($rally)) {
 			return null;
 		}
-		[$name, $playfieldId, $xCoords, $yCoords] = explode(':', $data);
+		[, $playfieldId, $xCoords, $yCoords] = $rally;
 		return B::section('Rally', B::p('We are rallying ', self::waypoint($xCoords, $yCoords, $playfieldId, 'here')));
 	}
 
+	/**
+	 * The stored rally "name:playfield id:x:y", or null if there is none or it is broken
+	 *
+	 * @return ?array{string,int,float,float}
+	 */
+	public static function parseRally(string $data): ?array {
+		$parts = explode(':', $data);
+		if (count($parts) !== 4) {
+			return null;
+		}
+		[$name, $playfieldId, $x, $y] = $parts;
+		if (!ctype_digit($playfieldId) || !is_numeric($x) || !is_numeric($y)) {
+			return null;
+		}
+		return [$name, (int)$playfieldId, (float)$x, (float)$y];
+	}
+
 	/** A waypoint link to the stored coordinates, rounded to whole metres */
-	private static function waypoint(string $x, string $y, string $playfieldId, string $label): InlineContent {
-		return B::waypoint((int)round(floatval($x)), (int)round(floatval($y)), (int)$playfieldId, $label);
+	private static function waypoint(float $x, float $y, int $playfieldId, string $label): InlineContent {
+		return B::waypoint((int)round($x), (int)round($y), $playfieldId, $label);
 	}
 }
