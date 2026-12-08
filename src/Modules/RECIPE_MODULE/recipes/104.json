@@ -1,0 +1,264 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Rollerrat Helmets",
+	"items": {
+		"acid": {
+			"lowId": 162247,
+			"highId": 162247,
+			"ql": 10
+		},
+		"flesh": {
+			"lowId": 206886,
+			"highId": 206886,
+			"ql": 10
+		},
+		"tanned": {
+			"lowId": 206890,
+			"highId": 206890,
+			"ql": 20
+		},
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"mastercomm": {
+			"lowId": 156024,
+			"highId": 156025,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"comm-device": {
+			"lowId": 206891,
+			"highId": 206891,
+			"ql": 20
+		},
+		"fragile": {
+			"lowId": 206892,
+			"highId": 206892,
+			"ql": 10
+		},
+		"lotion": {
+			"lowId": 205874,
+			"highId": 205874,
+			"ql": 1
+		},
+		"simple": {
+			"lowId": 206876,
+			"highId": 206876,
+			"ql": 10
+		},
+		"excellent": {
+			"lowId": 206885,
+			"highId": 206885,
+			"ql": 100
+		},
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"robot": {
+			"lowId": 162217,
+			"highId": 162218,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"disassembled": {
+			"lowId": 206898,
+			"highId": 206898,
+			"ql": 150
+		},
+		"carbonum": {
+			"lowId": 162426,
+			"highId": 162437,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"rollerrat-helmet": {
+			"lowId": 206896,
+			"highId": 206897,
+			"minQl": 100,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "tanned"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "acid",
+						"consumed": true
+					},
+					"target": {
+						"item": "flesh",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 17
+						},
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "comm-device"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "mastercomm",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "fragile"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "comm-device",
+						"consumed": true
+					},
+					"target": {
+						"item": "tanned",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "simple"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "lotion",
+						"consumed": true
+					},
+					"target": {
+						"item": "fragile",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "excellent"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "tanned",
+						"consumed": true
+					},
+					"target": {
+						"item": "simple",
+						"consumed": true
+					}
+				}
+			],
+			"notes": "Use 9 more Tanned Pieces of Rollerrat Flesh on the Simple Rollerrat Helmet, one after another, to get the Excellent Rollerrat Helmet.",
+			"times": 9
+		},
+		{
+			"result": {
+				"item": "disassembled"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"target": {
+						"item": "excellent",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						},
+						{
+							"skillId": 126
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "robot",
+						"consumed": false
+					},
+					"target": {
+						"item": "excellent",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						},
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "rollerrat-helmet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "disassembled",
+						"consumed": true
+					},
+					"target": {
+						"item": "carbonum",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			],
+			"notes": "The Carbonum Plate Helmet is made with <cmd>recipe 30</cmd>."
+		}
+	],
+	"notes": "A very very very very strange looking hat :D"
+}

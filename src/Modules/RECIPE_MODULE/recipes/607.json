@@ -1,0 +1,58 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Photon Embedded Cloak",
+	"items": {
+		"light-bar": {
+			"lowId": 252157,
+			"highId": 252157,
+			"ql": 1
+		},
+		"being-of-light": {
+			"lowId": 262604,
+			"highId": 262604,
+			"ql": 1
+		},
+		"trenchcoat": {
+			"lowId": 81969,
+			"highId": 81969,
+			"ql": 1
+		},
+		"cloak": {
+			"lowId": 281777,
+			"highId": 281777,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cloak"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "light-bar",
+						"consumed": true
+					},
+					"target": {
+						"item": "trenchcoat",
+						"consumed": true
+					},
+					"skills": []
+				},
+				{
+					"source": {
+						"item": "being-of-light",
+						"consumed": true
+					},
+					"target": {
+						"item": "trenchcoat",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "Your shining light in the darkness!"
+}

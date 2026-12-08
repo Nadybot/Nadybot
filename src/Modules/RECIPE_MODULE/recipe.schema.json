@@ -3,48 +3,93 @@
 	"$id": "https://nadybot.org/schemas/recipe.schema.json",
 	"title": "Nadybot recipe",
 	"description": "A tradeskill recipe, see src/Modules/RECIPE_MODULE/docs/RecipeFormat.md",
-	"type": "object",
-	"required": [
-		"name",
-		"items",
-		"steps"
-	],
-	"additionalProperties": false,
-	"properties": {
-		"$schema": {
-			"type": "string"
+	"oneOf": [
+		{
+			"$ref": "#/definitions/recipe"
 		},
-		"name": {
-			"type": "string",
-			"minLength": 1
-		},
-		"author": {
-			"type": "string",
-			"minLength": 1
-		},
-		"items": {
-			"type": "object",
-			"minProperties": 1,
-			"propertyNames": {
-				"type": "string",
-				"pattern": "^[A-Za-z0-9_-]+$"
-			},
-			"additionalProperties": {
-				"$ref": "#/definitions/itemRef"
-			}
-		},
-		"steps": {
-			"type": "array",
-			"minItems": 1,
-			"items": {
-				"$ref": "#/definitions/step"
-			}
-		},
-		"notes": {
-			"$ref": "#/definitions/notes"
+		{
+			"$ref": "#/definitions/meta"
 		}
-	},
+	],
 	"definitions": {
+		"recipe": {
+			"type": "object",
+			"required": [
+				"name",
+				"items",
+				"steps"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"$schema": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"author": {
+					"type": "string",
+					"minLength": 1
+				},
+				"partOf": {
+					"$ref": "#/definitions/recipeId"
+				},
+				"items": {
+					"type": "object",
+					"minProperties": 1,
+					"propertyNames": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]+$"
+					},
+					"additionalProperties": {
+						"$ref": "#/definitions/itemRef"
+					}
+				},
+				"steps": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"$ref": "#/definitions/step"
+					}
+				},
+				"notes": {
+					"$ref": "#/definitions/notes"
+				}
+			}
+		},
+		"meta": {
+			"type": "object",
+			"description": "A meta recipe: it only groups the recipes whose partOf names it",
+			"required": [
+				"name"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"$schema": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"author": {
+					"type": "string",
+					"minLength": 1
+				},
+				"partOf": {
+					"$ref": "#/definitions/recipeId"
+				},
+				"notes": {
+					"$ref": "#/definitions/notes"
+				}
+			}
+		},
+		"recipeId": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The ID of a meta recipe"
+		},
 		"side": {
 			"type": "string",
 			"enum": [
@@ -76,6 +121,7 @@
 			"properties": {
 				"factor": {
 					"type": "number",
+					"minimum": 0,
 					"exclusiveMinimum": 0
 				},
 				"of": {
@@ -162,6 +208,11 @@
 				},
 				"notes": {
 					"$ref": "#/definitions/notes"
+				},
+				"times": {
+					"type": "integer",
+					"minimum": 2,
+					"description": "How often the source is used on the same target, one after another"
 				}
 			}
 		},
@@ -423,6 +474,7 @@
 				},
 				"factor": {
 					"type": "number",
+					"minimum": 0,
 					"exclusiveMinimum": 0
 				},
 				"of": {

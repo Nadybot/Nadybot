@@ -2,6 +2,7 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Awakened Sleeves of Senseless Violence",
 	"author": "Illork",
+	"partOf": 782,
 	"items": {
 		"portable-notum-infusion-device": {
 			"lowId": 302932,

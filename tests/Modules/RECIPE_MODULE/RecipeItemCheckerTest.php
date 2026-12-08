@@ -76,7 +76,7 @@ class RecipeItemCheckerTest extends TestCase {
 	}
 
 	private static function recipe(string $base='{"lowId": 2, "highId": 3, "minQl": 1, "maxQl": 200}'): RecipeDefinition {
-		return (new RecipeParser())->parse(<<<JSON
+		return (new RecipeParser())->parseRecipe(<<<JSON
 			{
 				"name": "Test",
 				"items": {

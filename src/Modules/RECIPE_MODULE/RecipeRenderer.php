@@ -9,6 +9,7 @@ use Nadybot\Modules\ITEMS_MODULE\AODBEntry;
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	ItemRef,
 	ItemUse,
+	MetaRecipeDefinition,
 	NeededItem,
 	NeededItems,
 	QlRule,
@@ -33,15 +34,16 @@ final class RecipeRenderer {
 	) {
 	}
 
-	public function render(int $id, RecipeDefinition $recipe): WindowBuilder {
+	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null): WindowBuilder {
 		$window = B::window("Recipe for {$recipe->name}")->add(
-			B::dl()
-				->addField('Recipe Id', B::strong((string)$id))
-				->addField('Author', B::strong($recipe->author ?? 'Unknown')),
+			$this->header($id, $recipe->author, $parent),
 			$this->ingredients($recipe),
 		);
 		foreach ($recipe->steps as $i => $step) {
 			$section = B::section('Step ' . ($i + 1));
+			if ($step->times > 1) {
+				$section->add(B::p(B::text('Do this ', B::strong("{$step->times} times"), ', each time with a new source on the same target:')));
+			}
 			if (count($step->ways) === 1) {
 				$section->add(...$this->way($recipe, $step->ways[0], $step->result->item));
 			} else {
@@ -60,6 +62,36 @@ final class RecipeRenderer {
 			$window->add(B::pagebreak(), B::section('Notes')->add(($this->parseNotes)($recipe->notes)));
 		}
 		return $window;
+	}
+
+	/**
+	 * A meta recipe: its notes and the recipes that are part of it
+	 *
+	 * @param list<Recipe> $parts
+	 */
+	public function renderMeta(int $id, MetaRecipeDefinition $meta, ?Recipe $parent, array $parts): WindowBuilder {
+		$list = B::ul();
+		foreach ($parts as $part) {
+			$list->addItem(B::text(
+				B::cmd("recipe {$part->id}", $part->name),
+				($part->format === RecipeFileFormat::Meta) ? ' (several recipes)' : null,
+			));
+		}
+		$window = B::window($meta->name)->add(
+			$this->header($id, $meta->author, $parent),
+			B::section('Choose a recipe')->add(count($parts) ? $list : B::p('There are no recipes for this yet.')),
+		);
+		if (isset($meta->notes)) {
+			$window->add(B::section('Notes')->add(($this->parseNotes)($meta->notes)));
+		}
+		return $window;
+	}
+
+	private function header(int $id, ?string $author, ?Recipe $parent): Content {
+		return B::dl()
+			->addField('Recipe Id', B::strong((string)$id))
+			->addField('Author', B::strong($author ?? 'Unknown'))
+			->addField('Part of', isset($parent) ? B::cmd("recipe {$parent->id}", $parent->name) : null);
 	}
 
 	private function ingredients(RecipeDefinition $recipe): SectionBuilder {

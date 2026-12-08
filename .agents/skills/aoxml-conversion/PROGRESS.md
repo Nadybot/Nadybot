@@ -241,8 +241,12 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       Round 2 (2026-12-08): storage (`format`/`search` columns, `recipe_items` index with
       `RecipeItemRole`), search by item index and item names, the 4 old JSON recipes
       converted (782 split into one recipe per product: 782, 785–792), old JSON parser
-      removed, interim `RecipeRenderer` window. Pending: converting the txt combine
-      recipes, the real rendering, converting the txt output and Tests to `format: aoxml`.
+      removed, interim `RecipeRenderer` window. Round 3 (2026-12-08): meta recipes
+      (`partOf`, `format` = `meta`, nested), repeated steps (`times`) with step runs in
+      `NeededItems`; pilot of 10 txt recipes converted (36, 713 and 782 are meta recipes,
+      parts 793–835), source/target order kept as in the txt. Pending: the other ~228 txt
+      combine recipes (the 11 free-text recipes stay txt), the real rendering, converting
+      the txt output and Tests to `format: aoxml`.
       Arul Saba and the construction-kit manuals (416 txt) are out of scope for now.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are

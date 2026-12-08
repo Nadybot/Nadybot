@@ -2,6 +2,7 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Awakened Helmet of Hypocrisy",
 	"author": "Illork",
+	"partOf": 782,
 	"items": {
 		"portable-notum-infusion-device": {
 			"lowId": 302932,

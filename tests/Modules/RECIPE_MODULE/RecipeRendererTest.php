@@ -8,8 +8,8 @@ use AO\Markup\Export\AoXmlSerializer;
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, AodbType};
-use Nadybot\Modules\RECIPE_MODULE\Format\RecipeParser;
-use Nadybot\Modules\RECIPE_MODULE\RecipeRenderer;
+use Nadybot\Modules\RECIPE_MODULE\Format\{MetaRecipeDefinition, RecipeParser};
+use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeFileFormat, RecipeRenderer};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -48,9 +48,65 @@ class RecipeRendererTest extends TestCase {
 		);
 	}
 
-	private static function render(string $fixture): string {
+	#[Test]
+	public function showsTheMetaRecipeAPartBelongsTo(): void {
+		$parent = new Recipe(id: 36, name: 'Crepuscule Armor', author: '', recipe: '{}', date: 0, format: RecipeFileFormat::Meta);
+		$this->assertMatchesRegularExpression(
+			'#<dt>Part of</dt>\s*<dd><cmd label="Crepuscule Armor">recipe 36</cmd></dd>#',
+			self::render('779.json', $parent),
+		);
+		$this->assertStringNotContainsString('Part of', self::render('779.json'));
+	}
+
+	#[Test]
+	public function aMetaRecipeListsItsParts(): void {
+		$meta = (new RecipeParser())->parse('{"name": "Crepuscule Armor", "notes": "Very nice armor."}');
+		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
+		$parts = [
+			new Recipe(id: 793, name: 'Infantry Crepuscule Armor', author: '', recipe: '{}', date: 0, format: RecipeFileFormat::Meta, part_of: 36),
+			new Recipe(id: 798, name: 'Infantry Crepuscule Leather Jacket', author: '', recipe: '{}', date: 0, format: RecipeFileFormat::Json, part_of: 36),
+		];
+		$result = self::export(self::renderer()->renderMeta(36, $meta, null, $parts)->asDocument());
+		$this->assertStringContainsString('<window id="window1" title="Crepuscule Armor">', $result);
+		$this->assertStringContainsString('<li><cmd label="Infantry Crepuscule Armor">recipe 793</cmd> (several recipes)</li>', $result);
+		$this->assertStringContainsString('<li><cmd label="Infantry Crepuscule Leather Jacket">recipe 798</cmd></li>', $result);
+		$this->assertStringContainsString('Very nice armor.', $result);
+	}
+
+	#[Test]
+	public function aMetaRecipeWithoutPartsSaysSo(): void {
+		$meta = (new RecipeParser())->parse('{"name": "Crepuscule Armor"}');
+		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
+		$this->assertStringContainsString(
+			'There are no recipes for this yet.',
+			self::export(self::renderer()->renderMeta(36, $meta, null, [])->asDocument()),
+		);
+	}
+
+	#[Test]
+	public function aRepeatedStepSaysHowOften(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/779.json');
+		self::assertIsString($json);
+		$data = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
+		$data['steps'][0]['times'] = 3;
+		$recipe = (new RecipeParser())->parseRecipe(json_encode($data, \JSON_THROW_ON_ERROR));
+		$this->assertStringContainsString(
+			'Do this <strong>3 times</strong>, each time with a new source on the same target:',
+			self::export(self::renderer()->render(779, $recipe)->asDocument()),
+		);
+	}
+
+	private static function render(string $fixture, ?Recipe $parent=null): string {
 		$json = file_get_contents(__DIR__ . "/fixtures/{$fixture}");
 		self::assertIsString($json);
+		return self::export(self::renderer()->render((int)$fixture, (new RecipeParser())->parseRecipe($json), $parent)->asDocument());
+	}
+
+	private static function export(Document $document): string {
+		return trim((new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([]))));
+	}
+
+	private static function renderer(): RecipeRenderer {
 		$items = [
 			self::item(150_922, 150_922, 10, 10, 'Screwdriver'),
 			self::item(257_959, 257_959, 250, 250, 'Inertial Adjustment Processing Unit'),
@@ -72,12 +128,10 @@ class RecipeRendererTest extends TestCase {
 			$byId[$item->lowid] = $item;
 			$byId[$item->highid] = $item;
 		}
-		$renderer = new RecipeRenderer(
+		return new RecipeRenderer(
 			static fn (int $id): ?AODBEntry => $byId[$id] ?? null,
 			static fn (string $aoxml): Document => (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse($aoxml),
 		);
-		$document = $renderer->render((int)$fixture, (new RecipeParser())->parse($json))->asDocument();
-		return trim((new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([]))));
 	}
 
 	private static function item(int $lowId, int $highId, int $lowQl, int $highQl, string $name): AODBEntry {

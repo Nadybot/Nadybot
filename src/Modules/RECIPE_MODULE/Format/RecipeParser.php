@@ -19,21 +19,52 @@ use Stringable;
 final class RecipeParser {
 	private const ALIAS_PATTERN = '/^[A-Za-z0-9_-]+$/';
 
-	/** @throws InvalidRecipeException */
-	public function parse(string $json): RecipeDefinition {
+	/**
+	 * Read a recipe, or a meta recipe if the file has neither items nor steps
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	public function parse(string $json): RecipeDefinition|MetaRecipeDefinition {
 		try {
 			$data = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
 		} catch (JsonException $e) {
 			throw InvalidRecipeException::at('', 'invalid JSON: ' . $e->getMessage(), $e);
+		}
+		if (is_object($data) && !property_exists($data, 'items') && !property_exists($data, 'steps')) {
+			return $this->readMeta($data);
 		}
 		$recipe = $this->readRecipe($data);
 		$this->checkSteps($recipe);
 		return $recipe;
 	}
 
+	/**
+	 * Read a recipe that has to have items and steps
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	public function parseRecipe(string $json): RecipeDefinition {
+		$recipe = $this->parse($json);
+		if (!($recipe instanceof RecipeDefinition)) {
+			throw InvalidRecipeException::at('', 'items is missing');
+		}
+		return $recipe;
+	}
+
+	/** @throws InvalidRecipeException */
+	private function readMeta(object $data): MetaRecipeDefinition {
+		$obj = $this->object($data, '', required: ['name'], optional: ['$schema', 'author', 'notes', 'partOf']);
+		return new MetaRecipeDefinition(
+			name: $this->string($obj['name'], 'name'),
+			author: isset($obj['author']) ? $this->string($obj['author'], 'author') : null,
+			notes: isset($obj['notes']) ? $this->notes($obj['notes'], 'notes') : null,
+			partOf: isset($obj['partOf']) ? $this->recipeId($obj['partOf'], 'partOf') : null,
+		);
+	}
+
 	/** @throws InvalidRecipeException */
 	private function readRecipe(mixed $data): RecipeDefinition {
-		$obj = $this->object($data, '', required: ['name', 'items', 'steps'], optional: ['$schema', 'author', 'notes']);
+		$obj = $this->object($data, '', required: ['name', 'items', 'steps'], optional: ['$schema', 'author', 'notes', 'partOf']);
 		$itemsObj = $this->object($obj['items'], 'items');
 		$items = [];
 		foreach ($itemsObj as $alias => $item) {
@@ -56,6 +87,7 @@ final class RecipeParser {
 			steps: $steps,
 			author: isset($obj['author']) ? $this->string($obj['author'], 'author') : null,
 			notes: isset($obj['notes']) ? $this->notes($obj['notes'], 'notes') : null,
+			partOf: isset($obj['partOf']) ? $this->recipeId($obj['partOf'], 'partOf') : null,
 		);
 	}
 
@@ -91,7 +123,14 @@ final class RecipeParser {
 	 * @throws InvalidRecipeException
 	 */
 	private function readStep(mixed $data, string $path, array $items): Step {
-		$obj = $this->object($data, $path, required: ['result', 'ways'], optional: ['notes']);
+		$obj = $this->object($data, $path, required: ['result', 'ways'], optional: ['notes', 'times']);
+		$times = 1;
+		if (isset($obj['times'])) {
+			if (!is_int($obj['times']) || $obj['times'] < 2) {
+				throw InvalidRecipeException::at("{$path}.times", 'must be a whole number of 2 or more');
+			}
+			$times = $obj['times'];
+		}
 		$ways = $this->list($obj['ways'], "{$path}.ways");
 		$ways = array_map(
 			fn (int $i): Way => $this->readWay($ways[$i], "{$path}.ways[{$i}]", $items),
@@ -101,6 +140,7 @@ final class RecipeParser {
 			result: $this->readResult($obj['result'], "{$path}.result", $items),
 			ways: $ways,
 			notes: isset($obj['notes']) ? $this->notes($obj['notes'], "{$path}.notes") : null,
+			times: $times,
 		);
 	}
 
@@ -318,6 +358,18 @@ final class RecipeParser {
 	private function id(mixed $data, string $path): int {
 		if (!is_int($data) || $data < 1) {
 			throw InvalidRecipeException::at($path, 'must be an item ID');
+		}
+		return $data;
+	}
+
+	/**
+	 * @return positive-int
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function recipeId(mixed $data, string $path): int {
+		if (!is_int($data) || $data < 1) {
+			throw InvalidRecipeException::at($path, 'must be a recipe ID');
 		}
 		return $data;
 	}

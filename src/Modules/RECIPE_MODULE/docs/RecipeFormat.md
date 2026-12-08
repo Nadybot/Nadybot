@@ -62,7 +62,34 @@ needed").
 | `steps` | required | The steps in order, at least one, see "Steps" |
 | `author` | optional | Who wrote the recipe; left out if unknown |
 | `notes` | optional | AoXML, see "Notes" |
+| `partOf` | optional | The ID of the meta recipe this recipe belongs to, see "Meta recipes" |
 | `$schema` | optional | For editors, ignored by the bot |
+
+## Meta recipes
+
+A process that ends in one of several products is one recipe per product. A meta recipe
+groups them: it has a name, but no items and no steps, and every recipe that belongs to it
+names it in `partOf`. A meta recipe can itself be part of another one, e.g. "Crepuscule
+Armor" groups "Infantry Crepuscule Armor", which groups the six Infantry pieces.
+
+```json
+{"name": "Crepuscule Armor", "notes": "Very nice armor if you can get your hands on the ingredients."}
+```
+
+```json
+{"name": "Infantry Crepuscule Armor", "partOf": 36}
+```
+
+| Field | | |
+|---|---|---|
+| `name` | required | The name of the group |
+| `author` | optional | Who wrote the recipes |
+| `notes` | optional | AoXML; what all parts share belongs here, not into every part |
+| `partOf` | optional | The ID of the meta recipe this one belongs to |
+| `$schema` | optional | For editors |
+
+A file without `items` and `steps` is a meta recipe. The meta recipe does not list its parts:
+they are found through their `partOf` and are shown sorted by name.
 
 ## Items
 
@@ -112,6 +139,14 @@ skills: these are the step's `ways`. All ways of a step give the same result.
 | `result` | required | `{"item": alias}`, optionally with `"ql": {"sameAs": "source"\|"target"}`: the result has the QL of that item |
 | `ways` | required | The alternatives, at least one |
 | `notes` | optional | AoXML |
+| `times` | optional | How often the source is used on the same target, one after another (2 or more); one new source each time, the target and result stay one item |
+
+```json
+{"result": {"item": "excellent"}, "times": 9, "ways": [{
+	"source": {"item": "tanned", "consumed": true},
+	"target": {"item": "simple", "consumed": true}
+}]}
+```
 
 A step can only use base items and the results of earlier steps; each result comes from
 exactly one step.
@@ -196,8 +231,12 @@ The bot derives the ingredients (`Format\NeededItems`):
 - An item is needed if a step uses it as source or target and no step has it as its result.
 - An item that every way of a step uses is required; an item that only some ways use is an
   alternative of that step.
-- The amount is the number of uses that consume the item; an item that no use consumes (a
-  tool) is needed once, however many steps use it.
+- A step is done once, or as often as later steps use up its result: a result that two
+  steps consume is made twice, a result that a step with `times: 9` consumes is made nine
+  times, and the amounts multiply down the chain.
+- The amount of a needed item is the number of times a step that consumes it is done
+  (with `times` for a source); an item that no use consumes (a tool) is needed once,
+  however many steps use it.
 
 ## Checks
 
@@ -208,7 +247,11 @@ On top of the schema, the parser checks:
 - `minQl` ≤ `maxQl` where both are absolute,
 - a QL rule of a use refers to the other item of the combine,
 - the skill IDs are known,
-- the notes are valid AoXML.
+- the notes are valid AoXML,
+- `times` is a whole number of 2 or more, `partOf` a recipe ID.
+
+When all files are read, the bot checks that every `partOf` names a meta recipe, that
+meta recipes have parts and that no recipe is part of itself; a problem is logged as an error.
 
 `RecipeItemChecker` checks against the item database that the low ID exists, the high ID
 belongs to it, and the QLs are within the item's QL range.
@@ -217,10 +260,12 @@ belongs to it, and the QLs are within the item's QL range.
 
 - Recipes are `recipes/<id>.json`; the number is the recipe's ID (`!recipe 779`), so it never
   changes once a recipe is published. One file is one recipe with one final product: a
-  process that ends in one of several products is one recipe per product.
+  process that ends in one of several products is one recipe per product, grouped by a
+  meta recipe. `!recipe <meta id>` lists its parts; a part shows the meta recipe it
+  belongs to.
 - The bot reads new and changed files when it connects and after an item import, into the
-  shared table `recipes` (the JSON as it is, `format` = `json`, and `search`: the name and
-  the item names in lower case). A file that does not follow the format is logged as an
+  shared table `recipes` (the JSON as it is, `format` = `json` or `meta`, `part_of`, and
+  `search`: the name and the item names in lower case). A file that does not follow the format is logged as an
   error and skipped; items that are not in the item database are logged as a warning, the
   recipe is stored anyway and shows them as "Item not in game!".
 - The table `recipe_items` lists the low and high ID of every item with its role

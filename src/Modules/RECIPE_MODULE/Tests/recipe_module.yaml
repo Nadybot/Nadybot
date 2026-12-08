@@ -40,6 +40,18 @@ groups:
       - command: recipe psychrometer
         name: A word search finds JSON recipes by the names of their items
         expect: Recipe for Sauna
+      - command: recipe 36
+        name: A meta recipe lists the recipes it groups
+        expect:
+          - Crepuscule Armor
+          - Choose a recipe
+          - Infantry Crepuscule Armor
+      - command: recipe 798
+        name: A part names the meta recipe it belongs to
+        expect:
+          - Recipe for Infantry Crepuscule Leather Jacket
+          - Part of
+          - Infantry Crepuscule Armor
 
   - name: Arulsaba command
     tests:

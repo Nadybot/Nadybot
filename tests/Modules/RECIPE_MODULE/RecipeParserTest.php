@@ -4,7 +4,7 @@ namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
 use Closure;
 use Nadybot\Core\Types\Skill;
-use Nadybot\Modules\RECIPE_MODULE\Format\{InvalidRecipeException, QlRule, RecipeParser, Side};
+use Nadybot\Modules\RECIPE_MODULE\Format\{InvalidRecipeException, MetaRecipeDefinition, QlRule, RecipeParser, Side};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 class RecipeParserTest extends TestCase {
 	#[Test]
 	public function readsARecipeWithAllFields(): void {
-		$recipe = (new RecipeParser())->parse(self::fixture('779.json'));
+		$recipe = (new RecipeParser())->parseRecipe(self::fixture('779.json'));
 		$this->assertSame('Perfected Diamondine Kick Pistol', $recipe->name);
 		$this->assertSame('Illork', $recipe->author);
 		$this->assertSame(['pistol', 'iapu', 'screwdriver', 'lowrecoil', 'perfected'], array_keys($recipe->items));
@@ -31,7 +31,7 @@ class RecipeParserTest extends TestCase {
 
 	#[Test]
 	public function readsAlternativesAndQlRanges(): void {
-		$recipe = (new RecipeParser())->parse(self::fixture('102.json'));
+		$recipe = (new RecipeParser())->parseRecipe(self::fixture('102.json'));
 		$this->assertNull($recipe->author);
 		$this->assertSame('You can right-click the hat to upgrade it up to QL 50.', $recipe->notes);
 		$this->assertSame(20, $recipe->items['repairman']->minQl);
@@ -42,7 +42,7 @@ class RecipeParserTest extends TestCase {
 
 	#[Test]
 	public function readsRelativeQlsAndSkillFactors(): void {
-		$recipe = (new RecipeParser())->parse(self::encode(self::minimal(static function (array &$r): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['source']['minQl'] = ['factor' => 0.6, 'of' => 'target'];
 			$r['steps'][0]['ways'][0]['source']['maxQl'] = 200;
 			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 125, 'factor' => 4.5, 'of' => 'target']];
@@ -58,7 +58,7 @@ class RecipeParserTest extends TestCase {
 
 	#[Test]
 	public function anEmptySkillListMeansNoSkillIsNeeded(): void {
-		$recipe = (new RecipeParser())->parse(self::encode(self::minimal(static function (array &$r): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['skills'] = [];
 		})));
 		$this->assertSame([], $recipe->steps[0]->ways[0]->skills);
@@ -66,7 +66,7 @@ class RecipeParserTest extends TestCase {
 
 	#[Test]
 	public function aSkillWithoutValueIsNeededButNotHowMuch(): void {
-		$recipe = (new RecipeParser())->parse(self::encode(self::minimal(static function (array &$r): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 160], ['skillId' => 163, 'value' => 500]];
 		})));
 		$skills = $recipe->steps[0]->ways[0]->skills;
@@ -77,8 +77,56 @@ class RecipeParserTest extends TestCase {
 	}
 
 	#[Test]
+	public function aFileWithoutItemsAndStepsIsAMetaRecipe(): void {
+		$meta = (new RecipeParser())->parse('{"name": "Crepuscule Armor", "author": "Nady", "partOf": 7, "notes": "Very <strong>nice</strong>."}');
+		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
+		$this->assertSame('Crepuscule Armor', $meta->name);
+		$this->assertSame('Nady', $meta->author);
+		$this->assertSame(7, $meta->partOf);
+	}
+
+	#[Test]
+	public function aRecipeCanBePartOfAMetaRecipe(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
+			$r['partOf'] = 36;
+		})));
+		$this->assertSame(36, $recipe->partOf);
+	}
+
+	#[Test]
+	public function aStepCanBeRepeated(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
+			$r['steps'][0]['times'] = 9;
+		})));
+		$this->assertSame(9, $recipe->steps[0]->times);
+		$this->assertSame(1, (new RecipeParser())->parseRecipe(self::encode(self::minimal()))->steps[0]->times);
+	}
+
+	/** @return iterable<string,array{string,string}> */
+	public static function brokenMetaRecipes(): iterable {
+		yield 'unknown field' => ['{"name": "X", "parts": [1]}', 'unknown field parts'];
+		yield 'bad partOf' => ['{"name": "X", "partOf": "36"}', 'partOf: must be a recipe ID'];
+		yield 'no name' => ['{"author": "X"}', 'name is missing'];
+		yield 'items without steps' => ['{"name": "X", "items": {}}', 'steps is missing'];
+	}
+
+	#[Test]
+	#[DataProvider('brokenMetaRecipes')]
+	public function rejectsBrokenMetaRecipes(string $json, string $error): void {
+		$this->expectException(InvalidRecipeException::class);
+		$this->expectExceptionMessage($error);
+		(new RecipeParser())->parse($json);
+	}
+
+	#[Test]
+	public function parseRecipeRejectsMetaRecipes(): void {
+		$this->expectException(InvalidRecipeException::class);
+		(new RecipeParser())->parseRecipe('{"name": "Crepuscule Armor"}');
+	}
+
+	#[Test]
 	public function acceptsAoXmlNotes(): void {
-		$recipe = (new RecipeParser())->parse(self::encode(self::minimal(static function (array &$r): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
 			$r['notes'] = 'Use a <item id="150922" ql="10">Screwdriver</item>, see <cmd>recipe 51</cmd>.';
 		})));
 		$this->assertNotNull($recipe->notes);
@@ -169,6 +217,9 @@ class RecipeParserTest extends TestCase {
 		yield 'broken AoXML notes' => [static function (array &$r): void {
 			$r['steps'][0]['notes'] = 'Use a <item>Screwdriver</item>';
 		}, 'steps[0].notes: invalid AoXML'];
+		yield 'times of 1' => [static function (array &$r): void {
+			$r['steps'][0]['times'] = 1;
+		}, 'steps[0].times: must be a whole number of 2 or more'];
 		yield 'result QL with a bad field' => [static function (array &$r): void {
 			$r['steps'][0]['result']['ql'] = ['same' => 'target'];
 		}, 'steps[0].result.ql: sameAs is missing'];
@@ -180,7 +231,7 @@ class RecipeParserTest extends TestCase {
 	public function rejectsBrokenRecipes(Closure $break, string $error): void {
 		$this->expectException(InvalidRecipeException::class);
 		$this->expectExceptionMessage($error);
-		(new RecipeParser())->parse(self::encode(self::minimal($break)));
+		(new RecipeParser())->parseRecipe(self::encode(self::minimal($break)));
 	}
 
 	/** @return iterable<string,array{string}> */
@@ -202,7 +253,7 @@ class RecipeParserTest extends TestCase {
 	public function rejectsInvalidJson(): void {
 		$this->expectException(InvalidRecipeException::class);
 		$this->expectExceptionMessage('invalid JSON');
-		(new RecipeParser())->parse('{"name": ');
+		(new RecipeParser())->parseRecipe('{"name": ');
 	}
 
 	/**

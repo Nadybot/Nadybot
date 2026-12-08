@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Artillery Crepuscule Armor",
+	"partOf": 36
+}

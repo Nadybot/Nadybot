@@ -9,4 +9,7 @@ enum RecipeFileFormat: string {
 
 	/** The presentation-neutral JSON format, see docs/RecipeFormat.md */
 	case Json = 'json';
+
+	/** A JSON meta recipe that only groups the recipes that are part of it */
+	case Meta = 'meta';
 }

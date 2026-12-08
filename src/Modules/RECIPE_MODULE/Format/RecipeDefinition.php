@@ -11,6 +11,7 @@ final class RecipeDefinition {
 	 * @param non-empty-list<Step>            $steps  The steps, in order
 	 * @param ?string                         $author null if unknown
 	 * @param ?string                         $notes  AoXML
+	 * @param ?int                            $partOf The ID of the meta recipe this one belongs to
 	 */
 	public function __construct(
 		public readonly string $name,
@@ -18,6 +19,7 @@ final class RecipeDefinition {
 		public readonly array $steps,
 		public readonly ?string $author=null,
 		public readonly ?string $notes=null,
+		public readonly ?int $partOf=null,
 	) {
 	}
 

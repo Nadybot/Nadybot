@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 class NeededItemsTest extends TestCase {
 	#[Test]
 	public function aChainNeedsEverythingThatIsNoResult(): void {
-		$needed = NeededItems::of((new RecipeParser())->parse(self::fixture('779.json')));
+		$needed = NeededItems::of((new RecipeParser())->parseRecipe(self::fixture('779.json')));
 		$this->assertSame(
 			['1 iapu', '1 pistol', '1 screwdriver (kept)'],
 			self::describe($needed->required),
@@ -20,7 +20,7 @@ class NeededItemsTest extends TestCase {
 
 	#[Test]
 	public function waysWithDifferentItemsAreAlternatives(): void {
-		$needed = NeededItems::of((new RecipeParser())->parse(self::fixture('102.json')));
+		$needed = NeededItems::of((new RecipeParser())->parseRecipe(self::fixture('102.json')));
 		$this->assertSame(
 			['1 tool (kept)', '1 salesman', '1 interface (kept)', '1 inactive'],
 			self::describe($needed->required),
@@ -50,7 +50,7 @@ class NeededItemsTest extends TestCase {
 
 	#[Test]
 	public function consumedUsesAddUp(): void {
-		$recipe = (new RecipeParser())->parse(json_encode([
+		$recipe = (new RecipeParser())->parseRecipe(json_encode([
 			'name' => 'Test',
 			'items' => [
 				'pylon' => ['lowId' => 2, 'highId' => 2, 'ql' => 1],
@@ -74,7 +74,7 @@ class NeededItemsTest extends TestCase {
 
 	#[Test]
 	public function aToolUsedInSeveralStepsIsNeededOnce(): void {
-		$recipe = (new RecipeParser())->parse(json_encode([
+		$recipe = (new RecipeParser())->parseRecipe(json_encode([
 			'name' => 'Test',
 			'items' => [
 				'tool' => ['lowId' => 1, 'highId' => 1, 'ql' => 1],
@@ -96,9 +96,75 @@ class NeededItemsTest extends TestCase {
 		$this->assertSame(['1 tool (kept)', '1 base'], self::describe(NeededItems::of($recipe)->required));
 	}
 
+	#[Test]
+	public function aRepeatedStepUsesItsSourceThatOften(): void {
+		$recipe = (new RecipeParser())->parseRecipe(json_encode([
+			'name' => 'Test',
+			'items' => [
+				'acid' => ['lowId' => 1, 'highId' => 1, 'ql' => 1],
+				'flesh' => ['lowId' => 2, 'highId' => 2, 'ql' => 1],
+				'tanned' => ['lowId' => 3, 'highId' => 3, 'ql' => 1],
+				'helmet' => ['lowId' => 4, 'highId' => 4, 'ql' => 1],
+				'lotion' => ['lowId' => 5, 'highId' => 5, 'ql' => 1],
+				'simple' => ['lowId' => 6, 'highId' => 6, 'ql' => 1],
+				'excellent' => ['lowId' => 7, 'highId' => 7, 'ql' => 1],
+			],
+			'steps' => [
+				['result' => ['item' => 'tanned'], 'ways' => [[
+					'source' => ['item' => 'acid', 'consumed' => true],
+					'target' => ['item' => 'flesh', 'consumed' => true],
+				]]],
+				['result' => ['item' => 'simple'], 'ways' => [[
+					'source' => ['item' => 'lotion', 'consumed' => true],
+					'target' => ['item' => 'helmet', 'consumed' => true],
+				]]],
+				['result' => ['item' => 'excellent'], 'times' => 9, 'ways' => [[
+					'source' => ['item' => 'tanned', 'consumed' => true],
+					'target' => ['item' => 'simple', 'consumed' => true],
+				]]],
+			],
+		], \JSON_THROW_ON_ERROR));
+		$this->assertSame([9, 1, 1], array_values(NeededItems::runs($recipe)));
+		$this->assertSame(['9 acid', '9 flesh', '1 lotion', '1 helmet'], self::describe(NeededItems::of($recipe)->required));
+	}
+
+	#[Test]
+	public function anIntermediateUsedUpTwiceIsMadeTwice(): void {
+		$recipe = (new RecipeParser())->parseRecipe(json_encode([
+			'name' => 'Test',
+			'items' => [
+				'device' => ['lowId' => 1, 'highId' => 1, 'ql' => 1],
+				'inert' => ['lowId' => 2, 'highId' => 2, 'ql' => 1],
+				'charged' => ['lowId' => 3, 'highId' => 3, 'ql' => 1],
+				'boots' => ['lowId' => 4, 'highId' => 4, 'ql' => 1],
+				'gloves' => ['lowId' => 5, 'highId' => 5, 'ql' => 1],
+				'awakened-boots' => ['lowId' => 6, 'highId' => 6, 'ql' => 1],
+				'awakened-gloves' => ['lowId' => 7, 'highId' => 7, 'ql' => 1],
+			],
+			'steps' => [
+				['result' => ['item' => 'charged'], 'ways' => [[
+					'source' => ['item' => 'device', 'consumed' => false],
+					'target' => ['item' => 'inert', 'consumed' => true],
+				]]],
+				['result' => ['item' => 'awakened-boots'], 'ways' => [[
+					'source' => ['item' => 'charged', 'consumed' => true],
+					'target' => ['item' => 'boots', 'consumed' => true],
+				]]],
+				['result' => ['item' => 'awakened-gloves'], 'ways' => [[
+					'source' => ['item' => 'charged', 'consumed' => true],
+					'target' => ['item' => 'gloves', 'consumed' => true],
+				]]],
+			],
+		], \JSON_THROW_ON_ERROR));
+		$this->assertSame(
+			['1 device (kept)', '2 inert', '1 boots', '1 gloves'],
+			self::describe(NeededItems::of($recipe)->required),
+		);
+	}
+
 	/** @param list<array<string,mixed>> $ways */
 	private static function recipe(array $ways): RecipeDefinition {
-		return (new RecipeParser())->parse(json_encode([
+		return (new RecipeParser())->parseRecipe(json_encode([
 			'name' => 'Test',
 			'items' => [
 				'kit' => ['lowId' => 1, 'highId' => 1, 'ql' => 1],

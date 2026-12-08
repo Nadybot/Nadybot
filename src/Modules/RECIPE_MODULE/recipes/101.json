@@ -1,0 +1,52 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Rebuilt NCU Wrist Implant",
+	"items": {
+		"tool": {
+			"lowId": 164557,
+			"highId": 164558,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"outdated": {
+			"lowId": 204978,
+			"highId": 204979,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"rebuilt": {
+			"lowId": 204980,
+			"highId": 204981,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "rebuilt",
+				"ql": {
+					"sameAs": "target"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "outdated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Implant some NCU into character..."
+}

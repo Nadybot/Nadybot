@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Repairing Nano Crystals",
+	"items": {
+		"interface": {
+			"lowId": 161699,
+			"highId": 161699,
+			"ql": 1
+		},
+		"dirty": {
+			"lowId": 221987,
+			"highId": 221987,
+			"ql": 113
+		},
+		"crystal": {
+			"lowId": 46421,
+			"highId": 46421,
+			"ql": 113
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "crystal",
+				"ql": {
+					"sameAs": "target"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "interface",
+						"consumed": false
+					},
+					"target": {
+						"item": "dirty",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"factor": 7,
+							"of": "target"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "There are several different types of damaged nano crystals, but they all have one thing in common: they have a chance of not uploading when you use them. Most of them can be repaired the same way as this one.<br/>Weird looking crystals can be repaired, but since they upload improved versions of nano programs, they are better and more valuable in damaged form, even with the chance of not uploading.<br/>Adventurer SL map crystals like Badly Corroded Crystal (A Clear Sense of Scheol) can't be repaired."
+}

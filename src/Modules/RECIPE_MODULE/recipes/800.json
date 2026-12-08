@@ -1,0 +1,78 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Infantry Crepuscule Leather Sleeve",
+	"partOf": 793,
+	"items": {
+		"canister": {
+			"lowId": 223445,
+			"highId": 223446,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"novictum-hide": {
+			"lowId": 223427,
+			"highId": 223428,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"living-hide": {
+			"lowId": 223455,
+			"highId": 223456,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"bauble": {
+			"lowId": 223434,
+			"highId": 223435,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"armor": {
+			"lowId": 223087,
+			"highId": 223088,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "living-hide"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "canister",
+						"consumed": true
+					},
+					"target": {
+						"item": "novictum-hide",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "armor"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bauble",
+						"consumed": true
+					},
+					"target": {
+						"item": "living-hide",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

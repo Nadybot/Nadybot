@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Exterminator Unit Crepuscule Armor",
+	"partOf": 36
+}

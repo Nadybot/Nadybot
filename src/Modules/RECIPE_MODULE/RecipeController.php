@@ -28,6 +28,7 @@ use Nadybot\Modules\ITEMS_MODULE\{
 };
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	InvalidRecipeException,
+	MetaRecipeDefinition,
 	RecipeDefinition,
 	RecipeItemChecker,
 	RecipeParser,
@@ -141,8 +142,17 @@ class RecipeController extends ModuleInstance {
 
 	public function createRecipeBlob(Recipe $row): string|Document {
 		if ($row->format === RecipeFileFormat::Json) {
-			$recipe = (new RecipeParser())->parse($row->recipe);
-			return $this->renderer()->render($row->id, $recipe)->asDocument();
+			$recipe = (new RecipeParser())->parseRecipe($row->recipe);
+			return $this->renderer()->render($row->id, $recipe, $this->parentOf($row))->asDocument();
+		}
+		if ($row->format === RecipeFileFormat::Meta) {
+			$meta = (new RecipeParser())->parse($row->recipe);
+			assert($meta instanceof MetaRecipeDefinition);
+			$parts = $this->db->table(Recipe::getTable())
+				->where('part_of', $row->id)
+				->orderBy('name')
+				->asObjArr(Recipe::class);
+			return $this->renderer()->renderMeta($row->id, $meta, $this->parentOf($row), $parts)->asDocument();
 		}
 		$recipeName = $row->name;
 		$author = ($row->author === '') ? 'Unknown' : $row->author;
@@ -212,6 +222,49 @@ class RecipeController extends ModuleInstance {
 		});
 	}
 
+	private function parentOf(Recipe $row): ?Recipe {
+		if ($row->part_of === null) {
+			return null;
+		}
+		return $this->db->table(Recipe::getTable())->where('id', $row->part_of)->firstObj(Recipe::class);
+	}
+
+	/**
+	 * Log every meta recipe reference that does not work: a part of a missing
+	 * recipe or of one that is no meta recipe, a meta recipe without parts, and loops
+	 */
+	private function checkParts(): void {
+		/** @var array<int,Recipe> */
+		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
+		$hasParts = [];
+		foreach ($recipes as $id => $recipe) {
+			if ($recipe->part_of === null) {
+				continue;
+			}
+			$parent = $recipes[$recipe->part_of] ?? null;
+			if ($parent === null || $parent->format !== RecipeFileFormat::Meta) {
+				$this->logger->error('Recipe {id} is part of {parent}, which is no meta recipe', ['id' => $id, 'parent' => $recipe->part_of]);
+				continue;
+			}
+			$hasParts[$parent->id] = true;
+			$seen = [$id => true];
+			$up = $parent;
+			while (isset($up)) {
+				if (isset($seen[$up->id])) {
+					$this->logger->error('Recipe {id} is part of itself', ['id' => $id]);
+					break;
+				}
+				$seen[$up->id] = true;
+				$up = isset($up->part_of) ? ($recipes[$up->part_of] ?? null) : null;
+			}
+		}
+		foreach ($recipes as $id => $recipe) {
+			if ($recipe->format === RecipeFileFormat::Meta && !isset($hasParts[$id])) {
+				$this->logger->error('Meta recipe {id} has no parts', ['id' => $id]);
+			}
+		}
+	}
+
 	private function renderer(): RecipeRenderer {
 		return new RecipeRenderer(
 			$this->itemsController->findById(...),
@@ -264,6 +317,7 @@ class RecipeController extends ModuleInstance {
 			}
 			$recipes[$id] = $recipe;
 		}
+		$this->checkParts();
 	}
 
 	/** @throws UserException */
@@ -292,6 +346,19 @@ class RecipeController extends ModuleInstance {
 	private function parseJSONFile(int $id, string $fileName): Recipe {
 		$json = $this->fs->read($this->path . $fileName);
 		$definition = (new RecipeParser())->parse($json);
+		if ($definition instanceof MetaRecipeDefinition) {
+			$this->db->table(RecipeItemIndex::getTable())->where('recipe_id', $id)->delete();
+			return new Recipe(
+				id: $id,
+				name: $definition->name,
+				author: $definition->author ?? '',
+				recipe: $json,
+				date: $this->fs->getModificationTime($this->path . $fileName),
+				format: RecipeFileFormat::Meta,
+				search: mb_strtolower($definition->name),
+				part_of: $definition->partOf,
+			);
+		}
 		$findItem = $this->itemsController->findById(...);
 		foreach ((new RecipeItemChecker($findItem))->problems($definition) as $problem) {
 			$this->logger->warning('Recipe {file}: {problem}', [
@@ -312,6 +379,7 @@ class RecipeController extends ModuleInstance {
 			date: $this->fs->getModificationTime($this->path . $fileName),
 			format: RecipeFileFormat::Json,
 			search: self::searchText($definition, $findItem),
+			part_of: $definition->partOf,
 		);
 	}
 

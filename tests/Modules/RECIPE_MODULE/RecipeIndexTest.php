@@ -58,7 +58,7 @@ class RecipeIndexTest extends TestCase {
 	private static function recipe(string $fixture): RecipeDefinition {
 		$json = file_get_contents(__DIR__ . "/fixtures/{$fixture}");
 		self::assertIsString($json);
-		return (new RecipeParser())->parse($json);
+		return (new RecipeParser())->parseRecipe($json);
 	}
 
 	private static function item(int $lowId, int $highId, string $name): AODBEntry {
