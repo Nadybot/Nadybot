@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
+_Last updated: 2026-12-08 (QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
 raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
@@ -193,6 +193,18 @@ three are true.
       coordinate check. Spawn times are a `<ul>`, `spawnTime()` replaces the regex cleanup of
       the formatted time. Tests `format: aoxml`, 7/7, unit tests for the time, the waypoint
       and the section.
+- [x] QUOTE_MODULE — quotes are stored as AoXML like notes (`MigrateQuotesToAoXml`,
+      `StoredText::fromAoml()` when added, `toBbml()`/`fromBbml()` in the exporter); the
+      duplicate check and the length limit use the stored form, the text search escapes the
+      search like the stored text. The quote is a window with a `<dl>` and the poster's
+      other quotes as a section; the tile returns content. Tests `format: aoxml`, 17/17
+      (1 skipped without org), new cases for pasted items, entities and duplicates.
+- [x] LEVEL_MODULE — one-liners with `B::format()`, the `!xp` range sentence is built from
+      its XP/SK parts; the AXP list is a table with a header row instead of `alignNumber()`
+      and `|` columns. Tests `format: aoxml`, 26/26.
+- [x] WEATHER_MODULE — the details are two `<dl>`s (place, conditions) and the sources as
+      `<footer>`, links as `<url>` (`linkUrls()` for the licence text), the update time as
+      `<datetime>`. Tests `format: aoxml`, 3/3 (live APIs), unit tests for `linkUrls()`.
 - [x] EXPORT_MODULE — only one-liners: errors and confirmations with the file as `<strong>`,
       typed access levels as `<kbd>`. No module tests (they would export/import the test bot).
 - [x] TRADEBOT_MODULE — the colour list is a section per tradebot with a table, the colour
@@ -224,7 +236,7 @@ them for modules listed as done above, which are not repeated here._
       ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
       ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33), MOB_MODULE (31),
       CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
-      WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20)
+      WEBSERVER_MODULE (24)
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and the
       `<header2>` blob of `GasInfo`
 - [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML

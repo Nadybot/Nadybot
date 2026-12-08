@@ -7,6 +7,7 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
 	ExportCharacter,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\ExporterInterface,
 	Types\ImporterInterface
@@ -35,7 +36,7 @@ class QuotesExporter extends ModuleInstance implements ExporterInterface, Import
 			->asObj(Quote::class)
 			->map(static function (Quote $quote): ExportQuote {
 				return new ExportQuote(
-					quote: $quote->msg,
+					quote: StoredText::toBbml($quote->msg),
 					time: $quote->dt,
 					contributor: new ExportCharacter(name: $quote->poster),
 				);
@@ -57,7 +58,7 @@ class QuotesExporter extends ModuleInstance implements ExporterInterface, Import
 				$db->insert(new Quote(
 					poster: $quote->contributor?->tryGetName() ?? $this->config->main->character,
 					dt: $quote->time??time(),
-					msg: $quote->quote,
+					msg: StoredText::fromBbml($quote->quote),
 				));
 			}
 		} catch (Throwable $e) {

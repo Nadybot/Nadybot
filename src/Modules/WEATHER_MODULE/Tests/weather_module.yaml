@@ -1,5 +1,6 @@
 ---
 name: Weather Module
+format: aoxml
 groups:
 
   - name: Basic commands
@@ -9,24 +10,24 @@ groups:
         expect:
           - current weather for
           - Germany
-          - Currently:.*[0-9.]+°C
-          - Forecast
-          - OpenStreetMap
-          - Meteorologisk institutt
+          - '<dt>Currently</dt><dd><strong>-?[0-9.]+°C</strong>'
+          - <dt>Forecast</dt>
+          - '<url href="https://www.openstreetmap.org/#map=[^"]+">OpenStreetMap</url>'
+          - <footer>\s*Location search .*\s*Weather forecast data by Meteorologisk institutt
       - command: weather Norway
         name: Get the weather for Norway
         expect:
-          - The current weather for Norway
-          - Currently:.*[0-9.]+°C
-          - Forecast
-          - OpenStreetMap
-          - Meteorologisk institutt
+          - The current weather for <strong>Norway</strong>
+          - '<dt>Currently</dt><dd><strong>-?[0-9.]+°C</strong>'
+          - <dt>Forecast</dt>
+          - '<url href="https://www.openstreetmap.org/#map=[^"]+">OpenStreetMap</url>'
+          - <footer>\s*Location search .*\s*Weather forecast data by Meteorologisk institutt
       - command: weather 35043,de
         name: Get the weather for a zip code, and a country
         expect:
           - current weather for
           - Germany
-          - Currently:.*[0-9.]+°C
-          - Forecast
-          - OpenStreetMap
-          - Meteorologisk institutt
+          - '<dt>Currently</dt><dd><strong>-?[0-9.]+°C</strong>'
+          - <dt>Forecast</dt>
+          - '<url href="https://www.openstreetmap.org/#map=[^"]+">OpenStreetMap</url>'
+          - <footer>\s*Location search .*\s*Weather forecast data by Meteorologisk institutt

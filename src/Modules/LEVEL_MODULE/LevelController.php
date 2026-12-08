@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\LEVEL_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -51,38 +52,34 @@ class LevelController extends ModuleInstance {
 	#[NCA\HandlesCommand('level')]
 	public function levelCommand(CmdContext $context, int $level): void {
 		if (($row = $this->getLevelInfo($level)) === null) {
-			$msg = 'Level must be between <highlight>1<end> and <highlight>220<end>.';
-			$context->reply($msg);
+			$context->reply(B::formatError('Level must be between <strong>1</strong> and <strong>220</strong>.'));
 			return;
 		}
-		$msg = "<white>L {$row->level}: Team {$row->teamMin}-{$row->teamMax}<end>".
-			' <highlight>|<end> '.
-			"<cyan>PvP {$row->pvpMin}-{$row->pvpMax}<end>".
-			' <highlight>|<end> '.
-			"<orange>Missions {$row->missions}<end>".
-			' <highlight>|<end> '.
-			"<blue>{$row->tokens} token(s)<end>";
-
-		$context->reply($msg);
+		$context->reply(B::join(
+			[
+				B::white("L {$row->level}: Team {$row->teamMin}-{$row->teamMax}"),
+				B::cyan("PvP {$row->pvpMin}-{$row->pvpMax}"),
+				B::orange("Missions {$row->missions}"),
+				B::blue(B::count($row->tokens, 'token')),
+			],
+			B::text(' ', B::strong('|'), ' '),
+		));
 	}
 
 	/** See which levels can roll a mission in the given QL */
 	#[NCA\HandlesCommand('missions')]
 	public function missionsCommand(CmdContext $context, int $missionQL): void {
 		if ($missionQL <= 0 || $missionQL > 250) {
-			$msg = 'Missions are only available between QL1 and QL250.';
-			$context->reply($msg);
+			$context->reply(B::error('Missions are only available between QL1 and QL250.'));
 			return;
 		}
-		$msg = "QL{$missionQL} missions can be rolled from these levels:";
-
+		$levels = [];
 		foreach ($this->findAllLevels() as $row) {
-			$array = explode(',', $row->missions);
-			if (in_array((string)$missionQL, $array, true)) {
-				$msg .= ' ' . $row->level;
+			if (in_array((string)$missionQL, explode(',', $row->missions), true)) {
+				$levels []= $row->level;
 			}
 		}
-		$context->reply($msg);
+		$context->reply(B::text("QL{$missionQL} missions can be rolled from these levels: " . implode(' ', $levels)));
 	}
 
 	/** See needed XP to level up for a single level */
@@ -90,16 +87,19 @@ class LevelController extends ModuleInstance {
 	#[NCA\Help\Group('xp')]
 	public function xpSingleCommand(CmdContext $context, int $level): void {
 		if (($row = $this->getLevelInfo($level)) === null) {
-			$msg = 'Level must be between 1 and 219.';
-			$context->reply($msg);
+			$context->reply(B::formatError('Level must be between <strong>1</strong> and <strong>219</strong>.'));
 			return;
 		}
 		$xp = 'XP';
 		if ($level >= 200) {
 			$xp = 'SK';
 		}
-		$msg = "At level <highlight>{$row->level}<end> you need <highlight>".number_format($row->xpsk)."<end> {$xp} to level up.";
-		$context->reply($msg);
+		$context->reply(B::format(
+			'At level <strong>{level}</strong> you need <strong>{amount}</strong> {unit} to level up.',
+			level: $row->level,
+			amount: number_format($row->xpsk),
+			unit: $xp,
+		));
 	}
 
 	/** See how much XP is needed from one level to another */
@@ -107,13 +107,11 @@ class LevelController extends ModuleInstance {
 	#[NCA\Help\Group('xp')]
 	public function xpDoubleCommand(CmdContext $context, int $startLevel, int $endLevel): void {
 		if ($startLevel < 1 || $startLevel > 220 || $endLevel < 1 || $endLevel > 220) {
-			$msg = 'Level must be between 1 and 220.';
-			$context->reply($msg);
+			$context->reply(B::formatError('Level must be between <strong>1</strong> and <strong>220</strong>.'));
 			return;
 		}
 		if ($startLevel >= $endLevel) {
-			$msg = 'The start level must be lower than the end level.';
-			$context->reply($msg);
+			$context->reply(B::error('The start level must be lower than the end level.'));
 			return;
 		}
 
@@ -130,23 +128,23 @@ class LevelController extends ModuleInstance {
 				$sk += $row->xpsk;
 			}
 		}
-		if ($sk > 0 && $xp > 0) {
-			$msg = "From the beginning of level <highlight>{$startLevel}<end> ".
-				'you need <highlight>'.number_format($xp).'<end> XP '.
-				'and <highlight>'.number_format($sk).'<end> SK '.
-				"to reach level <highlight>{$endLevel}<end>.";
-		} elseif ($sk > 0) {
-			$msg = "From the beginning of level <highlight>{$startLevel}<end> ".
-				'you need <highlight>'.number_format($sk).'<end> SK '.
-				"to reach level <highlight>{$endLevel}<end>.";
-		} elseif ($xp > 0) {
-			$msg = "From the beginning of level <highlight>{$startLevel}<end> ".
-				'you need <highlight>'.number_format($xp).'<end> XP '.
-				"to reach level <highlight>{$endLevel}<end>.";
-		} else {
-			$msg = 'You somehow managed to pass illegal parameters.';
+		$needed = [];
+		if ($xp > 0) {
+			$needed []= B::format('<strong>{xp}</strong> XP', xp: number_format($xp));
 		}
-		$context->reply($msg);
+		if ($sk > 0) {
+			$needed []= B::format('<strong>{sk}</strong> SK', sk: number_format($sk));
+		}
+		if ($needed === []) {
+			$context->reply(B::error('You somehow managed to pass illegal parameters.'));
+			return;
+		}
+		$context->reply(B::format(
+			'From the beginning of level <strong>{start}</strong> you need {needed} to reach level <strong>{end}</strong>.',
+			start: $startLevel,
+			needed: B::join($needed, ' and '),
+			end: $endLevel,
+		));
 	}
 
 	public function getLevelInfo(int $level): ?Level {

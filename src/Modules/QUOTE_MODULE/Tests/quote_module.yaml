@@ -1,5 +1,6 @@
 ---
 name: Quotes Module
+format: aoxml
 groups:
 
   - name: quote-Command
@@ -18,7 +19,10 @@ groups:
         expect: not a valid UUID
       - command: quote add TESTING!
         name: We can add a new quote
-        expect: Quote.*(?<quote>[0-9a-f-]{36}).*has been added
+        expect: Quote <strong>(?<quote>[0-9a-f-]{36})</strong> has been added.
+      - command: quote add TESTING!
+        name: We cannot add the same quote twice
+        expect: already been added as quote <strong>{quote}</strong>
       - command: quote org {quote}
         condition: orgbot
         name: We can send the quote to the org chat
@@ -31,14 +35,29 @@ groups:
       - command: quote {quote}
         name: We can get details about the quote
         expect:
-          - TESTING!
-          - <superadmin>
+          - '<popup window="[^"]+">Quote</popup>: "TESTING!"'
+          - <dt>Poster</dt><dd><strong><superadmin></strong></dd>
+          - <section title="Quotes posted by &quot;<superadmin>&quot;">
       - command: quote search error
         name: We can search for quotes that don't exist
-        expect: Could not find
+        expect: Could not find any matches for <kbd>error</kbd>.
       - command: quote search test
         name: And we can search for quotes that match
-        expect: Results for
+        expect:
+          - Results for
+          - <section title="Quotes that contain &quot;test&quot;">
+      - command: quote add Tom &amp; Jerry with <a href="itemref://246569/246569/300">Ofab Armor</a>
+        name: Quotes keep pasted items and entities
+        expect: Quote <strong>(?<quote2>[0-9a-f-]{36})</strong> has been added.
+      - command: quote {quote2}
+        name: The pasted item is an item link
+        expect: 'Tom &amp; Jerry with <item id="246569" ql="300">Ofab Armor</item>'
+      - command: quote search tom & jerry
+        name: We can search for text with entities
+        expect: <section title="Quotes that contain &quot;tom &amp; jerry&quot;">
+      - command: quote rem {quote2}
+        name: Delete the quote with the item
+        expect: has been deleted
       - command: quote
         name: Now we can get a random quote
         expect: TESTING

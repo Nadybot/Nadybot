@@ -5,7 +5,8 @@ namespace Nadybot\Modules\WEATHER_MODULE;
 use Amp\Cache\LocalCache;
 use Amp\Http\Client\{HttpClientBuilder, Request};
 use Amp\Http\Client\Interceptor\AddRequestHeader;
-use AO\Markup\Build as B;
+use AO\Markup\{Build as B, Content, InlineContent};
+use DateTimeImmutable;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -15,7 +16,6 @@ use Nadybot\Core\{
 	Markup,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Nadylib\Type;
@@ -219,84 +219,103 @@ class WeatherController extends ModuleInstance {
 		return implode(' ', $matches[1]??[]);
 	}
 
-	public function renderWeather(Nominatim $nominatim, Weather $weather): string {
+	/** The details of the weather at a location, as the body of a window */
+	public function renderWeather(Nominatim $nominatim, Weather $weather): Content {
 		$units = $weather->properties->meta->units;
-		$currentWeather = $weather->properties->timeseries[0]->data->instant->details;
-		$currentIcon = $weather->properties->timeseries[0]->data->next_1_hours->summary->symbol_code ?? 'unknown';
-		$forecastIcon = $weather->properties->timeseries[0]->data->next_6_hours->summary->symbol_code ?? 'unknown';
-		$currentSummary = $this->iconToForecastSummary($currentIcon);
-		$forecastSummary = $this->iconToForecastSummary($forecastIcon);
-		$precipitation = $weather->properties->timeseries[0]->data->next_1_hours->details->precipitation_amount ?? 0.00;
-		$precipitationForecast = $weather->properties->timeseries[0]->data->next_6_hours->details->precipitation_amount ?? 0.00;
-		$mapCommand = Text::makeChatcmd('OpenStreetMap', '/start '.$this->getOSMLink($nominatim));
-		$lastUpdated = $weather->properties->timeseries[0]->time;
-		$lastUpdated = str_replace('T', ' ', $lastUpdated);
-		$lastUpdated = str_replace('Z', ' UTC', $lastUpdated);
+		$now = $weather->properties->timeseries[0];
+		$currentWeather = $now->data->instant->details;
+		$currentSummary = $this->iconToForecastSummary($now->data->next_1_hours->summary->symbol_code ?? 'unknown');
+		$forecastSummary = $this->iconToForecastSummary($now->data->next_6_hours->summary->symbol_code ?? 'unknown');
+		$precipitation = $now->data->next_1_hours->details->precipitation_amount ?? 0.00;
+		$precipitationForecast = $now->data->next_6_hours->details->precipitation_amount ?? 0.00;
 		$tempDegree = $this->nameToDegree($units->air_temperature);
 		$windDirection = $this->degreeToDirection($currentWeather->wind_from_direction);
 		$windStrength = $this->getWindStrength($currentWeather->wind_speed);
-		$osmLicence = Safe::pregReplaceCallback(
-			'/(http[^ ]+)/',
-			/** @param string[] $matched */
-			static function (array $matched): string {
-				return Text::makeChatcmd($matched[1], '/start '.$matched[1]);
-			},
-			lcfirst($nominatim->licence)
-		);
-		$blob = "Last Updated: <highlight>{$lastUpdated}<end><br>" .
-			'<br>' .
-			"Location: <highlight>{$nominatim->display_name}<end><br>";
+
+		$updated = DateTimeImmutable::createFromFormat(\DATE_ATOM, $now->time);
+		$place = B::dl()
+			->addField('Last Updated', B::strong(B::datetime($updated === false ? null : $updated, $now->time)))
+			->addField('Location', B::strong($nominatim->display_name));
 		if (isset($nominatim->extratags['population']) && is_numeric($nominatim->extratags['population'])) {
-			$blob .= 'Population: <highlight>'.
-				number_format((float)$nominatim->extratags['population']).
-				'<end><br>';
+			$place->addField('Population', B::strong(number_format((float)$nominatim->extratags['population'])));
 		}
-		$blob .= "Lat/Lon: <highlight>{$nominatim->lat}° {$nominatim->lon}°<end> {$mapCommand}<br>" .
-			"Height: <highlight>{$weather->geometry->coordinates[2]}m<end><br>" .
-			'<br>' .
-			"Currently: <highlight>{$currentWeather->air_temperature}{$tempDegree}<end>, <highlight>{$currentSummary}<end>";
-		if ($precipitation > 0) {
-			$blob .= " (<highlight>{$precipitation}{$units->precipitation_amount}<end> precipitation)";
-		}
-		$blob .= '<br>';
-		$blob .= "Forecast: <highlight>{$forecastSummary}<end>";
-		if ($precipitationForecast > 0) {
-			$blob .= " (<highlight>{$precipitationForecast}{$units->precipitation_amount}<end> precipitation)";
-		}
-		$blob .= '<br>';
-		$blob .= "Clouds: <highlight>{$currentWeather->cloud_area_fraction}{$units->cloud_area_fraction}<end><br>" .
-			"Pressure: <highlight>{$currentWeather->air_pressure_at_sea_level} {$units->air_pressure_at_sea_level}<end><br>" .
-			"Humidity: <highlight>{$currentWeather->relative_humidity}{$units->relative_humidity}<end><br>" .
-			"Wind: <highlight>{$windStrength}<end> (<highlight>{$currentWeather->wind_speed} {$units->wind_speed}<end>) from <highlight>{$windDirection}<end><br>" .
-			'<br><br>'.
-			'Location search ' . $osmLicence . '<br>'.
-			'Weather forecast data by Meteorologisk institutt of Norway';
-		return $blob;
+		$place
+			->addField('Lat/Lon', B::text(
+				B::strong("{$nominatim->lat}° {$nominatim->lon}°"),
+				' ',
+				B::url($this->getOSMLink($nominatim), 'OpenStreetMap'),
+			))
+			->addField('Height', B::strong("{$weather->geometry->coordinates[2]}m"));
+
+		$conditions = B::dl()
+			->addField('Currently', B::text(
+				B::strong("{$currentWeather->air_temperature}{$tempDegree}"),
+				', ',
+				B::strong($currentSummary),
+				self::precipitation($precipitation, $units->precipitation_amount),
+			))
+			->addField('Forecast', B::text(
+				B::strong($forecastSummary),
+				self::precipitation($precipitationForecast, $units->precipitation_amount),
+			))
+			->addField('Clouds', B::strong("{$currentWeather->cloud_area_fraction}{$units->cloud_area_fraction}"))
+			->addField('Pressure', B::strong("{$currentWeather->air_pressure_at_sea_level} {$units->air_pressure_at_sea_level}"))
+			->addField('Humidity', B::strong("{$currentWeather->relative_humidity}{$units->relative_humidity}"))
+			->addField('Wind', B::format(
+				'<strong>{strength}</strong> (<strong>{speed}</strong>) from <strong>{direction}</strong>',
+				strength: $windStrength,
+				speed: "{$currentWeather->wind_speed} {$units->wind_speed}",
+				direction: $windDirection,
+			));
+
+		return B::document(
+			$place,
+			$conditions,
+			B::footer(
+				'Location search ',
+				self::linkUrls(lcfirst($nominatim->licence)),
+				B::br(),
+				'Weather forecast data by Meteorologisk institutt of Norway',
+			),
+		);
 	}
 
-	protected function getWeatherBlob(Nominatim $nominatim, Weather $weather): string {
-		$blob = $this->renderWeather($nominatim, $weather);
+	/** Text with every http(s) URL in it as a link */
+	public static function linkUrls(string $text): InlineContent {
+		$parts = [];
+		foreach (Safe::pregSplit('/(https?:\/\/[^ ]+)/', $text, -1, true) as $i => $part) {
+			$parts []= ($i % 2 === 1) ? B::url($part, $part) : $part;
+		}
+		return B::text(...$parts);
+	}
+
+	protected function getWeatherBlob(Nominatim $nominatim, Weather $weather): Content {
 		$placeParts = explode(', ', $nominatim->display_name);
 		$locationName = $placeParts[0];
 		// If we're being shown just a ZIP code or house number, add one more layer of info
 		if (Safe::pregMatches("/^\d+/", $locationName)) {
 			$locationName = "{$placeParts[1]} {$locationName}";
 		}
-		$header = "The current weather for <highlight>{$locationName}<end>";
+		$region = null;
 		if (count($placeParts) > 2 && $nominatim->address->country_code === 'us' && isset($nominatim->address->state)) {
-			$header .= ', ' . $nominatim->address->state;
+			$region = $nominatim->address->state;
 		} elseif (count($placeParts) > 1 && isset($nominatim->address->country)) {
-			$header .= ', ' . $nominatim->address->country;
+			$region = $nominatim->address->country;
 		}
-		$currentIcon = $weather->properties->timeseries[0]->data->next_1_hours?->summary->symbol_code ?? 'unknown';
-		$currentSummary = $this->iconToForecastSummary($currentIcon);
-		$currentTemp = $weather->properties->timeseries[0]->data->instant->details->air_temperature;
+		$title = "The current weather for {$locationName}" . (isset($region) ? ", {$region}" : '');
+		$now = $weather->properties->timeseries[0]->data;
+		$currentSummary = $this->iconToForecastSummary($now->next_1_hours?->summary->symbol_code ?? 'unknown');
 		$tempUnit = $this->nameToDegree($weather->properties->meta->units->air_temperature);
-		$blob = Text::makeBlob('details', $blob, strip_tags($header));
+		$window = B::window($title)->add($this->renderWeather($nominatim, $weather));
 
-		$msg = "{$header}: <highlight>{$currentTemp}{$tempUnit}<end>, ".
-			"<highlight>{$currentSummary}<end> [{$blob}]";
-		return $msg;
+		return B::p(B::format(
+			'The current weather for <strong>{location}</strong>{region}: <strong>{temp}</strong>, <strong>{summary}</strong> [{details}]',
+			location: $locationName,
+			region: isset($region) ? ", {$region}" : null,
+			temp: "{$now->instant->details->air_temperature}{$tempUnit}",
+			summary: $currentSummary,
+			details: $window->link('details'),
+		));
 	}
 
 	/**
@@ -309,6 +328,14 @@ class WeatherController extends ModuleInstance {
 			return '°F';
 		}
 		return '°C';
+	}
+
+	/** " (<strong>1.2mm</strong> precipitation)", or nothing without any */
+	private static function precipitation(float $amount, string $unit): ?InlineContent {
+		if ($amount <= 0) {
+			return null;
+		}
+		return B::format(' (<strong>{amount}</strong> precipitation)', amount: "{$amount}{$unit}");
 	}
 
 	private function decodeNominatim(string $body): Nominatim {

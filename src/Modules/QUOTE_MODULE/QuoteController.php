@@ -2,19 +2,20 @@
 
 namespace Nadybot\Modules\QUOTE_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
 	CmdContext,
 	Config\BotConfig,
 	DB,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Nadybot,
 	ParamClass\PUuid,
 	Safe,
-	Text,
 	Types\AccessLevel,
-	Util,
 };
 
 /**
@@ -44,6 +45,9 @@ class QuoteController extends ModuleInstance {
 	#[NCA\Inject]
 	private BotConfig $config;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/** Add a quote */
 	#[NCA\HandlesCommand('quote')]
 	public function quoteAddCommand(
@@ -51,18 +55,19 @@ class QuoteController extends ModuleInstance {
 		#[NCA\Parameter\Str('add')] string $action,
 		string $quote
 	): void {
-		$quoteMsg = trim($quote);
+		$quoteMsg = StoredText::fromAoml(trim($quote));
 		$row = $this->db->table(Quote::getTable())
 			->whereIlike('msg', $quoteMsg)
 			->firstObj(Quote::class);
 		if (isset($row)) {
-			$msg = "This quote has already been added as quote <highlight>{$row->id}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'This quote has already been added as quote <strong>{id}</strong>.',
+				id: $row->id->toString(),
+			));
 			return;
 		}
 		if (strlen($quoteMsg) > 1_000) {
-			$msg = 'This quote is too long.';
-			$context->reply($msg);
+			$context->reply(B::error('This quote is too long.'));
 			return;
 		}
 		$poster = $context->char->name;
@@ -72,8 +77,7 @@ class QuoteController extends ModuleInstance {
 			dt: time(),
 			msg: $quoteMsg,
 		));
-		$msg = "Quote <highlight>{$quote->id}<end> has been added.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Quote <strong>{id}</strong> has been added.', id: $quote->id->toString()));
 	}
 
 	/** Remove a quote */
@@ -90,8 +94,7 @@ class QuoteController extends ModuleInstance {
 			->firstObj(Quote::class);
 
 		if ($row === null) {
-			$msg = 'Could not find this quote. Already deleted?';
-			$context->reply($msg);
+			$context->reply(B::error('Could not find this quote. Already deleted?'));
 			return;
 		}
 		$poster = $row->poster;
@@ -101,11 +104,10 @@ class QuoteController extends ModuleInstance {
 			|| $this->accessManager->checkAccess($context->char->name, AccessLevel::Mod)
 		) {
 			$this->db->table(Quote::getTable())->delete($id);
-			$msg = 'This quote has been deleted.';
+			$context->reply(B::success('This quote has been deleted.'));
 		} else {
-			$msg = "Only a moderator or {$poster} can delete this quote.";
+			$context->reply(B::formatError('Only a moderator or <strong>{poster}</strong> can delete this quote.', poster: $poster));
 		}
-		$context->reply($msg);
 	}
 
 	/** Search for a quote of a specific author/victim/text */
@@ -115,45 +117,25 @@ class QuoteController extends ModuleInstance {
 		#[NCA\Parameter\Str('search')] string $action,
 		string $search
 	): void {
-		$searchParam = "%{$search}%";
-		$msg = '';
-
-		// Search for poster:
-		$idList = $this->db->table(Quote::getTable())
-			->whereIlike('poster', $searchParam)
-			->asObj(Quote::class)
-			->map(static function (Quote $quote): string {
-				return Text::makeChatcmd(
-					(string)$quote->id,
-					"/tell <myname> quote {$quote->id}"
-				);
-			})->toArray();
-		if (count($idList)) {
-			$msg  = "<header2>Quotes posted by \"{$search}\"<end>\n";
-			$msg .= '<tab>' . implode(', ', $idList) . "\n\n";
+		$byPoster = $this->db->table(Quote::getTable())
+			->whereIlike('poster', "%{$search}%")
+			->asObj(Quote::class);
+		// Quotes are stored as AoXML, so "&" is "&amp;" in them
+		$byText = $this->db->table(Quote::getTable())
+			->whereIlike('msg', '%' . htmlspecialchars($search, \ENT_NOQUOTES | \ENT_XML1) . '%')
+			->asObj(Quote::class);
+		if ($byPoster->isEmpty() && $byText->isEmpty()) {
+			$context->reply(B::formatError('Could not find any matches for <kbd>{search}</kbd>.', search: $search));
+			return;
 		}
-
-		// Search inside quotes:
-		$idList = $this->db->table(Quote::getTable())
-			->whereIlike('msg', $searchParam)
-			->asObj(Quote::class)
-			->map(static function (Quote $quote): string {
-				return Text::makeChatcmd(
-					(string)$quote->id,
-					"/tell <myname> quote {$quote->id}"
-				);
-			})->toArray();
-		if (count($idList)) {
-			$msg .= "<header2>Quotes that contain \"{$search}\"<end>\n";
-			$msg .= '<tab>' . implode(', ', $idList);
+		$window = B::window("Results for: '{$search}'");
+		if ($byPoster->isNotEmpty()) {
+			$window->add(B::section("Quotes posted by \"{$search}\"", B::p(self::quoteLinks(...$byPoster->toList()))));
 		}
-
-		if ($msg) {
-			$msg = Text::makeBlob("Results for: '{$search}'", $msg);
-		} else {
-			$msg = 'Could not find any matches for this search.';
+		if ($byText->isNotEmpty()) {
+			$window->add(B::section("Quotes that contain \"{$search}\"", B::p(self::quoteLinks(...$byText->toList()))));
 		}
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show a given quote, optionally to the org or private channel */
@@ -167,8 +149,7 @@ class QuoteController extends ModuleInstance {
 		$result = $this->getQuoteInfo($id);
 
 		if ($result === null) {
-			$msg = "No quote found with ID <highlight>{$id}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No quote found with ID <kbd>{id}</kbd>.', id: $id));
 			return;
 		}
 		$msg = $result;
@@ -189,15 +170,11 @@ class QuoteController extends ModuleInstance {
 		// choose a random quote to show
 		$result = $this->getQuoteInfo(null);
 
-		if ($result === null) {
-			$msg = 'There are no quotes to show.';
-		} else {
-			$msg = $result;
-		}
-		$context->reply($msg);
+		$context->reply($result ?? B::text('There are no quotes to show.'));
 	}
 
-	public function getQuoteInfo(null|string|\Stringable $id=null): ?string {
+	/** The quote with a link to its details, a random one without $id */
+	public function getQuoteInfo(null|string|\Stringable $id=null): ?Content {
 		$count = $this->db->table(Quote::getTable())->count();
 
 		if ($count === 0) {
@@ -219,36 +196,25 @@ class QuoteController extends ModuleInstance {
 			return null;
 		}
 
-		$poster = $row->poster;
-		$quoteMsg = $row->msg;
-
-		$msg = "ID: <highlight>{$row->id}<end> of {$count}\n";
-		$msg .= "Poster: <highlight>{$poster}<end>\n";
-		$msg .= 'Date: <highlight>' . Util::date($row->dt) . "<end>\n";
-		$msg .= "Quote: <highlight>{$quoteMsg}<end>\n";
-		$msg .= 'Action:';
+		$quoteText = StoredText::display($this->markup, $row->msg);
+		$actions = [];
 		if ($this->config->general->orgName !== '') {
-			$msg .= ' ['.
-				Text::makeChatcmd('To orgchat', "/tell <myname> quote org {$row->id}").
-			']';
+			$actions []= B::text('[', B::cmd("quote org {$row->id}", 'To orgchat'), ']');
 		}
-		$msg .= ' ['.
-			Text::makeChatcmd('To Privchat', "/tell <myname> quote priv {$row->id}").
-		"]\n\n";
-
-		$msg .= "<header2>Quotes posted by \"{$poster}\"<end>\n";
-		$idList = $this->db->table(Quote::getTable())
-			->where('poster', $poster)
-			->asObj(Quote::class)
-			->map(static function (Quote $row): string {
-				return Text::makeChatcmd(
-					(string)$row->id,
-					"/tell <myname> quote {$row->id}"
-				);
-			});
-		$msg .= '<tab>' . $idList->join(', ');
-
-		return Text::makeBlob('Quote', $msg) . ": \"{$quoteMsg}\"";
+		$actions []= B::text('[', B::cmd("quote priv {$row->id}", 'To Privchat'), ']');
+		$byPoster = $this->db->table(Quote::getTable())
+			->where('poster', $row->poster)
+			->asObj(Quote::class);
+		$window = B::window('Quote')->add(
+			B::dl()
+				->addField('ID', B::text(B::strong($row->id->toString()), " of {$count}"))
+				->addField('Poster', B::strong($row->poster))
+				->addField('Date', B::strong(B::datetime($row->dt)))
+				->addField('Quote', B::strong($quoteText))
+				->addField('Action', B::join($actions, ' ')),
+			B::section("Quotes posted by \"{$row->poster}\"", B::p(self::quoteLinks(...$byPoster->toList()))),
+		);
+		return B::p($window->link('Quote'), ': "', $quoteText, '"');
 	}
 
 	#[
@@ -259,20 +225,27 @@ class QuoteController extends ModuleInstance {
 				'» [Team] And a witty response from Player 2'
 		)
 	]
-	public function quoteTile(string $sender): ?string {
+	public function quoteTile(string $sender): ?Content {
 		$row = $this->db->table(Quote::getTable())
 			->inRandomOrder()
 			->firstObj(Quote::class);
 		if (!isset($row)) {
 			return null;
 		}
-		$result = [];
-		$lines = Safe::pregSplit("/ (?=(?:\(\d{2}:\d{2}\) )?\[[a-zA-Z 0-9-]+\])/", $row->msg);
-		foreach ($lines as $line) {
-			$result = [...$result, ...explode("\n", $line)];
+		$lines = [];
+		foreach (Safe::pregSplit("/ (?=(?:\(\d{2}:\d{2}\) )?\[[a-zA-Z 0-9-]+\])/", $row->msg) as $part) {
+			foreach (explode("\n", $part) as $line) {
+				$lines []= B::text('» ', StoredText::display($this->markup, $line));
+			}
 		}
-		$quote = implode("\n» ", $result);
-		$msg = "» {$quote}";
-		return $msg;
+		return B::p(B::join($lines, B::br()));
+	}
+
+	/** Links to show the quotes, separated by commas */
+	private static function quoteLinks(Quote ...$quotes): InlineContent {
+		return B::join(array_map(
+			static fn (Quote $quote): InlineContent => B::cmd("quote {$quote->id}", $quote->id->toString()),
+			$quotes,
+		));
 	}
 }
