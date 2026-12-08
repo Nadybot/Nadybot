@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (CITY_MODULE, QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
+_Last updated: 2026-12-08 (MOB_MODULE, CITY_MODULE, QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
 raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
@@ -205,6 +205,12 @@ three are true.
 - [x] WEATHER_MODULE — the details are two `<dl>`s (place, conditions) and the sources as
       `<footer>`, links as `<url>` (`linkUrls()` for the licence text), the update time as
       `<datetime>`. Tests `format: aoxml`, 3/3 (live APIs), unit tests for `linkUrls()`.
+- [x] MOB_MODULE — every mob list is a window with one section per mob (waypoint and
+      `type-key` in the title, `<pagebreak/>` between them), hags/dreads link one window per
+      faction; announcements keep the waypoint in a window (game links only click in popups);
+      the status is `Mob::renderStatus($now)`, the island state `HollowIsland::renderStatus($now)`
+      (both unit-tested); HP lost the black-zero padding. README stays BBML (help text). Tests
+      `format: aoxml`, 8/8 (live API).
 - [x] CITY_MODULE — the cloak history is a table (time, action, character) in a window, the
       status messages are `InlineContent` in `CloakStatus` (logon tell, news tile as a section);
       "possible in …" is a `<duration>` without seconds (`CloakController::remaining()`, same
@@ -239,7 +245,7 @@ them for modules listed as done above, which are not repeated here._
       WORLDBOSS_MODULE (83; its Gauntlet timers already store AoXML),
       DISCORD_GATEWAY_MODULE (73), DEV_MODULE (55), MASSMSG_MODULE (55), NANO_MODULE (53),
       ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
-      ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33), MOB_MODULE (31),
+      ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33),
       GUIDE_MODULE (27), WEBSERVER_MODULE (24)
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and the
       `<header2>` blob of `GasInfo`

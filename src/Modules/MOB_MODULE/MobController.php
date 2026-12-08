@@ -3,7 +3,8 @@
 namespace Nadybot\Modules\MOB_MODULE;
 
 use Amp\Http\Client\{HttpClientBuilder, Request};
-use Closure;
+use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Builder\{SectionBuilder, WindowBuilder};
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -17,10 +18,8 @@ use Nadybot\Core\{
 	ModuleInstance,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Dimension,
-	Util
 };
 use Nadybot\Modules\WHEREIS_MODULE\{Whereis, WhereisController};
 use Nadylib\Type;
@@ -201,16 +200,11 @@ class MobController extends ModuleInstance {
 	#[NCA\HandlesEvent]
 	public function announceMobAttacked(MobAttackedEvent $event): void {
 		$mob = $event->mob;
-		$blob = Text::makeChatcmd(
-			"{$mob->x}x{$mob->y} {$mob->playfield->short()}",
-			"/waypoint {$mob->x} {$mob->y} {$mob->playfield->value}"
+		$msg = B::format(
+			'<strong>{name}</strong> is being attacked in {where}.',
+			name: $mob->name,
+			where: self::locationLink($mob),
 		);
-		$msg = "<highlight>{$mob->name}<end> is being attacked in ".
-			Text::makeBlob(
-				$mob->playfield->long(),
-				$blob,
-				"{$mob->name} waypoint",
-			) . '.';
 		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('mobs', "{$mob->type}-{$mob->key}-attacked"));
 		$this->msgHub->handle($rMsg);
@@ -220,16 +214,11 @@ class MobController extends ModuleInstance {
 	#[NCA\HandlesEvent]
 	public function announceMobSpawn(MobSpawnEvent $event): void {
 		$mob = $event->mob;
-		$blob = Text::makeChatcmd(
-			"{$mob->x}x{$mob->y} {$mob->playfield->short()}",
-			"/waypoint {$mob->x} {$mob->y} {$mob->playfield->value}"
+		$msg = B::format(
+			'<strong>{name}</strong> has spawned in {where}.',
+			name: $mob->name,
+			where: self::locationLink($mob),
 		);
-		$msg = "<highlight>{$mob->name}<end> has spawned in ".
-			Text::makeBlob(
-				$mob->playfield->long(),
-				$blob,
-				"{$mob->name} waypoint",
-			) . '.';
 		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('mobs', "{$mob->type}-{$mob->key}-spawn"));
 		$this->msgHub->handle($rMsg);
@@ -239,20 +228,16 @@ class MobController extends ModuleInstance {
 	#[NCA\HandlesEvent]
 	public function announceMobDeath(MobDeathEvent $event): void {
 		$mob = $event->mob;
-		$blob = Text::makeChatcmd(
-			"{$mob->x}x{$mob->y} {$mob->playfield->short()}",
-			"/waypoint {$mob->x} {$mob->y} {$mob->playfield->value}"
+		$msg = B::text(
+			B::format(
+				'<strong>{name}</strong> was killed in {where}.',
+				name: $mob->name,
+				where: self::locationLink($mob),
+			),
+			isset($mob->respawn_timer)
+				? B::format(' Respawn will be in {time}.', time: B::duration($mob->respawn_timer))
+				: null,
 		);
-		$msg = "<highlight>{$mob->name}<end> was killed in ".
-			Text::makeBlob(
-				$mob->playfield->long(),
-				$blob,
-				"{$mob->name} waypoint",
-			) . '.';
-		if (isset($mob->respawn_timer)) {
-			$msg .= ' Respawn will be in '.
-				Util::unixtimeToReadable($mob->respawn_timer) . '.';
-		}
 		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('mobs', "{$mob->type}-{$mob->key}-death"));
 		$this->msgHub->handle($rMsg);
@@ -264,19 +249,14 @@ class MobController extends ModuleInstance {
 	]
 	/** Show which of the prisoners in Milky Way is up or down */
 	public function showPrisonersCommand(CmdContext $context): void {
-		/** @var Collection<int,string> */
-		$blobs = (new Collection(array_values($this->mobs[Mob::T_PRISONER]??[])))
-			->sortBy('name')
-			->map(Closure::fromCallable($this->renderMob(...)));
-		if ($blobs->isEmpty()) {
-			$context->reply('There is currently no data for any prisoner. Maybe the API is down.');
+		/** @var Collection<int,Mob> */
+		$mobs = (new Collection(array_values($this->mobs[Mob::T_PRISONER]??[])))
+			->sortBy('name');
+		if ($mobs->isEmpty()) {
+			$context->reply(B::formatError('There is currently no data for any prisoner. Maybe the API is down.'));
 			return;
 		}
-		$msg = Text::makeBlob(
-			'Status of all prisoners (' . $blobs->count() . ')',
-			$blobs->join("\n\n")
-		);
-		$context->reply($msg);
+		$context->reply($this->mobsWindow("Status of all prisoners ({$mobs->count()})", $mobs)->asDocument());
 	}
 
 	#[
@@ -303,23 +283,19 @@ class MobController extends ModuleInstance {
 			/** @var Collection<string,Collection<int,Mob>> */
 			$factions = new Collection([$type => $factions->get($type)]);
 			if ($factions->get($type, new Collection())->isEmpty()) {
-				$context->reply("There is currently no data for any {$type} hags. Maybe the API is down.");
+				$context->reply(B::formatError('There is currently no data for any {type} hags. Maybe the API is down.', type: $type));
 				return;
 			}
 		} elseif ($factions->isEmpty()) {
-			$context->reply('There is currently no data for any hags. Maybe the API is down.');
+			$context->reply(B::formatError('There is currently no data for any hags. Maybe the API is down.'));
 			return;
 		}
 
-		/** @param Collection<int,Mob> $hags */
-		$blobs = $factions->map(function (Collection $hags, string $faction): string {
-			return Text::makeBlob(
-				ucfirst($faction) . ' hags (' . $hags->count() . ')',
-				$hags->map($this->renderMob(...))->join("\n\n")
-			);
-		});
-		$msg = 'Status of all ' . $blobs->join(' and ') . '.';
-		$context->reply($msg);
+		$links = $factions->map(
+			/** @param Collection<int,Mob> $hags */
+			fn (Collection $hags, string $faction): InlineContent => $this->mobsWindow(ucfirst($faction) . " hags ({$hags->count()})", $hags)->link()
+		);
+		$context->reply(B::text('Status of all ', B::join($links->toArray(), ' and '), '.'));
 	}
 
 	#[
@@ -358,21 +334,18 @@ class MobController extends ModuleInstance {
 			/** @var Collection<string,Collection<int,Mob>> */
 			$factions = new Collection([$type => $factions->get($type)]);
 			if ($factions->get($type, new Collection())->isEmpty()) {
-				$context->reply("There is currently no data for any {$type} Dreadloch camp. Maybe the API is down.");
+				$context->reply(B::formatError('There is currently no data for any {type} Dreadloch camp. Maybe the API is down.', type: $type));
 				return;
 			}
 		} elseif ($factions->isEmpty()) {
-			$context->reply('There is currently no data for any Dreadloch camp. Maybe the API is down.');
+			$context->reply(B::formatError('There is currently no data for any Dreadloch camp. Maybe the API is down.'));
 			return;
 		}
-		$blobs = $factions->map(function (Collection $dreads, string $faction): string {
-			return Text::makeBlob(
-				ucfirst($faction) . ' Dreadloch camps (' . $dreads->count() . ')',
-				$dreads->map(Closure::fromCallable($this->renderMob(...)))->join("\n\n")
-			);
-		});
-		$msg = 'Status of all ' . $blobs->join(' and ') . '.';
-		$context->reply($msg);
+		$links = $factions->map(
+			/** @param Collection<int,Mob> $dreads */
+			fn (Collection $dreads, string $faction): InlineContent => $this->mobsWindow(ucfirst($faction) . " Dreadloch camps ({$dreads->count()})", $dreads)->link()
+		);
+		$context->reply(B::text('Status of all ', B::join($links->toArray(), ' and '), '.'));
 	}
 
 	#[
@@ -381,24 +354,19 @@ class MobController extends ModuleInstance {
 	]
 	/** Show which of Jack's clones is currently up */
 	public function showLegchopperCommand(CmdContext $context): void {
-		/** @var Collection<int,string> */
-		$blobs = (new Collection(array_values($this->mobs[Mob::T_LEGCHOPPER]??[])))
+		/** @var Collection<int,Mob> */
+		$mobs = (new Collection(array_values($this->mobs[Mob::T_LEGCHOPPER]??[])))
 			->sortBy('name')
 			->uasort(static function (Mob $a, Mob $b): int {
 				return $a->key === 'jack'
 					? -1
 					: ($b->key === 'jack' ? 1 : 0);
-			})
-			->map(Closure::fromCallable($this->renderMob(...)));
-		if ($blobs->isEmpty()) {
-			$context->reply('There is currently no data for Jack Legchopper or his clones. Maybe the API is down.');
+			});
+		if ($mobs->isEmpty()) {
+			$context->reply(B::formatError('There is currently no data for Jack Legchopper or his clones. Maybe the API is down.'));
 			return;
 		}
-		$msg = Text::makeBlob(
-			'Status of Jack and his clones (' . $blobs->count() . ')',
-			$blobs->join("\n\n")
-		);
-		$context->reply($msg);
+		$context->reply($this->mobsWindow("Status of Jack and his clones ({$mobs->count()})", $mobs)->asDocument());
 	}
 
 	#[
@@ -425,19 +393,14 @@ class MobController extends ModuleInstance {
 	]
 	/** Show status of mobs in The Reck */
 	public function showReckCommand(CmdContext $context): void {
-		/** @var Collection<int,string> */
-		$blobs = (new Collection(array_values($this->mobs[Mob::T_RECK]??[])))
-			->sortBy('name')
-			->map(Closure::fromCallable($this->renderMob(...)));
-		if ($blobs->isEmpty()) {
-			$context->reply('There is currently no data for mobs in The Reck. Maybe the API is down.');
+		/** @var Collection<int,Mob> */
+		$mobs = (new Collection(array_values($this->mobs[Mob::T_RECK]??[])))
+			->sortBy('name');
+		if ($mobs->isEmpty()) {
+			$context->reply(B::formatError('There is currently no data for mobs in The Reck. Maybe the API is down.'));
 			return;
 		}
-		$msg = Text::makeBlob(
-			'Status of mobs in The Reck (' . $blobs->count() . ')',
-			$blobs->join("\n\n")
-		);
-		$context->reply($msg);
+		$context->reply($this->mobsWindow("Status of mobs in The Reck ({$mobs->count()})", $mobs)->asDocument());
 	}
 
 	#[
@@ -449,22 +412,17 @@ class MobController extends ModuleInstance {
 		/** @var Collection<int,Mob> */
 		$mobs = new Collection(array_values($this->mobs[Mob::T_HI]??[]));
 		if ($mobs->isEmpty()) {
-			$context->reply('There is currently no data for Hollow Island. Maybe the API is down.');
+			$context->reply(B::formatError('There is currently no data for Hollow Island. Maybe the API is down.'));
 			return;
 		}
 
 		$mobs = $mobs->keyByUsing(static fn (Mob $mob): string => $mob->key)->toArray();
 
-		$state = $this->getHiStatus($mobs);
-		$blob = '<header2>Hollow Island<end> ['.
-			Text::makeChatcmd(
-				'2250x650 BF',
-				'/waypoint 2250 650 605'
-			) . "]\n".
-			"<tab>{$state}";
-
-		$msg = Text::makeBlob('Hollow Island', $blob);
-		$context->reply($msg);
+		$window = B::window('Hollow Island')->add(B::section(
+			B::text('Hollow Island [', B::waypoint(2_250, 650, 605, '2250x650 BF'), ']'),
+			B::p((new HollowIsland($mobs))->renderStatus(time())),
+		));
+		$context->reply($window->asDocument());
 	}
 
 	public function showUniqueCommand(CmdContext $context, string $key, string $name): void {
@@ -473,156 +431,27 @@ class MobController extends ModuleInstance {
 			->where('key', $key)
 			->first();
 		if (!isset($mob)) {
-			$context->reply("There is currently no data for {$name}. Maybe the API is down.");
+			$context->reply(B::formatError('There is currently no data for {name}. Maybe the API is down.', name: $name));
 			return;
 		}
-		$blob = $this->renderMob($mob);
-		$msg = Text::makeBlob($mob->name, $blob) . ': ' . $this->renderMobStatus($mob);
-		$context->reply($msg);
+		$window = B::window($mob->name)->add($this->renderMob($mob));
+		$context->reply(B::text($window->link(), ': ', $mob->renderStatus(time())));
 	}
 
-	/** @param array<string,Mob> $mobs */
-	private function getHiStatus(array $mobs): string {
-		$sapling = $mobs['sapling'] ?? null;
-		$sapKilled = $sapling?->last_killed;
-		$nextSapling = null;
-		if (isset($sapling, $sapKilled)) {
-			$nextSapling = ($sapKilled + ($sapling->respawn_timer ?? 7 * 3_600)) - time();
-			if ($nextSapling > 0) {
-				$nextSapling = 'in ' . Util::unixtimeToReadable($nextSapling);
-			} else {
-				$nextSapling = 'any moment now';
-			}
-		}
-
-		if (isset($sapling) && $sapling->status === Mob::STATUS_UP) {
-			return "{$sapling->name}: <on>UP<end>";
-		}
-		if (
-			isset($mobs['weed'])
-			&& in_array($mobs['weed']->status, [Mob::STATUS_UP, Mob::STATUS_ATTACKED], true)
-		) {
-			return 'Weed: ' . $this->renderMobStatus($mobs['weed']);
-		}
-		for ($i = 10; $i >= 1; $i--) {
-			if (isset($mobs["sapling-{$i}"]) && $mobs["sapling-{$i}"]->status === Mob::STATUS_UP) {
-				return "Wave {$i} <yellow>RUNNING<end>";
-			}
-		}
-		$state = '<off>COOLDOWN<end>';
-		if (isset($nextSapling)) {
-			return "{$state} (Sapling respawns {$nextSapling})";
-		}
-
-		$mob = $this->getMostRecentMobAction($mobs);
-
-		if (!isset($mob) || $mob->status === Mob::STATUS_UNKNOWN) {
-			return '<unknown>UNKNOWN<end>';
-		}
-
-		// We don't know when the sapling de-spawned, so we don't know when
-		// a new one will spawn. Let's show the last state we're sure of
-
-		// Weed de-spawned
-		if ($mob->status === Mob::STATUS_OUT_OF_RANGE) {
-			if (isset($mob->last_seen)) {
-				return '{$state} (wiped at Weed '.
-					Util::unixtimeToReadable(time() - $mob->last_seen).
-					' ago)';
-			}
-			return $state;
-		}
-		// Weed killed
-		if ($mob->key === 'weed' && isset($mob->last_killed)) {
-			return "{$state} (Weed killed ".
-				Util::unixtimeToReadable(time() - $mob->last_killed).
-				' ago)';
-		}
-		// Abandoned during a wave
-		if (!isset($mob->last_killed)) {
-			return $state;
-		}
-		$extra = '';
-		if (str_starts_with($mob->key, 'sapling-')) {
-			$extra = ' at wave ' . substr($mob->key, 8) . ',';
-		}
-		return "{$state} (abandoned{$extra} ".
-			Util::unixtimeToReadable(time() - $mob->last_killed).
-			' ago)';
-	}
-
-	/** @param array<string,Mob> $mobs */
-	private function getMostRecentMobAction(array $mobs): ?Mob {
-		$mostRecent = 0;
-		$match = null;
+	/**
+	 * A window with every mob as a section
+	 *
+	 * @param iterable<Mob> $mobs
+	 */
+	private function mobsWindow(string $title, iterable $mobs): WindowBuilder {
+		$window = B::window($title);
 		foreach ($mobs as $mob) {
-			if (isset($mob->last_seen) && $mob->last_seen > $mostRecent) {
-				$mostRecent = $mob->last_seen;
-				$match = $mob;
-			}
-			if (isset($mob->last_killed) && $mob->last_killed > $mostRecent) {
-				$mostRecent = $mob->last_killed;
-				$match = $mob;
-			}
+			$window->add(B::pagebreak(), $this->renderMob($mob));
 		}
-		if (
-			$match?->key === 'sapling-10'
-			&& isset($mobs['weed']->last_killed, $match->last_killed)
-			&& ($match->last_killed - $mobs['weed']->last_killed) < 3_600
-		) {
-			return $mobs['weed'];
-		}
-		return $match;
+		return $window;
 	}
 
-	private function renderMobStatus(Mob $mob): string {
-		switch ($mob->status) {
-			case $mob::STATUS_UNKNOWN:
-				if (!isset($mob->last_seen)) {
-					return '<unknown>UNKNOWN<end>';
-				}
-				// Otherwise, the mob is out of range
-				// @mago-ignore analysis:impossible-condition
-			case $mob::STATUS_OUT_OF_RANGE:
-				$status = '<yellow>OUT OF RANGE<end>';
-				if (!isset($mob->last_seen)) {
-					return $status;
-				}
-				$hp = (int)round($mob->hp_percent??100, 0);
-				$color = ($hp > 75) ? 'highlight' : (($hp <= 25) ? 'red' : 'yellow');
-				return "{$status} (last seen ".
-					Util::unixtimeToReadable(time() - $mob->last_seen).
-					' ago with ' . Text::alignNumber($hp, 3, $color) . '% HP)';
-			case $mob::STATUS_DOWN:
-				$status = '<off>DEAD<end>';
-				if (!isset($mob->last_killed)) {
-					return $status;
-				}
-				if (isset($mob->respawn_timer)) {
-					$spawn = $mob->last_killed + $mob->respawn_timer;
-					$respawn = $spawn - time();
-					$respawnTime = ($respawn > 0)
-						? 'in ' . Util::unixtimeToReadable($respawn)
-						: 'any moment now';
-					return "{$status} (respawns {$respawnTime})";
-				}
-				return "{$status} (killed ".
-					Util::unixtimeToReadable(time() - $mob->last_killed).
-					'ago)';
-			case $mob::STATUS_UP:
-			case $mob::STATUS_ATTACKED:
-				$hp = (int)round($mob->hp_percent??100, 0);
-				$color = ($hp > 75) ? 'highlight' : (($hp <= 25) ? 'red' : 'yellow');
-				return '<on>UP<end>, '.
-					Text::alignNumber($hp, 3, $color) . '% HP';
-			default:
-				return '<unknown>UNKNOWN<end>';
-		}
-	}
-
-	private function renderMob(Mob $mob): string {
-		$status = $this->renderMobStatus($mob);
-
+	private function renderMob(Mob $mob): SectionBuilder {
 		/** @var string */
 		$basename = Safe::pregReplace("/\s+\(placeholder\)/i", '', $mob->name);
 		$whereis = $this->whereisCtrl->getByName($basename);
@@ -632,11 +461,30 @@ class MobController extends ModuleInstance {
 			$mob->x = $whereMob->xcoord;
 			$mob->y = $whereMob->ycoord;
 		}
-		return "<header2>{$mob->name}<end> [".
-			Text::makeChatcmd(
-				"{$mob->x}x{$mob->y} {$mob->playfield->short()}",
-				"/waypoint {$mob->x} {$mob->y} {$mob->playfield->value}"
-			) . "] - <i>{$mob->type}-{$mob->key}</i>\n".
-			"<tab>{$status}";
+		return B::section(
+			B::text($mob->name, ' [', self::waypoint($mob), '] - ', B::i("{$mob->type}-{$mob->key}")),
+			B::p($mob->renderStatus(time())),
+		);
+	}
+
+	/** A waypoint link to the mob, e.g. "1234x567 MW" */
+	private static function waypoint(Mob $mob): InlineContent {
+		return B::waypoint(
+			$mob->x,
+			$mob->y,
+			$mob->playfield->value,
+			"{$mob->x}x{$mob->y} {$mob->playfield->short()}",
+		);
+	}
+
+	/**
+	 * The playfield as a link to a window with the mob's waypoint
+	 *
+	 * The game only follows waypoint links in windows, not in the chat.
+	 */
+	private static function locationLink(Mob $mob): InlineContent {
+		return B::window("{$mob->name} waypoint")
+			->add(B::p(self::waypoint($mob)))
+			->link($mob->playfield->long());
 	}
 }
