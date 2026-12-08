@@ -130,14 +130,28 @@ three are true.
       replies (a UUID was reported as an unknown name and vice versa). Tests
       `format: aoxml`, 69/69 together with CITY and WORLDBOSS, PVP 57/57; unit tests for
       the migration, the stopwatch and the countdown line.
+- [x] RAID_MODULE — the raid's join popup and the raid control are windows with a `<dl>`
+      (`RaidController::raidInformation()`/`controlWindow()`), the announcement line moved
+      from `Raid::getAnnounceMessage()` to `RaidController::announceMessage()`; raid history,
+      points logs, top raiders and the auction history are tables (deltas right-aligned and
+      coloured with their sign), raid lists, checks, blocks, duals and leaders are `<ul>`s
+      (the leader list follows ADMIN's `getLeaderList()` and takes its sections as they
+      are), rewards a section each with a `<dl>`. `joinRaid()`/`leaveRaid()` return content.
+      Auction borders and the winner layouts are raw colours (`B::color()` for the pink and
+      rainbow lines) and start with a line break (chat prefix rule). Stored strings stay as
+      they are: raid descriptions, auctioned items (`DBAuction::$item`) and points log
+      reasons are BBML (pasted item links) and go through `Markup::inlineBbml()`; the
+      comments of COMMENT_MODULE are still BBML and imported. The `raid` news tile returns
+      `Content` (its `example:` stays BBML, parked with the other examples). Fixed on the
+      way: `!raidblock` went on after "doesn't exist", "was removed to the raid", "haven't
+      won". Tests `format: aoxml`, 166/166 (with NEWS 192/192), unit tests for the auction
+      layouts.
 
 ## In progress
 
 _Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
 
-- [ ] `RAID_MODULE` — 7 BBML files, 1 on the builder; largest in file count (68); the
-      `removeUser()` caller in RaidController was already brought onto `Markup::plain()` in
-      the PRIVATE_CHANNEL round
+_Nothing at the moment._
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.

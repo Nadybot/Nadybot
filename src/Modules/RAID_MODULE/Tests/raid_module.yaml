@@ -1,5 +1,6 @@
 ---
 name: Raid Module
+format: aoxml
 groups:
 
   - name: Cleaning up tables
@@ -173,10 +174,10 @@ groups:
         expect: '0.*raid points'
       - command: runas Regolus points log
         name: Look at the Dummy's points log
-        expect: <red>80<end>.*The Beast.*<red>101<end>.*penalty.*<green>80<end>.*The Beast.*<green>101<end>.*reward
+        expect: <red>-80</red>.*The Beast.*<red>-101</red>.*penalty.*<green>\+80</green>.*The Beast.*<green>\+101</green>.*reward
       - command: points Regolus log
         name: Look at the Dummy's points log from an admin perspective
-        expect: <red>80<end>.*The Beast.*<red>101<end>.*penalty.*<green>80<end>.*The Beast.*<green>101<end>.*reward
+        expect: <red>-80</red>.*The Beast.*<red>-101</red>.*penalty.*<green>\+80</green>.*The Beast.*<green>\+101</green>.*reward
       - command: bid start piece of junk
         name: Auction off an item
         capture: aopriv
@@ -250,7 +251,7 @@ groups:
         expect: Nothing matched
       - command: points regolus
         name: Get the dummy's current raid points
-        expect: <highlight>(?<points>\d+)<end>
+        expect: <strong>(?<points>\d+)</strong>
       - command: points rem Regolus {points} purely for testing purpose
         name: Remove all their points
         capture: aopriv
@@ -313,7 +314,7 @@ groups:
         expect-captured: <superadmin>.*has stopped the raid
       - command: points log regolus
         name: Check our dummy's raid point history if everything is there
-        expect: <green>1<end>.*For testing.*<red>1<end>.*purely for testing purpose.*<green>1<end>.*Refund for piece of junk.*<red>1<end>.*piece of junk
+        expect: <green>\+1</green>.*For testing.*<red>-1</red>.*purely for testing purpose.*<green>\+1</green>.*Refund for piece of junk.*<red>-1</red>.*piece of junk
       - command: points add regolus 100 Nice dummy
         name: Manually add points to our dummy
         capture: aopriv
@@ -381,7 +382,7 @@ groups:
         name: Mods can check someone's raid block
         expect:
           - Active blocks for Regolus
-          - '<highlight>joining raids<end>: until.*Unit testing'
+          - '<strong>joining raids</strong>: until.*Unit testing'
       - command: raid
         name: Check the dummy hasn't joined
         expect: Current raid.*Description.*dummy.*Raiders.*0.*Status.*open
@@ -429,7 +430,7 @@ groups:
         expect:
           - 1 raider with
           - '99.*points'
-          - raid history (?<raid_id>[^ '"]+)
+          - raid history (?<raid_id>[0-9a-f-]{36})
       - command: raid history {raid_id}
         name: Get details of that last raid
         expect:
@@ -439,7 +440,7 @@ groups:
         name: Get details of that last raid for our dummy
         expect:
           - Raid started
-          - <green>99<end> - reward
+          - <green>99</green></td><td>reward
           - Raid left
           - Raid joined
       - command: raid history {raid_id} Nady
@@ -608,7 +609,7 @@ groups:
         expect-captured: Rikoltanto.* was .*added.* to the raid.*\(2/1 slots\)
       - command: raid announce 1h
         name: Reduce the raid announcement interval to 1h
-        expect: Raid announcement interval changed to <highlight>1h<end>
+        expect: Raid announcement interval changed to <strong><duration seconds="3600"/></strong>
       - command: raid dual
         name: Check if anyone is dual-logged
         expect: No one is currently dual-logged

@@ -6,6 +6,8 @@ use function Amp\async;
 use function Amp\Future\await;
 
 use Amp\Pipeline\Pipeline;
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Node\Align;
 use AO\Utils;
 use Illuminate\Database\Query\JoinClause;
 use Nadybot\Core\{
@@ -35,7 +37,6 @@ use Nadybot\Core\{
 	ParamClass\PUuid,
 	Registry,
 	Routing\Source,
-	Text,
 	Types\AccessLevel,
 	Util,
 };
@@ -49,7 +50,6 @@ use Nadybot\Modules\{
 use Nadybot\Modules\PRIVATE_CHANNEL_MODULE\PrivateChannelController;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
-use Safe\DateTimeImmutable;
 
 /**
  * This class contains all functions necessary to start, stop and resume a raid
@@ -222,127 +222,102 @@ class RaidController extends ModuleInstance {
 	}
 
 	/** Get the content of the popup that shows you how to join the raid */
-	public function getRaidJoinLink(Raid $raid): string {
+	public function raidInformation(Raid $raid): Content {
 		$numRaiders = $raid->numActiveRaiders();
-		if ($raid->locked) {
-			$status = '<off>locked<end>';
-		} elseif (isset($raid->max_members) && $raid->max_members > 0 && $raid->max_members <= $numRaiders) {
-			$status = '<off>full<end>';
-		} else {
-			$status = '<on>open<end>';
-		}
-		$blob = "<header2>Current raid<end>\n".
-			"<tab>Description: <highlight>{$raid->description}<end>\n".
-			'<tab>Duration: running for <highlight>'.
-			Util::unixtimeToReadable(time() - $raid->started) . "<end>.\n".
-			"<tab>Raiders: <highlight>{$numRaiders}<end>".
-			((isset($raid->max_members) && $raid->max_members > 0) ? "/<highlight>{$raid->max_members}<end>" : '').
-			"\n".
-			"<tab>Status: {$status}\n";
+		$status = match (true) {
+			$raid->locked => B::off('locked'),
+			$this->isFull($raid) => B::off('full'),
+			default => B::on('open'),
+		};
+		$points = B::strong('Given for each kill by the raid leader(s)');
 		if ($raid->seconds_per_point > 0) {
-			$blob .= '<tab>Points: <highlight>1 raid point every '.
-				Util::unixtimeToReadable($raid->seconds_per_point);
-			if ($raid->ticker_paused) {
-				$blob .= ' (<red>paused<end>)';
-			} else {
-				$blob .= ' (<green>ticking<end>)';
-			}
-			if ($this->raidPointsController->raidTickerRequiresLock && !$raid->locked) {
-				$blob .= ' (<red>not locked<end>)';
-			}
-			$sppCmd = Text::makeChatcmd('pause', '/tell <myname> raid spp pause');
-			if ($raid->ticker_paused) {
-				$sppCmd = Text::makeChatcmd('resume', '/tell <myname> raid spp resume');
-			}
-			$blob .= " [{$sppCmd}]\n";
-		} else {
-			$blob .= "<tab>Points: <highlight>Given for each kill by the raid leader(s)<end>\n";
+			$points = B::text(
+				$this->tickerStatus($raid),
+				' [',
+				$raid->ticker_paused ? B::cmd('raid spp resume', 'resume') : B::cmd('raid spp pause', 'pause'),
+				']',
+			);
 		}
-		$blob .= "\n[".
-			Text::makeChatcmd('join', '/tell <myname> raid join').
-			'] / ['.
-			Text::makeChatcmd('leave', '/tell <myname> raid leave').
-			'] the raid.';
-		$blob .= "\n\n[".
-			Text::makeChatcmd('go lft', '/lft <myname>').
-			']';
-		return $blob;
+		return B::document(
+			B::section(
+				'Current raid',
+				B::dl()
+					->addField('Description', B::strong($this->description($raid)))
+					->addField('Duration', B::text('running for ', B::strong(B::duration(time() - $raid->started)), '.'))
+					->addField('Raiders', $this->raiderCount($raid, $numRaiders))
+					->addField('Status', $status)
+					->addField('Points', $points),
+			),
+			B::p('[', B::cmd('raid join', 'join'), '] / [', B::cmd('raid leave', 'leave'), '] the raid.'),
+			B::p('[', B::client("/lft {$this->config->main->character}", 'go lft'), ']'),
+		);
 	}
 
-	public function getControlInterface(Raid $raid): string {
-		$blob = "<header2>Raid Control Interface<end>\n".
-			'<tab>Raid Status: Running for <highlight>'.
-			Util::unixtimeToReadable(time() - $raid->started) . '<end>'.
-			' [' . Text::makeChatcmd('stop', '/tell <myname> raid stop') . "]\n".
-			'<tab>Points Status: ';
-		if ($raid->seconds_per_point > 0) {
-			$blob .= '<highlight>1 point every '.
-				Util::unixtimeToReadable($raid->seconds_per_point).
-				"<end>\n";
-		} else {
+	/** The link to the popup that shows you how to join the raid */
+	public function raidInformationLink(Raid $raid): InlineContent {
+		return B::window('Raid information')->add($this->raidInformation($raid))->link('click to join');
+	}
+
+	/** The raid's description, which raid leaders may have pasted item links into */
+	public function description(Raid $raid): InlineContent {
+		return $this->markup->inlineBbml($raid->description) ?? B::text(strip_tags($raid->description));
+	}
+
+	/** The line announcing the running raid, with $join to show while it can be joined */
+	public function announceMessage(Raid $raid, ?InlineContent $join=null): InlineContent {
+		$numRaiders = $raid->numActiveRaiders();
+		$slots = (isset($raid->max_members) && $raid->max_members > 0)
+			? " ({$numRaiders}/{$raid->max_members} slots)"
+			: '';
+		$state = match (true) {
+			$raid->locked => B::off('raid is locked'),
+			$this->isFull($raid) => B::text(B::off('raid is full'), $slots),
+			default => $join,
+		};
+		return B::format(
+			'Raid is running: <strong>{description}</strong>{slots} :: {state}',
+			description: $this->description($raid),
+			slots: $slots,
+			state: $state,
+		);
+	}
+
+	public function controlWindow(Raid $raid): Content {
+		$points = B::strong('1 point every ', B::duration($raid->seconds_per_point));
+		if ($raid->seconds_per_point === 0) {
 			$sppDefault = $this->raidPointsInterval;
-			$blob .= '<highlight>Given by the raid leader(s)<end>';
-			if ($sppDefault > 0) {
-				$blob .= ' ['.
-					Text::makeChatcmd(
-						'enable ticker',
-						"/tell <myname> raid spp {$sppDefault}s"
-					).
-					']';
-			}
-			$blob .= "\n";
+			$points = B::text(
+				B::strong('Given by the raid leader(s)'),
+				($sppDefault > 0) ? B::text(' [', B::cmd("raid spp {$sppDefault}s", 'enable ticker'), ']') : null,
+			);
 		}
 		$numRaiders = $raid->numActiveRaiders();
-		$blob .=  "<tab>Raiders: <highlight>{$numRaiders}<end>";
+		$limits = [];
 		if (isset($raid->max_members) && $raid->max_members > 0) {
-			$blob .= "/<highlight>{$raid->max_members}<end>";
-			$blob .= ' [' . Text::makeChatcmd(
-				'remove limit',
-				'/tell <myname> raid limit off'
-			) . ']';
+			$limits []= B::text(' [', B::cmd('raid limit off', 'remove limit'), ']');
 		} else {
 			foreach ([12, 24, 36] as $limit) {
-				$blob .= ' [' . Text::makeChatcmd(
-					"limit to {$limit}",
-					"/tell <myname> raid limit {$limit}"
-				) . ']';
+				$limits []= B::text(' [', B::cmd("raid limit {$limit}", "limit to {$limit}"), ']');
 			}
 		}
-		$blob .= "\n";
-		$blob .= '<tab>Raid State: <highlight>';
-		if ($raid->locked) {
-			$blob .= 'locked<end> ['.
-				Text::makeChatcmd('Unlock', '/tell <myname> raid unlock').
-				"]\n";
-		} elseif (isset($raid->max_members) && $raid->max_members > 0 && $numRaiders >= $raid->max_members) {
-			$blob .= 'full<end> ['.
-				Text::makeChatcmd('remove limit', '/tell <myname> raid limit off').
-				"]\n";
-		} else {
-			$blob .= 'open<end> ['.
-				Text::makeChatcmd('lock', '/tell <myname> raid lock').
-				"]\n";
-		}
-		$blob .= "<tab>Description: <highlight>{$raid->description}<end>\n";
-		$blob .= '<tab>Raid announcement: <highlight>';
-		if ($raid->announce_interval === 0) {
-			$blob .= 'off<end> ['.
-				Text::makeChatcmd(
-					'enable',
-					'/tell <myname> raid announce '.
-					$this->raidAnnouncementInterval
-				).
-				"]\n";
-		} else {
-			$interval = Util::unixtimeToReadable($raid->announce_interval);
-			$blob .= "every {$interval}<end> [".
-				Text::makeChatcmd(
-					'disable',
-					'/tell <myname> raid announce off'
-				).
-				"]\n";
-		}
-		return $blob;
+		$state = match (true) {
+			$raid->locked => B::text(B::strong('locked'), ' [', B::cmd('raid unlock', 'Unlock'), ']'),
+			$this->isFull($raid) => B::text(B::strong('full'), ' [', B::cmd('raid limit off', 'remove limit'), ']'),
+			default => B::text(B::strong('open'), ' [', B::cmd('raid lock', 'lock'), ']'),
+		};
+		$announcement = ($raid->announce_interval === 0)
+			? B::text(B::strong('off'), ' [', B::cmd("raid announce {$this->raidAnnouncementInterval}", 'enable'), ']')
+			: B::text(B::strong('every ', B::duration($raid->announce_interval)), ' [', B::cmd('raid announce off', 'disable'), ']');
+		return B::window('Raid Control')->add(B::section(
+			'Raid Control Interface',
+			B::dl()
+				->addField('Raid Status', B::text('Running for ', B::strong(B::duration(time() - $raid->started)), ' [', B::cmd('raid stop', 'stop'), ']'))
+				->addField('Points Status', $points)
+				->addField('Raiders', B::text($this->raiderCount($raid, $numRaiders), ...$limits))
+				->addField('Raid State', $state)
+				->addField('Description', B::strong($this->description($raid)))
+				->addField('Raid announcement', $announcement),
+		))->asDocument();
 	}
 
 	/** Show if a raid is currently running, with a link to join */
@@ -350,19 +325,14 @@ class RaidController extends ModuleInstance {
 	public function raidCommand(CmdContext $context): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		$canAdminRaid = $this->commandManager->couldRunCommand($context, 'raid start test');
 		if ($canAdminRaid) {
-			$this->chatBot->sendTell(
-				Text::makeBlob('Raid Control', $this->getControlInterface($raid)),
-				$context->char->name
-			);
+			$this->chatBot->sendTell($this->controlWindow($raid), $context->char->name);
 		}
-		$msg = Text::makeBlob('click to join', $this->getRaidJoinLink($raid), 'Raid information');
-		$announceMsg = $raid->getAnnounceMessage($msg);
-		$context->reply($announceMsg);
+		$context->reply($this->announceMessage($raid, $this->raidInformationLink($raid)));
 	}
 
 	/** Try to resume a raid that was already running when the bot shut down */
@@ -429,7 +399,7 @@ class RaidController extends ModuleInstance {
 		#[Str('stop', 'end')] string $action
 	): void {
 		if (!isset($this->raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		$this->stopRaid($context->char->name);
@@ -444,12 +414,12 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		$raid->description = $description;
 		$this->logRaidChanges($raid);
-		$context->reply('Raid description changed.');
+		$context->reply(B::success('Raid description changed.'));
 		$event = new RaidChangeEvent(
 			raid: $raid,
 			player: $context->char->name,
@@ -466,16 +436,16 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		$noLimit = in_array(strtolower($maxMembers), ['0', 'off'], true);
 		$raid->max_members = $noLimit ? null : (int)$maxMembers;
 		$this->logRaidChanges($raid);
 		if ($noLimit) {
-			$context->reply('Raid member limit removed.');
+			$context->reply(B::success('Raid member limit removed.'));
 		} else {
-			$context->reply("Maximum raid members set to <highlight>{$maxMembers}<end>.");
+			$context->reply(B::formatSuccess('Maximum raid members set to <strong>{max}</strong>.', max: (int)$maxMembers));
 		}
 		$event = new RaidChangeEvent(
 			raid: $raid,
@@ -497,26 +467,26 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		if ($interval === 'off') {
 			$raid->seconds_per_point = 0;
-			$context->reply('Raid ticker turned off. Points are now given via rewards by the raid leader(s).');
+			$context->reply(B::success('Raid ticker turned off. Points are now given via rewards by the raid leader(s).'));
 		} elseif ($interval === 'pause') {
 			$raid->ticker_paused = true;
-			$context->reply('Raid ticker paused.');
+			$context->reply(B::success('Raid ticker paused.'));
 		} elseif ($interval === 'resume') {
 			$raid->ticker_paused = false;
-			$context->reply('Raid ticker resumed.');
+			$context->reply(B::success('Raid ticker resumed.'));
 		} else {
 			$spp = Util::parseTime($interval);
 			if ($spp === 0) {
-				$context->reply("Invalid interval: {$interval}.");
+				$context->reply(B::formatError('Invalid interval: <kbd>{interval}</kbd>.', interval: $interval));
 				return;
 			}
 			$raid->seconds_per_point = $spp;
-			$context->reply('Raid seconds per point changed.');
+			$context->reply(B::success('Raid seconds per point changed.'));
 		}
 		$this->logRaidChanges($raid);
 		$event = new RaidChangeEvent(
@@ -535,20 +505,23 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		if (strtolower($interval) === 'off') {
 			$raid->announce_interval = 0;
-			$context->reply('Raid announcement turned off.');
+			$context->reply(B::success('Raid announcement turned off.'));
 		} else {
 			$newInterval = Util::parseTime($interval);
 			if ($newInterval === 0) {
-				$context->reply("<highlight>{$interval}<end> is not a valid interval.");
+				$context->reply(B::formatError('<kbd>{interval}</kbd> is not a valid interval.', interval: $interval));
 				return;
 			}
 			$raid->announce_interval = $newInterval;
-			$context->reply("Raid announcement interval changed to <highlight>{$interval}<end>.");
+			$context->reply(B::formatSuccess(
+				'Raid announcement interval changed to <strong>{interval}</strong>.',
+				interval: B::duration($newInterval),
+			));
 		}
 
 		$this->logRaidChanges($raid);
@@ -567,24 +540,22 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		if ($raid->locked) {
-			$context->reply('The raid is already locked.');
+			$context->reply(B::error('The raid is already locked.'));
 			return;
 		}
 		$raid->locked = true;
 		$this->logRaidChanges($raid);
-		$lockMessage = "{$context->char->name} <off>locked<end> the raid.";
+		$ticker = null;
 		if ($this->raidPointsController->raidTickerRequiresLock) {
-			if ($raid->ticker_paused) {
-				$lockMessage .= ' Raid point ticker is still <highlight>paused<end>.';
-			} else {
-				$lockMessage .= ' Raid point ticker is now <highlight>running<end>.';
-			}
+			$ticker = $raid->ticker_paused
+				? B::format(' Raid point ticker is still <strong>paused</strong>.')
+				: B::format(' Raid point ticker is now <strong>running</strong>.');
 		}
-		$this->routeMessage('lock', $lockMessage);
+		$this->routeMessage('lock', B::format('{name} <off>locked</off> the raid.{ticker}', name: $context->char->name, ticker: $ticker));
 		$event = new RaidLockEvent(
 			raid: $raid,
 			player: $context->char->name,
@@ -604,20 +575,22 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		if ($raid->locked === false) {
-			$context->reply('The raid is already unlocked.');
+			$context->reply(B::error('The raid is already unlocked.'));
 			return;
 		}
 		$raid->locked = false;
 		$this->logRaidChanges($raid);
-		$unlockMessage = "{$context->char->name} <on>unlocked<end> the raid.";
-		if ($this->raidPointsController->raidTickerRequiresLock) {
-			$unlockMessage .= ' Raid point ticker is <highlight>not running while unlocked<end>.';
-		}
-		$this->routeMessage('unlock', $unlockMessage);
+		$this->routeMessage('unlock', B::format(
+			'{name} <on>unlocked</on> the raid.{ticker}',
+			name: $context->char->name,
+			ticker: $this->raidPointsController->raidTickerRequiresLock
+				? B::format(' Raid point ticker is <strong>not running while unlocked</strong>.')
+				: null,
+		));
 		$event = new RaidUnlockEvent(
 			raid: $raid,
 			player: $context->char->name,
@@ -633,11 +606,10 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
-		$msg = $this->raidMemberController->getRaidCheckBlob($raid);
-		$context->reply($msg);
+		$context->reply($this->raidMemberController->raidCheck($raid));
 	}
 
 	/** Get a list of all raiders */
@@ -648,10 +620,10 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
-		$context->reply($this->raidMemberController->getRaidListBlob($raid));
+		$context->reply($this->raidMemberController->raidList($raid));
 	}
 
 	/**
@@ -666,19 +638,19 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		$notInRaid = $this->raidMemberController->kickNotInRaid($raid, isset($all));
 		$numKicked = count($notInRaid);
 		if ($numKicked === 0) {
-			$context->reply('Everyone is in the raid.');
+			$context->reply(B::text('Everyone is in the raid.'));
 			return;
 		}
-		$context->reply(
-			"<highlight>{$numKicked} " . Text::pluralize('player', $numKicked).
-			'<end> kicked, because they are not in the raid.'
-		);
+		$context->reply(B::format(
+			'<strong>{kicked}</strong> kicked, because they are not in the raid.',
+			kicked: B::count($numKicked, 'player'),
+		));
 	}
 
 	/** Send everyone in the private channel who's not in the raid a reminder to join */
@@ -686,20 +658,19 @@ class RaidController extends ModuleInstance {
 	public function raidNotinCommand(CmdContext $context, #[Str('notin')] string $action): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		$notInRaid = $this->raidMemberController->sendNotInRaidWarning($raid);
 		if (!count($notInRaid)) {
-			$context->reply('Everyone is in the raid.');
+			$context->reply(B::text('Everyone is in the raid.'));
 			return;
 		}
 		$notInPlayers = Pipeline::fromIterable($notInRaid)
 			->concurrent(4)
 			->map($this->playerManager->byName(...))
 			->toArray();
-		$msg = $this->reportNotInResult($notInPlayers);
-		$context->reply($msg);
+		$context->reply($this->reportNotInResult($notInPlayers));
 	}
 
 	/** Show a list of old raids with details about them */
@@ -728,24 +699,20 @@ class RaidController extends ModuleInstance {
 			$query->raw($query->colFunc('SUM', 'delta', 'points')),
 		])->asObj(RaidHistoryEntry::class);
 		if ($raids->isEmpty()) {
-			$msg = 'No raids have ever been run on <myname>.';
-			$context->reply($msg);
+			$context->reply(B::text('No raids have ever been run on ', B::myname(), '.'));
 			return;
 		}
-		$blob = '';
+		$list = B::ol();
 		foreach ($raids as $raid) {
-			$time = (new DateTimeImmutable())->setTimestamp($raid->started)->format('Y-m-d H:i:s');
-			$avgPoints = round($raid->points / $raid->raiders, 1);
-			$detailsCmd = Text::makeChatcmd(
-				'details',
-				"/tell <myname> raid history {$raid->raid_id}"
-			);
-			$blob .= "<highlight>{$time}<end> - {$raid->raiders} raider ".
-				"with avg. <highlight>{$avgPoints}<end> points ".
-				"[{$detailsCmd}]\n";
+			$list->addItem(B::format(
+				'<strong>{time}</strong> - {raiders} with avg. <strong>{points}</strong> points [{details}]',
+				time: B::datetime($raid->started),
+				raiders: B::count($raid->raiders, 'raider'),
+				points: round($raid->points / $raid->raiders, 1),
+				details: B::cmd("raid history {$raid->raid_id}", 'details'),
+			));
 		}
-		$msg = Text::makeBlob('Last Raids (' . count($raids).')', $blob);
-		$context->reply($msg);
+		$context->reply(B::window('Last Raids (' . count($raids) . ')')->add($list)->asDocument());
 	}
 
 	/** Get detailed information about an old raid */
@@ -761,7 +728,7 @@ class RaidController extends ModuleInstance {
 			->where('raid_id', $raidId)
 			->firstObj(Raid::class);
 		if ($raid === null) {
-			$context->reply("The raid <highlight>{$raidId}<end> doesn't exist.");
+			$context->reply(B::formatError("The raid <kbd>{id}</kbd> doesn't exist.", id: $raidId));
 			return;
 		}
 		$query = $this->db->table(RaidPointsLog::getTable())
@@ -786,23 +753,22 @@ class RaidController extends ModuleInstance {
 			->orderBy('username')
 			->asObj(BasicRaidPointsLog::class);
 
-		$blob = $this->getRaidSummary($raid);
-		$blob .= "\n<header2>Raiders and points<end>\n";
+		$table = B::table();
 		foreach ($raiders as $raider) {
-			$detailsCmd = Text::makeChatcmd(
-				$raider->username,
-				"/tell <myname> raid history {$raid->raid_id} {$raider->username}"
-			);
 			$main = $this->altsController->getMainOf($raider->username);
-			$blob .= Text::alignNumber($raider->delta, 7).
-				" - {$detailsCmd}";
-			if ($raider->username !== $main) {
-				$blob .= " (<highlight>{$main}<end>)";
-			}
-			$blob .= "\n";
+			$table->addRow(
+				B::td($raider->delta, align: Align::Right),
+				B::text(
+					B::cmd("raid history {$raid->raid_id} {$raider->username}", $raider->username),
+					($raider->username !== $main) ? B::text(' (', B::strong($main), ')') : null,
+				),
+			);
 		}
-		$msg = Text::makeBlob("Raid {$raid->raid_id} details", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Raid {$raid->raid_id} details")
+				->add($this->raidSummary($raid), B::section('Raiders and points', $table))
+				->asDocument()
+		);
 	}
 
 	/** Get detailed information about raid member of an old raid */
@@ -819,7 +785,7 @@ class RaidController extends ModuleInstance {
 			->where('raid_id', $raidId)
 			->firstObj(Raid::class);
 		if ($raid === null) {
-			$context->reply("The raid <highlight>{$raidId}<end> doesn't exist.");
+			$context->reply(B::formatError("The raid <kbd>{id}</kbd> doesn't exist.", id: $raidId));
 			return;
 		}
 
@@ -847,38 +813,32 @@ class RaidController extends ModuleInstance {
 				return $a->time <=> $b->time;
 			});
 		if ($allLogs->isEmpty()) {
-			$context->reply("<highlight>{$char}<end> didn't get any points in this raid.");
+			$context->reply(B::format("<strong>{char}</strong> didn't get any points in this raid.", char: $char()));
 			return;
 		}
 		$main = $this->altsController->getMainOf($char());
-		$blob = $this->getRaidSummary($raid);
-		$blob .= "\n<header2>Detailed points for {$char}";
-		if ($main !== $char()) {
-			$blob .= " ({$main})";
-		}
-		$blob .= "<end>\n";
-		$blob .= '<tab>' . Util::date($raid->started) . '<tab>'.
-			"Raid started by {$raid->started_by}\n";
+		$table = B::table()->addRow(B::datetime($raid->started), null, "Raid started by {$raid->started_by}");
 		foreach ($allLogs as $log) {
 			if ($log instanceof RaidPointsLog) {
-				$blob .= '<tab>' . Util::date($log->time) . '<tab>'.
-					Text::alignNumber(abs($log->delta), 5, $log->delta > 0 ? 'green' : 'red').
-					' - '.
-					($log->individual ? '<highlight>' : '').
-					$log->reason.
-					($log->individual ? '<end>' : '').
-					" (by {$log->changed_by})\n";
+				$reason = $this->raidPointsController->reason($log->reason);
+				$table->addRow(
+					B::datetime($log->time),
+					B::td(($log->delta > 0) ? B::green($log->delta) : B::red(abs($log->delta)), align: Align::Right),
+					B::text($log->individual ? B::strong($reason) : $reason, " (by {$log->changed_by})"),
+				);
 			} elseif ($log instanceof RaidStatus) {
-				$blob .= '<tab>' . Util::date($log->time) . '<tab>'.
-					($log->status ? 'Raid joined' : 'Raid left') . "\n";
+				$table->addRow(B::datetime($log->time), null, $log->status ? 'Raid joined' : 'Raid left');
 			}
 		}
 		if (isset($raid->stopped)) {
-			$blob .= '<tab>' . Util::date($raid->stopped) . '<tab>'.
-				"Raid stopped by {$raid->stopped_by}\n";
+			$table->addRow(B::datetime($raid->stopped), null, "Raid stopped by {$raid->stopped_by}");
 		}
-		$msg = Text::makeBlob("Raid {$raid->raid_id} details for {$char}", $blob);
-		$context->reply($msg);
+		$title = "Detailed points for {$char}" . (($main !== $char()) ? " ({$main})" : '');
+		$context->reply(
+			B::window("Raid {$raid->raid_id} details for {$char}")
+				->add($this->raidSummary($raid), B::section($title, $table))
+				->asDocument()
+		);
 	}
 
 	/** Check if anyone in the current raid is dual-logged */
@@ -889,7 +849,7 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 
@@ -920,7 +880,7 @@ class RaidController extends ModuleInstance {
 			}
 		}
 		if (!count($duals)) {
-			$context->reply('No one is currently dual-logged.');
+			$context->reply(B::text('No one is currently dual-logged.'));
 			return;
 		}
 		$toLookup = [];
@@ -932,33 +892,22 @@ class RaidController extends ModuleInstance {
 			$tasks[$toLookupName] = async($this->playerManager->byName(...), $toLookupName);
 		}
 		$lookup = await($tasks);
-		$blob = '';
+		$window = B::window('Dual-logged players with at least 1 char in the raid');
 		foreach ($duals as $name => $alts) {
 			$player = $lookup[$name];
 			if ($player === null) {
 				continue;
 			}
-			$blob .="<header2>{$name}<end>\n";
-			$blob .= "<tab>- <highlight>{$name}<end> - {$player->level}/<green>{$player->ai_level}<end> {$player->profession?->value} :: <red>in raid<end>\n";
+			$list = B::ul()->addItem(self::dualLine($player, true));
 			foreach ($alts as $alt => $inRaid) {
-				$player = $lookup[$alt];
-				if ($player === null) {
-					continue;
+				$altPlayer = $lookup[$alt];
+				if ($altPlayer !== null) {
+					$list->addItem(self::dualLine($altPlayer, $inRaid));
 				}
-				$blob .= "<tab>- <highlight>{$alt}<end> - {$player->level}/<green>{$player->ai_level}<end> {$player->profession?->value}";
-				if ($inRaid) {
-					$blob .= ' :: <red>in raid<end>';
-				}
-				$blob .= "\n";
 			}
-			$blob .= "\n";
+			$window->add(B::section($name, $list));
 		}
-		$msg = Text::makeBlob(
-			'Dual-logged players (' . count($duals) .')',
-			$blob,
-			'Dual-logged players with at last 1 char in the raid'
-		);
-		$context->reply($msg);
+		$context->reply($window->asDocument('Dual-logged players (' . count($duals) . ')'));
 	}
 
 	/** Log to the database whenever something of the raid changes */
@@ -1009,41 +958,26 @@ class RaidController extends ModuleInstance {
 		if ($raid->we_are_most_recent_message) {
 			return;
 		}
-		$this->routeMessage(
-			'announce',
-			$raid->getAnnounceMessage(
-				Text::makeBlob(
-					'click to join',
-					$this->getRaidJoinLink($raid),
-					'Raid information'
-				)
-			)
-		);
+		$this->routeMessage('announce', $this->announceMessage($raid, $this->raidInformationLink($raid)));
 		$raid->last_announcement = time();
 		$raid->we_are_most_recent_message = true;
 	}
 
 	/** Announce when a raid was started */
-	/** Announce when a raid was started */
 	#[NCA\HandlesEvent]
 	public function announceRaidStart(RaidStartEvent $event): void {
-		$this->routeMessage(
-			'start',
-			"<highlight>{$event->raid->started_by}<end> started a raid: ".
-			"<highlight>{$event->raid->description}<end> :: ".
-			Text::makeBlob(
-				'click to join',
-				$this->getRaidJoinLink($event->raid),
-				'Raid information'
-			)
-		);
+		$this->routeMessage('start', B::format(
+			'<strong>{leader}</strong> started a raid: <strong>{description}</strong> :: {link}',
+			leader: $event->raid->started_by,
+			description: $this->description($event->raid),
+			link: $this->raidInformationLink($event->raid),
+		));
 	}
 
-	/** Announce when a raid was stopped. */
 	/** Announce when a raid is stopped */
 	#[NCA\HandlesEvent]
 	public function announceRaidStop(RaidStopEvent $event): void {
-		$this->routeMessage('stop', "<highlight>{$event->player}<end> has stopped the raid.");
+		$this->routeMessage('stop', B::format('<strong>{player}</strong> has stopped the raid.', player: $event->player));
 	}
 
 	/** Start a new raid and also register it in the database */
@@ -1097,12 +1031,15 @@ class RaidController extends ModuleInstance {
 		#[Regexp('notes?|comments?', example: 'notes')] string $action
 	): void {
 		if (!$context->isDM()) {
-			$context->reply("<red>The '<symbol>raid {$action}' command only works in tells<end>.");
+			$context->reply(B::formatError(
+				'The <strong>{command}</strong> command only works in tells.',
+				command: B::text(B::symbol(), "raid {$action}"),
+			));
 			return;
 		}
 		$raid = $this->raid;
 		if (!isset($raid)) {
-			$context->reply(static::ERR_NO_RAID);
+			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
 		$raiderNames = array_keys($raid->raiders);
@@ -1110,13 +1047,16 @@ class RaidController extends ModuleInstance {
 		$comments = $this->commentController->getComments($category, ...$raiderNames);
 		$comments = $this->commentController->filterInaccessibleComments($comments, $context->char->name);
 		if (!count($comments)) {
-			$context->reply('There are no notes about any raider that you have access to.');
+			$context->reply(B::text('There are no notes about any raider that you have access to.'));
 			return;
 		}
 		$format = $this->commentController->formatComments($comments, true);
-		$msg = "Comments ({$format->numComments}) about the current raiders ({$format->numMains})";
-		$msg = Text::makeBlob($msg, $format->blob);
-		$context->reply($msg);
+		// The comments are still BBML
+		$context->reply(
+			B::window("Comments ({$format->numComments}) about the current raiders ({$format->numMains})")
+				->add($this->markup->importBbml($format->blob))
+				->asDocument()
+		);
 	}
 
 	/** Add a new raid note about a character */
@@ -1203,7 +1143,7 @@ class RaidController extends ModuleInstance {
 		$this->logger->notice('Done removing non-raiding bot members');
 	}
 
-	protected function routeMessage(string $type, string $message): void {
+	protected function routeMessage(string $type, string|Content $message): void {
 		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source('raid', $type));
 		$this->messageHub->handle($rMessage);
@@ -1211,78 +1151,94 @@ class RaidController extends ModuleInstance {
 
 	protected function startNewRaid(CmdContext $context, Raid $raid): void {
 		if (isset($this->raid)) {
-			$context->reply("There's already a raid running.");
+			$context->reply(B::error("There's already a raid running."));
 			return;
 		}
 		$this->startRaid($raid);
 		if ($this->raidAutoAddCreator) {
 			$this->raidMemberController->joinRaid($context->char->name, $context->char->name, $context->source, false);
 		}
-		$this->chatBot->sendTell(
-			Text::makeBlob('Raid Control', $this->getControlInterface($raid)),
-			$context->char->name
-		);
+		$this->chatBot->sendTell($this->controlWindow($raid), $context->char->name);
 	}
 
 	/** @param array<null|Player> $players */
-	protected function reportNotInResult(array $players): string {
-		$blob = "<header2>Players that were warned<end>\n";
+	protected function reportNotInResult(array $players): Content {
 		ksort($players);
 		$charNames = [];
+		$list = B::ul();
 		foreach ($players as $name => $player) {
 			if ($player instanceof Player && isset($player->profession)) {
-				$addLink = Text::makeChatcmd('Add to raid', "/tell <myname> <symbol>raid add {$player->name}");
-				$profIcon = $player->profession->toIcon();
-				$blob .= "<tab>{$profIcon} {$player->name} - {$player->level}/{$player->ai_level} [{$addLink}]\n";
+				$list->addItem(
+					B::img('tdb:GFX_GUI_ICON_PROFESSION_' . $player->profession->toNumber()),
+					" {$player->name} - {$player->level}/{$player->ai_level} [",
+					B::cmd("raid add {$player->name}", 'Add to raid'),
+					']',
+				);
 				$charNames []= $player->name;
 			} else {
-				$addLink = Text::makeChatcmd('Add to raid', "/tell <myname> <symbol>raid add {$name}");
-				$blob .= "<tab>{$name} [{$addLink}]\n";
-				$charNames []= $name;
+				$list->addItem("{$name} [", B::cmd("raid add {$name}", 'Add to raid'), ']');
+				$charNames []= (string)$name;
 			}
 		}
-		$addAllLink = Text::makeChatcmd(
-			'Add all to the raid',
-			'/tell <myname> <symbol>raid add ' . implode(' ', $charNames)
+		$window = B::window('Players not in the raid')->add(
+			B::section('Players that were warned', $list),
+			B::p(B::cmd('raid add ' . implode(' ', $charNames), 'Add all to the raid')),
 		);
-		$blob .= "\n{$addAllLink}";
-		$s = (count($players) === 1) ? '' : 's';
-		$msg = Text::makeBlob(count($players) . " player{$s}", $blob, 'Players not in the raid');
-		$msg = "Sent not in raid warning to {$msg}.";
-		return $msg;
+		return B::format('Sent not in raid warning to {players}.', players: $window->link(B::count(count($players), 'player')));
 	}
 
-	protected function getRaidSummary(Raid $raid): string {
-		$blob  = "<header2>Raid Nr. {$raid->raid_id}<end>\n";
-		$blob .= '<tab>Started:  '.
-			'<highlight>' . Util::date($raid->started) . '<end> '.
-			"by <highlight>{$raid->started_by}<end>\n";
-		if (isset($raid->stopped)) {
-			$blob .= '<tab>Stopped: '.
-				'<highlight>' . Util::date($raid->stopped) . '<end> '.
-				"by <highlight>{$raid->stopped_by}<end>\n";
+	protected function raidSummary(Raid $raid): Content {
+		$points = B::strong('Given per kill');
+		if ($raid->seconds_per_point !== 0) {
+			$points = $this->tickerStatus($raid);
 		}
-		$blob .= "<tab>Description: <highlight>{$raid->description}<end>\n";
+		return B::section(
+			"Raid Nr. {$raid->raid_id}",
+			B::dl()
+				->addField('Started', B::text(B::strong(B::datetime($raid->started)), ' by ', B::strong($raid->started_by)))
+				->addField('Stopped', isset($raid->stopped) ? B::text(B::strong(B::datetime($raid->stopped)), ' by ', B::strong($raid->stopped_by)) : null)
+				->addField('Description', B::strong($this->description($raid)))
+				->addField('Max members', (isset($raid->max_members) && $raid->max_members > 0) ? B::strong($raid->max_members) : null)
+				->addField('Raid points', $points),
+		);
+	}
+
+	/** Has the raid as many raiders as it allows? */
+	private function isFull(Raid $raid): bool {
+		$max = $raid->max_members ?? 0;
+		return $max > 0 && $raid->numActiveRaiders() >= $max;
+	}
+
+	/** The number of raiders, and of allowed raiders if the raid is limited */
+	private function raiderCount(Raid $raid, int $numRaiders): InlineContent {
 		if (isset($raid->max_members) && $raid->max_members > 0) {
-			$blob .= "<tab>Max members: <highlight>{$raid->max_members}<end>\n";
+			return B::text(B::strong($numRaiders), '/', B::strong($raid->max_members));
 		}
-		$blob .= '<tab>Raid points: ';
-		if ($raid->seconds_per_point === 0) {
-			$blob .= "<highlight>Given per kill<end>\n";
-		} else {
-			$blob .= '<highlight>1 point every '.
-				Util::unixtimeToReadable($raid->seconds_per_point).
-				'<end>';
-			if ($raid->ticker_paused) {
-				$blob .= ' (<red>paused<end>)';
-			} else {
-				$blob .= ' (<green>ticking<end>)';
-			}
-			if ($this->raidPointsController->raidTickerRequiresLock && !$raid->locked) {
-				$blob .= ' (<red>not locked<end>)';
-			}
-			$blob .= "\n";
-		}
-		return $blob;
+		return B::strong($numRaiders);
+	}
+
+	/** How many points the ticker gives, and if it gives them right now */
+	private function tickerStatus(Raid $raid): InlineContent {
+		return B::text(
+			B::strong('1 raid point every ', B::duration($raid->seconds_per_point)),
+			' (',
+			$raid->ticker_paused ? B::red('paused') : B::green('ticking'),
+			')',
+			($this->raidPointsController->raidTickerRequiresLock && !$raid->locked)
+				? B::text(' (', B::red('not locked'), ')')
+				: null,
+		);
+	}
+
+	/** One character of a dual-logged player */
+	private static function dualLine(Player $player, bool $inRaid): InlineContent {
+		return B::text(
+			B::strong($player->name),
+			" - {$player->level}/",
+			B::green($player->ai_level),
+			' ',
+			$player->profession?->value,
+			$inRaid ? B::text(' :: ', B::red('in raid')) : null,
+		);
 	}
 }

@@ -4,7 +4,8 @@ namespace Nadybot\Modules\RAID_MODULE;
 
 use function Amp\async;
 
-use AO\Markup\Build as B;
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\ListBuilder;
 
 use Nadybot\Core\{
 	AccessManager,
@@ -18,14 +19,12 @@ use Nadybot\Core\{
 	DB,
 	DBSchema\Audit,
 	Events\ConnectEvent,
-	Markup,
 	ModuleInstance,
 	Modules\ADMIN\AdminController,
 	Modules\ALTS\AltsController,
 	Nadybot,
 	ParamClass\PCharacter,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\AccessLevelProvider,
 	Types\CommandReply,
@@ -107,9 +106,6 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
-
-	#[NCA\Inject]
-	private Markup $markup;
 
 	#[NCA\Inject]
 	private SettingManager $settingManager;
@@ -251,7 +247,10 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 	/** Check if $sender can change $who's raid rank (to $newRank or in general) */
 	public function canChangeRaidRank(string $sender, string $who, ?string $newRank, CommandReply $sendto): bool {
 		if (!$this->checkAccessLevel($sender, $who)) {
-			$sendto->reply("You must have a higher access level than <highlight>{$who}<end> in order to change their access level.");
+			$sendto->reply(B::formatError(
+				'You must have a higher access level than <strong>{who}</strong> in order to change their access level.',
+				who: $who,
+			));
 			return false;
 		}
 		$reqDistance = $this->raidRankPromotionDistance;
@@ -264,7 +263,10 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 		$numNewAccessLevel = $newAccessLevel->toInt();
 		if ($numNewAccessLevel < $numSettableAL || $numOldAccessLevel < $numSettableAL) {
 			$maxSettableAL = AccessLevel::fromInt($numSettableAL);
-			$sendto->reply("You can only change raid ranks up to and including {$maxSettableAL->displayName()}.");
+			$sendto->reply(B::formatError(
+				'You can only change raid ranks up to and including {rank}.',
+				rank: $maxSettableAL->displayName(),
+			));
 			return false;
 		}
 		return true;
@@ -273,7 +275,7 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 	/** @param list<int> $ranks */
 	public function remove(string $who, string $sender, CommandReply $sendto, array $ranks, string $rankName): bool {
 		if (!in_array($this->ranks[$who]->rank ?? null, $ranks, true)) {
-			$sendto->reply("<highlight>{$who}<end> is not {$rankName}.");
+			$sendto->reply(B::formatError('<strong>{who}</strong> is not {rank}.', who: $who, rank: $rankName));
 			return false;
 		}
 
@@ -285,12 +287,14 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 
 		$altInfo = $this->altsController->getAltInfo($who);
 		if ($altInfo->main !== $who) {
-			$msg = "<red>WARNING<end>: {$who} is not a main.  This command did NOT affect {$who}'s access level.";
-			$sendto->reply($msg);
+			$sendto->reply(B::format(
+				"<red>WARNING</red>: {who} is not a main. This command did NOT affect {who}'s access level.",
+				who: $who,
+			));
 		}
 
-		$sendto->reply("<highlight>{$who}<end> has been removed as {$rankName}.");
-		$this->chatBot->sendTell("You have been removed as {$rankName} by <highlight>{$sender}<end>.", $who);
+		$sendto->reply(B::formatSuccess('<strong>{who}</strong> has been removed as {rank}.', who: $who, rank: $rankName));
+		$this->chatBot->sendTell(B::format('You have been removed as {rank} by <strong>{sender}</strong>.', rank: $rankName, sender: $sender), $who);
 		return true;
 	}
 
@@ -305,7 +309,7 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 	): void {
 		$rank ??= 1;
 		if ($rank < 1 || $rank > 3) {
-			$context->reply('The admin rank must be a number between 1 and 3');
+			$context->reply(B::error('The admin rank must be a number between 1 and 3.'));
 			return;
 		}
 		$rankName = $this->settingManager->getString("name_raid_admin_{$rank}")??'';
@@ -337,7 +341,7 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 	): void {
 		$rank ??= 1;
 		if ($rank < 1 || $rank > 3) {
-			$context->reply('The leader rank must be a number between 1 and 3');
+			$context->reply(B::error('The leader rank must be a number between 1 and 3.'));
 			return;
 		}
 		$rankName = $this->settingManager->getString("name_raid_leader_{$rank}")??'';
@@ -362,12 +366,11 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 	#[NCA\HandlesCommand('leaderlist')]
 	public function leaderlistCommand(CmdContext $context, #[Str('all')] ?string $all): void {
 		$showOfflineAlts = isset($all);
-		$adminLines = [];
+		$adminSections = [];
 		if ($this->leadersIncludeAdmins) {
-			$adminLines = $this->adminController->getLeaderList($showOfflineAlts, $this->leadersIncludeSuperAdmins);
+			$adminSections = $this->adminController->getLeaderList($showOfflineAlts, $this->leadersIncludeSuperAdmins);
 		}
 
-		$blob = '';
 		$admins = array_filter(
 			$this->ranks,
 			static function (RaidRank $rank): bool {
@@ -381,43 +384,34 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 			}
 		);
 
-		if (!count($leaders) && !count($admins) && !count($adminLines)) {
-			$context->reply('<myname> has no raid leaders or raid admins.');
+		if (!count($leaders) && !count($admins) && !count($adminSections)) {
+			$context->reply(B::text(B::myname(), ' has no raid leaders or raid admins.'));
 			return;
 		}
 
-		if (count($adminLines)) {
-			// The admin list is markup already, this list is still BBML
-			$blob .= $this->markup->bbml(B::document(...$adminLines))[0] . "\n\n";
-		}
+		$window = B::window(count($adminSections) ? 'All leaders and admins' : 'Raid leaders/admins');
+		$window->add(...$adminSections);
 
 		$raidStats = $this->getRaidsByStarter();
 		if (count($admins)) {
-			$blob .= "<header2>Raid admins<end>\n".
-				$this->renderLeaders(
-					$this->accessManager->checkSingleAccess($context->char->name, AccessLevel::RaidLeader2),
-					$showOfflineAlts,
-					$raidStats,
-					...array_keys($admins)
-				);
+			$window->add(B::section('Raid admins', $this->renderLeaders(
+				$this->accessManager->checkSingleAccess($context->char->name, AccessLevel::RaidLeader2),
+				$showOfflineAlts,
+				$raidStats,
+				...array_keys($admins)
+			)));
 		}
 
 		if (count($leaders)) {
-			$blob .= "<header2>Raid leaders<end>\n".
-				$this->renderLeaders(
-					$this->accessManager->checkSingleAccess($context->char->name, AccessLevel::RaidAdmin2),
-					$showOfflineAlts,
-					$raidStats,
-					...array_keys($leaders)
-				);
+			$window->add(B::section('Raid leaders', $this->renderLeaders(
+				$this->accessManager->checkSingleAccess($context->char->name, AccessLevel::RaidAdmin2),
+				$showOfflineAlts,
+				$raidStats,
+				...array_keys($leaders)
+			)));
 		}
 
-		$title = 'Raid leaders/admins';
-		if (count($adminLines)) {
-			$title = 'All leaders and admins';
-		}
-		$link = Text::makeBlob($title, $blob);
-		$context->reply($link);
+		$context->reply($window->asDocument());
 	}
 
 	/** Move raid rank to new main */
@@ -455,15 +449,15 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 	}
 
 	/** @param Collection<int,RaidStat> $stats */
-	protected function renderLeaders(bool $showStats, bool $showOfflineAlts, Collection $stats, string ...$names): string {
+	protected function renderLeaders(bool $showStats, bool $showOfflineAlts, Collection $stats, string ...$names): Content {
 		$numRaidsRecently = null;
 		sort($names);
-		$output = [];
+		$list = B::ul();
 
 		/** @var Collection<string,Collection<int,RaidStat>> */
 		$raids = $stats->groupByString('starter_main');
 		foreach ($names as $who) {
-			$line = "<tab>{$who}" . $this->getOnlineStatus($who);
+			$raidsStarted = null;
 			if ($showStats) {
 				$myRaids = $raids->get($who, new Collection());
 				$numRaids = $myRaids->count();
@@ -471,31 +465,29 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 				if ($recentlyDuration > 0) {
 					$numRaidsRecently = $myRaids->where('started', '>', time() - $recentlyDuration)->count();
 				}
-				$line .= " (Raids started: {$numRaids}";
-				if (isset($numRaidsRecently)) {
-					$line .= " / {$numRaidsRecently}";
-				}
-				$line .= ')';
+				$raidsStarted = " (Raids started: {$numRaids}" . (isset($numRaidsRecently) ? " / {$numRaidsRecently}" : '') . ')';
 			}
-			$line .= "\n".
-				$this->getAltLeaderInfo($who, $showOfflineAlts);
-			$output []= $line;
+			$list->addItem(
+				B::format('{who} ({status}){raids}', who: $who, status: $this->getOnlineStatus($who), raids: $raidsStarted),
+				$this->getAltLeaderInfo($who, $showOfflineAlts),
+			);
 		}
-		return implode('', $output) . "\n";
+		return $list;
 	}
 
 	private function add(string $who, string $sender, CommandReply $sendto, int $rank, string $rankName, string $alName): bool {
 		if (null === $this->chatBot->getUid($who)) {
-			$sendto->reply("Character <highlight>{$who}<end> does not exist.");
+			$sendto->reply(B::formatError('Character <kbd>{who}</kbd> does not exist.', who: $who));
 			return false;
 		}
 
 		if ($this->checkExisting($who, $rank)) {
-			$sendto->reply(
-				"<highlight>{$who}<end> is already {$rankName}. ".
-				'To promote/demote to a different rank, add the '.
-				'rank number (1, 2 or 3) to the command.'
-			);
+			$sendto->reply(B::formatError(
+				'<strong>{who}</strong> is already {rank}. To promote/demote to a different rank, '.
+				'add the rank number (1, 2 or 3) to the command.',
+				who: $who,
+				rank: $rankName,
+			));
 			return false;
 		}
 
@@ -505,53 +497,57 @@ class RaidRankController extends ModuleInstance implements AccessLevelProvider {
 
 		$altInfo = $this->altsController->getAltInfo($who);
 		if ($altInfo->main !== $who) {
-			$msg = "<red>WARNING<end>: {$who} is not a main. This command did NOT affect {$who}'s access level and no action was performed.";
-			$sendto->reply($msg);
+			$sendto->reply(B::formatError(
+				"<red>WARNING</red>: {who} is not a main. This command did NOT affect {who}'s access level and no action was performed.",
+				who: $who,
+			));
 			return false;
 		}
 
 		$action = $this->addToLists($who, $sender, $rank);
 
-		$sendto->reply(
-			"<highlight>{$who}<end> has been <highlight>{$action}<end> ".
-			"to {$rankName}."
-		);
+		$sendto->reply(B::formatSuccess(
+			'<strong>{who}</strong> has been <strong>{action}</strong> to {rank}.',
+			who: $who,
+			action: $action,
+			rank: $rankName,
+		));
 		$this->chatBot->sendTell(
-			"You have been <highlight>{$action}<end> to {$rankName} ".
-			"by <highlight>{$sender}<end>.",
+			B::format(
+				'You have been <strong>{action}</strong> to {rank} by <strong>{sender}</strong>.',
+				action: $action,
+				rank: $rankName,
+				sender: $sender,
+			),
 			$who
 		);
 		return true;
 	}
 
-	/**
-	 * Get the string of the online status
-	 *
-	 * @param string $who Name of the character
-	 *
-	 * @return string " (<on>online<end>)" and so on
-	 */
-	private function getOnlineStatus(string $who): string {
+	/** If $who is online, and in the private channel */
+	private function getOnlineStatus(string $who): InlineContent {
 		if ($this->buddylistManager->isOnline($who) === true && $this->chatBot->inChatlist($who)) {
-			return ' (<on>Online and in chat<end>)';
+			return B::on('Online and in chat');
 		} elseif ($this->buddylistManager->isOnline($who)) {
-			return ' (<on>Online<end>)';
+			return B::on('Online');
 		}
-		return ' (<off>Offline<end>)';
+		return B::off('Offline');
 	}
 
-	private function getAltLeaderInfo(string $who, bool $showOfflineAlts): string {
-		$blob = '';
+	private function getAltLeaderInfo(string $who, bool $showOfflineAlts): ?ListBuilder {
 		$altInfo = $this->altsController->getAltInfo($who);
-		if ($altInfo->main === $who) {
-			$alts = $altInfo->getAllValidatedAlts();
-			sort($alts);
-			foreach ($alts as $alt) {
-				if ($showOfflineAlts || $this->buddylistManager->isOnline($alt) === true) {
-					$blob .= "<tab><tab>{$alt}" . $this->getOnlineStatus($alt) . "\n";
-				}
+		if ($altInfo->main !== $who) {
+			return null;
+		}
+		$alts = $altInfo->getAllValidatedAlts();
+		sort($alts);
+		$list = null;
+		foreach ($alts as $alt) {
+			if ($showOfflineAlts || $this->buddylistManager->isOnline($alt) === true) {
+				$list ??= B::ul();
+				$list->addItem(B::format('{alt} ({status})', alt: $alt, status: $this->getOnlineStatus($alt)));
 			}
 		}
-		return $blob;
+		return $list;
 	}
 }
