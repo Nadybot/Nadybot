@@ -329,7 +329,7 @@ class AuctionController extends ModuleInstance {
 			$lastAuction->winner,
 			$giveBack,
 			true,
-			'Refund for ' . $lastAuction->item,
+			"Refund for {$lastAuction->item}",
 			$context->char->name,
 			$raid
 		);
@@ -505,10 +505,9 @@ class AuctionController extends ModuleInstance {
 		return $table;
 	}
 
-	/** An auctioned item as it is stored: BBML, usually with item links */
+	/** An auctioned item as it is stored, usually with item links */
 	public function auctionItem(string $item): InlineContent {
-		$item = Safe::pregReplace('|"(itemref://\d+/\d+/\d+)"|', '$1', $item);
-		return $this->markup->inlineBbml($item) ?? B::text(strip_tags($item));
+		return StoredText::display($this->markup, $item);
 	}
 
 	/**
@@ -618,7 +617,7 @@ class AuctionController extends ModuleInstance {
 				$auction->top_bidder,
 				$auction->bid * -1,
 				true,
-				$auction->item->toString(),
+				$auction->item->toAoXml(),
 				$sender ?? $this->config->main->character,
 				$this->raidController->raid ?? null
 			);
@@ -709,12 +708,10 @@ class AuctionController extends ModuleInstance {
 	#[NCA\HandlesEvent]
 	public function announceAuctionWinner(AuctionEndEvent $event): void {
 		if ($event->auction->top_bidder === null) {
-			$item = $event->auction->item->item;
 			$msg = $this->markup->renderTemplate(
 				$this->unauctionedItemMessage,
 				TemplateFormat::AoXml,
-				// The item is BBML, usually an item link
-				['item' => $this->markup->inlineBbml($item) ?? B::text(strip_tags($item))]
+				['item' => $event->auction->item->display()]
 			);
 			$this->routeMessage('end', $msg);
 			return;
@@ -777,7 +774,7 @@ class AuctionController extends ModuleInstance {
 	/** Record a finished auction into the database so that it can be searched later on */
 	protected function recordAuctionInDB(Auction $auction): bool {
 		return $this->db->insert(new DBAuction(
-			item: $auction->item->toString(),
+			item: $auction->item->toAoXml(),
 			auctioneer: $auction->auctioneer,
 			cost: $auction->bid,
 			winner: $auction->top_bidder,

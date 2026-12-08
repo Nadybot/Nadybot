@@ -198,6 +198,8 @@ class RaidPointsController extends ModuleInstance {
 	/**
 	 * Modify $player's raid points by $delta, logging reason, etc.
 	 *
+	 * @param string $reason The reason to log, as AoXML
+	 *
 	 * @return string The name of the character (main) receiving the points
 	 *
 	 * @throws Exception on error
@@ -249,6 +251,8 @@ class RaidPointsController extends ModuleInstance {
 
 	/**
 	 * Give everyone in the raid $raid $delta points, authorized by $sender
+	 *
+	 * @param ?string $reason The reason to log, as AoXML
 	 *
 	 * @return int Number of players receiving points
 	 */
@@ -308,7 +312,7 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::error('You are not allowed to give raid rewards this high.'));
 			return;
 		}
-		$this->giveRaidReward($context, $points, $reason);
+		$this->giveRaidReward($context, $points, isset($reason) ? StoredText::fromAoml($reason) : null);
 	}
 
 	/** Reward everyone in the raid a pre-defined reward for &lt;mob&gt; */
@@ -344,7 +348,7 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::error('You are not allowed to give raid punishments this high.'));
 			return;
 		}
-		$this->raidPunish($context, $points, $reason);
+		$this->raidPunish($context, $points, isset($reason) ? StoredText::fromAoml($reason) : null);
 	}
 
 	/** Remove accidentally given raidpoints for a pre-defined reward for &lt;mob&gt; */
@@ -506,9 +510,9 @@ class RaidPointsController extends ModuleInstance {
 		return $table;
 	}
 
-	/** The reason of a points log entry, which may have item links in BBML */
+	/** The reason of a points log entry, which may have item links */
 	public function reason(string $reason): InlineContent {
-		return $this->markup->inlineBbml($reason) ?? B::text(strip_tags($reason));
+		return StoredText::display($this->markup, $reason);
 	}
 
 	/** See &lt;char&gt;'s raid points */
@@ -560,6 +564,7 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::error('Please give a more detailed description.'));
 			return;
 		}
+		$reason = StoredText::fromAoml($reason);
 		$raid = $this->raidController->raid ?? null;
 		$this->modifyRaidPoints($receiver, $points, true, $reason, $context->char->name, $raid);
 		$this->routeMessage('points-modified', B::format(
@@ -616,6 +621,7 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::error('Please give a more detailed description.'));
 			return;
 		}
+		$reason = StoredText::fromAoml($reason);
 		$raid = $this->raidController->raid ?? null;
 		$this->modifyRaidPoints($receiver, -1 * $points, true, $reason, $context->char->name, $raid);
 		$this->routeMessage('points-modified', B::format(
@@ -721,7 +727,7 @@ class RaidPointsController extends ModuleInstance {
 		$reward = new RaidReward(
 			name: $name,
 			points: $points,
-			reason: $reason,
+			reason: StoredText::fromAoml($reason),
 		);
 		if (strlen($reward->name) > 20) {
 			$context->reply(B::error('The name of the reward is too long. Maximum is 20 characters.'));
@@ -783,7 +789,7 @@ class RaidPointsController extends ModuleInstance {
 		}
 		$reward->name = $name;
 		$reward->points = $points;
-		$reward->reason = $reason ?? $reward->reason;
+		$reward->reason = isset($reason) ? StoredText::fromAoml($reason) : $reward->reason;
 		if (strlen($reward->name) > 20) {
 			$context->reply(B::error('The name of the reward is too long. Maximum is 20 characters.'));
 			return;

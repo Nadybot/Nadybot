@@ -37,7 +37,7 @@ class AuctionExporter extends ModuleInstance implements ExporterInterface, Impor
 		$result = [];
 		foreach ($auctions as $auction) {
 			$auctionObj = new ExportAuction(
-				item: $auction->item,
+				item: StoredText::toBbml($auction->item),
 				startedBy: new ExportCharacter(name: $auction->auctioneer),
 				timeEnd: $auction->end,
 				reimbursed: $auction->reimbursed,
@@ -67,7 +67,7 @@ class AuctionExporter extends ModuleInstance implements ExporterInterface, Impor
 					throw new InvalidArgumentException('AuctionExporter::import() was called with wrong format for data');
 				}
 				$db->insert(new DBAuction(
-					item: $auction->item,
+					item: StoredText::fromBbml($auction->item),
 					auctioneer: $auction->startedBy?->tryGetName() ?? $this->config->main->character,
 					cost: (0 !== ($auction->cost ?? 0)) ? (int)round($auction->cost??0, 0) : null,
 					winner: $auction->winner?->tryGetName(),

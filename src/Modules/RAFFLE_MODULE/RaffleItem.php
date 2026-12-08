@@ -3,6 +3,8 @@
 namespace Nadybot\Modules\RAFFLE_MODULE;
 
 use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
+use AO\Markup\Export\AoXmlSerializer;
 use Nadybot\Core\{Registry, Safe};
 use Nadybot\Modules\ITEMS_MODULE\ItemsController;
 use Nadybot\Modules\SPIRITS_MODULE\SpiritsController;
@@ -63,42 +65,10 @@ class RaffleItem {
 		return false;
 	}
 
-	public function toString(): string {
-		$item = $this->item;
-		if (count($matches = Safe::pregMatchAll("/itemref:\/\/(\d+)\/(\d+)\/(\d+)/", $item)) > 0) {
-			for ($i = 0; $i < count($matches[0]); $i++) {
-				$ql = null;
-				if ($matches[1][$i] !== $matches[2][$i]) {
-					$ql = $matches[3][$i];
-				} else {
-					$items = Registry::getInstance(ItemsController::class);
-					$spirits = Registry::getInstance(SpiritsController::class);
-
-					$hasItemGroup = $items->hasItemGroup((int)$matches[1][$i]);
-					if ($hasItemGroup) {
-						$ql = $matches[3][$i];
-					} elseif (str_contains($this->item, 'Unit Aban')
-						|| str_contains($this->item, 'Unit Beta')
-						|| str_contains($this->item, 'Unit Alpha')
-					) {
-						$ql = $matches[3][$i];
-					} elseif (str_contains($this->item, 'Spirit')) {
-						$isSpirit = $spirits->isSpirit((int)$matches[1][$i]);
-						if ($isSpirit) {
-							$ql = $matches[3][$i];
-						}
-					}
-				}
-				if (isset($ql)) {
-					/** @var string */
-					$item = Safe::pregReplace('/(<a [^>]*?'.preg_quote($matches[0][$i], '/')."\E.*?>)/", "QL{$ql} $1", $item);
-				}
-			}
-		}
-		if ($this->amount <= 1) {
-			return $item;
-		}
-		return $this->amount . 'x ' . $item;
+	/** The item as AoXML to store: `10x ` and every item link with its QL where it's not clear from the name */
+	public function toAoXml(): string {
+		$context = new RenderContext(new ArrayPlaceholderProvider([]));
+		return trim((new AoXmlSerializer())->export(B::document($this->display()), $context));
 	}
 
 	/**
@@ -113,21 +83,27 @@ class RaffleItem {
 			$item
 		);
 		$parts = [];
-		foreach ($anchors[0] as $i => [$anchor, $offset]) {
+		// Without any item link, there are no matches at all
+		foreach ($anchors[0] ?? [] as $i => [$anchor, $offset]) {
 			if ($offset > $pos) {
-				$parts []= substr($item, $pos, $offset - $pos);
+				$parts []= self::decode(substr($item, $pos, $offset - $pos));
 			}
 			$parts []= self::displayFromIds(
 				(int)$anchors[1][$i][0],
 				(int)$anchors[2][$i][0],
 				(int)$anchors[3][$i][0],
-				$anchors[4][$i][0],
+				self::decode($anchors[4][$i][0]),
 			);
 			$pos = $offset + strlen($anchor);
 		}
 		if (strlen($rest = substr($item, $pos))) {
-			$parts []= $rest;
+			$parts []= self::decode($rest);
 		}
 		return $parts;
+	}
+
+	/** The text of AOML the game client sent, which escapes "<", ">" and "&" as entities */
+	private static function decode(string $aoml): string {
+		return html_entity_decode($aoml, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
 	}
 }

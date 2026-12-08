@@ -260,7 +260,7 @@ class RaidController extends ModuleInstance {
 
 	/** The raid's description, which raid leaders may have pasted item links into */
 	public function description(Raid $raid): InlineContent {
-		return $this->markup->inlineBbml($raid->description) ?? B::text(strip_tags($raid->description));
+		return StoredText::display($this->markup, $raid->description);
 	}
 
 	/** The line announcing the running raid, with $join to show while it can be joined */
@@ -367,7 +367,7 @@ class RaidController extends ModuleInstance {
 		$raid = new Raid(
 			started_by: $context->char->name,
 			max_members: $maxMembers,
-			description: $description,
+			description: StoredText::fromAoml($description),
 			announce_interval: $this->raidAnnouncement ? $this->raidAnnouncementInterval : 0,
 			seconds_per_point: ($this->raidPointsForTime) ? $this->raidPointsInterval : 0,
 			ticker_paused: $this->raidTickerStartPaused,
@@ -384,7 +384,7 @@ class RaidController extends ModuleInstance {
 	): void {
 		$raid = new Raid(
 			started_by: $context->char->name,
-			description: $description,
+			description: StoredText::fromAoml($description),
 			announce_interval: $this->raidAnnouncement ? $this->raidAnnouncementInterval : 0,
 			seconds_per_point: ($this->raidPointsForTime) ? $this->raidPointsInterval : 0,
 			ticker_paused: $this->raidTickerStartPaused,
@@ -417,7 +417,7 @@ class RaidController extends ModuleInstance {
 			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
-		$raid->description = $description;
+		$raid->description = StoredText::fromAoml($description);
 		$this->logRaidChanges($raid);
 		$context->reply(B::success('Raid description changed.'));
 		$event = new RaidChangeEvent(

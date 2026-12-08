@@ -138,9 +138,9 @@ three are true.
       (the leader list follows ADMIN's `getLeaderList()` and takes its sections as they
       are), rewards a section each with a `<dl>`. `joinRaid()`/`leaveRaid()` return content.
       Auction borders and the winner layouts are raw colours (`B::color()` for the pink and
-      rainbow lines) and start with a line break (chat prefix rule). Stored strings stay as
-      they are: raid descriptions, auctioned items (`DBAuction::$item`) and points log
-      reasons are BBML (pasted item links) and go through `Markup::inlineBbml()`; the
+      rainbow lines) and start with a line break (chat prefix rule). Raid descriptions,
+      auctioned items (`DBAuction::$item`, from `RaffleItem::toAoXml()`) and points log and
+      reward reasons are stored as AoXML (see decision, `StoredText`); the
       comments of COMMENT_MODULE are still BBML and imported. The `raid` news tile returns
       `Content` (its `example:` stays BBML, parked with the other examples). Fixed on the
       way: `!raidblock` went on after "doesn't exist", "was removed to the raid", "haven't
@@ -163,6 +163,14 @@ _Seed entries as: module — reason — what would unblock it._
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
+
+- 2026-12-08 (RAID) — What users type and the bot stores (raid descriptions, auctioned
+  items, points log and reward reasons) is stored as AoXML, like the timer alerts: the
+  game client sends AOML (`<`, `>` and `&` as entities, pasted items as `itemref://`
+  links), `StoredText::fromAoml()` imports it at the command, `StoredText::display()`
+  shows it. The migration `MigrateStoredTextToAoXml` converts the stored BBML; the
+  exporters convert to BBML on export and from BBML on import. Item links in reasons
+  stay, so reasons are not forced to plain text.
 
 - 2026-12-07 (TIMERS) — Timer alerts (`Alert::$message`) are AoXML: producers write
   `Markup::aoxml($content)`, consumers read `Markup::parse($alert->message)`. Stored BBML

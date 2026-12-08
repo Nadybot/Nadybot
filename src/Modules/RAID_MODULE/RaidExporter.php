@@ -44,7 +44,7 @@ class RaidExporter extends ModuleInstance implements ExporterInterface, Importer
 			$raids[$raid->raid_id->toString()] ??= new ExportRaid(
 				raidId: $raid->raid_id->toString(),
 				time: $raid->time,
-				raidDescription: $raid->description,
+				raidDescription: isset($raid->description) ? StoredText::toBbml($raid->description) : null,
 				raidLocked: $raid->locked,
 				raidAnnounceInterval: $raid->announce_interval,
 				raiders: [],
@@ -55,7 +55,7 @@ class RaidExporter extends ModuleInstance implements ExporterInterface, Importer
 			}
 			$raids[$raid->raid_id->toString()]->history []= new ExportRaidState(
 				time: $raid->time,
-				raidDescription: $raid->description,
+				raidDescription: isset($raid->description) ? StoredText::toBbml($raid->description) : null,
 				raidLocked: $raid->locked,
 				raidAnnounceInterval: $raid->announce_interval,
 				raidSecondsPerPoint: ($raid->seconds_per_point === 0) ? null : $raid->seconds_per_point,
@@ -123,7 +123,7 @@ class RaidExporter extends ModuleInstance implements ExporterInterface, Importer
 			started_by: $this->config->main->character,
 			stopped: isset($lastEntry) ? $lastEntry->time : $raid->time ?? time(),
 			stopped_by: $this->config->main->character,
-			description: $raid->raidDescription ?? 'No description',
+			description: StoredText::fromBbml($raid->raidDescription ?? 'No description'),
 			seconds_per_point: $raid->raidSecondsPerPoint ?? 0,
 			announce_interval: $raid->raidAnnounceInterval ?? $this->settingManager->getInt('raid_announcement_interval') ?? 0,
 			locked: $raid->raidLocked ?? false,
@@ -153,7 +153,7 @@ class RaidExporter extends ModuleInstance implements ExporterInterface, Importer
 		foreach ($history as $state) {
 			$historyEntry->time = $state->time ?? time();
 			if (isset($state->raidDescription)) {
-				$historyEntry->description = $state->raidDescription;
+				$historyEntry->description = StoredText::fromBbml($state->raidDescription);
 			}
 			if (isset($state->raidLocked)) {
 				$historyEntry->locked = $state->raidLocked;

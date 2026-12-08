@@ -129,6 +129,12 @@ groups:
       - command: raid
         name: Check we have 0 raiders again
         expect: Current raid.*Description.*test.*Raiders.*0.*Status.*open
+      - command: raid descr Tara &amp; Pande &lt;3 <a href="itemref://246660/246661/250">Belt Component Platform</a>
+        name: Change the description to text with entities and an item
+        expect: Raid description changed
+      - command: raid
+        name: Check the description keeps its text and the item
+        expect: 'Description.*Tara &amp; Pande &lt;3 <item id="246660/246661" ql="250">Belt Component Platform</item>'
       - command: raid stop
         name: Stop the raid
         capture: aopriv
@@ -212,6 +218,17 @@ groups:
         expect:
           - '1.*Regolus.*won piece of junk'
           - '-.*nobody.*won piece of junk'
+      - command: bid start 2x <a href="itemref://246660/246661/250">Tara &amp; Pande</a>
+        name: Auction off two items with an entity in their name
+        capture: aopriv
+        expect-captured: <superadmin>.*started an auction for.*2x QL250.*Tara &amp; Pande
+      - command: bid end
+        name: End the auction, no one wants them
+        capture: aopriv
+        expect-captured: No one placed any bids
+      - command: bid history
+        name: Check the auction is recorded with its item
+        expect: 'nobody.*won 2x QL250 <item id="246660/246661" ql="250">Tara &amp; Pande</item>'
       - command: points regolus
         name: Check the dummy got no points anymore
         expect: '0.*raid points'
