@@ -24,7 +24,7 @@ class PItem extends Base implements AOItem {
 	/** The QL of the item */
 	public int $ql;
 
-	/** The name of the item, as given in the chat */
+	/** The name of the item, as given in the chat, as plain text */
 	public string $name;
 	protected static string $regExp = "(?:<|&lt;)a href=(?:&#39;|'|\x22)?itemref://\d+/\d+/\d+(?:&#39;|'|\x22)?(?:>|&gt;).+?(<|&lt;)/a(>|&gt;)";
 	protected string $value;
@@ -37,7 +37,7 @@ class PItem extends Base implements AOItem {
 		$this->lowID = (int)$matches[1];
 		$this->highID = (int)$matches[2];
 		$this->ql = (int)$matches[3];
-		$this->name = $matches[4];
+		$this->name = html_entity_decode($matches[4], \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
 	}
 
 	public function __invoke(): string {
@@ -70,7 +70,7 @@ class PItem extends Base implements AOItem {
 
 	public function getLink(?int $ql=null, ?string $text=null): string {
 		$ql ??= $this->getQL();
-		$text ??= $this->getName();
+		$text ??= htmlspecialchars($this->getName(), \ENT_NOQUOTES);
 		return "<a href='itemref://{$this->getLowID()}/{$this->getHighID()}/{$ql}'>{$text}</a>";
 	}
 

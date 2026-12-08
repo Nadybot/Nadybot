@@ -1,7 +1,7 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (NOTES_MODULE finished; COMMENT_MODULE with the raid comments
-earlier, and a new scan of the modules that still emit BBML, see "Not started")_
+_Last updated: 2026-12-08 (BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
+raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
 DISC, ITEMS, WHOIS, PACKAGE, PRIVATE_CHANNEL converted in rounds). The "In progress"
@@ -165,6 +165,13 @@ three are true.
       each; the news tile returns `Content` (its `example:` stays BBML). Tests
       `format: aoxml`, 36/36, unit tests for the note formats, reminder formats, links and
       org notes.
+- [x] BESTQL_MODULE — the breakpoints are a table like the help's example (QL right-aligned,
+      the pasted item at that QL in its own column); the calculation moved into
+      `BestQLController::bestQL()`, which returns the reply and is unit-tested. Fixed on the
+      way: `PItem` kept the client's entities in the item name (`Miy&#39;s` showed as
+      `Miy&amp;#39;s` in item links), it is plain text now and `getLink()` escapes it; the
+      YAML's last test was glued to the one before by a missing line break and never ran.
+      Tests `format: aoxml`, 13/13.
 
 ## In progress
 
@@ -190,8 +197,7 @@ them for modules listed as done above, which are not repeated here._
       CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
       WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20),
       TRADEBOT_MODULE (19; also the comments link), WHEREIS_MODULE (14),
-      WHATLOCKS_MODULE (11), WHOMPAH_MODULE (9), EXPORT_MODULE (8), SPIRITS_MODULE (8),
-      BESTQL_MODULE (6)
+      WHATLOCKS_MODULE (11), WHOMPAH_MODULE (9), EXPORT_MODULE (8), SPIRITS_MODULE (8)
 - [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML
       converters, parked, see the core notes), news tile examples of ALTS and others
 

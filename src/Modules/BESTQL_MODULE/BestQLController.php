@@ -2,13 +2,14 @@
 
 namespace Nadybot\Modules\BESTQL_MODULE;
 
+use AO\Markup\{Build as B, Content};
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
 	ParamClass\PItem,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -116,16 +117,22 @@ class BestQLController extends ModuleInstance {
 		#[NCA\Parameter\Regexp('[0-9 ]+')] string $specs,
 		?PItem $pastedItem
 	): void {
-		/** @var array<int,int> */
-		$itemSpecs = [];
-		$specPairs = Safe::pregSplit('/\s+/', $specs);
+		$context->reply($this->bestQL(Safe::pregSplit('/\s+/', trim($specs)), $pastedItem));
+	}
 
+	/**
+	 * The breakpoints of an item, or its highest QL for an attribute value
+	 *
+	 * @param list<string> $specPairs QL and value pairs, optionally followed by the attribute value
+	 * @param ?PItem       $item      The item to link at each breakpoint
+	 */
+	public function bestQL(array $specPairs, ?PItem $item=null): Content {
 		if (count($specPairs) < 4) {
-			$msg = 'You have to provide at least 2 bonuses at 2 different QLs.';
-			$context->reply($msg);
-			return;
+			return B::error('You have to provide at least 2 bonuses at 2 different QLs.');
 		}
 
+		/** @var array<int,int> */
+		$itemSpecs = [];
 		for ($i = 1; $i < count($specPairs); $i += 2) {
 			$itemSpecs[(int)$specPairs[$i-1]] = (int)$specPairs[$i];
 		}
@@ -134,55 +141,58 @@ class BestQLController extends ModuleInstance {
 
 		ksort($itemSpecs);
 
-		$msg = "<header2>Breakpoints<end>\n";
+		$findHighestQL = (count($specPairs) % 2) === 1;
+		$table = B::table();
 		$numFoundItems = 0;
 		$oldRequirement = 0;
-		$maxAttribute = $specPairs[count($specPairs)-1];
+		$maxAttribute = (int)$specPairs[count($specPairs)-1];
 		$oldValue = null;
 		$minQL = min(array_keys($itemSpecs));
 		$maxQL = max(array_keys($itemSpecs));
 		for ($searchedQL = $minQL; $searchedQL <= $maxQL; $searchedQL++) {
 			$value = $this->calcStatFromQL($itemSpecs, $searchedQL);
 			if ($value === null) {
-				$msg = 'I was unable to find any breakpoints for the given stats.';
-				$context->reply($msg);
-				return;
+				return B::error('I was unable to find any breakpoints for the given stats.');
 			}
 			$value = (int)round($value);
-			if (count($specPairs) % 2) {
+			if ($findHighestQL) {
 				if ($value > $maxAttribute) {
 					if ($searchedQL === 1) {
-						$msg = 'Your stats are too low to equip any QL of this item.';
-					} else {
-						$msg = 'The highest QL is <highlight>'.($searchedQL-1)."<end> with a requirement of <highlight>{$oldRequirement}<end>. QL {$searchedQL} already requires {$value}.";
+						return B::text('Your stats are too low to equip any QL of this item.');
 					}
-					$context->reply($msg);
-					return;
+					return B::format(
+						'The highest QL is <strong>{ql}</strong> with a requirement of <strong>{requirement}</strong>. '.
+							'QL {next} already requires {nextRequirement}.',
+						ql: $searchedQL - 1,
+						requirement: $oldRequirement,
+						next: $searchedQL,
+						nextRequirement: $value,
+					);
 				}
 				$oldRequirement = $value;
 			} elseif ($oldValue !== $value) {
-				$msg .= sprintf(
-					'<tab>QL %s has stat <highlight>%d<end>.',
-					Text::alignNumber($searchedQL, 3, 'highlight'),
-					$value
-				);
-				if ($pastedItem) {
-					$msg .= ' ' . $pastedItem->getLink(ql: $searchedQL);
+				$cells = ['QL', B::td(B::strong($searchedQL), align: Align::Right), B::text('has stat ', B::strong($value), '.')];
+				if (isset($item)) {
+					$cells []= $item->itemLink($searchedQL);
 				}
-				$msg .= "\n";
+				$table->addRow(...$cells);
 				$numFoundItems++;
 				$oldValue = $value;
 			}
 		}
-		if (count($specPairs) % 2) {
-			$maxQL = max(array_keys($itemSpecs));
-			$msg = "The highest QL is <highlight>{$maxQL}<end> with a requirement of <highlight>{$itemSpecs[$maxQL]}<end>.";
-			$context->reply($msg);
-			return;
+		if ($findHighestQL) {
+			return B::format(
+				'The highest QL is <strong>{ql}</strong> with a requirement of <strong>{requirement}</strong>.',
+				ql: $maxQL,
+				requirement: $itemSpecs[$maxQL],
+			);
 		}
 
-		$blob = Text::makeBlob('breakpoints', $msg, 'Calculated breakpoints for your item');
-		$msg = "Found <highlight>{$numFoundItems}<end> {$blob} with different stats.";
-		$context->reply($msg);
+		$window = B::window('Calculated breakpoints for your item')->add(B::section('Breakpoints', $table));
+		return B::format(
+			'Found <strong>{count}</strong> {breakpoints} with different stats.',
+			count: $numFoundItems,
+			breakpoints: $window->link('breakpoints'),
+		);
 	}
 }
