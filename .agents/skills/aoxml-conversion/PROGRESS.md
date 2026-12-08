@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
+_Last updated: 2026-12-08 (WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
 raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
 
 **Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
@@ -187,6 +187,20 @@ three are true.
       padding; `prettyDuration()` became `shortDuration()`, which only drops the leading
       zero units. The skill choice is a window with a `<ul>` of commands. Tests
       `format: aoxml`, 5/5, unit tests for the durations and the choice.
+- [x] WHEREIS_MODULE — every place is a section (`WhereisController::renderNpc()`, shared
+      with the location windows of `!spawntime`) with `<pagebreak/>` between them;
+      `Whereis::toWaypoint()` returns a `<waypoint>`, `hasLocation()` replaces the repeated
+      coordinate check. Spawn times are a `<ul>`, `spawnTime()` replaces the regex cleanup of
+      the formatted time. Tests `format: aoxml`, 7/7, unit tests for the time, the waypoint
+      and the section.
+- [x] EXPORT_MODULE — only one-liners: errors and confirmations with the file as `<strong>`,
+      typed access levels as `<kbd>`. No module tests (they would export/import the test bot).
+- [x] TRADEBOT_MODULE — the colour list is a section per tradebot with a table, the colour
+      picker a `<ul>` like the colour setting's. The messages of other tradebots stay
+      foreign AOML (`importExternal()`); our own parts are added to the imported document
+      (`B::prepend()` for "Received message from Tradebot", `B::append()` for the comments
+      link), so `TradebotMsgEvent::$message` no longer carries the comments link. Fixed:
+      the colour list only showed the last tradebot. Tests `format: aoxml`, 13/13.
 
 ## In progress
 
@@ -210,9 +224,9 @@ them for modules listed as done above, which are not repeated here._
       ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
       ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33), MOB_MODULE (31),
       CITY_MODULE (28; its wave timers already store AoXML), GUIDE_MODULE (27),
-      WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20),
-      TRADEBOT_MODULE (19; also the comments link), WHEREIS_MODULE (14),
-      EXPORT_MODULE (8)
+      WEBSERVER_MODULE (24), LEVEL_MODULE (22), QUOTE_MODULE (20), WEATHER_MODULE (20)
+- [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and the
+      `<header2>` blob of `GasInfo`
 - [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML
       converters, parked, see the core notes), news tile examples of ALTS and others
 

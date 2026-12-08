@@ -2,19 +2,15 @@
 
 namespace Nadybot\Modules\WHEREIS_MODULE;
 
-use DateTimeZone;
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Collection,
 	DB,
 	ModuleInstance,
-	Safe,
-	Text,
 	Types\AccessLevel,
-	Types\Playfield,
 };
-use Safe\DateTimeImmutable;
 
 /**
  * @author Nadyita (RK5) <nadyita@hodorraid.org>
@@ -41,18 +37,14 @@ class SpawntimeController extends ModuleInstance {
 		$this->db->loadCSVFile($this->moduleName, __DIR__ . '/spawntime.csv');
 	}
 
-	public function getLocationBlob(Spawntime $spawntime): string {
-		$blob = '';
+	/** A link to a window with every place the mob spawns at */
+	public function getLocationsLink(Spawntime $spawntime): InlineContent {
+		$title = 'locations (' . $spawntime->coordinates->count() . ')';
+		$window = B::window($title);
 		foreach ($spawntime->coordinates as $row) {
-			$blob .= "<header2>{$row->name}<end>\n".
-				"{$row->answer}";
-			if ($row->playfield !== Playfield::Unknown && $row->xcoord !== 0 && $row->ycoord !== 0) {
-				$blob .= ' [' . $row->toWaypoint() . ']';
-			}
-			$blob .= "\n\n";
+			$window->add(WhereisController::renderNpc($row));
 		}
-		$msg = Text::makeBlob('locations (' . count($spawntime->coordinates).')', $blob);
-		return $msg;
+		return $window->link($title);
 	}
 
 	/** List all spawn times */
@@ -60,13 +52,11 @@ class SpawntimeController extends ModuleInstance {
 	public function spawntimeListCommand(CmdContext $context): void {
 		$spawnTimes = $this->db->table(Spawntime::getTable())->asObj(Spawntime::class);
 		if ($spawnTimes->isEmpty()) {
-			$msg = 'There are currently no spawntimes in the database.';
-			$context->reply($msg);
+			$context->reply(B::text('There are currently no spawntimes in the database.'));
 			return;
 		}
-		$timeLines = $this->spawntimesToLines($spawnTimes);
-		$msg = Text::makeBlob('All known spawntimes', $timeLines->join("\n"));
-		$context->reply($msg);
+		$window = B::window('All known spawntimes')->add($this->spawntimesToList($spawnTimes));
+		$context->reply($window->asDocument());
 	}
 
 	/** Search for spawn times */
@@ -78,41 +68,44 @@ class SpawntimeController extends ModuleInstance {
 		$this->db->addWhereFromParams($query, $tokens, 'placeholder', 'or');
 		$this->db->addWhereFromParams($query, $tokens, 'alias', 'or');
 		$spawnTimes = $query->asObj(Spawntime::class);
-		if ($spawnTimes->isEmpty()) {
-			$msg = "No spawntime matching <highlight>{$search}<end>.";
-			$context->reply($msg);
+		$count = $spawnTimes->count();
+		if ($count === 0) {
+			$context->reply(B::formatError('No spawntime matching <kbd>{search}</kbd>.', search: $search));
 			return;
 		}
-		$timeLines = $this->spawntimesToLines($spawnTimes);
-		$count = $timeLines->count();
+		$list = $this->spawntimesToList($spawnTimes);
 		if ($count === 1) {
-			$msg = $timeLines->firstOrFail();
+			$msg = B::p($this->getMobLine($spawnTimes->firstOrFail(), true));
 		} elseif ($count < 4) {
-			$msg = "Spawntimes matching <highlight>{$search}<end>:\n".
-				$timeLines->join("\n");
+			$msg = B::document(B::format('Spawntimes matching <kbd>{search}</kbd>:', search: $search), $list);
 		} else {
-			$msg = Text::makeBlob(
-				"Spawntimes for \"{$search}\" ({$count})",
-				$timeLines->join("\n")
-			);
+			$msg = B::window("Spawntimes for \"{$search}\" ({$count})")->add($list)->asDocument();
 		}
 		$context->reply($msg);
 	}
 
-	/** Return the formatted entry for one mob */
-	protected function getMobLine(Spawntime $row, bool $displayDirectly): string {
-		$line = "{$row->mob}: ";
-		if ($row->spawntime !== null) {
-			$time = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
-				->setTimestamp($row->spawntime);
-			$line .= '<orange>' . $time->format('H\hi\ms\s') . '<end>';
-		} else {
-			$line .= '<orange>&lt;unknown&gt;<end>';
+	/**
+	 * The spawn time as hours, minutes and seconds, without the units that are 0
+	 *
+	 * 9000 is "2h30m", 300 is "5m", 3605 is "1h05s"
+	 */
+	public static function spawnTime(int $seconds): string {
+		$units = ['h' => intdiv($seconds, 3_600), 'm' => intdiv($seconds % 3_600, 60), 's' => $seconds % 60];
+		$result = '';
+		foreach ($units as $unit => $value) {
+			if ($value > 0) {
+				$result .= ($result === '' ? (string)$value : sprintf('%02d', $value)) . $unit;
+			}
 		}
-		$line = Safe::pregReplace('/00[hms]/', '', $line);
+		return $result === '' ? '0s' : $result;
+	}
 
-		/** @var string */
-		$line = str_replace('>0', '>', $line);
+	/** Return the formatted entry for one mob */
+	protected function getMobLine(Spawntime $row, bool $displayDirectly): InlineContent {
+		$parts = [
+			"{$row->mob}: ",
+			B::orange(isset($row->spawntime) ? self::spawnTime($row->spawntime) : '<unknown>'),
+		];
 
 		/** @var list<string> */
 		$flags = [];
@@ -123,33 +116,24 @@ class SpawntimeController extends ModuleInstance {
 			$flags []= 'placeholder: ' . $row->placeholder;
 		}
 		if (count($flags)) {
-			$line .= ' (<highlight>' . implode(', ', $flags) . '<end>)';
+			$parts []= B::text(' (', B::strong(implode(', ', $flags)), ')');
 		}
-		if ($displayDirectly === true && $row->coordinates->count()) {
-			$line .= ' [' . $this->getLocationBlob($row) . ']';
-		} elseif ($row->coordinates->count() > 1) {
-			$line .= ' [' .
-				Text::makeChatcmd(
-					'locations (' . count($row->coordinates) . ')',
-					'/tell <myname> whereis ' . $row->mob
-				).
-				']';
-		} elseif ($row->coordinates->count() === 1) {
-			/** @var Whereis */
+		$numLocations = $row->coordinates->count();
+		if ($displayDirectly === true && $numLocations > 0) {
+			$parts []= B::text(' [', $this->getLocationsLink($row), ']');
+		} elseif ($numLocations > 1) {
+			$parts []= B::text(' [', B::cmd("whereis {$row->mob}", "locations ({$numLocations})"), ']');
+		} elseif ($numLocations === 1) {
 			$coords = $row->coordinates->firstOrFail();
-			if ($coords->playfield !== Playfield::Unknown && $coords->xcoord !== 0 && $coords->ycoord !== 0) {
-				$line .= ' ['. $coords->toWaypoint() . ']';
+			if ($coords->hasLocation()) {
+				$parts []= B::text(' [', $coords->toWaypoint(), ']');
 			}
 		}
-		return $line;
+		return B::text(...$parts);
 	}
 
-	/**
-	 * @param Collection<int,Spawntime> $spawnTimes
-	 *
-	 * @return Collection<int,string>
-	 */
-	protected function spawntimesToLines(Collection $spawnTimes): Collection {
+	/** @param Collection<int,Spawntime> $spawnTimes */
+	protected function spawntimesToList(Collection $spawnTimes): Content {
 		$mobs = $this->whereisController->getAll();
 		$spawnTimes->each(static function (Spawntime $spawn) use ($mobs): void {
 			$spawn->coordinates = $mobs->filter(
@@ -159,10 +143,10 @@ class SpawntimeController extends ModuleInstance {
 			)->values();
 		});
 		$displayDirectly = $spawnTimes->count() < 4;
-
-		$result = $spawnTimes->map(function (Spawntime $spawn) use ($displayDirectly): string {
-			return $this->getMobLine($spawn, $displayDirectly);
-		});
-		return $result;
+		$list = B::ul();
+		foreach ($spawnTimes as $spawn) {
+			$list->addItem($this->getMobLine($spawn, $displayDirectly));
+		}
+		return $list;
 	}
 }

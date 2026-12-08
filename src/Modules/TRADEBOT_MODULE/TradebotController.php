@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\TRADEBOT_MODULE;
 
+use AO\Markup\{Build as B, Document};
 use AO\Package;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -24,7 +25,6 @@ use Nadybot\Core\{
 	Routing\Source,
 	Safe,
 	SettingHandlers\ColorSettingHandler,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Events\{ConnectEvent, ExtJoinPrivRequest, PrivateChannelMsgEvent, RecvMsgEvent};
@@ -195,9 +195,12 @@ class TradebotController extends ModuleInstance {
 			return;
 		}
 		if (count($botsToSignUp)) {
-			$msg = 'Please make sure to use <highlight><symbol>route add tradebot(*) -&gt; aopriv<end> '.
-				'or <highlight><symbol>route add tradebot(*) -&gt; aoorg<end> to '.
-				'set up message routing between the tradebot and your org- and/or private channel.';
+			$msg = B::format(
+				'Please make sure to use <strong>{symbol}route add tradebot(*) -&gt; aopriv</strong> '.
+				'or <strong>{symbol}route add tradebot(*) -&gt; aoorg</strong> to '.
+				'set up message routing between the tradebot and your org- and/or private channel.',
+				symbol: B::symbol(),
+			);
 			if (strlen($this->config->general->orgName)) {
 				$this->chatBot->sendGuild(message: $msg, disableRelay: true);
 			} else {
@@ -264,14 +267,16 @@ class TradebotController extends ModuleInstance {
 				return;
 			}
 		}
-		$message = "Received message from Tradebot <highlight>{$sender}<end>: {$message}";
 		$event = new TradebotMsgEvent(
 			tradebot: $sender,
 			tag: null,
-			message: $message,
+			message: "Received message from Tradebot {$sender}: {$message}",
 		);
 		$this->eventManager->dispatch($event);
-		$rMessage = new RoutableMessage($this->markup->importExternal($message));
+		$rMessage = new RoutableMessage(B::prepend(
+			$this->markup->importExternal($message),
+			B::format('Received message from Tradebot <strong>{sender}</strong>: ', sender: $sender),
+		));
 		$source = new Source(Source::TRADEBOT, $sender . '-msgs');
 		$rMessage->prependPath($source);
 		$this->messageHub->handle($rMessage);
@@ -291,10 +296,11 @@ class TradebotController extends ModuleInstance {
 		if ($this->tradebotCustomColors) {
 			$message = $this->colorizeMessage($sender, $message);
 		}
+		$content = $this->markup->importExternal($message);
 		if ($this->tradebotAddComments) {
-			$message = $this->addCommentsToMessage($message);
+			$content = $this->addCommentsToMessage($message, $content);
 		}
-		$rMessage = new RoutableMessage($this->markup->importExternal($message));
+		$rMessage = new RoutableMessage($content);
 		$event = new TradebotMsgEvent(
 			tradebot: $sender,
 			tag: $matches[1],
@@ -314,42 +320,42 @@ class TradebotController extends ModuleInstance {
 			->orderBy('id')
 			->asObj(TradebotColors::class);
 		if ($allColors->isEmpty()) {
-			$context->reply('No colors have been defined yet.');
+			$context->reply(B::text('No colors have been defined yet.'));
 			return;
 		}
 
 		/** @var array<string,Collection<int,TradebotColors>> */
 		$colorDefs = $allColors->groupBy('tradebot')->toArray();
-		$blob = '';
+		$window = B::window('Tradebot colors (' . count($allColors) . ')');
 		foreach ($colorDefs as $tradebot => $colors) {
-			$blob = "<pagebreak><header2>{$tradebot}<end>\n";
+			$table = B::table();
 			foreach ($colors as $color) {
-				$blob .= "<tab>[{$color->channel}]: <highlight>#{$color->color}<end><tab>".
-					"<font color='#{$color->color}'>[Example Tag]</font> ".
-					'[' . Text::makeChatcmd(
-						'remove',
-						"/tell <myname> tradecolor rem {$color->id}"
-					) . '] '.
-					'[' . Text::makeChatcmd(
-						'change',
-						"/tell <myname> tradecolor pick {$tradebot} {$color->channel}"
-					) . "]\n";
+				$table->addRow(
+					B::td("[{$color->channel}]:"),
+					B::td(B::strong("#{$color->color}")),
+					B::td(B::text(
+						B::color($color->color, '[Example Tag]'),
+						' [',
+						B::cmd("tradecolor rem {$color->id}", 'remove'),
+						'] [',
+						B::cmd("tradecolor pick {$tradebot} {$color->channel}", 'change'),
+						']',
+					)),
+				);
 			}
-			$blob .= "\n";
+			$window->add(B::pagebreak(), B::section($tradebot, $table));
 		}
 		if (!$this->tradebotCustomColors) {
-			$blob .= "\nWarning: The bot will currently not use these colors!\n".
-				'You have to activate the '.
-				Text::makeChatcmd(
-					'tradebot_custom_colors',
-					'/tell <myname> settings change tradebot_custom_colors'
-				) . "-setting to actually use them.\n";
+			$window->add(B::p(
+				B::br(),
+				'Warning: The bot will currently not use these colors!',
+				B::br(),
+				'You have to activate the ',
+				B::cmd('settings change tradebot_custom_colors', 'tradebot_custom_colors'),
+				'-setting to actually use them.',
+			));
 		}
-		$msg = Text::makeBlob(
-			'Tradebot colors (' . count($allColors) . ')',
-			$blob
-		);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Remove a custom defined color */
@@ -361,10 +367,10 @@ class TradebotController extends ModuleInstance {
 	): void {
 		$id = $id();
 		if (!$this->db->table(TradebotColors::getTable())->delete($id)) {
-			$context->reply("Tradebot color <highlight>{$id}<end> doesn't exist.");
+			$context->reply(B::formatError("Tradebot color <kbd>{id}</kbd> doesn't exist.", id: $id));
 			return;
 		}
-		$context->reply("Tradebot color <highlight>{$id}<end> deleted.");
+		$context->reply(B::formatSuccess('Tradebot color <strong>{id}</strong> deleted.', id: $id));
 	}
 
 	/** Configure the tag-colors, based on the channel and the tradebot */
@@ -394,11 +400,11 @@ class TradebotController extends ModuleInstance {
 		$tag = strtolower($tag);
 		$color = $color->getCode();
 		if (!array_key_exists($tradeBot(), self::BOT_DATA)) {
-			$context->reply("<highlight>{$tradeBot}<end> is not a supported tradebot.");
+			$context->reply(B::formatError('<kbd>{bot}</kbd> is not a supported tradebot.', bot: $tradeBot()));
 			return;
 		}
 		if (strlen($tag) > 25) {
-			$context->reply('Your tag is longer than the supported 25 characters.');
+			$context->reply(B::error('Your tag is longer than the supported 25 characters.'));
 			return;
 		}
 		$colorDef = new TradebotColors(
@@ -413,10 +419,12 @@ class TradebotController extends ModuleInstance {
 		} else {
 			$this->db->insert($colorDef);
 		}
-		$context->reply(
-			"Color for <highlight>{$tradeBot} &gt; [{$tag}]<end> set to ".
-			"<font color='#{$color}'>#{$color}</font>."
-		);
+		$context->reply(B::formatSuccess(
+			'Color for <strong>{bot} &gt; [{tag}]</strong> set to {color}.',
+			bot: $tradeBot(),
+			tag: $tag,
+			color: B::color($color, "#{$color}"),
+		));
 	}
 
 	/** Pick a tag-color, based on the channel and the tradebot */
@@ -429,23 +437,26 @@ class TradebotController extends ModuleInstance {
 	): void {
 		$tag = strtolower($tag);
 		if (!array_key_exists($tradeBot(), self::BOT_DATA)) {
-			$context->reply("{$tradeBot} is not a supported tradebot.");
+			$context->reply(B::formatError('<kbd>{bot}</kbd> is not a supported tradebot.', bot: $tradeBot()));
 			return;
 		}
 		if (strlen($tag) > 25) {
-			$context->reply('Your tag name is too long.');
+			$context->reply(B::error('Your tag is longer than the supported 25 characters.'));
 			return;
 		}
 		$colorList = ColorSettingHandler::getExampleColors();
-		$blob = "<header2>Pick a color for {$tradeBot} &gt; [{$tag}]<end>\n";
+		$list = B::ul();
 		foreach ($colorList as $color => $name) {
-			$blob .= "<tab>[<a href='chatcmd:///tell <myname> tradecolor set {$tradeBot} {$tag} {$color}'>Pick this one</a>] <font color='{$color}'>Example Text</font> ({$name})\n";
+			$list->addItem(B::format(
+				'[{pick}] {example} ({name})',
+				pick: B::cmd("tradecolor set {$tradeBot} {$tag} {$color}", 'Pick this one'),
+				example: B::color($color, 'Example Text'),
+				name: $name,
+			));
 		}
-		$msg = Text::makeBlob(
-			'Choose from colors (' . count($colorList) . ')',
-			$blob
-		);
-		$context->reply($msg);
+		$window = B::window('Choose from colors (' . count($colorList) . ')')
+			->add(B::section("Pick a color for {$tradeBot} > [{$tag}]", $list));
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -485,8 +496,8 @@ class TradebotController extends ModuleInstance {
 		$text = Safe::pregReplace("/^(\s|<\/?font.*?>)*/s", '', $matches[2]);
 		$textColor = $this->tradebotTextColor;
 		$tagColor = $this->getTagColor($tradeBot, $tag);
-		$tagColor = isset($tagColor) ? "<font color='#{$tagColor->color}'>" : '';
-		return "{$tagColor}[{$tag}]<end> {$textColor}{$text}";
+		$tag = isset($tagColor) ? "<font color='#{$tagColor->color}'>[{$tag}]</font>" : "[{$tag}]";
+		return "{$tag} {$textColor}{$text}";
 	}
 
 	protected function getTagColor(string $tradeBot, string $tag): ?TradebotColors {
@@ -503,19 +514,21 @@ class TradebotController extends ModuleInstance {
 		return null;
 	}
 
-	protected function addCommentsToMessage(string $message): string {
+	/** Add a link to the comments about the sender of $message to its $content */
+	protected function addCommentsToMessage(string $message, Document $content): Document {
 		if (!count($match = Safe::pregMatch("/<a\s+href\s*=\s*['\"]?user:\/\/([A-Z][a-z0-9-]+)/i", $message))) {
-			return $message;
+			return $content;
 		}
 		$numComments = $this->commentController->countComments(null, $match[1]);
 		if ($numComments === 0) {
-			return $message;
+			return $content;
 		}
-		$comText = ($numComments > 1) ? "{$numComments} Comments" : '1 Comment';
-		$blob = Text::makeChatcmd("Read {$comText}", "/tell <myname> comments get {$match[1]}").
-			' if you have the necessary access level.';
-		$message .= ' [' . Text::makeBlob($comText, $blob) . ']';
-		return $message;
+		$comText = B::count($numComments, 'Comment');
+		$window = B::window($comText)->add(B::p(
+			B::cmd("comments get {$match[1]}", "Read {$comText}"),
+			' if you have the necessary access level.',
+		));
+		return B::append($content, ' [', $window->link($comText), ']');
 	}
 
 	/** Check if the message is from a tradenet channel that we are subscribed to */

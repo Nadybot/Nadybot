@@ -1,5 +1,6 @@
 ---
 name: Whereis Module
+format: aoxml
 groups:
 
   - name: Basic commands
@@ -8,6 +9,7 @@ groups:
         name: Search for Ofoz
         expect:
           - Matches for "ofoz" \(\d+\)
+          - <section title="[^"]*Ofoz[^"]*">
           - Newland city
       - command: whereis com
         name: Search for 'com'
@@ -21,7 +23,7 @@ groups:
         expect: LOXHUB
       - command: whereis error123
         name: Searching non-existing locations gives an error
-        expect: no matches for your search
+        expect: There were no matches for your search.</red>
 
   - name: Spawntime
     tests:
@@ -31,7 +33,12 @@ groups:
       - command: spawntime trash
         name: We can search for names in that list
         expect:
-          - <header2>Trash King<end>
-          - <header2>Trash King Lackey<end>
+          - 'Spawntimes matching <kbd>trash</kbd>:'
+          - <li>Trash King:\s*<orange>
+          - <section title="Trash King">
+          - <section title="Trash King Lackey">
           - 1600x940 AS
+      - command: spawntime error123
+        name: Unknown mobs give an error
+        expect: No spawntime matching <kbd>error123</kbd>.</red>
 

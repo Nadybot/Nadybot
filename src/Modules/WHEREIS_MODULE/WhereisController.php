@@ -2,15 +2,15 @@
 
 namespace Nadybot\Modules\WHEREIS_MODULE;
 
+use AO\Markup\Build as B;
+use AO\Markup\Builder\SectionBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Collection,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
-	Types\Playfield,
 };
 
 /**
@@ -60,25 +60,28 @@ class WhereisController extends ModuleInstance {
 		$this->db->addWhereFromParams($query, $words, 'name');
 		$this->db->addWhereFromParams($query, $words, 'keywords', 'or');
 
-		$lines = $query->asObj(Whereis::class)
-			->map(static function (Whereis $npc): string {
-				$line = "<pagebreak><header2>{$npc->name}<end>\n".
-					"<tab>{$npc->answer}";
-				if ($npc->playfield !== Playfield::Unknown && $npc->xcoord !== 0 && $npc->ycoord !== 0) {
-					$line .= ' ' . $npc->toWaypoint();
-				}
-				return $line;
-			});
-		$count = $lines->count();
-
+		$sections = $query->asObj(Whereis::class)->map(self::renderNpc(...))->toList();
+		$count = count($sections);
 		if ($count === 0) {
-			$msg = 'There were no matches for your search.';
-			$context->reply($msg);
+			$context->reply(B::error('There were no matches for your search.'));
 			return;
 		}
-		$blob = $lines->join("\n\n");
+		$window = B::window("Matches for \"{$search}\" ({$count})");
+		foreach ($sections as $i => $section) {
+			if ($i > 0) {
+				$window->add(B::pagebreak());
+			}
+			$window->add($section);
+		}
+		$context->reply($window->asDocument());
+	}
 
-		$msg = Text::makeBlob("Matches for \"{$search}\" ({$count})", $blob);
-		$context->reply($msg);
+	/** One place or NPC: its name as title, the answer and, if known, its waypoint */
+	public static function renderNpc(Whereis $npc): SectionBuilder {
+		$answer = B::text($npc->answer);
+		if ($npc->hasLocation()) {
+			$answer = B::text($npc->answer, ' ', $npc->toWaypoint());
+		}
+		return B::section($npc->name, B::p($answer));
 	}
 }

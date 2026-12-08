@@ -2,7 +2,8 @@
 
 namespace Nadybot\Modules\WHEREIS_MODULE;
 
-use Nadybot\Core\{Attributes as NCA, DBTable, Text};
+use AO\Markup\{Build as B, InlineContent};
+use Nadybot\Core\{Attributes as NCA, DBTable};
 use Nadybot\Core\Types\Playfield;
 
 #[NCA\DB\Table(name: 'whereis', shared: NCA\DB\Shared::Yes)]
@@ -18,14 +19,19 @@ class Whereis extends DBTable {
 	) {
 	}
 
-	public function toWaypoint(?string $name=null): string {
+	/** Whether the coordinates point to a known place */
+	public function hasLocation(): bool {
+		return $this->playfield !== Playfield::Unknown && $this->xcoord !== 0 && $this->ycoord !== 0;
+	}
+
+	/** A waypoint link, by default named "{x}x{y} {playfield}" */
+	public function toWaypoint(?string $name=null): InlineContent {
 		if (!isset($name)) {
 			$name = "{$this->xcoord}x{$this->ycoord}";
 			if ($this->playfield !== Playfield::Unknown) {
 				$name .= ' ' . $this->playfield->short();
 			}
 		}
-		$coords = "{$this->xcoord} {$this->ycoord} {$this->playfield->value}";
-		return Text::makeChatcmd($name, "/waypoint {$coords}");
+		return B::waypoint($this->xcoord, $this->ycoord, $this->playfield->value, $name);
 	}
 }
