@@ -9,6 +9,7 @@ use function Safe\tempnam;
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\File\FilesystemException;
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\Build as B;
 use ErrorException;
 use Exception;
 use Nadybot\Core\{
@@ -164,9 +165,9 @@ class WebUiController extends ModuleInstance {
 			$commit = BotRunner::getCommit();
 			$fileName = $this->downloadBuildArtifact($commit);
 			$this->installArtifact($fileName);
-			$msg = "NadyUI {$commit} successfully <green>installed<end>.";
+			$msg = B::formatSuccess('NadyUI {commit} successfully <green>installed</green>.', commit: $commit);
 		} catch (Exception $e) {
-			$msg = $e->getMessage();
+			$msg = B::error($e->getMessage());
 		}
 		$context->reply($msg);
 	}
@@ -177,9 +178,9 @@ class WebUiController extends ModuleInstance {
 		CmdContext $context,
 		#[NCA\Parameter\Str('uninstall')] string $action
 	): void {
-		$msg = 'There was an error removing the old files from NadyUI, please clean up manually.';
+		$msg = B::error('There was an error removing the old files from NadyUI, please clean up manually.');
 		if ($this->uninstallNadyUi()) {
-			$msg = 'NadyUI successfully uninstalled.';
+			$msg = B::success('NadyUI successfully uninstalled.');
 		}
 		$context->reply($msg);
 	}

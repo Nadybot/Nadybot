@@ -9,6 +9,7 @@ use Amp\Http\Client\{HttpClientBuilder, Request as ClientRequest};
 use Amp\Http\{Client, HttpStatus};
 use Amp\Http\Server\{DefaultErrorHandler, HttpServer, Request, RequestHandler, Response, SocketHttpServer};
 use Amp\TimeoutCancellation;
+use AO\Markup\Build as B;
 use AO\Utils;
 use Closure;
 use Exception;
@@ -230,9 +231,10 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 	#[NCA\HandlesCommand('webauth')]
 	public function webauthCommand(CmdContext $context): void {
 		$uuid = $this->authenticate($context->char->name, 3_600);
-		$msg = 'You can now authenticate to the Webserver for 1h with the '.
-			"credentials <highlight>{$uuid}<end>.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'You can now authenticate to the Webserver for 1h with the credentials <strong>{uuid}</strong>.',
+			uuid: $uuid,
+		));
 	}
 
 	/** Check the signed request */
