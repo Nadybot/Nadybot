@@ -1,0 +1,83 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Trimmer - Increase Aggressiveness",
+	"items": {
+		"serum": {
+			"lowId": 154908,
+			"highId": 154909,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"injector": {
+			"lowId": 142910,
+			"highId": 142911,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"modified": {
+			"lowId": 154910,
+			"highId": 154911,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"casing": {
+			"lowId": 154938,
+			"highId": 263824,
+			"minQl": 200,
+			"maxQl": 300
+		},
+		"trimmer": {
+			"lowId": 154939,
+			"highId": 154940,
+			"minQl": 30,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "modified"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "serum",
+						"consumed": true
+					},
+					"target": {
+						"item": "injector",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "trimmer"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "modified",
+						"consumed": true
+					},
+					"target": {
+						"item": "casing",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "An extremely important item for Engineers. Select your bot and use this item. The effect should stay on your pet and make it more aggressive. A QL 200 one of these works VERY well for engis when they are taking on 'real mean' and 'ace' mobs."
+}

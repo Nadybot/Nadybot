@@ -1,0 +1,116 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Personalized Basic Robot Brain",
+	"items": {
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"junk": {
+			"lowId": 42620,
+			"highId": 42619,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"sensor": {
+			"lowId": 150923,
+			"highId": 150924,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"computer": {
+			"lowId": 156020,
+			"highId": 156021,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"brain": {
+			"lowId": 156022,
+			"highId": 156023,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"mastercomm": {
+			"lowId": 156024,
+			"highId": 156025,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"personalized": {
+			"lowId": 156026,
+			"highId": 156027,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "sensor"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"target": {
+						"item": "junk",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "brain"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "computer",
+						"consumed": true
+					},
+					"target": {
+						"item": "sensor",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "personalized"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "mastercomm",
+						"consumed": true
+					},
+					"target": {
+						"item": "brain",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "This nifty little thing costs quite a lot to make and only gives a little bit of Sense when equipped. However, it can be useful for equipping Sense/Agility armors."
+}

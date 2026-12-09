@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "AI Yalms",
+	"notes": "Uncle Bazzit sells a few new yalm upgrades in his shop in Meetmedere, in the shop terminal in the back left of the room. The end QL of the yalm is determined by Computer Literacy: you need at least 750 for the lowest QL and 1500 for QL 300 (the lowest vehicle air). The QL of the Yalmaha XL - 29478 doesn't matter."
+}

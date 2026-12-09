@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Enhanced Kegern's Molybdenum Plate Helmet",
+	"partOf": 606,
+	"items": {
+		"piece": {
+			"lowId": 252017,
+			"highId": 252017,
+			"ql": 200
+		},
+		"matrix": {
+			"lowId": 272458,
+			"highId": 272458,
+			"ql": 250
+		},
+		"enhanced": {
+			"lowId": 272454,
+			"highId": 272454,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "enhanced"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "piece",
+						"consumed": true
+					},
+					"target": {
+						"item": "matrix",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

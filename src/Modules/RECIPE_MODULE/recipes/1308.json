@@ -1,0 +1,43 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Yakomo's Combined Scout's Headwear",
+	"partOf": 728,
+	"items": {
+		"upgrade": {
+			"lowId": 257960,
+			"highId": 257960,
+			"ql": 250
+		},
+		"headwear": {
+			"lowId": 246681,
+			"highId": 246682,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"result": {
+			"lowId": 257382,
+			"highId": 257382,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "headwear",
+						"consumed": true,
+						"minQl": 250
+					}
+				}
+			]
+		}
+	]
+}

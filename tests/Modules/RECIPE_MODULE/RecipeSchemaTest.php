@@ -3,7 +3,7 @@
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
 use JsonSchema\Validator;
-use Nadybot\Core\Types\Skill;
+use Nadybot\Core\Types\{Playfield, Skill};
 use PHPUnit\Framework\Attributes\{CoversNothing, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -16,7 +16,11 @@ class RecipeSchemaTest extends TestCase {
 	public static function examples(): iterable {
 		yield 'recipe 779' => [__DIR__ . '/fixtures/779.json', 'recipe.schema.json'];
 		yield 'recipe 102' => [__DIR__ . '/fixtures/102.json', 'recipe.schema.json'];
+		yield 'objects and NPCs' => [__DIR__ . '/fixtures/world.json', 'recipe.schema.json'];
+		yield 'a used item' => [__DIR__ . '/fixtures/use.json', 'recipe.schema.json'];
+		yield 'several results' => [__DIR__ . '/fixtures/results.json', 'recipe.schema.json'];
 		yield 'item sources' => [__DIR__ . '/fixtures/item_sources.json', 'item_sources.schema.json'];
+		yield 'item_sources.json' => [self::MODULE . '/item_sources.json', 'item_sources.schema.json'];
 		foreach (glob(self::MODULE . '/recipes/*.json') ?: [] as $file) {
 			yield 'recipes/' . basename($file) => [$file, 'recipe.schema.json'];
 		}
@@ -40,5 +44,17 @@ class RecipeSchemaTest extends TestCase {
 		$expected = array_map(static fn (Skill $skill): int => $skill->value, Skill::cases());
 		sort($expected);
 		$this->assertSame($expected, $ids);
+	}
+
+	#[Test]
+	public function theSchemasKnowExactlyThePlayfieldIds(): void {
+		$expected = array_map(static fn (Playfield $pf): int => $pf->value, Playfield::cases());
+		sort($expected);
+		foreach (['recipe.schema.json', 'item_sources.schema.json'] as $file) {
+			$schema = json_decode((string)file_get_contents(self::MODULE . "/{$file}"), true, 512, \JSON_THROW_ON_ERROR);
+			$this->assertIsArray($schema);
+			$ids = $schema['definitions']['location']['oneOf'][1]['properties']['pfId']['enum'] ?? null;
+			$this->assertSame($expected, $ids, $file);
+		}
 	}
 }

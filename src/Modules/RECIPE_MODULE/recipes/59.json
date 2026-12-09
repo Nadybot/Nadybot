@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Junkmetal Armor",
+	"notes": "Increases your max health. You need a different HSR - Sketch and Etch for each piece of this armor."
+}

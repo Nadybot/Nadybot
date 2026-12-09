@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Hologram",
+	"notes": "Available only to agents, it allows them to disguise themselves as different objects, such as a crate &gt;.&lt; The Hologram Projector Data decides which projector you get."
+}

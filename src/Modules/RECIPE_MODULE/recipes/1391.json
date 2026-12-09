@@ -1,0 +1,68 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Treatment Laboratory",
+	"partOf": 18,
+	"items": {
+		"plasma": {
+			"lowId": 154358,
+			"highId": 154359,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"double": {
+			"lowId": 206735,
+			"highId": 206736,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"semi": {
+			"lowId": 206737,
+			"highId": 206738,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"result": {
+			"lowId": 25812,
+			"highId": 25811,
+			"minQl": 1,
+			"maxQl": 199
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "double"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "plasma",
+						"consumed": true
+					},
+					"target": {
+						"item": "plasma",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "double",
+						"consumed": true
+					},
+					"target": {
+						"item": "semi",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Blood Plasma is made with <cmd>recipe 20</cmd>."
+}

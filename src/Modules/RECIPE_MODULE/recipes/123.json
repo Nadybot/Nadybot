@@ -1,0 +1,320 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Virral Triumvirate Egg",
+	"items": {
+		"furnace": {
+			"lowId": 150930,
+			"highId": 150930,
+			"ql": 10
+		},
+		"egg": {
+			"lowId": 157947,
+			"highId": 157947,
+			"ql": 190
+		},
+		"petrified": {
+			"lowId": 157950,
+			"highId": 157950,
+			"ql": 190
+		},
+		"gold-wire": {
+			"lowId": 151378,
+			"highId": 151368,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"partial-1": {
+			"lowId": 157949,
+			"highId": 157949,
+			"ql": 190
+		},
+		"partial-2": {
+			"lowId": 157948,
+			"highId": 157948,
+			"ql": 190
+		},
+		"fully": {
+			"lowId": 157951,
+			"highId": 157951,
+			"ql": 190
+		},
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"junk": {
+			"lowId": 42620,
+			"highId": 42619,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"sensor": {
+			"lowId": 150923,
+			"highId": 150924,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"circuitry-wire": {
+			"lowId": 150918,
+			"highId": 150919,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"interfaced": {
+			"lowId": 150926,
+			"highId": 150925,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"incomplete": {
+			"lowId": 157952,
+			"highId": 157952,
+			"ql": 190
+		},
+		"soul-fragment": {
+			"lowId": 151483,
+			"highId": 151484,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"one-gem": {
+			"lowId": 157954,
+			"highId": 157954,
+			"ql": 190
+		},
+		"two-gems": {
+			"lowId": 157953,
+			"highId": 157953,
+			"ql": 190
+		},
+		"virral": {
+			"lowId": 157955,
+			"highId": 157955,
+			"ql": 190
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "petrified"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "furnace",
+						"consumed": false
+					},
+					"target": {
+						"item": "egg",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "partial-1"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gold-wire",
+						"consumed": true
+					},
+					"target": {
+						"item": "petrified",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "partial-2"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gold-wire",
+						"consumed": true
+					},
+					"target": {
+						"item": "partial-1",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "fully"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gold-wire",
+						"consumed": true
+					},
+					"target": {
+						"item": "partial-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "sensor"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"target": {
+						"item": "junk",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "interfaced"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "circuitry-wire",
+						"consumed": true
+					},
+					"target": {
+						"item": "sensor",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "incomplete"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "interfaced",
+						"consumed": true
+					},
+					"target": {
+						"item": "fully",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "one-gem"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "soul-fragment",
+						"consumed": true
+					},
+					"target": {
+						"item": "incomplete",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "two-gems"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "soul-fragment",
+						"consumed": true
+					},
+					"target": {
+						"item": "one-gem",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "virral"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "soul-fragment",
+						"consumed": true
+					},
+					"target": {
+						"item": "two-gems",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "You just have to look at the stats to understand how useful it is. Sadly the Mantis Queen is more than camped... All parts have to be at least QL 190 for the process to be successful. The Gold Filigree Wire is made with <cmd>recipe 62</cmd>, the Perfectly Cut Soul Fragment with <cmd>recipe 117</cmd>."
+}

@@ -1,0 +1,417 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Masterpiece Ancient Defensive Bracer",
+	"items": {
+		"sniper": {
+			"lowId": 267704,
+			"highId": 267704,
+			"ql": 250
+		},
+		"warrior": {
+			"lowId": 267697,
+			"highId": 267697,
+			"ql": 250
+		},
+		"combined-combat": {
+			"lowId": 267705,
+			"highId": 267705,
+			"ql": 250
+		},
+		"scrap": {
+			"lowId": 267677,
+			"highId": 267677,
+			"ql": 250
+		},
+		"saturated": {
+			"lowId": 267679,
+			"highId": 267679,
+			"ql": 250
+		},
+		"condensed": {
+			"lowId": 267680,
+			"highId": 267680,
+			"ql": 250
+		},
+		"combat-scrap": {
+			"lowId": 267681,
+			"highId": 267681,
+			"ql": 250
+		},
+		"inert": {
+			"lowId": 267737,
+			"highId": 267737,
+			"ql": 250
+		},
+		"combat-crystal": {
+			"lowId": 267739,
+			"highId": 267739,
+			"ql": 250
+		},
+		"doctor": {
+			"lowId": 267726,
+			"highId": 267726,
+			"ql": 250
+		},
+		"surgeon": {
+			"lowId": 267728,
+			"highId": 267728,
+			"ql": 250
+		},
+		"combined-medical": {
+			"lowId": 267729,
+			"highId": 267729,
+			"ql": 250
+		},
+		"medical-scrap": {
+			"lowId": 267727,
+			"highId": 267727,
+			"ql": 250
+		},
+		"medical-crystal": {
+			"lowId": 267738,
+			"highId": 267738,
+			"ql": 250
+		},
+		"technician": {
+			"lowId": 267698,
+			"highId": 267698,
+			"ql": 250
+		},
+		"mechanic": {
+			"lowId": 267701,
+			"highId": 267701,
+			"ql": 250
+		},
+		"combined-technical": {
+			"lowId": 267702,
+			"highId": 267702,
+			"ql": 250
+		},
+		"technical-scrap": {
+			"lowId": 267703,
+			"highId": 267703,
+			"ql": 250
+		},
+		"technical-crystal": {
+			"lowId": 267740,
+			"highId": 267740,
+			"ql": 250
+		},
+		"incomplete": {
+			"lowId": 267781,
+			"highId": 267781,
+			"ql": 250
+		},
+		"complete": {
+			"lowId": 267778,
+			"highId": 267778,
+			"ql": 250
+		},
+		"modified": {
+			"lowId": 267755,
+			"highId": 267755,
+			"ql": 250
+		},
+		"masterpiece": {
+			"lowId": 267798,
+			"highId": 267798,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "combined-combat"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sniper",
+						"consumed": true
+					},
+					"target": {
+						"item": "warrior",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"value": 1250
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "condensed"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "scrap",
+						"consumed": true
+					},
+					"target": {
+						"item": "saturated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "combat-scrap"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "combined-combat",
+						"consumed": true
+					},
+					"target": {
+						"item": "condensed",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "combat-crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "combat-scrap",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "combined-medical"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "doctor",
+						"consumed": true
+					},
+					"target": {
+						"item": "surgeon",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "medical-scrap"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "combined-medical",
+						"consumed": true
+					},
+					"target": {
+						"item": "condensed",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "medical-crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "medical-scrap",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "combined-technical"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "technician",
+						"consumed": true
+					},
+					"target": {
+						"item": "mechanic",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"value": 1875
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "technical-scrap"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "combined-technical",
+						"consumed": true
+					},
+					"target": {
+						"item": "condensed",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"value": 1875
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "technical-crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "technical-scrap",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "incomplete"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "combat-crystal",
+						"consumed": true
+					},
+					"target": {
+						"item": "medical-crystal",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 1562
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "complete"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "incomplete",
+						"consumed": true
+					},
+					"target": {
+						"item": "technical-crystal",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 1562
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "masterpiece"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "complete",
+						"consumed": true
+					},
+					"target": {
+						"item": "modified",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Amazingly similar to the Masterpiece Ancient Bracer (<cmd>recipe 595</cmd>) :P The Modified Ancient Combat Bracer is made with <cmd>recipe 593</cmd>."
+}

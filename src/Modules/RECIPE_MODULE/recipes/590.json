@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Upgrading Ofab Armor",
+	"notes": "These upgrades require no tradeskills. Simply combine the Ofab piece with the bio-material and you're set. The bio-material has to be at least 85% of the QL of the Ofab piece. The profession decides which bio-material you need. <cmd>ofabarmor</cmd> shows the Ofab armor of each profession with the bio-material it needs and the VP cost."
+}

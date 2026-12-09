@@ -1,0 +1,43 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Mass Relocating Robot (Shape Soft Armor)",
+	"partOf": 620,
+	"items": {
+		"pppe": {
+			"lowId": 162222,
+			"highId": 162222,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"ultimate": {
+			"lowId": 155592,
+			"highId": 155592,
+			"ql": 205
+		},
+		"robot": {
+			"lowId": 162219,
+			"highId": 162220,
+			"minQl": 1,
+			"maxQl": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "robot"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "pppe",
+						"consumed": true
+					},
+					"target": {
+						"item": "ultimate",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

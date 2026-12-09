@@ -1,0 +1,47 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "ObiTom's Nano Calculator",
+	"items": {
+		"coil": {
+			"lowId": 257963,
+			"highId": 257963,
+			"ql": 250
+		},
+		"base": {
+			"lowId": 244376,
+			"highId": 244376,
+			"ql": 250
+		},
+		"result": {
+			"lowId": 257118,
+			"highId": 257118,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "coil",
+						"consumed": true
+					},
+					"target": {
+						"item": "base",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The Notum Amplification Coil drops in Alien Playfields and can be used for various tradeskill processes."
+}

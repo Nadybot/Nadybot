@@ -2,18 +2,35 @@
 
 namespace Nadybot\Modules\RECIPE_MODULE\Format;
 
-/** One step of a recipe: its result and the ways to get there */
+/** One step of a recipe: its results and the ways to get there */
 final class Step {
 	/**
-	 * @param non-empty-list<Way> $ways  The alternatives, each gives the same result
-	 * @param ?string             $notes AoXML
-	 * @param positive-int        $times How often the source is used on the same target, one after another
+	 * @param non-empty-list<StepResult> $results What one run of the step gives, usually one item
+	 * @param non-empty-list<Way>        $ways    The alternatives, each gives the same results
+	 * @param ?string                    $notes   AoXML
+	 * @param positive-int               $times   How often the repeated item is used, one after another
+	 * @param Side                       $repeats The item that is used `times` times, one new each time; the other one stays the same item
 	 */
 	public function __construct(
-		public readonly StepResult $result,
+		public readonly array $results,
 		public readonly array $ways,
 		public readonly ?string $notes=null,
 		public readonly int $times=1,
+		public readonly Side $repeats=Side::Source,
 	) {
+	}
+
+	/**
+	 * The aliases of the step's results
+	 *
+	 * @return non-empty-list<string>
+	 */
+	public function resultItems(): array {
+		return array_map(static fn (StepResult $result): string => $result->item, $this->results);
+	}
+
+	/** Where a result is in the file: "result", or "results[1]" if the step has several */
+	public function resultPath(int $index): string {
+		return (count($this->results) === 1) ? 'result' : "results[{$index}]";
 	}
 }

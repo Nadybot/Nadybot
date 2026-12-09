@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Veil of the Revoked",
+	"items": {
+		"circlet": {
+			"lowId": 245139,
+			"highId": 245139,
+			"ql": 100
+		},
+		"cloak": {
+			"lowId": 245135,
+			"highId": 245135,
+			"ql": 100
+		},
+		"veil": {
+			"lowId": 247081,
+			"highId": 247081,
+			"ql": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "veil"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "circlet",
+						"consumed": true
+					},
+					"target": {
+						"item": "cloak",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Very nice item for Traders and Enforcers!"
+}

@@ -1,0 +1,105 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Metallic Mantis Armor Gloves",
+	"partOf": 70,
+	"items": {
+		"emitter": {
+			"lowId": 162222,
+			"highId": 162222,
+			"ql": 60
+		},
+		"robot": {
+			"lowId": 155591,
+			"highId": 155591,
+			"ql": 175
+		},
+		"shaped-robot": {
+			"lowId": 162219,
+			"highId": 162220,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"mantidae": {
+			"lowId": 164281,
+			"highId": 164282,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"piece": {
+			"lowId": 164397,
+			"highId": 164398,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "shaped-robot"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "emitter",
+						"consumed": true
+					},
+					"target": {
+						"item": "robot",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"factor": 2.5,
+							"of": "target"
+						},
+						{
+							"skillId": 125,
+							"factor": 2.5,
+							"of": "target"
+						},
+						{
+							"skillId": 160,
+							"factor": 2.5,
+							"of": "target"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "piece"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "shaped-robot",
+						"consumed": false
+					},
+					"target": {
+						"item": "mantidae",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 3.5,
+							"of": "target"
+						},
+						{
+							"skillId": 19,
+							"factor": 2.5,
+							"of": "target"
+						},
+						{
+							"skillId": 17,
+							"factor": 2,
+							"of": "target"
+						}
+					]
+				}
+			]
+		}
+	]
+}

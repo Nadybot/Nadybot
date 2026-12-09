@@ -1,0 +1,453 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Chosen Engineer Jobe Armor",
+	"partOf": 58,
+	"items": {
+		"blue": {
+			"lowId": 218348,
+			"highId": 218348,
+			"ql": 220
+		},
+		"notum": {
+			"lowId": 227643,
+			"highId": 227643,
+			"ql": 220
+		},
+		"revived": {
+			"lowId": 227702,
+			"highId": 227702,
+			"ql": 220
+		},
+		"insignia": {
+			"lowId": 229047,
+			"highId": 229047,
+			"ql": 220
+		},
+		"glyph": {
+			"lowId": 229048,
+			"highId": 229048,
+			"ql": 220
+		},
+		"body-2": {
+			"lowId": 218244,
+			"highId": 218245,
+			"minQl": 160,
+			"maxQl": 220
+		},
+		"body-3": {
+			"lowId": 218182,
+			"highId": 218183,
+			"minQl": 220,
+			"maxQl": 300
+		},
+		"gloves-2": {
+			"lowId": 218240,
+			"highId": 218241,
+			"minQl": 160,
+			"maxQl": 220
+		},
+		"gloves-3": {
+			"lowId": 218178,
+			"highId": 218179,
+			"minQl": 220,
+			"maxQl": 300
+		},
+		"sleeves-2": {
+			"lowId": 218242,
+			"highId": 218243,
+			"minQl": 160,
+			"maxQl": 220
+		},
+		"sleeves-3": {
+			"lowId": 218180,
+			"highId": 218181,
+			"minQl": 220,
+			"maxQl": 300
+		},
+		"pants-2": {
+			"lowId": 218248,
+			"highId": 218249,
+			"minQl": 160,
+			"maxQl": 220
+		},
+		"pants-3": {
+			"lowId": 218186,
+			"highId": 218187,
+			"minQl": 220,
+			"maxQl": 300
+		},
+		"boots-2": {
+			"lowId": 218246,
+			"highId": 218247,
+			"minQl": 160,
+			"maxQl": 220
+		},
+		"boots-3": {
+			"lowId": 218184,
+			"highId": 218185,
+			"minQl": 220,
+			"maxQl": 300
+		},
+		"helmet-2": {
+			"lowId": 218238,
+			"highId": 218239,
+			"minQl": 160,
+			"maxQl": 220
+		},
+		"helmet-3": {
+			"lowId": 218176,
+			"highId": 218177,
+			"minQl": 220,
+			"maxQl": 300
+		},
+		"shoulder-2": {
+			"lowId": 218236,
+			"highId": 218237,
+			"minQl": 160,
+			"maxQl": 220
+		},
+		"shoulder-3": {
+			"lowId": 218174,
+			"highId": 218175,
+			"minQl": 220,
+			"maxQl": 300
+		},
+		"joker": {
+			"lowId": 227905,
+			"highId": 227905,
+			"ql": 160
+		},
+		"back-0": {
+			"lowId": 214722,
+			"highId": 214722,
+			"ql": 100
+		},
+		"back-advanced": {
+			"lowId": 227906,
+			"highId": 227906,
+			"ql": 160
+		},
+		"arcana": {
+			"lowId": 227911,
+			"highId": 227911,
+			"ql": 220
+		},
+		"back-excellent": {
+			"lowId": 227909,
+			"highId": 227909,
+			"ql": 220
+		},
+		"back-profession": {
+			"lowId": 248381,
+			"highId": 248381,
+			"ql": 220
+		},
+		"back-3": {
+			"lowId": 218172,
+			"highId": 218173,
+			"minQl": 220,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "revived"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "notum",
+						"consumed": true
+					},
+					"target": {
+						"item": "blue",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 1210
+						},
+						{
+							"skillId": 161,
+							"value": 1210
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "glyph"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "insignia",
+						"consumed": false
+					},
+					"target": {
+						"item": "revived",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 1375
+						},
+						{
+							"skillId": 126,
+							"value": 1375
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "body-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "body-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "gloves-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "gloves-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "sleeves-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "sleeves-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			],
+			"notes": "You wear two sleeves: make this twice."
+		},
+		{
+			"result": {
+				"item": "pants-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "pants-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "boots-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "boots-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "helmet-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "helmet-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "shoulder-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "shoulder-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "back-advanced"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "joker",
+						"consumed": false
+					},
+					"target": {
+						"item": "back-0",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "back-excellent"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "arcana",
+						"consumed": false
+					},
+					"target": {
+						"item": "back-advanced",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "back-profession"
+			},
+			"ways": [
+				{
+					"use": {
+						"item": "back-excellent",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "back-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "glyph",
+						"consumed": true
+					},
+					"target": {
+						"item": "back-profession",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 990
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The Joker's Glyph, the Glyph of the Arcana and the insignia are not used up. This is the Omni armor; clan characters make the Faithful armor with an Insignia of the Faithful."
+}

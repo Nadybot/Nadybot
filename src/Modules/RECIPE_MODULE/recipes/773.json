@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Premium Variable Density Tanto",
+	"items": {
+		"upgrade": {
+			"lowId": 248516,
+			"highId": 248517,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"base": {
+			"lowId": 144100,
+			"highId": 144100,
+			"ql": 200
+		},
+		"result": {
+			"lowId": 249079,
+			"highId": 249079,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "base",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

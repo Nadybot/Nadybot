@@ -68,8 +68,8 @@ needed").
 ## Meta recipes
 
 A process that ends in one of several products is one recipe per product. A meta recipe
-groups them: it has a name, but no items and no steps, and every recipe that belongs to it
-names it in `partOf`. A meta recipe can itself be part of another one, e.g. "Crepuscule
+groups them: it has a name, but no steps, and every recipe that belongs to it names it in
+`partOf`. A meta recipe can itself be part of another one, e.g. "Crepuscule
 Armor" groups "Infantry Crepuscule Armor", which groups the six Infantry pieces.
 
 ```json
@@ -86,10 +86,27 @@ Armor" groups "Infantry Crepuscule Armor", which groups the six Infantry pieces.
 | `author` | optional | Who wrote the recipes |
 | `notes` | optional | AoXML; what all parts share belongs here, not into every part |
 | `partOf` | optional | The ID of the meta recipe this one belongs to |
+| `items` | optional | The items the group is about, by alias like in a recipe, see "Items" |
 | `$schema` | optional | For editors |
 
-A file without `items` and `steps` is a meta recipe. The meta recipe does not list its parts:
-they are found through their `partOf` and are shown sorted by name.
+A file without `steps` is a meta recipe. The meta recipe does not list its parts: they are
+found through their `partOf` and are shown sorted by name.
+
+Its `items` are what one searches for: when another command already shows a process (e.g.
+`ofabweapons` for the Ofab weapons), the meta recipe points to it in its notes and lists the
+items, so a search or a dragged item finds it. A meta recipe with `items` needs no parts;
+its items are not checked against steps, there are none.
+
+```json
+{
+	"name": "Improving Ofab Weapons",
+	"notes": "See <cmd>ofabweapons</cmd> for the weapons and the bio-material each needs.",
+	"items": {
+		"bio-18":     {"lowId": 265321, "highId": 265322, "minQl": 1, "maxQl": 300},
+		"shark-mk-1": {"lowId": 265068, "highId": 265068, "ql": 300}
+	}
+}
+```
 
 ## Items
 
@@ -111,6 +128,40 @@ An item is its low ID, its high ID and a QL, or a QL range instead of the QL:
 
 There is no default: an item without `ql` and without `minQl`/`maxQl` is an error.
 Every item has to be used by at least one step.
+
+### Objects and NPCs
+
+Some combines use an item on something that is not in the inventory: a planted Control
+Tower, an altar, an NPC or a mob. These have no item IDs. They are entries of `items`
+too, told apart by their key:
+
+```json
+"tower":    {"object": "Control Tower", "minQl": 100},
+"defender": {"npc": "Defender of the Three", "minLevel": 50, "location": "Temple of the Three Winds"},
+"monitor":  {"object": "Chimera Monitor", "location": {"pfId": 4005, "x": 1328, "y": 583}}
+```
+
+| Kind | Key | Optional |
+|---|---|---|
+| Object | `object`: its name | `minQl`, `maxQl`, `location`, `notes` |
+| NPC or mob | `npc`: its name | `minLevel`, `maxLevel`, `location`, `notes` |
+
+- `location` is where it is: free text (e.g. a dungeon, which has no playfield ID), or
+  `{"pfId": …}` with the playfield ID of the game (the values of
+  `Nadybot\Core\Types\Playfield`) and optionally both `x` and `y`. Something one places
+  oneself, like a tower, has no location.
+- `notes` are AoXML, e.g. how to get there or when it spawns. Items have no `notes`: where
+  to get an item is in the item sources file, and what matters in a recipe goes into the
+  notes of its step or way.
+- Fields of another kind are errors: `minLevel` on an object, `minQl` on an NPC, `lowId`
+  on either, `name` anywhere.
+- An object has a QL, so QL rules may refer to it (`minQl: {"factor": …, "of": …}`,
+  `result.ql.sameAs`, a skill's `factor`); an NPC has none, so they may not. Objects and
+  NPCs cannot be the result of a step.
+- They are no ingredients one brings along: the bot lists those every way needs under
+  "You also need", the others with the alternatives of their step. They are not in the
+  item index, but their names are in the search text.
+- `consumed` stays required: an NPC may keep what it is given.
 
 ## Steps
 
@@ -136,10 +187,12 @@ skills: these are the step's `ways`. All ways of a step give the same result.
 
 | Field | | |
 |---|---|---|
-| `result` | required | `{"item": alias}`, optionally with `"ql": {"sameAs": "source"\|"target"}`: the result has the QL of that item |
+| `result` | this, or `results` | `{"item": alias}`, optionally with `"ql": {"sameAs": "source"\|"target"\|"use"}`: the result has the QL of that item |
+| `results` | or this | A list of at least two results, if one run of the step gives several items |
 | `ways` | required | The alternatives, at least one |
 | `notes` | optional | AoXML |
-| `times` | optional | How often the source is used on the same target, one after another (2 or more); one new source each time, the target and result stay one item |
+| `times` | optional | How often the combine is done, one after another (2 or more); one new repeated item each time, the other item and the result stay one item |
+| `repeats` | optional, only with `times` | `source` (the default) or `target`: the item that is used `times` times |
 
 ```json
 {"result": {"item": "excellent"}, "times": 9, "ways": [{
@@ -148,19 +201,56 @@ skills: these are the step's `ways`. All ways of a step give the same result.
 }]}
 ```
 
+Source and target are always as the game has them; when the repeated item is the target,
+`repeats` says so instead of swapping them:
+
+```json
+{"result": {"item": "maximum"}, "times": 9, "repeats": "target", "ways": [{
+	"source": {"item": "armor", "consumed": true},
+	"target": {"item": "nanobots", "consumed": true}
+}]}
+```
+
 A step can only use base items and the results of earlier steps; each result comes from
 exactly one step.
+
+A step that gives several items lists them in `results`; each has its own `ql`. One run of
+the step gives one of each, so it is done as often as the most used of them requires:
+
+```json
+{
+	"results": [{"item": "soul"}, {"item": "grey-cloak"}],
+	"ways": [{"use": {"item": "explosion", "consumed": true}}]
+}
+```
 
 ### Ways
 
 | Field | | |
 |---|---|---|
-| `source` | required | The item that is used, see "Uses" |
-| `target` | required | The item it is used on |
+| `source` | required, or `use` | The item that is used, see "Uses" |
+| `target` | required, or `use` | The item it is used on |
+| `use` | instead of `source` and `target` | An item that is used on its own (right-click) |
 | `skills` | optional | The skills needed, see "Skills" |
 | `notes` | optional | AoXML |
 
 An alternative ingredient ("a Notum Fragment or a Notum Chip") is a way of its own.
+
+Some steps use one item on its own: one right-clicks it, and it unpacks or turns into
+another item. Such a way has `use` instead of `source` and `target`:
+
+```json
+{
+	"result": {"item": "deck"},
+	"ways": [{"use": {"item": "sealed", "consumed": true}}]
+}
+```
+
+`use` is a use like `source`, but its `minQl` and `maxQl` can only be absolute, as there is
+no other item. In such a step `result.ql.sameAs` and a skill's `of` are `"use"`. Only items
+can be used on their own, not objects or NPCs, and the step cannot be repeated with `times`.
+A step whose ways both combine and use items cannot take the QL of one of them. The bot
+shows it as "Use (right-click) Sealed Profession Nanodeck = Shade Nanodeck".
 
 ### Uses
 
@@ -206,7 +296,7 @@ e.g. 125 Mechanical Engineering, 126 Electrical Engineering, 158 Weapon Smithing
 |---|---|---|
 | `skillId` | required | A skill ID that `Skill` knows |
 | `value` | either this | The skill value needed |
-| `factor`, `of` | or both of these | The value is `factor` × the QL of `of` (`source` or `target`) |
+| `factor`, `of` | or both of these | The value is `factor` × the QL of `of` (`source` or `target`, `use` for an item used on its own) |
 
 A skill with neither `value` nor `factor` is needed, but it is unknown how much:
 `{"skillId": 160}`.
@@ -232,10 +322,10 @@ The bot derives the ingredients (`Format\NeededItems`):
 - An item that every way of a step uses is required; an item that only some ways use is an
   alternative of that step.
 - A step is done once, or as often as later steps use up its result: a result that two
-  steps consume is made twice, a result that a step with `times: 9` consumes is made nine
+  steps consume is made twice, a result that a step with `times: 9` repeats is made nine
   times, and the amounts multiply down the chain.
 - The amount of a needed item is the number of times a step that consumes it is done
-  (with `times` for a source); an item that no use consumes (a tool) is needed once,
+  (with `times` for the repeated item); an item that no use consumes (a tool) is needed once,
   however many steps use it.
 
 ## Checks
@@ -243,18 +333,21 @@ The bot derives the ingredients (`Format\NeededItems`):
 On top of the schema, the parser checks:
 
 - every alias that a step names is in `items`, and every item is used,
+- an item, object or NPC has only the fields of its kind, a `pfId` is known to
+  `Playfield`, and `x` and `y` come together,
+- results are items, and no QL rule or `sameAs` refers to an NPC,
 - a result comes from one step only and is not used by that step or an earlier one,
 - `minQl` ≤ `maxQl` where both are absolute,
 - a QL rule of a use refers to the other item of the combine,
 - the skill IDs are known,
 - the notes are valid AoXML,
-- `times` is a whole number of 2 or more, `partOf` a recipe ID.
+- `times` is a whole number of 2 or more, `repeats` only goes with `times`, `partOf` a recipe ID.
 
 When all files are read, the bot checks that every `partOf` names a meta recipe, that
-meta recipes have parts and that no recipe is part of itself; a problem is logged as an error.
+meta recipes have parts or items and that no recipe is part of itself; a problem is logged as an error.
 
 `RecipeItemChecker` checks against the item database that the low ID exists, the high ID
-belongs to it, and the QLs are within the item's QL range.
+belongs to it, and the QLs are within the item's QL range; it skips objects and NPCs.
 
 ## In the bot
 
@@ -265,33 +358,35 @@ belongs to it, and the QLs are within the item's QL range.
   belongs to.
 - The bot reads new and changed files when it connects and after an item import, into the
   shared table `recipes` (the JSON as it is, `format` = `json` or `meta`, `part_of`, and
-  `search`: the name and the item names in lower case). A file that does not follow the format is logged as an
+  `search`: the name, the item names and the names of objects and NPCs in lower case). A file that does not follow the format is logged as an
   error and skipped; items that are not in the item database are logged as a warning, the
   recipe is stored anyway and shows them as "Item not in game!".
 - The table `recipe_items` lists the low and high ID of every item with its role
-  (`needed`, `intermediate`, `result`); a dragged item finds the recipes through it.
+  (`needed`, `intermediate`, `result`, and `related` for the items of a meta recipe); a
+  dragged item finds the recipes through it.
 - A word search looks in `search`: every word has to be in the name or in an item name.
 
 ## Item sources
 
-Where to get an item is kept in one file for all recipes, by item. Whether an item can be
-made is not entered: it follows from the recipes that have it as a result.
+Where to get an item is kept in one file for all recipes, by item:
+`item_sources.json` in the module. Whether an item can be made is not entered: it follows
+from the recipes that have it as a result.
 
 Schema: [`item_sources.schema.json`](../item_sources.schema.json).
 
 ```json
 [
 	{
-		"item": {"lowId": 150922, "highId": 150922},
+		"item": {"lowId": 244691, "highId": 244691},
 		"sources": [
-			{"type": "shop", "name": "Basic Tradeskill Store", "minQl": 1, "maxQl": 200}
+			{"type": "quest", "name": "Guarding the Source"},
+			{"type": "drop", "mob": "The Beast", "location": "Pandemonium"}
 		]
 	},
 	{
-		"item": {"lowId": 136624, "highId": 136625},
+		"item": {"lowId": 150922, "highId": 150922},
 		"sources": [
-			{"type": "drop", "mob": "Many mobs"},
-			{"type": "other", "text": "Get them from <cmd>recipe 102</cmd>."}
+			{"type": "shop", "name": "Basic Tradeskill Store", "minQl": 1, "maxQl": 200}
 		]
 	}
 ]
@@ -300,10 +395,23 @@ Schema: [`item_sources.schema.json`](../item_sources.schema.json).
 Each source has a `type`, optionally `minQl` and `maxQl` (the QLs one gets there), and
 fields by type:
 
-| `type` | required | optional |
-|---|---|---|
-| `shop` | `name` (the shop) | `playfield` |
-| `drop` | `mob` | `playfield` |
-| `quest` | `name` (the quest) | `playfield` |
-| `dungeon` | `name` (the dungeon) | `playfield` |
-| `other` | `text` (AoXML) | |
+| `type` | required | optional | shown as |
+|---|---|---|---|
+| `shop` | `name` (the shop) | `location`, `notes` | sold in *name* |
+| `drop` | `mob` | `location`, `notes` | drops from *mob* |
+| `quest` | `name` (the quest) | `location`, `notes` | *name* quest |
+| `dungeon` | `name` (the dungeon) | `location`, `notes` | found in *name* |
+| `other` | `text` (AoXML) | | the text |
+
+`location` is the same as for objects and NPCs: free text, or `{"pfId": …}` with optional
+`x` and `y`. `notes` are AoXML and are shown in parentheses after the source. An item is in
+the file once.
+
+The bot loads the file when it connects and after an item import into the shared table
+`recipe_item_sources` (one row per item, the entry as JSON). A file that does not follow
+the format is logged as an error and the table is kept; items that are not in the item
+database, and QLs the item does not have, are logged as a warning.
+
+A recipe shows the sources after each ingredient: "1× Star of Equanimity: Guarding the
+Source quest, or drops from The Beast in Pandemonium". In an alternative of a step they go
+in parentheses, so their "or" is not mistaken for the one between the ways.

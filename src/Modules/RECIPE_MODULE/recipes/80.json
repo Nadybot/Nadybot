@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Overtuned Tank Armor",
+	"notes": "This increases the AC of the armor and removes the debuffs in Dodging and Run Speed. On the other hand, the Tank Armor resulting from this process has a limited lifespan of 48 played hours..."
+}

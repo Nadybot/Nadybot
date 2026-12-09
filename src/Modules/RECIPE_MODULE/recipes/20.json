@@ -1,0 +1,111 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Blood Plasma",
+	"items": {
+		"comminutor": {
+			"lowId": 154332,
+			"highId": 154332,
+			"ql": 200
+		},
+		"monster-parts": {
+			"lowId": 42640,
+			"highId": 42641,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"ivory-parts": {
+			"lowId": 42643,
+			"highId": 42644,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"pelted-parts": {
+			"lowId": 42639,
+			"highId": 42642,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"pelted-ivory-parts": {
+			"lowId": 42645,
+			"highId": 42646,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"plasma": {
+			"lowId": 154358,
+			"highId": 154359,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "plasma"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "comminutor",
+						"consumed": false
+					},
+					"target": {
+						"item": "monster-parts",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "comminutor",
+						"consumed": false
+					},
+					"target": {
+						"item": "ivory-parts",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "comminutor",
+						"consumed": false
+					},
+					"target": {
+						"item": "pelted-parts",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "comminutor",
+						"consumed": false
+					},
+					"target": {
+						"item": "pelted-ivory-parts",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "These Blood Plasmas can be sold for a very good price (ie: 4 full Bags of Monster parts QL70~ = 1M), or they can be used in the making of an Emergency Treatment Laboratory (<cmd>recipe 18</cmd>). The requirements in Pharma Tech are very low, thus making it very profitable. The Bio-Comminutor should be of a QL equal to or above the QL of the Monster Parts, not to lose any QL in the process."
+}

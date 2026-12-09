@@ -1,0 +1,73 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Simple Nano Kit",
+	"partOf": 17,
+	"items": {
+		"extractor": {
+			"lowId": 150281,
+			"highId": 150276,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"pellet": {
+			"lowId": 207477,
+			"highId": 207478,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"refined": {
+			"lowId": 207479,
+			"highId": 207480,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"semi": {
+			"lowId": 207504,
+			"highId": 207505,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"result": {
+			"lowId": 85366,
+			"highId": 85367,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "refined"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "extractor",
+						"consumed": false
+					},
+					"target": {
+						"item": "pellet",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "refined",
+						"consumed": true
+					},
+					"target": {
+						"item": "semi",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

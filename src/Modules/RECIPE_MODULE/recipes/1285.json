@@ -1,0 +1,70 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Worshipper's Signet of The Apocalypse",
+	"partOf": 697,
+	"items": {
+		"cutter": {
+			"lowId": 151366,
+			"highId": 151366,
+			"ql": 10
+		},
+		"gem": {
+			"lowId": 281218,
+			"highId": 281218,
+			"ql": 1
+		},
+		"cut": {
+			"lowId": 281234,
+			"highId": 281234,
+			"ql": 1
+		},
+		"ring": {
+			"lowId": 281267,
+			"highId": 281267,
+			"ql": 1
+		},
+		"signet": {
+			"lowId": 281204,
+			"highId": 281204,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cut"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cutter",
+						"consumed": false
+					},
+					"target": {
+						"item": "gem",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "signet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cut",
+						"consumed": true
+					},
+					"target": {
+						"item": "ring",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

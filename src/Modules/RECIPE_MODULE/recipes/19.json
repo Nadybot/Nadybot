@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Biotech Rod Ring",
+	"notes": "Nice ring that requires Alien Tech level 3 to wear. The Biotech Rod decides which ring you get."
+}

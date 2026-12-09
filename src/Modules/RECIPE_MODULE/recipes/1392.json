@@ -1,0 +1,45 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Simple First-Aid Kit",
+	"partOf": 18,
+	"items": {
+		"plasma": {
+			"lowId": 154358,
+			"highId": 154359,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"semi": {
+			"lowId": 206733,
+			"highId": 206734,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"result": {
+			"lowId": 23314,
+			"highId": 23316,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "plasma",
+						"consumed": true
+					},
+					"target": {
+						"item": "semi",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Blood Plasma is made with <cmd>recipe 20</cmd>."
+}

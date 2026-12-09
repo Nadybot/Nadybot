@@ -1,0 +1,77 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Penultimate Ofab Trader Body Armor",
+	"partOf": 1202,
+	"items": {
+		"bio": {
+			"lowId": 265335,
+			"highId": 265336,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"piece": {
+			"lowId": 264269,
+			"highId": 264270,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"improved": {
+			"lowId": 264267,
+			"highId": 264268,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"penultimate": {
+			"lowId": 264265,
+			"highId": 264266,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "improved"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "piece",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "penultimate"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "improved",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

@@ -36,15 +36,7 @@
 					"$ref": "#/definitions/recipeId"
 				},
 				"items": {
-					"type": "object",
-					"minProperties": 1,
-					"propertyNames": {
-						"type": "string",
-						"pattern": "^[A-Za-z0-9_-]+$"
-					},
-					"additionalProperties": {
-						"$ref": "#/definitions/itemRef"
-					}
+					"$ref": "#/definitions/items"
 				},
 				"steps": {
 					"type": "array",
@@ -60,7 +52,7 @@
 		},
 		"meta": {
 			"type": "object",
-			"description": "A meta recipe: it only groups the recipes whose partOf names it",
+			"description": "A meta recipe: it groups the recipes whose partOf names it, and the items it is about",
 			"required": [
 				"name"
 			],
@@ -80,9 +72,23 @@
 				"partOf": {
 					"$ref": "#/definitions/recipeId"
 				},
+				"items": {
+					"$ref": "#/definitions/items"
+				},
 				"notes": {
 					"$ref": "#/definitions/notes"
 				}
+			}
+		},
+		"items": {
+			"type": "object",
+			"minProperties": 1,
+			"propertyNames": {
+				"type": "string",
+				"pattern": "^[A-Za-z0-9_-]+$"
+			},
+			"additionalProperties": {
+				"$ref": "#/definitions/itemRef"
 			}
 		},
 		"recipeId": {
@@ -130,6 +136,20 @@
 			}
 		},
 		"itemRef": {
+			"description": "An item, an object in the world or an NPC",
+			"oneOf": [
+				{
+					"$ref": "#/definitions/item"
+				},
+				{
+					"$ref": "#/definitions/worldObject"
+				},
+				{
+					"$ref": "#/definitions/npc"
+				}
+			]
+		},
+		"item": {
 			"type": "object",
 			"required": [
 				"lowId",
@@ -186,18 +206,251 @@
 						]
 					}
 				}
+			],
+			"description": "An item of the item database"
+		},
+		"worldObject": {
+			"type": "object",
+			"description": "Something in the world that is no item of the item database, e.g. a planted Control Tower",
+			"required": [
+				"object"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"object": {
+					"type": "string",
+					"minLength": 1,
+					"description": "The name of the object"
+				},
+				"minQl": {
+					"$ref": "#/definitions/ql"
+				},
+				"maxQl": {
+					"$ref": "#/definitions/ql"
+				},
+				"location": {
+					"$ref": "#/definitions/location"
+				},
+				"notes": {
+					"$ref": "#/definitions/notes"
+				}
+			}
+		},
+		"npc": {
+			"type": "object",
+			"description": "An NPC or mob",
+			"required": [
+				"npc"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"npc": {
+					"type": "string",
+					"minLength": 1,
+					"description": "The name of the NPC or mob"
+				},
+				"minLevel": {
+					"$ref": "#/definitions/level"
+				},
+				"maxLevel": {
+					"$ref": "#/definitions/level"
+				},
+				"location": {
+					"$ref": "#/definitions/location"
+				},
+				"notes": {
+					"$ref": "#/definitions/notes"
+				}
+			}
+		},
+		"level": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"location": {
+			"description": "Where it is: free text, or a playfield with optional coordinates",
+			"oneOf": [
+				{
+					"type": "string",
+					"minLength": 1
+				},
+				{
+					"type": "object",
+					"required": [
+						"pfId"
+					],
+					"additionalProperties": false,
+					"properties": {
+						"pfId": {
+							"type": "integer",
+							"description": "The playfield ID of the game",
+							"enum": [
+								0,
+								120,
+								123,
+								152,
+								505,
+								540,
+								545,
+								550,
+								551,
+								556,
+								560,
+								565,
+								566,
+								567,
+								570,
+								585,
+								586,
+								590,
+								595,
+								600,
+								605,
+								610,
+								615,
+								620,
+								625,
+								630,
+								635,
+								640,
+								646,
+								647,
+								650,
+								655,
+								656,
+								665,
+								670,
+								685,
+								687,
+								695,
+								696,
+								700,
+								705,
+								710,
+								716,
+								717,
+								730,
+								735,
+								740,
+								750,
+								760,
+								790,
+								791,
+								795,
+								800,
+								950,
+								952,
+								954,
+								4001,
+								4005,
+								4107,
+								4310,
+								4311,
+								4312,
+								4320,
+								4321,
+								4322,
+								4328,
+								4329,
+								4330,
+								4331,
+								4364,
+								4365,
+								4366,
+								4367,
+								4389,
+								4530,
+								4531,
+								4532,
+								4533,
+								4540,
+								4541,
+								4542,
+								4543,
+								4544,
+								4582,
+								4605,
+								4676,
+								4677,
+								4678,
+								4679,
+								4680,
+								4681,
+								4682,
+								4683,
+								4684,
+								4685,
+								4686,
+								4687,
+								4688,
+								4689,
+								4690,
+								4691,
+								4692,
+								4693,
+								4694,
+								4695,
+								4696,
+								4697,
+								4698,
+								4699,
+								4872,
+								4873,
+								4880,
+								4881,
+								6007,
+								6013,
+								6101,
+								6102,
+								6300,
+								6301,
+								6302,
+								6303,
+								6304,
+								6305,
+								6306,
+								6550,
+								6551,
+								6553
+							]
+						},
+						"x": {
+							"type": "integer",
+							"minimum": 0
+						},
+						"y": {
+							"type": "integer",
+							"minimum": 0
+						}
+					},
+					"dependencies": {
+						"x": [
+							"y"
+						],
+						"y": [
+							"x"
+						]
+					}
+				}
 			]
 		},
 		"step": {
 			"type": "object",
 			"required": [
-				"result",
 				"ways"
 			],
 			"additionalProperties": false,
 			"properties": {
 				"result": {
 					"$ref": "#/definitions/result"
+				},
+				"results": {
+					"type": "array",
+					"minItems": 2,
+					"description": "What one run of the step gives, if it is several items",
+					"items": {
+						"$ref": "#/definitions/result"
+					}
 				},
 				"ways": {
 					"type": "array",
@@ -212,9 +465,43 @@
 				"times": {
 					"type": "integer",
 					"minimum": 2,
-					"description": "How often the source is used on the same target, one after another"
+					"description": "How often the repeated item is used, one after another"
+				},
+				"repeats": {
+					"enum": [
+						"source",
+						"target"
+					],
+					"description": "The item that is used times times, one new each time (default: source)"
 				}
-			}
+			},
+			"dependencies": {
+				"repeats": [
+					"times"
+				]
+			},
+			"oneOf": [
+				{
+					"required": [
+						"result"
+					],
+					"not": {
+						"required": [
+							"results"
+						]
+					}
+				},
+				{
+					"required": [
+						"results"
+					],
+					"not": {
+						"required": [
+							"result"
+						]
+					}
+				}
+			]
 		},
 		"result": {
 			"type": "object",
@@ -234,7 +521,12 @@
 					"additionalProperties": false,
 					"properties": {
 						"sameAs": {
-							"$ref": "#/definitions/side"
+							"enum": [
+								"source",
+								"target",
+								"use"
+							],
+							"description": "\"use\" in a step whose ways use one item on its own"
 						}
 					}
 				}
@@ -242,10 +534,6 @@
 		},
 		"way": {
 			"type": "object",
-			"required": [
-				"source",
-				"target"
-			],
 			"additionalProperties": false,
 			"properties": {
 				"source": {
@@ -253,6 +541,29 @@
 				},
 				"target": {
 					"$ref": "#/definitions/use"
+				},
+				"use": {
+					"description": "An item used on its own (right-click), instead of source and target",
+					"type": "object",
+					"required": [
+						"item",
+						"consumed"
+					],
+					"additionalProperties": false,
+					"properties": {
+						"item": {
+							"$ref": "#/definitions/alias"
+						},
+						"consumed": {
+							"type": "boolean"
+						},
+						"minQl": {
+							"$ref": "#/definitions/ql"
+						},
+						"maxQl": {
+							"$ref": "#/definitions/ql"
+						}
+					}
 				},
 				"skills": {
 					"type": "array",
@@ -264,7 +575,40 @@
 				"notes": {
 					"$ref": "#/definitions/notes"
 				}
-			}
+			},
+			"description": "Combine source with target, or use one item on its own",
+			"oneOf": [
+				{
+					"required": [
+						"source",
+						"target"
+					],
+					"not": {
+						"required": [
+							"use"
+						]
+					}
+				},
+				{
+					"required": [
+						"use"
+					],
+					"not": {
+						"anyOf": [
+							{
+								"required": [
+									"source"
+								]
+							},
+							{
+								"required": [
+									"target"
+								]
+							}
+						]
+					}
+				}
+			]
 		},
 		"use": {
 			"type": "object",
@@ -478,7 +822,12 @@
 					"exclusiveMinimum": 0
 				},
 				"of": {
-					"$ref": "#/definitions/side"
+					"enum": [
+						"source",
+						"target",
+						"use"
+					],
+					"description": "\"use\" in a way that uses one item on its own"
 				}
 			},
 			"oneOf": [

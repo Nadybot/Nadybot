@@ -1,0 +1,184 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Gold Filigree Ring set with a Perfectly Cut Gem",
+	"partOf": 62,
+	"items": {
+		"reclaimer": {
+			"lowId": 150929,
+			"highId": 150929,
+			"ql": 10
+		},
+		"engagement-ring": {
+			"lowId": 136602,
+			"highId": 136603,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"ingot": {
+			"lowId": 151370,
+			"highId": 151369,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"furnace": {
+			"lowId": 150930,
+			"highId": 150930,
+			"ql": 10
+		},
+		"liquid": {
+			"lowId": 151371,
+			"highId": 151372,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"wire-machine": {
+			"lowId": 150916,
+			"highId": 150917,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"wire": {
+			"lowId": 151378,
+			"highId": 151368,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"template": {
+			"lowId": 151365,
+			"highId": 151365,
+			"ql": 10
+		},
+		"ring": {
+			"lowId": 151376,
+			"highId": 151375,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"gem": {
+			"lowId": 151554,
+			"highId": 151552,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"crimped": {
+			"lowId": 151548,
+			"highId": 151541,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "ingot"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"target": {
+						"item": "engagement-ring",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "liquid"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "furnace",
+						"consumed": false
+					},
+					"target": {
+						"item": "ingot",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "wire"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "wire-machine",
+						"consumed": false
+					},
+					"target": {
+						"item": "liquid",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "ring"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "template",
+						"consumed": false
+					},
+					"target": {
+						"item": "wire",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "crimped"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gem",
+						"consumed": true
+					},
+					"target": {
+						"item": "ring",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			],
+			"notes": "The Perfectly Cut Gem is made with <cmd>recipe 117</cmd>."
+		}
+	],
+	"notes": "Jewels with SL stones give a little buff:<ul><li>Almandine: Strength, Agility</li><li>Amber: Melee Init, Psychic Init, Ranged Init</li><li>Aquamarine: Sensory Improvement, Psychological Modifications, Max Health</li><li>Balas Ruby: Add All Offense</li><li>Black Opal: Add All Defense</li><li>Chrysoberyl: Max Health, Heal Delta</li><li>Coral: Nano Delta, Heal Delta, Max Health</li><li>Demantoid: Melee Damage, Projectile Damage, Energy Damage</li><li>Diamond: Space Time, Psychological Modifications</li><li>Emerald: Biological Metamorphosis, Sensory Improvement</li><li>Fire Opal: Fire AC, Max Health</li><li>Jet: Matter Metamorphosis, Nano Cast Init</li><li>Pearl: Chemical AC, Cold Damage</li><li>Red Beryl: Stamina, Intelligence</li><li>Ruby Pearl: Sense, Intelligence</li><li>Sapphire: Matter Metamorphosis, Biological Metamorphosis, Max NCU</li><li>Star Ruby: Matter Creation, Space Time, Max Nano</li><li>Topaz: Energy AC, Projectile AC</li><li>Water Opal: Nano Delta, Max Nano</li><li>White Opal: Cold AC, Poison AC</li></ul>"
+}

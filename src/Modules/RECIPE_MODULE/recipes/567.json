@@ -1,0 +1,47 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sharky's Kevlar Bow",
+	"items": {
+		"bow": {
+			"lowId": 122728,
+			"highId": 122728,
+			"ql": 200
+		},
+		"upgrade": {
+			"lowId": 248516,
+			"highId": 248517,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"viral": {
+			"lowId": 248539,
+			"highId": 248539,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "viral"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bow",
+						"consumed": true
+					},
+					"target": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Another Viral upgrade."
+}

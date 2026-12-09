@@ -1,0 +1,240 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Alien Matrix Alpha Box",
+	"partOf": 592,
+	"items": {
+		"circuitry": {
+			"lowId": 275914,
+			"highId": 275914,
+			"ql": 1
+		},
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"disassembled": {
+			"lowId": 275915,
+			"highId": 275915,
+			"ql": 1
+		},
+		"nanobots": {
+			"lowId": 275906,
+			"highId": 275906,
+			"ql": 1
+		},
+		"processing-unit": {
+			"lowId": 275907,
+			"highId": 275907,
+			"ql": 1
+		},
+		"recompiler": {
+			"lowId": 275908,
+			"highId": 275908,
+			"ql": 1
+		},
+		"lump": {
+			"lowId": 275909,
+			"highId": 275909,
+			"ql": 1
+		},
+		"gel": {
+			"lowId": 275910,
+			"highId": 275910,
+			"ql": 1
+		},
+		"crystalline": {
+			"lowId": 275912,
+			"highId": 275912,
+			"ql": 1
+		},
+		"cube": {
+			"lowId": 275913,
+			"highId": 275913,
+			"ql": 1
+		},
+		"biotech": {
+			"lowId": 275916,
+			"highId": 275916,
+			"ql": 1
+		},
+		"matrix": {
+			"lowId": 275917,
+			"highId": 275917,
+			"ql": 1
+		},
+		"chip": {
+			"lowId": 275918,
+			"highId": 275918,
+			"ql": 1
+		},
+		"inert": {
+			"lowId": 275920,
+			"highId": 275920,
+			"ql": 1
+		},
+		"box": {
+			"lowId": 275706,
+			"highId": 275706,
+			"ql": 215
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "disassembled"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "circuitry",
+						"consumed": true
+					},
+					"target": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 400
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "recompiler"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "nanobots",
+						"consumed": true
+					},
+					"target": {
+						"item": "processing-unit",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "gel"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "lump",
+						"consumed": true
+					},
+					"target": {
+						"item": "recompiler",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 400
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "cube"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gel",
+						"consumed": true
+					},
+					"target": {
+						"item": "crystalline",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 400
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "matrix"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "biotech",
+						"consumed": true
+					},
+					"target": {
+						"item": "disassembled",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 400
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "inert"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "matrix",
+						"consumed": true
+					},
+					"target": {
+						"item": "chip",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"value": 400
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "box"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "inert",
+						"consumed": true
+					},
+					"target": {
+						"item": "cube",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 400
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The Kyr'ozch Circuitry and the Crystalline Matrix come from Sector 28, the Odd Kyr'ozch Nanobots, the Kyr'ozch Processing Unit and the Program Chips from Sector 35, the Gelatinous Lump and the Biotech Matrix from Sector 13."
+}

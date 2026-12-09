@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Upgraded Controller Recompiler Unit",
+	"items": {
+		"npi": {
+			"lowId": 161699,
+			"highId": 161699,
+			"ql": 1
+		},
+		"source": {
+			"lowId": 257968,
+			"highId": 257968,
+			"ql": 1
+		},
+		"upgrade": {
+			"lowId": 257110,
+			"highId": 257110,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "upgrade"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "npi",
+						"consumed": false
+					},
+					"target": {
+						"item": "source",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Intrusion Countermeasure Electronics Upgrade: 100% CRUs for city raids."
+}

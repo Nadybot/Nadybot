@@ -1,0 +1,77 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Chimera Pistol",
+	"partOf": 33,
+	"items": {
+		"accumulator": {
+			"lowId": 227178,
+			"highId": 227179,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"pipe": {
+			"lowId": 227180,
+			"highId": 227181,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"firearm": {
+			"lowId": 227167,
+			"highId": 227167,
+			"ql": 15
+		},
+		"stone": {
+			"lowId": 227182,
+			"highId": 227183,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"weapon": {
+			"lowId": 227135,
+			"highId": 227137,
+			"minQl": 1,
+			"maxQl": 14
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "firearm"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "accumulator",
+						"consumed": true
+					},
+					"target": {
+						"item": "pipe",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "weapon"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "firearm",
+						"consumed": true
+					},
+					"target": {
+						"item": "stone",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

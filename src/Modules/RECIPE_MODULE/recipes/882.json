@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Needle of Pine - Special Arrows",
+	"partOf": 13,
+	"items": {
+		"arrowheads": {
+			"lowId": 158578,
+			"highId": 158579,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"shafts": {
+			"lowId": 158575,
+			"highId": 158575,
+			"ql": 1
+		},
+		"arrows": {
+			"lowId": 158592,
+			"highId": 158593,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "arrows"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "arrowheads",
+						"consumed": true
+					},
+					"target": {
+						"item": "shafts",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 17
+						},
+						{
+							"skillId": 19
+						}
+					]
+				}
+			]
+		}
+	]
+}

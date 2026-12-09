@@ -1,0 +1,77 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Penultimate Ofab Trader Pants",
+	"partOf": 1202,
+	"items": {
+		"bio": {
+			"lowId": 265335,
+			"highId": 265336,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"piece": {
+			"lowId": 264275,
+			"highId": 264276,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"improved": {
+			"lowId": 264273,
+			"highId": 264274,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"penultimate": {
+			"lowId": 264271,
+			"highId": 264272,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "improved"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "piece",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "penultimate"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "improved",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

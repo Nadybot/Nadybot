@@ -1,0 +1,69 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Rancorous Focus-Funneling Helper",
+	"partOf": 47,
+	"items": {
+		"device": {
+			"lowId": 246206,
+			"highId": 246206,
+			"ql": 100
+		},
+		"spirit": {
+			"lowId": 246207,
+			"highId": 246207,
+			"ql": 100
+		},
+		"primitive": {
+			"lowId": 246208,
+			"highId": 246208,
+			"ql": 100
+		},
+		"program": {
+			"lowId": 246211,
+			"highId": 246211,
+			"ql": 100
+		},
+		"helper": {
+			"lowId": 246212,
+			"highId": 246212,
+			"ql": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "primitive"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "spirit",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "helper"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "program",
+						"consumed": true
+					},
+					"target": {
+						"item": "primitive",
+						"consumed": true
+					}
+				}
+			],
+			"notes": "This one is for HUD 1."
+		}
+	]
+}

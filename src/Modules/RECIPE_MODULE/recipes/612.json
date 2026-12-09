@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Nano Breed Service Suit Armor",
+	"notes": "This armor is one of the rarest on Rubi-Ka: only a handful of pieces were ever found (the only confirmed drop is from a level 59 Nano Breed mob inside a mission), and since its buffs are limited, mostly collectors would be interested in it. The Nano Programming Interface can be bought from tools terminals, the Inactive OT Metamorphing Liquid Nanobots from armor and clothing components terminals. If you collect all 5 pieces (the 4 different pieces and an extra sleeve) and upgrade them to the maximum, you get a bonus of 1100 MaxNanoEnergy and 250 NanoC.Init."
+}

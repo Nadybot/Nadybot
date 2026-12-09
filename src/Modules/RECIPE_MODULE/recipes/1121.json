@@ -1,0 +1,42 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Wrinkled Nano Input Hood",
+	"partOf": 562,
+	"items": {
+		"swatch": {
+			"lowId": 248822,
+			"highId": 248822,
+			"ql": 1
+		},
+		"inactive": {
+			"lowId": 248815,
+			"highId": 248815,
+			"ql": 1
+		},
+		"hood": {
+			"lowId": 248757,
+			"highId": 248758,
+			"minQl": 1,
+			"maxQl": 220
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "hood"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "swatch",
+						"consumed": true
+					},
+					"target": {
+						"item": "inactive",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ancient Damage Generation Device",
+	"notes": "The final product changes your damage type and gives you 500 AC of that type. :D The gland sample decides which type you get. The Ancient Medical Device is a reusable tool, see <cmd>recipe 598</cmd>."
+}

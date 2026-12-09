@@ -1,0 +1,143 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Guardian Conductor of Presence",
+	"items": {
+		"nanobots": {
+			"lowId": 202536,
+			"highId": 202537,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"kit": {
+			"lowId": 202571,
+			"highId": 202572,
+			"minQl": 10,
+			"maxQl": 300
+		},
+		"controller": {
+			"lowId": 202573,
+			"highId": 202574,
+			"minQl": 40,
+			"maxQl": 300
+		},
+		"program": {
+			"lowId": 202565,
+			"highId": 202566,
+			"minQl": 200,
+			"maxQl": 300
+		},
+		"presence-controller": {
+			"lowId": 202563,
+			"highId": 202564,
+			"minQl": 200,
+			"maxQl": 300
+		},
+		"bioplate": {
+			"lowId": 202539,
+			"highId": 202540,
+			"minQl": 10,
+			"maxQl": 300
+		},
+		"conductor": {
+			"lowId": 202986,
+			"highId": 202987,
+			"minQl": 200,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "controller"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "nanobots",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"factor": 5.75,
+							"of": "target"
+						},
+						{
+							"skillId": 161,
+							"factor": 4,
+							"of": "target"
+						},
+						{
+							"skillId": 160,
+							"factor": 4,
+							"of": "target"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "presence-controller"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "controller",
+						"consumed": true
+					},
+					"target": {
+						"item": "program",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"factor": 5.75,
+							"of": "target"
+						},
+						{
+							"skillId": 161,
+							"factor": 4,
+							"of": "target"
+						},
+						{
+							"skillId": 160,
+							"factor": 4,
+							"of": "target"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "conductor"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "presence-controller",
+						"consumed": true
+					},
+					"target": {
+						"item": "bioplate",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 4,
+							"of": "target"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "This is an example with the Conductor of Presence Program; the other Conductor Programs work the same way.<br/>Constructed towers are so much better than prefab ones. Problem is that they don't seem to last long out there these days ;)"
+}

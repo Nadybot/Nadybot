@@ -50,15 +50,19 @@
 									"type": "string",
 									"minLength": 1
 								},
-								"playfield": {
-									"type": "string",
-									"minLength": 1
+								"location": {
+									"$ref": "#/definitions/location"
 								},
 								"minQl": {
 									"$ref": "#/definitions/ql"
 								},
 								"maxQl": {
 									"$ref": "#/definitions/ql"
+								},
+								"notes": {
+									"type": "string",
+									"minLength": 1,
+									"description": "AoXML"
 								}
 							}
 						},
@@ -77,15 +81,19 @@
 									"type": "string",
 									"minLength": 1
 								},
-								"playfield": {
-									"type": "string",
-									"minLength": 1
+								"location": {
+									"$ref": "#/definitions/location"
 								},
 								"minQl": {
 									"$ref": "#/definitions/ql"
 								},
 								"maxQl": {
 									"$ref": "#/definitions/ql"
+								},
+								"notes": {
+									"type": "string",
+									"minLength": 1,
+									"description": "AoXML"
 								}
 							}
 						},
@@ -104,15 +112,19 @@
 									"type": "string",
 									"minLength": 1
 								},
-								"playfield": {
-									"type": "string",
-									"minLength": 1
+								"location": {
+									"$ref": "#/definitions/location"
 								},
 								"minQl": {
 									"$ref": "#/definitions/ql"
 								},
 								"maxQl": {
 									"$ref": "#/definitions/ql"
+								},
+								"notes": {
+									"type": "string",
+									"minLength": 1,
+									"description": "AoXML"
 								}
 							}
 						},
@@ -131,15 +143,19 @@
 									"type": "string",
 									"minLength": 1
 								},
-								"playfield": {
-									"type": "string",
-									"minLength": 1
+								"location": {
+									"$ref": "#/definitions/location"
 								},
 								"minQl": {
 									"$ref": "#/definitions/ql"
 								},
 								"maxQl": {
 									"$ref": "#/definitions/ql"
+								},
+								"notes": {
+									"type": "string",
+									"minLength": 1,
+									"description": "AoXML"
 								}
 							}
 						},
@@ -176,6 +192,173 @@
 		"ql": {
 			"type": "integer",
 			"minimum": 1
+		},
+		"location": {
+			"description": "Where it is: free text, or a playfield with optional coordinates",
+			"oneOf": [
+				{
+					"type": "string",
+					"minLength": 1
+				},
+				{
+					"type": "object",
+					"required": [
+						"pfId"
+					],
+					"additionalProperties": false,
+					"properties": {
+						"pfId": {
+							"type": "integer",
+							"description": "The playfield ID of the game",
+							"enum": [
+								0,
+								120,
+								123,
+								152,
+								505,
+								540,
+								545,
+								550,
+								551,
+								556,
+								560,
+								565,
+								566,
+								567,
+								570,
+								585,
+								586,
+								590,
+								595,
+								600,
+								605,
+								610,
+								615,
+								620,
+								625,
+								630,
+								635,
+								640,
+								646,
+								647,
+								650,
+								655,
+								656,
+								665,
+								670,
+								685,
+								687,
+								695,
+								696,
+								700,
+								705,
+								710,
+								716,
+								717,
+								730,
+								735,
+								740,
+								750,
+								760,
+								790,
+								791,
+								795,
+								800,
+								950,
+								952,
+								954,
+								4001,
+								4005,
+								4107,
+								4310,
+								4311,
+								4312,
+								4320,
+								4321,
+								4322,
+								4328,
+								4329,
+								4330,
+								4331,
+								4364,
+								4365,
+								4366,
+								4367,
+								4389,
+								4530,
+								4531,
+								4532,
+								4533,
+								4540,
+								4541,
+								4542,
+								4543,
+								4544,
+								4582,
+								4605,
+								4676,
+								4677,
+								4678,
+								4679,
+								4680,
+								4681,
+								4682,
+								4683,
+								4684,
+								4685,
+								4686,
+								4687,
+								4688,
+								4689,
+								4690,
+								4691,
+								4692,
+								4693,
+								4694,
+								4695,
+								4696,
+								4697,
+								4698,
+								4699,
+								4872,
+								4873,
+								4880,
+								4881,
+								6007,
+								6013,
+								6101,
+								6102,
+								6300,
+								6301,
+								6302,
+								6303,
+								6304,
+								6305,
+								6306,
+								6550,
+								6551,
+								6553
+							]
+						},
+						"x": {
+							"type": "integer",
+							"minimum": 0
+						},
+						"y": {
+							"type": "integer",
+							"minimum": 0
+						}
+					},
+					"dependencies": {
+						"x": [
+							"y"
+						],
+						"y": [
+							"x"
+						]
+					}
+				}
+			]
 		}
 	}
 }

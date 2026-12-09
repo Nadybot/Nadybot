@@ -1,0 +1,85 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Inactive Cyborg Service Tower",
+	"partOf": 83,
+	"items": {
+		"tuner": {
+			"lowId": 202575,
+			"highId": 202575,
+			"ql": 300
+		},
+		"library": {
+			"lowId": 202570,
+			"highId": 202570,
+			"ql": 225
+		},
+		"brain": {
+			"lowId": 202569,
+			"highId": 202569,
+			"ql": 225
+		},
+		"shell": {
+			"lowId": 202580,
+			"highId": 202581,
+			"minQl": 75,
+			"maxQl": 300
+		},
+		"tower": {
+			"lowId": 203110,
+			"highId": 203110,
+			"ql": 225
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "brain"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "tuner",
+						"consumed": false
+					},
+					"target": {
+						"item": "library",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						},
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tower"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "shell",
+						"consumed": true
+					},
+					"target": {
+						"item": "brain",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						},
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		}
+	]
+}

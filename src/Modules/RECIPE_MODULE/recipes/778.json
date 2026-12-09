@@ -1,0 +1,6 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Bastion",
+	"author": "Kapacuk (RK2)",
+	"notes": "Each piece needs three upgrade plates (Fatou, Mandelbrot, Collatz), so the Compressed Composite Weave and the Synchotronic Recombinator are made three times."
+}

@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Vektor ND Grand Wyrm",
+	"items": {
+		"unit": {
+			"lowId": 257961,
+			"highId": 257961,
+			"ql": 250
+		},
+		"shotgun": {
+			"lowId": 124262,
+			"highId": 124262,
+			"ql": 180
+		},
+		"wyrm": {
+			"lowId": 257123,
+			"highId": 257123,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "wyrm"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "unit",
+						"consumed": true
+					},
+					"target": {
+						"item": "shotgun",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Energy Redistribution Unit drops in Alien Playfields and can be used for various tradeskill processes."
+}

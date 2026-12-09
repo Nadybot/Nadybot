@@ -1,0 +1,67 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Power Core",
+	"items": {
+		"stabilizer": {
+			"lowId": 287976,
+			"highId": 287976,
+			"ql": 1
+		},
+		"mainboard": {
+			"lowId": 287975,
+			"highId": 287975,
+			"ql": 1
+		},
+		"base": {
+			"lowId": 287977,
+			"highId": 287977,
+			"ql": 1
+		},
+		"inactive": {
+			"lowId": 287974,
+			"highId": 287974,
+			"ql": 1
+		},
+		"core": {
+			"lowId": 287978,
+			"highId": 287978,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "base"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "stabilizer",
+						"consumed": true
+					},
+					"target": {
+						"item": "mainboard",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "core"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "inactive",
+						"consumed": true
+					},
+					"target": {
+						"item": "base",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Crude Upgrades",
+	"notes": "Crude Upgrade Kits drop from Escaped Prisoners."
+}

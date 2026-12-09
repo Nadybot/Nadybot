@@ -1,0 +1,103 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Range Meter",
+	"partOf": 586,
+	"items": {
+		"factory": {
+			"lowId": 248306,
+			"highId": 248306,
+			"ql": 1
+		},
+		"power": {
+			"lowId": 248307,
+			"highId": 248307,
+			"ql": 1
+		},
+		"adapted": {
+			"lowId": 248308,
+			"highId": 248308,
+			"ql": 1
+		},
+		"enhancer": {
+			"lowId": 248318,
+			"highId": 248318,
+			"ql": 1
+		},
+		"scope": {
+			"lowId": 248317,
+			"highId": 248317,
+			"ql": 1
+		},
+		"meter": {
+			"lowId": 248374,
+			"highId": 248374,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "adapted"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "factory",
+						"consumed": true
+					},
+					"target": {
+						"item": "power",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 20
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "scope"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "factory",
+						"consumed": true
+					},
+					"target": {
+						"item": "enhancer",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 20
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "meter"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "adapted",
+						"consumed": true
+					},
+					"target": {
+						"item": "scope",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Crit Increase item."
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Adventure Shield",
+	"notes": "Use a Neutron Displacer on a Deflection Shield to get the Adventure Shield of the same kind."
+}

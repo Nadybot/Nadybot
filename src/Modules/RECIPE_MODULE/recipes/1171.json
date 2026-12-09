@@ -1,0 +1,77 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Penultimate Ofab Enforcer Helmet",
+	"partOf": 1167,
+	"items": {
+		"bio": {
+			"lowId": 265329,
+			"highId": 265330,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"piece": {
+			"lowId": 264241,
+			"highId": 264242,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"improved": {
+			"lowId": 264243,
+			"highId": 264244,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"penultimate": {
+			"lowId": 264245,
+			"highId": 264246,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "improved"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "piece",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "penultimate"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "improved",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

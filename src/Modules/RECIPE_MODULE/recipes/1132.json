@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ofab Doctor Armor",
+	"partOf": 590
+}

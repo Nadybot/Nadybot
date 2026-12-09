@@ -1,0 +1,81 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Summer Fling SMP",
+	"partOf": 105,
+	"items": {
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"receptacle": {
+			"lowId": 157449,
+			"highId": 157450,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"unfinished": {
+			"lowId": 157452,
+			"highId": 157452,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"part": {
+			"lowId": 137313,
+			"highId": 137314,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"weapon": {
+			"lowId": 157289,
+			"highId": 157289,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "unfinished"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "receptacle",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "weapon"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "unfinished",
+						"consumed": true
+					},
+					"target": {
+						"item": "part",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,70 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Brute's Signet of The Apocalypse",
+	"partOf": 697,
+	"items": {
+		"cutter": {
+			"lowId": 151366,
+			"highId": 151366,
+			"ql": 10
+		},
+		"gem": {
+			"lowId": 281213,
+			"highId": 281213,
+			"ql": 1
+		},
+		"cut": {
+			"lowId": 281229,
+			"highId": 281229,
+			"ql": 1
+		},
+		"ring": {
+			"lowId": 281267,
+			"highId": 281267,
+			"ql": 1
+		},
+		"signet": {
+			"lowId": 281199,
+			"highId": 281199,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cut"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cutter",
+						"consumed": false
+					},
+					"target": {
+						"item": "gem",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "signet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cut",
+						"consumed": true
+					},
+					"target": {
+						"item": "ring",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,61 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sharpshooter's Helmet",
+	"items": {
+		"gear": {
+			"lowId": 160571,
+			"highId": 160571,
+			"ql": 1
+		},
+		"chip": {
+			"lowId": 206990,
+			"highId": 206990,
+			"ql": 150
+		},
+		"helmet": {
+			"lowId": 160568,
+			"highId": 160569,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"sharpshooter": {
+			"lowId": 206977,
+			"highId": 206978,
+			"minQl": 100,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "helmet"
+			},
+			"ways": [
+				{
+					"use": {
+						"item": "gear",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "sharpshooter"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "chip",
+						"consumed": true
+					},
+					"target": {
+						"item": "helmet",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Nice agent headgear!"
+}

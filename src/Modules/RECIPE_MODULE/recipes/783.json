@@ -2,197 +2,315 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Sauna",
 	"author": "Nadyita",
+	"partOf": 695,
 	"items": {
+		"nanobots": {
+			"lowId": 247760,
+			"highId": 247760,
+			"ql": 100
+		},
+		"hsr": {
+			"lowId": 202539,
+			"highId": 202540,
+			"minQl": 10,
+			"maxQl": 300
+		},
+		"strong": {
+			"lowId": 247757,
+			"highId": 247757,
+			"ql": 100
+		},
+		"gois": {
+			"lowId": 247766,
+			"highId": 254822,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"superior-bioplate": {
+			"lowId": 247767,
+			"highId": 254806,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"blueprint": {
+			"lowId": 247768,
+			"highId": 247768,
+			"ql": 100
+		},
+		"structure": {
+			"lowId": 247772,
+			"highId": 254807,
+			"minQl": 1,
+			"maxQl": 300
+		},
 		"hacker-tool": {
 			"lowId": 87810,
 			"highId": 87810,
 			"ql": 1
 		},
-		"floorplan-for-swimming-pool": {
+		"pool-floorplan": {
 			"lowId": 254795,
 			"highId": 254795,
 			"ql": 100
 		},
-		"hacked-floorplan-nodrop": {
+		"hacked": {
 			"lowId": 287176,
 			"highId": 287176,
 			"ql": 100
 		},
-		"nanite-reconstruction-box": {
+		"box": {
 			"lowId": 287177,
 			"highId": 287177,
 			"ql": 100
 		},
-		"floorplan-recompiler-unit-nodrop": {
-			"lowId": 287178,
-			"highId": 287178,
-			"ql": 100
-		},
-		"nanite-reconstruction-toilerbots-abies-grandis": {
+		"abies": {
 			"lowId": 287126,
 			"highId": 287126,
 			"ql": 200
-		},
-		"floorplan-recompiler-unit-step-1-nodrop": {
-			"lowId": 287179,
-			"highId": 287179,
-			"ql": 100
 		},
 		"peridotite": {
 			"lowId": 287131,
 			"highId": 287131,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-2-nodrop": {
-			"lowId": 287180,
-			"highId": 287180,
-			"ql": 100
-		},
-		"nanite-reconstruction-toilerbots-betula-pendula": {
+		"betula": {
 			"lowId": 287127,
 			"highId": 287127,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-3-nodrop": {
-			"lowId": 287181,
-			"highId": 287181,
-			"ql": 100
-		},
-		"essence-of-eucalyptus": {
+		"eucalyptus": {
 			"lowId": 287133,
 			"highId": 287133,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-4-nodrop": {
-			"lowId": 287182,
-			"highId": 287182,
-			"ql": 100
-		},
-		"thermal-radiation-unit": {
+		"thermal": {
 			"lowId": 287134,
 			"highId": 287134,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-5-nodrop": {
-			"lowId": 287183,
-			"highId": 287183,
-			"ql": 100
-		},
-		"metal-grate": {
+		"grate": {
 			"lowId": 287135,
 			"highId": 287135,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-6-nodrop": {
-			"lowId": 287184,
-			"highId": 287184,
-			"ql": 100
-		},
-		"inorganic-crystalline-oxide-tiles": {
+		"tiles": {
 			"lowId": 287136,
 			"highId": 287136,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-7-nodrop": {
-			"lowId": 287185,
-			"highId": 287185,
-			"ql": 100
-		},
-		"nanite-reconstruction-toilerbots-thuja-plicata": {
+		"thuja": {
 			"lowId": 287128,
 			"highId": 287128,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-8-nodrop": {
-			"lowId": 287186,
-			"highId": 287186,
-			"ql": 100
-		},
-		"copper-pail": {
+		"pail": {
 			"lowId": 287143,
 			"highId": 287143,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-9-nodrop": {
-			"lowId": 287187,
-			"highId": 287187,
-			"ql": 100
-		},
-		"copper-ladle": {
+		"ladle": {
 			"lowId": 287144,
 			"highId": 287144,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-10-nodrop": {
-			"lowId": 287188,
-			"highId": 287188,
-			"ql": 100
-		},
-		"mercury-vapor-excitation-globe": {
+		"globe": {
 			"lowId": 287145,
 			"highId": 287145,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-11-nodrop": {
-			"lowId": 287189,
-			"highId": 287189,
-			"ql": 100
-		},
-		"wall-mounted-titanium-rod": {
+		"rod": {
 			"lowId": 287146,
 			"highId": 287146,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-12-nodrop": {
-			"lowId": 287190,
-			"highId": 287190,
-			"ql": 100
-		},
-		"mercury-based-temperature-gauge": {
+		"gauge": {
 			"lowId": 287147,
 			"highId": 287147,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-13-nodrop": {
-			"lowId": 287191,
-			"highId": 287191,
-			"ql": 100
-		},
-		"dual-core-psychrometer": {
+		"psychrometer": {
 			"lowId": 287148,
 			"highId": 287148,
 			"ql": 200
 		},
-		"floorplan-recompiler-unit-step-14-nodrop": {
-			"lowId": 287192,
-			"highId": 287192,
-			"ql": 100
-		},
-		"gofle-hair-brush": {
+		"brush": {
 			"lowId": 287149,
 			"highId": 287149,
 			"ql": 200
 		},
-		"floorplan-bfshkasxcxzzzxxhhhhsasf-111-nodrop": {
+		"recompiler-1": {
+			"lowId": 287178,
+			"highId": 287178,
+			"ql": 100
+		},
+		"recompiler-2": {
+			"lowId": 287179,
+			"highId": 287179,
+			"ql": 100
+		},
+		"recompiler-3": {
+			"lowId": 287180,
+			"highId": 287180,
+			"ql": 100
+		},
+		"recompiler-4": {
+			"lowId": 287181,
+			"highId": 287181,
+			"ql": 100
+		},
+		"recompiler-5": {
+			"lowId": 287182,
+			"highId": 287182,
+			"ql": 100
+		},
+		"recompiler-6": {
+			"lowId": 287183,
+			"highId": 287183,
+			"ql": 100
+		},
+		"recompiler-7": {
+			"lowId": 287184,
+			"highId": 287184,
+			"ql": 100
+		},
+		"recompiler-8": {
+			"lowId": 287185,
+			"highId": 287185,
+			"ql": 100
+		},
+		"recompiler-9": {
+			"lowId": 287186,
+			"highId": 287186,
+			"ql": 100
+		},
+		"recompiler-10": {
+			"lowId": 287187,
+			"highId": 287187,
+			"ql": 100
+		},
+		"recompiler-11": {
+			"lowId": 287188,
+			"highId": 287188,
+			"ql": 100
+		},
+		"recompiler-12": {
+			"lowId": 287189,
+			"highId": 287189,
+			"ql": 100
+		},
+		"recompiler-13": {
+			"lowId": 287190,
+			"highId": 287190,
+			"ql": 100
+		},
+		"recompiler-14": {
+			"lowId": 287191,
+			"highId": 287191,
+			"ql": 100
+		},
+		"recompiler-15": {
+			"lowId": 287192,
+			"highId": 287192,
+			"ql": 100
+		},
+		"sauna-floorplan": {
 			"lowId": 287193,
 			"highId": 287193,
 			"ql": 100
 		},
-		"regular-building-structure": {
-			"lowId": 247772,
-			"highId": 254807,
-			"ql": 100
-		},
-		"unaligned-building-structure-bfshkasxcxzzzxxhhhhsasf-111-nodrop": {
+		"unaligned": {
 			"lowId": 287202,
 			"highId": 287202,
 			"ql": 100
+		},
+		"sauna": {
+			"lowId": 287307,
+			"highId": 287307,
+			"ql": 1
 		}
 	},
 	"steps": [
 		{
 			"result": {
-				"item": "hacked-floorplan-nodrop"
+				"item": "strong"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "nanobots",
+						"consumed": true
+					},
+					"target": {
+						"item": "hsr",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"factor": 4,
+							"of": "target"
+						}
+					]
+				}
+			],
+			"notes": "The Strong Regenerating Bioplate can also be made from a Stalker Carapace and Rollerrat Queen Blood: <cmd>recipe 1388</cmd>."
+		},
+		{
+			"result": {
+				"item": "superior-bioplate",
+				"ql": {
+					"sameAs": "target"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "strong",
+						"consumed": true
+					},
+					"target": {
+						"item": "gois",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 400
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "structure",
+				"ql": {
+					"sameAs": "target"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "blueprint",
+						"consumed": false
+					},
+					"target": {
+						"item": "superior-bioplate",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 4,
+							"of": "target"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "hacked"
 			},
 			"ways": [
 				{
@@ -201,7 +319,7 @@
 						"consumed": false
 					},
 					"target": {
-						"item": "floorplan-for-swimming-pool",
+						"item": "pool-floorplan",
 						"consumed": true
 					}
 				}
@@ -209,16 +327,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-nodrop"
+				"item": "recompiler-1"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "hacked-floorplan-nodrop",
+						"item": "hacked",
 						"consumed": true
 					},
 					"target": {
-						"item": "nanite-reconstruction-box",
+						"item": "box",
 						"consumed": true
 					}
 				}
@@ -226,16 +344,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-1-nodrop"
+				"item": "recompiler-2"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "nanite-reconstruction-toilerbots-abies-grandis",
+						"item": "abies",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-nodrop",
+						"item": "recompiler-1",
 						"consumed": true
 					}
 				}
@@ -243,7 +361,7 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-2-nodrop"
+				"item": "recompiler-3"
 			},
 			"ways": [
 				{
@@ -252,7 +370,7 @@
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-1-nodrop",
+						"item": "recompiler-2",
 						"consumed": true
 					}
 				}
@@ -260,16 +378,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-3-nodrop"
+				"item": "recompiler-4"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "nanite-reconstruction-toilerbots-betula-pendula",
+						"item": "betula",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-2-nodrop",
+						"item": "recompiler-3",
 						"consumed": true
 					}
 				}
@@ -277,16 +395,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-4-nodrop"
+				"item": "recompiler-5"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "essence-of-eucalyptus",
+						"item": "eucalyptus",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-3-nodrop",
+						"item": "recompiler-4",
 						"consumed": true
 					}
 				}
@@ -294,16 +412,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-5-nodrop"
+				"item": "recompiler-6"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "thermal-radiation-unit",
+						"item": "thermal",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-4-nodrop",
+						"item": "recompiler-5",
 						"consumed": true
 					}
 				}
@@ -311,16 +429,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-6-nodrop"
+				"item": "recompiler-7"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "metal-grate",
+						"item": "grate",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-5-nodrop",
+						"item": "recompiler-6",
 						"consumed": true
 					}
 				}
@@ -328,16 +446,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-7-nodrop"
+				"item": "recompiler-8"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "inorganic-crystalline-oxide-tiles",
+						"item": "tiles",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-6-nodrop",
+						"item": "recompiler-7",
 						"consumed": true
 					}
 				}
@@ -345,16 +463,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-8-nodrop"
+				"item": "recompiler-9"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "nanite-reconstruction-toilerbots-thuja-plicata",
+						"item": "thuja",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-7-nodrop",
+						"item": "recompiler-8",
 						"consumed": true
 					}
 				}
@@ -362,16 +480,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-9-nodrop"
+				"item": "recompiler-10"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "copper-pail",
+						"item": "pail",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-8-nodrop",
+						"item": "recompiler-9",
 						"consumed": true
 					}
 				}
@@ -379,16 +497,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-10-nodrop"
+				"item": "recompiler-11"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "copper-ladle",
+						"item": "ladle",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-9-nodrop",
+						"item": "recompiler-10",
 						"consumed": true
 					}
 				}
@@ -396,16 +514,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-11-nodrop"
+				"item": "recompiler-12"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "mercury-vapor-excitation-globe",
+						"item": "globe",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-10-nodrop",
+						"item": "recompiler-11",
 						"consumed": true
 					}
 				}
@@ -413,16 +531,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-12-nodrop"
+				"item": "recompiler-13"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "wall-mounted-titanium-rod",
+						"item": "rod",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-11-nodrop",
+						"item": "recompiler-12",
 						"consumed": true
 					}
 				}
@@ -430,16 +548,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-13-nodrop"
+				"item": "recompiler-14"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "mercury-based-temperature-gauge",
+						"item": "gauge",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-12-nodrop",
+						"item": "recompiler-13",
 						"consumed": true
 					}
 				}
@@ -447,16 +565,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-recompiler-unit-step-14-nodrop"
+				"item": "recompiler-15"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "dual-core-psychrometer",
+						"item": "psychrometer",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-13-nodrop",
+						"item": "recompiler-14",
 						"consumed": true
 					}
 				}
@@ -464,16 +582,16 @@
 		},
 		{
 			"result": {
-				"item": "floorplan-bfshkasxcxzzzxxhhhhsasf-111-nodrop"
+				"item": "sauna-floorplan"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "gofle-hair-brush",
+						"item": "brush",
 						"consumed": true
 					},
 					"target": {
-						"item": "floorplan-recompiler-unit-step-14-nodrop",
+						"item": "recompiler-15",
 						"consumed": true
 					}
 				}
@@ -481,20 +599,35 @@
 		},
 		{
 			"result": {
-				"item": "unaligned-building-structure-bfshkasxcxzzzxxhhhhsasf-111-nodrop"
+				"item": "unaligned"
 			},
 			"ways": [
 				{
 					"source": {
-						"item": "floorplan-bfshkasxcxzzzxxhhhhsasf-111-nodrop",
+						"item": "sauna-floorplan",
 						"consumed": true
 					},
 					"target": {
-						"item": "regular-building-structure",
+						"item": "structure",
 						"consumed": true
 					}
 				}
 			]
+		},
+		{
+			"result": {
+				"item": "sauna"
+			},
+			"ways": [
+				{
+					"use": {
+						"item": "unaligned",
+						"consumed": true
+					}
+				}
+			],
+			"notes": "Right-clicking the Unaligned Building Structure gives the Sauna of your own faction: a <item id=\"287305\" ql=\"1\">Clan Sauna</item>, a Neutral Sauna or an <item id=\"287308\" ql=\"1\">Omni Sauna</item>."
 		}
-	]
+	],
+	"notes": "The Sauna can not be bought, it has to be built. Its parts are found in dungeons and alien sectors."
 }

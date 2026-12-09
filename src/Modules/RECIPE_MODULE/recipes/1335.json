@@ -1,0 +1,284 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Small Silver Ingot",
+	"partOf": 777,
+	"items": {
+		"reclaimer": {
+			"lowId": 150929,
+			"highId": 150929,
+			"ql": 10
+		},
+		"ingot": {
+			"lowId": 150914,
+			"highId": 150912,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"flower-ring": {
+			"lowId": 136604,
+			"highId": 136605,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"ot-ring": {
+			"lowId": 136608,
+			"highId": 136609,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"silver-nugget": {
+			"lowId": 136634,
+			"highId": 136635,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"ring-of-luck-defensive": {
+			"lowId": 84142,
+			"highId": 84141,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"ring-of-luck-offensive": {
+			"lowId": 84144,
+			"highId": 84143,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"ring-of-power-elements": {
+			"lowId": 84158,
+			"highId": 84157,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"ring-of-suffering": {
+			"lowId": 136616,
+			"highId": 136617,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"ring-of-zern": {
+			"lowId": 136600,
+			"highId": 136601,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"snake-ring": {
+			"lowId": 136610,
+			"highId": 136611,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"toe-ring": {
+			"lowId": 136656,
+			"highId": 136657,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"engagement-ring": {
+			"lowId": 136602,
+			"highId": 136603,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "ingot",
+				"ql": {
+					"sameAs": "source"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "flower-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "ot-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "silver-nugget",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "ring-of-luck-defensive",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "ring-of-luck-offensive",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "ring-of-power-elements",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "ring-of-suffering",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "ring-of-zern",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "snake-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "toe-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "engagement-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 2.75,
+							"of": "source"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Any of these rings and bracers melts to a Small Silver Ingot."
+}

@@ -1,0 +1,212 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ancient Medical Bracer",
+	"items": {
+		"memory-a": {
+			"lowId": 267726,
+			"highId": 267726,
+			"ql": 250
+		},
+		"memory-b": {
+			"lowId": 267728,
+			"highId": 267728,
+			"ql": 250
+		},
+		"combined": {
+			"lowId": 267729,
+			"highId": 267729,
+			"ql": 250
+		},
+		"scrap": {
+			"lowId": 267677,
+			"highId": 267677,
+			"ql": 250
+		},
+		"saturated": {
+			"lowId": 267679,
+			"highId": 267679,
+			"ql": 250
+		},
+		"condensed": {
+			"lowId": 267680,
+			"highId": 267680,
+			"ql": 250
+		},
+		"knowledge": {
+			"lowId": 267727,
+			"highId": 267727,
+			"ql": 250
+		},
+		"inert": {
+			"lowId": 267737,
+			"highId": 267737,
+			"ql": 250
+		},
+		"crystal": {
+			"lowId": 267738,
+			"highId": 267738,
+			"ql": 250
+		},
+		"device": {
+			"lowId": 267751,
+			"highId": 267751,
+			"ql": 250
+		},
+		"inactive-bracer": {
+			"lowId": 267746,
+			"highId": 267746,
+			"ql": 250
+		},
+		"active-bracer": {
+			"lowId": 267747,
+			"highId": 267747,
+			"ql": 250
+		},
+		"bracer": {
+			"lowId": 267752,
+			"highId": 267752,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "combined"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "memory-a",
+						"consumed": true
+					},
+					"target": {
+						"item": "memory-b",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "condensed"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "scrap",
+						"consumed": true
+					},
+					"target": {
+						"item": "saturated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "knowledge"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "condensed",
+						"consumed": true
+					},
+					"target": {
+						"item": "combined",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "knowledge",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "active-bracer"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": false
+					},
+					"target": {
+						"item": "inactive-bracer",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 1500
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "bracer"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "active-bracer",
+						"consumed": true
+					},
+					"target": {
+						"item": "crystal",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 1250
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "You also need an Ancient Engineering Device, see <cmd>recipe 594</cmd>. All parts can be found in Albtraum."
+}

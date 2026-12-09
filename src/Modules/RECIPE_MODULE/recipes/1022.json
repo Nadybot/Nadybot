@@ -1,0 +1,137 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Notum Saturated Metaplast Armor Trousers",
+	"partOf": 77,
+	"items": {
+		"emitter": {
+			"lowId": 162221,
+			"highId": 162221,
+			"ql": 60
+		},
+		"robot": {
+			"lowId": 155592,
+			"highId": 155592,
+			"ql": 205
+		},
+		"shaped-robot": {
+			"lowId": 162217,
+			"highId": 162218,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"shell": {
+			"lowId": 163354,
+			"highId": 163355,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"hsr": {
+			"lowId": 162291,
+			"highId": 162291,
+			"ql": 10
+		},
+		"pattern": {
+			"lowId": 163439,
+			"highId": 163438,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"piece": {
+			"lowId": 163350,
+			"highId": 163351,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "shaped-robot"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "emitter",
+						"consumed": true
+					},
+					"target": {
+						"item": "robot",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"factor": 2.5,
+							"of": "target"
+						},
+						{
+							"skillId": 125,
+							"factor": 2.5,
+							"of": "target"
+						},
+						{
+							"skillId": 160,
+							"factor": 2.5,
+							"of": "target"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "pattern"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "shell",
+						"consumed": true
+					},
+					"target": {
+						"item": "hsr",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "piece"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "shaped-robot",
+						"consumed": false
+					},
+					"target": {
+						"item": "pattern",
+						"consumed": true
+					}
+				},
+				{
+					"source": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"target": {
+						"item": "pattern",
+						"consumed": true
+					},
+					"notes": "With a Screwdriver the skills required are much higher!"
+				}
+			]
+		}
+	]
+}

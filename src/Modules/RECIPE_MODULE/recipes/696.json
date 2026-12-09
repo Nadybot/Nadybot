@@ -1,0 +1,123 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Transmographic Dimension Shifter",
+	"items": {
+		"assembler": {
+			"lowId": 275464,
+			"highId": 275464,
+			"ql": 1
+		},
+		"wire": {
+			"lowId": 275461,
+			"highId": 275461,
+			"ql": 1
+		},
+		"sticking": {
+			"lowId": 275467,
+			"highId": 275467,
+			"ql": 1
+		},
+		"tube": {
+			"lowId": 275462,
+			"highId": 275462,
+			"ql": 1
+		},
+		"sustainable": {
+			"lowId": 275466,
+			"highId": 275466,
+			"ql": 1
+		},
+		"flipflop": {
+			"lowId": 275463,
+			"highId": 275463,
+			"ql": 1
+		},
+		"decoy": {
+			"lowId": 275456,
+			"highId": 275456,
+			"ql": 1
+		},
+		"algorithm": {
+			"lowId": 288453,
+			"highId": 288453,
+			"ql": 1
+		},
+		"shifter": {
+			"lowId": 288452,
+			"highId": 288452,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "sticking"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "assembler",
+						"consumed": true
+					},
+					"target": {
+						"item": "wire",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "sustainable"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sticking",
+						"consumed": true
+					},
+					"target": {
+						"item": "tube",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "decoy"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sustainable",
+						"consumed": true
+					},
+					"target": {
+						"item": "flipflop",
+						"consumed": true
+					}
+				}
+			],
+			"notes": "In the team alien mission you have to give Dr. Ness the Ness' Decoy Device to finish it. Talk with him a little longer and he tells you about an enhancement to the device and gives you an Algorithm: Replotting Matrix."
+		},
+		{
+			"result": {
+				"item": "shifter"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "algorithm",
+						"consumed": true
+					},
+					"target": {
+						"item": "decoy",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Dr. Ness (from the Arid Rift quest) has a very nice tool for you after you've built a Ness' Decoy Device for him. It warps you from wherever you are in Arid Rift back to the Unicorn staging area."
+}

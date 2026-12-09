@@ -1,0 +1,82 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Bioremediation Stim",
+	"partOf": 579,
+	"items": {
+		"spit": {
+			"lowId": 245169,
+			"highId": 245169,
+			"ql": 100
+		},
+		"stim-unit": {
+			"lowId": 247234,
+			"highId": 247235,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"radiodurans": {
+			"lowId": 245168,
+			"highId": 245168,
+			"ql": 100
+		},
+		"oil": {
+			"lowId": 154267,
+			"highId": 154268,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"stim": {
+			"lowId": 245156,
+			"highId": 245156,
+			"ql": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "radiodurans"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "spit",
+						"consumed": true
+					},
+					"target": {
+						"item": "stim-unit",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 450
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "stim"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "radiodurans",
+						"consumed": true
+					},
+					"target": {
+						"item": "oil",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 450
+						}
+					]
+				}
+			]
+		}
+	]
+}

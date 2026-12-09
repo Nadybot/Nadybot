@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Yalmaha - 29610 - Daylight",
+	"partOf": 616,
+	"items": {
+		"kit": {
+			"lowId": 254820,
+			"highId": 254820,
+			"ql": 200
+		},
+		"xl": {
+			"lowId": 117322,
+			"highId": 96088,
+			"minQl": 30,
+			"maxQl": 200
+		},
+		"yalm": {
+			"lowId": 253575,
+			"highId": 253576,
+			"minQl": 200,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "yalm"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "kit",
+						"consumed": true
+					},
+					"target": {
+						"item": "xl",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		}
+	]
+}

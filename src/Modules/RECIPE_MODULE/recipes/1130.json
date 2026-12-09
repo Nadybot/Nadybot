@@ -1,0 +1,90 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Poison Injector Bracelet",
+	"partOf": 586,
+	"items": {
+		"factory": {
+			"lowId": 248306,
+			"highId": 248306,
+			"ql": 1
+		},
+		"chamber": {
+			"lowId": 248334,
+			"highId": 248334,
+			"ql": 1
+		},
+		"pneumatic": {
+			"lowId": 248335,
+			"highId": 248335,
+			"ql": 1
+		},
+		"venom": {
+			"lowId": 248322,
+			"highId": 248322,
+			"ql": 1
+		},
+		"cartridge": {
+			"lowId": 248321,
+			"highId": 248321,
+			"ql": 1
+		},
+		"bracelet": {
+			"lowId": 248375,
+			"highId": 248375,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "pneumatic"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "factory",
+						"consumed": true
+					},
+					"target": {
+						"item": "chamber",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "cartridge"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "factory",
+						"consumed": true
+					},
+					"target": {
+						"item": "venom",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "bracelet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "pneumatic",
+						"consumed": true
+					},
+					"target": {
+						"item": "cartridge",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

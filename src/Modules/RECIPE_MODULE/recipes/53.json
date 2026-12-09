@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Improved Solar-Powered Shotgun",
+	"items": {
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"shotgun": {
+			"lowId": 121570,
+			"highId": 121570,
+			"ql": 1
+		},
+		"improved": {
+			"lowId": 243846,
+			"highId": 243846,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "improved"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"target": {
+						"item": "shotgun",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Improve your noob island weapon."
+}

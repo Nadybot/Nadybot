@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Kyr'Ozch Sword - Type 880",
+	"partOf": 6,
+	"items": {
+		"bio-material": {
+			"lowId": 247679,
+			"highId": 247680,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"weapon": {
+			"lowId": 254758,
+			"highId": 254758,
+			"ql": 300
+		},
+		"upgraded": {
+			"lowId": 254772,
+			"highId": 254772,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "upgraded"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio-material",
+						"consumed": true
+					},
+					"target": {
+						"item": "weapon",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Cyberdeck Upgrades",
+	"notes": "Nice improvements for the NT Cyberdeck. An already-uber item. The Kyr'Ozch Chip Mold decides what the cyberdeck gets. You can remove the chip again with a Disassembler Tool on the cyberdeck, which destroys the chip (<cmd>recipe 784</cmd>)."
+}

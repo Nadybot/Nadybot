@@ -1,0 +1,77 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Penultimate Ofab Metaphysicist Gloves",
+	"partOf": 1153,
+	"items": {
+		"bio": {
+			"lowId": 265333,
+			"highId": 265334,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"piece": {
+			"lowId": 264365,
+			"highId": 264366,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"improved": {
+			"lowId": 264363,
+			"highId": 264364,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"penultimate": {
+			"lowId": 264361,
+			"highId": 264362,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "improved"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "piece",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "penultimate"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "improved",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

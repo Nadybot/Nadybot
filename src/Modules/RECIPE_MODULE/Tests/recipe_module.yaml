@@ -13,10 +13,10 @@ groups:
       - command: recipe comp
         name: Searching for entries with multiple matches
         expect: Recipes matching
-      - command: recipe Biotech Rod Ring
+      - command: recipe Glowing Biotech Rod Ring
         name: If there is only 1 match, the recipe is shown
         expect:
-          - Recipe for Biotech Rod Ring
+          - Recipe for Glowing Biotech Rod Ring
           - Small Gold Ingot
       - command: recipe 781
         name: Recipes can be accessed by their ID
@@ -25,7 +25,7 @@ groups:
         name: We can also search by dropping items
         expect:
           - Recipes containing
-          - Jewels
+          - Sureshot Glasses
       - command: recipe 779
         name: JSON recipes show what one needs and their steps
         expect:
@@ -46,6 +46,68 @@ groups:
           - Crepuscule Armor
           - Choose a recipe
           - Infantry Crepuscule Armor
+      - command: recipe <a href='itemref://265078/265079/150'>Ofab Shark Mk 3</a>
+        name: Dropped items find meta recipes through their items
+        expect: Improving Ofab Weapons
+      - command: recipe <a href='itemref://277203/277204/150'>Abilities NCU - Type 21 (2/6)</a>
+        name: A partly filled NCU finds the meta recipe of its sort
+        expect:
+          - Abilities NCU
+          - Abilities NCU - Type 3F \(6/6\)
+          - Type 21 has the cells 01 and 20
+      - command: recipe stellar shade nanodeck
+        name: Every profession has its own Stellar Nanodeck recipe
+        expect:
+          - Recipe for Stellar Shade Nanodeck
+          - Star of Enticement
+          - Guarding the Source quest, or drops from The Beast in Pandemonium
+          - Sealed Profession Nanodeck
+          - Dust Brigade quest
+          - Use \(right-click\)
+      - command: recipe 1246
+        name: A step can give several items
+        expect:
+          - Recipe for Cloak of the Reanimated Jester
+          - Use \(right-click\)
+          - Explosion of Light
+          - Soul of the Reanimator
+          - Grey Cloak
+      - command: recipe omni-tek sky bar
+        name: Faction buildings lead to the building guide
+        expect:
+          - Player City Building Guide
+      - command: recipe 783
+        name: The Sauna is made from dungeon parts and a right-click
+        expect:
+          - Recipe for Sauna
+          - found in Vortexx
+          - "Hacker Tool</a> \\(not used up\\): sold in every shop"
+          - Use \(right-click\)
+          - Unaligned Building Structure
+      - command: recipe 1386
+        name: Advanced buildings need the Superior Building Structure
+        expect:
+          - Recipe for Neutral Guard House
+          - Superior Building Structure
+          - Uncle Bazzit's Shop in Newland Desert
+          - recipe 1388
+      - command: recipe sacrosanct xum mallet
+        name: Every Inamorata and Sacrosanct weapon leads to the glyph recipe
+        expect: Inamorata and Sacrosanct Weapons
+      - command: recipe 1406
+        name: Jobe armor has one recipe per profession and tier
+        expect:
+          - Recipe for First Tier Soldier Jobe Armor
+          - Porous Novictum Stone
+          - Glyph of the Three
+          - drops from Hiathlins in the Halls of Scheol
+      - command: recipe 705
+        name: A meta recipe with items points to the command and lists the items
+        expect:
+          - Alien Armor
+          - aiarmor strong 150
+          - Items
+          - Strong Lead Viralbots
       - command: recipe 798
         name: A part names the meta recipe it belongs to
         expect:

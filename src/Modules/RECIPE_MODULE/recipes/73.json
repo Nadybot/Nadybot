@@ -1,0 +1,83 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Muscular Stim",
+	"items": {
+		"oil": {
+			"lowId": 154267,
+			"highId": 154268,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"bots": {
+			"lowId": 154265,
+			"highId": 154266,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"purple": {
+			"lowId": 154273,
+			"highId": 154274,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"knot": {
+			"lowId": 154666,
+			"highId": 154667,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"stim": {
+			"lowId": 154664,
+			"highId": 154665,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "purple"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "oil",
+						"consumed": true
+					},
+					"target": {
+						"item": "bots",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "stim"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "knot",
+						"consumed": true
+					},
+					"target": {
+						"item": "purple",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Good buffing item to equip TOTW/IS items which require Body Dev."
+}

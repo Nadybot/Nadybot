@@ -1,0 +1,105 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Briefcase of Holding",
+	"items": {
+		"extractor": {
+			"lowId": 156339,
+			"highId": 156339,
+			"ql": 1
+		},
+		"camera": {
+			"lowId": 156054,
+			"highId": 156054,
+			"ql": 1
+		},
+		"id-data": {
+			"lowId": 156340,
+			"highId": 156340,
+			"ql": 1
+		},
+		"order": {
+			"lowId": 206398,
+			"highId": 206398,
+			"ql": 100
+		},
+		"personal-order": {
+			"lowId": 206399,
+			"highId": 206399,
+			"ql": 100
+		},
+		"multi-form": {
+			"lowId": 156344,
+			"highId": 156344,
+			"ql": 1
+		},
+		"briefcase": {
+			"lowId": 205736,
+			"highId": 205736,
+			"ql": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "id-data"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "extractor",
+						"consumed": true
+					},
+					"target": {
+						"item": "camera",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "personal-order"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "id-data",
+						"consumed": true
+					},
+					"target": {
+						"item": "order",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 162
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "briefcase"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "multi-form",
+						"consumed": true
+					},
+					"target": {
+						"item": "personal-order",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 162
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "You can access your bank with this. Bureaucrat item only."
+}

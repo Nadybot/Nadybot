@@ -1,0 +1,168 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Stellar Engineer Nanodeck",
+	"partOf": 693,
+	"items": {
+		"sealed": {
+			"lowId": 302080,
+			"highId": 302080,
+			"ql": 1
+		},
+		"mixture": {
+			"lowId": 281095,
+			"highId": 281095,
+			"ql": 1
+		},
+		"kenneth": {
+			"lowId": 255555,
+			"highId": 255555,
+			"ql": 200
+		},
+		"grostad": {
+			"lowId": 281094,
+			"highId": 281094,
+			"ql": 1
+		},
+		"cloth": {
+			"lowId": 281098,
+			"highId": 281098,
+			"ql": 1
+		},
+		"polishing": {
+			"lowId": 281099,
+			"highId": 281099,
+			"ql": 1
+		},
+		"activation": {
+			"lowId": 280785,
+			"highId": 281157,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"star": {
+			"lowId": 244692,
+			"highId": 244692,
+			"ql": 250
+		},
+		"stellar": {
+			"lowId": 281047,
+			"highId": 281047,
+			"ql": 250
+		},
+		"deck": {
+			"lowId": 270755,
+			"highId": 270755,
+			"ql": 1
+		},
+		"activated": {
+			"lowId": 280761,
+			"highId": 280761,
+			"ql": 1
+		},
+		"stellar-deck": {
+			"lowId": 280775,
+			"highId": 280775,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "deck"
+			},
+			"ways": [
+				{
+					"use": {
+						"item": "sealed",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "grostad"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "mixture",
+						"consumed": true
+					},
+					"target": {
+						"item": "kenneth",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "polishing"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "grostad",
+						"consumed": true
+					},
+					"target": {
+						"item": "cloth",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "stellar"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "polishing",
+						"consumed": true
+					},
+					"target": {
+						"item": "star",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "activated"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "activation",
+						"consumed": true
+					},
+					"target": {
+						"item": "deck",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "stellar-deck"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "stellar",
+						"consumed": true
+					},
+					"target": {
+						"item": "activated",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

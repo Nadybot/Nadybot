@@ -1,0 +1,418 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Player City Building Guide",
+	"items": {
+		"floorplan-clan-grid-house": {
+			"lowId": 255473,
+			"highId": 255473,
+			"ql": 100
+		},
+		"clan-grid-house": {
+			"lowId": 254139,
+			"highId": 254140,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-guard-house": {
+			"lowId": 254830,
+			"highId": 254830,
+			"ql": 100
+		},
+		"clan-guard-house": {
+			"lowId": 254175,
+			"highId": 254176,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-landing-pad": {
+			"lowId": 255478,
+			"highId": 255478,
+			"ql": 100
+		},
+		"clan-landing-pad": {
+			"lowId": 254151,
+			"highId": 254152,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-large-organization-headquarters": {
+			"lowId": 254815,
+			"highId": 254815,
+			"ql": 201
+		},
+		"clan-large-organization-headquarters": {
+			"lowId": 254199,
+			"highId": 254200,
+			"minQl": 201,
+			"maxQl": 300
+		},
+		"floorplan-clan-mining-operations": {
+			"lowId": 255485,
+			"highId": 255485,
+			"ql": 100
+		},
+		"clan-mining-operations": {
+			"lowId": 254181,
+			"highId": 254182,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-notum-silo": {
+			"lowId": 255475,
+			"highId": 255475,
+			"ql": 100
+		},
+		"clan-notum-silo": {
+			"lowId": 254145,
+			"highId": 254146,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-satellite-uplink": {
+			"lowId": 255491,
+			"highId": 255491,
+			"ql": 100
+		},
+		"clan-satellite-uplink": {
+			"lowId": 254893,
+			"highId": 254894,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-sidewalk-cafe": {
+			"lowId": 255487,
+			"highId": 255487,
+			"ql": 100
+		},
+		"clan-sidewalk-cafe": {
+			"lowId": 254187,
+			"highId": 254188,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-sky-bar": {
+			"lowId": 255489,
+			"highId": 255489,
+			"ql": 100
+		},
+		"clan-sky-bar": {
+			"lowId": 254193,
+			"highId": 254194,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-ecm-tower": {
+			"lowId": 256402,
+			"highId": 256402,
+			"ql": 100
+		},
+		"clan-ecm-tower": {
+			"lowId": 256400,
+			"highId": 256401,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-small-organization-headquarters": {
+			"lowId": 254813,
+			"highId": 254813,
+			"ql": 100
+		},
+		"clan-small-organization-headquarters": {
+			"lowId": 254211,
+			"highId": 254212,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-clan-swimming-pool": {
+			"lowId": 255481,
+			"highId": 255481,
+			"ql": 100
+		},
+		"clan-swimming-pool": {
+			"lowId": 254163,
+			"highId": 254164,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-grid-house": {
+			"lowId": 254791,
+			"highId": 254791,
+			"ql": 100
+		},
+		"neutral-grid-house": {
+			"lowId": 254135,
+			"highId": 254136,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-guard-house": {
+			"lowId": 254797,
+			"highId": 254797,
+			"ql": 100
+		},
+		"neutral-guard-house": {
+			"lowId": 254171,
+			"highId": 254172,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-landing-pad": {
+			"lowId": 254793,
+			"highId": 254793,
+			"ql": 100
+		},
+		"neutral-landing-pad": {
+			"lowId": 254147,
+			"highId": 254148,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-large-organization-headquarters": {
+			"lowId": 254803,
+			"highId": 254803,
+			"ql": 201
+		},
+		"neutral-large-organization-headquarters": {
+			"lowId": 254195,
+			"highId": 254196,
+			"minQl": 201,
+			"maxQl": 300
+		},
+		"floorplan-neutral-mining-operations": {
+			"lowId": 254798,
+			"highId": 254798,
+			"ql": 100
+		},
+		"neutral-mining-operations": {
+			"lowId": 254177,
+			"highId": 254178,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-notum-silo": {
+			"lowId": 254792,
+			"highId": 254792,
+			"ql": 100
+		},
+		"neutral-notum-silo": {
+			"lowId": 254141,
+			"highId": 254142,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-satellite-uplink": {
+			"lowId": 254801,
+			"highId": 254801,
+			"ql": 100
+		},
+		"neutral-satellite-uplink": {
+			"lowId": 254447,
+			"highId": 254448,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-sidewalk-cafe": {
+			"lowId": 254799,
+			"highId": 254799,
+			"ql": 100
+		},
+		"neutral-sidewalk-cafe": {
+			"lowId": 254183,
+			"highId": 254184,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-sky-bar": {
+			"lowId": 254800,
+			"highId": 254800,
+			"ql": 100
+		},
+		"neutral-sky-bar": {
+			"lowId": 254189,
+			"highId": 254190,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-ecm-tower": {
+			"lowId": 256404,
+			"highId": 256404,
+			"ql": 100
+		},
+		"neutral-ecm-tower": {
+			"lowId": 256396,
+			"highId": 256397,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-small-organization-headquarters": {
+			"lowId": 254790,
+			"highId": 254790,
+			"ql": 100
+		},
+		"neutral-small-organization-headquarters": {
+			"lowId": 254207,
+			"highId": 254208,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-neutral-swimming-pool": {
+			"lowId": 254795,
+			"highId": 254795,
+			"ql": 100
+		},
+		"neutral-swimming-pool": {
+			"lowId": 254159,
+			"highId": 254160,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-grid-house": {
+			"lowId": 255474,
+			"highId": 255474,
+			"ql": 100
+		},
+		"omni-tek-grid-house": {
+			"lowId": 254137,
+			"highId": 254138,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-guard-house": {
+			"lowId": 254812,
+			"highId": 254812,
+			"ql": 100
+		},
+		"omni-tek-guard-house": {
+			"lowId": 254173,
+			"highId": 254174,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-landing-pad": {
+			"lowId": 255477,
+			"highId": 255477,
+			"ql": 100
+		},
+		"omni-tek-landing-pad": {
+			"lowId": 254149,
+			"highId": 254150,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-large-organization-headquarters": {
+			"lowId": 254811,
+			"highId": 254811,
+			"ql": 201
+		},
+		"omni-tek-large-organization-headquarters": {
+			"lowId": 254197,
+			"highId": 254198,
+			"minQl": 201,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-mining-operations": {
+			"lowId": 255486,
+			"highId": 255486,
+			"ql": 100
+		},
+		"omni-tek-mining-operations": {
+			"lowId": 254179,
+			"highId": 254180,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-notum-silo": {
+			"lowId": 255476,
+			"highId": 255476,
+			"ql": 100
+		},
+		"omni-tek-notum-silo": {
+			"lowId": 254143,
+			"highId": 254144,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-satellite-uplink": {
+			"lowId": 255492,
+			"highId": 255492,
+			"ql": 100
+		},
+		"omni-tek-satellite-uplink": {
+			"lowId": 254895,
+			"highId": 254896,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-sidewalk-cafe": {
+			"lowId": 255488,
+			"highId": 255488,
+			"ql": 100
+		},
+		"omni-tek-sidewalk-cafe": {
+			"lowId": 254185,
+			"highId": 254186,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-sky-bar": {
+			"lowId": 255490,
+			"highId": 255490,
+			"ql": 100
+		},
+		"omni-tek-sky-bar": {
+			"lowId": 254191,
+			"highId": 254192,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-ecm-tower": {
+			"lowId": 256403,
+			"highId": 256403,
+			"ql": 100
+		},
+		"omni-tek-ecm-tower": {
+			"lowId": 256398,
+			"highId": 256399,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-small-organization-headquarters": {
+			"lowId": 254809,
+			"highId": 254809,
+			"ql": 100
+		},
+		"omni-tek-small-organization-headquarters": {
+			"lowId": 254209,
+			"highId": 254210,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"floorplan-omni-tek-swimming-pool": {
+			"lowId": 255482,
+			"highId": 255482,
+			"ql": 100
+		},
+		"omni-tek-swimming-pool": {
+			"lowId": 254161,
+			"highId": 254162,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"clan-sauna": {
+			"lowId": 287305,
+			"highId": 287305,
+			"ql": 1
+		},
+		"neutral-sauna": {
+			"lowId": 287307,
+			"highId": 287307,
+			"ql": 1
+		},
+		"omni-sauna": {
+			"lowId": 287308,
+			"highId": 287308,
+			"ql": 1
+		}
+	},
+	"notes": "You can not buy ready-made houses, you have to build them with tradeskills, from QL 1 to 300. Everything is sold in Uncle Bazzit's Shop in Meetmedere (MMD). Regular buildings (Grid House, Mining Operations, Notum Silo, Landing Pad, Satellite Uplink, ECM Tower, Swimming Pool, Sidewalk Cafe, Sky Bar) are made from a Regular Building Structure; advanced buildings (Headquarters and Guard House) need it upgraded to a Superior Building Structure first. The Sauna can not be bought: its parts are found in dungeons and alien sectors. The recipes show the neutral buildings; clan and Omni-Tek buildings are made the same way, with their own floorplan."
+}

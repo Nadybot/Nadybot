@@ -1,0 +1,49 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Secured May Fly Throwing Grenade",
+	"items": {
+		"liquid": {
+			"lowId": 165120,
+			"highId": 165121,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"kit": {
+			"lowId": 165122,
+			"highId": 165123,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"grenade": {
+			"lowId": 165118,
+			"highId": 165119,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "grenade"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "liquid",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Hmmm not that useful as you can only carry one at a time..."
+}

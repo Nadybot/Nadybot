@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ceremonial Chief's Headwear",
+	"notes": "There are two of them, made from a Small Obsidian Jar or an Obsidian Jar. Jars drop from random mobs in Inner Sanctum. The Advanced Hacker Tool is available from the Devices Terminal. Both headgears are leveling items (right-click on them to upgrade them), the Watchman's between QL 140 and 180, the Chief's between QL 180 and 200. Both are also title locked, the Watchman's at title 4 to 5 and the Chief's at title 5."
+}

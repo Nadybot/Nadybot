@@ -1,0 +1,43 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Blades of Boltar",
+	"items": {
+		"unit": {
+			"lowId": 257961,
+			"highId": 257961,
+			"ql": 250
+		},
+		"rapier": {
+			"lowId": 254721,
+			"highId": 254722,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"blades": {
+			"lowId": 257147,
+			"highId": 257147,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "blades"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "unit",
+						"consumed": true
+					},
+					"target": {
+						"item": "rapier",
+						"consumed": true,
+						"minQl": 250
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Energy Redistribution Unit drops in Alien Playfields and can be used for various tradeskill processes."
+}

@@ -1,0 +1,101 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Rhat'Ata Gun",
+	"partOf": 752,
+	"items": {
+		"device": {
+			"lowId": 280786,
+			"highId": 280786,
+			"ql": 300
+		},
+		"xan": {
+			"lowId": 280724,
+			"highId": 280724,
+			"ql": 300
+		},
+		"lord-of-envy": {
+			"lowId": 244843,
+			"highId": 244843,
+			"ql": 300
+		},
+		"lady-of-envy": {
+			"lowId": 244842,
+			"highId": 244842,
+			"ql": 299
+		},
+		"superior-rebuilt-perennium-beamer": {
+			"lowId": 260713,
+			"highId": 260713,
+			"ql": 200
+		},
+		"upgrade-1": {
+			"lowId": 137313,
+			"highId": 137314,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"final-1": {
+			"lowId": 281507,
+			"highId": 281507,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "xan"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "lord-of-envy",
+						"consumed": true
+					}
+				},
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "lady-of-envy",
+						"consumed": true
+					}
+				},
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "superior-rebuilt-perennium-beamer",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "final-1"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade-1",
+						"consumed": true,
+						"minQl": 150
+					},
+					"target": {
+						"item": "xan",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Envy of the Xan can be further upgraded with QL 150+ shop-bought items."
+}

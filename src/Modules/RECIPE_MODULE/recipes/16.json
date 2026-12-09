@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Barter Armor",
+	"notes": "Great armor for traders"
+}

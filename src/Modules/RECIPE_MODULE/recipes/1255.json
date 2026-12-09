@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Enhanced Kegern's Molybdenum Plate Gloves",
+	"partOf": 606,
+	"items": {
+		"piece": {
+			"lowId": 252018,
+			"highId": 252018,
+			"ql": 200
+		},
+		"matrix": {
+			"lowId": 272459,
+			"highId": 272459,
+			"ql": 250
+		},
+		"enhanced": {
+			"lowId": 272453,
+			"highId": 272453,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "enhanced"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "piece",
+						"consumed": true
+					},
+					"target": {
+						"item": "matrix",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

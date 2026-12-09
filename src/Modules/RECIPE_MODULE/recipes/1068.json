@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Omni Carbonum Plate Gloves",
+	"partOf": 110,
+	"items": {
+		"tool": {
+			"lowId": 208312,
+			"highId": 208312,
+			"ql": 50
+		},
+		"carbonum": {
+			"lowId": 162427,
+			"highId": 162428,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"sided": {
+			"lowId": 208290,
+			"highId": 208291,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "sided"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "tool",
+						"consumed": true
+					},
+					"target": {
+						"item": "carbonum",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		}
+	]
+}

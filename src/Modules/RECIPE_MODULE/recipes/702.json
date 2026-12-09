@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Steps of Madness upgrades",
+	"notes": "Mobs in Steps of Madness drop a lot of Nightmare Ethers. Those upgrade 3 items that Neleb drops: Fractured Sanity, Neleb's Notum Battlerod and Neleb's Nano-circuit Robe."
+}

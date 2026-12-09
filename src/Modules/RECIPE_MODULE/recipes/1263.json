@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Yalmaha - 29600 - Obsidian",
+	"partOf": 616,
+	"items": {
+		"kit": {
+			"lowId": 254817,
+			"highId": 254817,
+			"ql": 100
+		},
+		"xl": {
+			"lowId": 117322,
+			"highId": 96088,
+			"minQl": 30,
+			"maxQl": 200
+		},
+		"yalm": {
+			"lowId": 253581,
+			"highId": 253582,
+			"minQl": 100,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "yalm"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "kit",
+						"consumed": true
+					},
+					"target": {
+						"item": "xl",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		}
+	]
+}

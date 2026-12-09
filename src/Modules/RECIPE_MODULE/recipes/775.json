@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Rebuilt Perennium Weapons",
+	"notes": "Parts from the Beast and the Spirit Quest from Inferno allow you to upgrade your Perennium weapon. Later on it can also be upgraded to a Xan weapon (<cmd>recipe 747</cmd>, <cmd>recipe 748</cmd>, <cmd>recipe 752</cmd>)."
+}

@@ -1,0 +1,47 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ancient Nano Enhancer",
+	"items": {
+		"device": {
+			"lowId": 267709,
+			"highId": 267709,
+			"ql": 250
+		},
+		"memories": {
+			"lowId": 267713,
+			"highId": 267713,
+			"ql": 250
+		},
+		"result": {
+			"lowId": 267712,
+			"highId": 267712,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "memories",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Both parts can be found in Albtraum. You can upgrade this item with a <item id=\"274552\" ql=\"250\">Dust Brigade Notum Infuser</item>, see <cmd>recipe 630</cmd>."
+}

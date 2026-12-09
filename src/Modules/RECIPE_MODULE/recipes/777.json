@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Small Ingot Processing",
+	"notes": "Small Silver Ingots, Small Gold Ingots and Small Platinum Ingots are used in a variety of tradeskill processes. <item id=\"151363\" ql=\"250\">Small Platinum Ingots</item> can only be found on mobs, dyna and mission bosses and as chest loot; silver and gold ingots can be made from rings and bracers. Known exceptions that will not melt to ingots: Augmented OT Ring, Excellent IQ Ring, Failed Ring of Flying, Fashionable Energy Ring, Silver Pearl, Ring of Knowledge, Gold 2 Sphere Pearl by Peters &amp; Tool, Ring of Presence, Ring of the Nucleus Basalis, Ring of Thorns, Bracer of Growing Flesh, Bracer of Shrinking Flesh and Bracelet of Pacifism."
+}

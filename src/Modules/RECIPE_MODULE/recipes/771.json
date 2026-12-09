@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Premium Adapting Notum Lever",
+	"items": {
+		"upgrade": {
+			"lowId": 248516,
+			"highId": 248517,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"base": {
+			"lowId": 130124,
+			"highId": 130124,
+			"ql": 200
+		},
+		"result": {
+			"lowId": 250163,
+			"highId": 250163,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "base",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

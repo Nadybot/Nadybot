@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Signet of the Apocalypse",
+	"notes": "So, you have a nice De'Valos Protection Ring (<cmd>recipe 611</cmd>) and now you want to upgrade it further? No problem! This easy process has no skill requirements. Each ring gives you a profession-specific buff when activated."
+}

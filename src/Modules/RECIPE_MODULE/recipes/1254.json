@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Enhanced Jathos' Molybdenum Plate Boots",
+	"partOf": 606,
+	"items": {
+		"piece": {
+			"lowId": 252002,
+			"highId": 252002,
+			"ql": 200
+		},
+		"matrix": {
+			"lowId": 272459,
+			"highId": 272459,
+			"ql": 250
+		},
+		"enhanced": {
+			"lowId": 272445,
+			"highId": 272445,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "enhanced"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "piece",
+						"consumed": true
+					},
+					"target": {
+						"item": "matrix",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

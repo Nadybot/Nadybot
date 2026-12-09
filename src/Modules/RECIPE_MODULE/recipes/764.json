@@ -1,0 +1,192 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Bacchante's Anun Wings",
+	"items": {
+		"leg": {
+			"lowId": 248931,
+			"highId": 248932,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"premium": {
+			"lowId": 122139,
+			"highId": 122139,
+			"ql": 200
+		},
+		"quality": {
+			"lowId": 122131,
+			"highId": 122132,
+			"minQl": 101,
+			"maxQl": 120
+		},
+		"balanced": {
+			"lowId": 122133,
+			"highId": 122134,
+			"minQl": 121,
+			"maxQl": 140
+		},
+		"fine-tuned": {
+			"lowId": 122135,
+			"highId": 122136,
+			"minQl": 141,
+			"maxQl": 160
+		},
+		"deluxe": {
+			"lowId": 122137,
+			"highId": 122138,
+			"minQl": 161,
+			"maxQl": 199
+		},
+		"e-beamer": {
+			"lowId": 122129,
+			"highId": 122130,
+			"minQl": 81,
+			"maxQl": 100
+		},
+		"wings": {
+			"lowId": 248933,
+			"highId": 248934,
+			"minQl": 1,
+			"maxQl": 220
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "wings",
+				"ql": {
+					"sameAs": "source"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "leg",
+						"consumed": true
+					},
+					"target": {
+						"item": "premium",
+						"consumed": false,
+						"minQl": {
+							"factor": 0.8,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 133,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "leg",
+						"consumed": true
+					},
+					"target": {
+						"item": "quality",
+						"consumed": false,
+						"minQl": {
+							"factor": 0.8,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 133,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "leg",
+						"consumed": true
+					},
+					"target": {
+						"item": "balanced",
+						"consumed": false,
+						"minQl": {
+							"factor": 0.8,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 133,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "leg",
+						"consumed": true
+					},
+					"target": {
+						"item": "fine-tuned",
+						"consumed": false,
+						"minQl": {
+							"factor": 0.8,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 133,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "leg",
+						"consumed": true
+					},
+					"target": {
+						"item": "deluxe",
+						"consumed": false,
+						"minQl": {
+							"factor": 0.8,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 133,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "leg",
+						"consumed": true
+					},
+					"target": {
+						"item": "e-beamer",
+						"consumed": false,
+						"minQl": {
+							"factor": 0.8,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 133,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "This meal adds 50 fire damage for 30 seconds. The E-Beamer has to be at least 80% of the QL of the wings."
+}

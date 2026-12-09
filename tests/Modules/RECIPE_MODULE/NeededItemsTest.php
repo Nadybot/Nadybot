@@ -129,6 +129,110 @@ class NeededItemsTest extends TestCase {
 	}
 
 	#[Test]
+	public function aStepCanRepeatItsTarget(): void {
+		$recipe = (new RecipeParser())->parseRecipe(json_encode([
+			'name' => 'Test',
+			'items' => [
+				'interface' => ['lowId' => 1, 'highId' => 1, 'ql' => 1],
+				'inactive' => ['lowId' => 2, 'highId' => 2, 'ql' => 1],
+				'activated' => ['lowId' => 3, 'highId' => 3, 'ql' => 1],
+				'armor' => ['lowId' => 4, 'highId' => 4, 'ql' => 1],
+				'maximum' => ['lowId' => 5, 'highId' => 5, 'ql' => 1],
+			],
+			'steps' => [
+				['result' => ['item' => 'activated'], 'ways' => [[
+					'source' => ['item' => 'inactive', 'consumed' => true],
+					'target' => ['item' => 'interface', 'consumed' => false],
+				]]],
+				['result' => ['item' => 'maximum'], 'times' => 9, 'repeats' => 'target', 'ways' => [[
+					'source' => ['item' => 'armor', 'consumed' => true],
+					'target' => ['item' => 'activated', 'consumed' => true],
+				]]],
+			],
+		], \JSON_THROW_ON_ERROR));
+		$this->assertSame([9, 1], array_values(NeededItems::runs($recipe)));
+		$this->assertSame(['9 inactive', '1 interface (kept)', '1 armor'], self::describe(NeededItems::of($recipe)->required));
+	}
+
+	#[Test]
+	public function aToolKeptAfterItsLastUseUpIsAnotherPiece(): void {
+		$recipe = (new RecipeParser())->parseRecipe(json_encode([
+			'name' => 'Test',
+			'items' => [
+				'hacker' => ['lowId' => 1, 'highId' => 1, 'ql' => 1],
+				'fqp' => ['lowId' => 2, 'highId' => 2, 'ql' => 1],
+				'hacked' => ['lowId' => 3, 'highId' => 3, 'ql' => 1],
+				'chamber' => ['lowId' => 4, 'highId' => 4, 'ql' => 1],
+			],
+			'steps' => [
+				['result' => ['item' => 'hacked'], 'ways' => [[
+					'source' => ['item' => 'hacker', 'consumed' => false],
+					'target' => ['item' => 'fqp', 'consumed' => true],
+				]]],
+				['result' => ['item' => 'chamber'], 'ways' => [[
+					'source' => ['item' => 'fqp', 'consumed' => false],
+					'target' => ['item' => 'hacked', 'consumed' => true],
+				]]],
+			],
+		], \JSON_THROW_ON_ERROR));
+		$this->assertSame(['1 hacker (kept)', '2 fqp'], self::describe(NeededItems::of($recipe)->required));
+	}
+
+	#[Test]
+	public function aToolKeptBeforeItsUseUpIsTheSamePiece(): void {
+		$recipe = (new RecipeParser())->parseRecipe(json_encode([
+			'name' => 'Test',
+			'items' => [
+				'tool' => ['lowId' => 1, 'highId' => 1, 'ql' => 1],
+				'a' => ['lowId' => 2, 'highId' => 2, 'ql' => 1],
+				'b' => ['lowId' => 3, 'highId' => 3, 'ql' => 1],
+				'c' => ['lowId' => 4, 'highId' => 4, 'ql' => 1],
+			],
+			'steps' => [
+				['result' => ['item' => 'b'], 'ways' => [[
+					'source' => ['item' => 'tool', 'consumed' => false],
+					'target' => ['item' => 'a', 'consumed' => true],
+				]]],
+				['result' => ['item' => 'c'], 'ways' => [[
+					'source' => ['item' => 'tool', 'consumed' => true],
+					'target' => ['item' => 'b', 'consumed' => true],
+				]]],
+			],
+		], \JSON_THROW_ON_ERROR));
+		$this->assertSame(['1 tool', '1 a'], self::describe(NeededItems::of($recipe)->required));
+	}
+
+	#[Test]
+	public function objectsAndNpcsAreNeededApartFromTheItems(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/world.json');
+		self::assertIsString($json);
+		$needed = NeededItems::of((new RecipeParser())->parseRecipe($json));
+		$this->assertSame(['1 empty'], self::describe($needed->required));
+		$this->assertSame(['1 tower (kept)', '1 defender (kept)'], self::describe($needed->world));
+		$this->assertCount(1, $needed->alternatives);
+		$this->assertSame(
+			[['1 monitor (kept)'], ['1 altar (kept)'], ['1 pattern']],
+			array_map(self::describe(...), $needed->alternatives[0]->ways),
+		);
+	}
+
+	#[Test]
+	public function aUsedItemIsNeededLikeASource(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/use.json');
+		self::assertIsString($json);
+		$this->assertSame(['1 sealed', '1 device'], self::describe(NeededItems::of((new RecipeParser())->parseRecipe($json))->required));
+	}
+
+	#[Test]
+	public function aStepWithSeveralResultsIsDoneOnceForAll(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/results.json');
+		self::assertIsString($json);
+		$recipe = (new RecipeParser())->parseRecipe($json);
+		$this->assertSame([1, 1, 1, 1], array_values(NeededItems::runs($recipe)));
+		$this->assertSame(['1 cloak', '1 ripper', '1 jester'], self::describe(NeededItems::of($recipe)->required));
+	}
+
+	#[Test]
 	public function anIntermediateUsedUpTwiceIsMadeTwice(): void {
 		$recipe = (new RecipeParser())->parseRecipe(json_encode([
 			'name' => 'Test',

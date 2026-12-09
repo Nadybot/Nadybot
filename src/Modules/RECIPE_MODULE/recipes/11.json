@@ -1,0 +1,46 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Anti-Gravity Unit",
+	"items": {
+		"juggernaut-unit": {
+			"lowId": 207249,
+			"highId": 207249,
+			"ql": 150
+		},
+		"backpack": {
+			"lowId": 99228,
+			"highId": 99228,
+			"ql": 1
+		},
+		"unit": {
+			"lowId": 207242,
+			"highId": 207242,
+			"ql": 150
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "unit"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "juggernaut-unit",
+						"consumed": true
+					},
+					"target": {
+						"item": "backpack",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Up up and away? .. hmmm ..."
+}

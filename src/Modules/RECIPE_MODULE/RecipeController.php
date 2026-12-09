@@ -28,10 +28,14 @@ use Nadybot\Modules\ITEMS_MODULE\{
 };
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	InvalidRecipeException,
+	ItemRef,
+	ItemSources,
 	MetaRecipeDefinition,
+	NpcRef,
 	RecipeDefinition,
 	RecipeItemChecker,
 	RecipeParser,
+	WorldObjectRef,
 };
 use Psr\Log\LoggerInterface;
 
@@ -67,13 +71,22 @@ class RecipeController extends ModuleInstance {
 
 	private string $path;
 
-	/** Initializes the recipe database */
+	/**
+	 * Initializes the recipe database
+	 *
+	 * Recipes link their items, so they only load once the item data is
+	 * imported: without it, the item import loads them when it is done.
+	 */
 	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
 	public function connectEvent(ConnectEvent $event): void {
+		if (!$this->db->table(AODBEntry::getTable())->exists()) {
+			$this->logger->notice('No item data yet, the recipes load after the item import');
+			return;
+		}
 		$this->loadRecipes();
 	}
 
-	/** Loads the recipes again that could not link their items before */
+	/** Loads the recipes once the item data is imported */
 	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
 	public function itemsImportedEvent(ItemsImportedEvent $event): void {
 		$this->loadRecipes();
@@ -165,13 +178,18 @@ class RecipeController extends ModuleInstance {
 	}
 
 	/**
-	 * The lower-case text that a word search looks in: the recipe's name and the names of its items
+	 * The lower-case text that a word search looks in: the recipe's name, the names of
+	 * its items and the names of its objects and NPCs
 	 *
 	 * @param callable(int):?AODBEntry $findItem
 	 */
-	public static function searchText(RecipeDefinition $recipe, callable $findItem): string {
+	public static function searchText(RecipeDefinition|MetaRecipeDefinition $recipe, callable $findItem): string {
 		$names = [$recipe->name];
 		foreach ($recipe->items as $ref) {
+			if (!($ref instanceof ItemRef)) {
+				$names[] = $ref->name;
+				continue;
+			}
 			$entry = $findItem($ref->lowId);
 			if ($entry === null || $entry->lowid !== $ref->lowId) {
 				continue;
@@ -189,10 +207,17 @@ class RecipeController extends ModuleInstance {
 	 *
 	 * @return list<RecipeItemIndex>
 	 */
-	public static function indexRows(int $id, RecipeDefinition $recipe): array {
+	public static function indexRows(int $id, RecipeDefinition|MetaRecipeDefinition $recipe): array {
 		$rows = [];
-		foreach ($recipe->itemRoles() as $alias => $role) {
+		$roles = ($recipe instanceof RecipeDefinition)
+			? $recipe->itemRoles()
+			: array_map(
+				static fn (ItemRef $ref): RecipeItemRole => RecipeItemRole::Related,
+				array_filter($recipe->items, static fn (ItemRef|WorldObjectRef|NpcRef $ref): bool => $ref instanceof ItemRef),
+			);
+		foreach ($roles as $alias => $role) {
 			$ref = $recipe->items[$alias];
+			assert($ref instanceof ItemRef);
 			foreach (array_unique([$ref->lowId, $ref->highId]) as $itemId) {
 				$rows["{$itemId}/{$role->value}"] = new RecipeItemIndex(recipe_id: $id, item_id: $itemId, role: $role);
 			}
@@ -210,7 +235,7 @@ class RecipeController extends ModuleInstance {
 			->select('recipe_id');
 		$query->where(static function (QueryBuilder $query) use ($recipeIds, $item): void {
 			$query->where(static function (QueryBuilder $query) use ($recipeIds): void {
-				$query->where('format', RecipeFileFormat::Json->value)
+				$query->whereIn('format', [RecipeFileFormat::Json->value, RecipeFileFormat::Meta->value])
 					->whereIn('id', $recipeIds);
 			})->orWhere(static function (QueryBuilder $query) use ($item): void {
 				$query->where('format', RecipeFileFormat::Text->value)
@@ -231,12 +256,17 @@ class RecipeController extends ModuleInstance {
 
 	/**
 	 * Log every meta recipe reference that does not work: a part of a missing
-	 * recipe or of one that is no meta recipe, a meta recipe without parts, and loops
+	 * recipe or of one that is no meta recipe, a meta recipe without parts and items, and loops
 	 */
 	private function checkParts(): void {
 		/** @var array<int,Recipe> */
 		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
 		$hasParts = [];
+
+		$hasItems = [];
+		foreach ($this->db->table(RecipeItemIndex::getTable())->select('recipe_id')->distinct()->pluckInts('recipe_id') as $id) {
+			$hasItems[$id] = true;
+		}
 		foreach ($recipes as $id => $recipe) {
 			if ($recipe->part_of === null) {
 				continue;
@@ -259,7 +289,7 @@ class RecipeController extends ModuleInstance {
 			}
 		}
 		foreach ($recipes as $id => $recipe) {
-			if ($recipe->format === RecipeFileFormat::Meta && !isset($hasParts[$id])) {
+			if ($recipe->format === RecipeFileFormat::Meta && !isset($hasParts[$id]) && !isset($hasItems[$id])) {
 				$this->logger->error('Meta recipe {id} has no parts', ['id' => $id]);
 			}
 		}
@@ -269,7 +299,60 @@ class RecipeController extends ModuleInstance {
 		return new RecipeRenderer(
 			$this->itemsController->findById(...),
 			$this->markup->parse(...),
+			$this->findSources(...),
+			$this->markup->inlineAoXml(...),
 		);
+	}
+
+	/** Where to get the item with this low ID, null if the item sources do not say */
+	private function findSources(int $lowId): ?ItemSources {
+		$row = $this->db->table(RecipeItemSources::getTable())
+			->where('low_id', $lowId)
+			->firstObj(RecipeItemSources::class);
+		if ($row === null) {
+			return null;
+		}
+		try {
+			return (new RecipeParser())->parseItemSourcesEntry($row->sources);
+		} catch (InvalidRecipeException) {
+			return null;
+		}
+	}
+
+	/**
+	 * Load item_sources.json into its table, replacing what was there
+	 *
+	 * A file that does not follow the format is logged as an error and the
+	 * table is kept as it is; items that are not in the item database are
+	 * logged as a warning and stored anyway.
+	 */
+	private function loadItemSources(): void {
+		$file = __DIR__ . '/item_sources.json';
+		try {
+			$json = $this->fs->read($file);
+			$entries = (new RecipeParser())->parseItemSources($json);
+		} catch (FilesystemException | InvalidRecipeException $e) {
+			$this->logger->error('The item sources could not be loaded: {error}', [
+				'error' => $e->getMessage(),
+				'exception' => $e,
+			]);
+			return;
+		}
+
+		/** @var list<mixed> the entries as they are in the file, parsed above */
+		$raw = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
+		$checker = new RecipeItemChecker($this->itemsController->findById(...));
+		$this->db->table(RecipeItemSources::getTable())->truncate();
+		foreach ($entries as $i => $entry) {
+			foreach ($checker->sourceProblems($entry) as $problem) {
+				$this->logger->warning('Item sources [{index}]: {problem}', ['index' => $i, 'problem' => $problem]);
+			}
+			$this->db->insert(new RecipeItemSources(
+				low_id: $entry->lowId,
+				high_id: $entry->highId,
+				sources: json_encode($raw[$i], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+			));
+		}
 	}
 
 	/**
@@ -280,6 +363,7 @@ class RecipeController extends ModuleInstance {
 	 * in the item database is stored with a warning.
 	 */
 	private function loadRecipes(): void {
+		$this->loadItemSources();
 		$this->path = __DIR__ . '/recipes/';
 		try {
 			$fileNames = $this->fs->listFiles($this->path);
@@ -346,19 +430,6 @@ class RecipeController extends ModuleInstance {
 	private function parseJSONFile(int $id, string $fileName): Recipe {
 		$json = $this->fs->read($this->path . $fileName);
 		$definition = (new RecipeParser())->parse($json);
-		if ($definition instanceof MetaRecipeDefinition) {
-			$this->db->table(RecipeItemIndex::getTable())->where('recipe_id', $id)->delete();
-			return new Recipe(
-				id: $id,
-				name: $definition->name,
-				author: $definition->author ?? '',
-				recipe: $json,
-				date: $this->fs->getModificationTime($this->path . $fileName),
-				format: RecipeFileFormat::Meta,
-				search: mb_strtolower($definition->name),
-				part_of: $definition->partOf,
-			);
-		}
 		$findItem = $this->itemsController->findById(...);
 		foreach ((new RecipeItemChecker($findItem))->problems($definition) as $problem) {
 			$this->logger->warning('Recipe {file}: {problem}', [
@@ -377,7 +448,7 @@ class RecipeController extends ModuleInstance {
 			author: $definition->author ?? '',
 			recipe: $json,
 			date: $this->fs->getModificationTime($this->path . $fileName),
-			format: RecipeFileFormat::Json,
+			format: ($definition instanceof MetaRecipeDefinition) ? RecipeFileFormat::Meta : RecipeFileFormat::Json,
 			search: self::searchText($definition, $findItem),
 			part_of: $definition->partOf,
 		);

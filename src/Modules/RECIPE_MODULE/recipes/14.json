@@ -1,0 +1,46 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Augmented Hellfury Assault Cannon",
+	"items": {
+		"disruptor": {
+			"lowId": 202280,
+			"highId": 202280,
+			"ql": 200
+		},
+		"cannon": {
+			"lowId": 153977,
+			"highId": 153977,
+			"ql": 80
+		},
+		"augmented": {
+			"lowId": 202278,
+			"highId": 202278,
+			"ql": 80
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "augmented"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "disruptor",
+						"consumed": true
+					},
+					"target": {
+						"item": "cannon",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Nice weapon - the level lock is a killer though."
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Upgrading Alien Weapons",
+	"notes": "Upgrade your alien weapons with specials: the type of the Kyr'Ozch Bio-Material decides which weapons it upgrades and what the weapon gets. <cmd>bioinfo</cmd> shows what each type gives, and <cmd>bio</cmd> identifies a Solid Clump of Kyr'Ozch Bio-Material."
+}

@@ -1,0 +1,42 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Stalker Helmet",
+	"items": {
+		"mastercomm": {
+			"lowId": 156024,
+			"highId": 156025,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"carapace": {
+			"lowId": 247817,
+			"highId": 247817,
+			"ql": 100
+		},
+		"helmet": {
+			"lowId": 247803,
+			"highId": 247803,
+			"ql": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "helmet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "mastercomm",
+						"consumed": true
+					},
+					"target": {
+						"item": "carapace",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Turn a stalker into a helmet as a trophy of your kill :D"
+}

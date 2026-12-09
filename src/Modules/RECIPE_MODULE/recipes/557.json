@@ -1,0 +1,47 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Premium Arctic Metaplast Mace",
+	"items": {
+		"upgrade": {
+			"lowId": 248516,
+			"highId": 248517,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"weapon": {
+			"lowId": 142854,
+			"highId": 142854,
+			"ql": 200
+		},
+		"viral": {
+			"lowId": 249035,
+			"highId": 249035,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "viral"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "weapon",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Weapon with HP buff."
+}

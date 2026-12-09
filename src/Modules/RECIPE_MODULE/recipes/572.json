@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Guise of the Hooded Crow",
+	"items": {
+		"spirit": {
+			"lowId": 245888,
+			"highId": 245888,
+			"ql": 200
+		},
+		"helmet": {
+			"lowId": 21813,
+			"highId": 21813,
+			"ql": 200
+		},
+		"guise": {
+			"lowId": 245887,
+			"highId": 245887,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "guise"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "spirit",
+						"consumed": true
+					},
+					"target": {
+						"item": "helmet",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Very nice Shadowlands helmet."
+}

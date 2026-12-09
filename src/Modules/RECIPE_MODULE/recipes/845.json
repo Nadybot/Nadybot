@@ -1,0 +1,47 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Superior Fire Adventure Shield",
+	"partOf": 3,
+	"items": {
+		"displacer": {
+			"lowId": 144784,
+			"highId": 149818,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"shield": {
+			"lowId": 158021,
+			"highId": 158021,
+			"ql": 200
+		},
+		"adventure": {
+			"lowId": 162393,
+			"highId": 162393,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "adventure"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "displacer",
+						"consumed": false
+					},
+					"target": {
+						"item": "shield",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,134 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Bracelet Circuitry",
+	"items": {
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"junk": {
+			"lowId": 42620,
+			"highId": 42619,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"sensor": {
+			"lowId": 150923,
+			"highId": 150924,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"wire": {
+			"lowId": 150918,
+			"highId": 150919,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"interfaced": {
+			"lowId": 150926,
+			"highId": 150925,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"silver-wire": {
+			"lowId": 150933,
+			"highId": 150932,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"circuitry-wire": {
+			"lowId": 150921,
+			"highId": 150920,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"circuitry": {
+			"lowId": 150928,
+			"highId": 150927,
+			"minQl": 1,
+			"maxQl": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "sensor"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"target": {
+						"item": "junk",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "interfaced"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "wire",
+						"consumed": true
+					},
+					"target": {
+						"item": "sensor",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "circuitry-wire"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "wire",
+						"consumed": true
+					},
+					"target": {
+						"item": "silver-wire",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "circuitry"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "circuitry-wire",
+						"consumed": true
+					},
+					"target": {
+						"item": "interfaced",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "Used in the construction of Arul Saba Bracelets."
+}

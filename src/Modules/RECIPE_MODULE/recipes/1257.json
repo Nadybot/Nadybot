@@ -1,0 +1,131 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Superior Icy Shoulderpads of the Powerful Mind",
+	"partOf": 610,
+	"items": {
+		"frozen": {
+			"lowId": 269896,
+			"highId": 269896,
+			"ql": 1
+		},
+		"melting-tool": {
+			"lowId": 269805,
+			"highId": 269805,
+			"ql": 250
+		},
+		"pads": {
+			"lowId": 269897,
+			"highId": 269897,
+			"ql": 1
+		},
+		"program": {
+			"lowId": 269945,
+			"highId": 269945,
+			"ql": 250
+		},
+		"component": {
+			"lowId": 269937,
+			"highId": 269937,
+			"ql": 250
+		},
+		"attuned": {
+			"lowId": 269939,
+			"highId": 269939,
+			"ql": 250
+		},
+		"icy": {
+			"lowId": 269901,
+			"highId": 269901,
+			"ql": 1
+		},
+		"master": {
+			"lowId": 269959,
+			"highId": 269959,
+			"ql": 250
+		},
+		"superior": {
+			"lowId": 269900,
+			"highId": 269900,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "pads"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "frozen",
+						"consumed": true
+					},
+					"target": {
+						"item": "melting-tool",
+						"consumed": false
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "attuned"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "program",
+						"consumed": true
+					},
+					"target": {
+						"item": "component",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 1500
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "icy"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "pads",
+						"consumed": true
+					},
+					"target": {
+						"item": "attuned",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "superior"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "icy",
+						"consumed": true
+					},
+					"target": {
+						"item": "master",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

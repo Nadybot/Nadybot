@@ -9,6 +9,8 @@
 		"item": {"lowId": 136624, "highId": 136625},
 		"sources": [
 			{"type": "drop", "mob": "Many mobs"},
+			{"type": "quest", "name": "Guarding the Source", "location": "Inferno", "notes": "Ask <strong>Ergo</strong>."},
+			{"type": "dungeon", "name": "Temple of the Three Winds", "location": {"pfId": 647, "x": 1200, "y": 3000}},
 			{"type": "other", "text": "Get them from <cmd>recipe 102</cmd>."}
 		]
 	}

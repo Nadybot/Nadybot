@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ancient Combat Bracer",
+	"notes": "The Ancient Engineering Device is reusable, see <cmd>recipe 594</cmd>. You can further upgrade the bracer, see <cmd>recipe 596</cmd>."
+}

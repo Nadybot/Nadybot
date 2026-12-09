@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Jewels",
+	"notes": "This is an example with an Engagement Ring, which gives gold; every ring or bracer works the same way and gives the ingot of its metal.<br/>Considering the time involved in the matching of QLs and the actual crafting, it's not really worth it for me. But if you have some Mechanical Engineering Skill, it may still be interesting..."
+}

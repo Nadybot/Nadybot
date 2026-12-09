@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Special Arrows",
+	"notes": "Spice up your bow: the arrowheads decide which arrows you get."
+}

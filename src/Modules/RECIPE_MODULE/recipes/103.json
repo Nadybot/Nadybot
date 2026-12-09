@@ -1,0 +1,82 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Restoration Kit",
+	"items": {
+		"oil": {
+			"lowId": 154267,
+			"highId": 154268,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"bots": {
+			"lowId": 154265,
+			"highId": 154266,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"purple": {
+			"lowId": 154273,
+			"highId": 154274,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"knot": {
+			"lowId": 154269,
+			"highId": 154270,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"kit": {
+			"lowId": 154272,
+			"highId": 154272,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "purple"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "oil",
+						"consumed": true
+					},
+					"target": {
+						"item": "bots",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "kit"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "knot",
+						"consumed": true
+					},
+					"target": {
+						"item": "purple",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Very useful on paper, recovering Nano and Health points... But ridiculously expensive, this recipe will cost you all your exploited credits..."
+}

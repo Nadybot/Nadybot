@@ -1,0 +1,42 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Explosif's Polychromatic Pillows",
+	"items": {
+		"device": {
+			"lowId": 257964,
+			"highId": 257964,
+			"ql": 250
+		},
+		"cushion": {
+			"lowId": 125456,
+			"highId": 125457,
+			"minQl": 10,
+			"maxQl": 159
+		},
+		"pillows": {
+			"lowId": 258345,
+			"highId": 258345,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "pillows"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "cushion",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Visible Light Remodulation Device drops in Alien Playfields and can be used for various tradeskill processes. Right-clicking the pillows changes their modifications."
+}

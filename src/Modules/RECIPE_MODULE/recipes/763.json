@@ -1,0 +1,80 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Permafrost Melting Tool",
+	"items": {
+		"incomplete": {
+			"lowId": 269804,
+			"highId": 269804,
+			"ql": 250
+		},
+		"tubes": {
+			"lowId": 269810,
+			"highId": 269810,
+			"ql": 250
+		},
+		"inactive": {
+			"lowId": 269803,
+			"highId": 269803,
+			"ql": 250
+		},
+		"battery": {
+			"lowId": 269809,
+			"highId": 269809,
+			"ql": 250
+		},
+		"tool": {
+			"lowId": 269805,
+			"highId": 269805,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "inactive"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "incomplete",
+						"consumed": true
+					},
+					"target": {
+						"item": "tubes",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tool"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "inactive",
+						"consumed": true
+					},
+					"target": {
+						"item": "battery",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The parts can be acquired by doing the Xan Civilization Quest in Penumbra."
+}

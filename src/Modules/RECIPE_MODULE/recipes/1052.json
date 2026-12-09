@@ -1,0 +1,81 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "HSR Explorer 661",
+	"partOf": 105,
+	"items": {
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"receptacle": {
+			"lowId": 157671,
+			"highId": 157672,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"unfinished": {
+			"lowId": 157674,
+			"highId": 157674,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"part": {
+			"lowId": 137245,
+			"highId": 137246,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"weapon": {
+			"lowId": 157666,
+			"highId": 157666,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "unfinished"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "receptacle",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "weapon"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "unfinished",
+						"consumed": true
+					},
+					"target": {
+						"item": "part",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	]
+}

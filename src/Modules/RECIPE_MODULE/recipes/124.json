@@ -1,0 +1,445 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Yalmaha 29500 - The Stiletto",
+	"items": {
+		"npi": {
+			"lowId": 161699,
+			"highId": 161699,
+			"ql": 1
+		},
+		"cold-stone": {
+			"lowId": 136648,
+			"highId": 136649,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"sentient": {
+			"lowId": 203647,
+			"highId": 203648,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"wire": {
+			"lowId": 203645,
+			"highId": 203646,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"one": {
+			"lowId": 203629,
+			"highId": 203630,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"two": {
+			"lowId": 203625,
+			"highId": 203626,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"three": {
+			"lowId": 203627,
+			"highId": 203628,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"four": {
+			"lowId": 203631,
+			"highId": 203632,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"five": {
+			"lowId": 203633,
+			"highId": 203634,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"complete": {
+			"lowId": 203641,
+			"highId": 203642,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"double": {
+			"lowId": 203639,
+			"highId": 203640,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"quadruple": {
+			"lowId": 203643,
+			"highId": 203644,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"mesh": {
+			"lowId": 203623,
+			"highId": 203624,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"chassis": {
+			"lowId": 203471,
+			"highId": 203472,
+			"minQl": 100,
+			"maxQl": 200
+		},
+		"kit": {
+			"lowId": 203649,
+			"highId": 203828,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"kit-1": {
+			"lowId": 203826,
+			"highId": 203827,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"engine": {
+			"lowId": 203637,
+			"highId": 203638,
+			"minQl": 100,
+			"maxQl": 200
+		},
+		"kit-2": {
+			"lowId": 203824,
+			"highId": 203825,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"orbiter": {
+			"lowId": 203635,
+			"highId": 203636,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"kit-3": {
+			"lowId": 203822,
+			"highId": 203823,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"bsec": {
+			"lowId": 203479,
+			"highId": 203480,
+			"minQl": 100,
+			"maxQl": 200
+		},
+		"kit-4": {
+			"lowId": 203820,
+			"highId": 203821,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"unmarked": {
+			"lowId": 203818,
+			"highId": 203819,
+			"minQl": 160,
+			"maxQl": 200
+		},
+		"registrar": {
+			"lowId": 203817,
+			"highId": 203817,
+			"ql": 1
+		},
+		"stiletto": {
+			"lowId": 203555,
+			"highId": 203556,
+			"minQl": 160,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "sentient"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "npi",
+						"consumed": false
+					},
+					"target": {
+						"item": "cold-stone",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "one"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sentient",
+						"consumed": true
+					},
+					"target": {
+						"item": "wire",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "two"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sentient",
+						"consumed": true
+					},
+					"target": {
+						"item": "one",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "three"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sentient",
+						"consumed": true
+					},
+					"target": {
+						"item": "two",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "four"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sentient",
+						"consumed": true
+					},
+					"target": {
+						"item": "three",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "five"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sentient",
+						"consumed": true
+					},
+					"target": {
+						"item": "four",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "complete"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sentient",
+						"consumed": true
+					},
+					"target": {
+						"item": "five",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "double"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "complete",
+						"consumed": true
+					},
+					"target": {
+						"item": "complete",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "quadruple"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "double",
+						"consumed": true
+					},
+					"target": {
+						"item": "double",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "mesh"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "quadruple",
+						"consumed": true
+					},
+					"target": {
+						"item": "double",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "kit-1"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "chassis",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "kit-2"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "engine",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit-1",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "kit-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "orbiter",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit-2",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "kit-4"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bsec",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit-3",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "unmarked"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "mesh",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit-4",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "stiletto"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "registrar",
+						"consumed": true
+					},
+					"target": {
+						"item": "unmarked",
+						"consumed": true
+					}
+				}
+			],
+			"notes": "This step makes it NODROP, so if you are planning to sell it, don't add the Registrar but sell it with it."
+		}
+	],
+	"notes": "You didn't think it would be easy (or cheap) did you?"
+}

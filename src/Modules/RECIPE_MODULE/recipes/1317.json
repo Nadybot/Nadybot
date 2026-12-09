@@ -1,0 +1,56 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Gluttony of the Xan",
+	"partOf": 753,
+	"items": {
+		"device": {
+			"lowId": 280786,
+			"highId": 280786,
+			"ql": 300
+		},
+		"xan": {
+			"lowId": 280721,
+			"highId": 280721,
+			"ql": 300
+		},
+		"lord-of-gluttony": {
+			"lowId": 244785,
+			"highId": 244785,
+			"ql": 300
+		},
+		"lady-of-gluttony": {
+			"lowId": 244784,
+			"highId": 244784,
+			"ql": 299
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "xan"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "lord-of-gluttony",
+						"consumed": true
+					}
+				},
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "lady-of-gluttony",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

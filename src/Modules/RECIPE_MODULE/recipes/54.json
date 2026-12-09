@@ -1,0 +1,111 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Improving Weapons: Mass Relocating Robot (Improve Slashing Weapons)",
+	"items": {
+		"disc": {
+			"lowId": 155533,
+			"highId": 155533,
+			"ql": 30
+		},
+		"library": {
+			"lowId": 149834,
+			"highId": 144790,
+			"minQl": 125,
+			"maxQl": 255
+		},
+		"algorithm": {
+			"lowId": 155534,
+			"highId": 155534,
+			"ql": 30
+		},
+		"emitter": {
+			"lowId": 149859,
+			"highId": 144812,
+			"minQl": 125,
+			"maxQl": 255
+		},
+		"programmed-emitter": {
+			"lowId": 155544,
+			"highId": 155544,
+			"ql": 30
+		},
+		"robot": {
+			"lowId": 155592,
+			"highId": 155592,
+			"ql": 205
+		},
+		"improve-robot": {
+			"lowId": 155593,
+			"highId": 155594,
+			"minQl": 1,
+			"maxQl": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "algorithm"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "disc",
+						"consumed": true
+					},
+					"target": {
+						"item": "library",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "programmed-emitter"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "emitter",
+						"consumed": true
+					},
+					"target": {
+						"item": "algorithm",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "improve-robot"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "robot",
+						"consumed": true
+					},
+					"target": {
+						"item": "programmed-emitter",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "This is an example with the Robot Instruction Disc (Improve Slashing Weapons); the Crushing and Thrusting discs work the same way. The Mass Relocating Robot (Improve ... Weapons) improves these weapons:<ul><li>Crushing: Advanced Baseballbat, Club, Stun-Baton</li><li>Slashing: Tripler, Whings, Cutlass, Meatcleaver, Zenith Taichi, Burning Crescent</li><li>Thrusting: Slank Chop, Gofleprod, Click Stabber</li></ul>Compare a <item id=\"152776\" ql=\"200\">Grandmaster Click Stabber</item> before the process with a <item id=\"157820\" ql=\"200\">Much Improved Click Stabber</item> afterwards."
+}

@@ -1,0 +1,55 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Augmented Master Engineer Pistol",
+	"partOf": 767,
+	"items": {
+		"base": {
+			"lowId": 274557,
+			"highId": 274557,
+			"ql": 300
+		},
+		"kit": {
+			"lowId": 274975,
+			"highId": 274975,
+			"ql": 250
+		},
+		"result": {
+			"lowId": 274973,
+			"highId": 274973,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "base",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158,
+							"value": 1350
+						},
+						{
+							"skillId": 125,
+							"value": 2100
+						},
+						{
+							"skillId": 126,
+							"value": 2100
+						}
+					]
+				}
+			]
+		}
+	]
+}

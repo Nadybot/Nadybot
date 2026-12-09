@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Trimmer - Damage Modifier",
+	"notes": "Supercharged Trimmers for players with the AI expansion. The Energy Core decides which trimmer you get."
+}

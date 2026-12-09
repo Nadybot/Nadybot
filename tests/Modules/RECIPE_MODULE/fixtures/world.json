@@ -1,0 +1,48 @@
+{
+	"name": "Crystal Filled by the Source",
+	"items": {
+		"empty": {"lowId": 100001, "highId": 100002, "minQl": 1, "maxQl": 300},
+		"tower": {"object": "Control Tower", "minQl": 100, "notes": "Any side works."},
+		"filled": {"lowId": 229603, "highId": 229604, "minQl": 100, "maxQl": 300},
+		"pattern": {"lowId": 100003, "highId": 100003, "ql": 1},
+		"defender": {"npc": "Defender of the Three", "minLevel": 50, "location": "Temple of the Three Winds"},
+		"blessed": {"lowId": 100004, "highId": 100005, "minQl": 100, "maxQl": 300},
+		"monitor": {"object": "Chimera Monitor", "location": {"pfId": 4005, "x": 1328, "y": 583}},
+		"altar": {"object": "Altar", "location": {"pfId": 647}},
+		"etched": {"lowId": 100006, "highId": 100007, "minQl": 100, "maxQl": 300}
+	},
+	"steps": [
+		{
+			"result": {"item": "filled", "ql": {"sameAs": "target"}},
+			"ways": [{
+				"source": {"item": "empty", "consumed": true},
+				"target": {"item": "tower", "consumed": false, "minQl": {"factor": 1, "of": "source"}},
+				"skills": [{"skillId": 125, "factor": 2, "of": "target"}]
+			}]
+		},
+		{
+			"result": {"item": "blessed", "ql": {"sameAs": "source"}},
+			"ways": [{
+				"source": {"item": "filled", "consumed": true},
+				"target": {"item": "defender", "consumed": false}
+			}]
+		},
+		{
+			"result": {"item": "etched", "ql": {"sameAs": "source"}},
+			"ways": [
+				{
+					"source": {"item": "blessed", "consumed": true},
+					"target": {"item": "monitor", "consumed": false}
+				},
+				{
+					"source": {"item": "blessed", "consumed": true},
+					"target": {"item": "altar", "consumed": false}
+				},
+				{
+					"source": {"item": "pattern", "consumed": true},
+					"target": {"item": "blessed", "consumed": true}
+				}
+			]
+		}
+	]
+}

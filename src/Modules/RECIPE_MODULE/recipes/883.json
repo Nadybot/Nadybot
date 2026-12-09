@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Maple Blaze - Special Arrows",
+	"partOf": 13,
+	"items": {
+		"arrowheads": {
+			"lowId": 158580,
+			"highId": 158581,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"shafts": {
+			"lowId": 158575,
+			"highId": 158575,
+			"ql": 1
+		},
+		"arrows": {
+			"lowId": 158590,
+			"highId": 158591,
+			"minQl": 120,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "arrows"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "arrowheads",
+						"consumed": true
+					},
+					"target": {
+						"item": "shafts",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 17
+						},
+						{
+							"skillId": 19
+						}
+					]
+				}
+			]
+		}
+	]
+}

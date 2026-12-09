@@ -1,0 +1,56 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Hatred of the Xan",
+	"items": {
+		"device": {
+			"lowId": 280786,
+			"highId": 280786,
+			"ql": 300
+		},
+		"xan": {
+			"lowId": 280718,
+			"highId": 280718,
+			"ql": 300
+		},
+		"lord-of-hatred": {
+			"lowId": 244762,
+			"highId": 244762,
+			"ql": 300
+		},
+		"lady-of-hatred": {
+			"lowId": 244761,
+			"highId": 244761,
+			"ql": 299
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "xan"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "lord-of-hatred",
+						"consumed": true
+					}
+				},
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "lady-of-hatred",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Xan Weapon Upgrade Device drops from the Mitaar Hero, Ground Chief Vortexx and 12-Man instances and can be tradeskilled with 30 different Shadowlands weapons."
+}

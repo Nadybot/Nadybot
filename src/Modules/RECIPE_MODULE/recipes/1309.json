@@ -1,0 +1,43 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Haitte's Combined Sharpshooter's Headwear",
+	"partOf": 728,
+	"items": {
+		"upgrade": {
+			"lowId": 257960,
+			"highId": 257960,
+			"ql": 250
+		},
+		"headwear": {
+			"lowId": 246693,
+			"highId": 246694,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"result": {
+			"lowId": 257384,
+			"highId": 257384,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "headwear",
+						"consumed": true,
+						"minQl": 250
+					}
+				}
+			]
+		}
+	]
+}

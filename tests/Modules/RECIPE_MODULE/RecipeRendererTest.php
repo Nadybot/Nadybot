@@ -2,13 +2,13 @@
 
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
+use AO\Markup\{Build as B, Document, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
-use AO\Markup\Document;
 use AO\Markup\Export\AoXmlSerializer;
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, AodbType};
-use Nadybot\Modules\RECIPE_MODULE\Format\{MetaRecipeDefinition, RecipeParser};
+use Nadybot\Modules\RECIPE_MODULE\Format\{ItemSources, MetaRecipeDefinition, RecipeParser};
 use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeFileFormat, RecipeRenderer};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
@@ -74,6 +74,58 @@ class RecipeRendererTest extends TestCase {
 	}
 
 	#[Test]
+	public function aMetaRecipeListsItsItems(): void {
+		$meta = (new RecipeParser())->parse('{"name": "Ofab Weapons", "notes": "See <cmd>ofabweapons</cmd>.", "items": {"tool": {"lowId": 150922, "highId": 150922, "ql": 10}}}');
+		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
+		$result = self::export(self::renderer()->renderMeta(591, $meta, null, [])->asDocument());
+		$this->assertStringNotContainsString('Choose a recipe', $result);
+		$this->assertStringNotContainsString('There are no recipes for this yet.', $result);
+		$this->assertStringContainsString('<cmd>ofabweapons</cmd>', $result);
+		$this->assertMatchesRegularExpression('#<section title="Items">\s*<ul>\s*<li><item [^>]*>Screwdriver</item></li>#', $result);
+	}
+
+	#[Test]
+	public function objectsAndNpcsAreShownWithWhereTheyAre(): void {
+		$result = self::render('world.json');
+		$this->assertMatchesRegularExpression(
+			'#<section title="You also need">\s*<ul>\s*<li>\s*<strong>Control Tower</strong> \(QL 100\+\)\s*Any side works.\s*</li>\s*'
+			. '<li><strong>Defender of the Three</strong> \(level 50\+\) in Temple of the Three Winds</li>#',
+			$result,
+		);
+		$this->assertStringContainsString('<strong>Chimera Monitor</strong> in Inferno Burning Marshes (1328, 583)', $result);
+		$this->assertStringContainsString('<strong>Altar</strong> in Greater Tir County', $result);
+		$this->assertStringContainsString('<strong>Control Tower</strong> (QL 100+) (QL at least 1 × the QL of the source)', $result);
+		$this->assertDoesNotMatchRegularExpression('#<section title="Ingredients">(?:(?!</section>).)*Control Tower#s', $result);
+	}
+
+	#[Test]
+	public function aUsedItemIsRightClicked(): void {
+		$result = self::render('use.json');
+		$this->assertStringContainsString('Use (right-click) Item 302080', $result);
+		$this->assertStringContainsString('<strong>2 × QL</strong> of the used item', $result);
+	}
+
+	#[Test]
+	public function aStepShowsAllOfItsResults(): void {
+		$this->assertStringContainsString(
+			'Use (right-click) Item 274728 <error>(Item not in game!)</error><strong> = </strong>Item 274649 <error>(Item not in game!)</error><strong> + </strong>Item 274647',
+			self::render('results.json'),
+		);
+	}
+
+	#[Test]
+	public function ingredientsSayWhereToGetThem(): void {
+		$result = self::render('779.json', withSources: true);
+		$this->assertStringContainsString('Screwdriver</item> (not used up): sold in Basic Tradeskill Store (QL 1-200)</li>', $result);
+		$result = self::render('102.json', withSources: true);
+		$this->assertStringContainsString(
+			'Notum Fragment</item> (QL 1-200) (drops from Many mobs, Guarding the Source quest in Inferno ([Ask Ergo.]), '
+			. 'found in Temple of the Three Winds in Greater Tir County (1200, 3000), or [Get them from recipe 102.]) or 1× ',
+			$result,
+		);
+	}
+
+	#[Test]
 	public function aMetaRecipeWithoutPartsSaysSo(): void {
 		$meta = (new RecipeParser())->parse('{"name": "Crepuscule Armor"}');
 		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
@@ -94,19 +146,25 @@ class RecipeRendererTest extends TestCase {
 			'Do this <strong>3 times</strong>, each time with a new source on the same target:',
 			self::export(self::renderer()->render(779, $recipe)->asDocument()),
 		);
+		$data['steps'][0]['repeats'] = 'target';
+		$recipe = (new RecipeParser())->parseRecipe(json_encode($data, \JSON_THROW_ON_ERROR));
+		$this->assertStringContainsString(
+			'Do this <strong>3 times</strong>, each time with the same source on a new target:',
+			self::export(self::renderer()->render(779, $recipe)->asDocument()),
+		);
 	}
 
-	private static function render(string $fixture, ?Recipe $parent=null): string {
+	private static function render(string $fixture, ?Recipe $parent=null, bool $withSources=false): string {
 		$json = file_get_contents(__DIR__ . "/fixtures/{$fixture}");
 		self::assertIsString($json);
-		return self::export(self::renderer()->render((int)$fixture, (new RecipeParser())->parseRecipe($json), $parent)->asDocument());
+		return self::export(self::renderer($withSources)->render((int)$fixture, (new RecipeParser())->parseRecipe($json), $parent)->asDocument());
 	}
 
 	private static function export(Document $document): string {
 		return trim((new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([]))));
 	}
 
-	private static function renderer(): RecipeRenderer {
+	private static function renderer(bool $withSources=false): RecipeRenderer {
 		$items = [
 			self::item(150_922, 150_922, 10, 10, 'Screwdriver'),
 			self::item(257_959, 257_959, 250, 250, 'Inertial Adjustment Processing Unit'),
@@ -128,9 +186,17 @@ class RecipeRendererTest extends TestCase {
 			$byId[$item->lowid] = $item;
 			$byId[$item->highid] = $item;
 		}
+		$json = file_get_contents(__DIR__ . '/fixtures/item_sources.json');
+		self::assertIsString($json);
+		$sources = [];
+		foreach ($withSources ? (new RecipeParser())->parseItemSources($json) : [] as $entry) {
+			$sources[$entry->lowId] = $entry;
+		}
 		return new RecipeRenderer(
 			static fn (int $id): ?AODBEntry => $byId[$id] ?? null,
 			static fn (string $aoxml): Document => (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse($aoxml),
+			static fn (int $lowId): ?ItemSources => $sources[$lowId] ?? null,
+			static fn (string $aoxml): InlineContent => B::text('[', strip_tags($aoxml), ']'),
 		);
 	}
 

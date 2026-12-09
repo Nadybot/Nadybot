@@ -1,0 +1,46 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Lock Pick of Eight",
+	"items": {
+		"chip": {
+			"lowId": 216381,
+			"highId": 216381,
+			"ql": 150
+		},
+		"tools": {
+			"lowId": 95576,
+			"highId": 95576,
+			"ql": 1
+		},
+		"lock-pick": {
+			"lowId": 216380,
+			"highId": 216380,
+			"ql": 150
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "lock-pick"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "chip",
+						"consumed": true
+					},
+					"target": {
+						"item": "tools",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Chip of the Eight can be found on Hollow Island."
+}

@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Unhallowed Carapace of the Infernal Tyrant (Sleeves)",
+	"partOf": 121,
+	"items": {
+		"bloodseal": {
+			"lowId": 206196,
+			"highId": 206196,
+			"ql": 1
+		},
+		"carapace": {
+			"lowId": 205956,
+			"highId": 205956,
+			"ql": 1
+		},
+		"unhallowed": {
+			"lowId": 205962,
+			"highId": 205962,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "unhallowed"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bloodseal",
+						"consumed": true
+					},
+					"target": {
+						"item": "carapace",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

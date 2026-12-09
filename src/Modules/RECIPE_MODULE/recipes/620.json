@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Mass Relocating Robot",
+	"notes": "There are 5 Mass Relocating Robots, each needs a different Programmed Photon Particle Emitter. The weapon emitters are made from Robot Instruction Discs, which drop from level 10-30 mobs; the Shape Hard/Soft Armor emitters are harder to find, they drop from QL 60 dyna and mission bosses. Thrusting and Slashing Weapons work the same way as Crushing Weapons, with their own Robot Instruction Disc."
+}

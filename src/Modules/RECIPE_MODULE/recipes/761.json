@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ancient Spirit Stims",
+	"notes": "The Ancient Spirit Purge helps to get rid of debuffs, the Ancient Spirit Remedy heals both your health and nano. All parts drop in Albtraum. The Ancient Medical Device is made with <cmd>recipe 598</cmd>."
+}

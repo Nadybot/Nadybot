@@ -1,0 +1,86 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Infused Viral Compiler",
+	"items": {
+		"device": {
+			"lowId": 267751,
+			"highId": 267751,
+			"ql": 250
+		},
+		"dormant": {
+			"lowId": 267794,
+			"highId": 267794,
+			"ql": 250
+		},
+		"active": {
+			"lowId": 267795,
+			"highId": 267795,
+			"ql": 250
+		},
+		"compiler": {
+			"lowId": 251222,
+			"highId": 251223,
+			"minQl": 20,
+			"maxQl": 300
+		},
+		"infused": {
+			"lowId": 267912,
+			"highId": 267913,
+			"minQl": 20,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "active"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": false
+					},
+					"target": {
+						"item": "dormant",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 1500
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "infused",
+				"ql": {
+					"sameAs": "target"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "active",
+						"consumed": true
+					},
+					"target": {
+						"item": "compiler",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 6,
+							"of": "target"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "All parts can be found in Albtraum. You also need an Ancient Engineering Device, see <cmd>recipe 594</cmd>."
+}

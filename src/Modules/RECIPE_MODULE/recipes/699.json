@@ -1,0 +1,145 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Subspace Storage Device",
+	"items": {
+		"hole": {
+			"lowId": 245718,
+			"highId": 245718,
+			"ql": 250
+		},
+		"mesh": {
+			"lowId": 245720,
+			"highId": 245720,
+			"ql": 250
+		},
+		"pocket": {
+			"lowId": 245719,
+			"highId": 245719,
+			"ql": 250
+		},
+		"ring": {
+			"lowId": 245722,
+			"highId": 245722,
+			"ql": 250
+		},
+		"meta-pocket": {
+			"lowId": 245721,
+			"highId": 245721,
+			"ql": 250
+		},
+		"circlet-a": {
+			"lowId": 245728,
+			"highId": 245728,
+			"ql": 250
+		},
+		"circlet-b": {
+			"lowId": 245729,
+			"highId": 245729,
+			"ql": 250
+		},
+		"stabilized": {
+			"lowId": 245730,
+			"highId": 245730,
+			"ql": 250
+		},
+		"device": {
+			"lowId": 245723,
+			"highId": 245723,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "pocket"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hole",
+						"consumed": true
+					},
+					"target": {
+						"item": "mesh",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 162,
+							"value": 1125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "meta-pocket"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "pocket",
+						"consumed": true
+					},
+					"target": {
+						"item": "ring",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 1125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "stabilized"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "circlet-a",
+						"consumed": true
+					},
+					"target": {
+						"item": "circlet-b",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"value": 1125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "device"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "meta-pocket",
+						"consumed": true
+					},
+					"target": {
+						"item": "stabilized",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 1125
+						}
+					]
+				}
+			]
+		}
+	]
+}

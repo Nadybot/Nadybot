@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sector 10 Signal Relay",
+	"notes": "Within Sector 10 you need to collect items to spawn the bosses of the zone: one Signal Relay per boss (Alpha, Kappa, Rho and Sigma). There are 4 Compiler Units, and you only ever need 1 of each."
+}

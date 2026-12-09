@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Secured May Fly Throwing Grenade",
+	"items": {
+		"liquid": {
+			"lowId": 165120,
+			"highId": 165121,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"kit": {
+			"lowId": 165122,
+			"highId": 165123,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"grenade": {
+			"lowId": 165118,
+			"highId": 165119,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "grenade"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "liquid",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158,
+							"factor": 4,
+							"of": "target"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "All parts can be found in the tradeskill section of any general store. Right-clicking the grenade activates it and gives a <item id=\"165116\" ql=\"200\">May Fly Throwing Grenade</item>; once activated it becomes unstable and disappears in 20 seconds. The Secured May Fly Throwing Grenade is UNIQUE, so you can only have one at a time."
+}

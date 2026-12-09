@@ -1,0 +1,83 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Spider Shank Machete",
+	"items": {
+		"bile": {
+			"lowId": 227172,
+			"highId": 227173,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"bone": {
+			"lowId": 227174,
+			"highId": 227175,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"handle": {
+			"lowId": 227176,
+			"highId": 227177,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"shank": {
+			"lowId": 227170,
+			"highId": 227171,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"machete": {
+			"lowId": 227088,
+			"highId": 227089,
+			"minQl": 1,
+			"maxQl": 14
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "handle"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bile",
+						"consumed": true
+					},
+					"target": {
+						"item": "bone",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "machete"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "handle",
+						"consumed": true
+					},
+					"target": {
+						"item": "shank",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "More startup weapons for the SL nooby. :)"
+}

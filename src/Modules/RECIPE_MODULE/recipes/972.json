@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Crawler Armor Hood",
+	"partOf": 37,
+	"items": {
+		"robot": {
+			"lowId": 162219,
+			"highId": 162220,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"hide": {
+			"lowId": 245209,
+			"highId": 245209,
+			"ql": 75
+		},
+		"piece": {
+			"lowId": 245124,
+			"highId": 245124,
+			"ql": 75
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "piece"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "robot",
+						"consumed": false
+					},
+					"target": {
+						"item": "hide",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 337
+						}
+					]
+				}
+			]
+		}
+	]
+}

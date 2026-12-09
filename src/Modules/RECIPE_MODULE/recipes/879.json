@@ -1,0 +1,76 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Apocalypse Leather Armor Pants",
+	"partOf": 12,
+	"items": {
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"leather": {
+			"lowId": 85521,
+			"highId": 85520,
+			"minQl": 1,
+			"maxQl": 199
+		},
+		"hacked": {
+			"lowId": 245982,
+			"highId": 245983,
+			"minQl": 10,
+			"maxQl": 200
+		},
+		"clanalizer": {
+			"lowId": 208313,
+			"highId": 208313,
+			"ql": 50
+		},
+		"apocalypse": {
+			"lowId": 245970,
+			"highId": 245971,
+			"minQl": 10,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "hacked"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "leather",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "apocalypse"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "clanalizer",
+						"consumed": true
+					},
+					"target": {
+						"item": "hacked",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

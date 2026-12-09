@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Kyr'Ozch Spear - Type 112",
+	"partOf": 6,
+	"items": {
+		"bio-material": {
+			"lowId": 247675,
+			"highId": 247676,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"weapon": {
+			"lowId": 254779,
+			"highId": 254779,
+			"ql": 300
+		},
+		"upgraded": {
+			"lowId": 254786,
+			"highId": 254786,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "upgraded"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio-material",
+						"consumed": true
+					},
+					"target": {
+						"item": "weapon",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+}

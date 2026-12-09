@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Storm Carbonum Plate Boots",
+	"partOf": 110,
+	"items": {
+		"tool": {
+			"lowId": 208313,
+			"highId": 208313,
+			"ql": 50
+		},
+		"carbonum": {
+			"lowId": 162435,
+			"highId": 162436,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"sided": {
+			"lowId": 208257,
+			"highId": 208258,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "sided"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "tool",
+						"consumed": true
+					},
+					"target": {
+						"item": "carbonum",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		}
+	]
+}

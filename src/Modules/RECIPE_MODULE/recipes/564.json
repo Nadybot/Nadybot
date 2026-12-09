@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Nizno's Bomb Blaster",
+	"items": {
+		"device": {
+			"lowId": 251809,
+			"highId": 251810,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"tubing": {
+			"lowId": 253150,
+			"highId": 253151,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"blaster": {
+			"lowId": 253233,
+			"highId": 253233,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "blaster"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "device",
+						"consumed": true
+					},
+					"target": {
+						"item": "tubing",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Engy make things go boom."
+}

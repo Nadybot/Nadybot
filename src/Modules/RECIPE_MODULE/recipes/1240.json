@@ -1,0 +1,80 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ancient Poison Generation Device",
+	"partOf": 597,
+	"items": {
+		"medical": {
+			"lowId": 267736,
+			"highId": 267736,
+			"ql": 250
+		},
+		"gland": {
+			"lowId": 267745,
+			"highId": 267745,
+			"ql": 250
+		},
+		"compound": {
+			"lowId": 267734,
+			"highId": 267734,
+			"ql": 250
+		},
+		"damage-device": {
+			"lowId": 267725,
+			"highId": 267725,
+			"ql": 250
+		},
+		"device": {
+			"lowId": 267724,
+			"highId": 267724,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "compound"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "medical",
+						"consumed": false
+					},
+					"target": {
+						"item": "gland",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "device"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "damage-device",
+						"consumed": true
+					},
+					"target": {
+						"item": "compound",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sworn Knight Commander Genevra's Helmet",
+	"items": {
+		"upgrade": {
+			"lowId": 257960,
+			"highId": 257960,
+			"ql": 250
+		},
+		"base": {
+			"lowId": 225514,
+			"highId": 225514,
+			"ql": 200
+		},
+		"result": {
+			"lowId": 257114,
+			"highId": 257114,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "base",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Action Probability Estimator drops in Sector 13 and can be used for various tradeskill processes."
+}

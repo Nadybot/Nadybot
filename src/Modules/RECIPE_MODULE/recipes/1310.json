@@ -1,0 +1,49 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Amplified Kyr'Ozch Carbine - Type 5",
+	"partOf": 731,
+	"items": {
+		"coil": {
+			"lowId": 257963,
+			"highId": 257963,
+			"ql": 250
+		},
+		"carbine": {
+			"lowId": 254497,
+			"highId": 254498,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"result": {
+			"lowId": 257144,
+			"highId": 257144,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "coil",
+						"consumed": true
+					},
+					"target": {
+						"item": "carbine",
+						"consumed": true,
+						"minQl": 250
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Cloak of the Reanimated",
+	"notes": "This cloak comes in 6 types. Each is made the same way, apart from the Soul that decides the type. The Reanimator's Cloak can be found in the Crypt of Home dungeon (<cmd>recipe 563</cmd>) and the items to upgrade it to a Cloak of the Reanimated drop from the Escaped Prisoners in Milky Way. You need 1 Soul to make the base cloak; to upgrade it fully you need 4 of each type."
+}

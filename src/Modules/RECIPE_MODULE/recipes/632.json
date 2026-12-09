@@ -1,0 +1,42 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Full Data Receptacle Container",
+	"items": {
+		"empty": {
+			"lowId": 275056,
+			"highId": 275056,
+			"ql": 1
+		},
+		"template": {
+			"lowId": 265479,
+			"highId": 265479,
+			"ql": 1
+		},
+		"full": {
+			"lowId": 275057,
+			"highId": 275057,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "full"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "empty",
+						"consumed": true
+					},
+					"target": {
+						"item": "template",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "Empty Data Receptacle Containers can be found on RK team mission bosses and dynas. A Fixer can fill it, and the owner of the container can use it to enter the Fixer Grid: right-clicking the full container turns it back into an empty one and spawns a <item id=\"160978\" ql=\"1\">Data Receptacle</item>. Click the Data Receptacle on a Grid Terminal to be granted access to the Fixer Grid."
+}

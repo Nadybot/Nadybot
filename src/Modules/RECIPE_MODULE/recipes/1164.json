@@ -1,0 +1,77 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Penultimate Ofab Adventurer Helmet",
+	"partOf": 1160,
+	"items": {
+		"bio": {
+			"lowId": 265329,
+			"highId": 265330,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"piece": {
+			"lowId": 264208,
+			"highId": 264209,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"improved": {
+			"lowId": 264196,
+			"highId": 264197,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"penultimate": {
+			"lowId": 264184,
+			"highId": 264185,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "improved"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "piece",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "penultimate"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bio",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.85,
+							"of": "target"
+						}
+					},
+					"target": {
+						"item": "improved",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

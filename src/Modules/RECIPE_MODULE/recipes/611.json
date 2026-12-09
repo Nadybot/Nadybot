@@ -1,0 +1,182 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "De'Valos Protection Ring",
+	"author": "Illork",
+	"items": {
+		"lava-boots": {
+			"lowId": 231235,
+			"highId": 231235,
+			"ql": 1
+		},
+		"energy-unit": {
+			"lowId": 257961,
+			"highId": 257961,
+			"ql": 250
+		},
+		"lava-ring": {
+			"lowId": 257116,
+			"highId": 257116,
+			"ql": 1
+		},
+		"radiation-skin": {
+			"lowId": 231236,
+			"highId": 231236,
+			"ql": 1
+		},
+		"light-device": {
+			"lowId": 257964,
+			"highId": 257964,
+			"ql": 250
+		},
+		"radiation-ring": {
+			"lowId": 257117,
+			"highId": 257117,
+			"ql": 1
+		},
+		"water-suit": {
+			"lowId": 227633,
+			"highId": 227633,
+			"ql": 50
+		},
+		"gas-valves": {
+			"lowId": 257962,
+			"highId": 257962,
+			"ql": 250
+		},
+		"water-ring": {
+			"lowId": 301132,
+			"highId": 301132,
+			"ql": 1
+		},
+		"radiation-water-ring": {
+			"lowId": 301133,
+			"highId": 301133,
+			"ql": 1
+		},
+		"three-ring": {
+			"lowId": 281264,
+			"highId": 281264,
+			"ql": 1
+		},
+		"hell": {
+			"lowId": 231234,
+			"highId": 231234,
+			"ql": 1
+		},
+		"ring": {
+			"lowId": 281267,
+			"highId": 281267,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "lava-ring"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "lava-boots",
+						"consumed": true
+					},
+					"target": {
+						"item": "energy-unit",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "radiation-ring"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "radiation-skin",
+						"consumed": true
+					},
+					"target": {
+						"item": "light-device",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "water-ring"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "water-suit",
+						"consumed": true
+					},
+					"target": {
+						"item": "gas-valves",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "radiation-water-ring"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "water-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "radiation-ring",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "three-ring"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "radiation-water-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "lava-ring",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "ring"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "three-ring",
+						"consumed": true
+					},
+					"target": {
+						"item": "hell",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

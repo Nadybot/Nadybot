@@ -1,0 +1,83 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Silvertail Dagger",
+	"items": {
+		"bile": {
+			"lowId": 227172,
+			"highId": 227173,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"bone": {
+			"lowId": 227174,
+			"highId": 227175,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"handle": {
+			"lowId": 227176,
+			"highId": 227177,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"horn": {
+			"lowId": 227168,
+			"highId": 227169,
+			"minQl": 1,
+			"maxQl": 15
+		},
+		"dagger": {
+			"lowId": 227094,
+			"highId": 227095,
+			"minQl": 1,
+			"maxQl": 14
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "handle"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "bile",
+						"consumed": true
+					},
+					"target": {
+						"item": "bone",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "dagger"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "handle",
+						"consumed": true
+					},
+					"target": {
+						"item": "horn",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "These are excellent start weapons for Shades."
+}

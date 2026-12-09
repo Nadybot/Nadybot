@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Yalmaha Tuning",
+	"items": {
+		"paint": {
+			"lowId": 204205,
+			"highId": 204205,
+			"ql": 1
+		},
+		"yalmaha": {
+			"lowId": 117322,
+			"highId": 96088,
+			"minQl": 30,
+			"maxQl": 200
+		},
+		"painted": {
+			"lowId": 203292,
+			"highId": 203293,
+			"minQl": 30,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "painted"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "paint",
+						"consumed": true
+					},
+					"target": {
+						"item": "yalmaha",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "This is an example with the Auto Paint v. 303 - XL Gold Flash on a Yalmaha XL - 29478; every Auto Paint works the same way on its Yalmaha. You can remove the paint with an <item id=\"207719\" ql=\"10\">Auto Paint - Adaga Paint Remover</item> (in theory), but apparently it doesn't work with all the painted yalms... like Gold Flash for example."
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Perennium Weapons",
+	"notes": "Spirit Techs drop from Mortiigs, Perennium drops from Hecklers and the rifles can be rolled in missions. All parts have to be at least QL 50; the recipes show QL 200."
+}

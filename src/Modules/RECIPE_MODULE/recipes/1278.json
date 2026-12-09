@@ -1,0 +1,70 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Dictator's Signet of The Apocalypse",
+	"partOf": 697,
+	"items": {
+		"cutter": {
+			"lowId": 151366,
+			"highId": 151366,
+			"ql": 10
+		},
+		"gem": {
+			"lowId": 281211,
+			"highId": 281211,
+			"ql": 1
+		},
+		"cut": {
+			"lowId": 281227,
+			"highId": 281227,
+			"ql": 1
+		},
+		"ring": {
+			"lowId": 281267,
+			"highId": 281267,
+			"ql": 1
+		},
+		"signet": {
+			"lowId": 281197,
+			"highId": 281197,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cut"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cutter",
+						"consumed": false
+					},
+					"target": {
+						"item": "gem",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "signet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cut",
+						"consumed": true
+					},
+					"target": {
+						"item": "ring",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

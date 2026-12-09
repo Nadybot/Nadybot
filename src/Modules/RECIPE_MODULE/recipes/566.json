@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Salabim Shotgun",
+	"items": {
+		"material": {
+			"lowId": 251216,
+			"highId": 251217,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"tubing": {
+			"lowId": 253150,
+			"highId": 253151,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"shotgun": {
+			"lowId": 253236,
+			"highId": 253236,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "shotgun"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "material",
+						"consumed": true
+					},
+					"target": {
+						"item": "tubing",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 158
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Uber Trader shotgun!"
+}

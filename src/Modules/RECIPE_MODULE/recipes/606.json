@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Molybdenum Plate Armor Upgrades",
+	"notes": "Upgrade your Molybdenum Plate Armor (from Biodomes) with the Black and White Molybdenum-Matrix of Xan from Inside the Machine. The Black one upgrades the vest and helmet pieces of both Kegern's and Jathos' armor; if you have already upgraded the helmet with an Action Probability Estimator from APF, you can't do this combine. The White one upgrades the boots, gloves, sleeves and pants pieces."
+}

@@ -1,0 +1,80 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ice of Albtraum - Special Arrows",
+	"items": {
+		"scrap": {
+			"lowId": 267677,
+			"highId": 267677,
+			"ql": 250
+		},
+		"saturated": {
+			"lowId": 267679,
+			"highId": 267679,
+			"ql": 250
+		},
+		"condensed": {
+			"lowId": 267680,
+			"highId": 267680,
+			"ql": 250
+		},
+		"archer": {
+			"lowId": 267708,
+			"highId": 267708,
+			"ql": 250
+		},
+		"arrows": {
+			"lowId": 267929,
+			"highId": 267929,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "condensed"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "scrap",
+						"consumed": true
+					},
+					"target": {
+						"item": "saturated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 1750
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "arrows"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "condensed",
+						"consumed": true
+					},
+					"target": {
+						"item": "archer",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 1250
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "All parts can be found in Albtraum."
+}

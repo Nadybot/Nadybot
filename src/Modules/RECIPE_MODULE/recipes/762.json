@@ -1,0 +1,47 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Android NCU Injector",
+	"items": {
+		"tool": {
+			"lowId": 269805,
+			"highId": 269805,
+			"ql": 250
+		},
+		"frozen": {
+			"lowId": 269841,
+			"highId": 269841,
+			"ql": 200
+		},
+		"injector": {
+			"lowId": 269840,
+			"highId": 269840,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "injector"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "frozen",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 1200
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The NCU Injector adds 150 NCU to your pet. The Permafrost Melting Tool is a reward for quests in Penumbra (<cmd>recipe 763</cmd>), the Frozen Android NCU Injector drops in Alappaa."
+}

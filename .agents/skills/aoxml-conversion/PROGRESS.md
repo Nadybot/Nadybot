@@ -244,10 +244,31 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       removed, interim `RecipeRenderer` window. Round 3 (2026-12-08): meta recipes
       (`partOf`, `format` = `meta`, nested), repeated steps (`times`) with step runs in
       `NeededItems`; pilot of 10 txt recipes converted (36, 713 and 782 are meta recipes,
-      parts 793–835), source/target order kept as in the txt. Pending: the other ~228 txt
-      combine recipes (the 11 free-text recipes stay txt), the real rendering, converting
-      the txt output and Tests to `format: aoxml`.
-      Arul Saba and the construction-kit manuals (416 txt) are out of scope for now.
+      parts 793–835), source/target order kept as in the txt. Round 4 (2026-12-08): all
+      txt combine recipes converted (790 JSON files, 97 of them meta recipes; new parts
+      from 836 on); still txt: the free-text recipes (44, 61, 589, 705, 710, 714, 732,
+      780, 781), recipes with a random or unclear result (17, 18, 25, 49, 111, 700) and
+      the ones whose item mapping the txt does not give (56–58, 87, 559, 569). Templates whose
+      variants are not in the txt became one example recipe (e.g. 45, 54, 55, 591, 693).
+      Round 5 (2026-12-08): `repeats` (which side `times` repeats); meta recipes can list
+      `items` (role `related`, for search and dragged items) and then need no parts: 591
+      (Ofab weapons) and 705 (alien armor) point to `ofabweapons`/`aiarmor` that way, 6 and
+      590 point to `bioinfo`/`ofabarmor`. Items can be objects (`object`) and NPCs (`npc`)
+      with a `location`. 692 (NCU memories) is complete: Abilities/Nano NCU as meta recipes
+      with all 63 types and one recipe for the full NCU, 16 weapon skill NCUs (1343–1363). 693 (Stellar Nanodecks) is a meta recipe with one
+      recipe per profession (1364–1377), stars from LOOT_MODULE's `raid_loot.csv`. The item sources are loaded from
+      `item_sources.json` (table `recipe_item_sources`) and shown after each ingredient. A way can `use` one item on its own (right-click):
+      1364–1377, 107 and 1293–1296 use it. A step can give several items (`results`),
+      e.g. the Explosion of Light in 1246–1251.
+      695 (Player City Buildings): meta with all 36 floorplans and buildings, one recipe per
+      neutral building (1274, 1275, 1378–1387), the second Strong Regenerating Bioplate way as 1388; the Sauna (783)
+      belongs to it now and 28 only points to 695.
+      17 and 18 are metas with one recipe per product (1389–1392); 108 is a meta with all
+      Inamorata/Sacrosanct weapons and Grey Glyphs, the example is 1393.
+      56–58 (Jobe Armor Tier 1–3) are metas with one recipe per profession (1394–1421) and,
+      for Tier 3, per side (1422–1449); the IPS hand-ins are item sources of the glyphs.
+      Pending: the real rendering, converting the txt output and Tests to `format: aoxml`.
+      Arul Saba and the construction-kit manuals (126–539) are out of scope for now.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.

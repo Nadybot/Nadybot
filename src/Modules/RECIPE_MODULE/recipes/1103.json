@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Perfectly Cut Ruby",
+	"partOf": 117,
+	"items": {
+		"cutter": {
+			"lowId": 151366,
+			"highId": 151366,
+			"ql": 10
+		},
+		"stone": {
+			"lowId": 136626,
+			"highId": 136627,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"cut": {
+			"lowId": 151499,
+			"highId": 151496,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cut"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cutter",
+						"consumed": false
+					},
+					"target": {
+						"item": "stone",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	]
+}

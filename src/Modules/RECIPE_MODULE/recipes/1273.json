@@ -1,0 +1,126 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Generic Organic Immunity System",
+	"partOf": 695,
+	"items": {
+		"analyzer": {
+			"lowId": 247100,
+			"highId": 247100,
+			"ql": 100
+		},
+		"clump": {
+			"lowId": 247764,
+			"highId": 254804,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"serum": {
+			"lowId": 247765,
+			"highId": 254805,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"comminutor": {
+			"lowId": 154332,
+			"highId": 154332,
+			"ql": 200
+		},
+		"membrane": {
+			"lowId": 247762,
+			"highId": 247762,
+			"ql": 100
+		},
+		"pulp": {
+			"lowId": 247763,
+			"highId": 247763,
+			"ql": 100
+		},
+		"gois": {
+			"lowId": 247766,
+			"highId": 254822,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "serum",
+				"ql": {
+					"sameAs": "target"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "analyzer",
+						"consumed": false
+					},
+					"target": {
+						"item": "clump",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"factor": 4.5,
+							"of": "target"
+						}
+					]
+				}
+			],
+			"notes": "Refining a clump of bio-material does not always give a viral serum, it can turn into several different items."
+		},
+		{
+			"result": {
+				"item": "pulp"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "comminutor",
+						"consumed": false
+					},
+					"target": {
+						"item": "membrane",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"value": 400
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "gois",
+				"ql": {
+					"sameAs": "target"
+				}
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "pulp",
+						"consumed": true
+					},
+					"target": {
+						"item": "serum",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 159,
+							"factor": 3.5,
+							"of": "target"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "For a building above QL 75. The QL of the Solid Clump of Kyr'Ozch Bio-Material sets the QL of the Generic Organic Immunity System, and so of the building."
+}

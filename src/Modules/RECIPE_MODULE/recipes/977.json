@@ -1,0 +1,139 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Eyemutant Sinew Sleeves",
+	"partOf": 43,
+	"items": {
+		"acid": {
+			"lowId": 162247,
+			"highId": 162247,
+			"ql": 10
+		},
+		"hide": {
+			"lowId": 162229,
+			"highId": 162230,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"tanned": {
+			"lowId": 162241,
+			"highId": 162242,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"beer": {
+			"lowId": 130607,
+			"highId": 130607,
+			"ql": 1
+		},
+		"sinews": {
+			"lowId": 204769,
+			"highId": 204769,
+			"ql": 50
+		},
+		"preserved": {
+			"lowId": 204772,
+			"highId": 204772,
+			"ql": 50
+		},
+		"one-bundle": {
+			"lowId": 204791,
+			"highId": 204791,
+			"ql": 20
+		},
+		"twelve-bundles": {
+			"lowId": 204802,
+			"highId": 204802,
+			"ql": 240
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "tanned"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "acid",
+						"consumed": true
+					},
+					"target": {
+						"item": "hide",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163
+						},
+						{
+							"skillId": 17
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "preserved"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "beer",
+						"consumed": true
+					},
+					"target": {
+						"item": "sinews",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "one-bundle"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "preserved",
+						"consumed": true
+					},
+					"target": {
+						"item": "tanned",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "twelve-bundles"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "preserved",
+						"consumed": true
+					},
+					"target": {
+						"item": "one-bundle",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163
+						}
+					]
+				}
+			],
+			"notes": "Every bundle raises the QL of the piece by 20.",
+			"times": 11
+		}
+	]
+}

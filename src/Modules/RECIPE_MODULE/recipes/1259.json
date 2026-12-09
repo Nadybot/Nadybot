@@ -1,0 +1,152 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Nano Breed Service Suit Body Armor - Maximum Augmented",
+	"partOf": 612,
+	"items": {
+		"inactive": {
+			"lowId": 164951,
+			"highId": 164952,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"npi": {
+			"lowId": 161699,
+			"highId": 161699,
+			"ql": 1
+		},
+		"activated": {
+			"lowId": 164953,
+			"highId": 164954,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"suit": {
+			"lowId": 206609,
+			"highId": 206609,
+			"ql": 10
+		},
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"hacked": {
+			"lowId": 206614,
+			"highId": 206614,
+			"ql": 10
+		},
+		"once": {
+			"lowId": 206645,
+			"highId": 206645,
+			"ql": 10
+		},
+		"maximum": {
+			"lowId": 206636,
+			"highId": 206636,
+			"ql": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "activated"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "inactive",
+						"consumed": true
+					},
+					"target": {
+						"item": "npi",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"factor": 2.5,
+							"of": "source"
+						},
+						{
+							"skillId": 160,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				}
+			],
+			"notes": "The Inactive OT Nanobots must be within 90% of the QL of the armor."
+		},
+		{
+			"result": {
+				"item": "hacked"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "suit",
+						"consumed": true
+					},
+					"target": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 165,
+							"value": 48
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "once"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacked",
+						"consumed": true
+					},
+					"target": {
+						"item": "activated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"value": 60
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "maximum"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "once",
+						"consumed": true
+					},
+					"target": {
+						"item": "activated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						}
+					]
+				}
+			],
+			"notes": "Each upgrade needs 60 more Nano Programming, up to 540 for the last one. Combine the armor with new Activated OT Metamorphing Liquid Nanobots each time.",
+			"times": 9,
+			"repeats": "target"
+		}
+	]
+}

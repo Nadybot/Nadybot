@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Amplified Sleek Cannon",
+	"items": {
+		"upgrade": {
+			"lowId": 257962,
+			"highId": 257962,
+			"ql": 250
+		},
+		"base": {
+			"lowId": 160162,
+			"highId": 160162,
+			"ql": 200
+		},
+		"result": {
+			"lowId": 257126,
+			"highId": 257126,
+			"ql": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "base",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Dynamic Gas Redistribution Valves drop in Alien Playfields and can be used for various tradeskill processes."
+}

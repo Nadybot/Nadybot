@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Anun Membrane Gloves",
+	"items": {
+		"wing": {
+			"lowId": 248929,
+			"highId": 248930,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"robot": {
+			"lowId": 162219,
+			"highId": 162220,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"gloves": {
+			"lowId": 248927,
+			"highId": 248928,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "gloves"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "wing",
+						"consumed": true
+					},
+					"target": {
+						"item": "robot",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 3.5,
+							"of": "source"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Only Bureaucrats and Traders can use these gloves. Since the process creates a NODROP item, the user must do it him/herself. Anun Wings drop from any Anun mob; for higher quality hunt Anuns in PW or inside missions."
+}

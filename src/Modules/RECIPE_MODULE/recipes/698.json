@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Trimmer - Improve Actuators",
+	"items": {
+		"liquid": {
+			"lowId": 253172,
+			"highId": 253173,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"casing": {
+			"lowId": 154938,
+			"highId": 263824,
+			"minQl": 200,
+			"maxQl": 300
+		},
+		"trimmer": {
+			"lowId": 253188,
+			"highId": 253189,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "trimmer"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "liquid",
+						"consumed": true
+					},
+					"target": {
+						"item": "casing",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.9,
+							"of": "source"
+						}
+					}
+				}
+			]
+		}
+	],
+	"notes": "This trimmer heals your pet for up to 6k HP and gives an additional boost to damage for 600 seconds. It locks your Mechanical Engineering skill for 60 minutes."
+}

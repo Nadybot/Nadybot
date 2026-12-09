@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Izgimmer Cost-modified Cyberdeck",
+	"partOf": 55,
+	"items": {
+		"mold": {
+			"lowId": 253158,
+			"highId": 253159,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"deck": {
+			"lowId": 233454,
+			"highId": 233454,
+			"ql": 1
+		},
+		"modified": {
+			"lowId": 253195,
+			"highId": 253195,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "modified"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "mold",
+						"consumed": true
+					},
+					"target": {
+						"item": "deck",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Adds -5% Nano Cost."
+}

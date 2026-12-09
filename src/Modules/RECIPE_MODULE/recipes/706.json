@@ -1,0 +1,94 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Viral Belt Component Platform",
+	"items": {
+		"control": {
+			"lowId": 288130,
+			"highId": 288130,
+			"ql": 200
+		},
+		"basic": {
+			"lowId": 288131,
+			"highId": 288131,
+			"ql": 200
+		},
+		"with-control": {
+			"lowId": 288132,
+			"highId": 288132,
+			"ql": 200
+		},
+		"slots": {
+			"lowId": 288133,
+			"highId": 288133,
+			"ql": 200
+		},
+		"viral": {
+			"lowId": 288134,
+			"highId": 288134,
+			"ql": 200
+		},
+		"power": {
+			"lowId": 288135,
+			"highId": 288135,
+			"ql": 200
+		},
+		"platform": {
+			"lowId": 288084,
+			"highId": 288084,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "with-control"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "control",
+						"consumed": true
+					},
+					"target": {
+						"item": "basic",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "viral"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "slots",
+						"consumed": true
+					},
+					"target": {
+						"item": "with-control",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "platform"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "power",
+						"consumed": true
+					},
+					"target": {
+						"item": "viral",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

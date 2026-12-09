@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "S13 Upgraded Combined Headwear",
+	"notes": "The Action Probability Estimator drops in Sector 13 and can be used for various tradeskill processes. The Alien Armor headwear has to be QL 250 or higher."
+}

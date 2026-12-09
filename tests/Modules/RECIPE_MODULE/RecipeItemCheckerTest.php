@@ -3,7 +3,7 @@
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, AodbType};
-use Nadybot\Modules\RECIPE_MODULE\Format\{RecipeDefinition, RecipeItemChecker, RecipeParser};
+use Nadybot\Modules\RECIPE_MODULE\Format\{ItemSources, RecipeDefinition, RecipeItemChecker, RecipeParser};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -16,6 +16,29 @@ class RecipeItemCheckerTest extends TestCase {
 			self::item(2, 3, 1, 200, 'Base'),
 			self::item(5, 6, 1, 200, 'Result'),
 		)->problems(self::recipe()));
+	}
+
+	#[Test]
+	public function skipsObjectsAndNpcs(): void {
+		$checker = self::checker(self::item(1, 1, 1, 300, 'Tool'), self::item(5, 6, 1, 200, 'Result'));
+		$this->assertSame([], $checker->problems(self::recipe('{"object": "Control Tower", "minQl": 100}')));
+		$this->assertSame([], $checker->problems(self::recipe('{"npc": "Jobe Researcher"}')));
+	}
+
+	#[Test]
+	public function checksTheItemSources(): void {
+		$checker = self::checker(self::item(1, 2, 1, 200, 'Tool'));
+		$sources = static fn (int $lowId, int $highId, string $source): ItemSources => (new RecipeParser())->parseItemSourcesEntry(
+			"{\"item\": {\"lowId\": {$lowId}, \"highId\": {$highId}}, \"sources\": [{$source}]}"
+		);
+		$this->assertSame([], $checker->sourceProblems($sources(1, 2, '{"type": "shop", "name": "X", "minQl": 1, "maxQl": 200}')));
+		$this->assertSame([], $checker->sourceProblems($sources(1, 2, '{"type": "drop", "mob": "X"}')));
+		$this->assertSame(['item: there is no item with the low ID 3'], $checker->sourceProblems($sources(3, 3, '{"type": "drop", "mob": "X"}')));
+		$this->assertSame(['item: the high ID of Tool is 2, not 1'], $checker->sourceProblems($sources(1, 1, '{"type": "drop", "mob": "X"}')));
+		$this->assertSame(
+			['sources[0]: Tool exists in QL 1-200, not in QL 250'],
+			$checker->sourceProblems($sources(1, 2, '{"type": "shop", "name": "X", "minQl": 250}')),
+		);
 	}
 
 	#[Test]

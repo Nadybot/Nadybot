@@ -1,0 +1,124 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Mass Relocating Robot (Improve Crushing Weapons)",
+	"partOf": 620,
+	"items": {
+		"disc": {
+			"lowId": 155906,
+			"highId": 155906,
+			"ql": 10
+		},
+		"library": {
+			"lowId": 149834,
+			"highId": 144790,
+			"minQl": 125,
+			"maxQl": 255
+		},
+		"algorithm": {
+			"lowId": 155903,
+			"highId": 155903,
+			"ql": 10
+		},
+		"emitter": {
+			"lowId": 149859,
+			"highId": 144812,
+			"minQl": 125,
+			"maxQl": 255
+		},
+		"pppe": {
+			"lowId": 155905,
+			"highId": 155905,
+			"ql": 10
+		},
+		"ultimate": {
+			"lowId": 155592,
+			"highId": 155592,
+			"ql": 205
+		},
+		"robot": {
+			"lowId": 155924,
+			"highId": 155924,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "algorithm"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "disc",
+						"consumed": true
+					},
+					"target": {
+						"item": "library",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.25,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"factor": 4,
+							"of": "source"
+						},
+						{
+							"skillId": 161,
+							"factor": 4,
+							"of": "source"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "pppe"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "algorithm",
+						"consumed": true
+					},
+					"target": {
+						"item": "emitter",
+						"consumed": true,
+						"minQl": {
+							"factor": 0.5,
+							"of": "source"
+						}
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"factor": 4.25,
+							"of": "source"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "robot"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "pppe",
+						"consumed": true
+					},
+					"target": {
+						"item": "ultimate",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

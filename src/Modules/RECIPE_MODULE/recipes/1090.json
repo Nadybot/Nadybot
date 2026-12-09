@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Perfectly Cut Ember Sphere",
+	"partOf": 117,
+	"items": {
+		"cutter": {
+			"lowId": 151366,
+			"highId": 151366,
+			"ql": 10
+		},
+		"stone": {
+			"lowId": 136650,
+			"highId": 136651,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"cut": {
+			"lowId": 151568,
+			"highId": 151566,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cut"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cutter",
+						"consumed": false
+					},
+					"target": {
+						"item": "stone",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	]
+}

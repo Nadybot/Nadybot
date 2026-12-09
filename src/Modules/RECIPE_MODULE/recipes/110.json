@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sided Carbonum Armor",
+	"notes": "Omni Carbonum: not for clan, bonus Max Health. Storm Carbonum: not for omni, bonus Nano Resist. The pieces of Carbonum Armor are made with <cmd>recipe 30</cmd>."
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sword of Dusk - Sword of Dawn",
+	"notes": "The swords drop in Pandemonium and need 30,000 faction to wear, so neutrals can not use them since they are capped at 25,000. Both can be upgraded with a Xan Weapon Upgrade Device (<cmd>recipe 759</cmd>, <cmd>recipe 760</cmd>)."
+}

@@ -1,0 +1,55 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Nano Controller Unit",
+	"items": {
+		"npi": {
+			"lowId": 161699,
+			"highId": 161699,
+			"ql": 1
+		},
+		"disk": {
+			"lowId": 253176,
+			"highId": 253177,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"unit": {
+			"lowId": 253192,
+			"highId": 253193,
+			"minQl": 1,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "unit"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "npi",
+						"consumed": false
+					},
+					"target": {
+						"item": "disk",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"factor": 6,
+							"of": "target"
+						},
+						{
+							"skillId": 163,
+							"factor": 6,
+							"of": "target"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Buff all your nano skills with this great item."
+}

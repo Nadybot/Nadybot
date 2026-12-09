@@ -1,0 +1,46 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Boosted Hellfury Assault Cannon",
+	"items": {
+		"disruptor": {
+			"lowId": 202281,
+			"highId": 202281,
+			"ql": 200
+		},
+		"cannon": {
+			"lowId": 153977,
+			"highId": 153977,
+			"ql": 80
+		},
+		"boosted": {
+			"lowId": 202279,
+			"highId": 202279,
+			"ql": 80
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "boosted"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "disruptor",
+						"consumed": true
+					},
+					"target": {
+						"item": "cannon",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "This weapon is only available through this Tradeskill."
+}

@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Prowler Armor",
+	"notes": "Great armor if you can get 7 DPUs... this can often prove a difficult task though, as they are well camped. The piece of Crawler Armor (<cmd>recipe 37</cmd>) decides which piece you get."
+}

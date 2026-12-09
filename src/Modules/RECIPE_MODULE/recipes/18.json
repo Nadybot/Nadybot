@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Basic Treatment Laboratory/First-Aid Kit",
+	"notes": "These are plain Treatment Laboratories and First-Aid Kits, like the ones you find in shops."
+}

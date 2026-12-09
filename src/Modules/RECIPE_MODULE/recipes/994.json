@@ -1,0 +1,142 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Junkmetal Plate Boots",
+	"partOf": 59,
+	"items": {
+		"reclaimer": {
+			"lowId": 150929,
+			"highId": 150929,
+			"ql": 10
+		},
+		"junk": {
+			"lowId": 42620,
+			"highId": 42619,
+			"minQl": 1,
+			"maxQl": 400
+		},
+		"sheet": {
+			"lowId": 206702,
+			"highId": 206703,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"hsr": {
+			"lowId": 162293,
+			"highId": 162293,
+			"ql": 10
+		},
+		"pattern": {
+			"lowId": 206698,
+			"highId": 206699,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"screwdriver": {
+			"lowId": 150922,
+			"highId": 150922,
+			"ql": 10
+		},
+		"robot": {
+			"lowId": 162217,
+			"highId": 162218,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"piece": {
+			"lowId": 206686,
+			"highId": 206687,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "sheet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "reclaimer",
+						"consumed": false
+					},
+					"target": {
+						"item": "junk",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "pattern"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hsr",
+						"consumed": false
+					},
+					"target": {
+						"item": "sheet",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "piece"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "robot",
+						"consumed": false
+					},
+					"target": {
+						"item": "pattern",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126
+						},
+						{
+							"skillId": 125
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "screwdriver",
+						"consumed": false
+					},
+					"target": {
+						"item": "pattern",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126
+						},
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "The Mass Relocating Robot (Shape Hard Armor) is made with <cmd>recipe 30</cmd>."
+}

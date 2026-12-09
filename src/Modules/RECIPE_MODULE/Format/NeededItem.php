@@ -11,7 +11,7 @@ final class NeededItem {
 	 */
 	public function __construct(
 		public readonly string $alias,
-		public readonly ItemRef $item,
+		public readonly ItemRef|WorldObjectRef|NpcRef $item,
 		public readonly int $amount,
 		public readonly bool $consumed,
 	) {

@@ -1,0 +1,133 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sureshot Glasses",
+	"items": {
+		"ingot": {
+			"lowId": 151364,
+			"highId": 151363,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"furnace": {
+			"lowId": 150930,
+			"highId": 150930,
+			"ql": 10
+		},
+		"liquid": {
+			"lowId": 151362,
+			"highId": 151361,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"machine": {
+			"lowId": 150916,
+			"highId": 150917,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"wire": {
+			"lowId": 151359,
+			"highId": 151360,
+			"minQl": 1,
+			"maxQl": 250
+		},
+		"disk": {
+			"lowId": 253138,
+			"highId": 253139,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"glasses": {
+			"lowId": 253182,
+			"highId": 253183,
+			"minQl": 100,
+			"maxQl": 300
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "liquid"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "ingot",
+						"consumed": true
+					},
+					"target": {
+						"item": "furnace",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 3.8,
+							"of": "source"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "wire"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "liquid",
+						"consumed": true
+					},
+					"target": {
+						"item": "machine",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"factor": 5.5,
+							"of": "source"
+						},
+						{
+							"skillId": 17,
+							"factor": 1.8,
+							"of": "source"
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "glasses"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "disk",
+						"consumed": true,
+						"minQl": 100
+					},
+					"target": {
+						"item": "wire",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"factor": 5,
+							"of": "source"
+						},
+						{
+							"skillId": 125,
+							"factor": 5,
+							"of": "source"
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Sureshot Glasses drop from Alien generals, but in case you're tired of farming them, there's a way to build them. The Crystalline Disk has to be at least QL 100, because Sureshot Glasses come in QL 100-300. Watch the title level needed to wear them: QL 100-119 TL1, 120-159 TL2, 160-199 TL3, 200-239 TL4, 240-279 TL5, 280+ TL6."
+}

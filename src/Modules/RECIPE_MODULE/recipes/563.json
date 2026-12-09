@@ -1,0 +1,81 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Reanimator's Cloak",
+	"items": {
+		"comminutor": {
+			"lowId": 154332,
+			"highId": 154332,
+			"ql": 200
+		},
+		"heart": {
+			"lowId": 245171,
+			"highId": 245171,
+			"ql": 100
+		},
+		"carmine": {
+			"lowId": 245270,
+			"highId": 245270,
+			"ql": 100
+		},
+		"necromancer": {
+			"lowId": 245170,
+			"highId": 245170,
+			"ql": 100
+		},
+		"cloak": {
+			"lowId": 258472,
+			"highId": 258473,
+			"minQl": 100,
+			"maxQl": 150
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "carmine"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "comminutor",
+						"consumed": false
+					},
+					"target": {
+						"item": "heart",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 163,
+							"value": 525
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "cloak"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "carmine",
+						"consumed": true
+					},
+					"target": {
+						"item": "necromancer",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 450
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Great back item which you can level by right-clicking it."
+}

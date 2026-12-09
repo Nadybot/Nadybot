@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Enhanced Jathos' Molybdenum Plate Vest",
+	"partOf": 606,
+	"items": {
+		"piece": {
+			"lowId": 252001,
+			"highId": 252001,
+			"ql": 200
+		},
+		"matrix": {
+			"lowId": 272458,
+			"highId": 272458,
+			"ql": 250
+		},
+		"enhanced": {
+			"lowId": 272444,
+			"highId": 272444,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "enhanced"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "piece",
+						"consumed": true
+					},
+					"target": {
+						"item": "matrix",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

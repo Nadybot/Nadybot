@@ -1,0 +1,42 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "De-Hacked Frederickson Micro-kinetic Sleeves",
+	"items": {
+		"sleeves": {
+			"lowId": 152710,
+			"highId": 152710,
+			"ql": 200
+		},
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"dehacked": {
+			"lowId": 286303,
+			"highId": 286303,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "dehacked"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "sleeves",
+						"consumed": true
+					},
+					"target": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "Hack the sleeves with a Hacker Tool to make the clan version of the omni sleeves. Neutrals can not wear them. The QL of the Hacker Tool does not matter."
+}

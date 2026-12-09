@@ -1,0 +1,118 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Treatment Library",
+	"items": {
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"device": {
+			"lowId": 55683,
+			"highId": 55682,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"hacked-device": {
+			"lowId": 161767,
+			"highId": 161768,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"clinic": {
+			"lowId": 43551,
+			"highId": 43551,
+			"ql": 200
+		},
+		"hacked-clinic": {
+			"lowId": 161764,
+			"highId": 161765,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"library": {
+			"lowId": 161769,
+			"highId": 161770,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "hacked-device"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "device",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "hacked-clinic"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "clinic",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "library"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacked-device",
+						"consumed": true
+					},
+					"target": {
+						"item": "hacked-clinic",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Great for those extra few points of Treatment when twinking. Don't forget that the Hacker Tools are destroyed in the process..."
+}

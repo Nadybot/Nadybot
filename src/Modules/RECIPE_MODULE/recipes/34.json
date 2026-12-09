@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Coffee Machines",
+	"notes": "This machine is used to produce ... Coffee ... The coffee block decides what kind of coffee your machine produces."
+}

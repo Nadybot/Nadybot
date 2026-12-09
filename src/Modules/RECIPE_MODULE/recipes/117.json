@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Cutting Valuable Stones",
+	"notes": "This turns a Valuable Stone into a Perfectly Cut one, which doubles its value. The result can also be used in the making of Jewels (<cmd>recipe 62</cmd>)."
+}

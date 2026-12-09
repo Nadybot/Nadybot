@@ -1,0 +1,50 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "NCU Hacker Interface",
+	"items": {
+		"lock-pick": {
+			"lowId": 95577,
+			"highId": 95577,
+			"ql": 1
+		},
+		"npi": {
+			"lowId": 161699,
+			"highId": 161699,
+			"ql": 1
+		},
+		"interface": {
+			"lowId": 158417,
+			"highId": 284599,
+			"minQl": 200,
+			"maxQl": 220
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "interface"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "lock-pick",
+						"consumed": true
+					},
+					"target": {
+						"item": "npi",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						},
+						{
+							"skillId": 160
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Fixers' tool only. It adds some points in all Nanoskills, up to 60 for a QL 200 one. Right-click on it after each level to upgrade it."
+}

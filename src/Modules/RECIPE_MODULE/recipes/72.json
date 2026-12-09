@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Modernized ICC Cloaks",
+	"notes": "It's only useful to change the look of the old ICC cloaks, nothing else."
+}

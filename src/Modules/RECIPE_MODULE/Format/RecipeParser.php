@@ -6,7 +6,7 @@ use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
 use JsonException;
 use Nadybot\Core\Safe;
-use Nadybot\Core\Types\Skill;
+use Nadybot\Core\Types\{Playfield, Skill};
 use Psr\Log\AbstractLogger;
 use Stringable;
 
@@ -20,7 +20,7 @@ final class RecipeParser {
 	private const ALIAS_PATTERN = '/^[A-Za-z0-9_-]+$/';
 
 	/**
-	 * Read a recipe, or a meta recipe if the file has neither items nor steps
+	 * Read a recipe, or a meta recipe if the file has no steps
 	 *
 	 * @throws InvalidRecipeException
 	 */
@@ -30,12 +30,52 @@ final class RecipeParser {
 		} catch (JsonException $e) {
 			throw InvalidRecipeException::at('', 'invalid JSON: ' . $e->getMessage(), $e);
 		}
-		if (is_object($data) && !property_exists($data, 'items') && !property_exists($data, 'steps')) {
+		if (is_object($data) && !property_exists($data, 'steps')) {
 			return $this->readMeta($data);
 		}
 		$recipe = $this->readRecipe($data);
 		$this->checkSteps($recipe);
 		return $recipe;
+	}
+
+	/**
+	 * Read the item sources file: a list of items with where to get them
+	 *
+	 * @return list<ItemSources>
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	public function parseItemSources(string $json): array {
+		try {
+			$data = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
+		} catch (JsonException $e) {
+			throw InvalidRecipeException::at('', 'invalid JSON: ' . $e->getMessage(), $e);
+		}
+		$entries = [];
+		$seen = [];
+		foreach ($this->list($data, '', allowEmpty: true) as $i => $entry) {
+			$entry = $this->readItemSources($entry, "[{$i}]");
+			if (isset($seen[$entry->lowId])) {
+				throw InvalidRecipeException::at("[{$i}].item.lowId", "{$entry->lowId} is already in [{$seen[$entry->lowId]}]");
+			}
+			$seen[$entry->lowId] = $i;
+			$entries[] = $entry;
+		}
+		return $entries;
+	}
+
+	/**
+	 * Read one entry of the item sources file
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	public function parseItemSourcesEntry(string $json): ItemSources {
+		try {
+			$data = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
+		} catch (JsonException $e) {
+			throw InvalidRecipeException::at('', 'invalid JSON: ' . $e->getMessage(), $e);
+		}
+		return $this->readItemSources($data, '');
 	}
 
 	/**
@@ -46,16 +86,17 @@ final class RecipeParser {
 	public function parseRecipe(string $json): RecipeDefinition {
 		$recipe = $this->parse($json);
 		if (!($recipe instanceof RecipeDefinition)) {
-			throw InvalidRecipeException::at('', 'items is missing');
+			throw InvalidRecipeException::at('', 'steps is missing');
 		}
 		return $recipe;
 	}
 
 	/** @throws InvalidRecipeException */
 	private function readMeta(object $data): MetaRecipeDefinition {
-		$obj = $this->object($data, '', required: ['name'], optional: ['$schema', 'author', 'notes', 'partOf']);
+		$obj = $this->object($data, '', required: ['name'], optional: ['$schema', 'author', 'notes', 'partOf', 'items']);
 		return new MetaRecipeDefinition(
 			name: $this->string($obj['name'], 'name'),
+			items: isset($obj['items']) ? $this->readItems($obj['items']) : [],
 			author: isset($obj['author']) ? $this->string($obj['author'], 'author') : null,
 			notes: isset($obj['notes']) ? $this->notes($obj['notes'], 'notes') : null,
 			partOf: isset($obj['partOf']) ? $this->recipeId($obj['partOf'], 'partOf') : null,
@@ -65,17 +106,7 @@ final class RecipeParser {
 	/** @throws InvalidRecipeException */
 	private function readRecipe(mixed $data): RecipeDefinition {
 		$obj = $this->object($data, '', required: ['name', 'items', 'steps'], optional: ['$schema', 'author', 'notes', 'partOf']);
-		$itemsObj = $this->object($obj['items'], 'items');
-		$items = [];
-		foreach ($itemsObj as $alias => $item) {
-			if (!Safe::pregMatches(self::ALIAS_PATTERN, $alias)) {
-				throw InvalidRecipeException::at("items.{$alias}", 'an alias consists of letters, digits, _ and - only');
-			}
-			$items[$alias] = $this->readItemRef($item, "items.{$alias}");
-		}
-		if ($items === []) {
-			throw InvalidRecipeException::at('items', 'a recipe needs at least one item');
-		}
+		$items = $this->readItems($obj['items']);
 		$steps = $this->list($obj['steps'], 'steps');
 		$steps = array_map(
 			fn (int $i): Step => $this->readStep($steps[$i], "steps[{$i}]", $items),
@@ -91,8 +122,38 @@ final class RecipeParser {
 		);
 	}
 
-	/** @throws InvalidRecipeException */
-	private function readItemRef(mixed $data, string $path): ItemRef {
+	/**
+	 * @return non-empty-array<string,ItemRef|WorldObjectRef|NpcRef>
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function readItems(mixed $data): array {
+		$itemsObj = $this->object($data, 'items');
+		$items = [];
+		foreach ($itemsObj as $alias => $item) {
+			if (!Safe::pregMatches(self::ALIAS_PATTERN, $alias)) {
+				throw InvalidRecipeException::at("items.{$alias}", 'an alias consists of letters, digits, _ and - only');
+			}
+			$items[$alias] = $this->readItemRef($item, "items.{$alias}");
+		}
+		if ($items === []) {
+			throw InvalidRecipeException::at('items', 'needs at least one item');
+		}
+		return $items;
+	}
+
+	/**
+	 * An item, a world object (object) or an NPC (npc), told apart by their keys
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function readItemRef(mixed $data, string $path): ItemRef|WorldObjectRef|NpcRef {
+		if (is_object($data) && property_exists($data, 'object')) {
+			return $this->readWorldObject($data, $path);
+		}
+		if (is_object($data) && property_exists($data, 'npc')) {
+			return $this->readNpc($data, $path);
+		}
 		$obj = $this->object($data, $path, required: ['lowId', 'highId'], optional: ['ql', 'minQl', 'maxQl']);
 		$ql = isset($obj['ql']) ? $this->ql($obj['ql'], "{$path}.ql") : null;
 		$minQl = isset($obj['minQl']) ? $this->ql($obj['minQl'], "{$path}.minQl") : null;
@@ -117,13 +178,127 @@ final class RecipeParser {
 		);
 	}
 
+	/** @throws InvalidRecipeException */
+	private function readItemSources(mixed $data, string $path): ItemSources {
+		$prefix = ($path === '') ? '' : "{$path}.";
+		$obj = $this->object($data, $path, required: ['item', 'sources']);
+		$item = $this->object($obj['item'], "{$prefix}item", required: ['lowId', 'highId']);
+		$sources = $this->list($obj['sources'], "{$prefix}sources");
+		return new ItemSources(
+			lowId: $this->id($item['lowId'], "{$prefix}item.lowId"),
+			highId: $this->id($item['highId'], "{$prefix}item.highId"),
+			sources: array_map(
+				fn (int $i): ItemSource => $this->readItemSource($sources[$i], "{$prefix}sources[{$i}]"),
+				array_keys($sources),
+			),
+		);
+	}
+
+	/** @throws InvalidRecipeException */
+	private function readItemSource(mixed $data, string $path): ItemSource {
+		$obj = $this->object($data, $path, required: ['type']);
+		$type = is_string($obj['type']) ? SourceType::tryFrom($obj['type']) : null;
+		if ($type === null) {
+			throw InvalidRecipeException::at("{$path}.type", 'must be one of shop, drop, quest, dungeon, other');
+		}
+		$key = match ($type) {
+			SourceType::Drop => 'mob',
+			SourceType::Other => 'text',
+			SourceType::Shop, SourceType::Quest, SourceType::Dungeon => 'name',
+		};
+		$optional = ($type === SourceType::Other)
+			? ['type', 'minQl', 'maxQl']
+			: ['type', 'minQl', 'maxQl', 'location', 'notes'];
+		$obj = $this->object($data, $path, required: [$key], optional: $optional);
+		$minQl = isset($obj['minQl']) ? $this->ql($obj['minQl'], "{$path}.minQl") : null;
+		$maxQl = isset($obj['maxQl']) ? $this->ql($obj['maxQl'], "{$path}.maxQl") : null;
+		if (isset($minQl, $maxQl) && $minQl > $maxQl) {
+			throw InvalidRecipeException::at($path, "minQl {$minQl} is higher than maxQl {$maxQl}");
+		}
+		return new ItemSource(
+			type: $type,
+			name: ($type === SourceType::Other)
+				? $this->notes($obj[$key], "{$path}.{$key}")
+				: $this->string($obj[$key], "{$path}.{$key}"),
+			minQl: $minQl,
+			maxQl: $maxQl,
+			location: array_key_exists('location', $obj) ? $this->location($obj['location'], "{$path}.location") : null,
+			notes: isset($obj['notes']) ? $this->notes($obj['notes'], "{$path}.notes") : null,
+		);
+	}
+
+	/** @throws InvalidRecipeException */
+	private function readWorldObject(object $data, string $path): WorldObjectRef {
+		$obj = $this->object($data, $path, required: ['object'], optional: ['minQl', 'maxQl', 'location', 'notes']);
+		$minQl = isset($obj['minQl']) ? $this->ql($obj['minQl'], "{$path}.minQl") : null;
+		$maxQl = isset($obj['maxQl']) ? $this->ql($obj['maxQl'], "{$path}.maxQl") : null;
+		if (isset($minQl, $maxQl) && $minQl > $maxQl) {
+			throw InvalidRecipeException::at($path, "minQl {$minQl} is higher than maxQl {$maxQl}");
+		}
+		return new WorldObjectRef(
+			name: $this->string($obj['object'], "{$path}.object"),
+			minQl: $minQl,
+			maxQl: $maxQl,
+			location: array_key_exists('location', $obj) ? $this->location($obj['location'], "{$path}.location") : null,
+			notes: isset($obj['notes']) ? $this->notes($obj['notes'], "{$path}.notes") : null,
+		);
+	}
+
+	/** @throws InvalidRecipeException */
+	private function readNpc(object $data, string $path): NpcRef {
+		$obj = $this->object($data, $path, required: ['npc'], optional: ['minLevel', 'maxLevel', 'location', 'notes']);
+		$minLevel = isset($obj['minLevel']) ? $this->level($obj['minLevel'], "{$path}.minLevel") : null;
+		$maxLevel = isset($obj['maxLevel']) ? $this->level($obj['maxLevel'], "{$path}.maxLevel") : null;
+		if (isset($minLevel, $maxLevel) && $minLevel > $maxLevel) {
+			throw InvalidRecipeException::at($path, "minLevel {$minLevel} is higher than maxLevel {$maxLevel}");
+		}
+		return new NpcRef(
+			name: $this->string($obj['npc'], "{$path}.npc"),
+			minLevel: $minLevel,
+			maxLevel: $maxLevel,
+			location: array_key_exists('location', $obj) ? $this->location($obj['location'], "{$path}.location") : null,
+			notes: isset($obj['notes']) ? $this->notes($obj['notes'], "{$path}.notes") : null,
+		);
+	}
+
 	/**
-	 * @param array<string,ItemRef> $items
+	 * Free text, or a playfield with optional coordinates
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function location(mixed $data, string $path): string|Location {
+		if (!is_object($data)) {
+			return $this->string($data, $path);
+		}
+		$obj = $this->object($data, $path, required: ['pfId'], optional: ['x', 'y']);
+		$pfId = $obj['pfId'];
+		$playfield = is_int($pfId) ? Playfield::tryFrom($pfId) : null;
+		if ($playfield === null) {
+			throw InvalidRecipeException::at("{$path}.pfId", 'is not a known playfield ID');
+		}
+		if (array_key_exists('x', $obj) !== array_key_exists('y', $obj)) {
+			throw InvalidRecipeException::at($path, 'x and y belong together');
+		}
+		if (!array_key_exists('x', $obj)) {
+			return new Location($playfield);
+		}
+		return new Location(
+			playfield: $playfield,
+			x: $this->coordinate($obj['x'], "{$path}.x"),
+			y: $this->coordinate($obj['y'], "{$path}.y"),
+		);
+	}
+
+	/**
+	 * @param array<string,ItemRef|WorldObjectRef|NpcRef> $items
 	 *
 	 * @throws InvalidRecipeException
 	 */
 	private function readStep(mixed $data, string $path, array $items): Step {
-		$obj = $this->object($data, $path, required: ['result', 'ways'], optional: ['notes', 'times']);
+		$obj = $this->object($data, $path, required: ['ways'], optional: ['result', 'results', 'notes', 'times', 'repeats']);
+		if (array_key_exists('result', $obj) === array_key_exists('results', $obj)) {
+			throw InvalidRecipeException::at($path, 'a step has either result, or results');
+		}
 		$times = 1;
 		if (isset($obj['times'])) {
 			if (!is_int($obj['times']) || $obj['times'] < 2) {
@@ -131,30 +306,83 @@ final class RecipeParser {
 			}
 			$times = $obj['times'];
 		}
+		$repeats = Side::Source;
+		if (array_key_exists('repeats', $obj)) {
+			if (!isset($obj['times'])) {
+				throw InvalidRecipeException::at("{$path}.repeats", 'only goes with times');
+			}
+			$repeats = $this->side($obj['repeats'], "{$path}.repeats");
+		}
 		$ways = $this->list($obj['ways'], "{$path}.ways");
 		$ways = array_map(
 			fn (int $i): Way => $this->readWay($ways[$i], "{$path}.ways[{$i}]", $items),
 			array_keys($ways),
 		);
+		$uses = count(array_filter($ways, static fn (Way $way): bool => $way->isUse()));
+		if ($uses > 0 && isset($obj['times'])) {
+			throw InvalidRecipeException::at("{$path}.times", 'a step that uses an item on its own cannot be repeated');
+		}
 		return new Step(
-			result: $this->readResult($obj['result'], "{$path}.result", $items),
+			results: $this->readResults($obj, $path, $items, match ($uses) {
+				0 => false,
+				count($ways) => true,
+				default => null,
+			}),
 			ways: $ways,
 			notes: isset($obj['notes']) ? $this->notes($obj['notes'], "{$path}.notes") : null,
 			times: $times,
+			repeats: $repeats,
 		);
 	}
 
 	/**
-	 * @param array<string,ItemRef> $items
+	 * @param array<string,ItemRef|WorldObjectRef|NpcRef> $items
 	 *
 	 * @throws InvalidRecipeException
 	 */
-	private function readResult(mixed $data, string $path, array $items): StepResult {
+	/**
+	 * The result of a step, or its results if it gives several items
+	 *
+	 * @param array<string,mixed>                         $obj
+	 * @param array<string,ItemRef|WorldObjectRef|NpcRef> $items
+	 *
+	 * @return non-empty-list<StepResult>
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function readResults(array $obj, string $path, array $items, ?bool $isUse): array {
+		if (array_key_exists('result', $obj)) {
+			return [$this->readResult($obj['result'], "{$path}.result", $items, $isUse)];
+		}
+		$results = $this->list($obj['results'], "{$path}.results");
+		if (count($results) < 2) {
+			throw InvalidRecipeException::at("{$path}.results", 'needs at least two results, use result for one');
+		}
+		$read = [];
+		foreach ($results as $k => $result) {
+			$read[] = $this->readResult($result, "{$path}.results[{$k}]", $items, $isUse);
+		}
+		$aliases = array_map(static fn (StepResult $result): string => $result->item, $read);
+		if (count(array_unique($aliases)) !== count($aliases)) {
+			throw InvalidRecipeException::at("{$path}.results", 'lists an item twice');
+		}
+		return $read;
+	}
+
+	/**
+	 * @param array<string,ItemRef|WorldObjectRef|NpcRef> $items
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function readResult(mixed $data, string $path, array $items, ?bool $isUse): StepResult {
 		$obj = $this->object($data, $path, required: ['item'], optional: ['ql']);
 		$ql = null;
 		if (isset($obj['ql'])) {
 			$qlObj = $this->object($obj['ql'], "{$path}.ql", required: ['sameAs']);
-			$ql = new ResultQl($this->side($qlObj['sameAs'], "{$path}.ql.sameAs"));
+			if ($isUse === null) {
+				throw InvalidRecipeException::at("{$path}.ql", 'a step whose ways both combine and use items cannot take the QL of one of them');
+			}
+			$ql = new ResultQl($this->side($qlObj['sameAs'], "{$path}.ql.sameAs", $isUse));
 		}
 		return new StepResult(
 			item: $this->alias($obj['item'], "{$path}.item", $items),
@@ -163,33 +391,40 @@ final class RecipeParser {
 	}
 
 	/**
-	 * @param array<string,ItemRef> $items
+	 * A way combines a source with a target, or uses one item on its own (use)
+	 *
+	 * @param array<string,ItemRef|WorldObjectRef|NpcRef> $items
 	 *
 	 * @throws InvalidRecipeException
 	 */
 	private function readWay(mixed $data, string $path, array $items): Way {
-		$obj = $this->object($data, $path, required: ['source', 'target'], optional: ['skills', 'notes']);
+		$isUse = is_object($data) && property_exists($data, 'use');
+		$obj = $isUse
+			? $this->object($data, $path, required: ['use'], optional: ['skills', 'notes'])
+			: $this->object($data, $path, required: ['source', 'target'], optional: ['skills', 'notes']);
 		$skills = null;
 		if (array_key_exists('skills', $obj)) {
 			$skills = [];
 			foreach ($this->list($obj['skills'], "{$path}.skills", allowEmpty: true) as $i => $skill) {
-				$skills[] = $this->readSkill($skill, "{$path}.skills[{$i}]");
+				$skills[] = $this->readSkill($skill, "{$path}.skills[{$i}]", $isUse);
 			}
 		}
 		return new Way(
-			source: $this->readUse($obj['source'], "{$path}.source", Side::Source, $items),
-			target: $this->readUse($obj['target'], "{$path}.target", Side::Target, $items),
+			source: $isUse
+				? $this->readUse($obj['use'], "{$path}.use", null, $items)
+				: $this->readUse($obj['source'], "{$path}.source", Side::Source, $items),
+			target: $isUse ? null : $this->readUse($obj['target'], "{$path}.target", Side::Target, $items),
 			skills: $skills,
 			notes: isset($obj['notes']) ? $this->notes($obj['notes'], "{$path}.notes") : null,
 		);
 	}
 
 	/**
-	 * @param array<string,ItemRef> $items
+	 * @param array<string,ItemRef|WorldObjectRef|NpcRef> $items
 	 *
 	 * @throws InvalidRecipeException
 	 */
-	private function readUse(mixed $data, string $path, Side $side, array $items): ItemUse {
+	private function readUse(mixed $data, string $path, ?Side $side, array $items): ItemUse {
 		$obj = $this->object($data, $path, required: ['item', 'consumed'], optional: ['minQl', 'maxQl']);
 		if (!is_bool($obj['consumed'])) {
 			throw InvalidRecipeException::at("{$path}.consumed", 'must be true or false');
@@ -207,10 +442,17 @@ final class RecipeParser {
 		);
 	}
 
-	/** @throws InvalidRecipeException */
-	private function useQl(mixed $data, string $path, Side $side): int|QlRule {
+	/**
+	 * An absolute QL, or a rule relative to the other item; $side is null for a used item, which has no other item
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function useQl(mixed $data, string $path, ?Side $side): int|QlRule {
 		if (!is_object($data)) {
 			return $this->ql($data, $path);
+		}
+		if ($side === null) {
+			throw InvalidRecipeException::at($path, 'an item used on its own has no other item to take a QL from');
 		}
 		$rule = $this->qlRule($data, $path);
 		if ($rule->of === $side) {
@@ -229,7 +471,7 @@ final class RecipeParser {
 	}
 
 	/** @throws InvalidRecipeException */
-	private function readSkill(mixed $data, string $path): SkillRequirement {
+	private function readSkill(mixed $data, string $path, bool $isUse=false): SkillRequirement {
 		$obj = $this->object($data, $path, required: ['skillId'], optional: ['value', 'factor', 'of']);
 		$skillId = $obj['skillId'];
 		if (!is_int($skillId)) {
@@ -260,7 +502,7 @@ final class RecipeParser {
 		return new SkillRequirement(
 			skill: $skill,
 			factor: $this->factor($obj['factor'], "{$path}.factor"),
-			of: $this->side($obj['of'], "{$path}.of"),
+			of: $this->side($obj['of'], "{$path}.of", $isUse),
 		);
 	}
 
@@ -273,18 +515,24 @@ final class RecipeParser {
 	private function checkSteps(RecipeDefinition $recipe): void {
 		$producedBy = [];
 		foreach ($recipe->steps as $i => $step) {
-			$alias = $step->result->item;
-			if (isset($producedBy[$alias])) {
-				throw InvalidRecipeException::at("steps[{$i}].result.item", "'{$alias}' is already the result of steps[{$producedBy[$alias]}]");
+			foreach ($step->resultItems() as $k => $alias) {
+				if (isset($producedBy[$alias])) {
+					throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.item", "'{$alias}' is already the result of steps[{$producedBy[$alias]}]");
+				}
+				$producedBy[$alias] = $i;
 			}
-			$producedBy[$alias] = $i;
 		}
 		$used = [];
 		foreach ($recipe->steps as $i => $step) {
-			$used[$step->result->item] = true;
+			foreach ($step->resultItems() as $alias) {
+				$used[$alias] = true;
+			}
 			foreach ($step->ways as $w => $way) {
 				foreach (Side::cases() as $side) {
-					$alias = $way->use($side)->item;
+					$alias = $way->use($side)?->item;
+					if ($alias === null) {
+						continue;
+					}
 					$used[$alias] = true;
 					if (isset($producedBy[$alias]) && $producedBy[$alias] >= $i) {
 						$problem = ($producedBy[$alias] === $i)
@@ -298,6 +546,53 @@ final class RecipeParser {
 		foreach (array_keys($recipe->items) as $alias) {
 			if (!isset($used[$alias])) {
 				throw InvalidRecipeException::at("items.{$alias}", 'is not used in any step');
+			}
+		}
+		$this->checkWorldRefs($recipe);
+	}
+
+	/**
+	 * Check that objects and NPCs are no results, and that nothing takes a QL from an NPC
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function checkWorldRefs(RecipeDefinition $recipe): void {
+		$isNpc = static fn (?string $alias): bool => isset($alias) && $recipe->items[$alias] instanceof NpcRef;
+		foreach ($recipe->steps as $i => $step) {
+			foreach ($step->resultItems() as $k => $result) {
+				if (!($recipe->items[$result] instanceof ItemRef)) {
+					throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.item", "'{$result}' is no item, a result has to be one");
+				}
+			}
+			foreach ($step->ways as $w => $way) {
+				$path = "steps[{$i}].ways[{$w}]";
+				if ($way->isUse() && !($recipe->items[$way->source->item] instanceof ItemRef)) {
+					throw InvalidRecipeException::at("{$path}.use.item", "'{$way->source->item}' is no item, only items can be used on their own");
+				}
+				foreach ($step->results as $k => $result) {
+					if (isset($result->ql) && $isNpc($way->use($result->ql->sameAs)?->item)) {
+						throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.ql.sameAs", "the {$result->ql->sameAs->value} of {$path} is an NPC, it has no QL");
+					}
+				}
+				foreach (Side::cases() as $side) {
+					$use = $way->use($side);
+					if ($use === null) {
+						continue;
+					}
+					if ($isNpc($use->item) && (isset($use->minQl) || isset($use->maxQl))) {
+						throw InvalidRecipeException::at("{$path}.{$side->value}", "'{$use->item}' is an NPC, it has no QL");
+					}
+					foreach ([$use->minQl, $use->maxQl] as $rule) {
+						if ($rule instanceof QlRule && $isNpc($way->use($rule->of)?->item)) {
+							throw InvalidRecipeException::at("{$path}.{$side->value}", "a QL rule refers to the {$rule->of->value}, which is an NPC");
+						}
+					}
+				}
+				foreach ($way->skills ?? [] as $s => $skill) {
+					if (isset($skill->of) && $isNpc($way->use($skill->of)?->item)) {
+						throw InvalidRecipeException::at("{$path}.skills[{$s}].of", "the {$skill->of->value} is an NPC, it has no QL");
+					}
+				}
 			}
 		}
 	}
@@ -383,6 +678,22 @@ final class RecipeParser {
 	}
 
 	/** @throws InvalidRecipeException */
+	private function level(mixed $data, string $path): int {
+		if (!is_int($data) || $data < 1) {
+			throw InvalidRecipeException::at($path, 'must be a level of 1 or more');
+		}
+		return $data;
+	}
+
+	/** @throws InvalidRecipeException */
+	private function coordinate(mixed $data, string $path): int {
+		if (!is_int($data) || $data < 0) {
+			throw InvalidRecipeException::at($path, 'must be a whole number of 0 or more');
+		}
+		return $data;
+	}
+
+	/** @throws InvalidRecipeException */
 	private function factor(mixed $data, string $path): float {
 		if ((!is_int($data) && !is_float($data)) || $data <= 0) {
 			throw InvalidRecipeException::at($path, 'must be a number above 0');
@@ -391,7 +702,18 @@ final class RecipeParser {
 	}
 
 	/** @throws InvalidRecipeException */
-	private function side(mixed $data, string $path): Side {
+	/**
+	 * "source" or "target"; in a way that uses one item on its own only "use", which is its source
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function side(mixed $data, string $path, bool $isUse=false): Side {
+		if ($isUse) {
+			if ($data !== 'use') {
+				throw InvalidRecipeException::at($path, 'must be "use" for an item used on its own');
+			}
+			return Side::Source;
+		}
 		$side = is_string($data) ? Side::tryFrom($data) : null;
 		if ($side === null) {
 			throw InvalidRecipeException::at($path, 'must be "source" or "target"');
@@ -400,7 +722,7 @@ final class RecipeParser {
 	}
 
 	/**
-	 * @param array<string,ItemRef> $items
+	 * @param array<string,ItemRef|WorldObjectRef|NpcRef> $items
 	 *
 	 * @throws InvalidRecipeException
 	 */

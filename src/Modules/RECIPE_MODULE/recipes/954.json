@@ -1,0 +1,198 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "CAS Symbiotic Armor Helmet",
+	"partOf": 31,
+	"items": {
+		"npi": {
+			"lowId": 161699,
+			"highId": 161699,
+			"ql": 1
+		},
+		"inactive": {
+			"lowId": 164951,
+			"highId": 164952,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"activated": {
+			"lowId": 164953,
+			"highId": 164954,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"stabilized": {
+			"lowId": 164955,
+			"highId": 164956,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"super-stabilized": {
+			"lowId": 164957,
+			"highId": 164958,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"fragment": {
+			"lowId": 136624,
+			"highId": 136625,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"chip": {
+			"lowId": 136622,
+			"highId": 136623,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"graft": {
+			"lowId": 120565,
+			"highId": 142681,
+			"minQl": 1,
+			"maxQl": 199
+		},
+		"cas": {
+			"lowId": 165007,
+			"highId": 165008,
+			"minQl": 1,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "activated"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "npi",
+						"consumed": false
+					},
+					"target": {
+						"item": "inactive",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "stabilized"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "fragment",
+						"consumed": true
+					},
+					"target": {
+						"item": "activated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 163
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "chip",
+						"consumed": true
+					},
+					"target": {
+						"item": "activated",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "super-stabilized"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "fragment",
+						"consumed": true
+					},
+					"target": {
+						"item": "stabilized",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 163
+						}
+					]
+				},
+				{
+					"source": {
+						"item": "chip",
+						"consumed": true
+					},
+					"target": {
+						"item": "stabilized",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "cas"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "super-stabilized",
+						"consumed": true
+					},
+					"target": {
+						"item": "graft",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 163
+						}
+					]
+				}
+			]
+		}
+	]
+}

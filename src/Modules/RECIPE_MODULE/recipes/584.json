@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Hacked Graft",
+	"items": {
+		"hacker-tool": {
+			"lowId": 87814,
+			"highId": 87814,
+			"ql": 200
+		},
+		"graft": {
+			"lowId": 88392,
+			"highId": 127241,
+			"minQl": 12,
+			"maxQl": 200
+		},
+		"hacked": {
+			"lowId": 88397,
+			"highId": 127242,
+			"minQl": 12,
+			"maxQl": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "hacked"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "hacker-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "graft",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 165
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "This is an example with a Symbio-Graft: 1H Blunt Weapon Expertise; every Boosted-Graft and Symbio-Graft works the same way. Hacking overrides the profession requirement."
+}

@@ -1,0 +1,80 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ancient Medical Device",
+	"items": {
+		"crystal": {
+			"lowId": 267749,
+			"highId": 267749,
+			"ql": 250
+		},
+		"inactive": {
+			"lowId": 267735,
+			"highId": 267735,
+			"ql": 250
+		},
+		"active": {
+			"lowId": 267914,
+			"highId": 267914,
+			"ql": 250
+		},
+		"memories": {
+			"lowId": 267726,
+			"highId": 267726,
+			"ql": 250
+		},
+		"device": {
+			"lowId": 267736,
+			"highId": 267736,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "active"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "crystal",
+						"consumed": true
+					},
+					"target": {
+						"item": "inactive",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 1500
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "device"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "active",
+						"consumed": true
+					},
+					"target": {
+						"item": "memories",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 1500
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Another handy reusable tool for tradeskillers."
+}

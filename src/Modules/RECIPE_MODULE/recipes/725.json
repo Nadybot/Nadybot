@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Extruder's Molybdenum Crash Helmet",
+	"items": {
+		"upgrade": {
+			"lowId": 257960,
+			"highId": 257960,
+			"ql": 250
+		},
+		"base": {
+			"lowId": 252017,
+			"highId": 252017,
+			"ql": 200
+		},
+		"result": {
+			"lowId": 257379,
+			"highId": 257379,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "upgrade",
+						"consumed": true
+					},
+					"target": {
+						"item": "base",
+						"consumed": true
+					}
+				}
+			]
+		}
+	],
+	"notes": "The Action Probability Estimator drops in Sector 13 and can be used for various tradeskill processes. This is the Omni helmet."
+}

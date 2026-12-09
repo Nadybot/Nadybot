@@ -12,4 +12,7 @@ enum RecipeItemRole: string {
 
 	/** The result of a step that no later step uses: what the recipe makes */
 	case Result = 'result';
+
+	/** An item of a meta recipe: what its group is about */
+	case Related = 'related';
 }

@@ -1,0 +1,68 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Superior Rebuilt Perennium Sniper",
+	"partOf": 775,
+	"items": {
+		"lord": {
+			"lowId": 244821,
+			"highId": 244821,
+			"ql": 300
+		},
+		"kit": {
+			"lowId": 260726,
+			"highId": 260726,
+			"ql": 300
+		},
+		"prepared": {
+			"lowId": 260727,
+			"highId": 260727,
+			"ql": 300
+		},
+		"weapon": {
+			"lowId": 246414,
+			"highId": 246414,
+			"ql": 200
+		},
+		"rebuilt": {
+			"lowId": 260720,
+			"highId": 260720,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "prepared"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "lord",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit",
+						"consumed": true
+					}
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "rebuilt"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "prepared",
+						"consumed": true
+					},
+					"target": {
+						"item": "weapon",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

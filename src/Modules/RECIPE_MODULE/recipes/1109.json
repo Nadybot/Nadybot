@@ -1,0 +1,46 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Perfectly Cut Spring Crystal",
+	"partOf": 117,
+	"items": {
+		"cutter": {
+			"lowId": 151366,
+			"highId": 151366,
+			"ql": 10
+		},
+		"stone": {
+			"lowId": 25828,
+			"highId": 25828,
+			"ql": 1
+		},
+		"cut": {
+			"lowId": 151469,
+			"highId": 151469,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cut"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cutter",
+						"consumed": false
+					},
+					"target": {
+						"item": "stone",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						}
+					]
+				}
+			]
+		}
+	]
+}

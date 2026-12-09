@@ -3,8 +3,8 @@
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
 use Closure;
-use Nadybot\Core\Types\Skill;
-use Nadybot\Modules\RECIPE_MODULE\Format\{InvalidRecipeException, MetaRecipeDefinition, QlRule, RecipeParser, Side};
+use Nadybot\Core\Types\{Playfield, Skill};
+use Nadybot\Modules\RECIPE_MODULE\Format\{InvalidRecipeException, ItemSource, ItemSources, Location, MetaRecipeDefinition, NpcRef, QlRule, RecipeParser, Side, SourceType, WorldObjectRef};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +37,7 @@ class RecipeParserTest extends TestCase {
 		$this->assertSame(20, $recipe->items['repairman']->minQl);
 		$this->assertSame(50, $recipe->items['repairman']->maxQl);
 		$this->assertCount(2, $recipe->steps[2]->ways);
-		$this->assertSame(Side::Target, $recipe->steps[2]->result->ql?->sameAs);
+		$this->assertSame(Side::Target, $recipe->steps[2]->results[0]->ql?->sameAs);
 	}
 
 	#[Test]
@@ -77,12 +77,21 @@ class RecipeParserTest extends TestCase {
 	}
 
 	#[Test]
-	public function aFileWithoutItemsAndStepsIsAMetaRecipe(): void {
+	public function aFileWithoutStepsIsAMetaRecipe(): void {
 		$meta = (new RecipeParser())->parse('{"name": "Crepuscule Armor", "author": "Nady", "partOf": 7, "notes": "Very <strong>nice</strong>."}');
 		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
 		$this->assertSame('Crepuscule Armor', $meta->name);
 		$this->assertSame('Nady', $meta->author);
 		$this->assertSame(7, $meta->partOf);
+		$this->assertSame([], $meta->items);
+	}
+
+	#[Test]
+	public function aMetaRecipeCanHaveItems(): void {
+		$meta = (new RecipeParser())->parse('{"name": "Ofab Weapons", "items": {"bio": {"lowId": 1, "highId": 2, "minQl": 1, "maxQl": 300}}}');
+		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
+		$this->assertSame(['bio'], array_keys($meta->items));
+		$this->assertSame(300, $meta->items['bio']->maxQl);
 	}
 
 	#[Test]
@@ -99,7 +108,92 @@ class RecipeParserTest extends TestCase {
 			$r['steps'][0]['times'] = 9;
 		})));
 		$this->assertSame(9, $recipe->steps[0]->times);
+		$this->assertSame(Side::Source, $recipe->steps[0]->repeats);
 		$this->assertSame(1, (new RecipeParser())->parseRecipe(self::encode(self::minimal()))->steps[0]->times);
+	}
+
+	#[Test]
+	public function itemsCanBeObjectsAndNpcs(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/world.json');
+		self::assertIsString($json);
+		$recipe = (new RecipeParser())->parseRecipe($json);
+		$this->assertEquals(new WorldObjectRef(name: 'Control Tower', minQl: 100, notes: 'Any side works.'), $recipe->items['tower']);
+		$this->assertEquals(new NpcRef(name: 'Defender of the Three', minLevel: 50, location: 'Temple of the Three Winds'), $recipe->items['defender']);
+		$this->assertEquals(new WorldObjectRef(name: 'Chimera Monitor', location: new Location(Playfield::BurningMarshes, 1_328, 583)), $recipe->items['monitor']);
+		$this->assertEquals(new WorldObjectRef(name: 'Altar', location: new Location(Playfield::GreaterTirCounty)), $recipe->items['altar']);
+		$this->assertArrayNotHasKey('tower', $recipe->itemRoles());
+	}
+
+	#[Test]
+	public function aWayCanUseOneItemOnItsOwn(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/use.json');
+		self::assertIsString($json);
+		$step = (new RecipeParser())->parseRecipe($json)->steps[0];
+		$way = $step->ways[0];
+		$this->assertTrue($way->isUse());
+		$this->assertSame('sealed', $way->source->item);
+		$this->assertNull($way->target);
+		$this->assertSame(Side::Source, $step->results[0]->ql?->sameAs);
+		$this->assertSame(Side::Source, $way->skills[0]->of ?? null);
+	}
+
+	#[Test]
+	public function aStepCanHaveSeveralResults(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/results.json');
+		self::assertIsString($json);
+		$recipe = (new RecipeParser())->parseRecipe($json);
+		$this->assertSame(['soul', 'grey'], $recipe->steps[1]->resultItems());
+		$this->assertSame(Side::Source, $recipe->steps[1]->results[1]->ql?->sameAs);
+		$this->assertSame('intermediate', $recipe->itemRoles()['explosion']->value);
+		$this->assertSame('intermediate', $recipe->itemRoles()['grey']->value);
+	}
+
+	#[Test]
+	public function aStepCanRepeatItsTarget(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
+			$r['steps'][0]['times'] = 9;
+			$r['steps'][0]['repeats'] = 'target';
+		})));
+		$this->assertSame(Side::Target, $recipe->steps[0]->repeats);
+	}
+
+	#[Test]
+	public function readsTheItemSources(): void {
+		$json = file_get_contents(__DIR__ . '/fixtures/item_sources.json');
+		self::assertIsString($json);
+		$entries = (new RecipeParser())->parseItemSources($json);
+		$this->assertCount(2, $entries);
+		$this->assertEquals(
+			new ItemSources(150_922, 150_922, [new ItemSource(SourceType::Shop, 'Basic Tradeskill Store', 1, 200)]),
+			$entries[0],
+		);
+		$sources = $entries[1]->sources;
+		$this->assertEquals(new ItemSource(SourceType::Drop, 'Many mobs'), $sources[0]);
+		$this->assertEquals(new ItemSource(SourceType::Quest, 'Guarding the Source', location: 'Inferno', notes: 'Ask <strong>Ergo</strong>.'), $sources[1]);
+		$this->assertEquals(new Location(Playfield::GreaterTirCounty, 1_200, 3_000), $sources[2]->location);
+		$this->assertEquals(new ItemSource(SourceType::Other, 'Get them from <cmd>recipe 102</cmd>.'), $sources[3]);
+		$this->assertEquals($entries[1], (new RecipeParser())->parseItemSourcesEntry((string)json_encode(json_decode($json)[1])));
+	}
+
+	/** @return iterable<string,array{string,string}> */
+	public static function brokenItemSources(): iterable {
+		yield 'no list' => ['{}', 'must be a list'];
+		yield 'no sources' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": []}]', '[0].sources: must not be empty'];
+		yield 'unknown type' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "vendor", "name": "X"}]}]', '[0].sources[0].type: must be one of'];
+		yield 'mob missing' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "drop", "name": "X"}]}]', '[0].sources[0]: mob is missing'];
+		yield 'old playfield' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "shop", "name": "X", "playfield": "ICC"}]}]', '[0].sources[0]: unknown field playfield'];
+		yield 'location on other' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "other", "text": "X", "location": "ICC"}]}]', '[0].sources[0]: unknown field location'];
+		yield 'bad notes' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "quest", "name": "X", "notes": "<foo>"}]}]', '[0].sources[0].notes: invalid AoXML'];
+		yield 'QL range upside down' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "shop", "name": "X", "minQl": 9, "maxQl": 1}]}]', '[0].sources[0]: minQl 9 is higher than maxQl 1'];
+		yield 'item twice' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "shop", "name": "X"}]}, {"item": {"lowId": 1, "highId": 2}, "sources": [{"type": "shop", "name": "Y"}]}]', '[1].item.lowId: 1 is already in [0]'];
+	}
+
+	#[Test]
+	#[DataProvider('brokenItemSources')]
+	public function rejectsBrokenItemSources(string $json, string $error): void {
+		$this->expectException(InvalidRecipeException::class);
+		$this->expectExceptionMessage($error);
+		(new RecipeParser())->parseItemSources($json);
 	}
 
 	/** @return iterable<string,array{string,string}> */
@@ -107,7 +201,9 @@ class RecipeParserTest extends TestCase {
 		yield 'unknown field' => ['{"name": "X", "parts": [1]}', 'unknown field parts'];
 		yield 'bad partOf' => ['{"name": "X", "partOf": "36"}', 'partOf: must be a recipe ID'];
 		yield 'no name' => ['{"author": "X"}', 'name is missing'];
-		yield 'items without steps' => ['{"name": "X", "items": {}}', 'steps is missing'];
+		yield 'empty items' => ['{"name": "X", "items": {}}', 'items: needs at least one item'];
+		yield 'bad item' => ['{"name": "X", "items": {"bio": {"lowId": 1, "highId": 2}}}', 'items.bio'];
+		yield 'steps without items' => ['{"name": "X", "steps": []}', 'items is missing'];
 	}
 
 	#[Test]
@@ -137,6 +233,108 @@ class RecipeParserTest extends TestCase {
 		yield 'no name' => [static function (array &$r): void {
 			unset($r['name']);
 		}, 'name is missing'];
+		yield 'result and results' => [static function (array &$r): void {
+			$r['steps'][0]['results'] = [['item' => 'result'], ['item' => 'tool']];
+		}, 'steps[0]: a step has either result, or results'];
+		yield 'no result' => [static function (array &$r): void {
+			unset($r['steps'][0]['result']);
+		}, 'steps[0]: a step has either result, or results'];
+		yield 'one of results' => [static function (array &$r): void {
+			$r['steps'][0]['results'] = [$r['steps'][0]['result']];
+			unset($r['steps'][0]['result']);
+		}, 'steps[0].results: needs at least two results, use result for one'];
+		yield 'a result twice in results' => [static function (array &$r): void {
+			$r['steps'][0]['results'] = [$r['steps'][0]['result'], $r['steps'][0]['result']];
+			unset($r['steps'][0]['result']);
+		}, 'steps[0].results: lists an item twice'];
+		yield 'a result of results used in its step' => [static function (array &$r): void {
+			$r['steps'][0]['results'] = [$r['steps'][0]['result'], ['item' => 'base']];
+			unset($r['steps'][0]['result']);
+		}, "steps[0].ways[0].target.item: 'base' is the result of this step"];
+		yield 'use with a target' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['use'] = ['item' => 'base', 'consumed' => true];
+		}, 'steps[0].ways[0]: unknown field'];
+		yield 'use with a QL rule' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0] = ['use' => ['item' => 'base', 'consumed' => true, 'minQl' => ['factor' => 1, 'of' => 'target']]];
+		}, 'steps[0].ways[0].use.minQl: an item used on its own has no other item to take a QL from'];
+		yield 'use with sameAs source' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0] = ['use' => ['item' => 'base', 'consumed' => true]];
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'source'];
+			unset($r['items']['tool']);
+		}, 'steps[0].result.ql.sameAs: must be "use" for an item used on its own'];
+		yield 'combine with sameAs use' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'use'];
+		}, 'steps[0].result.ql.sameAs: must be "source" or "target"'];
+		yield 'skill of the target in a use' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0] = ['use' => ['item' => 'base', 'consumed' => true], 'skills' => [['skillId' => 161, 'factor' => 2, 'of' => 'target']]];
+			unset($r['items']['tool']);
+		}, 'steps[0].ways[0].skills[0].of: must be "use" for an item used on its own'];
+		yield 'mixed ways with sameAs' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][] = ['use' => ['item' => 'base', 'consumed' => true]];
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target'];
+		}, 'steps[0].result.ql: a step whose ways both combine and use items cannot take the QL of one of them'];
+		yield 'repeated use' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0] = ['use' => ['item' => 'base', 'consumed' => true]];
+			$r['steps'][0]['times'] = 2;
+			unset($r['items']['tool']);
+		}, 'steps[0].times: a step that uses an item on its own cannot be repeated'];
+		yield 'using an object' => [static function (array &$r): void {
+			$r['items']['base'] = ['object' => 'Altar'];
+			$r['steps'][0]['ways'][0] = ['use' => ['item' => 'base', 'consumed' => false]];
+			unset($r['items']['tool']);
+		}, "steps[0].ways[0].use.item: 'base' is no item, only items can be used on their own"];
+		yield 'object with an ID' => [static function (array &$r): void {
+			$r['items']['base'] = ['object' => 'Control Tower', 'lowId' => 1];
+		}, 'items.base: unknown field lowId'];
+		yield 'object with a level' => [static function (array &$r): void {
+			$r['items']['base'] = ['object' => 'Control Tower', 'minLevel' => 1];
+		}, 'items.base: unknown field minLevel'];
+		yield 'npc with a QL' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Jobe Researcher', 'minQl' => 1];
+		}, 'items.base: unknown field minQl'];
+		yield 'item with a name' => [static function (array &$r): void {
+			$r['items']['base']['name'] = 'Base';
+		}, 'items.base: unknown field name'];
+		yield 'empty object name' => [static function (array &$r): void {
+			$r['items']['base'] = ['object' => ''];
+		}, 'items.base.object: must be a non-empty text'];
+		yield 'object QL range upside down' => [static function (array &$r): void {
+			$r['items']['base'] = ['object' => 'Control Tower', 'minQl' => 200, 'maxQl' => 100];
+		}, 'items.base: minQl 200 is higher than maxQl 100'];
+		yield 'npc level range upside down' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob', 'minLevel' => 60, 'maxLevel' => 50];
+		}, 'items.base: minLevel 60 is higher than maxLevel 50'];
+		yield 'bad level' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob', 'minLevel' => 0];
+		}, 'items.base.minLevel: must be a level of 1 or more'];
+		yield 'unknown playfield' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob', 'location' => ['pfId' => 1]];
+		}, 'items.base.location.pfId: is not a known playfield ID'];
+		yield 'x without y' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob', 'location' => ['pfId' => 4_005, 'x' => 1]];
+		}, 'items.base.location: x and y belong together'];
+		yield 'empty location' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob', 'location' => ''];
+		}, 'items.base.location: must be a non-empty text'];
+		yield 'object as result' => [static function (array &$r): void {
+			$r['items']['result'] = ['object' => 'Control Tower'];
+		}, "steps[0].result.item: 'result' is no item, a result has to be one"];
+		yield 'QL of an NPC result' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob'];
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target'];
+		}, 'steps[0].result.ql.sameAs: the target of steps[0].ways[0] is an NPC, it has no QL'];
+		yield 'QL limit on an NPC' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob'];
+			$r['steps'][0]['ways'][0]['target']['minQl'] = 10;
+		}, "steps[0].ways[0].target: 'base' is an NPC, it has no QL"];
+		yield 'QL rule of an NPC' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob'];
+			$r['steps'][0]['ways'][0]['source']['minQl'] = ['factor' => 0.5, 'of' => 'target'];
+		}, 'steps[0].ways[0].source: a QL rule refers to the target, which is an NPC'];
+		yield 'skill factor of an NPC' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob'];
+			$r['steps'][0]['ways'][0]['skills'] = [['skillId' => 125, 'factor' => 2, 'of' => 'target']];
+		}, 'steps[0].ways[0].skills[0].of: the target is an NPC, it has no QL'];
 		yield 'unknown field' => [static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['source']['consumd'] = true;
 		}, 'steps[0].ways[0].source: unknown field consumd'];
@@ -220,6 +418,13 @@ class RecipeParserTest extends TestCase {
 		yield 'times of 1' => [static function (array &$r): void {
 			$r['steps'][0]['times'] = 1;
 		}, 'steps[0].times: must be a whole number of 2 or more'];
+		yield 'repeats without times' => [static function (array &$r): void {
+			$r['steps'][0]['repeats'] = 'target';
+		}, 'steps[0].repeats: only goes with times'];
+		yield 'bad repeats' => [static function (array &$r): void {
+			$r['steps'][0]['times'] = 2;
+			$r['steps'][0]['repeats'] = 'both';
+		}, 'steps[0].repeats: must be "source" or "target"'];
 		yield 'result QL with a bad field' => [static function (array &$r): void {
 			$r['steps'][0]['result']['ql'] = ['same' => 'target'];
 		}, 'steps[0].result.ql: sameAs is missing'];

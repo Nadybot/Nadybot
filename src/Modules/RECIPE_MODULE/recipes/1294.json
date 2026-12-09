@@ -1,0 +1,360 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Kappa Signal Relay",
+	"partOf": 703,
+	"items": {
+		"broken": {
+			"lowId": 284280,
+			"highId": 284280,
+			"ql": 200
+		},
+		"broken-2": {
+			"lowId": 284281,
+			"highId": 284281,
+			"ql": 200
+		},
+		"broken-3": {
+			"lowId": 284282,
+			"highId": 284282,
+			"ql": 200
+		},
+		"amplifier": {
+			"lowId": 284283,
+			"highId": 284283,
+			"ql": 200
+		},
+		"gland": {
+			"lowId": 284284,
+			"highId": 284284,
+			"ql": 200
+		},
+		"inert": {
+			"lowId": 284285,
+			"highId": 284285,
+			"ql": 200
+		},
+		"inert-2": {
+			"lowId": 284286,
+			"highId": 284286,
+			"ql": 200
+		},
+		"inert-3": {
+			"lowId": 284287,
+			"highId": 284287,
+			"ql": 200
+		},
+		"inert-4": {
+			"lowId": 284288,
+			"highId": 284288,
+			"ql": 200
+		},
+		"powered": {
+			"lowId": 284289,
+			"highId": 284289,
+			"ql": 200
+		},
+		"untuned": {
+			"lowId": 284290,
+			"highId": 284290,
+			"ql": 200
+		},
+		"left": {
+			"lowId": 284310,
+			"highId": 284310,
+			"ql": 200
+		},
+		"right": {
+			"lowId": 284311,
+			"highId": 284311,
+			"ql": 200
+		},
+		"crystal": {
+			"lowId": 284312,
+			"highId": 284312,
+			"ql": 200
+		},
+		"compiler": {
+			"lowId": 284313,
+			"highId": 284313,
+			"ql": 200
+		},
+		"inactive-unit": {
+			"lowId": 284436,
+			"highId": 284436,
+			"ql": 200
+		},
+		"unit": {
+			"lowId": 284314,
+			"highId": 284314,
+			"ql": 200
+		},
+		"relay": {
+			"lowId": 284294,
+			"highId": 284294,
+			"ql": 200
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "broken-2"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "broken",
+						"consumed": true
+					},
+					"target": {
+						"item": "broken",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "broken-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "broken",
+						"consumed": true
+					},
+					"target": {
+						"item": "broken-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "amplifier"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "broken",
+						"consumed": true
+					},
+					"target": {
+						"item": "broken-3",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "inert-2"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gland",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "inert-3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gland",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert-2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "inert-4"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gland",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert-3",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "powered"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "gland",
+						"consumed": true
+					},
+					"target": {
+						"item": "inert-4",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "untuned"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "amplifier",
+						"consumed": true
+					},
+					"target": {
+						"item": "powered",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "left",
+						"consumed": true
+					},
+					"target": {
+						"item": "right",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"value": 625
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "inactive-unit"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "crystal",
+						"consumed": true
+					},
+					"target": {
+						"item": "compiler",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 160,
+							"value": 687
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "unit"
+			},
+			"ways": [
+				{
+					"use": {
+						"item": "inactive-unit",
+						"consumed": true
+					}
+				}
+			],
+			"notes": "Activating the Tuning Unit makes it NODROP."
+		},
+		{
+			"result": {
+				"item": "relay"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "untuned",
+						"consumed": true
+					},
+					"target": {
+						"item": "unit",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

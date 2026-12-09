@@ -1,0 +1,1549 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Improving Ofab Weapons",
+	"notes": "Ofab weapons are bought as Mk 1 with Victory Points. Combine the weapon with the Kyr'Ozch Bio-Material of its type to get the next mark, up to Mk 6; no tradeskills are needed. <cmd>ofabweapons</cmd> lists the weapons and their VP cost, and for each weapon its marks and the bio-material it needs:<ul><li>Type 18 (1h Edge, 2h Edge, Piercing): <cmd label=\"Mongoose\">ofabweapons Mongoose</cmd>, <cmd label=\"Viper\">ofabweapons Viper</cmd>, <cmd label=\"Wolf\">ofabweapons Wolf</cmd></li><li>Type 34 (1h Blunt, 2h Blunt): <cmd label=\"Bear\">ofabweapons Bear</cmd>, <cmd label=\"Panther\">ofabweapons Panther</cmd></li><li>Type 687 (Rifle, Assault Rifle, Shotgun): <cmd label=\"Cobra\">ofabweapons Cobra</cmd>, <cmd label=\"Shark\">ofabweapons Shark</cmd>, <cmd label=\"Silverback\">ofabweapons Silverback</cmd></li><li>Type 812 (Pistol, SMG, Bow): <cmd label=\"Hawk\">ofabweapons Hawk</cmd>, <cmd label=\"Peregrine\">ofabweapons Peregrine</cmd>, <cmd label=\"Tiger\">ofabweapons Tiger</cmd></li></ul>",
+	"items": {
+		"bio-18": {
+			"lowId": 265321,
+			"highId": 265322,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"bio-34": {
+			"lowId": 265323,
+			"highId": 265324,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"bio-687": {
+			"lowId": 265327,
+			"highId": 265328,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"bio-812": {
+			"lowId": 265325,
+			"highId": 265326,
+			"minQl": 1,
+			"maxQl": 300
+		},
+		"mongoose-mk1-q1": {
+			"lowId": 265146,
+			"highId": 265147,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"mongoose-mk1-q100": {
+			"lowId": 265148,
+			"highId": 265149,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"mongoose-mk1-q200": {
+			"lowId": 265150,
+			"highId": 265151,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"mongoose-mk1-q300": {
+			"lowId": 265152,
+			"highId": 265152,
+			"ql": 300
+		},
+		"mongoose-mk2-q1": {
+			"lowId": 264901,
+			"highId": 264902,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"mongoose-mk2-q100": {
+			"lowId": 264903,
+			"highId": 264904,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"mongoose-mk2-q200": {
+			"lowId": 264905,
+			"highId": 264906,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"mongoose-mk2-q300": {
+			"lowId": 264907,
+			"highId": 264907,
+			"ql": 300
+		},
+		"mongoose-mk3-q1": {
+			"lowId": 264908,
+			"highId": 264909,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"mongoose-mk3-q100": {
+			"lowId": 264910,
+			"highId": 264911,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"mongoose-mk3-q200": {
+			"lowId": 264912,
+			"highId": 264913,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"mongoose-mk3-q300": {
+			"lowId": 264914,
+			"highId": 264914,
+			"ql": 300
+		},
+		"mongoose-mk4-q1": {
+			"lowId": 264915,
+			"highId": 264916,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"mongoose-mk4-q100": {
+			"lowId": 264917,
+			"highId": 264918,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"mongoose-mk4-q200": {
+			"lowId": 264919,
+			"highId": 264920,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"mongoose-mk4-q300": {
+			"lowId": 264921,
+			"highId": 264921,
+			"ql": 300
+		},
+		"mongoose-mk5-q1": {
+			"lowId": 264922,
+			"highId": 264923,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"mongoose-mk5-q100": {
+			"lowId": 264924,
+			"highId": 264925,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"mongoose-mk5-q200": {
+			"lowId": 264926,
+			"highId": 264927,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"mongoose-mk5-q300": {
+			"lowId": 264928,
+			"highId": 264928,
+			"ql": 300
+		},
+		"mongoose-mk6-q1": {
+			"lowId": 264929,
+			"highId": 264930,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"mongoose-mk6-q100": {
+			"lowId": 264931,
+			"highId": 264932,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"mongoose-mk6-q200": {
+			"lowId": 264933,
+			"highId": 264934,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"mongoose-mk6-q300": {
+			"lowId": 264935,
+			"highId": 264935,
+			"ql": 300
+		},
+		"viper-mk1-q1": {
+			"lowId": 264978,
+			"highId": 264979,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"viper-mk1-q100": {
+			"lowId": 264980,
+			"highId": 264981,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"viper-mk1-q200": {
+			"lowId": 264982,
+			"highId": 264983,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"viper-mk1-q300": {
+			"lowId": 264984,
+			"highId": 264984,
+			"ql": 300
+		},
+		"viper-mk2-q1": {
+			"lowId": 264985,
+			"highId": 264986,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"viper-mk2-q100": {
+			"lowId": 264987,
+			"highId": 264988,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"viper-mk2-q200": {
+			"lowId": 264989,
+			"highId": 264990,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"viper-mk2-q300": {
+			"lowId": 264991,
+			"highId": 264991,
+			"ql": 300
+		},
+		"viper-mk3-q1": {
+			"lowId": 264992,
+			"highId": 264993,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"viper-mk3-q100": {
+			"lowId": 264994,
+			"highId": 264995,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"viper-mk3-q200": {
+			"lowId": 264996,
+			"highId": 264997,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"viper-mk3-q300": {
+			"lowId": 264998,
+			"highId": 264998,
+			"ql": 300
+		},
+		"viper-mk4-q1": {
+			"lowId": 264999,
+			"highId": 265000,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"viper-mk4-q100": {
+			"lowId": 265001,
+			"highId": 265002,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"viper-mk4-q200": {
+			"lowId": 265003,
+			"highId": 265004,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"viper-mk4-q300": {
+			"lowId": 265005,
+			"highId": 265005,
+			"ql": 300
+		},
+		"viper-mk5-q1": {
+			"lowId": 265006,
+			"highId": 265007,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"viper-mk5-q100": {
+			"lowId": 265008,
+			"highId": 265009,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"viper-mk5-q200": {
+			"lowId": 265010,
+			"highId": 265011,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"viper-mk5-q300": {
+			"lowId": 265012,
+			"highId": 265012,
+			"ql": 300
+		},
+		"viper-mk6-q1": {
+			"lowId": 265013,
+			"highId": 265014,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"viper-mk6-q100": {
+			"lowId": 265015,
+			"highId": 265016,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"viper-mk6-q200": {
+			"lowId": 265017,
+			"highId": 265018,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"viper-mk6-q300": {
+			"lowId": 265019,
+			"highId": 265019,
+			"ql": 300
+		},
+		"wolf-mk1-q1": {
+			"lowId": 265195,
+			"highId": 265196,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"wolf-mk1-q100": {
+			"lowId": 265197,
+			"highId": 265198,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"wolf-mk1-q200": {
+			"lowId": 265199,
+			"highId": 265200,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"wolf-mk1-q300": {
+			"lowId": 265201,
+			"highId": 265201,
+			"ql": 300
+		},
+		"wolf-mk2-q1": {
+			"lowId": 265202,
+			"highId": 265203,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"wolf-mk2-q100": {
+			"lowId": 265204,
+			"highId": 265205,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"wolf-mk2-q200": {
+			"lowId": 265206,
+			"highId": 265207,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"wolf-mk2-q300": {
+			"lowId": 265208,
+			"highId": 265208,
+			"ql": 300
+		},
+		"wolf-mk3-q1": {
+			"lowId": 265209,
+			"highId": 265210,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"wolf-mk3-q100": {
+			"lowId": 265211,
+			"highId": 265212,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"wolf-mk3-q200": {
+			"lowId": 265213,
+			"highId": 265214,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"wolf-mk3-q300": {
+			"lowId": 265215,
+			"highId": 265215,
+			"ql": 300
+		},
+		"wolf-mk4-q1": {
+			"lowId": 265216,
+			"highId": 265217,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"wolf-mk4-q100": {
+			"lowId": 265218,
+			"highId": 265219,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"wolf-mk4-q200": {
+			"lowId": 265220,
+			"highId": 265221,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"wolf-mk4-q300": {
+			"lowId": 265222,
+			"highId": 265222,
+			"ql": 300
+		},
+		"wolf-mk5-q1": {
+			"lowId": 265223,
+			"highId": 265224,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"wolf-mk5-q100": {
+			"lowId": 265225,
+			"highId": 265226,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"wolf-mk5-q200": {
+			"lowId": 265227,
+			"highId": 265228,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"wolf-mk5-q300": {
+			"lowId": 265229,
+			"highId": 265229,
+			"ql": 300
+		},
+		"wolf-mk6-q1": {
+			"lowId": 265230,
+			"highId": 265231,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"wolf-mk6-q100": {
+			"lowId": 265232,
+			"highId": 265233,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"wolf-mk6-q200": {
+			"lowId": 265234,
+			"highId": 265235,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"wolf-mk6-q300": {
+			"lowId": 265236,
+			"highId": 265236,
+			"ql": 300
+		},
+		"bear-mk1-q1": {
+			"lowId": 265237,
+			"highId": 265238,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"bear-mk1-q100": {
+			"lowId": 265239,
+			"highId": 265240,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"bear-mk1-q200": {
+			"lowId": 265241,
+			"highId": 265242,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"bear-mk1-q300": {
+			"lowId": 265243,
+			"highId": 265243,
+			"ql": 300
+		},
+		"bear-mk2-q1": {
+			"lowId": 265244,
+			"highId": 265245,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"bear-mk2-q100": {
+			"lowId": 265246,
+			"highId": 265247,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"bear-mk2-q200": {
+			"lowId": 265248,
+			"highId": 265249,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"bear-mk2-q300": {
+			"lowId": 265250,
+			"highId": 265250,
+			"ql": 300
+		},
+		"bear-mk3-q1": {
+			"lowId": 265251,
+			"highId": 265252,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"bear-mk3-q100": {
+			"lowId": 265253,
+			"highId": 265254,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"bear-mk3-q200": {
+			"lowId": 265255,
+			"highId": 265256,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"bear-mk3-q300": {
+			"lowId": 265257,
+			"highId": 265257,
+			"ql": 300
+		},
+		"bear-mk4-q1": {
+			"lowId": 265258,
+			"highId": 265259,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"bear-mk4-q100": {
+			"lowId": 265260,
+			"highId": 265261,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"bear-mk4-q200": {
+			"lowId": 265262,
+			"highId": 265263,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"bear-mk4-q300": {
+			"lowId": 265264,
+			"highId": 265264,
+			"ql": 300
+		},
+		"bear-mk5-q1": {
+			"lowId": 265265,
+			"highId": 265266,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"bear-mk5-q100": {
+			"lowId": 265267,
+			"highId": 265268,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"bear-mk5-q200": {
+			"lowId": 265269,
+			"highId": 265270,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"bear-mk5-q300": {
+			"lowId": 265271,
+			"highId": 265271,
+			"ql": 300
+		},
+		"bear-mk6-q1": {
+			"lowId": 265272,
+			"highId": 265273,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"bear-mk6-q100": {
+			"lowId": 265274,
+			"highId": 265275,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"bear-mk6-q200": {
+			"lowId": 265276,
+			"highId": 265277,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"bear-mk6-q300": {
+			"lowId": 265278,
+			"highId": 265278,
+			"ql": 300
+		},
+		"panther-mk1-q1": {
+			"lowId": 264936,
+			"highId": 264937,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"panther-mk1-q100": {
+			"lowId": 264938,
+			"highId": 264939,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"panther-mk1-q200": {
+			"lowId": 264940,
+			"highId": 264941,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"panther-mk1-q300": {
+			"lowId": 264942,
+			"highId": 264942,
+			"ql": 300
+		},
+		"panther-mk2-q1": {
+			"lowId": 264943,
+			"highId": 264944,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"panther-mk2-q100": {
+			"lowId": 264945,
+			"highId": 264946,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"panther-mk2-q200": {
+			"lowId": 264947,
+			"highId": 264948,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"panther-mk2-q300": {
+			"lowId": 264949,
+			"highId": 264949,
+			"ql": 300
+		},
+		"panther-mk3-q1": {
+			"lowId": 264950,
+			"highId": 264951,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"panther-mk3-q100": {
+			"lowId": 264952,
+			"highId": 264953,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"panther-mk3-q200": {
+			"lowId": 264954,
+			"highId": 264955,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"panther-mk3-q300": {
+			"lowId": 264956,
+			"highId": 264956,
+			"ql": 300
+		},
+		"panther-mk4-q1": {
+			"lowId": 264957,
+			"highId": 264958,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"panther-mk4-q100": {
+			"lowId": 264959,
+			"highId": 264960,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"panther-mk4-q200": {
+			"lowId": 264961,
+			"highId": 264962,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"panther-mk4-q300": {
+			"lowId": 264963,
+			"highId": 264963,
+			"ql": 300
+		},
+		"panther-mk5-q1": {
+			"lowId": 264964,
+			"highId": 264965,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"panther-mk5-q100": {
+			"lowId": 264966,
+			"highId": 264967,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"panther-mk5-q200": {
+			"lowId": 264968,
+			"highId": 264969,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"panther-mk5-q300": {
+			"lowId": 264970,
+			"highId": 264970,
+			"ql": 300
+		},
+		"panther-mk6-q1": {
+			"lowId": 264971,
+			"highId": 264972,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"panther-mk6-q100": {
+			"lowId": 264973,
+			"highId": 264974,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"panther-mk6-q200": {
+			"lowId": 264975,
+			"highId": 264976,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"panther-mk6-q300": {
+			"lowId": 264977,
+			"highId": 264977,
+			"ql": 300
+		},
+		"cobra-mk1-q1": {
+			"lowId": 265279,
+			"highId": 265280,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"cobra-mk1-q100": {
+			"lowId": 265281,
+			"highId": 265282,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"cobra-mk1-q200": {
+			"lowId": 265283,
+			"highId": 265284,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"cobra-mk1-q300": {
+			"lowId": 265285,
+			"highId": 265285,
+			"ql": 300
+		},
+		"cobra-mk2-q1": {
+			"lowId": 265286,
+			"highId": 265287,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"cobra-mk2-q100": {
+			"lowId": 265288,
+			"highId": 265289,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"cobra-mk2-q200": {
+			"lowId": 265290,
+			"highId": 265291,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"cobra-mk2-q300": {
+			"lowId": 265292,
+			"highId": 265292,
+			"ql": 300
+		},
+		"cobra-mk3-q1": {
+			"lowId": 265293,
+			"highId": 265294,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"cobra-mk3-q100": {
+			"lowId": 265295,
+			"highId": 265296,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"cobra-mk3-q200": {
+			"lowId": 265297,
+			"highId": 265298,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"cobra-mk3-q300": {
+			"lowId": 265299,
+			"highId": 265299,
+			"ql": 300
+		},
+		"cobra-mk4-q1": {
+			"lowId": 265300,
+			"highId": 265301,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"cobra-mk4-q100": {
+			"lowId": 265302,
+			"highId": 265303,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"cobra-mk4-q200": {
+			"lowId": 265304,
+			"highId": 265305,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"cobra-mk4-q300": {
+			"lowId": 265306,
+			"highId": 265306,
+			"ql": 300
+		},
+		"cobra-mk5-q1": {
+			"lowId": 265307,
+			"highId": 265308,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"cobra-mk5-q100": {
+			"lowId": 265309,
+			"highId": 265310,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"cobra-mk5-q200": {
+			"lowId": 265311,
+			"highId": 265312,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"cobra-mk5-q300": {
+			"lowId": 265313,
+			"highId": 265313,
+			"ql": 300
+		},
+		"cobra-mk6-q1": {
+			"lowId": 265314,
+			"highId": 265315,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"cobra-mk6-q100": {
+			"lowId": 265316,
+			"highId": 265317,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"cobra-mk6-q200": {
+			"lowId": 265318,
+			"highId": 265319,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"cobra-mk6-q300": {
+			"lowId": 265320,
+			"highId": 265320,
+			"ql": 300
+		},
+		"shark-mk1-q1": {
+			"lowId": 265062,
+			"highId": 265063,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"shark-mk1-q100": {
+			"lowId": 265064,
+			"highId": 265065,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"shark-mk1-q200": {
+			"lowId": 265066,
+			"highId": 265067,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"shark-mk1-q300": {
+			"lowId": 265068,
+			"highId": 265068,
+			"ql": 300
+		},
+		"shark-mk2-q1": {
+			"lowId": 265069,
+			"highId": 265070,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"shark-mk2-q100": {
+			"lowId": 265071,
+			"highId": 265072,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"shark-mk2-q200": {
+			"lowId": 265073,
+			"highId": 265074,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"shark-mk2-q300": {
+			"lowId": 265075,
+			"highId": 265075,
+			"ql": 300
+		},
+		"shark-mk3-q1": {
+			"lowId": 265076,
+			"highId": 265077,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"shark-mk3-q100": {
+			"lowId": 265078,
+			"highId": 265079,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"shark-mk3-q200": {
+			"lowId": 265080,
+			"highId": 265081,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"shark-mk3-q300": {
+			"lowId": 265082,
+			"highId": 265082,
+			"ql": 300
+		},
+		"shark-mk4-q1": {
+			"lowId": 265083,
+			"highId": 265084,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"shark-mk4-q100": {
+			"lowId": 265085,
+			"highId": 265086,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"shark-mk4-q200": {
+			"lowId": 265087,
+			"highId": 265088,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"shark-mk4-q300": {
+			"lowId": 265089,
+			"highId": 265089,
+			"ql": 300
+		},
+		"shark-mk5-q1": {
+			"lowId": 265090,
+			"highId": 265091,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"shark-mk5-q100": {
+			"lowId": 265092,
+			"highId": 265093,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"shark-mk5-q200": {
+			"lowId": 265094,
+			"highId": 265095,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"shark-mk5-q300": {
+			"lowId": 265096,
+			"highId": 265096,
+			"ql": 300
+		},
+		"shark-mk6-q1": {
+			"lowId": 265097,
+			"highId": 265098,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"shark-mk6-q100": {
+			"lowId": 265099,
+			"highId": 265100,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"shark-mk6-q200": {
+			"lowId": 265101,
+			"highId": 265102,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"shark-mk6-q300": {
+			"lowId": 265103,
+			"highId": 265103,
+			"ql": 300
+		},
+		"silverback-mk1-q1": {
+			"lowId": 264853,
+			"highId": 264854,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"silverback-mk1-q100": {
+			"lowId": 264855,
+			"highId": 264856,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"silverback-mk1-q200": {
+			"lowId": 264857,
+			"highId": 264858,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"silverback-mk1-q300": {
+			"lowId": 264859,
+			"highId": 264859,
+			"ql": 300
+		},
+		"silverback-mk2-q1": {
+			"lowId": 264864,
+			"highId": 264865,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"silverback-mk2-q100": {
+			"lowId": 264866,
+			"highId": 264867,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"silverback-mk2-q200": {
+			"lowId": 264868,
+			"highId": 264869,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"silverback-mk2-q300": {
+			"lowId": 264870,
+			"highId": 264870,
+			"ql": 300
+		},
+		"silverback-mk3-q1": {
+			"lowId": 264871,
+			"highId": 264872,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"silverback-mk3-q100": {
+			"lowId": 264873,
+			"highId": 264874,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"silverback-mk3-q200": {
+			"lowId": 264875,
+			"highId": 264876,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"silverback-mk3-q300": {
+			"lowId": 264877,
+			"highId": 264877,
+			"ql": 300
+		},
+		"silverback-mk4-q1": {
+			"lowId": 264878,
+			"highId": 264879,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"silverback-mk4-q100": {
+			"lowId": 264880,
+			"highId": 264881,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"silverback-mk4-q200": {
+			"lowId": 264882,
+			"highId": 264883,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"silverback-mk4-q300": {
+			"lowId": 264884,
+			"highId": 264884,
+			"ql": 300
+		},
+		"silverback-mk5-q1": {
+			"lowId": 264885,
+			"highId": 264886,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"silverback-mk5-q100": {
+			"lowId": 264887,
+			"highId": 264888,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"silverback-mk5-q200": {
+			"lowId": 264889,
+			"highId": 264890,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"silverback-mk5-q300": {
+			"lowId": 264891,
+			"highId": 264891,
+			"ql": 300
+		},
+		"silverback-mk6-q1": {
+			"lowId": 264892,
+			"highId": 264893,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"silverback-mk6-q100": {
+			"lowId": 264894,
+			"highId": 264895,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"silverback-mk6-q200": {
+			"lowId": 264896,
+			"highId": 264897,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"silverback-mk6-q300": {
+			"lowId": 264898,
+			"highId": 264898,
+			"ql": 300
+		},
+		"hawk-mk1-q1": {
+			"lowId": 265153,
+			"highId": 265154,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"hawk-mk1-q100": {
+			"lowId": 265155,
+			"highId": 265156,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"hawk-mk1-q200": {
+			"lowId": 265157,
+			"highId": 265158,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"hawk-mk1-q300": {
+			"lowId": 265159,
+			"highId": 265159,
+			"ql": 300
+		},
+		"hawk-mk2-q1": {
+			"lowId": 265160,
+			"highId": 265161,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"hawk-mk2-q100": {
+			"lowId": 265162,
+			"highId": 265163,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"hawk-mk2-q200": {
+			"lowId": 265164,
+			"highId": 265165,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"hawk-mk2-q300": {
+			"lowId": 265166,
+			"highId": 265166,
+			"ql": 300
+		},
+		"hawk-mk3-q1": {
+			"lowId": 265167,
+			"highId": 265168,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"hawk-mk3-q100": {
+			"lowId": 265169,
+			"highId": 265170,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"hawk-mk3-q200": {
+			"lowId": 265171,
+			"highId": 265172,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"hawk-mk3-q300": {
+			"lowId": 265173,
+			"highId": 265173,
+			"ql": 300
+		},
+		"hawk-mk4-q1": {
+			"lowId": 265174,
+			"highId": 265175,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"hawk-mk4-q100": {
+			"lowId": 265176,
+			"highId": 265177,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"hawk-mk4-q200": {
+			"lowId": 265178,
+			"highId": 265179,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"hawk-mk4-q300": {
+			"lowId": 265180,
+			"highId": 265180,
+			"ql": 300
+		},
+		"hawk-mk5-q1": {
+			"lowId": 265181,
+			"highId": 265182,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"hawk-mk5-q100": {
+			"lowId": 265183,
+			"highId": 265184,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"hawk-mk5-q200": {
+			"lowId": 265185,
+			"highId": 265186,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"hawk-mk5-q300": {
+			"lowId": 265187,
+			"highId": 265187,
+			"ql": 300
+		},
+		"hawk-mk6-q1": {
+			"lowId": 265188,
+			"highId": 265189,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"hawk-mk6-q100": {
+			"lowId": 265190,
+			"highId": 265191,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"hawk-mk6-q200": {
+			"lowId": 265192,
+			"highId": 265193,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"hawk-mk6-q300": {
+			"lowId": 265194,
+			"highId": 265194,
+			"ql": 300
+		},
+		"peregrine-mk1-q1": {
+			"lowId": 265020,
+			"highId": 265021,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"peregrine-mk1-q100": {
+			"lowId": 265022,
+			"highId": 265023,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"peregrine-mk1-q200": {
+			"lowId": 265024,
+			"highId": 265025,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"peregrine-mk1-q300": {
+			"lowId": 265026,
+			"highId": 265026,
+			"ql": 300
+		},
+		"peregrine-mk2-q1": {
+			"lowId": 265027,
+			"highId": 265028,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"peregrine-mk2-q100": {
+			"lowId": 265029,
+			"highId": 265030,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"peregrine-mk2-q200": {
+			"lowId": 265031,
+			"highId": 265032,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"peregrine-mk2-q300": {
+			"lowId": 265033,
+			"highId": 265033,
+			"ql": 300
+		},
+		"peregrine-mk3-q1": {
+			"lowId": 265034,
+			"highId": 265035,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"peregrine-mk3-q100": {
+			"lowId": 265036,
+			"highId": 265037,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"peregrine-mk3-q200": {
+			"lowId": 265038,
+			"highId": 265039,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"peregrine-mk3-q300": {
+			"lowId": 265040,
+			"highId": 265040,
+			"ql": 300
+		},
+		"peregrine-mk4-q1": {
+			"lowId": 265041,
+			"highId": 265042,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"peregrine-mk4-q100": {
+			"lowId": 265043,
+			"highId": 265044,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"peregrine-mk4-q200": {
+			"lowId": 265045,
+			"highId": 265046,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"peregrine-mk4-q300": {
+			"lowId": 265047,
+			"highId": 265047,
+			"ql": 300
+		},
+		"peregrine-mk5-q1": {
+			"lowId": 265048,
+			"highId": 265049,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"peregrine-mk5-q100": {
+			"lowId": 265050,
+			"highId": 265051,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"peregrine-mk5-q200": {
+			"lowId": 265052,
+			"highId": 265053,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"peregrine-mk5-q300": {
+			"lowId": 265054,
+			"highId": 265054,
+			"ql": 300
+		},
+		"peregrine-mk6-q1": {
+			"lowId": 265055,
+			"highId": 265056,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"peregrine-mk6-q100": {
+			"lowId": 265057,
+			"highId": 265058,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"peregrine-mk6-q200": {
+			"lowId": 265059,
+			"highId": 265060,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"peregrine-mk6-q300": {
+			"lowId": 265061,
+			"highId": 265061,
+			"ql": 300
+		},
+		"tiger-mk1-q1": {
+			"lowId": 265104,
+			"highId": 265105,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"tiger-mk1-q100": {
+			"lowId": 265106,
+			"highId": 265107,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"tiger-mk1-q200": {
+			"lowId": 265108,
+			"highId": 265109,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"tiger-mk1-q300": {
+			"lowId": 265110,
+			"highId": 265110,
+			"ql": 300
+		},
+		"tiger-mk2-q1": {
+			"lowId": 265111,
+			"highId": 265112,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"tiger-mk2-q100": {
+			"lowId": 265113,
+			"highId": 265114,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"tiger-mk2-q200": {
+			"lowId": 265115,
+			"highId": 265116,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"tiger-mk2-q300": {
+			"lowId": 265117,
+			"highId": 265117,
+			"ql": 300
+		},
+		"tiger-mk3-q1": {
+			"lowId": 265118,
+			"highId": 265119,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"tiger-mk3-q100": {
+			"lowId": 265120,
+			"highId": 265121,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"tiger-mk3-q200": {
+			"lowId": 265122,
+			"highId": 265123,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"tiger-mk3-q300": {
+			"lowId": 265124,
+			"highId": 265124,
+			"ql": 300
+		},
+		"tiger-mk4-q1": {
+			"lowId": 265125,
+			"highId": 265126,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"tiger-mk4-q100": {
+			"lowId": 265127,
+			"highId": 265128,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"tiger-mk4-q200": {
+			"lowId": 265129,
+			"highId": 265130,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"tiger-mk4-q300": {
+			"lowId": 265131,
+			"highId": 265131,
+			"ql": 300
+		},
+		"tiger-mk5-q1": {
+			"lowId": 265132,
+			"highId": 265133,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"tiger-mk5-q100": {
+			"lowId": 265134,
+			"highId": 265135,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"tiger-mk5-q200": {
+			"lowId": 265136,
+			"highId": 265137,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"tiger-mk5-q300": {
+			"lowId": 265138,
+			"highId": 265138,
+			"ql": 300
+		},
+		"tiger-mk6-q1": {
+			"lowId": 265139,
+			"highId": 265140,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"tiger-mk6-q100": {
+			"lowId": 265141,
+			"highId": 265142,
+			"minQl": 100,
+			"maxQl": 199
+		},
+		"tiger-mk6-q200": {
+			"lowId": 265143,
+			"highId": 265144,
+			"minQl": 200,
+			"maxQl": 299
+		},
+		"tiger-mk6-q300": {
+			"lowId": 265145,
+			"highId": 265145,
+			"ql": 300
+		}
+	}
+}

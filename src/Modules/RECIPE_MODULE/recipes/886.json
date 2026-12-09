@@ -1,0 +1,51 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Apple Seed - Special Arrows",
+	"partOf": 13,
+	"items": {
+		"arrowheads": {
+			"lowId": 158584,
+			"highId": 158585,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"shafts": {
+			"lowId": 158575,
+			"highId": 158575,
+			"ql": 1
+		},
+		"arrows": {
+			"lowId": 158596,
+			"highId": 158597,
+			"minQl": 1,
+			"maxQl": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "arrows"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "arrowheads",
+						"consumed": true
+					},
+					"target": {
+						"item": "shafts",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 17
+						},
+						{
+							"skillId": 19
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Improved Black Clan Heavy Tank Armor",
+	"partOf": 767,
+	"items": {
+		"base": {
+			"lowId": 206662,
+			"highId": 206662,
+			"ql": 200
+		},
+		"kit": {
+			"lowId": 274975,
+			"highId": 274975,
+			"ql": 250
+		},
+		"result": {
+			"lowId": 274987,
+			"highId": 274987,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "result"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "base",
+						"consumed": true
+					},
+					"target": {
+						"item": "kit",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

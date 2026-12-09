@@ -1,0 +1,264 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Building Nanoprograms: Nano Crystal (A Maker's Touch)",
+	"items": {
+		"disc": {
+			"lowId": 147348,
+			"highId": 147348,
+			"ql": 179
+		},
+		"library": {
+			"lowId": 144796,
+			"highId": 149853,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"algorithm": {
+			"lowId": 145848,
+			"highId": 145848,
+			"ql": 179
+		},
+		"emitter": {
+			"lowId": 144788,
+			"highId": 149863,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"programmed-emitter": {
+			"lowId": 148848,
+			"highId": 148848,
+			"ql": 179
+		},
+		"rock": {
+			"lowId": 150274,
+			"highId": 150273,
+			"minQl": 1,
+			"maxQl": 255
+		},
+		"extractor": {
+			"lowId": 150281,
+			"highId": 150276,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"ore": {
+			"lowId": 144770,
+			"highId": 144767,
+			"minQl": 1,
+			"maxQl": 99
+		},
+		"separator": {
+			"lowId": 144785,
+			"highId": 149814,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"carbon-crystal": {
+			"lowId": 144800,
+			"highId": 144799,
+			"minQl": 1,
+			"maxQl": 255
+		},
+		"displacer": {
+			"lowId": 144784,
+			"highId": 149818,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"program-crystal": {
+			"lowId": 144801,
+			"highId": 144802,
+			"minQl": 1,
+			"maxQl": 255
+		},
+		"pattern": {
+			"lowId": 144778,
+			"highId": 149883,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"prepared-crystal": {
+			"lowId": 144809,
+			"highId": 149831,
+			"minQl": 1,
+			"maxQl": 49
+		},
+		"nano-crystal": {
+			"lowId": 116804,
+			"highId": 116804,
+			"ql": 179
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "algorithm"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "disc",
+						"consumed": true
+					},
+					"target": {
+						"item": "library",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "programmed-emitter"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "algorithm",
+						"consumed": true
+					},
+					"target": {
+						"item": "emitter",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 160
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "ore"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "rock",
+						"consumed": true
+					},
+					"target": {
+						"item": "extractor",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 160
+						},
+						{
+							"skillId": 161
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "carbon-crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "separator",
+						"consumed": false
+					},
+					"target": {
+						"item": "ore",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 126
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "program-crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "carbon-crystal",
+						"consumed": true
+					},
+					"target": {
+						"item": "displacer",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 125
+						},
+						{
+							"skillId": 157
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "prepared-crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "program-crystal",
+						"consumed": true
+					},
+					"target": {
+						"item": "pattern",
+						"consumed": false
+					},
+					"skills": [
+						{
+							"skillId": 126
+						},
+						{
+							"skillId": 157
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "nano-crystal"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "programmed-emitter",
+						"consumed": true
+					},
+					"target": {
+						"item": "prepared-crystal",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 125
+						},
+						{
+							"skillId": 160
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "This is an example with the Instruction Disc (A Maker's Touch); every Nanoprogram is built the same way. Which Symbol Library and which Crystal Reflection Pattern you need is in the description of the Instruction Disc, here the Medical ones.<br/>Once you have all the tools (and the reqs...), it's very profitable to build Nanoprograms, especially since the cost of all the parts has been greatly reduced since patch 14.4. Moreover some Nanoprograms are only available by making them from the Instruction Disc..."
+}

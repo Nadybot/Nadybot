@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Personal Service Tower",
+	"notes": "Nice AC buffs for you. Great for use in tower battles. The Service Tower Library decides which tower you get."
+}

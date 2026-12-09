@@ -1,0 +1,41 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Alien Battery",
+	"partOf": 711,
+	"items": {
+		"crystal": {
+			"lowId": 268478,
+			"highId": 268478,
+			"ql": 150
+		},
+		"inactive": {
+			"lowId": 268496,
+			"highId": 268496,
+			"ql": 150
+		},
+		"active": {
+			"lowId": 268497,
+			"highId": 268497,
+			"ql": 150
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "active"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "crystal",
+						"consumed": true
+					},
+					"target": {
+						"item": "inactive",
+						"consumed": true
+					}
+				}
+			]
+		}
+	]
+}

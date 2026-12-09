@@ -1,0 +1,70 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Warrior's Signet of The Apocalypse",
+	"partOf": 697,
+	"items": {
+		"cutter": {
+			"lowId": 151366,
+			"highId": 151366,
+			"ql": 10
+		},
+		"gem": {
+			"lowId": 281221,
+			"highId": 281221,
+			"ql": 1
+		},
+		"cut": {
+			"lowId": 281237,
+			"highId": 281237,
+			"ql": 1
+		},
+		"ring": {
+			"lowId": 281267,
+			"highId": 281267,
+			"ql": 1
+		},
+		"signet": {
+			"lowId": 281207,
+			"highId": 281207,
+			"ql": 1
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "cut"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cutter",
+						"consumed": false
+					},
+					"target": {
+						"item": "gem",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "signet"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "cut",
+						"consumed": true
+					},
+					"target": {
+						"item": "ring",
+						"consumed": true
+					},
+					"skills": []
+				}
+			]
+		}
+	]
+}

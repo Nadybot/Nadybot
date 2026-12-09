@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Frozen Yutto Remedies",
+	"notes": "With items gathered during the Penumbra quests and found in Alappaa, you can create 3 different kinds of Yutto Remedies. The base for all is the same, only the last component differs. Every product comes in a stack of 5."
+}

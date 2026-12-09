@@ -1,0 +1,48 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Kyr'Ozch Structural Analyzer",
+	"items": {
+		"fqp-tool": {
+			"lowId": 164557,
+			"highId": 164558,
+			"minQl": 1,
+			"maxQl": 200
+		},
+		"atomic-tool": {
+			"lowId": 247099,
+			"highId": 247099,
+			"ql": 100
+		},
+		"analyzer": {
+			"lowId": 247100,
+			"highId": 247100,
+			"ql": 100
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "analyzer"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "fqp-tool",
+						"consumed": false
+					},
+					"target": {
+						"item": "atomic-tool",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157,
+							"value": 600
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Handy tool for AI tradeskilling."
+}

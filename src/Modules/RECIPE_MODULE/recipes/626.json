@@ -1,0 +1,299 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Perfected Infused Dust Brigade Bracer",
+	"items": {
+		"infuser": {
+			"lowId": 274552,
+			"highId": 274552,
+			"ql": 250
+		},
+		"tier0": {
+			"lowId": 274541,
+			"highId": 274541,
+			"ql": 250
+		},
+		"tier1": {
+			"lowId": 274542,
+			"highId": 274542,
+			"ql": 250
+		},
+		"tier2": {
+			"lowId": 274543,
+			"highId": 274543,
+			"ql": 250
+		},
+		"tier3": {
+			"lowId": 274544,
+			"highId": 274544,
+			"ql": 250
+		},
+		"tier4": {
+			"lowId": 274545,
+			"highId": 274545,
+			"ql": 250
+		},
+		"tier5": {
+			"lowId": 274546,
+			"highId": 274546,
+			"ql": 250
+		},
+		"tier6": {
+			"lowId": 274547,
+			"highId": 274547,
+			"ql": 250
+		},
+		"tier7": {
+			"lowId": 274548,
+			"highId": 274548,
+			"ql": 250
+		},
+		"tier8": {
+			"lowId": 274549,
+			"highId": 274549,
+			"ql": 250
+		},
+		"tier9": {
+			"lowId": 274550,
+			"highId": 274550,
+			"ql": 250
+		},
+		"perfected": {
+			"lowId": 274551,
+			"highId": 274551,
+			"ql": 250
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "tier1"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier0",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier2"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier1",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier3"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier2",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier4"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier3",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier5"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier4",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier6"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier5",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier7"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier6",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier8"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier7",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "tier9"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier8",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		},
+		{
+			"result": {
+				"item": "perfected"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "infuser",
+						"consumed": true
+					},
+					"target": {
+						"item": "tier9",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 161,
+							"value": 2000
+						}
+					]
+				}
+			]
+		}
+	],
+	"notes": "Dust Brigade Notum Infusers are used in 15 processes, most of them for upgrading the Basic Infused Dust Brigade Bracer. The others upgrade the Dust Brigade Engineer Pistol and 4 gizmos associated with Albtraum."
+}

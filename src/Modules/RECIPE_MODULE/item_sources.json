@@ -1,0 +1,1515 @@
+[
+	{
+		"item": {
+			"lowId": 281095,
+			"highId": 281095
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the 12-man encounters"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 281098,
+			"highId": 281098
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the 12-man encounters"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 280785,
+			"highId": 281157
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Ground Chief Vortexx"
+			},
+			{
+				"type": "drop",
+				"mob": "Mitaar Hero"
+			},
+			{
+				"type": "drop",
+				"mob": "the 12-man encounters"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 302080,
+			"highId": 302080
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Dust Brigade",
+				"notes": "Peacekeeper Constad gives it after the Relay Tower"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244695,
+			"highId": 244695
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244694,
+			"highId": 244694
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244697,
+			"highId": 244697
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244699,
+			"highId": 244699
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244698,
+			"highId": 244698
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244692,
+			"highId": 244692
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244693,
+			"highId": 244693
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244702,
+			"highId": 244702
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244691,
+			"highId": 244691
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244701,
+			"highId": 244701
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244700,
+			"highId": 244700
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244703,
+			"highId": 244703
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244690,
+			"highId": 244690
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 244696,
+			"highId": 244696
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Guarding the Source"
+			},
+			{
+				"type": "drop",
+				"mob": "The Beast",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247766,
+			"highId": 254822
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				},
+				"maxQl": 75
+			},
+			{
+				"type": "shop",
+				"name": "the ICC Architecture Supplies terminals"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247760,
+			"highId": 247760
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 202539,
+			"highId": 202540
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247768,
+			"highId": 247768
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247786,
+			"highId": 247786
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247788,
+			"highId": 247788
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247791,
+			"highId": 247791
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247794,
+			"highId": 247794
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254791,
+			"highId": 254791
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254797,
+			"highId": 254797
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254793,
+			"highId": 254793
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254803,
+			"highId": 254803
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254798,
+			"highId": 254798
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254792,
+			"highId": 254792
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254801,
+			"highId": 254801
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254799,
+			"highId": 254799
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254800,
+			"highId": 254800
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 256404,
+			"highId": 256404
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254790,
+			"highId": 254790
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 254795,
+			"highId": 254795
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247762,
+			"highId": 247762
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Manteze Scouts",
+				"location": {
+					"pfId": 760,
+					"x": 1952,
+					"y": 1772
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247764,
+			"highId": 254804
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "aliens"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247817,
+			"highId": 247817
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Stalkers",
+				"location": {
+					"pfId": 635,
+					"x": 1180,
+					"y": 2580
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247758,
+			"highId": 247758
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Rollerrat Queens",
+				"location": {
+					"pfId": 551,
+					"x": 2350,
+					"y": 970
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287146,
+			"highId": 287146
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "the Condemned Subway"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287143,
+			"highId": 287143
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "the Temple of the Three Winds"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287135,
+			"highId": 287135
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "the Foreman's Office"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287133,
+			"highId": 287133
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "the Crypt of Home"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287145,
+			"highId": 287145
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "the Inner Sanctum"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287148,
+			"highId": 287148
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "the Dust Brigade Outpost (DB1)"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287136,
+			"highId": 287136
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Inside the Machine (DB2)"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287128,
+			"highId": 287128
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Sector 35"
+			},
+			{
+				"type": "dungeon",
+				"name": "Sector 42"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287149,
+			"highId": 287149
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Alappaa"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287144,
+			"highId": 287144
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "the Biodomes"
+			},
+			{
+				"type": "dungeon",
+				"name": "Mitaar"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287131,
+			"highId": 287131
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Vortexx"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287134,
+			"highId": 287134
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Albtraum"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287147,
+			"highId": 287147
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Sector 10"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287127,
+			"highId": 287127
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Sector 13"
+			},
+			{
+				"type": "dungeon",
+				"name": "Sector 42"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287126,
+			"highId": 287126
+		},
+		"sources": [
+			{
+				"type": "dungeon",
+				"name": "Sector 28"
+			},
+			{
+				"type": "dungeon",
+				"name": "Sector 42"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 154332,
+			"highId": 154332
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "every shop"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 149815,
+			"highId": 149823
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "every shop"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 87810,
+			"highId": 87810
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "every shop"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 247100,
+			"highId": 247100
+		},
+		"sources": [
+			{
+				"type": "quest",
+				"name": "Uncle Bazzit's",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2723
+				},
+				"notes": "Bazzit gives an Unknown Device that Deidre Lux turns into the Structural Analyzer"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 287177,
+			"highId": 287177
+		},
+		"sources": [
+			{
+				"type": "shop",
+				"name": "Uncle Bazzit's Shop",
+				"location": {
+					"pfId": 565,
+					"x": 1546,
+					"y": 2710
+				}
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218339,
+			"highId": 218339
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from 3 Visions of the Unshakable and a Consanguineal Embryo of Annwn'Guinee."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218343,
+			"highId": 218343
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Wills of the Unshakable and a Consanguineal Embryo of Yomi'Arallu."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218348,
+			"highId": 218348
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the corrupted mobs",
+				"location": "Pandemonium"
+			},
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe Harbour makes it from 3 Fruitions of the Unshakable and an embryo from the Inferno catacombs."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218338,
+			"highId": 218338
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from 3 Visions of the Tempestuous and a Consanguineal Embryo of Annwn'Guinee."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218342,
+			"highId": 218342
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Wills of the Tempestuous and a Consanguineal Embryo of Yomi'Arallu."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218349,
+			"highId": 218349
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the corrupted mobs",
+				"location": "Pandemonium"
+			},
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe Harbour makes it from 3 Fruitions of the Tempestuous and an embryo from the Inferno catacombs."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218337,
+			"highId": 218337
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from 3 Visions of the Reposeful and a Consanguineal Embryo of Annwn'Guinee."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218341,
+			"highId": 218341
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Wills of the Reposeful and a Consanguineal Embryo of Yomi'Arallu."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218350,
+			"highId": 218350
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the corrupted mobs",
+				"location": "Pandemonium"
+			},
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe Harbour makes it from 3 Fruitions of the Reposeful and an embryo from the Inferno catacombs."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218344,
+			"highId": 218344
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Advents of the Prudent."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218345,
+			"highId": 218345
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Advents of the Impetuous."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218340,
+			"highId": 218340
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Advents of the Passionate."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218346,
+			"highId": 218346
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Advents of the Benign."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218347,
+			"highId": 218347
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representative in Jobe City makes it from Advents of the Industrious."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 223445,
+			"highId": 223446
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Hiathlins",
+				"location": "the Halls of Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 227905,
+			"highId": 227905
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Eradicus",
+				"location": "the Adonis Abyss"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 227911,
+			"highId": 227911
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the corrupted mobs",
+				"location": "Pandemonium"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 229043,
+			"highId": 229043
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the named mobs and temple bosses",
+				"location": "Inferno"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 229047,
+			"highId": 229047
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "the named mobs and temple bosses",
+				"location": "Inferno"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 227643,
+			"highId": 227643
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Dryad bosses"
+			},
+			{
+				"type": "quest",
+				"name": "Xan Civilization",
+				"location": "Penumbra"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218472,
+			"highId": 218472
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218468,
+			"highId": 218468
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218469,
+			"highId": 218469
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218470,
+			"highId": 218470
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218473,
+			"highId": 218473
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218480,
+			"highId": 218480
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218477,
+			"highId": 218477
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218474,
+			"highId": 218474
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218478,
+			"highId": 218478
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218475,
+			"highId": 218475
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218476,
+			"highId": 218476
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218471,
+			"highId": 218471
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218479,
+			"highId": 218479
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 218467,
+			"highId": 218467
+		},
+		"sources": [
+			{
+				"type": "drop",
+				"mob": "Spirits, Minxes, Imps and Spirit Hunters north towards Ergo",
+				"location": "Scheol"
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214727,
+			"highId": 214727
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium and 2 Scheol insignias and 2M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214725,
+			"highId": 214725
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium insignias and 1M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214726,
+			"highId": 214726
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium insignias and 1M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214728,
+			"highId": 214728
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium insignias and 1M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214729,
+			"highId": 214729
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium insignias and 1M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214724,
+			"highId": 214724
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium and 2 Scheol insignias and 2M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214723,
+			"highId": 214723
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium and 2 Scheol insignias and 2M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	},
+	{
+		"item": {
+			"lowId": 214722,
+			"highId": 214722
+		},
+		"sources": [
+			{
+				"type": "other",
+				"text": "The IPS representatives in Jobe City sell it for 2 Elysium and 2 Scheol insignias and 2M credits, see <cmd>recipe 56</cmd>."
+			}
+		]
+	}
+]

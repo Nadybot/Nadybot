@@ -1,0 +1,49 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Overtuned Very Light Tank Armor",
+	"partOf": 80,
+	"items": {
+		"displacer": {
+			"lowId": 144784,
+			"highId": 149818,
+			"minQl": 1,
+			"maxQl": 24
+		},
+		"armor": {
+			"lowId": 85480,
+			"highId": 28738,
+			"minQl": 1,
+			"maxQl": 199
+		},
+		"overtuned": {
+			"lowId": 161856,
+			"highId": 161857,
+			"minQl": 1,
+			"maxQl": 199
+		}
+	},
+	"steps": [
+		{
+			"result": {
+				"item": "overtuned"
+			},
+			"ways": [
+				{
+					"source": {
+						"item": "displacer",
+						"consumed": false
+					},
+					"target": {
+						"item": "armor",
+						"consumed": true
+					},
+					"skills": [
+						{
+							"skillId": 157
+						}
+					]
+				}
+			]
+		}
+	]
+}
