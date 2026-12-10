@@ -4,601 +4,253 @@
 	"author": "Kapacuk (RK2)",
 	"partOf": 778,
 	"items": {
-		"inert": {
-			"lowId": 292507,
-			"highId": 292507,
-			"ql": 1
-		},
-		"m73": {
-			"lowId": 292509,
-			"highId": 292509,
-			"ql": 1
-		},
-		"phi": {
-			"lowId": 292508,
-			"highId": 292508,
-			"ql": 1
-		},
-		"f9": {
-			"lowId": 292510,
-			"highId": 292510,
-			"ql": 1
-		},
-		"red": {
-			"lowId": 292514,
-			"highId": 292514,
-			"ql": 1
-		},
-		"blue": {
-			"lowId": 292515,
-			"highId": 292515,
-			"ql": 1
-		},
-		"green": {
-			"lowId": 292516,
-			"highId": 292516,
-			"ql": 1
-		},
-		"converter": {
-			"lowId": 292517,
-			"highId": 292517,
-			"ql": 1
-		},
-		"sup-m73": {
-			"lowId": 292512,
-			"highId": 292512,
-			"ql": 1
-		},
-		"sup-phi": {
-			"lowId": 292511,
-			"highId": 292511,
-			"ql": 1
-		},
-		"sup-f9": {
-			"lowId": 292513,
-			"highId": 292513,
-			"ql": 1
-		},
-		"fatou-pattern": {
-			"lowId": 292518,
-			"highId": 292518,
-			"ql": 1
-		},
-		"mandelbrot-pattern": {
-			"lowId": 292519,
-			"highId": 292519,
-			"ql": 1
-		},
-		"collatz-pattern": {
-			"lowId": 292520,
-			"highId": 292520,
-			"ql": 1
-		},
-		"fatou-device": {
-			"lowId": 292521,
-			"highId": 292521,
-			"ql": 1
-		},
-		"mandelbrot-device": {
-			"lowId": 292522,
-			"highId": 292522,
-			"ql": 1
-		},
-		"collatz-device": {
-			"lowId": 292523,
-			"highId": 292523,
-			"ql": 1
-		},
-		"alloy": {
-			"lowId": 292532,
-			"highId": 292532,
-			"ql": 1
-		},
-		"dacite": {
-			"lowId": 292533,
-			"highId": 292533,
-			"ql": 1
-		},
-		"ferrous": {
-			"lowId": 292534,
-			"highId": 292534,
-			"ql": 1
-		},
-		"graphene": {
-			"lowId": 292529,
-			"highId": 292529,
-			"ql": 1
-		},
-		"metamaterial": {
-			"lowId": 292530,
-			"highId": 292530,
-			"ql": 1
-		},
-		"novictum": {
-			"lowId": 292531,
-			"highId": 292531,
-			"ql": 1
-		},
-		"weave": {
-			"lowId": 292527,
-			"highId": 292527,
-			"ql": 1
-		},
-		"silane": {
-			"lowId": 292524,
-			"highId": 292524,
-			"ql": 1
-		},
-		"nitrate": {
-			"lowId": 292525,
-			"highId": 292525,
-			"ql": 1
-		},
-		"catalyst": {
-			"lowId": 292526,
-			"highId": 292526,
-			"ql": 1
-		},
-		"media": {
-			"lowId": 292528,
-			"highId": 292528,
-			"ql": 1
-		},
-		"empty": {
-			"lowId": 292538,
-			"highId": 292538,
-			"ql": 1
-		},
-		"one": {
-			"lowId": 292539,
-			"highId": 292539,
-			"ql": 1
-		},
-		"two": {
-			"lowId": 292540,
-			"highId": 292540,
-			"ql": 1
-		},
-		"three": {
-			"lowId": 292541,
-			"highId": 292541,
-			"ql": 1
-		},
-		"four": {
-			"lowId": 292542,
-			"highId": 292542,
-			"ql": 1
-		},
-		"filled": {
-			"lowId": 292543,
-			"highId": 292543,
-			"ql": 1
-		},
-		"fatou-plate": {
-			"lowId": 292535,
-			"highId": 292535,
-			"ql": 1
-		},
-		"mandelbrot-plate": {
-			"lowId": 292536,
-			"highId": 292536,
-			"ql": 1
-		},
-		"collatz-plate": {
-			"lowId": 292537,
-			"highId": 292537,
-			"ql": 1
-		},
-		"inactive": {
-			"lowId": 293643,
-			"highId": 293643,
-			"ql": 1
-		},
-		"fatou": {
-			"lowId": 293641,
-			"highId": 293641,
-			"ql": 1
-		},
-		"mandelbrot": {
-			"lowId": 293642,
-			"highId": 293642,
-			"ql": 1
-		},
-		"collatz": {
-			"lowId": 291932,
-			"highId": 291932,
-			"ql": 1
-		}
+		"inert": { "lowId": 292507, "highId": 292507, "ql": 1 },
+		"m73": { "lowId": 292509, "highId": 292509, "ql": 1 },
+		"phi": { "lowId": 292508, "highId": 292508, "ql": 1 },
+		"f9": { "lowId": 292510, "highId": 292510, "ql": 1 },
+		"red": { "lowId": 292514, "highId": 292514, "ql": 1 },
+		"blue": { "lowId": 292515, "highId": 292515, "ql": 1 },
+		"green": { "lowId": 292516, "highId": 292516, "ql": 1 },
+		"converter": { "lowId": 292517, "highId": 292517, "ql": 1 },
+		"sup-m73": { "lowId": 292512, "highId": 292512, "ql": 1 },
+		"sup-phi": { "lowId": 292511, "highId": 292511, "ql": 1 },
+		"sup-f9": { "lowId": 292513, "highId": 292513, "ql": 1 },
+		"fatou-pattern": { "lowId": 292518, "highId": 292518, "ql": 1 },
+		"mandelbrot-pattern": { "lowId": 292519, "highId": 292519, "ql": 1 },
+		"collatz-pattern": { "lowId": 292520, "highId": 292520, "ql": 1 },
+		"fatou-device": { "lowId": 292521, "highId": 292521, "ql": 1 },
+		"mandelbrot-device": { "lowId": 292522, "highId": 292522, "ql": 1 },
+		"collatz-device": { "lowId": 292523, "highId": 292523, "ql": 1 },
+		"alloy": { "lowId": 292532, "highId": 292532, "ql": 1 },
+		"dacite": { "lowId": 292533, "highId": 292533, "ql": 1 },
+		"ferrous": { "lowId": 292534, "highId": 292534, "ql": 1 },
+		"graphene": { "lowId": 292529, "highId": 292529, "ql": 1 },
+		"metamaterial": { "lowId": 292530, "highId": 292530, "ql": 1 },
+		"novictum": { "lowId": 292531, "highId": 292531, "ql": 1 },
+		"weave": { "lowId": 292527, "highId": 292527, "ql": 1 },
+		"silane": { "lowId": 292524, "highId": 292524, "ql": 1 },
+		"nitrate": { "lowId": 292525, "highId": 292525, "ql": 1 },
+		"catalyst": { "lowId": 292526, "highId": 292526, "ql": 1 },
+		"media": { "lowId": 292528, "highId": 292528, "ql": 1 },
+		"empty": { "lowId": 292538, "highId": 292538, "ql": 1 },
+		"one": { "lowId": 292539, "highId": 292539, "ql": 1 },
+		"two": { "lowId": 292540, "highId": 292540, "ql": 1 },
+		"three": { "lowId": 292541, "highId": 292541, "ql": 1 },
+		"four": { "lowId": 292542, "highId": 292542, "ql": 1 },
+		"filled": { "lowId": 292543, "highId": 292543, "ql": 1 },
+		"fatou-plate": { "lowId": 292535, "highId": 292535, "ql": 1 },
+		"mandelbrot-plate": { "lowId": 292536, "highId": 292536, "ql": 1 },
+		"collatz-plate": { "lowId": 292537, "highId": 292537, "ql": 1 },
+		"inactive": { "lowId": 293643, "highId": 293643, "ql": 1 },
+		"fatou": { "lowId": 293641, "highId": 293641, "ql": 1 },
+		"mandelbrot": { "lowId": 293642, "highId": 293642, "ql": 1 },
+		"collatz": { "lowId": 291932, "highId": 291932, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "sup-m73"
-			},
+			"result": { "item": "sup-m73" },
 			"ways": [
 				{
-					"source": {
-						"item": "inert",
-						"consumed": true
-					},
-					"target": {
-						"item": "m73",
-						"consumed": true
-					}
+					"source": { "item": "inert", "consumed": true },
+					"target": { "item": "m73", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "fatou-pattern"
-			},
+			"result": { "item": "fatou-pattern" },
 			"ways": [
 				{
-					"source": {
-						"item": "sup-m73",
-						"consumed": true
-					},
-					"target": {
-						"item": "red",
-						"consumed": true
-					}
+					"source": { "item": "sup-m73", "consumed": true },
+					"target": { "item": "red", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "fatou-device"
-			},
+			"result": { "item": "fatou-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "fatou-pattern",
-						"consumed": true
-					},
-					"target": {
-						"item": "converter",
-						"consumed": true
-					}
+					"source": { "item": "fatou-pattern", "consumed": true },
+					"target": { "item": "converter", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sup-phi"
-			},
+			"result": { "item": "sup-phi" },
 			"ways": [
 				{
-					"source": {
-						"item": "inert",
-						"consumed": true
-					},
-					"target": {
-						"item": "phi",
-						"consumed": true
-					}
+					"source": { "item": "inert", "consumed": true },
+					"target": { "item": "phi", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "mandelbrot-pattern"
-			},
+			"result": { "item": "mandelbrot-pattern" },
 			"ways": [
 				{
-					"source": {
-						"item": "sup-phi",
-						"consumed": true
-					},
-					"target": {
-						"item": "blue",
-						"consumed": true
-					}
+					"source": { "item": "sup-phi", "consumed": true },
+					"target": { "item": "blue", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "mandelbrot-device"
-			},
+			"result": { "item": "mandelbrot-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "mandelbrot-pattern",
-						"consumed": true
-					},
-					"target": {
-						"item": "converter",
-						"consumed": true
-					}
+					"source": { "item": "mandelbrot-pattern", "consumed": true },
+					"target": { "item": "converter", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sup-f9"
-			},
+			"result": { "item": "sup-f9" },
 			"ways": [
 				{
-					"source": {
-						"item": "inert",
-						"consumed": true
-					},
-					"target": {
-						"item": "f9",
-						"consumed": true
-					}
+					"source": { "item": "inert", "consumed": true },
+					"target": { "item": "f9", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "collatz-pattern"
-			},
+			"result": { "item": "collatz-pattern" },
 			"ways": [
 				{
-					"source": {
-						"item": "sup-f9",
-						"consumed": true
-					},
-					"target": {
-						"item": "green",
-						"consumed": true
-					}
+					"source": { "item": "sup-f9", "consumed": true },
+					"target": { "item": "green", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "collatz-device"
-			},
+			"result": { "item": "collatz-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "collatz-pattern",
-						"consumed": true
-					},
-					"target": {
-						"item": "converter",
-						"consumed": true
-					}
+					"source": { "item": "collatz-pattern", "consumed": true },
+					"target": { "item": "converter", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ferrous"
-			},
+			"result": { "item": "ferrous" },
 			"ways": [
 				{
-					"source": {
-						"item": "alloy",
-						"consumed": true
-					},
-					"target": {
-						"item": "dacite",
-						"consumed": true
-					}
+					"source": { "item": "alloy", "consumed": true },
+					"target": { "item": "dacite", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "novictum"
-			},
+			"result": { "item": "novictum" },
 			"ways": [
 				{
-					"source": {
-						"item": "graphene",
-						"consumed": true
-					},
-					"target": {
-						"item": "metamaterial",
-						"consumed": true
-					}
+					"source": { "item": "graphene", "consumed": true },
+					"target": { "item": "metamaterial", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "weave"
-			},
+			"result": { "item": "weave" },
 			"ways": [
 				{
-					"source": {
-						"item": "ferrous",
-						"consumed": true
-					},
-					"target": {
-						"item": "novictum",
-						"consumed": true
-					}
+					"source": { "item": "ferrous", "consumed": true },
+					"target": { "item": "novictum", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "one"
-			},
+			"result": { "item": "one" },
 			"ways": [
 				{
-					"source": {
-						"item": "silane",
-						"consumed": true
-					},
-					"target": {
-						"item": "empty",
-						"consumed": true
-					}
+					"source": { "item": "silane", "consumed": true },
+					"target": { "item": "empty", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "two"
-			},
+			"result": { "item": "two" },
 			"ways": [
 				{
-					"source": {
-						"item": "nitrate",
-						"consumed": true
-					},
-					"target": {
-						"item": "one",
-						"consumed": true
-					}
+					"source": { "item": "nitrate", "consumed": true },
+					"target": { "item": "one", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "three"
-			},
+			"result": { "item": "three" },
 			"ways": [
 				{
-					"source": {
-						"item": "catalyst",
-						"consumed": true
-					},
-					"target": {
-						"item": "two",
-						"consumed": true
-					}
+					"source": { "item": "catalyst", "consumed": true },
+					"target": { "item": "two", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "four"
-			},
+			"result": { "item": "four" },
 			"ways": [
 				{
-					"source": {
-						"item": "weave",
-						"consumed": true
-					},
-					"target": {
-						"item": "three",
-						"consumed": true
-					}
+					"source": { "item": "weave", "consumed": true },
+					"target": { "item": "three", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "filled"
-			},
+			"result": { "item": "filled" },
 			"ways": [
 				{
-					"source": {
-						"item": "media",
-						"consumed": true
-					},
-					"target": {
-						"item": "four",
-						"consumed": true
-					}
+					"source": { "item": "media", "consumed": true },
+					"target": { "item": "four", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "fatou-plate"
-			},
+			"result": { "item": "fatou-plate" },
 			"ways": [
 				{
-					"source": {
-						"item": "fatou-device",
-						"consumed": true
-					},
-					"target": {
-						"item": "filled",
-						"consumed": true
-					}
+					"source": { "item": "fatou-device", "consumed": true },
+					"target": { "item": "filled", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "mandelbrot-plate"
-			},
+			"result": { "item": "mandelbrot-plate" },
 			"ways": [
 				{
-					"source": {
-						"item": "mandelbrot-device",
-						"consumed": true
-					},
-					"target": {
-						"item": "filled",
-						"consumed": true
-					}
+					"source": { "item": "mandelbrot-device", "consumed": true },
+					"target": { "item": "filled", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "collatz-plate"
-			},
+			"result": { "item": "collatz-plate" },
 			"ways": [
 				{
-					"source": {
-						"item": "collatz-device",
-						"consumed": true
-					},
-					"target": {
-						"item": "filled",
-						"consumed": true
-					}
+					"source": { "item": "collatz-device", "consumed": true },
+					"target": { "item": "filled", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "fatou"
-			},
+			"result": { "item": "fatou" },
 			"ways": [
 				{
-					"source": {
-						"item": "inactive",
-						"consumed": true
-					},
-					"target": {
-						"item": "fatou-plate",
-						"consumed": true
-					}
+					"source": { "item": "inactive", "consumed": true },
+					"target": { "item": "fatou-plate", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "mandelbrot"
-			},
+			"result": { "item": "mandelbrot" },
 			"ways": [
 				{
-					"source": {
-						"item": "fatou",
-						"consumed": true
-					},
-					"target": {
-						"item": "mandelbrot-plate",
-						"consumed": true
-					}
+					"source": { "item": "fatou", "consumed": true },
+					"target": { "item": "mandelbrot-plate", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "collatz"
-			},
+			"result": { "item": "collatz" },
 			"ways": [
 				{
-					"source": {
-						"item": "mandelbrot",
-						"consumed": true
-					},
-					"target": {
-						"item": "collatz-plate",
-						"consumed": true
-					}
+					"source": { "item": "mandelbrot", "consumed": true },
+					"target": { "item": "collatz-plate", "consumed": true }
 				}
 			]
 		}

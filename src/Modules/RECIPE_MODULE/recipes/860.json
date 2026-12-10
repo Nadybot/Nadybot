@@ -3,42 +3,19 @@
 	"name": "Kyr'Ozch Axe - Type 240",
 	"partOf": 6,
 	"items": {
-		"bio-material": {
-			"lowId": 247677,
-			"highId": 247678,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"weapon": {
-			"lowId": 254688,
-			"highId": 254688,
-			"ql": 300
-		},
-		"upgraded": {
-			"lowId": 254695,
-			"highId": 254695,
-			"ql": 300
-		}
+		"bio-material": { "lowId": 247677, "highId": 247678, "minQl": 1, "maxQl": 300 },
+		"weapon": { "lowId": 254688, "highId": 254688, "ql": 300 },
+		"upgraded": { "lowId": 254695, "highId": 254695, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "upgraded"
-			},
+			"result": { "item": "upgraded" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio-material",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon",
-						"consumed": true
-					},
+					"source": { "item": "bio-material", "consumed": true },
+					"target": { "item": "weapon", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]

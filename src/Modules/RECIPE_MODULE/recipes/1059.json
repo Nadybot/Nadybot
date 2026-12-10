@@ -3,76 +3,33 @@
 	"name": "Summer FA SMP",
 	"partOf": 105,
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"receptacle": {
-			"lowId": 157449,
-			"highId": 157450,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"unfinished": {
-			"lowId": 157452,
-			"highId": 157452,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"part": {
-			"lowId": 137295,
-			"highId": 137296,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"weapon": {
-			"lowId": 157292,
-			"highId": 157292,
-			"ql": 200
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"receptacle": { "lowId": 157449, "highId": 157450, "minQl": 1, "maxQl": 200 },
+		"unfinished": { "lowId": 157451, "highId": 157452, "minQl": 1, "maxQl": 200 },
+		"part": { "lowId": 137295, "highId": 137296, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 157292, "highId": 157292, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "unfinished"
-			},
+			"result": { "item": "unfinished" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "receptacle",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "receptacle", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "weapon"
-			},
+			"result": { "item": "weapon" },
 			"ways": [
 				{
-					"source": {
-						"item": "unfinished",
-						"consumed": true
-					},
-					"target": {
-						"item": "part",
-						"consumed": true
-					},
+					"source": { "item": "unfinished", "consumed": true },
+					"target": { "item": "part", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]

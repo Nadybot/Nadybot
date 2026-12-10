@@ -3,64 +3,28 @@
 	"name": "Leather Vest",
 	"partOf": 586,
 	"items": {
-		"factory": {
-			"lowId": 248306,
-			"highId": 248306,
-			"ql": 1
-		},
-		"intestines": {
-			"lowId": 248333,
-			"highId": 248333,
-			"ql": 1
-		},
-		"bowstring": {
-			"lowId": 248332,
-			"highId": 248332,
-			"ql": 1
-		},
-		"hide": {
-			"lowId": 248325,
-			"highId": 248325,
-			"ql": 1
-		},
-		"vest": {
-			"lowId": 248373,
-			"highId": 248373,
-			"ql": 1
-		}
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"intestines": { "lowId": 248333, "highId": 248333, "ql": 1 },
+		"bowstring": { "lowId": 248332, "highId": 248332, "ql": 1 },
+		"hide": { "lowId": 248325, "highId": 248325, "ql": 1 },
+		"vest": { "lowId": 248373, "highId": 248373, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "bowstring"
-			},
+			"result": { "item": "bowstring" },
 			"ways": [
 				{
-					"source": {
-						"item": "factory",
-						"consumed": true
-					},
-					"target": {
-						"item": "intestines",
-						"consumed": true
-					}
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "intestines", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "vest"
-			},
+			"result": { "item": "vest" },
 			"ways": [
 				{
-					"source": {
-						"item": "bowstring",
-						"consumed": true
-					},
-					"target": {
-						"item": "hide",
-						"consumed": true
-					}
+					"source": { "item": "bowstring", "consumed": true },
+					"target": { "item": "hide", "consumed": true }
 				}
 			]
 		}

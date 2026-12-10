@@ -3,48 +3,19 @@
 	"name": "Liquid Silver",
 	"partOf": 777,
 	"items": {
-		"ingot": {
-			"lowId": 150914,
-			"highId": 150912,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"furnace": {
-			"lowId": 150930,
-			"highId": 150930,
-			"ql": 10
-		},
-		"liquid": {
-			"lowId": 150913,
-			"highId": 150915,
-			"minQl": 1,
-			"maxQl": 250
-		}
+		"ingot": { "lowId": 150914, "highId": 150912, "minQl": 1, "maxQl": 250 },
+		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
+		"liquid": { "lowId": 150913, "highId": 150915, "minQl": 1, "maxQl": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "liquid",
-				"ql": {
-					"sameAs": "source"
-				}
-			},
+			"result": { "item": "liquid", "ql": { "sameAs": "source" } },
 			"ways": [
 				{
-					"source": {
-						"item": "ingot",
-						"consumed": true
-					},
-					"target": {
-						"item": "furnace",
-						"consumed": false
-					},
+					"source": { "item": "ingot", "consumed": true },
+					"target": { "item": "furnace", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3, "of": "source" }
 					]
 				}
 			]

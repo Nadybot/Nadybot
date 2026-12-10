@@ -1,0 +1,205 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Quality Subturbine",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137205, "highId": 137206, "minQl": 101, "maxQl": 120 },
+		"lock-and-stock": { "lowId": 137255, "highId": 137256, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 137493, "highId": 137494, "minQl": 101, "maxQl": 120 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 137771, "highId": 137772, "minQl": 101, "maxQl": 120 },
+		"notum-enriched-nano-paste-4x-layer": { "lowId": 137307, "highId": 137308, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 137773, "highId": 137774, "minQl": 101, "maxQl": 120 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 137775, "highId": 137776, "minQl": 101, "maxQl": 120 },
+		"step6": { "lowId": 137777, "highId": 137778, "minQl": 101, "maxQl": 120 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 137779, "highId": 137780, "minQl": 101, "maxQl": 120 },
+		"hyper-carbo-ceramic-cooling-system": { "lowId": 137267, "highId": 137268, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 137781, "highId": 137782, "minQl": 101, "maxQl": 120 },
+		"gyro-stabilizing-unit": { "lowId": 137295, "highId": 137296, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 137783, "highId": 137784, "minQl": 101, "maxQl": 120 },
+		"triple-pulse-enabler": { "lowId": 137297, "highId": 137298, "minQl": 1, "maxQl": 200 },
+		"step10": { "lowId": 137785, "highId": 137786, "minQl": 101, "maxQl": 120 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step11": { "lowId": 137787, "highId": 137788, "minQl": 101, "maxQl": 120 },
+		"step12": { "lowId": 137789, "highId": 137790, "minQl": 101, "maxQl": 120 },
+		"explosion-propulsion-containment-chamber": { "lowId": 137241, "highId": 137242, "minQl": 1, "maxQl": 200 },
+		"step13": { "lowId": 137791, "highId": 137792, "minQl": 101, "maxQl": 120 },
+		"self-cleaning-ko-cr-device": { "lowId": 137279, "highId": 137280, "minQl": 1, "maxQl": 200 },
+		"step14": { "lowId": 137793, "highId": 137794, "minQl": 101, "maxQl": 120 },
+		"short-composite-barrel": { "lowId": 137233, "highId": 137234, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121789, "highId": 121790, "minQl": 101, "maxQl": 120 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "lock-and-stock", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-4x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "hyper-carbo-ceramic-cooling-system", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "gyro-stabilizing-unit", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "triple-pulse-enabler", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step11", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step12", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step11", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step13", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "explosion-propulsion-containment-chamber", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step12", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step14", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "self-cleaning-ko-cr-device", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step13", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "short-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step14", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"137795\" ql=\"1\">Quality Subturbine Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

@@ -2,37 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "The Pioneer Backpack (Modified Version)",
 	"items": {
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"backpack": {
-			"lowId": 152039,
-			"highId": 152039,
-			"ql": 1
-		},
-		"modified": {
-			"lowId": 156831,
-			"highId": 156831,
-			"ql": 1
-		}
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"backpack": { "lowId": 152039, "highId": 152039, "ql": 1 },
+		"modified": { "lowId": 156831, "highId": 156831, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "modified"
-			},
+			"result": { "item": "modified" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "backpack",
-						"consumed": true
-					}
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "backpack", "consumed": true }
 				}
 			]
 		}

@@ -3,52 +3,22 @@
 	"name": "Lust of the Xan",
 	"partOf": 755,
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"xan": {
-			"lowId": 280728,
-			"highId": 280728,
-			"ql": 300
-		},
-		"lord-of-lust": {
-			"lowId": 244914,
-			"highId": 244914,
-			"ql": 300
-		},
-		"lady-of-lust": {
-			"lowId": 244913,
-			"highId": 244913,
-			"ql": 299
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"xan": { "lowId": 280728, "highId": 280728, "ql": 300 },
+		"lord-of-lust": { "lowId": 244914, "highId": 244914, "ql": 300 },
+		"lady-of-lust": { "lowId": 244913, "highId": 244913, "ql": 299 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "xan"
-			},
+			"result": { "item": "xan" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lord-of-lust",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lord-of-lust", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lady-of-lust",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lady-of-lust", "consumed": true }
 				}
 			]
 		}

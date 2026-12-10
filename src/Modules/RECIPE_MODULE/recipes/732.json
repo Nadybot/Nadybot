@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Alien Playfield Loot Tradeskills",
+	"notes": "These processes use parts that drop in the alien playfields: the Energy Redistribution Unit, Visible Light Remodulation Device, Dynamic Gas Redistribution Valves, Action Probability Estimator, Notum Amplification Coil, Inertial Adjustment Processing Unit and the Hacker ICE-Breaker Source."
+}

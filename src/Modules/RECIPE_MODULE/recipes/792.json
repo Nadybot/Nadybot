@@ -4,64 +4,28 @@
 	"author": "Illork",
 	"partOf": 782,
 	"items": {
-		"portable-notum-infusion-device": {
-			"lowId": 302932,
-			"highId": 302932,
-			"ql": 300
-		},
-		"inert-sigil-of-machiavelli": {
-			"lowId": 302928,
-			"highId": 302928,
-			"ql": 300
-		},
-		"charged-sigil-of-machiavelli": {
-			"lowId": 302929,
-			"highId": 302929,
-			"ql": 300
-		},
-		"shoulderplates-of-sabotage": {
-			"lowId": 244713,
-			"highId": 244713,
-			"ql": 300
-		},
-		"awakened-shoulderplates-of-sabotage": {
-			"lowId": 302725,
-			"highId": 302725,
-			"ql": 300
-		}
+		"portable-notum-infusion-device": { "lowId": 302932, "highId": 302932, "ql": 300 },
+		"inert-sigil-of-machiavelli": { "lowId": 302928, "highId": 302928, "ql": 300 },
+		"charged-sigil-of-machiavelli": { "lowId": 302929, "highId": 302929, "ql": 300 },
+		"shoulderplates-of-sabotage": { "lowId": 244713, "highId": 244713, "ql": 300 },
+		"awakened-shoulderplates-of-sabotage": { "lowId": 302725, "highId": 302725, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "charged-sigil-of-machiavelli"
-			},
+			"result": { "item": "charged-sigil-of-machiavelli" },
 			"ways": [
 				{
-					"source": {
-						"item": "portable-notum-infusion-device",
-						"consumed": false
-					},
-					"target": {
-						"item": "inert-sigil-of-machiavelli",
-						"consumed": true
-					}
+					"source": { "item": "portable-notum-infusion-device", "consumed": false },
+					"target": { "item": "inert-sigil-of-machiavelli", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "awakened-shoulderplates-of-sabotage"
-			},
+			"result": { "item": "awakened-shoulderplates-of-sabotage" },
 			"ways": [
 				{
-					"source": {
-						"item": "charged-sigil-of-machiavelli",
-						"consumed": true
-					},
-					"target": {
-						"item": "shoulderplates-of-sabotage",
-						"consumed": true
-					}
+					"source": { "item": "charged-sigil-of-machiavelli", "consumed": true },
+					"target": { "item": "shoulderplates-of-sabotage", "consumed": true }
 				}
 			]
 		}

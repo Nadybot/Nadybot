@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Agent Gloves",
 	"partOf": 1209,
 	"items": {
-		"bio": {
-			"lowId": 265331,
-			"highId": 265332,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264293,
-			"highId": 264294,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264291,
-			"highId": 264292,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264289,
-			"highId": 264290,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265331, "highId": 265332, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264293, "highId": 264294, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264291, "highId": 264292, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264289, "highId": 264290, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

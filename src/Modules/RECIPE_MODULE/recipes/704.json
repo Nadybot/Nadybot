@@ -2,46 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Repairing Nano Crystals",
 	"items": {
-		"interface": {
-			"lowId": 161699,
-			"highId": 161699,
-			"ql": 1
-		},
-		"dirty": {
-			"lowId": 221987,
-			"highId": 221987,
-			"ql": 113
-		},
-		"crystal": {
-			"lowId": 46421,
-			"highId": 46421,
-			"ql": 113
-		}
+		"interface": { "lowId": 161699, "highId": 161699, "ql": 1 },
+		"dirty": { "lowId": 221987, "highId": 221987, "ql": 113 },
+		"crystal": { "lowId": 46421, "highId": 46421, "ql": 113 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "crystal",
-				"ql": {
-					"sameAs": "target"
-				}
-			},
+			"result": { "item": "crystal", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "interface",
-						"consumed": false
-					},
-					"target": {
-						"item": "dirty",
-						"consumed": true
-					},
+					"source": { "item": "interface", "consumed": false },
+					"target": { "item": "dirty", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160,
-							"factor": 7,
-							"of": "target"
-						}
+						{ "skillId": 160, "factor": 7, "of": "target" }
 					]
 				}
 			]

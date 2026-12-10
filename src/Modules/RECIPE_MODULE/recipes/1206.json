@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Trader Helmet",
 	"partOf": 1202,
 	"items": {
-		"bio": {
-			"lowId": 265335,
-			"highId": 265336,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264251,
-			"highId": 264252,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264249,
-			"highId": 264250,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264247,
-			"highId": 264248,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265335, "highId": 265336, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264251, "highId": 264252, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264249, "highId": 264250, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264247, "highId": 264248, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

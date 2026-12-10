@@ -2,1380 +2,236 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Jobe Armor Tier 3",
 	"items": {
-		"faithful-adventurer-body-armor": {
-			"lowId": 218626,
-			"highId": 218627,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-adventurer-boots": {
-			"lowId": 218633,
-			"highId": 218634,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-adventurer-gloves": {
-			"lowId": 218612,
-			"highId": 218613,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-adventurer-helmet": {
-			"lowId": 218610,
-			"highId": 218611,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-adventurer-pants": {
-			"lowId": 218635,
-			"highId": 218636,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-adventurer-shoulder-cover": {
-			"lowId": 218608,
-			"highId": 218609,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-adventurer-sleeves": {
-			"lowId": 218624,
-			"highId": 218625,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-adventurer-support-system": {
-			"lowId": 218606,
-			"highId": 218607,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-body-armor": {
-			"lowId": 218516,
-			"highId": 218517,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-boots": {
-			"lowId": 218514,
-			"highId": 218515,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-gloves": {
-			"lowId": 218520,
-			"highId": 218521,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-helmet": {
-			"lowId": 218522,
-			"highId": 218523,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-manteau": {
-			"lowId": 218529,
-			"highId": 218530,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-pants": {
-			"lowId": 218489,
-			"highId": 218490,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-shoulderpad": {
-			"lowId": 218525,
-			"highId": 218526,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-agent-sleeves": {
-			"lowId": 218518,
-			"highId": 218519,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-boots": {
-			"lowId": 218947,
-			"highId": 218948,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-cloak": {
-			"lowId": 218969,
-			"highId": 218970,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-gloves": {
-			"lowId": 218963,
-			"highId": 218964,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-headgear": {
-			"lowId": 218965,
-			"highId": 218966,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-pants": {
-			"lowId": 218945,
-			"highId": 218946,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-shoulderpad": {
-			"lowId": 218967,
-			"highId": 218968,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-sleeves": {
-			"lowId": 218959,
-			"highId": 218960,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-bureaucrat-vest": {
-			"lowId": 218949,
-			"highId": 218950,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-body": {
-			"lowId": 217720,
-			"highId": 217721,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-boots": {
-			"lowId": 217722,
-			"highId": 217723,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-gloves": {
-			"lowId": 217716,
-			"highId": 217717,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-helmet": {
-			"lowId": 217714,
-			"highId": 217715,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-life-support": {
-			"lowId": 217710,
-			"highId": 217711,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-pants": {
-			"lowId": 217724,
-			"highId": 217725,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-shoulderpad": {
-			"lowId": 217712,
-			"highId": 217713,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-doctor-sleeves": {
-			"lowId": 217718,
-			"highId": 217719,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-boots": {
-			"lowId": 220239,
-			"highId": 220240,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-breastplate": {
-			"lowId": 220243,
-			"highId": 220244,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-gauntlets": {
-			"lowId": 220251,
-			"highId": 220252,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-helmet": {
-			"lowId": 220255,
-			"highId": 220256,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-mantle": {
-			"lowId": 220263,
-			"highId": 220264,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-pants": {
-			"lowId": 220237,
-			"highId": 220238,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-shoulderplate": {
-			"lowId": 220259,
-			"highId": 220260,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-enforcer-sleeves": {
-			"lowId": 220247,
-			"highId": 220248,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-body": {
-			"lowId": 218210,
-			"highId": 218211,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-boots": {
-			"lowId": 218208,
-			"highId": 218209,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-gloves": {
-			"lowId": 218214,
-			"highId": 218215,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-helmet": {
-			"lowId": 218216,
-			"highId": 218217,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-helper": {
-			"lowId": 218220,
-			"highId": 218221,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-pants": {
-			"lowId": 218206,
-			"highId": 218207,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-shoulderpad": {
-			"lowId": 218218,
-			"highId": 218219,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-engineer-sleeves": {
-			"lowId": 218212,
-			"highId": 218213,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-body-armor": {
-			"lowId": 218270,
-			"highId": 218271,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-boots": {
-			"lowId": 218272,
-			"highId": 218273,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-gloves": {
-			"lowId": 218266,
-			"highId": 218267,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-helmet": {
-			"lowId": 218264,
-			"highId": 218265,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-manteau": {
-			"lowId": 218260,
-			"highId": 218261,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-pants": {
-			"lowId": 218274,
-			"highId": 218275,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-shoulderpad": {
-			"lowId": 218262,
-			"highId": 218263,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-fixer-sleeves": {
-			"lowId": 218268,
-			"highId": 218269,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-barbute": {
-			"lowId": 216663,
-			"highId": 216664,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-cuirass": {
-			"lowId": 216669,
-			"highId": 216670,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-gauntlets": {
-			"lowId": 216665,
-			"highId": 216666,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-greaves": {
-			"lowId": 216673,
-			"highId": 216674,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-pauldron": {
-			"lowId": 216661,
-			"highId": 216662,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-sabatons": {
-			"lowId": 216671,
-			"highId": 216672,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-support-system": {
-			"lowId": 216659,
-			"highId": 216660,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-keeper-vambrace": {
-			"lowId": 216667,
-			"highId": 216668,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-body-armor": {
-			"lowId": 214812,
-			"highId": 214813,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-boots": {
-			"lowId": 214810,
-			"highId": 214811,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-cuirass": {
-			"lowId": 214822,
-			"highId": 214823,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-gloves": {
-			"lowId": 214816,
-			"highId": 214817,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-helmet": {
-			"lowId": 214818,
-			"highId": 214819,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-pants": {
-			"lowId": 214808,
-			"highId": 214809,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-shoulderpads": {
-			"lowId": 214820,
-			"highId": 214821,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-martial-artist-sleeves": {
-			"lowId": 214814,
-			"highId": 214815,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-body-armor": {
-			"lowId": 221462,
-			"highId": 221463,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-boots": {
-			"lowId": 221456,
-			"highId": 221457,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-gloves": {
-			"lowId": 221471,
-			"highId": 221472,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-headgear": {
-			"lowId": 221477,
-			"highId": 221478,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-pants": {
-			"lowId": 221451,
-			"highId": 221453,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-shoulder-cover": {
-			"lowId": 221483,
-			"highId": 221484,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-sleeves": {
-			"lowId": 221467,
-			"highId": 221469,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-metaphysicist-wings": {
-			"lowId": 221486,
-			"highId": 221487,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-body-armor": {
-			"lowId": 222762,
-			"highId": 222763,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-boots": {
-			"lowId": 222766,
-			"highId": 222767,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-cloak": {
-			"lowId": 222746,
-			"highId": 222747,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-gloves": {
-			"lowId": 222754,
-			"highId": 222755,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-helmet": {
-			"lowId": 222750,
-			"highId": 222751,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-pants": {
-			"lowId": 222770,
-			"highId": 222771,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-shoulderpad": {
-			"lowId": 222748,
-			"highId": 222749,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-nano-technician-sleeves": {
-			"lowId": 222758,
-			"highId": 222759,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-arm-tattoos": {
-			"lowId": 216683,
-			"highId": 216684,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-body-wraps": {
-			"lowId": 216685,
-			"highId": 216686,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-foot-covers": {
-			"lowId": 216687,
-			"highId": 216688,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-hand-wraps": {
-			"lowId": 216681,
-			"highId": 216682,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-headgear": {
-			"lowId": 216679,
-			"highId": 216680,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-leg-covers": {
-			"lowId": 216689,
-			"highId": 216690,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-shoulder-tattoos": {
-			"lowId": 216677,
-			"highId": 216678,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-shade-support-system": {
-			"lowId": 216675,
-			"highId": 216676,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-body-armor": {
-			"lowId": 214828,
-			"highId": 214829,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-boots": {
-			"lowId": 214826,
-			"highId": 214827,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-cuirass": {
-			"lowId": 214838,
-			"highId": 214839,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-gloves": {
-			"lowId": 214832,
-			"highId": 214833,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-helmet": {
-			"lowId": 214834,
-			"highId": 214835,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-pants": {
-			"lowId": 214824,
-			"highId": 214825,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-shoulderplate": {
-			"lowId": 214836,
-			"highId": 214837,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-soldier-sleeves": {
-			"lowId": 214830,
-			"highId": 214831,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-body-armor": {
-			"lowId": 218860,
-			"highId": 218861,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-boots": {
-			"lowId": 218858,
-			"highId": 218859,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-gloves": {
-			"lowId": 218864,
-			"highId": 218865,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-helmet": {
-			"lowId": 218866,
-			"highId": 218867,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-pants": {
-			"lowId": 218820,
-			"highId": 218821,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-shoulderpad": {
-			"lowId": 218868,
-			"highId": 218869,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-sleeves": {
-			"lowId": 218862,
-			"highId": 218863,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"faithful-trader-survival-gear": {
-			"lowId": 218870,
-			"highId": 218871,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-body-armor": {
-			"lowId": 218587,
-			"highId": 218588,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-boots": {
-			"lowId": 218589,
-			"highId": 218590,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-gloves": {
-			"lowId": 218583,
-			"highId": 218584,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-helmet": {
-			"lowId": 218581,
-			"highId": 218582,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-pants": {
-			"lowId": 218591,
-			"highId": 218592,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-shoulder-cover": {
-			"lowId": 218579,
-			"highId": 218580,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-sleeves": {
-			"lowId": 218585,
-			"highId": 218586,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-adventurer-support-system": {
-			"lowId": 218577,
-			"highId": 218578,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-body-armor": {
-			"lowId": 218545,
-			"highId": 218546,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-boots": {
-			"lowId": 218547,
-			"highId": 218548,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-gloves": {
-			"lowId": 218541,
-			"highId": 218542,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-helmet": {
-			"lowId": 218539,
-			"highId": 218540,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-manteau": {
-			"lowId": 218535,
-			"highId": 218536,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-pants": {
-			"lowId": 218549,
-			"highId": 218550,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-shoulderpad": {
-			"lowId": 218537,
-			"highId": 218538,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-agent-sleeves": {
-			"lowId": 218543,
-			"highId": 218544,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-boots": {
-			"lowId": 219025,
-			"highId": 219026,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-cloak": {
-			"lowId": 219049,
-			"highId": 219050,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-gloves": {
-			"lowId": 219037,
-			"highId": 219038,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-headgear": {
-			"lowId": 219041,
-			"highId": 219042,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-pants": {
-			"lowId": 219023,
-			"highId": 219024,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-shoulderpad": {
-			"lowId": 219045,
-			"highId": 219046,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-sleeves": {
-			"lowId": 219033,
-			"highId": 219034,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-bureaucrat-vest": {
-			"lowId": 219029,
-			"highId": 219030,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-body": {
-			"lowId": 214843,
-			"highId": 214844,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-boots": {
-			"lowId": 214841,
-			"highId": 214842,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-gloves": {
-			"lowId": 214847,
-			"highId": 214848,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-helmet": {
-			"lowId": 214849,
-			"highId": 214850,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-life-support": {
-			"lowId": 214853,
-			"highId": 214854,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-pants": {
-			"lowId": 214857,
-			"highId": 214858,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-shoulderpad": {
-			"lowId": 214851,
-			"highId": 214852,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-doctor-sleeves": {
-			"lowId": 214845,
-			"highId": 214846,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-boots": {
-			"lowId": 220283,
-			"highId": 220284,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-breastplate": {
-			"lowId": 220281,
-			"highId": 220282,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-gauntlets": {
-			"lowId": 220277,
-			"highId": 220278,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-helmet": {
-			"lowId": 220275,
-			"highId": 220276,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-mantle": {
-			"lowId": 220269,
-			"highId": 220270,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-pants": {
-			"lowId": 220287,
-			"highId": 220288,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-shoulderplate": {
-			"lowId": 220271,
-			"highId": 220272,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-enforcer-sleeves": {
-			"lowId": 220279,
-			"highId": 220280,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-body": {
-			"lowId": 218182,
-			"highId": 218183,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-boots": {
-			"lowId": 218184,
-			"highId": 218185,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-gloves": {
-			"lowId": 218178,
-			"highId": 218179,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-helmet": {
-			"lowId": 218176,
-			"highId": 218177,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-helper": {
-			"lowId": 218172,
-			"highId": 218173,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-pants": {
-			"lowId": 218186,
-			"highId": 218187,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-shoulderpad": {
-			"lowId": 218174,
-			"highId": 218175,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-engineer-sleeves": {
-			"lowId": 218180,
-			"highId": 218181,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-body-armor": {
-			"lowId": 218283,
-			"highId": 218284,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-boots": {
-			"lowId": 218281,
-			"highId": 218282,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-gloves": {
-			"lowId": 218287,
-			"highId": 218288,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-helmet": {
-			"lowId": 218289,
-			"highId": 218290,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-manteau": {
-			"lowId": 218293,
-			"highId": 218294,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-pants": {
-			"lowId": 218279,
-			"highId": 218280,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-shoulderpad": {
-			"lowId": 218291,
-			"highId": 218292,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-fixer-sleeves": {
-			"lowId": 218285,
-			"highId": 218286,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-barbute": {
-			"lowId": 218006,
-			"highId": 218007,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-cuirass": {
-			"lowId": 218012,
-			"highId": 218013,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-gauntlets": {
-			"lowId": 218008,
-			"highId": 218009,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-greaves": {
-			"lowId": 218016,
-			"highId": 218017,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-pauldron": {
-			"lowId": 218004,
-			"highId": 218005,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-sabatons": {
-			"lowId": 218014,
-			"highId": 218015,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-support-system": {
-			"lowId": 218002,
-			"highId": 218003,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-keeper-vambrace": {
-			"lowId": 218010,
-			"highId": 218011,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-body-armor": {
-			"lowId": 217645,
-			"highId": 217646,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-boots": {
-			"lowId": 217647,
-			"highId": 217648,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-cuirass": {
-			"lowId": 217635,
-			"highId": 217636,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-gloves": {
-			"lowId": 217641,
-			"highId": 217642,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-helmet": {
-			"lowId": 217639,
-			"highId": 217640,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-pants": {
-			"lowId": 217649,
-			"highId": 217650,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-shoulderpads": {
-			"lowId": 217637,
-			"highId": 217638,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-martial-artist-sleeves": {
-			"lowId": 217643,
-			"highId": 217644,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-body-armor": {
-			"lowId": 222609,
-			"highId": 222610,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-boots": {
-			"lowId": 222605,
-			"highId": 222606,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-gloves": {
-			"lowId": 222613,
-			"highId": 222614,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-headgear": {
-			"lowId": 222617,
-			"highId": 222618,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-pants": {
-			"lowId": 222603,
-			"highId": 222604,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-shoulder-cover": {
-			"lowId": 222621,
-			"highId": 222622,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-sleeves": {
-			"lowId": 222611,
-			"highId": 222612,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-metaphysicist-wings": {
-			"lowId": 222625,
-			"highId": 222626,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-body-armor": {
-			"lowId": 214796,
-			"highId": 214797,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-boots": {
-			"lowId": 214794,
-			"highId": 214795,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-cloak": {
-			"lowId": 214806,
-			"highId": 214807,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-gloves": {
-			"lowId": 214800,
-			"highId": 214801,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-helmet": {
-			"lowId": 214802,
-			"highId": 214803,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-pants": {
-			"lowId": 214888,
-			"highId": 214889,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-shoulderpad": {
-			"lowId": 214804,
-			"highId": 214805,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-nano-technician-sleeves": {
-			"lowId": 214798,
-			"highId": 214799,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-arm-tattoos": {
-			"lowId": 222669,
-			"highId": 222670,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-body-wraps": {
-			"lowId": 222667,
-			"highId": 222668,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-foot-covers": {
-			"lowId": 222663,
-			"highId": 222664,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-hand-wraps": {
-			"lowId": 222673,
-			"highId": 222674,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-headgear": {
-			"lowId": 222677,
-			"highId": 222678,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-leg-covers": {
-			"lowId": 222661,
-			"highId": 222662,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-shoulder-tattoos": {
-			"lowId": 222681,
-			"highId": 222682,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-shade-support-system": {
-			"lowId": 222683,
-			"highId": 222684,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-body-armor": {
-			"lowId": 216926,
-			"highId": 216927,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-boots": {
-			"lowId": 216928,
-			"highId": 216929,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-cuirass": {
-			"lowId": 216916,
-			"highId": 216917,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-gloves": {
-			"lowId": 216922,
-			"highId": 216923,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-helmet": {
-			"lowId": 216920,
-			"highId": 216921,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-pants": {
-			"lowId": 216930,
-			"highId": 216931,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-shoulderplate": {
-			"lowId": 216918,
-			"highId": 216919,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-soldier-sleeves": {
-			"lowId": 216924,
-			"highId": 216925,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-body-armor": {
-			"lowId": 218903,
-			"highId": 218904,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-boots": {
-			"lowId": 218905,
-			"highId": 218906,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-gloves": {
-			"lowId": 218899,
-			"highId": 218900,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-helmet": {
-			"lowId": 218885,
-			"highId": 218886,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-pants": {
-			"lowId": 218907,
-			"highId": 218908,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-shoulderpad": {
-			"lowId": 218883,
-			"highId": 218884,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-sleeves": {
-			"lowId": 218901,
-			"highId": 218902,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"chosen-trader-survival-gear": {
-			"lowId": 218881,
-			"highId": 218882,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"blue-glyph-of-aban": {
-			"lowId": 218348,
-			"highId": 218348,
-			"ql": 220
-		},
-		"blue-glyph-of-enel": {
-			"lowId": 218349,
-			"highId": 218349,
-			"ql": 220
-		},
-		"blue-glyph-of-ocra": {
-			"lowId": 218350,
-			"highId": 218350,
-			"ql": 220
-		},
-		"insignia-of-the-faithful": {
-			"lowId": 229043,
-			"highId": 229043,
-			"ql": 220
-		},
-		"insignia-of-the-chosen": {
-			"lowId": 229047,
-			"highId": 229047,
-			"ql": 220
-		},
-		"glyph-of-the-arcana": {
-			"lowId": 227911,
-			"highId": 227911,
-			"ql": 220
-		}
+		"faithful-adventurer-body-armor": { "lowId": 218626, "highId": 218627, "minQl": 220, "maxQl": 300 },
+		"faithful-adventurer-boots": { "lowId": 218633, "highId": 218634, "minQl": 220, "maxQl": 300 },
+		"faithful-adventurer-gloves": { "lowId": 218612, "highId": 218613, "minQl": 220, "maxQl": 300 },
+		"faithful-adventurer-helmet": { "lowId": 218610, "highId": 218611, "minQl": 220, "maxQl": 300 },
+		"faithful-adventurer-pants": { "lowId": 218635, "highId": 218636, "minQl": 220, "maxQl": 300 },
+		"faithful-adventurer-shoulder-cover": { "lowId": 218608, "highId": 218609, "minQl": 220, "maxQl": 300 },
+		"faithful-adventurer-sleeves": { "lowId": 218624, "highId": 218625, "minQl": 220, "maxQl": 300 },
+		"faithful-adventurer-support-system": { "lowId": 218606, "highId": 218607, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-body-armor": { "lowId": 218516, "highId": 218517, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-boots": { "lowId": 218514, "highId": 218515, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-gloves": { "lowId": 218520, "highId": 218521, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-helmet": { "lowId": 218522, "highId": 218523, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-manteau": { "lowId": 218529, "highId": 218530, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-pants": { "lowId": 218489, "highId": 218490, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-shoulderpad": { "lowId": 218525, "highId": 218526, "minQl": 220, "maxQl": 300 },
+		"faithful-agent-sleeves": { "lowId": 218518, "highId": 218519, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-boots": { "lowId": 218947, "highId": 218948, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-cloak": { "lowId": 218969, "highId": 218970, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-gloves": { "lowId": 218963, "highId": 218964, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-headgear": { "lowId": 218965, "highId": 218966, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-pants": { "lowId": 218945, "highId": 218946, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-shoulderpad": { "lowId": 218967, "highId": 218968, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-sleeves": { "lowId": 218959, "highId": 218960, "minQl": 220, "maxQl": 300 },
+		"faithful-bureaucrat-vest": { "lowId": 218949, "highId": 218950, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-body": { "lowId": 217720, "highId": 217721, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-boots": { "lowId": 217722, "highId": 217723, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-gloves": { "lowId": 217716, "highId": 217717, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-helmet": { "lowId": 217714, "highId": 217715, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-life-support": { "lowId": 217710, "highId": 217711, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-pants": { "lowId": 217724, "highId": 217725, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-shoulderpad": { "lowId": 217712, "highId": 217713, "minQl": 220, "maxQl": 300 },
+		"faithful-doctor-sleeves": { "lowId": 217718, "highId": 217719, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-boots": { "lowId": 220239, "highId": 220240, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-breastplate": { "lowId": 220243, "highId": 220244, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-gauntlets": { "lowId": 220251, "highId": 220252, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-helmet": { "lowId": 220255, "highId": 220256, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-mantle": { "lowId": 220263, "highId": 220264, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-pants": { "lowId": 220237, "highId": 220238, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-shoulderplate": { "lowId": 220259, "highId": 220260, "minQl": 220, "maxQl": 300 },
+		"faithful-enforcer-sleeves": { "lowId": 220247, "highId": 220248, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-body": { "lowId": 218210, "highId": 218211, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-boots": { "lowId": 218208, "highId": 218209, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-gloves": { "lowId": 218214, "highId": 218215, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-helmet": { "lowId": 218216, "highId": 218217, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-helper": { "lowId": 218220, "highId": 218221, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-pants": { "lowId": 218206, "highId": 218207, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-shoulderpad": { "lowId": 218218, "highId": 218219, "minQl": 220, "maxQl": 300 },
+		"faithful-engineer-sleeves": { "lowId": 218212, "highId": 218213, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-body-armor": { "lowId": 218270, "highId": 218271, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-boots": { "lowId": 218272, "highId": 218273, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-gloves": { "lowId": 218266, "highId": 218267, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-helmet": { "lowId": 218264, "highId": 218265, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-manteau": { "lowId": 218260, "highId": 218261, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-pants": { "lowId": 218274, "highId": 218275, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-shoulderpad": { "lowId": 218262, "highId": 218263, "minQl": 220, "maxQl": 300 },
+		"faithful-fixer-sleeves": { "lowId": 218268, "highId": 218269, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-barbute": { "lowId": 216663, "highId": 216664, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-cuirass": { "lowId": 216669, "highId": 216670, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-gauntlets": { "lowId": 216665, "highId": 216666, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-greaves": { "lowId": 216673, "highId": 216674, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-pauldron": { "lowId": 216661, "highId": 216662, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-sabatons": { "lowId": 216671, "highId": 216672, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-support-system": { "lowId": 216659, "highId": 216660, "minQl": 220, "maxQl": 300 },
+		"faithful-keeper-vambrace": { "lowId": 216667, "highId": 216668, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-body-armor": { "lowId": 214812, "highId": 214813, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-boots": { "lowId": 214810, "highId": 214811, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-cuirass": { "lowId": 214822, "highId": 214823, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-gloves": { "lowId": 214816, "highId": 214817, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-helmet": { "lowId": 214818, "highId": 214819, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-pants": { "lowId": 214808, "highId": 214809, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-shoulderpads": { "lowId": 214820, "highId": 214821, "minQl": 220, "maxQl": 300 },
+		"faithful-martial-artist-sleeves": { "lowId": 214814, "highId": 214815, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-body-armor": { "lowId": 221462, "highId": 221463, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-boots": { "lowId": 221456, "highId": 221457, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-gloves": { "lowId": 221471, "highId": 221472, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-headgear": { "lowId": 221477, "highId": 221478, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-pants": { "lowId": 221451, "highId": 221453, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-shoulder-cover": { "lowId": 221483, "highId": 221484, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-sleeves": { "lowId": 221467, "highId": 221469, "minQl": 220, "maxQl": 300 },
+		"faithful-metaphysicist-wings": { "lowId": 221486, "highId": 221487, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-body-armor": { "lowId": 222762, "highId": 222763, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-boots": { "lowId": 222766, "highId": 222767, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-cloak": { "lowId": 222746, "highId": 222747, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-gloves": { "lowId": 222754, "highId": 222755, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-helmet": { "lowId": 222750, "highId": 222751, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-pants": { "lowId": 222770, "highId": 222771, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-shoulderpad": { "lowId": 222748, "highId": 222749, "minQl": 220, "maxQl": 300 },
+		"faithful-nano-technician-sleeves": { "lowId": 222758, "highId": 222759, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-arm-tattoos": { "lowId": 216683, "highId": 216684, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-body-wraps": { "lowId": 216685, "highId": 216686, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-foot-covers": { "lowId": 216687, "highId": 216688, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-hand-wraps": { "lowId": 216681, "highId": 216682, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-headgear": { "lowId": 216679, "highId": 216680, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-leg-covers": { "lowId": 216689, "highId": 216690, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-shoulder-tattoos": { "lowId": 216677, "highId": 216678, "minQl": 220, "maxQl": 300 },
+		"faithful-shade-support-system": { "lowId": 216675, "highId": 216676, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-body-armor": { "lowId": 214828, "highId": 214829, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-boots": { "lowId": 214826, "highId": 214827, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-cuirass": { "lowId": 214838, "highId": 214839, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-gloves": { "lowId": 214832, "highId": 214833, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-helmet": { "lowId": 214834, "highId": 214835, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-pants": { "lowId": 214824, "highId": 214825, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-shoulderplate": { "lowId": 214836, "highId": 214837, "minQl": 220, "maxQl": 300 },
+		"faithful-soldier-sleeves": { "lowId": 214830, "highId": 214831, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-body-armor": { "lowId": 218860, "highId": 218861, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-boots": { "lowId": 218858, "highId": 218859, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-gloves": { "lowId": 218864, "highId": 218865, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-helmet": { "lowId": 218866, "highId": 218867, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-pants": { "lowId": 218820, "highId": 218821, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-shoulderpad": { "lowId": 218868, "highId": 218869, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-sleeves": { "lowId": 218862, "highId": 218863, "minQl": 220, "maxQl": 300 },
+		"faithful-trader-survival-gear": { "lowId": 218870, "highId": 218871, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-body-armor": { "lowId": 218587, "highId": 218588, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-boots": { "lowId": 218589, "highId": 218590, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-gloves": { "lowId": 218583, "highId": 218584, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-helmet": { "lowId": 218581, "highId": 218582, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-pants": { "lowId": 218591, "highId": 218592, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-shoulder-cover": { "lowId": 218579, "highId": 218580, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-sleeves": { "lowId": 218585, "highId": 218586, "minQl": 220, "maxQl": 300 },
+		"chosen-adventurer-support-system": { "lowId": 218577, "highId": 218578, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-body-armor": { "lowId": 218545, "highId": 218546, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-boots": { "lowId": 218547, "highId": 218548, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-gloves": { "lowId": 218541, "highId": 218542, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-helmet": { "lowId": 218539, "highId": 218540, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-manteau": { "lowId": 218535, "highId": 218536, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-pants": { "lowId": 218549, "highId": 218550, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-shoulderpad": { "lowId": 218537, "highId": 218538, "minQl": 220, "maxQl": 300 },
+		"chosen-agent-sleeves": { "lowId": 218543, "highId": 218544, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-boots": { "lowId": 219025, "highId": 219026, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-cloak": { "lowId": 219049, "highId": 219050, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-gloves": { "lowId": 219037, "highId": 219038, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-headgear": { "lowId": 219041, "highId": 219042, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-pants": { "lowId": 219023, "highId": 219024, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-shoulderpad": { "lowId": 219045, "highId": 219046, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-sleeves": { "lowId": 219033, "highId": 219034, "minQl": 220, "maxQl": 300 },
+		"chosen-bureaucrat-vest": { "lowId": 219029, "highId": 219030, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-body": { "lowId": 214843, "highId": 214844, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-boots": { "lowId": 214841, "highId": 214842, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-gloves": { "lowId": 214847, "highId": 214848, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-helmet": { "lowId": 214849, "highId": 214850, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-life-support": { "lowId": 214853, "highId": 214854, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-pants": { "lowId": 214857, "highId": 214858, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-shoulderpad": { "lowId": 214851, "highId": 214852, "minQl": 220, "maxQl": 300 },
+		"chosen-doctor-sleeves": { "lowId": 214845, "highId": 214846, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-boots": { "lowId": 220283, "highId": 220284, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-breastplate": { "lowId": 220281, "highId": 220282, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-gauntlets": { "lowId": 220277, "highId": 220278, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-helmet": { "lowId": 220275, "highId": 220276, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-mantle": { "lowId": 220269, "highId": 220270, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-pants": { "lowId": 220287, "highId": 220288, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-shoulderplate": { "lowId": 220271, "highId": 220272, "minQl": 220, "maxQl": 300 },
+		"chosen-enforcer-sleeves": { "lowId": 220279, "highId": 220280, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-body": { "lowId": 218182, "highId": 218183, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-boots": { "lowId": 218184, "highId": 218185, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-gloves": { "lowId": 218178, "highId": 218179, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-helmet": { "lowId": 218176, "highId": 218177, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-helper": { "lowId": 218172, "highId": 218173, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-pants": { "lowId": 218186, "highId": 218187, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-shoulderpad": { "lowId": 218174, "highId": 218175, "minQl": 220, "maxQl": 300 },
+		"chosen-engineer-sleeves": { "lowId": 218180, "highId": 218181, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-body-armor": { "lowId": 218283, "highId": 218284, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-boots": { "lowId": 218281, "highId": 218282, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-gloves": { "lowId": 218287, "highId": 218288, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-helmet": { "lowId": 218289, "highId": 218290, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-manteau": { "lowId": 218293, "highId": 218294, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-pants": { "lowId": 218279, "highId": 218280, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-shoulderpad": { "lowId": 218291, "highId": 218292, "minQl": 220, "maxQl": 300 },
+		"chosen-fixer-sleeves": { "lowId": 218285, "highId": 218286, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-barbute": { "lowId": 218006, "highId": 218007, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-cuirass": { "lowId": 218012, "highId": 218013, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-gauntlets": { "lowId": 218008, "highId": 218009, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-greaves": { "lowId": 218016, "highId": 218017, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-pauldron": { "lowId": 218004, "highId": 218005, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-sabatons": { "lowId": 218014, "highId": 218015, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-support-system": { "lowId": 218002, "highId": 218003, "minQl": 220, "maxQl": 300 },
+		"chosen-keeper-vambrace": { "lowId": 218010, "highId": 218011, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-body-armor": { "lowId": 217645, "highId": 217646, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-boots": { "lowId": 217647, "highId": 217648, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-cuirass": { "lowId": 217635, "highId": 217636, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-gloves": { "lowId": 217641, "highId": 217642, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-helmet": { "lowId": 217639, "highId": 217640, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-pants": { "lowId": 217649, "highId": 217650, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-shoulderpads": { "lowId": 217637, "highId": 217638, "minQl": 220, "maxQl": 300 },
+		"chosen-martial-artist-sleeves": { "lowId": 217643, "highId": 217644, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-body-armor": { "lowId": 222609, "highId": 222610, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-boots": { "lowId": 222605, "highId": 222606, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-gloves": { "lowId": 222613, "highId": 222614, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-headgear": { "lowId": 222617, "highId": 222618, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-pants": { "lowId": 222603, "highId": 222604, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-shoulder-cover": { "lowId": 222621, "highId": 222622, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-sleeves": { "lowId": 222611, "highId": 222612, "minQl": 220, "maxQl": 300 },
+		"chosen-metaphysicist-wings": { "lowId": 222625, "highId": 222626, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-body-armor": { "lowId": 214796, "highId": 214797, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-boots": { "lowId": 214794, "highId": 214795, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-cloak": { "lowId": 214806, "highId": 214807, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-gloves": { "lowId": 214800, "highId": 214801, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-helmet": { "lowId": 214802, "highId": 214803, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-pants": { "lowId": 214888, "highId": 214889, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-shoulderpad": { "lowId": 214804, "highId": 214805, "minQl": 220, "maxQl": 300 },
+		"chosen-nano-technician-sleeves": { "lowId": 214798, "highId": 214799, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-arm-tattoos": { "lowId": 222669, "highId": 222670, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-body-wraps": { "lowId": 222667, "highId": 222668, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-foot-covers": { "lowId": 222663, "highId": 222664, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-hand-wraps": { "lowId": 222673, "highId": 222674, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-headgear": { "lowId": 222677, "highId": 222678, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-leg-covers": { "lowId": 222661, "highId": 222662, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-shoulder-tattoos": { "lowId": 222681, "highId": 222682, "minQl": 220, "maxQl": 300 },
+		"chosen-shade-support-system": { "lowId": 222683, "highId": 222684, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-body-armor": { "lowId": 216926, "highId": 216927, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-boots": { "lowId": 216928, "highId": 216929, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-cuirass": { "lowId": 216916, "highId": 216917, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-gloves": { "lowId": 216922, "highId": 216923, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-helmet": { "lowId": 216920, "highId": 216921, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-pants": { "lowId": 216930, "highId": 216931, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-shoulderplate": { "lowId": 216918, "highId": 216919, "minQl": 220, "maxQl": 300 },
+		"chosen-soldier-sleeves": { "lowId": 216924, "highId": 216925, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-body-armor": { "lowId": 218903, "highId": 218904, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-boots": { "lowId": 218905, "highId": 218906, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-gloves": { "lowId": 218899, "highId": 218900, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-helmet": { "lowId": 218885, "highId": 218886, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-pants": { "lowId": 218907, "highId": 218908, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-shoulderpad": { "lowId": 218883, "highId": 218884, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-sleeves": { "lowId": 218901, "highId": 218902, "minQl": 220, "maxQl": 300 },
+		"chosen-trader-survival-gear": { "lowId": 218881, "highId": 218882, "minQl": 220, "maxQl": 300 },
+		"blue-glyph-of-aban": { "lowId": 218348, "highId": 218348, "ql": 220 },
+		"blue-glyph-of-enel": { "lowId": 218349, "highId": 218349, "ql": 220 },
+		"blue-glyph-of-ocra": { "lowId": 218350, "highId": 218350, "ql": 220 },
+		"insignia-of-the-faithful": { "lowId": 229043, "highId": 229043, "ql": 220 },
+		"insignia-of-the-chosen": { "lowId": 229047, "highId": 229047, "ql": 220 },
+		"glyph-of-the-arcana": { "lowId": 227911, "highId": 227911, "ql": 220 }
 	},
 	"notes": "Tier 3 upgrades the Tier 2 pieces to the Faithful (clan) or Chosen (Omni) armor with a revived Blue Glyph of your profession group and an insignia of your side. Eccleast Gal Ilad in the Redeemed Temple and Prophet Abad Mord in the Unredeemed Temple trade Insignias of the Chosen for Insignias of the Faithful and back."
 }

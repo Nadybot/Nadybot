@@ -1,0 +1,53 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Second-Hand Tripler",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137219, "highId": 137220, "minQl": 47, "maxQl": 69 },
+		"optimized-co-weapon-interface": { "lowId": 142930, "highId": 142931, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 142976, "highId": 142977, "minQl": 47, "maxQl": 69 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 143557, "highId": 143558, "minQl": 47, "maxQl": 69 },
+		"short-handle": { "lowId": 142884, "highId": 142885, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121576, "highId": 121577, "minQl": 47, "maxQl": 69 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "optimized-co-weapon-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 161, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "short-handle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"165071\" ql=\"1\">Second-Hand Tripler Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

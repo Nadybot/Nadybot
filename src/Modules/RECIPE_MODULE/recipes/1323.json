@@ -3,37 +3,17 @@
 	"name": "Kuma Tonfa - Left Hand",
 	"partOf": 758,
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"base": {
-			"lowId": 294000,
-			"highId": 294000,
-			"ql": 300
-		},
-		"result": {
-			"lowId": 281962,
-			"highId": 281962,
-			"ql": 300
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"base": { "lowId": 294000, "highId": 294000, "ql": 300 },
+		"result": { "lowId": 281962, "highId": 281962, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "base", "consumed": true }
 				}
 			]
 		}

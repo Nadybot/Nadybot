@@ -3,82 +3,17 @@
 	"name": "Living Dragonwing Arms Armor",
 	"partOf": 63,
 	"items": {
-		"emitter": {
-			"lowId": 162222,
-			"highId": 162222,
-			"ql": 60
-		},
-		"robot": {
-			"lowId": 155592,
-			"highId": 155592,
-			"ql": 205
-		},
-		"shaped-robot": {
-			"lowId": 162219,
-			"highId": 162220,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"tarasque": {
-			"lowId": 158894,
-			"highId": 158894,
-			"ql": 100
-		},
-		"armor": {
-			"lowId": 158792,
-			"highId": 158792,
-			"ql": 100
-		}
+		"shaped-robot": { "lowId": 162219, "highId": 162220, "minQl": 1, "maxQl": 250 },
+		"tarasque": { "lowId": 158894, "highId": 158894, "ql": 100 },
+		"armor": { "lowId": 158792, "highId": 158792, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "shaped-robot"
-			},
+			"result": { "item": "armor" },
 			"ways": [
 				{
-					"source": {
-						"item": "emitter",
-						"consumed": true
-					},
-					"target": {
-						"item": "robot",
-						"consumed": true
-					},
-					"skills": [
-						{
-							"skillId": 126,
-							"factor": 2.5,
-							"of": "target"
-						},
-						{
-							"skillId": 125,
-							"factor": 2.5,
-							"of": "target"
-						},
-						{
-							"skillId": 160,
-							"factor": 2.5,
-							"of": "target"
-						}
-					]
-				}
-			]
-		},
-		{
-			"result": {
-				"item": "armor"
-			},
-			"ways": [
-				{
-					"source": {
-						"item": "tarasque",
-						"consumed": true
-					},
-					"target": {
-						"item": "shaped-robot",
-						"consumed": false
-					}
+					"source": { "item": "tarasque", "consumed": true },
+					"target": { "item": "shaped-robot", "consumed": false }
 				}
 			]
 		}

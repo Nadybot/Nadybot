@@ -2,38 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Advanced Salesman's Hat",
 	"items": {
-		"chip": {
-			"lowId": 206742,
-			"highId": 206742,
-			"ql": 20
-		},
-		"hat": {
-			"lowId": 205738,
-			"highId": 205738,
-			"ql": 20
-		},
-		"advanced": {
-			"lowId": 206740,
-			"highId": 206741,
-			"minQl": 20,
-			"maxQl": 75
-		}
+		"chip": { "lowId": 206742, "highId": 206742, "ql": 20 },
+		"hat": { "lowId": 205738, "highId": 205738, "ql": 20 },
+		"advanced": { "lowId": 206740, "highId": 206741, "minQl": 20, "maxQl": 75 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "advanced"
-			},
+			"result": { "item": "advanced" },
 			"ways": [
 				{
-					"source": {
-						"item": "chip",
-						"consumed": true
-					},
-					"target": {
-						"item": "hat",
-						"consumed": true
-					}
+					"source": { "item": "chip", "consumed": true },
+					"target": { "item": "hat", "consumed": true }
 				}
 			]
 		}

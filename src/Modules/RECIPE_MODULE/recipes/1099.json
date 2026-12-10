@@ -3,43 +3,19 @@
 	"name": "Perfectly Cut Pearl",
 	"partOf": 117,
 	"items": {
-		"cutter": {
-			"lowId": 151366,
-			"highId": 151366,
-			"ql": 10
-		},
-		"stone": {
-			"lowId": 232826,
-			"highId": 232827,
-			"minQl": 250,
-			"maxQl": 400
-		},
-		"cut": {
-			"lowId": 244512,
-			"highId": 244513,
-			"minQl": 1,
-			"maxQl": 400
-		}
+		"cutter": { "lowId": 151366, "highId": 151366, "ql": 10 },
+		"stone": { "lowId": 232826, "highId": 232827, "minQl": 250, "maxQl": 400 },
+		"cut": { "lowId": 244512, "highId": 244513, "minQl": 1, "maxQl": 400 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "cut"
-			},
+			"result": { "item": "cut" },
 			"ways": [
 				{
-					"source": {
-						"item": "cutter",
-						"consumed": false
-					},
-					"target": {
-						"item": "stone",
-						"consumed": true
-					},
+					"source": { "item": "cutter", "consumed": false },
+					"target": { "item": "stone", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]

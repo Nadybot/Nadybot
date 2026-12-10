@@ -2,83 +2,35 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Prohibited Hand-Mortar of Bacam-Xum",
 	"items": {
-		"chamber": {
-			"lowId": 246875,
-			"highId": 246875,
-			"ql": 250
-		},
-		"barrel": {
-			"lowId": 246874,
-			"highId": 246874,
-			"ql": 250
-		},
-		"half": {
-			"lowId": 246876,
-			"highId": 246876,
-			"ql": 250
-		},
-		"stock": {
-			"lowId": 246877,
-			"highId": 246877,
-			"ql": 250
-		},
-		"mortar": {
-			"lowId": 246873,
-			"highId": 246873,
-			"ql": 250
-		}
+		"chamber": { "lowId": 246875, "highId": 246875, "ql": 250 },
+		"barrel": { "lowId": 246874, "highId": 246874, "ql": 250 },
+		"half": { "lowId": 246876, "highId": 246876, "ql": 250 },
+		"stock": { "lowId": 246877, "highId": 246877, "ql": 250 },
+		"mortar": { "lowId": 246873, "highId": 246873, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "half"
-			},
+			"result": { "item": "half" },
 			"ways": [
 				{
-					"source": {
-						"item": "chamber",
-						"consumed": true
-					},
-					"target": {
-						"item": "barrel",
-						"consumed": true
-					},
+					"source": { "item": "chamber", "consumed": true },
+					"target": { "item": "barrel", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"value": 1750
-						},
-						{
-							"skillId": 125,
-							"value": 1250
-						}
+						{ "skillId": 158, "value": 1750 },
+						{ "skillId": 125, "value": 1250 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "mortar"
-			},
+			"result": { "item": "mortar" },
 			"ways": [
 				{
-					"source": {
-						"item": "stock",
-						"consumed": true
-					},
-					"target": {
-						"item": "half",
-						"consumed": true
-					},
+					"source": { "item": "stock", "consumed": true },
+					"target": { "item": "half", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"value": 1750
-						},
-						{
-							"skillId": 125,
-							"value": 1250
-						}
+						{ "skillId": 158, "value": 1750 },
+						{ "skillId": 125, "value": 1250 }
 					]
 				}
 			]

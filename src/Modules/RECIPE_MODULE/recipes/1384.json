@@ -3,160 +3,63 @@
 	"name": "Neutral Sky Bar",
 	"partOf": 695,
 	"items": {
-		"nanobots": {
-			"lowId": 247760,
-			"highId": 247760,
-			"ql": 100
-		},
-		"hsr": {
-			"lowId": 202539,
-			"highId": 202540,
-			"minQl": 10,
-			"maxQl": 300
-		},
-		"strong": {
-			"lowId": 247757,
-			"highId": 247757,
-			"ql": 100
-		},
-		"gois": {
-			"lowId": 247766,
-			"highId": 254822,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"superior-bioplate": {
-			"lowId": 247767,
-			"highId": 254806,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"blueprint": {
-			"lowId": 247768,
-			"highId": 247768,
-			"ql": 100
-		},
-		"structure": {
-			"lowId": 247772,
-			"highId": 254807,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"floorplan": {
-			"lowId": 254800,
-			"highId": 254800,
-			"ql": 100
-		},
-		"building": {
-			"lowId": 254189,
-			"highId": 254190,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"nanobots": { "lowId": 247760, "highId": 247760, "ql": 100 },
+		"hsr": { "lowId": 202539, "highId": 202540, "minQl": 10, "maxQl": 300 },
+		"strong": { "lowId": 247757, "highId": 247757, "ql": 100 },
+		"gois": { "lowId": 247766, "highId": 254822, "minQl": 1, "maxQl": 300 },
+		"superior-bioplate": { "lowId": 247767, "highId": 254806, "minQl": 1, "maxQl": 300 },
+		"blueprint": { "lowId": 247768, "highId": 247768, "ql": 100 },
+		"structure": { "lowId": 247772, "highId": 254807, "minQl": 1, "maxQl": 300 },
+		"floorplan": { "lowId": 254800, "highId": 254800, "ql": 100 },
+		"building": { "lowId": 254189, "highId": 254190, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "strong"
-			},
+			"result": { "item": "strong" },
 			"ways": [
 				{
-					"source": {
-						"item": "nanobots",
-						"consumed": true
-					},
-					"target": {
-						"item": "hsr",
-						"consumed": true
-					},
+					"source": { "item": "nanobots", "consumed": true },
+					"target": { "item": "hsr", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163,
-							"factor": 4,
-							"of": "target"
-						}
+						{ "skillId": 163, "factor": 4, "of": "target" }
 					]
 				}
 			],
 			"notes": "The Strong Regenerating Bioplate can also be made from a Stalker Carapace and Rollerrat Queen Blood: <cmd>recipe 1388</cmd>."
 		},
 		{
-			"result": {
-				"item": "superior-bioplate",
-				"ql": {
-					"sameAs": "target"
-				}
-			},
+			"result": { "item": "superior-bioplate", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "strong",
-						"consumed": true
-					},
-					"target": {
-						"item": "gois",
-						"consumed": true
-					},
+					"source": { "item": "strong", "consumed": true },
+					"target": { "item": "gois", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 400
-						}
+						{ "skillId": 159, "value": 400 }
 					]
 				}
 			],
 			"notes": "The QL of the Generic Organic Immunity System sets the QL of the building. Uncle Bazzit sells it up to QL 75; for a higher QL make it yourself: <cmd>recipe 1273</cmd>."
 		},
 		{
-			"result": {
-				"item": "structure",
-				"ql": {
-					"sameAs": "target"
-				}
-			},
+			"result": { "item": "structure", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "blueprint",
-						"consumed": false
-					},
-					"target": {
-						"item": "superior-bioplate",
-						"consumed": true
-					},
+					"source": { "item": "blueprint", "consumed": false },
+					"target": { "item": "superior-bioplate", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 4,
-							"of": "target"
-						}
+						{ "skillId": 125, "factor": 4, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "building",
-				"ql": {
-					"sameAs": "source"
-				}
-			},
+			"result": { "item": "building", "ql": { "sameAs": "source" } },
 			"ways": [
 				{
-					"source": {
-						"item": "structure",
-						"consumed": true
-					},
-					"target": {
-						"item": "floorplan",
-						"consumed": true
-					},
+					"source": { "item": "structure", "consumed": true },
+					"target": { "item": "floorplan", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"factor": 5,
-							"of": "source"
-						}
+						{ "skillId": 161, "factor": 5, "of": "source" }
 					]
 				}
 			]

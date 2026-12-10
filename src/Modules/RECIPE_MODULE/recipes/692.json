@@ -3,124 +3,26 @@
 	"name": "NCU Memories",
 	"notes": "The Legacy of Xan NCU memories come in 4 sorts. A Base NCU takes 6 memory cells, one after another; every cell adds to the NCU it buffs. The recipes are for QL 300, every QL works the same way. Each combine needs 1.5 × the QL of the cell in Electrical Engineering and Nano Programming, and 4.5 × the QL in Computer Literacy.",
 	"items": {
-		"base-q1": {
-			"lowId": 277432,
-			"highId": 277433,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"base-q200": {
-			"lowId": 277434,
-			"highId": 277435,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"base-q300": {
-			"lowId": 277436,
-			"highId": 277436,
-			"ql": 300
-		},
-		"memory-1-q1": {
-			"lowId": 278753,
-			"highId": 278754,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"memory-1-q200": {
-			"lowId": 278755,
-			"highId": 278756,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"memory-1-q300": {
-			"lowId": 278757,
-			"highId": 278757,
-			"ql": 300
-		},
-		"memory-2-q1": {
-			"lowId": 278758,
-			"highId": 278759,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"memory-2-q200": {
-			"lowId": 278760,
-			"highId": 278761,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"memory-2-q300": {
-			"lowId": 278762,
-			"highId": 278762,
-			"ql": 300
-		},
-		"memory-3-q1": {
-			"lowId": 278763,
-			"highId": 278764,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"memory-3-q200": {
-			"lowId": 278765,
-			"highId": 278766,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"memory-3-q300": {
-			"lowId": 278767,
-			"highId": 278767,
-			"ql": 300
-		},
-		"memory-4-q1": {
-			"lowId": 278768,
-			"highId": 278769,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"memory-4-q200": {
-			"lowId": 278770,
-			"highId": 278771,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"memory-4-q300": {
-			"lowId": 278772,
-			"highId": 278772,
-			"ql": 300
-		},
-		"memory-5-q1": {
-			"lowId": 278773,
-			"highId": 278774,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"memory-5-q200": {
-			"lowId": 278775,
-			"highId": 278776,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"memory-5-q300": {
-			"lowId": 278777,
-			"highId": 278777,
-			"ql": 300
-		},
-		"memory-6-q1": {
-			"lowId": 278778,
-			"highId": 278779,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"memory-6-q200": {
-			"lowId": 278780,
-			"highId": 278781,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"memory-6-q300": {
-			"lowId": 278782,
-			"highId": 278782,
-			"ql": 300
-		}
+		"base-q1": { "lowId": 277432, "highId": 277433, "minQl": 1, "maxQl": 199 },
+		"base-q200": { "lowId": 277434, "highId": 277435, "minQl": 200, "maxQl": 299 },
+		"base-q300": { "lowId": 277436, "highId": 277436, "ql": 300 },
+		"memory-1-q1": { "lowId": 278753, "highId": 278754, "minQl": 1, "maxQl": 199 },
+		"memory-1-q200": { "lowId": 278755, "highId": 278756, "minQl": 200, "maxQl": 299 },
+		"memory-1-q300": { "lowId": 278757, "highId": 278757, "ql": 300 },
+		"memory-2-q1": { "lowId": 278758, "highId": 278759, "minQl": 1, "maxQl": 199 },
+		"memory-2-q200": { "lowId": 278760, "highId": 278761, "minQl": 200, "maxQl": 299 },
+		"memory-2-q300": { "lowId": 278762, "highId": 278762, "ql": 300 },
+		"memory-3-q1": { "lowId": 278763, "highId": 278764, "minQl": 1, "maxQl": 199 },
+		"memory-3-q200": { "lowId": 278765, "highId": 278766, "minQl": 200, "maxQl": 299 },
+		"memory-3-q300": { "lowId": 278767, "highId": 278767, "ql": 300 },
+		"memory-4-q1": { "lowId": 278768, "highId": 278769, "minQl": 1, "maxQl": 199 },
+		"memory-4-q200": { "lowId": 278770, "highId": 278771, "minQl": 200, "maxQl": 299 },
+		"memory-4-q300": { "lowId": 278772, "highId": 278772, "ql": 300 },
+		"memory-5-q1": { "lowId": 278773, "highId": 278774, "minQl": 1, "maxQl": 199 },
+		"memory-5-q200": { "lowId": 278775, "highId": 278776, "minQl": 200, "maxQl": 299 },
+		"memory-5-q300": { "lowId": 278777, "highId": 278777, "ql": 300 },
+		"memory-6-q1": { "lowId": 278778, "highId": 278779, "minQl": 1, "maxQl": 199 },
+		"memory-6-q200": { "lowId": 278780, "highId": 278781, "minQl": 200, "maxQl": 299 },
+		"memory-6-q300": { "lowId": 278782, "highId": 278782, "ql": 300 }
 	}
 }

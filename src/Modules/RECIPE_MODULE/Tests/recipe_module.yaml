@@ -102,12 +102,68 @@ groups:
           - Glyph of the Three
           - drops from Hiathlins in the Halls of Scheol
       - command: recipe 705
-        name: A meta recipe with items points to the command and lists the items
+        name: A meta recipe with items points to the command, its items are only for finding it
         expect:
           - Alien Armor
           - aiarmor strong 150
-          - Items
-          - Strong Lead Viralbots
+        unexpected: Strong Lead Viralbots
+      - command: recipe 1331
+        name: An ingredient that another recipe makes points to that recipe
+        expect: "\\[<a href='chatcmd:///tell [^']+ !recipe 1041'>recipe</a>\\]"
+      - command: recipe 1062 120
+        name: For a QL of the result, the QLs and skills are computed
+        expect:
+          - Recipe for Omni Carbonum Breastplate \(QL 120\)
+          - Chemistry.*480
+        unexpected: Cannot compute
+      - command: recipe 298 20
+        name: A construction kit goes through every step of its kit
+        expect:
+          - Recipe for Ill-Treated Grenade-Thrower \(QL 20\)
+          - Grenades Construction Kit.*\(QL 20\)
+          - Grenade Construction Kit \(Step 8\)
+          - Poison Chemical Combination Chamber.*\(QL 18\+\)
+          - Chemistry.*80
+        unexpected:
+          - Cannot compute
+          - Item not in game
+      - command: recipe <a href='itemref://101117/101118/100'>Basic Head Implant</a>
+        name: A basic implant finds the recipe that points to the implant commands
+        expect:
+          - Making Implants
+          - implantdesigner
+          - npreq shiny 190
+      - command: recipe <a href='itemref://168510/168510/110'>Monarch Gem of Burning Plasma</a>
+        name: An Arul Saba gem finds the recipe that points to the arulsaba command
+        expect:
+          - Bracelet of Arul Saba
+          - arulsaba desert 5 left
+      - command: recipe 714
+        name: A meta recipe can group meta recipes
+        expect:
+          - Sector 10 Tradeskills
+          - Alien Augmentation Device
+          - Alien Tank Armor
+          - Alien Utilities
+      - command: recipe 61
+        name: The weapon construction kits are grouped under Standard Weapons
+        expect:
+          - Standard Weapons
+          - Worn Triplejolt
+          - Ill-Treated Grenade-Thrower
+      - command: recipe 946 200
+        name: The QLs go back through every step
+        expect:
+          - Mass Relocating Robot \(Shape Hard Armor\).*\(QL 40\+\)
+          - Sheet of Curved Carbonum Plating.*\(QL 200\)
+          - Mechanical Engineering.*900
+        unexpected: Cannot compute
+      - command: recipe 1005 120
+        name: A step whose QLs cannot be computed says so
+        expect: '<u>/!\\</u> Cannot compute the required QLs of this step due to missing dependencies.'
+      - command: recipe 1062 250
+        name: A QL the result does not exist in is refused
+        expect: Omni Carbonum Breastplate exists in QL .*1.*-.*200.*, not in QL .*250
       - command: recipe 798
         name: A part names the meta recipe it belongs to
         expect:

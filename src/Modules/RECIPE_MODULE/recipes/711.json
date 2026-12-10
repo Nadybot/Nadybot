@@ -1,5 +1,6 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Alien Utilities",
+	"partOf": 714,
 	"notes": "All parts can be found in Sector 10."
 }

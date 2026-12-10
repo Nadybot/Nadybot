@@ -1,43 +1,21 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Twice Augmented Hellspinner Shock Cannon",
+	"partOf": 732,
 	"items": {
-		"coil": {
-			"lowId": 257963,
-			"highId": 257963,
-			"ql": 250
-		},
-		"base": {
-			"lowId": 201939,
-			"highId": 201939,
-			"ql": 190
-		},
-		"result": {
-			"lowId": 257124,
-			"highId": 257124,
-			"ql": 300
-		}
+		"coil": { "lowId": 257963, "highId": 257963, "ql": 250 },
+		"base": { "lowId": 201939, "highId": 201939, "ql": 190 },
+		"result": { "lowId": 257124, "highId": 257124, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "coil",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					},
+					"source": { "item": "coil", "consumed": true },
+					"target": { "item": "base", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

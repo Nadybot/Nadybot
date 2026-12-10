@@ -2,82 +2,32 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Angst of the Xan",
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"xan": {
-			"lowId": 280723,
-			"highId": 280723,
-			"ql": 300
-		},
-		"high-lord-of-angst": {
-			"lowId": 257128,
-			"highId": 257128,
-			"ql": 300
-		},
-		"lord-of-angst": {
-			"lowId": 244821,
-			"highId": 244821,
-			"ql": 300
-		},
-		"lady-of-angst": {
-			"lowId": 244820,
-			"highId": 244820,
-			"ql": 299
-		},
-		"superior-rebuilt-perennium-sniper": {
-			"lowId": 260720,
-			"highId": 260720,
-			"ql": 200
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"xan": { "lowId": 280723, "highId": 280723, "ql": 300 },
+		"high-lord-of-angst": { "lowId": 257128, "highId": 257128, "ql": 300 },
+		"lord-of-angst": { "lowId": 244821, "highId": 244821, "ql": 300 },
+		"lady-of-angst": { "lowId": 244820, "highId": 244820, "ql": 299 },
+		"superior-rebuilt-perennium-sniper": { "lowId": 260720, "highId": 260720, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "xan"
-			},
+			"result": { "item": "xan" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "high-lord-of-angst",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "high-lord-of-angst", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lord-of-angst",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lord-of-angst", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lady-of-angst",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lady-of-angst", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "superior-rebuilt-perennium-sniper",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "superior-rebuilt-perennium-sniper", "consumed": true }
 				}
 			]
 		}

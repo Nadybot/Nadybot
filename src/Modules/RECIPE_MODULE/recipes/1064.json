@@ -3,43 +3,19 @@
 	"name": "Omni Carbonum Plate Arms",
 	"partOf": 110,
 	"items": {
-		"tool": {
-			"lowId": 208312,
-			"highId": 208312,
-			"ql": 50
-		},
-		"carbonum": {
-			"lowId": 162429,
-			"highId": 162430,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"sided": {
-			"lowId": 208284,
-			"highId": 208285,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"tool": { "lowId": 208312, "highId": 208312, "ql": 50 },
+		"carbonum": { "lowId": 162429, "highId": 162430, "minQl": 1, "maxQl": 200 },
+		"sided": { "lowId": 208284, "highId": 208285, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "sided"
-			},
+			"result": { "item": "sided", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "tool",
-						"consumed": true
-					},
-					"target": {
-						"item": "carbonum",
-						"consumed": true
-					},
+					"source": { "item": "tool", "consumed": true },
+					"target": { "item": "carbonum", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163
-						}
+						{ "skillId": 163, "factor": 4, "of": "target" }
 					]
 				}
 			]

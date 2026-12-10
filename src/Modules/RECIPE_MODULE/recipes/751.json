@@ -2,52 +2,22 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Greed of the Xan",
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"xan": {
-			"lowId": 280725,
-			"highId": 280725,
-			"ql": 300
-		},
-		"lord-of-greed": {
-			"lowId": 244862,
-			"highId": 244862,
-			"ql": 300
-		},
-		"lady-of-greed": {
-			"lowId": 244859,
-			"highId": 244859,
-			"ql": 299
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"xan": { "lowId": 280725, "highId": 280725, "ql": 300 },
+		"lord-of-greed": { "lowId": 244862, "highId": 244862, "ql": 300 },
+		"lady-of-greed": { "lowId": 244859, "highId": 244859, "ql": 299 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "xan"
-			},
+			"result": { "item": "xan" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lord-of-greed",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lord-of-greed", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lady-of-greed",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lady-of-greed", "consumed": true }
 				}
 			]
 		}

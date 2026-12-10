@@ -2,82 +2,35 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Implant Disassembly Clinic",
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"clinic": {
-			"lowId": 43551,
-			"highId": 43551,
-			"ql": 200
-		},
-		"hacked": {
-			"lowId": 161764,
-			"highId": 161765,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"unit": {
-			"lowId": 161863,
-			"highId": 161864,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"disassembly": {
-			"lowId": 161866,
-			"highId": 161867,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"clinic": { "lowId": 43551, "highId": 43551, "ql": 200 },
+		"hacked": { "lowId": 161764, "highId": 161765, "minQl": 1, "maxQl": 200 },
+		"unit": { "lowId": 161863, "highId": 161864, "minQl": 1, "maxQl": 200 },
+		"disassembly": { "lowId": 161866, "highId": 161867, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "hacked"
-			},
+			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "clinic",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "clinic", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						},
-						{
-							"skillId": 161
-						}
+						{ "skillId": 165 },
+						{ "skillId": 161 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "disassembly"
-			},
+			"result": { "item": "disassembly" },
 			"ways": [
 				{
-					"source": {
-						"item": "unit",
-						"consumed": true
-					},
-					"target": {
-						"item": "hacked",
-						"consumed": true
-					},
+					"source": { "item": "unit", "consumed": true },
+					"target": { "item": "hacked", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126
-						},
-						{
-							"skillId": 161
-						}
+						{ "skillId": 126 },
+						{ "skillId": 161 }
 					]
 				}
 			]

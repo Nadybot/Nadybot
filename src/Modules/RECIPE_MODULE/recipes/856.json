@@ -3,42 +3,19 @@
 	"name": "Kyr'Ozch Submachine Gun - Type 12",
 	"partOf": 6,
 	"items": {
-		"bio-material": {
-			"lowId": 247691,
-			"highId": 247692,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"weapon": {
-			"lowId": 254520,
-			"highId": 254520,
-			"ql": 300
-		},
-		"upgraded": {
-			"lowId": 254541,
-			"highId": 254541,
-			"ql": 300
-		}
+		"bio-material": { "lowId": 247691, "highId": 247692, "minQl": 1, "maxQl": 300 },
+		"weapon": { "lowId": 254520, "highId": 254520, "ql": 300 },
+		"upgraded": { "lowId": 254541, "highId": 254541, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "upgraded"
-			},
+			"result": { "item": "upgraded" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio-material",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon",
-						"consumed": true
-					},
+					"source": { "item": "bio-material", "consumed": true },
+					"target": { "item": "weapon", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]

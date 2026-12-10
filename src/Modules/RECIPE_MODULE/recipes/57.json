@@ -2,614 +2,108 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Jobe Armor Tier 2",
 	"items": {
-		"second-tier-adventurer-body-armor": {
-			"lowId": 218693,
-			"highId": 218694,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-adventurer-boots": {
-			"lowId": 218691,
-			"highId": 218692,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-adventurer-gloves": {
-			"lowId": 218698,
-			"highId": 218699,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-adventurer-helmet": {
-			"lowId": 218717,
-			"highId": 218718,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-adventurer-pants": {
-			"lowId": 218689,
-			"highId": 218690,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-adventurer-sleeves": {
-			"lowId": 218696,
-			"highId": 218697,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-adventurer-support-system": {
-			"lowId": 218726,
-			"highId": 218727,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-agent-body-armor": {
-			"lowId": 218555,
-			"highId": 218556,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-agent-boots": {
-			"lowId": 218553,
-			"highId": 218554,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-agent-gloves": {
-			"lowId": 218559,
-			"highId": 218560,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-agent-helmet": {
-			"lowId": 218562,
-			"highId": 218563,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-agent-pants": {
-			"lowId": 218551,
-			"highId": 218552,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-agent-shoulderpad": {
-			"lowId": 218564,
-			"highId": 218565,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-agent-sleeves": {
-			"lowId": 218557,
-			"highId": 218558,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-bureaucrat-boots": {
-			"lowId": 219067,
-			"highId": 219068,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-bureaucrat-gloves": {
-			"lowId": 219059,
-			"highId": 219060,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-bureaucrat-headgear": {
-			"lowId": 219057,
-			"highId": 219058,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-bureaucrat-pants": {
-			"lowId": 219069,
-			"highId": 219070,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-bureaucrat-shoulderpad": {
-			"lowId": 219055,
-			"highId": 219056,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-bureaucrat-sleeves": {
-			"lowId": 219061,
-			"highId": 219062,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-bureaucrat-vest": {
-			"lowId": 219065,
-			"highId": 219066,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-doctor-suit-body": {
-			"lowId": 214759,
-			"highId": 214760,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-doctor-suit-boots": {
-			"lowId": 214757,
-			"highId": 214758,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-doctor-suit-gloves": {
-			"lowId": 214763,
-			"highId": 214764,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-doctor-suit-helmet": {
-			"lowId": 214765,
-			"highId": 214766,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-doctor-suit-pants": {
-			"lowId": 214755,
-			"highId": 214756,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-doctor-suit-shoulderpad": {
-			"lowId": 214767,
-			"highId": 214768,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-doctor-suit-sleeves": {
-			"lowId": 214761,
-			"highId": 214762,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-enforcer-boots": {
-			"lowId": 220305,
-			"highId": 220306,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-enforcer-breastplate": {
-			"lowId": 220307,
-			"highId": 220308,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-enforcer-gauntlets": {
-			"lowId": 220313,
-			"highId": 220314,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-enforcer-helmet": {
-			"lowId": 220315,
-			"highId": 220316,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-enforcer-pants": {
-			"lowId": 220303,
-			"highId": 220304,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-enforcer-shoulderplate": {
-			"lowId": 220317,
-			"highId": 220318,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-enforcer-sleeves": {
-			"lowId": 220310,
-			"highId": 220311,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-engineer-body": {
-			"lowId": 218244,
-			"highId": 218245,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-engineer-boots": {
-			"lowId": 218246,
-			"highId": 218247,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-engineer-gloves": {
-			"lowId": 218240,
-			"highId": 218241,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-engineer-helmet": {
-			"lowId": 218238,
-			"highId": 218239,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-engineer-pants": {
-			"lowId": 218248,
-			"highId": 218249,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-engineer-shoulderpad": {
-			"lowId": 218236,
-			"highId": 218237,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-engineer-sleeves": {
-			"lowId": 218242,
-			"highId": 218243,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-fixer-body-armor": {
-			"lowId": 218435,
-			"highId": 218436,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-fixer-boots": {
-			"lowId": 218437,
-			"highId": 218438,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-fixer-gloves": {
-			"lowId": 218431,
-			"highId": 218432,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-fixer-helmet": {
-			"lowId": 218429,
-			"highId": 218430,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-fixer-pants": {
-			"lowId": 218439,
-			"highId": 218440,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-fixer-shoulderpad": {
-			"lowId": 218427,
-			"highId": 218428,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-fixer-sleeves": {
-			"lowId": 218433,
-			"highId": 218434,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-keeper-barbute": {
-			"lowId": 218038,
-			"highId": 218039,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-keeper-cuirass": {
-			"lowId": 218044,
-			"highId": 218045,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-keeper-gauntlets": {
-			"lowId": 218040,
-			"highId": 218041,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-keeper-greaves": {
-			"lowId": 218048,
-			"highId": 218049,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-keeper-pauldron": {
-			"lowId": 218036,
-			"highId": 218037,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-keeper-sabatons": {
-			"lowId": 218046,
-			"highId": 218047,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-keeper-vambrace": {
-			"lowId": 218042,
-			"highId": 218043,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-martial-artist-body-armor": {
-			"lowId": 217657,
-			"highId": 217658,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-martial-artist-boots": {
-			"lowId": 217655,
-			"highId": 217656,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-martial-artist-cuirass": {
-			"lowId": 217665,
-			"highId": 217666,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-martial-artist-gloves": {
-			"lowId": 217661,
-			"highId": 217662,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-martial-artist-helmet": {
-			"lowId": 217663,
-			"highId": 217664,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-martial-artist-pants": {
-			"lowId": 217653,
-			"highId": 217654,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-martial-artist-sleeves": {
-			"lowId": 217659,
-			"highId": 217660,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-metaphysicist-body-armor": {
-			"lowId": 222641,
-			"highId": 222642,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-metaphysicist-boots": {
-			"lowId": 222645,
-			"highId": 222646,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-metaphysicist-gloves": {
-			"lowId": 222633,
-			"highId": 222634,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-metaphysicist-headgear": {
-			"lowId": 222631,
-			"highId": 222632,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-metaphysicist-pants": {
-			"lowId": 222649,
-			"highId": 222650,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-metaphysicist-shoulder-cover": {
-			"lowId": 222629,
-			"highId": 222630,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-metaphysicist-sleeves": {
-			"lowId": 222637,
-			"highId": 222638,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-nano-technician-body-armor": {
-			"lowId": 222793,
-			"highId": 222794,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-nano-technician-boots": {
-			"lowId": 222797,
-			"highId": 222798,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-nano-technician-gloves": {
-			"lowId": 222785,
-			"highId": 222786,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-nano-technician-helmet": {
-			"lowId": 222783,
-			"highId": 222784,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-nano-technician-pants": {
-			"lowId": 222801,
-			"highId": 222802,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-nano-technician-shoulderpad": {
-			"lowId": 222774,
-			"highId": 222775,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-nano-technician-sleeves": {
-			"lowId": 222789,
-			"highId": 222790,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-shade-arm-tattoos": {
-			"lowId": 222903,
-			"highId": 222904,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-shade-body-wraps": {
-			"lowId": 222901,
-			"highId": 222902,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-shade-foot-covers": {
-			"lowId": 222899,
-			"highId": 222900,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-shade-hand-wraps": {
-			"lowId": 222907,
-			"highId": 222908,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-shade-headgear": {
-			"lowId": 222911,
-			"highId": 222912,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-shade-leg-covers": {
-			"lowId": 222897,
-			"highId": 222898,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-shade-shoulder-tattoos": {
-			"lowId": 222913,
-			"highId": 222914,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-soldier-jobe-body-armor": {
-			"lowId": 216996,
-			"highId": 216997,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-soldier-jobe-boots": {
-			"lowId": 216994,
-			"highId": 216995,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-soldier-jobe-cuirass": {
-			"lowId": 217004,
-			"highId": 217005,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-soldier-jobe-gloves": {
-			"lowId": 217000,
-			"highId": 217001,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-soldier-jobe-helmet": {
-			"lowId": 217002,
-			"highId": 217003,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-soldier-jobe-pants": {
-			"lowId": 216992,
-			"highId": 216993,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-soldier-jobe-sleeves": {
-			"lowId": 216998,
-			"highId": 216999,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-trader-body-armor": {
-			"lowId": 218913,
-			"highId": 218914,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-trader-boots": {
-			"lowId": 218911,
-			"highId": 218912,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-trader-gloves": {
-			"lowId": 218917,
-			"highId": 218918,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-trader-helmet": {
-			"lowId": 218919,
-			"highId": 218920,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-trader-pants": {
-			"lowId": 218909,
-			"highId": 218910,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-trader-shoulderpad": {
-			"lowId": 218921,
-			"highId": 218922,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"second-tier-trader-sleeves": {
-			"lowId": 218915,
-			"highId": 218916,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"red-glyph-of-aban": {
-			"lowId": 218343,
-			"highId": 218343,
-			"ql": 160
-		},
-		"red-glyph-of-enel": {
-			"lowId": 218342,
-			"highId": 218342,
-			"ql": 160
-		},
-		"red-glyph-of-ocra": {
-			"lowId": 218341,
-			"highId": 218341,
-			"ql": 160
-		},
-		"joker-s-glyph": {
-			"lowId": 227905,
-			"highId": 227905,
-			"ql": 160
-		}
+		"second-tier-adventurer-body-armor": { "lowId": 218693, "highId": 218694, "minQl": 160, "maxQl": 220 },
+		"second-tier-adventurer-boots": { "lowId": 218691, "highId": 218692, "minQl": 160, "maxQl": 220 },
+		"second-tier-adventurer-gloves": { "lowId": 218698, "highId": 218699, "minQl": 160, "maxQl": 220 },
+		"second-tier-adventurer-helmet": { "lowId": 218717, "highId": 218718, "minQl": 160, "maxQl": 220 },
+		"second-tier-adventurer-pants": { "lowId": 218689, "highId": 218690, "minQl": 160, "maxQl": 220 },
+		"second-tier-adventurer-sleeves": { "lowId": 218696, "highId": 218697, "minQl": 160, "maxQl": 220 },
+		"second-tier-adventurer-support-system": { "lowId": 218726, "highId": 218727, "minQl": 160, "maxQl": 220 },
+		"second-tier-agent-body-armor": { "lowId": 218555, "highId": 218556, "minQl": 160, "maxQl": 220 },
+		"second-tier-agent-boots": { "lowId": 218553, "highId": 218554, "minQl": 160, "maxQl": 220 },
+		"second-tier-agent-gloves": { "lowId": 218559, "highId": 218560, "minQl": 160, "maxQl": 220 },
+		"second-tier-agent-helmet": { "lowId": 218562, "highId": 218563, "minQl": 160, "maxQl": 220 },
+		"second-tier-agent-pants": { "lowId": 218551, "highId": 218552, "minQl": 160, "maxQl": 220 },
+		"second-tier-agent-shoulderpad": { "lowId": 218564, "highId": 218565, "minQl": 160, "maxQl": 220 },
+		"second-tier-agent-sleeves": { "lowId": 218557, "highId": 218558, "minQl": 160, "maxQl": 220 },
+		"second-tier-bureaucrat-boots": { "lowId": 219067, "highId": 219068, "minQl": 160, "maxQl": 220 },
+		"second-tier-bureaucrat-gloves": { "lowId": 219059, "highId": 219060, "minQl": 160, "maxQl": 220 },
+		"second-tier-bureaucrat-headgear": { "lowId": 219057, "highId": 219058, "minQl": 160, "maxQl": 220 },
+		"second-tier-bureaucrat-pants": { "lowId": 219069, "highId": 219070, "minQl": 160, "maxQl": 220 },
+		"second-tier-bureaucrat-shoulderpad": { "lowId": 219055, "highId": 219056, "minQl": 160, "maxQl": 220 },
+		"second-tier-bureaucrat-sleeves": { "lowId": 219061, "highId": 219062, "minQl": 160, "maxQl": 220 },
+		"second-tier-bureaucrat-vest": { "lowId": 219065, "highId": 219066, "minQl": 160, "maxQl": 220 },
+		"second-tier-doctor-suit-body": { "lowId": 214759, "highId": 214760, "minQl": 160, "maxQl": 220 },
+		"second-tier-doctor-suit-boots": { "lowId": 214757, "highId": 214758, "minQl": 160, "maxQl": 220 },
+		"second-tier-doctor-suit-gloves": { "lowId": 214763, "highId": 214764, "minQl": 160, "maxQl": 220 },
+		"second-tier-doctor-suit-helmet": { "lowId": 214765, "highId": 214766, "minQl": 160, "maxQl": 220 },
+		"second-tier-doctor-suit-pants": { "lowId": 214755, "highId": 214756, "minQl": 160, "maxQl": 220 },
+		"second-tier-doctor-suit-shoulderpad": { "lowId": 214767, "highId": 214768, "minQl": 160, "maxQl": 220 },
+		"second-tier-doctor-suit-sleeves": { "lowId": 214761, "highId": 214762, "minQl": 160, "maxQl": 220 },
+		"second-tier-enforcer-boots": { "lowId": 220305, "highId": 220306, "minQl": 160, "maxQl": 220 },
+		"second-tier-enforcer-breastplate": { "lowId": 220307, "highId": 220308, "minQl": 160, "maxQl": 220 },
+		"second-tier-enforcer-gauntlets": { "lowId": 220313, "highId": 220314, "minQl": 160, "maxQl": 220 },
+		"second-tier-enforcer-helmet": { "lowId": 220315, "highId": 220316, "minQl": 160, "maxQl": 220 },
+		"second-tier-enforcer-pants": { "lowId": 220303, "highId": 220304, "minQl": 160, "maxQl": 220 },
+		"second-tier-enforcer-shoulderplate": { "lowId": 220317, "highId": 220318, "minQl": 160, "maxQl": 220 },
+		"second-tier-enforcer-sleeves": { "lowId": 220310, "highId": 220311, "minQl": 160, "maxQl": 220 },
+		"second-tier-engineer-body": { "lowId": 218244, "highId": 218245, "minQl": 160, "maxQl": 220 },
+		"second-tier-engineer-boots": { "lowId": 218246, "highId": 218247, "minQl": 160, "maxQl": 220 },
+		"second-tier-engineer-gloves": { "lowId": 218240, "highId": 218241, "minQl": 160, "maxQl": 220 },
+		"second-tier-engineer-helmet": { "lowId": 218238, "highId": 218239, "minQl": 160, "maxQl": 220 },
+		"second-tier-engineer-pants": { "lowId": 218248, "highId": 218249, "minQl": 160, "maxQl": 220 },
+		"second-tier-engineer-shoulderpad": { "lowId": 218236, "highId": 218237, "minQl": 160, "maxQl": 220 },
+		"second-tier-engineer-sleeves": { "lowId": 218242, "highId": 218243, "minQl": 160, "maxQl": 220 },
+		"second-tier-fixer-body-armor": { "lowId": 218435, "highId": 218436, "minQl": 160, "maxQl": 220 },
+		"second-tier-fixer-boots": { "lowId": 218437, "highId": 218438, "minQl": 160, "maxQl": 220 },
+		"second-tier-fixer-gloves": { "lowId": 218431, "highId": 218432, "minQl": 160, "maxQl": 220 },
+		"second-tier-fixer-helmet": { "lowId": 218429, "highId": 218430, "minQl": 160, "maxQl": 220 },
+		"second-tier-fixer-pants": { "lowId": 218439, "highId": 218440, "minQl": 160, "maxQl": 220 },
+		"second-tier-fixer-shoulderpad": { "lowId": 218427, "highId": 218428, "minQl": 160, "maxQl": 220 },
+		"second-tier-fixer-sleeves": { "lowId": 218433, "highId": 218434, "minQl": 160, "maxQl": 220 },
+		"second-tier-keeper-barbute": { "lowId": 218038, "highId": 218039, "minQl": 160, "maxQl": 220 },
+		"second-tier-keeper-cuirass": { "lowId": 218044, "highId": 218045, "minQl": 160, "maxQl": 220 },
+		"second-tier-keeper-gauntlets": { "lowId": 218040, "highId": 218041, "minQl": 160, "maxQl": 220 },
+		"second-tier-keeper-greaves": { "lowId": 218048, "highId": 218049, "minQl": 160, "maxQl": 220 },
+		"second-tier-keeper-pauldron": { "lowId": 218036, "highId": 218037, "minQl": 160, "maxQl": 220 },
+		"second-tier-keeper-sabatons": { "lowId": 218046, "highId": 218047, "minQl": 160, "maxQl": 220 },
+		"second-tier-keeper-vambrace": { "lowId": 218042, "highId": 218043, "minQl": 160, "maxQl": 220 },
+		"second-tier-martial-artist-body-armor": { "lowId": 217657, "highId": 217658, "minQl": 160, "maxQl": 220 },
+		"second-tier-martial-artist-boots": { "lowId": 217655, "highId": 217656, "minQl": 160, "maxQl": 220 },
+		"second-tier-martial-artist-cuirass": { "lowId": 217665, "highId": 217666, "minQl": 160, "maxQl": 220 },
+		"second-tier-martial-artist-gloves": { "lowId": 217661, "highId": 217662, "minQl": 160, "maxQl": 220 },
+		"second-tier-martial-artist-helmet": { "lowId": 217663, "highId": 217664, "minQl": 160, "maxQl": 220 },
+		"second-tier-martial-artist-pants": { "lowId": 217653, "highId": 217654, "minQl": 160, "maxQl": 220 },
+		"second-tier-martial-artist-sleeves": { "lowId": 217659, "highId": 217660, "minQl": 160, "maxQl": 220 },
+		"second-tier-metaphysicist-body-armor": { "lowId": 222641, "highId": 222642, "minQl": 160, "maxQl": 220 },
+		"second-tier-metaphysicist-boots": { "lowId": 222645, "highId": 222646, "minQl": 160, "maxQl": 220 },
+		"second-tier-metaphysicist-gloves": { "lowId": 222633, "highId": 222634, "minQl": 160, "maxQl": 220 },
+		"second-tier-metaphysicist-headgear": { "lowId": 222631, "highId": 222632, "minQl": 160, "maxQl": 220 },
+		"second-tier-metaphysicist-pants": { "lowId": 222649, "highId": 222650, "minQl": 160, "maxQl": 220 },
+		"second-tier-metaphysicist-shoulder-cover": { "lowId": 222629, "highId": 222630, "minQl": 160, "maxQl": 220 },
+		"second-tier-metaphysicist-sleeves": { "lowId": 222637, "highId": 222638, "minQl": 160, "maxQl": 220 },
+		"second-tier-nano-technician-body-armor": { "lowId": 222793, "highId": 222794, "minQl": 160, "maxQl": 220 },
+		"second-tier-nano-technician-boots": { "lowId": 222797, "highId": 222798, "minQl": 160, "maxQl": 220 },
+		"second-tier-nano-technician-gloves": { "lowId": 222785, "highId": 222786, "minQl": 160, "maxQl": 220 },
+		"second-tier-nano-technician-helmet": { "lowId": 222783, "highId": 222784, "minQl": 160, "maxQl": 220 },
+		"second-tier-nano-technician-pants": { "lowId": 222801, "highId": 222802, "minQl": 160, "maxQl": 220 },
+		"second-tier-nano-technician-shoulderpad": { "lowId": 222774, "highId": 222775, "minQl": 160, "maxQl": 220 },
+		"second-tier-nano-technician-sleeves": { "lowId": 222789, "highId": 222790, "minQl": 160, "maxQl": 220 },
+		"second-tier-shade-arm-tattoos": { "lowId": 222903, "highId": 222904, "minQl": 160, "maxQl": 220 },
+		"second-tier-shade-body-wraps": { "lowId": 222901, "highId": 222902, "minQl": 160, "maxQl": 220 },
+		"second-tier-shade-foot-covers": { "lowId": 222899, "highId": 222900, "minQl": 160, "maxQl": 220 },
+		"second-tier-shade-hand-wraps": { "lowId": 222907, "highId": 222908, "minQl": 160, "maxQl": 220 },
+		"second-tier-shade-headgear": { "lowId": 222911, "highId": 222912, "minQl": 160, "maxQl": 220 },
+		"second-tier-shade-leg-covers": { "lowId": 222897, "highId": 222898, "minQl": 160, "maxQl": 220 },
+		"second-tier-shade-shoulder-tattoos": { "lowId": 222913, "highId": 222914, "minQl": 160, "maxQl": 220 },
+		"second-tier-soldier-jobe-body-armor": { "lowId": 216996, "highId": 216997, "minQl": 160, "maxQl": 220 },
+		"second-tier-soldier-jobe-boots": { "lowId": 216994, "highId": 216995, "minQl": 160, "maxQl": 220 },
+		"second-tier-soldier-jobe-cuirass": { "lowId": 217004, "highId": 217005, "minQl": 160, "maxQl": 220 },
+		"second-tier-soldier-jobe-gloves": { "lowId": 217000, "highId": 217001, "minQl": 160, "maxQl": 220 },
+		"second-tier-soldier-jobe-helmet": { "lowId": 217002, "highId": 217003, "minQl": 160, "maxQl": 220 },
+		"second-tier-soldier-jobe-pants": { "lowId": 216992, "highId": 216993, "minQl": 160, "maxQl": 220 },
+		"second-tier-soldier-jobe-sleeves": { "lowId": 216998, "highId": 216999, "minQl": 160, "maxQl": 220 },
+		"second-tier-trader-body-armor": { "lowId": 218913, "highId": 218914, "minQl": 160, "maxQl": 220 },
+		"second-tier-trader-boots": { "lowId": 218911, "highId": 218912, "minQl": 160, "maxQl": 220 },
+		"second-tier-trader-gloves": { "lowId": 218917, "highId": 218918, "minQl": 160, "maxQl": 220 },
+		"second-tier-trader-helmet": { "lowId": 218919, "highId": 218920, "minQl": 160, "maxQl": 220 },
+		"second-tier-trader-pants": { "lowId": 218909, "highId": 218910, "minQl": 160, "maxQl": 220 },
+		"second-tier-trader-shoulderpad": { "lowId": 218921, "highId": 218922, "minQl": 160, "maxQl": 220 },
+		"second-tier-trader-sleeves": { "lowId": 218915, "highId": 218916, "minQl": 160, "maxQl": 220 },
+		"red-glyph-of-aban": { "lowId": 218343, "highId": 218343, "ql": 160 },
+		"red-glyph-of-enel": { "lowId": 218342, "highId": 218342, "ql": 160 },
+		"red-glyph-of-ocra": { "lowId": 218341, "highId": 218341, "ql": 160 },
+		"joker-s-glyph": { "lowId": 227905, "highId": 227905, "ql": 160 }
 	},
 	"notes": "Tier 2 upgrades the Tier 1 pieces with a red glyph of your profession. The IPS representative in Jobe makes the Red Glyph of your profession group from Wills and a Consanguineal Embryo of Yomi'Arallu, and the coloured glyph from Advents. Helmet and shoulder pad or back piece are made from the Jobe Suit pieces with the Joker's Glyph, which drops from Eradicus in the Adonis Abyss. Wrong Visions, Wills, Advents and Fruitions can be exchanged at the Exchange Officer of IPS in Jobe Harbour."
 }

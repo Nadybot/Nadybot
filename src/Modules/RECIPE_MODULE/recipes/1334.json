@@ -3,37 +3,17 @@
 	"name": "Sword of Dawn",
 	"partOf": 776,
 	"items": {
-		"seed": {
-			"lowId": 246818,
-			"highId": 246818,
-			"ql": 200
-		},
-		"hilt": {
-			"lowId": 246813,
-			"highId": 246813,
-			"ql": 200
-		},
-		"sword": {
-			"lowId": 246244,
-			"highId": 246244,
-			"ql": 200
-		}
+		"seed": { "lowId": 246818, "highId": 246818, "ql": 200 },
+		"hilt": { "lowId": 246813, "highId": 246813, "ql": 200 },
+		"sword": { "lowId": 246244, "highId": 246244, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "sword"
-			},
+			"result": { "item": "sword" },
 			"ways": [
 				{
-					"source": {
-						"item": "seed",
-						"consumed": true
-					},
-					"target": {
-						"item": "hilt",
-						"consumed": true
-					}
+					"source": { "item": "seed", "consumed": true },
+					"target": { "item": "hilt", "consumed": true }
 				}
 			]
 		}

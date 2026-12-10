@@ -1,0 +1,149 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Ill-Treated Suppressor",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137207, "highId": 137208, "minQl": 1, "maxQl": 20 },
+		"ultra-long-composite-barrel": { "lowId": 137239, "highId": 137240, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 140891, "highId": 140892, "minQl": 1, "maxQl": 20 },
+		"triple-pulse-enabler": { "lowId": 137297, "highId": 137298, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 140893, "highId": 140894, "minQl": 1, "maxQl": 20 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 141847, "highId": 141848, "minQl": 1, "maxQl": 20 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 141849, "highId": 141850, "minQl": 1, "maxQl": 20 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 141851, "highId": 141852, "minQl": 1, "maxQl": 20 },
+		"lock-and-stock": { "lowId": 137255, "highId": 137256, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 141853, "highId": 141854, "minQl": 1, "maxQl": 20 },
+		"explosion-propulsion-containment-chamber": { "lowId": 137241, "highId": 137242, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 141855, "highId": 141856, "minQl": 1, "maxQl": 20 },
+		"gyro-stabilizing-unit": { "lowId": 137295, "highId": 137296, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 141857, "highId": 141858, "minQl": 1, "maxQl": 20 },
+		"step10": { "lowId": 141859, "highId": 141860, "minQl": 1, "maxQl": 20 },
+		"weapon": { "lowId": 123190, "highId": 123191, "minQl": 1, "maxQl": 20 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "ultra-long-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "triple-pulse-enabler", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "lock-and-stock", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "explosion-propulsion-containment-chamber", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "gyro-stabilizing-unit", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"141861\" ql=\"1\">Ill-Treated Suppressor Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

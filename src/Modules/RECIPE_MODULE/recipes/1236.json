@@ -3,75 +3,33 @@
 	"name": "Ancient Chemical Generation Device",
 	"partOf": 597,
 	"items": {
-		"medical": {
-			"lowId": 267736,
-			"highId": 267736,
-			"ql": 250
-		},
-		"gland": {
-			"lowId": 267743,
-			"highId": 267743,
-			"ql": 250
-		},
-		"compound": {
-			"lowId": 267732,
-			"highId": 267732,
-			"ql": 250
-		},
-		"damage-device": {
-			"lowId": 267725,
-			"highId": 267725,
-			"ql": 250
-		},
-		"device": {
-			"lowId": 267722,
-			"highId": 267722,
-			"ql": 250
-		}
+		"medical": { "lowId": 267736, "highId": 267736, "ql": 250 },
+		"gland": { "lowId": 267743, "highId": 267743, "ql": 250 },
+		"compound": { "lowId": 267732, "highId": 267732, "ql": 250 },
+		"damage-device": { "lowId": 267725, "highId": 267725, "ql": 250 },
+		"device": { "lowId": 267722, "highId": 267722, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "compound"
-			},
+			"result": { "item": "compound" },
 			"ways": [
 				{
-					"source": {
-						"item": "medical",
-						"consumed": false
-					},
-					"target": {
-						"item": "gland",
-						"consumed": true
-					},
+					"source": { "item": "medical", "consumed": false },
+					"target": { "item": "gland", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1750
-						}
+						{ "skillId": 159, "value": 1750 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "device"
-			},
+			"result": { "item": "device" },
 			"ways": [
 				{
-					"source": {
-						"item": "damage-device",
-						"consumed": true
-					},
-					"target": {
-						"item": "compound",
-						"consumed": true
-					},
+					"source": { "item": "damage-device", "consumed": true },
+					"target": { "item": "compound", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

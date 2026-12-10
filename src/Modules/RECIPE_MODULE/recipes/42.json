@@ -2,77 +2,33 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Eyemutant Orb Laser",
 	"items": {
-		"acid": {
-			"lowId": 156050,
-			"highId": 156051,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"eye": {
-			"lowId": 204973,
-			"highId": 204974,
-			"minQl": 1,
-			"maxQl": 225
-		},
-		"inactive": {
-			"lowId": 204975,
-			"highId": 204976,
-			"minQl": 1,
-			"maxQl": 225
-		},
-		"fqp-tool": {
-			"lowId": 164557,
-			"highId": 164558,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"laser": {
-			"lowId": 204972,
-			"highId": 204972,
-			"ql": 225
-		}
+		"acid": { "lowId": 156050, "highId": 156051, "minQl": 1, "maxQl": 200 },
+		"eye": { "lowId": 204973, "highId": 204974, "minQl": 1, "maxQl": 225 },
+		"inactive": { "lowId": 204975, "highId": 204976, "minQl": 1, "maxQl": 225 },
+		"fqp-tool": { "lowId": 164557, "highId": 164558, "minQl": 1, "maxQl": 200 },
+		"laser": { "lowId": 204972, "highId": 204972, "ql": 225 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "inactive"
-			},
+			"result": { "item": "inactive" },
 			"ways": [
 				{
-					"source": {
-						"item": "acid",
-						"consumed": true
-					},
-					"target": {
-						"item": "eye",
-						"consumed": true
-					},
+					"source": { "item": "acid", "consumed": true },
+					"target": { "item": "eye", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163
-						}
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "laser"
-			},
+			"result": { "item": "laser" },
 			"ways": [
 				{
-					"source": {
-						"item": "fqp-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "inactive",
-						"consumed": true
-					},
+					"source": { "item": "fqp-tool", "consumed": false },
+					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163
-						}
+						{ "skillId": 163 }
 					]
 				}
 			]

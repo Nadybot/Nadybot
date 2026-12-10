@@ -3,64 +3,28 @@
 	"name": "Nano Cube (Poisoned Thorns)",
 	"partOf": 565,
 	"items": {
-		"pattern": {
-			"lowId": 255551,
-			"highId": 255551,
-			"ql": 200
-		},
-		"cube": {
-			"lowId": 255542,
-			"highId": 255542,
-			"ql": 200
-		},
-		"death-cube": {
-			"lowId": 255543,
-			"highId": 255543,
-			"ql": 200
-		},
-		"gel": {
-			"lowId": 255555,
-			"highId": 255555,
-			"ql": 200
-		},
-		"nano-cube": {
-			"lowId": 254436,
-			"highId": 254436,
-			"ql": 205
-		}
+		"pattern": { "lowId": 255551, "highId": 255551, "ql": 200 },
+		"cube": { "lowId": 255542, "highId": 255542, "ql": 200 },
+		"death-cube": { "lowId": 255543, "highId": 255543, "ql": 200 },
+		"gel": { "lowId": 255555, "highId": 255555, "ql": 200 },
+		"nano-cube": { "lowId": 254436, "highId": 254436, "ql": 205 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "death-cube"
-			},
+			"result": { "item": "death-cube" },
 			"ways": [
 				{
-					"source": {
-						"item": "pattern",
-						"consumed": true
-					},
-					"target": {
-						"item": "cube",
-						"consumed": true
-					}
+					"source": { "item": "pattern", "consumed": true },
+					"target": { "item": "cube", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "nano-cube"
-			},
+			"result": { "item": "nano-cube" },
 			"ways": [
 				{
-					"source": {
-						"item": "gel",
-						"consumed": true
-					},
-					"target": {
-						"item": "death-cube",
-						"consumed": true
-					}
+					"source": { "item": "gel", "consumed": true },
+					"target": { "item": "death-cube", "consumed": true }
 				}
 			]
 		}

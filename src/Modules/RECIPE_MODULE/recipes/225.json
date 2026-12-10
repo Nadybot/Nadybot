@@ -1,0 +1,137 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Compu-Seeker Long Axe -Y3000",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137221, "highId": 137222, "minQl": 185, "maxQl": 199 },
+		"2h-edged-cluster-faded": { "lowId": 101351, "highId": 101352, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 143261, "highId": 143262, "minQl": 185, "maxQl": 199 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 143263, "highId": 143264, "minQl": 185, "maxQl": 199 },
+		"4x-layer-carbon-notum-alloy-blade": { "lowId": 142918, "highId": 142919, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 143265, "highId": 143266, "minQl": 185, "maxQl": 199 },
+		"run-speed-cluster-faded": { "lowId": 130003, "highId": 130004, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 143267, "highId": 143268, "minQl": 185, "maxQl": 199 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 143269, "highId": 143270, "minQl": 185, "maxQl": 199 },
+		"notum-enriched-nano-paste-4x-layer": { "lowId": 137307, "highId": 137308, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 143271, "highId": 143272, "minQl": 185, "maxQl": 199 },
+		"optimized-co-weapon-interface": { "lowId": 142930, "highId": 142931, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 143273, "highId": 143274, "minQl": 185, "maxQl": 199 },
+		"medium-handle": { "lowId": 142886, "highId": 142887, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 143275, "highId": 143276, "minQl": 185, "maxQl": 199 },
+		"8x-layer-carbon-notum-alloy-blade": { "lowId": 142920, "highId": 142921, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121662, "highId": 121663, "minQl": 185, "maxQl": 199 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "2h-edged-cluster-faded", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "4x-layer-carbon-notum-alloy-blade", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "run-speed-cluster-faded", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-4x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "optimized-co-weapon-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 161, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "medium-handle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.676, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "8x-layer-carbon-notum-alloy-blade", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"143277\" ql=\"1\">Compu-Seeker Long Axe -Y3000 Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

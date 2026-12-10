@@ -2,44 +2,20 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Meister's Reinforced Suit",
 	"items": {
-		"chip": {
-			"lowId": 216341,
-			"highId": 216341,
-			"ql": 200
-		},
-		"dress": {
-			"lowId": 165214,
-			"highId": 165214,
-			"ql": 200
-		},
-		"suit": {
-			"lowId": 216340,
-			"highId": 216340,
-			"ql": 200
-		}
+		"chip": { "lowId": 216341, "highId": 216341, "ql": 200 },
+		"dress": { "lowId": 165214, "highId": 165214, "ql": 200 },
+		"suit": { "lowId": 216340, "highId": 216340, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "suit"
-			},
+			"result": { "item": "suit" },
 			"ways": [
 				{
-					"source": {
-						"item": "chip",
-						"consumed": true
-					},
-					"target": {
-						"item": "dress",
-						"consumed": true
-					},
+					"source": { "item": "chip", "consumed": true },
+					"target": { "item": "dress", "consumed": true },
 					"skills": [
-						{
-							"skillId": 162
-						},
-						{
-							"skillId": 161
-						}
+						{ "skillId": 162 },
+						{ "skillId": 161 }
 					]
 				}
 			]

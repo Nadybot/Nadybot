@@ -3,92 +3,39 @@
 	"name": "Strong Regenerating Bioplate",
 	"partOf": 695,
 	"items": {
-		"displacer": {
-			"lowId": 149815,
-			"highId": 149823,
-			"minQl": 100,
-			"maxQl": 124
-		},
-		"carapace": {
-			"lowId": 247817,
-			"highId": 247817,
-			"ql": 100
-		},
-		"nonregen": {
-			"lowId": 247755,
-			"highId": 247755,
-			"ql": 100
-		},
-		"comminutor": {
-			"lowId": 154332,
-			"highId": 154332,
-			"ql": 200
-		},
-		"blood": {
-			"lowId": 247758,
-			"highId": 247758,
-			"ql": 100
-		},
-		"erythrocyte": {
-			"lowId": 247759,
-			"highId": 247759,
-			"ql": 100
-		},
-		"strong": {
-			"lowId": 247757,
-			"highId": 247757,
-			"ql": 100
-		}
+		"displacer": { "lowId": 149815, "highId": 149823, "minQl": 100, "maxQl": 124 },
+		"carapace": { "lowId": 247817, "highId": 247817, "ql": 100 },
+		"nonregen": { "lowId": 247755, "highId": 247755, "ql": 100 },
+		"comminutor": { "lowId": 154332, "highId": 154332, "ql": 200 },
+		"blood": { "lowId": 247758, "highId": 247758, "ql": 100 },
+		"erythrocyte": { "lowId": 247759, "highId": 247759, "ql": 100 },
+		"strong": { "lowId": 247757, "highId": 247757, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "nonregen"
-			},
+			"result": { "item": "nonregen" },
 			"ways": [
 				{
-					"source": {
-						"item": "displacer",
-						"consumed": false
-					},
-					"target": {
-						"item": "carapace",
-						"consumed": true
-					}
+					"source": { "item": "displacer", "consumed": false },
+					"target": { "item": "carapace", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "erythrocyte"
-			},
+			"result": { "item": "erythrocyte" },
 			"ways": [
 				{
-					"source": {
-						"item": "comminutor",
-						"consumed": false
-					},
-					"target": {
-						"item": "blood",
-						"consumed": true
-					}
+					"source": { "item": "comminutor", "consumed": false },
+					"target": { "item": "blood", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "strong"
-			},
+			"result": { "item": "strong" },
 			"ways": [
 				{
-					"source": {
-						"item": "erythrocyte",
-						"consumed": true
-					},
-					"target": {
-						"item": "nonregen",
-						"consumed": true
-					}
+					"source": { "item": "erythrocyte", "consumed": true },
+					"target": { "item": "nonregen", "consumed": true }
 				}
 			]
 		}

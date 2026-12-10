@@ -2,185 +2,74 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Repairman's Hat",
 	"items": {
-		"fragment": {
-			"lowId": 136624,
-			"highId": 136625,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"chip": {
-			"lowId": 136622,
-			"highId": 136623,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"salesman": {
-			"lowId": 205738,
-			"highId": 205738,
-			"ql": 20
-		},
-		"interface": {
-			"lowId": 161699,
-			"highId": 161699,
-			"ql": 1
-		},
-		"inactive": {
-			"lowId": 164951,
-			"highId": 164952,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"tool": {
-			"lowId": 164557,
-			"highId": 164558,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"transformed": {
-			"lowId": 205741,
-			"highId": 205741,
-			"ql": 20
-		},
-		"activated": {
-			"lowId": 164953,
-			"highId": 164954,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"stabilized": {
-			"lowId": 164955,
-			"highId": 164956,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"repairman": {
-			"lowId": 205742,
-			"highId": 205743,
-			"minQl": 20,
-			"maxQl": 50
-		}
+		"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
+		"chip": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
+		"salesman": { "lowId": 205738, "highId": 205738, "ql": 20 },
+		"interface": { "lowId": 161699, "highId": 161699, "ql": 1 },
+		"inactive": { "lowId": 164951, "highId": 164952, "minQl": 1, "maxQl": 200 },
+		"tool": { "lowId": 164557, "highId": 164558, "minQl": 1, "maxQl": 200 },
+		"transformed": { "lowId": 205741, "highId": 205741, "ql": 20 },
+		"activated": { "lowId": 164953, "highId": 164954, "minQl": 1, "maxQl": 200 },
+		"stabilized": { "lowId": 164955, "highId": 164956, "minQl": 1, "maxQl": 200 },
+		"repairman": { "lowId": 205742, "highId": 205743, "minQl": 20, "maxQl": 50 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "transformed"
-			},
+			"result": { "item": "transformed" },
 			"ways": [
 				{
-					"source": {
-						"item": "tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "salesman",
-						"consumed": true
-					},
+					"source": { "item": "tool", "consumed": false },
+					"target": { "item": "salesman", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "activated",
-				"ql": {
-					"sameAs": "target"
-				}
-			},
+			"result": { "item": "activated", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "interface",
-						"consumed": false
-					},
-					"target": {
-						"item": "inactive",
-						"consumed": true
-					},
+					"source": { "item": "interface", "consumed": false },
+					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stabilized",
-				"ql": {
-					"sameAs": "target"
-				}
-			},
+			"result": { "item": "stabilized", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "activated",
-						"consumed": true
-					},
+					"source": { "item": "fragment", "consumed": true },
+					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				},
 				{
-					"source": {
-						"item": "chip",
-						"consumed": true
-					},
-					"target": {
-						"item": "activated",
-						"consumed": true
-					},
+					"source": { "item": "chip", "consumed": true },
+					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "repairman"
-			},
+			"result": { "item": "repairman" },
 			"ways": [
 				{
-					"source": {
-						"item": "stabilized",
-						"consumed": true
-					},
-					"target": {
-						"item": "transformed",
-						"consumed": true
-					},
+					"source": { "item": "stabilized", "consumed": true },
+					"target": { "item": "transformed", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]

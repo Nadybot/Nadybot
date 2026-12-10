@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Bureaucrat Pants",
 	"partOf": 1188,
 	"items": {
-		"bio": {
-			"lowId": 265335,
-			"highId": 265336,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264533,
-			"highId": 264534,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264531,
-			"highId": 264532,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264529,
-			"highId": 264530,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265335, "highId": 265336, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264533, "highId": 264534, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264531, "highId": 264532, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264529, "highId": 264530, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

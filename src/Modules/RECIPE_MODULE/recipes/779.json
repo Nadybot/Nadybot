@@ -3,77 +3,32 @@
 	"name": "Perfected Diamondine Kick Pistol",
 	"author": "Illork",
 	"items": {
-		"inertial-adjustment-processing-unit": {
-			"lowId": 257959,
-			"highId": 257959,
-			"ql": 250
-		},
-		"diamondine-kick-pistol": {
-			"lowId": 165168,
-			"highId": 165168,
-			"ql": 200
-		},
-		"low-recoil-diamondine-kick-pistol": {
-			"lowId": 257109,
-			"highId": 257109,
-			"ql": 300
-		},
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"perfected-diamondine-kick-pistol": {
-			"lowId": 301901,
-			"highId": 301901,
-			"ql": 300
-		}
+		"inertial-adjustment-processing-unit": { "lowId": 257959, "highId": 257959, "ql": 250 },
+		"diamondine-kick-pistol": { "lowId": 165168, "highId": 165168, "ql": 200 },
+		"low-recoil-diamondine-kick-pistol": { "lowId": 257109, "highId": 257109, "ql": 300 },
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"perfected-diamondine-kick-pistol": { "lowId": 301901, "highId": 301901, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "low-recoil-diamondine-kick-pistol"
-			},
+			"result": { "item": "low-recoil-diamondine-kick-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "inertial-adjustment-processing-unit",
-						"consumed": true
-					},
-					"target": {
-						"item": "diamondine-kick-pistol",
-						"consumed": true
-					}
+					"source": { "item": "inertial-adjustment-processing-unit", "consumed": true },
+					"target": { "item": "diamondine-kick-pistol", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "perfected-diamondine-kick-pistol"
-			},
+			"result": { "item": "perfected-diamondine-kick-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "low-recoil-diamondine-kick-pistol",
-						"consumed": true
-					},
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "low-recoil-diamondine-kick-pistol", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"value": 2250
-						},
-						{
-							"skillId": 125,
-							"value": 2175
-						},
-						{
-							"skillId": 126,
-							"value": 2100
-						}
+						{ "skillId": 158, "value": 2250 },
+						{ "skillId": 125, "value": 2175 },
+						{ "skillId": 126, "value": 2100 }
 					]
 				}
 			]

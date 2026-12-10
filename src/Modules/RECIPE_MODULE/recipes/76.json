@@ -2,43 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Notum Nuggets",
 	"items": {
-		"sledgehammer": {
-			"lowId": 129044,
-			"highId": 129044,
-			"ql": 200
-		},
-		"nugget": {
-			"lowId": 136636,
-			"highId": 136637,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"fragment": {
-			"lowId": 136624,
-			"highId": 136625,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"sledgehammer": { "lowId": 129044, "highId": 129044, "ql": 200 },
+		"nugget": { "lowId": 136636, "highId": 136637, "minQl": 1, "maxQl": 200 },
+		"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "fragment"
-			},
+			"result": { "item": "fragment" },
 			"ways": [
 				{
-					"source": {
-						"item": "sledgehammer",
-						"consumed": false
-					},
-					"target": {
-						"item": "nugget",
-						"consumed": true
-					},
+					"source": { "item": "sledgehammer", "consumed": false },
+					"target": { "item": "nugget", "consumed": true },
 					"skills": [
-						{
-							"skillId": 16
-						}
+						{ "skillId": 16 }
 					]
 				}
 			]

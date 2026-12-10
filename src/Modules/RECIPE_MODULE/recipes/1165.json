@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Adventurer Pants",
 	"partOf": 1160,
 	"items": {
-		"bio": {
-			"lowId": 265329,
-			"highId": 265330,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264198,
-			"highId": 264199,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264186,
-			"highId": 264187,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264174,
-			"highId": 264175,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265329, "highId": 265330, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264198, "highId": 264199, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264186, "highId": 264187, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264174, "highId": 264175, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

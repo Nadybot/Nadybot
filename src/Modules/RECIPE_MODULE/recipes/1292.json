@@ -3,145 +3,61 @@
 	"name": "Neleb's Nano-master Robe",
 	"partOf": 702,
 	"items": {
-		"tidal": {
-			"lowId": 274879,
-			"highId": 274879,
-			"ql": 50
-		},
-		"arachnid": {
-			"lowId": 274958,
-			"highId": 274958,
-			"ql": 50
-		},
-		"combined-1": {
-			"lowId": 274967,
-			"highId": 274967,
-			"ql": 50
-		},
-		"spacial": {
-			"lowId": 274959,
-			"highId": 274959,
-			"ql": 50
-		},
-		"combined-2": {
-			"lowId": 274968,
-			"highId": 274968,
-			"ql": 50
-		},
-		"burning": {
-			"lowId": 274960,
-			"highId": 274960,
-			"ql": 50
-		},
-		"combined-3": {
-			"lowId": 274969,
-			"highId": 274969,
-			"ql": 50
-		},
-		"darkness": {
-			"lowId": 274961,
-			"highId": 274961,
-			"ql": 50
-		},
-		"complete": {
-			"lowId": 274970,
-			"highId": 274970,
-			"ql": 50
-		},
-		"base": {
-			"lowId": 151895,
-			"highId": 151895,
-			"ql": 50
-		},
-		"upgraded": {
-			"lowId": 274956,
-			"highId": 274956,
-			"ql": 50
-		}
+		"tidal": { "lowId": 274879, "highId": 274879, "ql": 50 },
+		"arachnid": { "lowId": 274958, "highId": 274958, "ql": 50 },
+		"combined-1": { "lowId": 274967, "highId": 274967, "ql": 50 },
+		"spacial": { "lowId": 274959, "highId": 274959, "ql": 50 },
+		"combined-2": { "lowId": 274968, "highId": 274968, "ql": 50 },
+		"burning": { "lowId": 274960, "highId": 274960, "ql": 50 },
+		"combined-3": { "lowId": 274969, "highId": 274969, "ql": 50 },
+		"darkness": { "lowId": 274961, "highId": 274961, "ql": 50 },
+		"complete": { "lowId": 274970, "highId": 274970, "ql": 50 },
+		"base": { "lowId": 151895, "highId": 151895, "ql": 50 },
+		"upgraded": { "lowId": 274956, "highId": 274956, "ql": 50 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "combined-1"
-			},
+			"result": { "item": "combined-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "tidal",
-						"consumed": true
-					},
-					"target": {
-						"item": "arachnid",
-						"consumed": true
-					}
+					"source": { "item": "tidal", "consumed": true },
+					"target": { "item": "arachnid", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "combined-2"
-			},
+			"result": { "item": "combined-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "combined-1",
-						"consumed": true
-					},
-					"target": {
-						"item": "spacial",
-						"consumed": true
-					}
+					"source": { "item": "combined-1", "consumed": true },
+					"target": { "item": "spacial", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "combined-3"
-			},
+			"result": { "item": "combined-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "combined-2",
-						"consumed": true
-					},
-					"target": {
-						"item": "burning",
-						"consumed": true
-					}
+					"source": { "item": "combined-2", "consumed": true },
+					"target": { "item": "burning", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "complete"
-			},
+			"result": { "item": "complete" },
 			"ways": [
 				{
-					"source": {
-						"item": "combined-3",
-						"consumed": true
-					},
-					"target": {
-						"item": "darkness",
-						"consumed": true
-					}
+					"source": { "item": "combined-3", "consumed": true },
+					"target": { "item": "darkness", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "upgraded"
-			},
+			"result": { "item": "upgraded" },
 			"ways": [
 				{
-					"source": {
-						"item": "base",
-						"consumed": true
-					},
-					"target": {
-						"item": "complete",
-						"consumed": true
-					}
+					"source": { "item": "base", "consumed": true },
+					"target": { "item": "complete", "consumed": true }
 				}
 			]
 		}

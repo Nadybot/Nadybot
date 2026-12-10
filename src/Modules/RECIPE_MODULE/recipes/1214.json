@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Agent Pants",
 	"partOf": 1209,
 	"items": {
-		"bio": {
-			"lowId": 265331,
-			"highId": 265332,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264317,
-			"highId": 264318,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264315,
-			"highId": 264316,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264313,
-			"highId": 264314,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265331, "highId": 265332, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264317, "highId": 264318, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264315, "highId": 264316, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264313, "highId": 264314, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

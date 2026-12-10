@@ -2,128 +2,49 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Sureshot Glasses",
 	"items": {
-		"ingot": {
-			"lowId": 151364,
-			"highId": 151363,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"furnace": {
-			"lowId": 150930,
-			"highId": 150930,
-			"ql": 10
-		},
-		"liquid": {
-			"lowId": 151362,
-			"highId": 151361,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"machine": {
-			"lowId": 150916,
-			"highId": 150917,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"wire": {
-			"lowId": 151359,
-			"highId": 151360,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"disk": {
-			"lowId": 253138,
-			"highId": 253139,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"glasses": {
-			"lowId": 253182,
-			"highId": 253183,
-			"minQl": 100,
-			"maxQl": 300
-		}
+		"ingot": { "lowId": 151364, "highId": 151363, "minQl": 1, "maxQl": 250 },
+		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
+		"liquid": { "lowId": 151362, "highId": 151361, "minQl": 1, "maxQl": 250 },
+		"machine": { "lowId": 150916, "highId": 150917, "minQl": 1, "maxQl": 200 },
+		"wire": { "lowId": 151359, "highId": 151360, "minQl": 1, "maxQl": 250 },
+		"disk": { "lowId": 253138, "highId": 253139, "minQl": 1, "maxQl": 300 },
+		"glasses": { "lowId": 253182, "highId": 253183, "minQl": 100, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "liquid"
-			},
+			"result": { "item": "liquid" },
 			"ways": [
 				{
-					"source": {
-						"item": "ingot",
-						"consumed": true
-					},
-					"target": {
-						"item": "furnace",
-						"consumed": false
-					},
+					"source": { "item": "ingot", "consumed": true },
+					"target": { "item": "furnace", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.8,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.8, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "wire"
-			},
+			"result": { "item": "wire" },
 			"ways": [
 				{
-					"source": {
-						"item": "liquid",
-						"consumed": true
-					},
-					"target": {
-						"item": "machine",
-						"consumed": false
-					},
+					"source": { "item": "liquid", "consumed": true },
+					"target": { "item": "machine", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 5.5,
-							"of": "source"
-						},
-						{
-							"skillId": 17,
-							"factor": 1.8,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 5.5, "of": "source" },
+						{ "skillId": 17, "factor": 1.8, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "glasses"
-			},
+			"result": { "item": "glasses" },
 			"ways": [
 				{
-					"source": {
-						"item": "disk",
-						"consumed": true,
-						"minQl": 100
-					},
-					"target": {
-						"item": "wire",
-						"consumed": true
-					},
+					"source": { "item": "disk", "consumed": true, "minQl": 100 },
+					"target": { "item": "wire", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 5,
-							"of": "source"
-						},
-						{
-							"skillId": 125,
-							"factor": 5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 5, "of": "source" },
+						{ "skillId": 125, "factor": 5, "of": "source" }
 					]
 				}
 			]

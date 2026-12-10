@@ -3,43 +3,19 @@
 	"name": "Crawler Armor Boots",
 	"partOf": 37,
 	"items": {
-		"robot": {
-			"lowId": 162219,
-			"highId": 162220,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"hide": {
-			"lowId": 245211,
-			"highId": 245211,
-			"ql": 75
-		},
-		"piece": {
-			"lowId": 245122,
-			"highId": 245122,
-			"ql": 75
-		}
+		"robot": { "lowId": 162219, "highId": 162220, "minQl": 1, "maxQl": 250 },
+		"hide": { "lowId": 245211, "highId": 245211, "ql": 75 },
+		"piece": { "lowId": 245122, "highId": 245122, "ql": 75 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "piece"
-			},
+			"result": { "item": "piece" },
 			"ways": [
 				{
-					"source": {
-						"item": "robot",
-						"consumed": false
-					},
-					"target": {
-						"item": "hide",
-						"consumed": true
-					},
+					"source": { "item": "robot", "consumed": false },
+					"target": { "item": "hide", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 337
-						}
+						{ "skillId": 125, "value": 337 }
 					]
 				}
 			]

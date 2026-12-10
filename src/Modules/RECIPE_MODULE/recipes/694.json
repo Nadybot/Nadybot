@@ -2,324 +2,142 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Masterpiece Ancient Combat Tuner",
 	"items": {
-		"empty": {
-			"lowId": 267709,
-			"highId": 267709,
-			"ql": 250
-		},
-		"scrap": {
-			"lowId": 267677,
-			"highId": 267677,
-			"ql": 250
-		},
-		"saturated": {
-			"lowId": 267679,
-			"highId": 267679,
-			"ql": 250
-		},
-		"condensed": {
-			"lowId": 267680,
-			"highId": 267680,
-			"ql": 250
-		},
-		"sniper": {
-			"lowId": 267704,
-			"highId": 267704,
-			"ql": 250
-		},
-		"warrior": {
-			"lowId": 267697,
-			"highId": 267697,
-			"ql": 250
-		},
-		"combined-combat": {
-			"lowId": 267705,
-			"highId": 267705,
-			"ql": 250
-		},
-		"combat-scrap": {
-			"lowId": 267681,
-			"highId": 267681,
-			"ql": 250
-		},
-		"technician": {
-			"lowId": 267698,
-			"highId": 267698,
-			"ql": 250
-		},
-		"mechanic": {
-			"lowId": 267701,
-			"highId": 267701,
-			"ql": 250
-		},
-		"combined-technical": {
-			"lowId": 267702,
-			"highId": 267702,
-			"ql": 250
-		},
-		"technical-scrap": {
-			"lowId": 267703,
-			"highId": 267703,
-			"ql": 250
-		},
-		"instructor": {
-			"lowId": 267710,
-			"highId": 267710,
-			"ql": 250
-		},
-		"tuner": {
-			"lowId": 267678,
-			"highId": 267678,
-			"ql": 250
-		},
-		"enhanced": {
-			"lowId": 267656,
-			"highId": 267656,
-			"ql": 250
-		},
-		"advanced": {
-			"lowId": 267682,
-			"highId": 267682,
-			"ql": 250
-		},
-		"superior": {
-			"lowId": 267695,
-			"highId": 267695,
-			"ql": 250
-		},
-		"masterpiece": {
-			"lowId": 267696,
-			"highId": 267696,
-			"ql": 250
-		}
+		"empty": { "lowId": 267709, "highId": 267709, "ql": 250 },
+		"scrap": { "lowId": 267677, "highId": 267677, "ql": 250 },
+		"saturated": { "lowId": 267679, "highId": 267679, "ql": 250 },
+		"condensed": { "lowId": 267680, "highId": 267680, "ql": 250 },
+		"sniper": { "lowId": 267704, "highId": 267704, "ql": 250 },
+		"warrior": { "lowId": 267697, "highId": 267697, "ql": 250 },
+		"combined-combat": { "lowId": 267705, "highId": 267705, "ql": 250 },
+		"combat-scrap": { "lowId": 267681, "highId": 267681, "ql": 250 },
+		"technician": { "lowId": 267698, "highId": 267698, "ql": 250 },
+		"mechanic": { "lowId": 267701, "highId": 267701, "ql": 250 },
+		"combined-technical": { "lowId": 267702, "highId": 267702, "ql": 250 },
+		"technical-scrap": { "lowId": 267703, "highId": 267703, "ql": 250 },
+		"instructor": { "lowId": 267710, "highId": 267710, "ql": 250 },
+		"tuner": { "lowId": 267678, "highId": 267678, "ql": 250 },
+		"enhanced": { "lowId": 267656, "highId": 267656, "ql": 250 },
+		"advanced": { "lowId": 267682, "highId": 267682, "ql": 250 },
+		"superior": { "lowId": 267695, "highId": 267695, "ql": 250 },
+		"masterpiece": { "lowId": 267696, "highId": 267696, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "tuner"
-			},
+			"result": { "item": "tuner" },
 			"ways": [
 				{
-					"source": {
-						"item": "empty",
-						"consumed": true
-					},
-					"target": {
-						"item": "instructor",
-						"consumed": true
-					},
+					"source": { "item": "empty", "consumed": true },
+					"target": { "item": "instructor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "condensed"
-			},
+			"result": { "item": "condensed" },
 			"ways": [
 				{
-					"source": {
-						"item": "scrap",
-						"consumed": true
-					},
-					"target": {
-						"item": "saturated",
-						"consumed": true
-					},
+					"source": { "item": "scrap", "consumed": true },
+					"target": { "item": "saturated", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1750
-						}
+						{ "skillId": 159, "value": 1750 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "enhanced"
-			},
+			"result": { "item": "enhanced" },
 			"ways": [
 				{
-					"source": {
-						"item": "tuner",
-						"consumed": true
-					},
-					"target": {
-						"item": "condensed",
-						"consumed": true
-					},
+					"source": { "item": "tuner", "consumed": true },
+					"target": { "item": "condensed", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "advanced"
-			},
+			"result": { "item": "advanced" },
 			"ways": [
 				{
-					"source": {
-						"item": "enhanced",
-						"consumed": true
-					},
-					"target": {
-						"item": "condensed",
-						"consumed": true
-					},
+					"source": { "item": "enhanced", "consumed": true },
+					"target": { "item": "condensed", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "combined-combat"
-			},
+			"result": { "item": "combined-combat" },
 			"ways": [
 				{
-					"source": {
-						"item": "sniper",
-						"consumed": true
-					},
-					"target": {
-						"item": "warrior",
-						"consumed": true
-					},
+					"source": { "item": "sniper", "consumed": true },
+					"target": { "item": "warrior", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160,
-							"value": 1250
-						}
+						{ "skillId": 160, "value": 1250 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "combat-scrap"
-			},
+			"result": { "item": "combat-scrap" },
 			"ways": [
 				{
-					"source": {
-						"item": "combined-combat",
-						"consumed": true
-					},
-					"target": {
-						"item": "condensed",
-						"consumed": true
-					},
+					"source": { "item": "combined-combat", "consumed": true },
+					"target": { "item": "condensed", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "superior"
-			},
+			"result": { "item": "superior" },
 			"ways": [
 				{
-					"source": {
-						"item": "advanced",
-						"consumed": true
-					},
-					"target": {
-						"item": "combat-scrap",
-						"consumed": true
-					},
+					"source": { "item": "advanced", "consumed": true },
+					"target": { "item": "combat-scrap", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "combined-technical"
-			},
+			"result": { "item": "combined-technical" },
 			"ways": [
 				{
-					"source": {
-						"item": "technician",
-						"consumed": true
-					},
-					"target": {
-						"item": "mechanic",
-						"consumed": true
-					},
+					"source": { "item": "technician", "consumed": true },
+					"target": { "item": "mechanic", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160,
-							"value": 1875
-						}
+						{ "skillId": 160, "value": 1875 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "technical-scrap"
-			},
+			"result": { "item": "technical-scrap" },
 			"ways": [
 				{
-					"source": {
-						"item": "combined-technical",
-						"consumed": true
-					},
-					"target": {
-						"item": "condensed",
-						"consumed": true
-					},
+					"source": { "item": "combined-technical", "consumed": true },
+					"target": { "item": "condensed", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160,
-							"value": 1875
-						}
+						{ "skillId": 160, "value": 1875 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "masterpiece"
-			},
+			"result": { "item": "masterpiece" },
 			"ways": [
 				{
-					"source": {
-						"item": "superior",
-						"consumed": true
-					},
-					"target": {
-						"item": "technical-scrap",
-						"consumed": true
-					},
+					"source": { "item": "superior", "consumed": true },
+					"target": { "item": "technical-scrap", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

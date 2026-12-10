@@ -3,72 +3,31 @@
 	"name": "Omni-Tek Steel-Ribbed Armor Helmet",
 	"partOf": 79,
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"armor": {
-			"lowId": 85541,
-			"highId": 22262,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"hacked": {
-			"lowId": 245949,
-			"highId": 245950,
-			"minQl": 25,
-			"maxQl": 200
-		},
-		"omnifier": {
-			"lowId": 208312,
-			"highId": 208312,
-			"ql": 50
-		},
-		"omni": {
-			"lowId": 245933,
-			"highId": 245934,
-			"minQl": 25,
-			"maxQl": 200
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"armor": { "lowId": 85541, "highId": 22262, "minQl": 1, "maxQl": 199 },
+		"hacked": { "lowId": 245949, "highId": 245950, "minQl": 25, "maxQl": 200 },
+		"omnifier": { "lowId": 208312, "highId": 208312, "ql": 50 },
+		"omni": { "lowId": 245933, "highId": 245934, "minQl": 25, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "hacked"
-			},
+			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "armor",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "armor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "omni"
-			},
+			"result": { "item": "omni" },
 			"ways": [
 				{
-					"source": {
-						"item": "omnifier",
-						"consumed": true
-					},
-					"target": {
-						"item": "hacked",
-						"consumed": true
-					}
+					"source": { "item": "omnifier", "consumed": true },
+					"target": { "item": "hacked", "consumed": true }
 				}
 			]
 		}

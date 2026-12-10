@@ -2,42 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Alien Material Conversion kit",
 	"items": {
-		"crystal": {
-			"lowId": 268478,
-			"highId": 268478,
-			"ql": 150
-		},
-		"inactive": {
-			"lowId": 268510,
-			"highId": 268510,
-			"ql": 150
-		},
-		"kit": {
-			"lowId": 268509,
-			"highId": 268509,
-			"ql": 150
-		}
+		"crystal": { "lowId": 268478, "highId": 268478, "ql": 150 },
+		"inactive": { "lowId": 268510, "highId": 268510, "ql": 150 },
+		"kit": { "lowId": 268509, "highId": 268509, "ql": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "kit"
-			},
+			"result": { "item": "kit" },
 			"ways": [
 				{
-					"source": {
-						"item": "crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "inactive",
-						"consumed": true
-					},
+					"source": { "item": "crystal", "consumed": true },
+					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]

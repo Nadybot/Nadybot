@@ -3,42 +3,19 @@
 	"name": "Superior Energy Adventure Shield",
 	"partOf": 3,
 	"items": {
-		"displacer": {
-			"lowId": 144784,
-			"highId": 149818,
-			"minQl": 1,
-			"maxQl": 24
-		},
-		"shield": {
-			"lowId": 158039,
-			"highId": 158039,
-			"ql": 200
-		},
-		"adventure": {
-			"lowId": 162391,
-			"highId": 162391,
-			"ql": 200
-		}
+		"displacer": { "lowId": 144784, "highId": 149818, "minQl": 1, "maxQl": 24 },
+		"shield": { "lowId": 158039, "highId": 158039, "ql": 200 },
+		"adventure": { "lowId": 162391, "highId": 162391, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "adventure"
-			},
+			"result": { "item": "adventure" },
 			"ways": [
 				{
-					"source": {
-						"item": "displacer",
-						"consumed": false
-					},
-					"target": {
-						"item": "shield",
-						"consumed": true
-					},
+					"source": { "item": "displacer", "consumed": false },
+					"target": { "item": "shield", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159
-						}
+						{ "skillId": 159 }
 					]
 				}
 			]

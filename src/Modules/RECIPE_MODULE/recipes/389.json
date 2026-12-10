@@ -1,0 +1,151 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Premium Kolt PDW-37",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137201, "highId": 137202, "ql": 200 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 139121, "highId": 139122, "ql": 200 },
+		"triple-pulse-enabler": { "lowId": 137297, "highId": 137298, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 140559, "highId": 140560, "ql": 200 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 140561, "highId": 140562, "ql": 200 },
+		"energy-conduction-rack": { "lowId": 137243, "highId": 137244, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 140563, "highId": 140564, "ql": 200 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 140565, "highId": 140566, "ql": 200 },
+		"energy-pack-interface": { "lowId": 137257, "highId": 137258, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 140567, "highId": 140568, "ql": 200 },
+		"rapid-reload-and-fire-gyro": { "lowId": 137313, "highId": 137314, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 140569, "highId": 140570, "ql": 200 },
+		"hyper-carbo-ceramic-cooling-system": { "lowId": 137267, "highId": 137268, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 140571, "highId": 140572, "ql": 200 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step10": { "lowId": 140573, "highId": 140574, "ql": 200 },
+		"short-composite-barrel": { "lowId": 137233, "highId": 137234, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 122291, "highId": 122291, "minQl": 200, "maxQl": 200 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "triple-pulse-enabler", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-conduction-rack", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-pack-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "rapid-reload-and-fire-gyro", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "hyper-carbo-ceramic-cooling-system", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "short-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"140575\" ql=\"1\">Premium Kolt PDW-37 Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

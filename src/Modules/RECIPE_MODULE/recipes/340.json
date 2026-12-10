@@ -1,0 +1,109 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Nightspear Follower",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137227, "highId": 137228, "minQl": 139, "maxQl": 161 },
+		"medium-handle": { "lowId": 142886, "highId": 142887, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 143341, "highId": 143342, "minQl": 139, "maxQl": 161 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 143365, "highId": 143366, "minQl": 139, "maxQl": 161 },
+		"optimized-co-weapon-interface": { "lowId": 142930, "highId": 142931, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 143367, "highId": 143368, "minQl": 139, "maxQl": 161 },
+		"max-health-cluster-shiny": { "lowId": 101811, "highId": 101812, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 143369, "highId": 143370, "minQl": 139, "maxQl": 161 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 143371, "highId": 143372, "minQl": 139, "maxQl": 161 },
+		"sneak-atck-cluster-bright": { "lowId": 101635, "highId": 101636, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 143373, "highId": 143374, "minQl": 139, "maxQl": 161 },
+		"notum-enriched-nano-paste-4x-layer": { "lowId": 137307, "highId": 137308, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121677, "highId": 121678, "minQl": 139, "maxQl": 161 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "medium-handle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.68, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "optimized-co-weapon-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 161, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "max-health-cluster-shiny", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "sneak-atck-cluster-bright", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-4x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"143375\" ql=\"1\">Nightspear Follower Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

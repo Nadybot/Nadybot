@@ -3,365 +3,157 @@
 	"name": "Cloak of the Reanimated Illusionist",
 	"partOf": 603,
 	"items": {
-		"reanimator-cloak": {
-			"lowId": 258472,
-			"highId": 258473,
-			"minQl": 100,
-			"maxQl": 150
-		},
-		"ripper": {
-			"lowId": 274650,
-			"highId": 274650,
-			"ql": 1
-		},
-		"explosion": {
-			"lowId": 274728,
-			"highId": 274728,
-			"ql": 1
-		},
-		"reanimator-soul": {
-			"lowId": 274649,
-			"highId": 274649,
-			"ql": 1
-		},
-		"grey-cloak": {
-			"lowId": 274647,
-			"highId": 274647,
-			"ql": 100
-		},
-		"soul-jester": {
-			"lowId": 274653,
-			"highId": 274653,
-			"ql": 1
-		},
-		"soul-ranger": {
-			"lowId": 274654,
-			"highId": 274654,
-			"ql": 1
-		},
-		"soul-summoner": {
-			"lowId": 274651,
-			"highId": 274651,
-			"ql": 1
-		},
-		"soul-healer": {
-			"lowId": 274656,
-			"highId": 274656,
-			"ql": 1
-		},
-		"soul-gladiator": {
-			"lowId": 274655,
-			"highId": 274655,
-			"ql": 1
-		},
-		"soul-illusionist": {
-			"lowId": 274652,
-			"highId": 274652,
-			"ql": 1
-		},
-		"reanimated-soul": {
-			"lowId": 274659,
-			"highId": 274659,
-			"ql": 1
-		},
-		"empty-vest": {
-			"lowId": 274646,
-			"highId": 274646,
-			"ql": 1
-		},
-		"vest": {
-			"lowId": 274667,
-			"highId": 274667,
-			"ql": 1
-		},
-		"dull": {
-			"lowId": 274723,
-			"highId": 274723,
-			"ql": 1
-		},
-		"dim": {
-			"lowId": 274724,
-			"highId": 274724,
-			"ql": 1
-		},
-		"sparkling": {
-			"lowId": 274725,
-			"highId": 274725,
-			"ql": 1
-		},
-		"shining": {
-			"lowId": 274726,
-			"highId": 274726,
-			"ql": 1
-		},
-		"awakened": {
-			"lowId": 274727,
-			"highId": 274727,
-			"ql": 1
-		},
-		"cloak-1": {
-			"lowId": 274713,
-			"highId": 274713,
-			"ql": 100
-		},
-		"cloak-2": {
-			"lowId": 274714,
-			"highId": 274714,
-			"ql": 100
-		},
-		"cloak-3": {
-			"lowId": 275139,
-			"highId": 275139,
-			"ql": 100
-		},
-		"cloak-4": {
-			"lowId": 274716,
-			"highId": 274716,
-			"ql": 100
-		},
-		"cloak-5": {
-			"lowId": 274717,
-			"highId": 274717,
-			"ql": 100
-		}
+		"reanimator-cloak": { "lowId": 258472, "highId": 258473, "minQl": 100, "maxQl": 150 },
+		"ripper": { "lowId": 274650, "highId": 274650, "ql": 1 },
+		"explosion": { "lowId": 274728, "highId": 274728, "ql": 1 },
+		"reanimator-soul": { "lowId": 274649, "highId": 274649, "ql": 1 },
+		"grey-cloak": { "lowId": 274647, "highId": 274647, "ql": 100 },
+		"soul-jester": { "lowId": 274653, "highId": 274653, "ql": 1 },
+		"soul-ranger": { "lowId": 274654, "highId": 274654, "ql": 1 },
+		"soul-summoner": { "lowId": 274651, "highId": 274651, "ql": 1 },
+		"soul-healer": { "lowId": 274656, "highId": 274656, "ql": 1 },
+		"soul-gladiator": { "lowId": 274655, "highId": 274655, "ql": 1 },
+		"soul-illusionist": { "lowId": 274652, "highId": 274652, "ql": 1 },
+		"reanimated-soul": { "lowId": 274659, "highId": 274659, "ql": 1 },
+		"empty-vest": { "lowId": 274646, "highId": 274646, "ql": 1 },
+		"vest": { "lowId": 274667, "highId": 274667, "ql": 1 },
+		"dull": { "lowId": 274723, "highId": 274723, "ql": 1 },
+		"dim": { "lowId": 274724, "highId": 274724, "ql": 1 },
+		"sparkling": { "lowId": 274725, "highId": 274725, "ql": 1 },
+		"shining": { "lowId": 274726, "highId": 274726, "ql": 1 },
+		"awakened": { "lowId": 274727, "highId": 274727, "ql": 1 },
+		"cloak-1": { "lowId": 274713, "highId": 274713, "ql": 100 },
+		"cloak-2": { "lowId": 274714, "highId": 274714, "ql": 100 },
+		"cloak-3": { "lowId": 275139, "highId": 275139, "ql": 100 },
+		"cloak-4": { "lowId": 274716, "highId": 274716, "ql": 100 },
+		"cloak-5": { "lowId": 274717, "highId": 274717, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "explosion"
-			},
+			"result": { "item": "explosion" },
 			"ways": [
 				{
-					"source": {
-						"item": "reanimator-cloak",
-						"consumed": true
-					},
-					"target": {
-						"item": "ripper",
-						"consumed": true
-					}
+					"source": { "item": "reanimator-cloak", "consumed": true },
+					"target": { "item": "ripper", "consumed": true }
 				}
 			]
 		},
 		{
 			"results": [
-				{
-					"item": "reanimator-soul"
-				},
-				{
-					"item": "grey-cloak"
-				}
+				{ "item": "reanimator-soul" },
+				{ "item": "grey-cloak" }
 			],
 			"ways": [
 				{
-					"use": {
-						"item": "explosion",
-						"consumed": true
-					}
+					"use": { "item": "explosion", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "reanimated-soul"
-			},
+			"result": { "item": "reanimated-soul" },
 			"ways": [
 				{
-					"source": {
-						"item": "reanimator-soul",
-						"consumed": true
-					},
-					"target": {
-						"item": "soul-illusionist",
-						"consumed": true
-					}
+					"source": { "item": "reanimator-soul", "consumed": true },
+					"target": { "item": "soul-illusionist", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "vest"
-			},
+			"result": { "item": "vest" },
 			"ways": [
 				{
-					"source": {
-						"item": "empty-vest",
-						"consumed": true
-					},
-					"target": {
-						"item": "reanimated-soul",
-						"consumed": true
-					}
+					"source": { "item": "empty-vest", "consumed": true },
+					"target": { "item": "reanimated-soul", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "cloak-1"
-			},
+			"result": { "item": "cloak-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "grey-cloak",
-						"consumed": true
-					},
-					"target": {
-						"item": "vest",
-						"consumed": true
-					}
+					"source": { "item": "grey-cloak", "consumed": true },
+					"target": { "item": "vest", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "dull"
-			},
+			"result": { "item": "dull" },
 			"ways": [
 				{
-					"source": {
-						"item": "soul-ranger",
-						"consumed": true
-					},
-					"target": {
-						"item": "soul-gladiator",
-						"consumed": true
-					}
+					"source": { "item": "soul-ranger", "consumed": true },
+					"target": { "item": "soul-gladiator", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "dim"
-			},
+			"result": { "item": "dim" },
 			"ways": [
 				{
-					"source": {
-						"item": "dull",
-						"consumed": true
-					},
-					"target": {
-						"item": "soul-healer",
-						"consumed": true
-					}
+					"source": { "item": "dull", "consumed": true },
+					"target": { "item": "soul-healer", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sparkling"
-			},
+			"result": { "item": "sparkling" },
 			"ways": [
 				{
-					"source": {
-						"item": "dim",
-						"consumed": true
-					},
-					"target": {
-						"item": "soul-summoner",
-						"consumed": true
-					}
+					"source": { "item": "dim", "consumed": true },
+					"target": { "item": "soul-summoner", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "shining"
-			},
+			"result": { "item": "shining" },
 			"ways": [
 				{
-					"source": {
-						"item": "sparkling",
-						"consumed": true
-					},
-					"target": {
-						"item": "soul-illusionist",
-						"consumed": true
-					}
+					"source": { "item": "sparkling", "consumed": true },
+					"target": { "item": "soul-illusionist", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "awakened"
-			},
+			"result": { "item": "awakened" },
 			"ways": [
 				{
-					"source": {
-						"item": "shining",
-						"consumed": true
-					},
-					"target": {
-						"item": "soul-jester",
-						"consumed": true
-					}
+					"source": { "item": "shining", "consumed": true },
+					"target": { "item": "soul-jester", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "cloak-2"
-			},
+			"result": { "item": "cloak-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "awakened",
-						"consumed": true
-					},
-					"target": {
-						"item": "cloak-1",
-						"consumed": true
-					}
+					"source": { "item": "awakened", "consumed": true },
+					"target": { "item": "cloak-1", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "cloak-3"
-			},
+			"result": { "item": "cloak-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "awakened",
-						"consumed": true
-					},
-					"target": {
-						"item": "cloak-2",
-						"consumed": true
-					}
+					"source": { "item": "awakened", "consumed": true },
+					"target": { "item": "cloak-2", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "cloak-4"
-			},
+			"result": { "item": "cloak-4" },
 			"ways": [
 				{
-					"source": {
-						"item": "awakened",
-						"consumed": true
-					},
-					"target": {
-						"item": "cloak-3",
-						"consumed": true
-					}
+					"source": { "item": "awakened", "consumed": true },
+					"target": { "item": "cloak-3", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "cloak-5"
-			},
+			"result": { "item": "cloak-5" },
 			"ways": [
 				{
-					"source": {
-						"item": "awakened",
-						"consumed": true
-					},
-					"target": {
-						"item": "cloak-4",
-						"consumed": true
-					}
+					"source": { "item": "awakened", "consumed": true },
+					"target": { "item": "cloak-4", "consumed": true }
 				}
 			]
 		}

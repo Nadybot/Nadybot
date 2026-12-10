@@ -3,76 +3,33 @@
 	"name": "Alsaqri Chemical Rifle",
 	"partOf": 105,
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"receptacle": {
-			"lowId": 157669,
-			"highId": 157670,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"unfinished": {
-			"lowId": 157668,
-			"highId": 157668,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"part": {
-			"lowId": 137283,
-			"highId": 137284,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"weapon": {
-			"lowId": 157661,
-			"highId": 157661,
-			"ql": 200
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"receptacle": { "lowId": 157669, "highId": 157670, "minQl": 1, "maxQl": 200 },
+		"unfinished": { "lowId": 157667, "highId": 157668, "minQl": 1, "maxQl": 200 },
+		"part": { "lowId": 137283, "highId": 137284, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 157661, "highId": 157661, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "unfinished"
-			},
+			"result": { "item": "unfinished" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "receptacle",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "receptacle", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "weapon"
-			},
+			"result": { "item": "weapon" },
 			"ways": [
 				{
-					"source": {
-						"item": "unfinished",
-						"consumed": true
-					},
-					"target": {
-						"item": "part",
-						"consumed": true
-					},
+					"source": { "item": "unfinished", "consumed": true },
+					"target": { "item": "part", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]

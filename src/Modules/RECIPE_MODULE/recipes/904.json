@@ -3,136 +3,58 @@
 	"name": "Universal Office Worker Suit (Omni-Tek order)",
 	"partOf": 29,
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"sealed": {
-			"lowId": 156327,
-			"highId": 156328,
-			"minQl": 20,
-			"maxQl": 80
-		},
-		"hacked": {
-			"lowId": 156333,
-			"highId": 156334,
-			"minQl": 20,
-			"maxQl": 80
-		},
-		"extractor": {
-			"lowId": 156339,
-			"highId": 156339,
-			"ql": 1
-		},
-		"camera": {
-			"lowId": 156054,
-			"highId": 156054,
-			"ql": 1
-		},
-		"id-data": {
-			"lowId": 156340,
-			"highId": 156340,
-			"ql": 1
-		},
-		"personal": {
-			"lowId": 156347,
-			"highId": 156350,
-			"minQl": 20,
-			"maxQl": 80
-		},
-		"multi-form": {
-			"lowId": 156346,
-			"highId": 156346,
-			"ql": 1
-		},
-		"suit": {
-			"lowId": 156537,
-			"highId": 156538,
-			"minQl": 20,
-			"maxQl": 80
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"sealed": { "lowId": 156327, "highId": 156328, "minQl": 20, "maxQl": 80 },
+		"hacked": { "lowId": 156333, "highId": 156334, "minQl": 20, "maxQl": 80 },
+		"extractor": { "lowId": 156339, "highId": 156339, "ql": 1 },
+		"camera": { "lowId": 156054, "highId": 156054, "ql": 1 },
+		"id-data": { "lowId": 156340, "highId": 156340, "ql": 1 },
+		"personal": { "lowId": 156347, "highId": 156350, "minQl": 20, "maxQl": 80 },
+		"multi-form": { "lowId": 156346, "highId": 156346, "ql": 1 },
+		"suit": { "lowId": 156537, "highId": 156538, "minQl": 20, "maxQl": 80 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "hacked"
-			},
+			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "sealed",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "sealed", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "id-data"
-			},
+			"result": { "item": "id-data" },
 			"ways": [
 				{
-					"source": {
-						"item": "extractor",
-						"consumed": true
-					},
-					"target": {
-						"item": "camera",
-						"consumed": true
-					}
+					"source": { "item": "extractor", "consumed": true },
+					"target": { "item": "camera", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "personal"
-			},
+			"result": { "item": "personal" },
 			"ways": [
 				{
-					"source": {
-						"item": "id-data",
-						"consumed": true
-					},
-					"target": {
-						"item": "hacked",
-						"consumed": true
-					},
+					"source": { "item": "id-data", "consumed": true },
+					"target": { "item": "hacked", "consumed": true },
 					"skills": [
-						{
-							"skillId": 162
-						}
+						{ "skillId": 162 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "suit"
-			},
+			"result": { "item": "suit" },
 			"ways": [
 				{
-					"source": {
-						"item": "multi-form",
-						"consumed": true
-					},
-					"target": {
-						"item": "personal",
-						"consumed": true
-					},
+					"source": { "item": "multi-form", "consumed": true },
+					"target": { "item": "personal", "consumed": true },
 					"skills": [
-						{
-							"skillId": 162
-						}
+						{ "skillId": 162 }
 					]
 				}
 			]

@@ -3,37 +3,17 @@
 	"name": "Sword of Dusk",
 	"partOf": 776,
 	"items": {
-		"seed": {
-			"lowId": 246817,
-			"highId": 246817,
-			"ql": 200
-		},
-		"hilt": {
-			"lowId": 246814,
-			"highId": 246814,
-			"ql": 200
-		},
-		"sword": {
-			"lowId": 246256,
-			"highId": 246256,
-			"ql": 200
-		}
+		"seed": { "lowId": 246817, "highId": 246817, "ql": 200 },
+		"hilt": { "lowId": 246814, "highId": 246814, "ql": 200 },
+		"sword": { "lowId": 246256, "highId": 246256, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "sword"
-			},
+			"result": { "item": "sword" },
 			"ways": [
 				{
-					"source": {
-						"item": "seed",
-						"consumed": true
-					},
-					"target": {
-						"item": "hilt",
-						"consumed": true
-					}
+					"source": { "item": "seed", "consumed": true },
+					"target": { "item": "hilt", "consumed": true }
 				}
 			]
 		}

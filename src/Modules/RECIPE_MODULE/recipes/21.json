@@ -2,41 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Boosted Hellspinner Shock Cannon",
 	"items": {
-		"generator": {
-			"lowId": 201941,
-			"highId": 201941,
-			"ql": 200
-		},
-		"cannon": {
-			"lowId": 153976,
-			"highId": 153976,
-			"ql": 84
-		},
-		"boosted": {
-			"lowId": 201940,
-			"highId": 201940,
-			"ql": 190
-		}
+		"generator": { "lowId": 201941, "highId": 201941, "ql": 200 },
+		"cannon": { "lowId": 153976, "highId": 153976, "ql": 84 },
+		"boosted": { "lowId": 201940, "highId": 201940, "ql": 190 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "boosted"
-			},
+			"result": { "item": "boosted" },
 			"ways": [
 				{
-					"source": {
-						"item": "generator",
-						"consumed": true
-					},
-					"target": {
-						"item": "cannon",
-						"consumed": true
-					},
+					"source": { "item": "generator", "consumed": true },
+					"target": { "item": "cannon", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]

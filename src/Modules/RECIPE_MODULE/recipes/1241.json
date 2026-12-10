@@ -3,108 +3,47 @@
 	"name": "Frozen Yuttos Remedy - Bane",
 	"partOf": 600,
 	"items": {
-		"filter": {
-			"lowId": 269884,
-			"highId": 269884,
-			"ql": 250
-		},
-		"residue": {
-			"lowId": 269872,
-			"highId": 269872,
-			"ql": 200
-		},
-		"filtered": {
-			"lowId": 269890,
-			"highId": 269890,
-			"ql": 200
-		},
-		"empty": {
-			"lowId": 269891,
-			"highId": 269891,
-			"ql": 200
-		},
-		"full": {
-			"lowId": 269892,
-			"highId": 269892,
-			"ql": 200
-		},
-		"chemicals": {
-			"lowId": 269893,
-			"highId": 269893,
-			"ql": 200
-		},
-		"remedy": {
-			"lowId": 269865,
-			"highId": 269865,
-			"ql": 200
-		}
+		"filter": { "lowId": 269884, "highId": 269884, "ql": 250 },
+		"residue": { "lowId": 269872, "highId": 269872, "ql": 200 },
+		"filtered": { "lowId": 269890, "highId": 269890, "ql": 200 },
+		"empty": { "lowId": 269891, "highId": 269891, "ql": 200 },
+		"full": { "lowId": 269892, "highId": 269892, "ql": 200 },
+		"chemicals": { "lowId": 269893, "highId": 269893, "ql": 200 },
+		"remedy": { "lowId": 269865, "highId": 269865, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "filtered"
-			},
+			"result": { "item": "filtered" },
 			"ways": [
 				{
-					"source": {
-						"item": "filter",
-						"consumed": true
-					},
-					"target": {
-						"item": "residue",
-						"consumed": true
-					},
+					"source": { "item": "filter", "consumed": true },
+					"target": { "item": "residue", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1100
-						}
+						{ "skillId": 159, "value": 1100 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "full"
-			},
+			"result": { "item": "full" },
 			"ways": [
 				{
-					"source": {
-						"item": "filtered",
-						"consumed": true
-					},
-					"target": {
-						"item": "empty",
-						"consumed": true
-					},
+					"source": { "item": "filtered", "consumed": true },
+					"target": { "item": "empty", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1100
-						}
+						{ "skillId": 159, "value": 1100 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "remedy"
-			},
+			"result": { "item": "remedy" },
 			"ways": [
 				{
-					"source": {
-						"item": "full",
-						"consumed": true
-					},
-					"target": {
-						"item": "chemicals",
-						"consumed": true
-					},
+					"source": { "item": "full", "consumed": true },
+					"target": { "item": "chemicals", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1100
-						}
+						{ "skillId": 159, "value": 1100 }
 					]
 				}
 			]

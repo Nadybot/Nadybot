@@ -2,37 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Full Data Receptacle Container",
 	"items": {
-		"empty": {
-			"lowId": 275056,
-			"highId": 275056,
-			"ql": 1
-		},
-		"template": {
-			"lowId": 265479,
-			"highId": 265479,
-			"ql": 1
-		},
-		"full": {
-			"lowId": 275057,
-			"highId": 275057,
-			"ql": 1
-		}
+		"empty": { "lowId": 275056, "highId": 275056, "ql": 1 },
+		"template": { "lowId": 265479, "highId": 265479, "ql": 1 },
+		"full": { "lowId": 275057, "highId": 275057, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "full"
-			},
+			"result": { "item": "full" },
 			"ways": [
 				{
-					"source": {
-						"item": "empty",
-						"consumed": true
-					},
-					"target": {
-						"item": "template",
-						"consumed": true
-					},
+					"source": { "item": "empty", "consumed": true },
+					"target": { "item": "template", "consumed": true },
 					"skills": []
 				}
 			]

@@ -3,41 +3,19 @@
 	"name": "Hologram Projector: Metal Crate",
 	"partOf": 50,
 	"items": {
-		"data": {
-			"lowId": 160600,
-			"highId": 160600,
-			"ql": 20
-		},
-		"camera": {
-			"lowId": 156054,
-			"highId": 156054,
-			"ql": 1
-		},
-		"projector": {
-			"lowId": 160605,
-			"highId": 160605,
-			"ql": 1
-		}
+		"data": { "lowId": 160600, "highId": 160600, "ql": 20 },
+		"camera": { "lowId": 156054, "highId": 156054, "ql": 1 },
+		"projector": { "lowId": 160605, "highId": 160605, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "projector"
-			},
+			"result": { "item": "projector" },
 			"ways": [
 				{
-					"source": {
-						"item": "data",
-						"consumed": true
-					},
-					"target": {
-						"item": "camera",
-						"consumed": true
-					},
+					"source": { "item": "data", "consumed": true },
+					"target": { "item": "camera", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126
-						}
+						{ "skillId": 126 }
 					]
 				}
 			]

@@ -2,42 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Ancient Skills Library",
 	"items": {
-		"device": {
-			"lowId": 267709,
-			"highId": 267709,
-			"ql": 250
-		},
-		"memories": {
-			"lowId": 267714,
-			"highId": 267714,
-			"ql": 250
-		},
-		"result": {
-			"lowId": 267652,
-			"highId": 267652,
-			"ql": 250
-		}
+		"device": { "lowId": 267709, "highId": 267709, "ql": 250 },
+		"memories": { "lowId": 267714, "highId": 267714, "ql": 250 },
+		"result": { "lowId": 267652, "highId": 267652, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "memories",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "memories", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

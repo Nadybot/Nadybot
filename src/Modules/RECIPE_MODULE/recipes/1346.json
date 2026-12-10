@@ -3,279 +3,101 @@
 	"name": "Nano NCU - Type 3F (6/6)",
 	"partOf": 1345,
 	"items": {
-		"base": {
-			"lowId": 277436,
-			"highId": 277436,
-			"ql": 300
-		},
-		"biological-metamorphosis-memory-cell": {
-			"lowId": 277830,
-			"highId": 277831,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"matter-creations-memory-cell": {
-			"lowId": 277832,
-			"highId": 277833,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"matter-metamorphosis-memory-cell": {
-			"lowId": 277834,
-			"highId": 277835,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"psychological-modifications-memory-cell": {
-			"lowId": 277836,
-			"highId": 277837,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"sensory-improvement-memory-cell": {
-			"lowId": 277838,
-			"highId": 277839,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"time-space-memory-cell": {
-			"lowId": 277840,
-			"highId": 277841,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"ncu-1": {
-			"lowId": 277506,
-			"highId": 277506,
-			"ql": 300
-		},
-		"ncu-2": {
-			"lowId": 277536,
-			"highId": 277536,
-			"ql": 300
-		},
-		"ncu-3": {
-			"lowId": 277616,
-			"highId": 277616,
-			"ql": 300
-		},
-		"ncu-4": {
-			"lowId": 277718,
-			"highId": 277718,
-			"ql": 300
-		},
-		"ncu-5": {
-			"lowId": 277793,
-			"highId": 277793,
-			"ql": 300
-		},
-		"ncu-6": {
-			"lowId": 277823,
-			"highId": 277823,
-			"ql": 300
-		}
+		"base": { "lowId": 277436, "highId": 277436, "ql": 300 },
+		"biological-metamorphosis-memory-cell": { "lowId": 277830, "highId": 277831, "minQl": 1, "maxQl": 300 },
+		"matter-creations-memory-cell": { "lowId": 277832, "highId": 277833, "minQl": 1, "maxQl": 300 },
+		"matter-metamorphosis-memory-cell": { "lowId": 277834, "highId": 277835, "minQl": 1, "maxQl": 300 },
+		"psychological-modifications-memory-cell": { "lowId": 277836, "highId": 277837, "minQl": 1, "maxQl": 300 },
+		"sensory-improvement-memory-cell": { "lowId": 277838, "highId": 277839, "minQl": 1, "maxQl": 300 },
+		"time-space-memory-cell": { "lowId": 277840, "highId": 277841, "minQl": 1, "maxQl": 300 },
+		"ncu-1": { "lowId": 277506, "highId": 277506, "ql": 300 },
+		"ncu-2": { "lowId": 277536, "highId": 277536, "ql": 300 },
+		"ncu-3": { "lowId": 277616, "highId": 277616, "ql": 300 },
+		"ncu-4": { "lowId": 277718, "highId": 277718, "ql": 300 },
+		"ncu-5": { "lowId": 277793, "highId": 277793, "ql": 300 },
+		"ncu-6": { "lowId": 277823, "highId": 277823, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "ncu-1"
-			},
+			"result": { "item": "ncu-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "biological-metamorphosis-memory-cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					},
+					"source": { "item": "biological-metamorphosis-memory-cell", "consumed": true },
+					"target": { "item": "base", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-2"
-			},
+			"result": { "item": "ncu-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "matter-creations-memory-cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-1",
-						"consumed": true
-					},
+					"source": { "item": "matter-creations-memory-cell", "consumed": true },
+					"target": { "item": "ncu-1", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-3"
-			},
+			"result": { "item": "ncu-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "matter-metamorphosis-memory-cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-2",
-						"consumed": true
-					},
+					"source": { "item": "matter-metamorphosis-memory-cell", "consumed": true },
+					"target": { "item": "ncu-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-4"
-			},
+			"result": { "item": "ncu-4" },
 			"ways": [
 				{
-					"source": {
-						"item": "psychological-modifications-memory-cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-3",
-						"consumed": true
-					},
+					"source": { "item": "psychological-modifications-memory-cell", "consumed": true },
+					"target": { "item": "ncu-3", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-5"
-			},
+			"result": { "item": "ncu-5" },
 			"ways": [
 				{
-					"source": {
-						"item": "sensory-improvement-memory-cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-4",
-						"consumed": true
-					},
+					"source": { "item": "sensory-improvement-memory-cell", "consumed": true },
+					"target": { "item": "ncu-4", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-6"
-			},
+			"result": { "item": "ncu-6" },
 			"ways": [
 				{
-					"source": {
-						"item": "time-space-memory-cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-5",
-						"consumed": true
-					},
+					"source": { "item": "time-space-memory-cell", "consumed": true },
+					"target": { "item": "ncu-5", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]

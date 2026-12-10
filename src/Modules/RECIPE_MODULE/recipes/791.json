@@ -4,64 +4,28 @@
 	"author": "Illork",
 	"partOf": 782,
 	"items": {
-		"portable-notum-infusion-device": {
-			"lowId": 302932,
-			"highId": 302932,
-			"ql": 300
-		},
-		"inert-sigil-of-machiavelli": {
-			"lowId": 302928,
-			"highId": 302928,
-			"ql": 300
-		},
-		"charged-sigil-of-machiavelli": {
-			"lowId": 302929,
-			"highId": 302929,
-			"ql": 300
-		},
-		"helmet-of-hypocrisy": {
-			"lowId": 244716,
-			"highId": 244716,
-			"ql": 300
-		},
-		"awakened-helmet-of-hypocrisy": {
-			"lowId": 302728,
-			"highId": 302728,
-			"ql": 300
-		}
+		"portable-notum-infusion-device": { "lowId": 302932, "highId": 302932, "ql": 300 },
+		"inert-sigil-of-machiavelli": { "lowId": 302928, "highId": 302928, "ql": 300 },
+		"charged-sigil-of-machiavelli": { "lowId": 302929, "highId": 302929, "ql": 300 },
+		"helmet-of-hypocrisy": { "lowId": 244716, "highId": 244716, "ql": 300 },
+		"awakened-helmet-of-hypocrisy": { "lowId": 302728, "highId": 302728, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "charged-sigil-of-machiavelli"
-			},
+			"result": { "item": "charged-sigil-of-machiavelli" },
 			"ways": [
 				{
-					"source": {
-						"item": "portable-notum-infusion-device",
-						"consumed": false
-					},
-					"target": {
-						"item": "inert-sigil-of-machiavelli",
-						"consumed": true
-					}
+					"source": { "item": "portable-notum-infusion-device", "consumed": false },
+					"target": { "item": "inert-sigil-of-machiavelli", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "awakened-helmet-of-hypocrisy"
-			},
+			"result": { "item": "awakened-helmet-of-hypocrisy" },
 			"ways": [
 				{
-					"source": {
-						"item": "charged-sigil-of-machiavelli",
-						"consumed": true
-					},
-					"target": {
-						"item": "helmet-of-hypocrisy",
-						"consumed": true
-					}
+					"source": { "item": "charged-sigil-of-machiavelli", "consumed": true },
+					"target": { "item": "helmet-of-hypocrisy", "consumed": true }
 				}
 			]
 		}

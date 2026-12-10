@@ -1,40 +1,19 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Blades of Boltar",
+	"partOf": 732,
 	"items": {
-		"unit": {
-			"lowId": 257961,
-			"highId": 257961,
-			"ql": 250
-		},
-		"rapier": {
-			"lowId": 254721,
-			"highId": 254722,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"blades": {
-			"lowId": 257147,
-			"highId": 257147,
-			"ql": 300
-		}
+		"unit": { "lowId": 257961, "highId": 257961, "ql": 250 },
+		"rapier": { "lowId": 254721, "highId": 254722, "minQl": 200, "maxQl": 299 },
+		"blades": { "lowId": 257147, "highId": 257147, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "blades"
-			},
+			"result": { "item": "blades" },
 			"ways": [
 				{
-					"source": {
-						"item": "unit",
-						"consumed": true
-					},
-					"target": {
-						"item": "rapier",
-						"consumed": true,
-						"minQl": 250
-					}
+					"source": { "item": "unit", "consumed": true },
+					"target": { "item": "rapier", "consumed": true, "minQl": 250 }
 				}
 			]
 		}

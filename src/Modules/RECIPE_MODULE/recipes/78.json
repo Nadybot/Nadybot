@@ -2,94 +2,41 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Notum Threaded Backpack",
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"fqp-tool": {
-			"lowId": 164557,
-			"highId": 164558,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"hacked": {
-			"lowId": 164559,
-			"highId": 164560,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"chamber": {
-			"lowId": 164561,
-			"highId": 164562,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"blanket": {
-			"lowId": 164563,
-			"highId": 164563,
-			"ql": 140
-		},
-		"backpack": {
-			"lowId": 164564,
-			"highId": 164564,
-			"ql": 140
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"fqp-tool": { "lowId": 164557, "highId": 164558, "minQl": 1, "maxQl": 200 },
+		"hacked": { "lowId": 164559, "highId": 164560, "minQl": 1, "maxQl": 200 },
+		"chamber": { "lowId": 164561, "highId": 164562, "minQl": 1, "maxQl": 200 },
+		"blanket": { "lowId": 164563, "highId": 164563, "ql": 140 },
+		"backpack": { "lowId": 164564, "highId": 164564, "ql": 140 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "hacked"
-			},
+			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "fqp-tool",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "fqp-tool", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "chamber"
-			},
+			"result": { "item": "chamber" },
 			"ways": [
 				{
-					"source": {
-						"item": "fqp-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "hacked",
-						"consumed": true
-					}
+					"source": { "item": "fqp-tool", "consumed": false },
+					"target": { "item": "hacked", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "backpack"
-			},
+			"result": { "item": "backpack" },
 			"ways": [
 				{
-					"source": {
-						"item": "blanket",
-						"consumed": true
-					},
-					"target": {
-						"item": "chamber",
-						"consumed": true
-					}
+					"source": { "item": "blanket", "consumed": true },
+					"target": { "item": "chamber", "consumed": true }
 				}
 			]
 		}

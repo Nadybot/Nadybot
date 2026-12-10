@@ -3,65 +3,28 @@
 	"name": "Prowler Armor Sleeves",
 	"partOf": 88,
 	"items": {
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"damaged": {
-			"lowId": 245215,
-			"highId": 245215,
-			"ql": 100
-		},
-		"unit": {
-			"lowId": 245216,
-			"highId": 245216,
-			"ql": 100
-		},
-		"crawler": {
-			"lowId": 245119,
-			"highId": 245119,
-			"ql": 75
-		},
-		"prowler": {
-			"lowId": 245175,
-			"highId": 245176,
-			"minQl": 75,
-			"maxQl": 150
-		}
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"damaged": { "lowId": 245215, "highId": 245215, "ql": 100 },
+		"unit": { "lowId": 245216, "highId": 245216, "ql": 100 },
+		"crawler": { "lowId": 245119, "highId": 245119, "ql": 75 },
+		"prowler": { "lowId": 245175, "highId": 245176, "minQl": 75, "maxQl": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "unit"
-			},
+			"result": { "item": "unit" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "damaged",
-						"consumed": true
-					}
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "damaged", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "prowler"
-			},
+			"result": { "item": "prowler" },
 			"ways": [
 				{
-					"source": {
-						"item": "unit",
-						"consumed": true
-					},
-					"target": {
-						"item": "crawler",
-						"consumed": true
-					}
+					"source": { "item": "unit", "consumed": true },
+					"target": { "item": "crawler", "consumed": true }
 				}
 			]
 		}

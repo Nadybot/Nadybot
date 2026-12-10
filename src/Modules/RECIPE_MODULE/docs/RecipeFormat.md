@@ -94,8 +94,9 @@ found through their `partOf` and are shown sorted by name.
 
 Its `items` are what one searches for: when another command already shows a process (e.g.
 `ofabweapons` for the Ofab weapons), the meta recipe points to it in its notes and lists the
-items, so a search or a dragged item finds it. A meta recipe with `items` needs no parts;
-its items are not checked against steps, there are none.
+items, so a search or a dragged item finds it. The items are only there to be found and
+are not shown. A meta recipe with `items` needs no parts; its items are not checked
+against steps, there are none.
 
 ```json
 {
@@ -365,6 +366,16 @@ belongs to it, and the QLs are within the item's QL range; it skips objects and 
   (`needed`, `intermediate`, `result`, and `related` for the items of a meta recipe); a
   dragged item finds the recipes through it.
 - A word search looks in `search`: every word has to be in the name or in an item name.
+- `!recipe <id> <ql>` shows a recipe for that QL of its final product, with the QLs and
+  skill values that follow from it. They are worked out back from the last step: a result
+  with `sameAs` passes its QL on to that source or target, a use whose `minQl` is relative to
+  the other side needs the lowest QL that is enough, and items with a fixed `ql` keep it.
+  Requirements (`factor` × QL for skills and `minQl`) are rounded up, `maxQl` limits down;
+  a QL that is only the lowest that is enough is shown as "QL 24+".
+  A step with a skill or QL limit relative to an item whose QL follows from nothing shows a
+  warning that its QLs cannot be computed, and keeps the relative values; an item needed in
+  a QL outside its range is a warning, too. A QL the final product does not exist in is
+  refused.
 
 ## Item sources
 
@@ -413,5 +424,9 @@ the format is logged as an error and the table is kept; items that are not in th
 database, and QLs the item does not have, are logged as a warning.
 
 A recipe shows the sources after each ingredient: "1× Star of Equanimity: Guarding the
-Source quest, or drops from The Beast in Pandemonium". In an alternative of a step they go
-in parentheses, so their "or" is not mistaken for the one between the ways.
+Source quest, or drops from The Beast in Pandemonium". After them come the other recipes
+that make the item, i.e. have it as what they make (not as an intermediate), each as a link
+"recipe" to it in brackets: "1× Mass Relocating Robot (Shape Soft Armor) [recipe]". The
+alternative ingredients of a step are one entry, each alternative on a line of its own that
+starts with a strong "or"; their sources go in parentheses, so their "or" is not mistaken
+for the one between the alternatives.

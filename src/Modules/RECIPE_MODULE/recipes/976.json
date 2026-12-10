@@ -3,38 +3,17 @@
 	"name": "Trimmer - Cold Damage Modifier",
 	"partOf": 38,
 	"items": {
-		"core": {
-			"lowId": 249648,
-			"highId": 249648,
-			"ql": 100
-		},
-		"casing": {
-			"lowId": 154938,
-			"highId": 263824,
-			"minQl": 200,
-			"maxQl": 300
-		},
-		"trimmer": {
-			"lowId": 249107,
-			"highId": 249107,
-			"ql": 100
-		}
+		"core": { "lowId": 249648, "highId": 249648, "ql": 100 },
+		"casing": { "lowId": 154938, "highId": 263824, "minQl": 200, "maxQl": 300 },
+		"trimmer": { "lowId": 249107, "highId": 249107, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "trimmer"
-			},
+			"result": { "item": "trimmer" },
 			"ways": [
 				{
-					"source": {
-						"item": "core",
-						"consumed": true
-					},
-					"target": {
-						"item": "casing",
-						"consumed": true
-					}
+					"source": { "item": "core", "consumed": true },
+					"target": { "item": "casing", "consumed": true }
 				}
 			]
 		}

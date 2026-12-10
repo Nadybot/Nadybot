@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Keeper Gloves",
 	"partOf": 1146,
 	"items": {
-		"bio": {
-			"lowId": 265333,
-			"highId": 265334,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264620,
-			"highId": 264621,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264618,
-			"highId": 264619,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264616,
-			"highId": 264617,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265333, "highId": 265334, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264620, "highId": 264621, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264618, "highId": 264619, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264616, "highId": 264617, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

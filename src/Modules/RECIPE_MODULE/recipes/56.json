@@ -2,481 +2,87 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Jobe Armor Tier 1",
 	"items": {
-		"first-tier-adventurer-boots": {
-			"lowId": 213447,
-			"highId": 213448,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-adventurer-jobe-suit-body": {
-			"lowId": 213445,
-			"highId": 213446,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-adventurer-jobe-suit-gloves": {
-			"lowId": 213441,
-			"highId": 213442,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-adventurer-jobe-suit-pants": {
-			"lowId": 213449,
-			"highId": 213450,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-adventurer-jobe-suit-sleeves": {
-			"lowId": 213443,
-			"highId": 213444,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-agent-body-armor": {
-			"lowId": 218570,
-			"highId": 218571,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-agent-boots": {
-			"lowId": 218572,
-			"highId": 218573,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-agent-gloves": {
-			"lowId": 218566,
-			"highId": 218567,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-agent-pants": {
-			"lowId": 218574,
-			"highId": 218575,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-agent-sleeves": {
-			"lowId": 218568,
-			"highId": 218569,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-bureaucrat-boots": {
-			"lowId": 219100,
-			"highId": 219101,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-bureaucrat-gloves": {
-			"lowId": 219086,
-			"highId": 219087,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-bureaucrat-pants": {
-			"lowId": 219096,
-			"highId": 219097,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-bureaucrat-sleeves": {
-			"lowId": 219088,
-			"highId": 219089,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-bureaucrat-vest": {
-			"lowId": 219092,
-			"highId": 219093,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-doctor-suit-body": {
-			"lowId": 217702,
-			"highId": 217703,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-doctor-suit-boots": {
-			"lowId": 217704,
-			"highId": 217705,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-doctor-suit-gloves": {
-			"lowId": 217698,
-			"highId": 217699,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-doctor-suit-pants": {
-			"lowId": 217706,
-			"highId": 217707,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-doctor-suit-sleeves": {
-			"lowId": 217700,
-			"highId": 217701,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-enforcer-boots": {
-			"lowId": 222933,
-			"highId": 222934,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-enforcer-breastplate": {
-			"lowId": 222935,
-			"highId": 222936,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-enforcer-gauntlets": {
-			"lowId": 222941,
-			"highId": 222942,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-enforcer-pants": {
-			"lowId": 222931,
-			"highId": 222932,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-enforcer-sleeves": {
-			"lowId": 222939,
-			"highId": 222940,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-engineer-body": {
-			"lowId": 218254,
-			"highId": 218255,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-engineer-boots": {
-			"lowId": 218256,
-			"highId": 218257,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-engineer-gloves": {
-			"lowId": 218250,
-			"highId": 218251,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-engineer-pants": {
-			"lowId": 218258,
-			"highId": 218259,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-engineer-sleeves": {
-			"lowId": 218252,
-			"highId": 218253,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-fixer-body-armor": {
-			"lowId": 218457,
-			"highId": 218458,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-fixer-boots": {
-			"lowId": 218455,
-			"highId": 218456,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-fixer-gloves": {
-			"lowId": 218461,
-			"highId": 218462,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-fixer-pants": {
-			"lowId": 218453,
-			"highId": 218454,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-fixer-sleeves": {
-			"lowId": 218459,
-			"highId": 218460,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-keeper-cuirass": {
-			"lowId": 218054,
-			"highId": 218055,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-keeper-gauntlets": {
-			"lowId": 218058,
-			"highId": 218059,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-keeper-greaves": {
-			"lowId": 218050,
-			"highId": 218051,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-keeper-sabatons": {
-			"lowId": 218052,
-			"highId": 218053,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-keeper-vambrace": {
-			"lowId": 218056,
-			"highId": 218057,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-martial-artist-body-armor": {
-			"lowId": 217686,
-			"highId": 217687,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-martial-artist-boots": {
-			"lowId": 217688,
-			"highId": 217689,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-martial-artist-gloves": {
-			"lowId": 217682,
-			"highId": 217683,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-martial-artist-pants": {
-			"lowId": 217690,
-			"highId": 217691,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-martial-artist-sleeves": {
-			"lowId": 217684,
-			"highId": 217685,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-metaphysicist-body-armor": {
-			"lowId": 222655,
-			"highId": 222656,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-metaphysicist-boots": {
-			"lowId": 222657,
-			"highId": 222658,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-metaphysicist-gloves": {
-			"lowId": 222651,
-			"highId": 222652,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-metaphysicist-pants": {
-			"lowId": 222659,
-			"highId": 222660,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-metaphysicist-sleeves": {
-			"lowId": 222653,
-			"highId": 222654,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-nano-technician-body-armor": {
-			"lowId": 222871,
-			"highId": 222872,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-nano-technician-boots": {
-			"lowId": 222867,
-			"highId": 222868,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-nano-technician-gloves": {
-			"lowId": 222879,
-			"highId": 222880,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-nano-technician-pants": {
-			"lowId": 222865,
-			"highId": 222866,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-nano-technician-sleeves": {
-			"lowId": 222875,
-			"highId": 222876,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-shade-arm-tattoos": {
-			"lowId": 222927,
-			"highId": 222928,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-shade-body-wraps": {
-			"lowId": 222925,
-			"highId": 222926,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-shade-foot-covers": {
-			"lowId": 222923,
-			"highId": 222924,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-shade-hand-wraps": {
-			"lowId": 222929,
-			"highId": 222930,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-shade-leg-covers": {
-			"lowId": 222921,
-			"highId": 222922,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-soldier-jobe-body-armor": {
-			"lowId": 217033,
-			"highId": 217034,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-soldier-jobe-boots": {
-			"lowId": 217035,
-			"highId": 217036,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-soldier-jobe-gloves": {
-			"lowId": 217029,
-			"highId": 217030,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-soldier-jobe-pants": {
-			"lowId": 217037,
-			"highId": 217038,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-soldier-jobe-sleeves": {
-			"lowId": 217031,
-			"highId": 217032,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-trader-body-armor": {
-			"lowId": 218929,
-			"highId": 218930,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-trader-boots": {
-			"lowId": 218931,
-			"highId": 218932,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-trader-gloves": {
-			"lowId": 218933,
-			"highId": 218934,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-trader-pants": {
-			"lowId": 218923,
-			"highId": 218924,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"first-tier-trader-sleeves": {
-			"lowId": 218925,
-			"highId": 218926,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"jobe-suit-vest": {
-			"lowId": 214727,
-			"highId": 214727,
-			"ql": 100
-		},
-		"jobe-suit-gloves": {
-			"lowId": 214725,
-			"highId": 214725,
-			"ql": 100
-		},
-		"jobe-suit-sleeves": {
-			"lowId": 214726,
-			"highId": 214726,
-			"ql": 100
-		},
-		"jobe-suit-pants": {
-			"lowId": 214728,
-			"highId": 214728,
-			"ql": 100
-		},
-		"jobe-suit-boots": {
-			"lowId": 214729,
-			"highId": 214729,
-			"ql": 100
-		},
-		"jobe-suit-helmet": {
-			"lowId": 214724,
-			"highId": 214724,
-			"ql": 100
-		},
-		"jobe-suit-shoulderpad": {
-			"lowId": 214723,
-			"highId": 214723,
-			"ql": 100
-		},
-		"jobe-suit-support-system": {
-			"lowId": 214722,
-			"highId": 214722,
-			"ql": 100
-		},
-		"yellow-glyph-of-aban": {
-			"lowId": 218339,
-			"highId": 218339,
-			"ql": 100
-		},
-		"yellow-glyph-of-enel": {
-			"lowId": 218338,
-			"highId": 218338,
-			"ql": 100
-		},
-		"yellow-glyph-of-ocra": {
-			"lowId": 218337,
-			"highId": 218337,
-			"ql": 100
-		}
+		"first-tier-adventurer-boots": { "lowId": 213447, "highId": 213448, "minQl": 100, "maxQl": 160 },
+		"first-tier-adventurer-jobe-suit-body": { "lowId": 213445, "highId": 213446, "minQl": 100, "maxQl": 160 },
+		"first-tier-adventurer-jobe-suit-gloves": { "lowId": 213441, "highId": 213442, "minQl": 100, "maxQl": 160 },
+		"first-tier-adventurer-jobe-suit-pants": { "lowId": 213449, "highId": 213450, "minQl": 100, "maxQl": 160 },
+		"first-tier-adventurer-jobe-suit-sleeves": { "lowId": 213443, "highId": 213444, "minQl": 100, "maxQl": 160 },
+		"first-tier-agent-body-armor": { "lowId": 218570, "highId": 218571, "minQl": 100, "maxQl": 160 },
+		"first-tier-agent-boots": { "lowId": 218572, "highId": 218573, "minQl": 100, "maxQl": 160 },
+		"first-tier-agent-gloves": { "lowId": 218566, "highId": 218567, "minQl": 100, "maxQl": 160 },
+		"first-tier-agent-pants": { "lowId": 218574, "highId": 218575, "minQl": 100, "maxQl": 160 },
+		"first-tier-agent-sleeves": { "lowId": 218568, "highId": 218569, "minQl": 100, "maxQl": 160 },
+		"first-tier-bureaucrat-boots": { "lowId": 219100, "highId": 219101, "minQl": 100, "maxQl": 160 },
+		"first-tier-bureaucrat-gloves": { "lowId": 219086, "highId": 219087, "minQl": 100, "maxQl": 160 },
+		"first-tier-bureaucrat-pants": { "lowId": 219096, "highId": 219097, "minQl": 100, "maxQl": 160 },
+		"first-tier-bureaucrat-sleeves": { "lowId": 219088, "highId": 219089, "minQl": 100, "maxQl": 160 },
+		"first-tier-bureaucrat-vest": { "lowId": 219092, "highId": 219093, "minQl": 100, "maxQl": 160 },
+		"first-tier-doctor-suit-body": { "lowId": 217702, "highId": 217703, "minQl": 100, "maxQl": 160 },
+		"first-tier-doctor-suit-boots": { "lowId": 217704, "highId": 217705, "minQl": 100, "maxQl": 160 },
+		"first-tier-doctor-suit-gloves": { "lowId": 217698, "highId": 217699, "minQl": 100, "maxQl": 160 },
+		"first-tier-doctor-suit-pants": { "lowId": 217706, "highId": 217707, "minQl": 100, "maxQl": 160 },
+		"first-tier-doctor-suit-sleeves": { "lowId": 217700, "highId": 217701, "minQl": 100, "maxQl": 160 },
+		"first-tier-enforcer-boots": { "lowId": 222933, "highId": 222934, "minQl": 100, "maxQl": 160 },
+		"first-tier-enforcer-breastplate": { "lowId": 222935, "highId": 222936, "minQl": 100, "maxQl": 160 },
+		"first-tier-enforcer-gauntlets": { "lowId": 222941, "highId": 222942, "minQl": 100, "maxQl": 160 },
+		"first-tier-enforcer-pants": { "lowId": 222931, "highId": 222932, "minQl": 100, "maxQl": 160 },
+		"first-tier-enforcer-sleeves": { "lowId": 222939, "highId": 222940, "minQl": 100, "maxQl": 160 },
+		"first-tier-engineer-body": { "lowId": 218254, "highId": 218255, "minQl": 100, "maxQl": 160 },
+		"first-tier-engineer-boots": { "lowId": 218256, "highId": 218257, "minQl": 100, "maxQl": 160 },
+		"first-tier-engineer-gloves": { "lowId": 218250, "highId": 218251, "minQl": 100, "maxQl": 160 },
+		"first-tier-engineer-pants": { "lowId": 218258, "highId": 218259, "minQl": 100, "maxQl": 160 },
+		"first-tier-engineer-sleeves": { "lowId": 218252, "highId": 218253, "minQl": 100, "maxQl": 160 },
+		"first-tier-fixer-body-armor": { "lowId": 218457, "highId": 218458, "minQl": 100, "maxQl": 160 },
+		"first-tier-fixer-boots": { "lowId": 218455, "highId": 218456, "minQl": 100, "maxQl": 160 },
+		"first-tier-fixer-gloves": { "lowId": 218461, "highId": 218462, "minQl": 100, "maxQl": 160 },
+		"first-tier-fixer-pants": { "lowId": 218453, "highId": 218454, "minQl": 100, "maxQl": 160 },
+		"first-tier-fixer-sleeves": { "lowId": 218459, "highId": 218460, "minQl": 100, "maxQl": 160 },
+		"first-tier-keeper-cuirass": { "lowId": 218054, "highId": 218055, "minQl": 100, "maxQl": 160 },
+		"first-tier-keeper-gauntlets": { "lowId": 218058, "highId": 218059, "minQl": 100, "maxQl": 160 },
+		"first-tier-keeper-greaves": { "lowId": 218050, "highId": 218051, "minQl": 100, "maxQl": 160 },
+		"first-tier-keeper-sabatons": { "lowId": 218052, "highId": 218053, "minQl": 100, "maxQl": 160 },
+		"first-tier-keeper-vambrace": { "lowId": 218056, "highId": 218057, "minQl": 100, "maxQl": 160 },
+		"first-tier-martial-artist-body-armor": { "lowId": 217686, "highId": 217687, "minQl": 100, "maxQl": 160 },
+		"first-tier-martial-artist-boots": { "lowId": 217688, "highId": 217689, "minQl": 100, "maxQl": 160 },
+		"first-tier-martial-artist-gloves": { "lowId": 217682, "highId": 217683, "minQl": 100, "maxQl": 160 },
+		"first-tier-martial-artist-pants": { "lowId": 217690, "highId": 217691, "minQl": 100, "maxQl": 160 },
+		"first-tier-martial-artist-sleeves": { "lowId": 217684, "highId": 217685, "minQl": 100, "maxQl": 160 },
+		"first-tier-metaphysicist-body-armor": { "lowId": 222655, "highId": 222656, "minQl": 100, "maxQl": 160 },
+		"first-tier-metaphysicist-boots": { "lowId": 222657, "highId": 222658, "minQl": 100, "maxQl": 160 },
+		"first-tier-metaphysicist-gloves": { "lowId": 222651, "highId": 222652, "minQl": 100, "maxQl": 160 },
+		"first-tier-metaphysicist-pants": { "lowId": 222659, "highId": 222660, "minQl": 100, "maxQl": 160 },
+		"first-tier-metaphysicist-sleeves": { "lowId": 222653, "highId": 222654, "minQl": 100, "maxQl": 160 },
+		"first-tier-nano-technician-body-armor": { "lowId": 222871, "highId": 222872, "minQl": 100, "maxQl": 160 },
+		"first-tier-nano-technician-boots": { "lowId": 222867, "highId": 222868, "minQl": 100, "maxQl": 160 },
+		"first-tier-nano-technician-gloves": { "lowId": 222879, "highId": 222880, "minQl": 100, "maxQl": 160 },
+		"first-tier-nano-technician-pants": { "lowId": 222865, "highId": 222866, "minQl": 100, "maxQl": 160 },
+		"first-tier-nano-technician-sleeves": { "lowId": 222875, "highId": 222876, "minQl": 100, "maxQl": 160 },
+		"first-tier-shade-arm-tattoos": { "lowId": 222927, "highId": 222928, "minQl": 100, "maxQl": 160 },
+		"first-tier-shade-body-wraps": { "lowId": 222925, "highId": 222926, "minQl": 100, "maxQl": 160 },
+		"first-tier-shade-foot-covers": { "lowId": 222923, "highId": 222924, "minQl": 100, "maxQl": 160 },
+		"first-tier-shade-hand-wraps": { "lowId": 222929, "highId": 222930, "minQl": 100, "maxQl": 160 },
+		"first-tier-shade-leg-covers": { "lowId": 222921, "highId": 222922, "minQl": 100, "maxQl": 160 },
+		"first-tier-soldier-jobe-body-armor": { "lowId": 217033, "highId": 217034, "minQl": 100, "maxQl": 160 },
+		"first-tier-soldier-jobe-boots": { "lowId": 217035, "highId": 217036, "minQl": 100, "maxQl": 160 },
+		"first-tier-soldier-jobe-gloves": { "lowId": 217029, "highId": 217030, "minQl": 100, "maxQl": 160 },
+		"first-tier-soldier-jobe-pants": { "lowId": 217037, "highId": 217038, "minQl": 100, "maxQl": 160 },
+		"first-tier-soldier-jobe-sleeves": { "lowId": 217031, "highId": 217032, "minQl": 100, "maxQl": 160 },
+		"first-tier-trader-body-armor": { "lowId": 218929, "highId": 218930, "minQl": 100, "maxQl": 160 },
+		"first-tier-trader-boots": { "lowId": 218931, "highId": 218932, "minQl": 100, "maxQl": 160 },
+		"first-tier-trader-gloves": { "lowId": 218933, "highId": 218934, "minQl": 100, "maxQl": 160 },
+		"first-tier-trader-pants": { "lowId": 218923, "highId": 218924, "minQl": 100, "maxQl": 160 },
+		"first-tier-trader-sleeves": { "lowId": 218925, "highId": 218926, "minQl": 100, "maxQl": 160 },
+		"jobe-suit-vest": { "lowId": 214727, "highId": 214727, "ql": 100 },
+		"jobe-suit-gloves": { "lowId": 214725, "highId": 214725, "ql": 100 },
+		"jobe-suit-sleeves": { "lowId": 214726, "highId": 214726, "ql": 100 },
+		"jobe-suit-pants": { "lowId": 214728, "highId": 214728, "ql": 100 },
+		"jobe-suit-boots": { "lowId": 214729, "highId": 214729, "ql": 100 },
+		"jobe-suit-helmet": { "lowId": 214724, "highId": 214724, "ql": 100 },
+		"jobe-suit-shoulderpad": { "lowId": 214723, "highId": 214723, "ql": 100 },
+		"jobe-suit-support-system": { "lowId": 214722, "highId": 214722, "ql": 100 },
+		"yellow-glyph-of-aban": { "lowId": 218339, "highId": 218339, "ql": 100 },
+		"yellow-glyph-of-enel": { "lowId": 218338, "highId": 218338, "ql": 100 },
+		"yellow-glyph-of-ocra": { "lowId": 218337, "highId": 218337, "ql": 100 }
 	},
 	"notes": "Buy the Jobe Suit from the IPS representative in Jobe City first: hand in 30 insignias (10 of Enel, 10 of Shere, 5 of Ocra, 5 of Roch) and the measurements from a tailor on Rubi-Ka, then pay for each piece. The representative also makes the Yellow Glyph of your profession group from 3 Visions and a Consanguineal Embryo of Annwn'Guinee. The glyph is awakened with a Canister of Pure Liquid Notum and turned into the glyph of your profession with a Novictum."
 }

@@ -2,41 +2,21 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Enhanced Pads of Dedication",
 	"items": {
-		"omnifier": {
-			"lowId": 208312,
-			"highId": 208312,
-			"ql": 50
-		},
-		"pads": {
-			"lowId": 157998,
-			"highId": 157998,
-			"ql": 1
-		},
-		"enhanced": {
-			"lowId": 209237,
-			"highId": 209237,
-			"ql": 1
-		}
+		"omnifier": { "lowId": 208312, "highId": 208312, "ql": 50 },
+		"pads": { "lowId": 157998, "highId": 157998, "ql": 1 },
+		"enhanced": { "lowId": 209237, "highId": 209237, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "enhanced"
-			},
+			"result": { "item": "enhanced" },
 			"ways": [
 				{
-					"source": {
-						"item": "omnifier",
-						"consumed": true
-					},
-					"target": {
-						"item": "pads",
-						"consumed": true
-					},
+					"source": { "item": "omnifier", "consumed": true },
+					"target": { "item": "pads", "consumed": true },
 					"skills": []
 				}
 			]
 		}
 	],
-	"notes": "Omni-Tek employees and Neutrals will be happy to know that their Pads of Dedication from the Shoulderpads Quest can be upgraded even further, without any skills. The Omnifier can be found in missions, it's a common drop from mobs and can also be found in chests. Most stats are enhanced by 50%, and the Pads turn into a nice shiny black color which perfectly matches the popular Omni-Tek Armed Forces armor."
+	"notes": "Omni-Tek employees and Neutrals will be happy to know that their Pads of Dedication from the Shoulderpads Quest can be upgraded even further, without any skills. Most stats are enhanced by 50%, and the Pads turn into a nice shiny black color which perfectly matches the popular Omni-Tek Armed Forces armor."
 }

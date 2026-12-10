@@ -2,38 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Premium Xnemth Plasmaprojector",
 	"items": {
-		"upgrade": {
-			"lowId": 248516,
-			"highId": 248517,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"base": {
-			"lowId": 121892,
-			"highId": 121892,
-			"ql": 200
-		},
-		"result": {
-			"lowId": 248626,
-			"highId": 248626,
-			"ql": 200
-		}
+		"upgrade": { "lowId": 248516, "highId": 248517, "minQl": 1, "maxQl": 200 },
+		"base": { "lowId": 121892, "highId": 121892, "ql": 200 },
+		"result": { "lowId": 248626, "highId": 248626, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					}
+					"source": { "item": "upgrade", "consumed": true },
+					"target": { "item": "base", "consumed": true }
 				}
 			]
 		}

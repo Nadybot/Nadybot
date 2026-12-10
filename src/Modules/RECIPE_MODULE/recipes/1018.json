@@ -3,132 +3,36 @@
 	"name": "Notum Saturated Metaplast Armor Boots",
 	"partOf": 77,
 	"items": {
-		"emitter": {
-			"lowId": 162221,
-			"highId": 162221,
-			"ql": 60
-		},
-		"robot": {
-			"lowId": 155592,
-			"highId": 155592,
-			"ql": 205
-		},
-		"shaped-robot": {
-			"lowId": 162217,
-			"highId": 162218,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"shell": {
-			"lowId": 163354,
-			"highId": 163355,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"hsr": {
-			"lowId": 162293,
-			"highId": 162293,
-			"ql": 10
-		},
-		"pattern": {
-			"lowId": 163442,
-			"highId": 163443,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"piece": {
-			"lowId": 163344,
-			"highId": 163345,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"shaped-robot": { "lowId": 162217, "highId": 162218, "minQl": 1, "maxQl": 250 },
+		"shell": { "lowId": 163354, "highId": 163355, "minQl": 1, "maxQl": 200 },
+		"hsr": { "lowId": 162293, "highId": 162293, "ql": 10 },
+		"pattern": { "lowId": 163442, "highId": 163443, "minQl": 1, "maxQl": 200 },
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"piece": { "lowId": 163344, "highId": 163345, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "shaped-robot"
-			},
+			"result": { "item": "pattern" },
 			"ways": [
 				{
-					"source": {
-						"item": "emitter",
-						"consumed": true
-					},
-					"target": {
-						"item": "robot",
-						"consumed": true
-					},
+					"source": { "item": "shell", "consumed": true },
+					"target": { "item": "hsr", "consumed": false },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 2.5,
-							"of": "target"
-						},
-						{
-							"skillId": 125,
-							"factor": 2.5,
-							"of": "target"
-						},
-						{
-							"skillId": 160,
-							"factor": 2.5,
-							"of": "target"
-						}
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "pattern"
-			},
+			"result": { "item": "piece" },
 			"ways": [
 				{
-					"source": {
-						"item": "shell",
-						"consumed": true
-					},
-					"target": {
-						"item": "hsr",
-						"consumed": false
-					},
-					"skills": [
-						{
-							"skillId": 163
-						}
-					]
-				}
-			]
-		},
-		{
-			"result": {
-				"item": "piece"
-			},
-			"ways": [
-				{
-					"source": {
-						"item": "shaped-robot",
-						"consumed": false
-					},
-					"target": {
-						"item": "pattern",
-						"consumed": true
-					}
+					"source": { "item": "shaped-robot", "consumed": false },
+					"target": { "item": "pattern", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "pattern",
-						"consumed": true
-					},
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "pattern", "consumed": true },
 					"notes": "With a Screwdriver the skills required are much higher!"
 				}
 			]

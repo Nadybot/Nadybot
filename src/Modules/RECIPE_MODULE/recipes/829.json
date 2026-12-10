@@ -3,140 +3,61 @@
 	"name": "Alien Augmentation Device - Nano Technology",
 	"partOf": 713,
 	"items": {
-		"activation-crystal": {
-			"lowId": 268478,
-			"highId": 268478,
-			"ql": 150
-		},
-		"inactive-translation-device": {
-			"lowId": 268477,
-			"highId": 268477,
-			"ql": 150
-		},
-		"translation-device": {
-			"lowId": 268476,
-			"highId": 268476,
-			"ql": 150
-		},
-		"inactive-augmentation-device": {
-			"lowId": 268493,
-			"highId": 268493,
-			"ql": 150
-		},
-		"empty-augmentation-device": {
-			"lowId": 268475,
-			"highId": 268475,
-			"ql": 150
-		},
-		"data-crystal": {
-			"lowId": 268480,
-			"highId": 268480,
-			"ql": 150
-		},
-		"translated-crystal": {
-			"lowId": 268487,
-			"highId": 268487,
-			"ql": 150
-		},
-		"augmentation-device": {
-			"lowId": 268468,
-			"highId": 268468,
-			"ql": 150
-		}
+		"activation-crystal": { "lowId": 268478, "highId": 268478, "ql": 150 },
+		"inactive-translation-device": { "lowId": 268477, "highId": 268477, "ql": 150 },
+		"translation-device": { "lowId": 268476, "highId": 268476, "ql": 150 },
+		"inactive-augmentation-device": { "lowId": 268493, "highId": 268493, "ql": 150 },
+		"empty-augmentation-device": { "lowId": 268475, "highId": 268475, "ql": 150 },
+		"data-crystal": { "lowId": 268480, "highId": 268480, "ql": 150 },
+		"translated-crystal": { "lowId": 268487, "highId": 268487, "ql": 150 },
+		"augmentation-device": { "lowId": 268468, "highId": 268468, "ql": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "translation-device"
-			},
+			"result": { "item": "translation-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "activation-crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "inactive-translation-device",
-						"consumed": true
-					},
+					"source": { "item": "activation-crystal", "consumed": true },
+					"target": { "item": "inactive-translation-device", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "empty-augmentation-device"
-			},
+			"result": { "item": "empty-augmentation-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "activation-crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "inactive-augmentation-device",
-						"consumed": true
-					},
+					"source": { "item": "activation-crystal", "consumed": true },
+					"target": { "item": "inactive-augmentation-device", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "translated-crystal"
-			},
+			"result": { "item": "translated-crystal" },
 			"ways": [
 				{
-					"source": {
-						"item": "data-crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "translation-device",
-						"consumed": false
-					},
+					"source": { "item": "data-crystal", "consumed": true },
+					"target": { "item": "translation-device", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "augmentation-device"
-			},
+			"result": { "item": "augmentation-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "translated-crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "empty-augmentation-device",
-						"consumed": true
-					},
+					"source": { "item": "translated-crystal", "consumed": true },
+					"target": { "item": "empty-augmentation-device", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						},
-						{
-							"skillId": 126,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 },
+						{ "skillId": 126, "value": 450 }
 					]
 				}
 			]

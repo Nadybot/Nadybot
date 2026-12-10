@@ -4,1733 +4,309 @@
 	"partOf": 692,
 	"notes": "A weapon skill NCU buffs one weapon skill. It takes six cells of that skill.",
 	"items": {
-		"1-hand-blunt-cell": {
-			"lowId": 277903,
-			"highId": 277904,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"1-hand-blunt-1-q1": {
-			"lowId": 278310,
-			"highId": 278311,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-blunt-1-q200": {
-			"lowId": 278312,
-			"highId": 278313,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-blunt-1-q300": {
-			"lowId": 278314,
-			"highId": 278314,
-			"ql": 300
-		},
-		"1-hand-blunt-2-q1": {
-			"lowId": 278315,
-			"highId": 278316,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-blunt-2-q200": {
-			"lowId": 278317,
-			"highId": 278318,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-blunt-2-q300": {
-			"lowId": 278319,
-			"highId": 278319,
-			"ql": 300
-		},
-		"1-hand-blunt-3-q1": {
-			"lowId": 278320,
-			"highId": 278321,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-blunt-3-q200": {
-			"lowId": 278322,
-			"highId": 278323,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-blunt-3-q300": {
-			"lowId": 278324,
-			"highId": 278324,
-			"ql": 300
-		},
-		"1-hand-blunt-4-q1": {
-			"lowId": 278325,
-			"highId": 278326,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-blunt-4-q200": {
-			"lowId": 278327,
-			"highId": 278328,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-blunt-4-q300": {
-			"lowId": 278329,
-			"highId": 278329,
-			"ql": 300
-		},
-		"1-hand-blunt-5-q1": {
-			"lowId": 278330,
-			"highId": 278331,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-blunt-5-q200": {
-			"lowId": 278332,
-			"highId": 278333,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-blunt-5-q300": {
-			"lowId": 278334,
-			"highId": 278334,
-			"ql": 300
-		},
-		"1-hand-blunt-6-q1": {
-			"lowId": 278335,
-			"highId": 278336,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-blunt-6-q200": {
-			"lowId": 278337,
-			"highId": 278338,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-blunt-6-q300": {
-			"lowId": 278339,
-			"highId": 278339,
-			"ql": 300
-		},
-		"1-hand-edged-cell": {
-			"lowId": 277907,
-			"highId": 277908,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"1-hand-edge-1-q1": {
-			"lowId": 278340,
-			"highId": 278341,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-edge-1-q200": {
-			"lowId": 278342,
-			"highId": 278343,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-edge-1-q300": {
-			"lowId": 278344,
-			"highId": 278344,
-			"ql": 300
-		},
-		"1-hand-edge-2-q1": {
-			"lowId": 278345,
-			"highId": 278346,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-edge-2-q200": {
-			"lowId": 278347,
-			"highId": 278348,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-edge-2-q300": {
-			"lowId": 278349,
-			"highId": 278349,
-			"ql": 300
-		},
-		"1-hand-edge-3-q1": {
-			"lowId": 278350,
-			"highId": 278351,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-edge-3-q200": {
-			"lowId": 278352,
-			"highId": 278353,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-edge-3-q300": {
-			"lowId": 278354,
-			"highId": 278354,
-			"ql": 300
-		},
-		"1-hand-edge-4-q1": {
-			"lowId": 278355,
-			"highId": 278356,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-edge-4-q200": {
-			"lowId": 278357,
-			"highId": 278358,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-edge-4-q300": {
-			"lowId": 278359,
-			"highId": 278359,
-			"ql": 300
-		},
-		"1-hand-edge-5-q1": {
-			"lowId": 278360,
-			"highId": 278361,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-edge-5-q200": {
-			"lowId": 278362,
-			"highId": 278363,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-edge-5-q300": {
-			"lowId": 278364,
-			"highId": 278364,
-			"ql": 300
-		},
-		"1-hand-edge-6-q1": {
-			"lowId": 278365,
-			"highId": 278366,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"1-hand-edge-6-q200": {
-			"lowId": 278367,
-			"highId": 278368,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"1-hand-edge-6-q300": {
-			"lowId": 278369,
-			"highId": 278369,
-			"ql": 300
-		},
-		"2-hand-blunt-cell": {
-			"lowId": 277905,
-			"highId": 277906,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"2-hand-blunt-1-q1": {
-			"lowId": 278400,
-			"highId": 278401,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-blunt-1-q200": {
-			"lowId": 278402,
-			"highId": 278403,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-blunt-1-q300": {
-			"lowId": 278404,
-			"highId": 278404,
-			"ql": 300
-		},
-		"2-hand-blunt-2-q1": {
-			"lowId": 278405,
-			"highId": 278406,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-blunt-2-q200": {
-			"lowId": 278407,
-			"highId": 278408,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-blunt-2-q300": {
-			"lowId": 278409,
-			"highId": 278409,
-			"ql": 300
-		},
-		"2-hand-blunt-3-q1": {
-			"lowId": 278410,
-			"highId": 278411,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-blunt-3-q200": {
-			"lowId": 278412,
-			"highId": 278413,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-blunt-3-q300": {
-			"lowId": 278414,
-			"highId": 278414,
-			"ql": 300
-		},
-		"2-hand-blunt-4-q1": {
-			"lowId": 278415,
-			"highId": 278416,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-blunt-4-q200": {
-			"lowId": 278417,
-			"highId": 278418,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-blunt-4-q300": {
-			"lowId": 278419,
-			"highId": 278419,
-			"ql": 300
-		},
-		"2-hand-blunt-5-q1": {
-			"lowId": 278420,
-			"highId": 278421,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-blunt-5-q200": {
-			"lowId": 278422,
-			"highId": 278423,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-blunt-5-q300": {
-			"lowId": 278424,
-			"highId": 278424,
-			"ql": 300
-		},
-		"2-hand-blunt-6-q1": {
-			"lowId": 278425,
-			"highId": 278426,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-blunt-6-q200": {
-			"lowId": 278427,
-			"highId": 278428,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-blunt-6-q300": {
-			"lowId": 278429,
-			"highId": 278429,
-			"ql": 300
-		},
-		"2-hand-edged-cell": {
-			"lowId": 277909,
-			"highId": 277910,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"2-hand-edge-1-q1": {
-			"lowId": 278430,
-			"highId": 278431,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-edge-1-q200": {
-			"lowId": 278432,
-			"highId": 278433,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-edge-1-q300": {
-			"lowId": 278434,
-			"highId": 278434,
-			"ql": 300
-		},
-		"2-hand-edge-2-q1": {
-			"lowId": 278435,
-			"highId": 278436,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-edge-2-q200": {
-			"lowId": 278437,
-			"highId": 278438,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-edge-2-q300": {
-			"lowId": 278439,
-			"highId": 278439,
-			"ql": 300
-		},
-		"2-hand-edge-3-q1": {
-			"lowId": 278440,
-			"highId": 278441,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-edge-3-q200": {
-			"lowId": 278442,
-			"highId": 278443,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-edge-3-q300": {
-			"lowId": 278444,
-			"highId": 278444,
-			"ql": 300
-		},
-		"2-hand-edge-4-q1": {
-			"lowId": 278445,
-			"highId": 278446,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-edge-4-q200": {
-			"lowId": 278447,
-			"highId": 278448,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-edge-4-q300": {
-			"lowId": 278449,
-			"highId": 278449,
-			"ql": 300
-		},
-		"2-hand-edge-5-q1": {
-			"lowId": 278450,
-			"highId": 278451,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-edge-5-q200": {
-			"lowId": 278452,
-			"highId": 278453,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-edge-5-q300": {
-			"lowId": 278454,
-			"highId": 278454,
-			"ql": 300
-		},
-		"2-hand-edge-6-q1": {
-			"lowId": 278455,
-			"highId": 278456,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"2-hand-edge-6-q200": {
-			"lowId": 278457,
-			"highId": 278458,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"2-hand-edge-6-q300": {
-			"lowId": 278459,
-			"highId": 278459,
-			"ql": 300
-		},
-		"assault-rifle-cell": {
-			"lowId": 277923,
-			"highId": 277924,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"assault-rifle-1-q1": {
-			"lowId": 278130,
-			"highId": 278131,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"assault-rifle-1-q200": {
-			"lowId": 278132,
-			"highId": 278133,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"assault-rifle-1-q300": {
-			"lowId": 278134,
-			"highId": 278134,
-			"ql": 300
-		},
-		"assault-rifle-2-q1": {
-			"lowId": 278135,
-			"highId": 278136,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"assault-rifle-2-q200": {
-			"lowId": 278137,
-			"highId": 278138,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"assault-rifle-2-q300": {
-			"lowId": 278139,
-			"highId": 278139,
-			"ql": 300
-		},
-		"assault-rifle-3-q1": {
-			"lowId": 278140,
-			"highId": 278141,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"assault-rifle-3-q200": {
-			"lowId": 278142,
-			"highId": 278143,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"assault-rifle-3-q300": {
-			"lowId": 278144,
-			"highId": 278144,
-			"ql": 300
-		},
-		"assault-rifle-4-q1": {
-			"lowId": 278145,
-			"highId": 278146,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"assault-rifle-4-q200": {
-			"lowId": 278147,
-			"highId": 278148,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"assault-rifle-4-q300": {
-			"lowId": 278149,
-			"highId": 278149,
-			"ql": 300
-		},
-		"assault-rifle-5-q1": {
-			"lowId": 278150,
-			"highId": 278151,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"assault-rifle-5-q200": {
-			"lowId": 278152,
-			"highId": 278153,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"assault-rifle-5-q300": {
-			"lowId": 278154,
-			"highId": 278154,
-			"ql": 300
-		},
-		"assault-rifle-6-q1": {
-			"lowId": 278155,
-			"highId": 278156,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"assault-rifle-6-q200": {
-			"lowId": 278157,
-			"highId": 278158,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"assault-rifle-6-q300": {
-			"lowId": 278159,
-			"highId": 278159,
-			"ql": 300
-		},
-		"bow-cell": {
-			"lowId": 277919,
-			"highId": 277920,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"bow-1-q1": {
-			"lowId": 278160,
-			"highId": 278161,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"bow-1-q200": {
-			"lowId": 278162,
-			"highId": 278163,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"bow-1-q300": {
-			"lowId": 278164,
-			"highId": 278164,
-			"ql": 300
-		},
-		"bow-2-q1": {
-			"lowId": 278165,
-			"highId": 278166,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"bow-2-q200": {
-			"lowId": 278167,
-			"highId": 278168,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"bow-2-q300": {
-			"lowId": 278169,
-			"highId": 278169,
-			"ql": 300
-		},
-		"bow-3-q1": {
-			"lowId": 278170,
-			"highId": 278171,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"bow-3-q200": {
-			"lowId": 278172,
-			"highId": 278173,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"bow-3-q300": {
-			"lowId": 278174,
-			"highId": 278174,
-			"ql": 300
-		},
-		"bow-4-q1": {
-			"lowId": 278175,
-			"highId": 278176,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"bow-4-q200": {
-			"lowId": 278177,
-			"highId": 278178,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"bow-4-q300": {
-			"lowId": 278179,
-			"highId": 278179,
-			"ql": 300
-		},
-		"bow-5-q1": {
-			"lowId": 278180,
-			"highId": 278181,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"bow-5-q200": {
-			"lowId": 278182,
-			"highId": 278183,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"bow-5-q300": {
-			"lowId": 278184,
-			"highId": 278184,
-			"ql": 300
-		},
-		"bow-6-q1": {
-			"lowId": 278185,
-			"highId": 278186,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"bow-6-q200": {
-			"lowId": 278187,
-			"highId": 278188,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"bow-6-q300": {
-			"lowId": 278189,
-			"highId": 278189,
-			"ql": 300
-		},
-		"grenade-cell": {
-			"lowId": 277915,
-			"highId": 277916,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"grenade-1-q1": {
-			"lowId": 277933,
-			"highId": 277934,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"grenade-1-q200": {
-			"lowId": 277935,
-			"highId": 277936,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"grenade-1-q300": {
-			"lowId": 277937,
-			"highId": 277937,
-			"ql": 300
-		},
-		"grenade-2-q1": {
-			"lowId": 278007,
-			"highId": 278008,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"grenade-2-q200": {
-			"lowId": 278009,
-			"highId": 278010,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"grenade-2-q300": {
-			"lowId": 278011,
-			"highId": 278011,
-			"ql": 300
-		},
-		"grenade-3-q1": {
-			"lowId": 278012,
-			"highId": 278013,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"grenade-3-q200": {
-			"lowId": 278014,
-			"highId": 278015,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"grenade-3-q300": {
-			"lowId": 278016,
-			"highId": 278016,
-			"ql": 300
-		},
-		"grenade-4-q1": {
-			"lowId": 278017,
-			"highId": 278018,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"grenade-4-q200": {
-			"lowId": 278019,
-			"highId": 278020,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"grenade-4-q300": {
-			"lowId": 278021,
-			"highId": 278021,
-			"ql": 300
-		},
-		"grenade-5-q1": {
-			"lowId": 278022,
-			"highId": 278023,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"grenade-5-q200": {
-			"lowId": 278024,
-			"highId": 278025,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"grenade-5-q300": {
-			"lowId": 278026,
-			"highId": 278026,
-			"ql": 300
-		},
-		"grenade-6-q1": {
-			"lowId": 278027,
-			"highId": 278028,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"grenade-6-q200": {
-			"lowId": 278029,
-			"highId": 278030,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"grenade-6-q300": {
-			"lowId": 278031,
-			"highId": 278031,
-			"ql": 300
-		},
-		"heavy-weapons-cell": {
-			"lowId": 277917,
-			"highId": 277918,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"heavy-weapons-1-q1": {
-			"lowId": 278040,
-			"highId": 278041,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"heavy-weapons-1-q200": {
-			"lowId": 278042,
-			"highId": 278043,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"heavy-weapons-1-q300": {
-			"lowId": 278044,
-			"highId": 278044,
-			"ql": 300
-		},
-		"heavy-weapons-2-q1": {
-			"lowId": 278045,
-			"highId": 278046,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"heavy-weapons-2-q200": {
-			"lowId": 278047,
-			"highId": 278048,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"heavy-weapons-2-q300": {
-			"lowId": 278049,
-			"highId": 278049,
-			"ql": 300
-		},
-		"heavy-weapons-3-q1": {
-			"lowId": 278050,
-			"highId": 278051,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"heavy-weapons-3-q200": {
-			"lowId": 278052,
-			"highId": 278053,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"heavy-weapons-3-q300": {
-			"lowId": 278054,
-			"highId": 278054,
-			"ql": 300
-		},
-		"heavy-weapons-4-q1": {
-			"lowId": 278055,
-			"highId": 278056,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"heavy-weapons-4-q200": {
-			"lowId": 278057,
-			"highId": 278058,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"heavy-weapons-4-q300": {
-			"lowId": 278059,
-			"highId": 278059,
-			"ql": 300
-		},
-		"heavy-weapons-5-q1": {
-			"lowId": 278060,
-			"highId": 278061,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"heavy-weapons-5-q200": {
-			"lowId": 278062,
-			"highId": 278063,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"heavy-weapons-5-q300": {
-			"lowId": 278064,
-			"highId": 278064,
-			"ql": 300
-		},
-		"heavy-weapons-6-q1": {
-			"lowId": 278065,
-			"highId": 278066,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"heavy-weapons-6-q200": {
-			"lowId": 278067,
-			"highId": 278068,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"heavy-weapons-6-q300": {
-			"lowId": 278069,
-			"highId": 278069,
-			"ql": 300
-		},
-		"mg-smg-cell": {
-			"lowId": 277925,
-			"highId": 277926,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"mg-smg-1-q1": {
-			"lowId": 278220,
-			"highId": 278221,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"mg-smg-1-q200": {
-			"lowId": 278222,
-			"highId": 278223,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"mg-smg-1-q300": {
-			"lowId": 278224,
-			"highId": 278224,
-			"ql": 300
-		},
-		"mg-smg-2-q1": {
-			"lowId": 278225,
-			"highId": 278226,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"mg-smg-2-q200": {
-			"lowId": 278227,
-			"highId": 278228,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"mg-smg-2-q300": {
-			"lowId": 278229,
-			"highId": 278229,
-			"ql": 300
-		},
-		"mg-smg-3-q1": {
-			"lowId": 278230,
-			"highId": 278231,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"mg-smg-3-q200": {
-			"lowId": 278232,
-			"highId": 278233,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"mg-smg-3-q300": {
-			"lowId": 278234,
-			"highId": 278234,
-			"ql": 300
-		},
-		"mg-smg-4-q1": {
-			"lowId": 278235,
-			"highId": 278236,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"mg-smg-4-q200": {
-			"lowId": 278237,
-			"highId": 278238,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"mg-smg-4-q300": {
-			"lowId": 278239,
-			"highId": 278239,
-			"ql": 300
-		},
-		"mg-smg-5-q1": {
-			"lowId": 278240,
-			"highId": 278241,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"mg-smg-5-q200": {
-			"lowId": 278242,
-			"highId": 278243,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"mg-smg-5-q300": {
-			"lowId": 278244,
-			"highId": 278244,
-			"ql": 300
-		},
-		"mg-smg-6-q1": {
-			"lowId": 278245,
-			"highId": 278246,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"mg-smg-6-q200": {
-			"lowId": 278247,
-			"highId": 278248,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"mg-smg-6-q300": {
-			"lowId": 278249,
-			"highId": 278249,
-			"ql": 300
-		},
-		"martial-arts-cell": {
-			"lowId": 277901,
-			"highId": 277902,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"martial-arts-1-q1": {
-			"lowId": 278370,
-			"highId": 278371,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"martial-arts-1-q200": {
-			"lowId": 278372,
-			"highId": 278373,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"martial-arts-1-q300": {
-			"lowId": 278374,
-			"highId": 278374,
-			"ql": 300
-		},
-		"martial-arts-2-q1": {
-			"lowId": 278375,
-			"highId": 278376,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"martial-arts-2-q200": {
-			"lowId": 278377,
-			"highId": 278378,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"martial-arts-2-q300": {
-			"lowId": 278379,
-			"highId": 278379,
-			"ql": 300
-		},
-		"martial-arts-3-q1": {
-			"lowId": 278380,
-			"highId": 278381,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"martial-arts-3-q200": {
-			"lowId": 278382,
-			"highId": 278383,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"martial-arts-3-q300": {
-			"lowId": 278384,
-			"highId": 278384,
-			"ql": 300
-		},
-		"martial-arts-4-q1": {
-			"lowId": 278385,
-			"highId": 278386,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"martial-arts-4-q200": {
-			"lowId": 278387,
-			"highId": 278388,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"martial-arts-4-q300": {
-			"lowId": 278389,
-			"highId": 278389,
-			"ql": 300
-		},
-		"martial-arts-5-q1": {
-			"lowId": 278390,
-			"highId": 278391,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"martial-arts-5-q200": {
-			"lowId": 278392,
-			"highId": 278393,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"martial-arts-5-q300": {
-			"lowId": 278394,
-			"highId": 278394,
-			"ql": 300
-		},
-		"martial-arts-6-q1": {
-			"lowId": 278395,
-			"highId": 278396,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"martial-arts-6-q200": {
-			"lowId": 278397,
-			"highId": 278398,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"martial-arts-6-q300": {
-			"lowId": 278399,
-			"highId": 278399,
-			"ql": 300
-		},
-		"melee-energy-cell": {
-			"lowId": 277913,
-			"highId": 277914,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"melee-energy-1-q1": {
-			"lowId": 278460,
-			"highId": 278461,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"melee-energy-1-q200": {
-			"lowId": 278462,
-			"highId": 278463,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"melee-energy-1-q300": {
-			"lowId": 278464,
-			"highId": 278464,
-			"ql": 300
-		},
-		"melee-energy-2-q1": {
-			"lowId": 278465,
-			"highId": 278466,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"melee-energy-2-q200": {
-			"lowId": 278467,
-			"highId": 278468,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"melee-energy-2-q300": {
-			"lowId": 278469,
-			"highId": 278469,
-			"ql": 300
-		},
-		"melee-energy-3-q1": {
-			"lowId": 278470,
-			"highId": 278471,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"melee-energy-3-q200": {
-			"lowId": 278472,
-			"highId": 278473,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"melee-energy-3-q300": {
-			"lowId": 278474,
-			"highId": 278474,
-			"ql": 300
-		},
-		"melee-energy-4-q1": {
-			"lowId": 278475,
-			"highId": 278476,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"melee-energy-4-q200": {
-			"lowId": 278477,
-			"highId": 278478,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"melee-energy-4-q300": {
-			"lowId": 278479,
-			"highId": 278479,
-			"ql": 300
-		},
-		"melee-energy-5-q1": {
-			"lowId": 278480,
-			"highId": 278481,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"melee-energy-5-q200": {
-			"lowId": 278482,
-			"highId": 278483,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"melee-energy-5-q300": {
-			"lowId": 278484,
-			"highId": 278484,
-			"ql": 300
-		},
-		"melee-energy-6-q1": {
-			"lowId": 278485,
-			"highId": 278486,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"melee-energy-6-q200": {
-			"lowId": 278487,
-			"highId": 278488,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"melee-energy-6-q300": {
-			"lowId": 278489,
-			"highId": 278489,
-			"ql": 300
-		},
-		"piercing-cell": {
-			"lowId": 277911,
-			"highId": 277912,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piercing-1-q1": {
-			"lowId": 278280,
-			"highId": 278281,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"piercing-1-q200": {
-			"lowId": 278282,
-			"highId": 278283,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"piercing-1-q300": {
-			"lowId": 278284,
-			"highId": 278284,
-			"ql": 300
-		},
-		"piercing-2-q1": {
-			"lowId": 278285,
-			"highId": 278286,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"piercing-2-q200": {
-			"lowId": 278287,
-			"highId": 278288,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"piercing-2-q300": {
-			"lowId": 278289,
-			"highId": 278289,
-			"ql": 300
-		},
-		"piercing-3-q1": {
-			"lowId": 278290,
-			"highId": 278291,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"piercing-3-q200": {
-			"lowId": 278292,
-			"highId": 278293,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"piercing-3-q300": {
-			"lowId": 278294,
-			"highId": 278294,
-			"ql": 300
-		},
-		"piercing-4-q1": {
-			"lowId": 278295,
-			"highId": 278296,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"piercing-4-q200": {
-			"lowId": 278297,
-			"highId": 278298,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"piercing-4-q300": {
-			"lowId": 278299,
-			"highId": 278299,
-			"ql": 300
-		},
-		"piercing-5-q1": {
-			"lowId": 278300,
-			"highId": 278301,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"piercing-5-q200": {
-			"lowId": 278302,
-			"highId": 278303,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"piercing-5-q300": {
-			"lowId": 278304,
-			"highId": 278304,
-			"ql": 300
-		},
-		"piercing-6-q1": {
-			"lowId": 278305,
-			"highId": 278306,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"piercing-6-q200": {
-			"lowId": 278307,
-			"highId": 278308,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"piercing-6-q300": {
-			"lowId": 278309,
-			"highId": 278309,
-			"ql": 300
-		},
-		"pistol-cell": {
-			"lowId": 277921,
-			"highId": 277922,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"pistol-1-q1": {
-			"lowId": 278190,
-			"highId": 278191,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"pistol-1-q200": {
-			"lowId": 278192,
-			"highId": 278193,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"pistol-1-q300": {
-			"lowId": 278194,
-			"highId": 278194,
-			"ql": 300
-		},
-		"pistol-2-q1": {
-			"lowId": 278195,
-			"highId": 278196,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"pistol-2-q200": {
-			"lowId": 278197,
-			"highId": 278198,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"pistol-2-q300": {
-			"lowId": 278199,
-			"highId": 278199,
-			"ql": 300
-		},
-		"pistol-3-q1": {
-			"lowId": 278200,
-			"highId": 278201,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"pistol-3-q200": {
-			"lowId": 278202,
-			"highId": 278203,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"pistol-3-q300": {
-			"lowId": 278204,
-			"highId": 278204,
-			"ql": 300
-		},
-		"pistol-4-q1": {
-			"lowId": 278205,
-			"highId": 278206,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"pistol-4-q200": {
-			"lowId": 278207,
-			"highId": 278208,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"pistol-4-q300": {
-			"lowId": 278209,
-			"highId": 278209,
-			"ql": 300
-		},
-		"pistol-5-q1": {
-			"lowId": 278210,
-			"highId": 278211,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"pistol-5-q200": {
-			"lowId": 278212,
-			"highId": 278213,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"pistol-5-q300": {
-			"lowId": 278214,
-			"highId": 278214,
-			"ql": 300
-		},
-		"pistol-6-q1": {
-			"lowId": 278215,
-			"highId": 278216,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"pistol-6-q200": {
-			"lowId": 278217,
-			"highId": 278218,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"pistol-6-q300": {
-			"lowId": 278219,
-			"highId": 278219,
-			"ql": 300
-		},
-		"ranged-energy-cell": {
-			"lowId": 277931,
-			"highId": 277932,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"ranged-energy-1-q1": {
-			"lowId": 278070,
-			"highId": 278071,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"ranged-energy-1-q200": {
-			"lowId": 278072,
-			"highId": 278073,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"ranged-energy-1-q300": {
-			"lowId": 278074,
-			"highId": 278074,
-			"ql": 300
-		},
-		"ranged-energy-2-q1": {
-			"lowId": 278075,
-			"highId": 278076,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"ranged-energy-2-q200": {
-			"lowId": 278077,
-			"highId": 278078,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"ranged-energy-2-q300": {
-			"lowId": 278079,
-			"highId": 278079,
-			"ql": 300
-		},
-		"ranged-energy-3-q1": {
-			"lowId": 278080,
-			"highId": 278081,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"ranged-energy-3-q200": {
-			"lowId": 278082,
-			"highId": 278083,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"ranged-energy-3-q300": {
-			"lowId": 278084,
-			"highId": 278084,
-			"ql": 300
-		},
-		"ranged-energy-4-q1": {
-			"lowId": 278085,
-			"highId": 278086,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"ranged-energy-4-q200": {
-			"lowId": 278087,
-			"highId": 278088,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"ranged-energy-4-q300": {
-			"lowId": 278089,
-			"highId": 278089,
-			"ql": 300
-		},
-		"ranged-energy-5-q1": {
-			"lowId": 278090,
-			"highId": 278091,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"ranged-energy-5-q200": {
-			"lowId": 278092,
-			"highId": 278093,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"ranged-energy-5-q300": {
-			"lowId": 278094,
-			"highId": 278094,
-			"ql": 300
-		},
-		"ranged-energy-6-q1": {
-			"lowId": 278095,
-			"highId": 278096,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"ranged-energy-6-q200": {
-			"lowId": 278097,
-			"highId": 278098,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"ranged-energy-6-q300": {
-			"lowId": 278099,
-			"highId": 278099,
-			"ql": 300
-		},
-		"rifle-cell": {
-			"lowId": 277929,
-			"highId": 277930,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"rifle-1-q1": {
-			"lowId": 278100,
-			"highId": 278101,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"rifle-1-q200": {
-			"lowId": 278102,
-			"highId": 278103,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"rifle-1-q300": {
-			"lowId": 278104,
-			"highId": 278104,
-			"ql": 300
-		},
-		"rifle-2-q1": {
-			"lowId": 278105,
-			"highId": 278106,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"rifle-2-q200": {
-			"lowId": 278107,
-			"highId": 278108,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"rifle-2-q300": {
-			"lowId": 278109,
-			"highId": 278109,
-			"ql": 300
-		},
-		"rifle-3-q1": {
-			"lowId": 278110,
-			"highId": 278111,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"rifle-3-q200": {
-			"lowId": 278112,
-			"highId": 278113,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"rifle-3-q300": {
-			"lowId": 278114,
-			"highId": 278114,
-			"ql": 300
-		},
-		"rifle-4-q1": {
-			"lowId": 278115,
-			"highId": 278116,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"rifle-4-q200": {
-			"lowId": 278117,
-			"highId": 278118,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"rifle-4-q300": {
-			"lowId": 278119,
-			"highId": 278119,
-			"ql": 300
-		},
-		"rifle-5-q1": {
-			"lowId": 278120,
-			"highId": 278121,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"rifle-5-q200": {
-			"lowId": 278122,
-			"highId": 278123,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"rifle-5-q300": {
-			"lowId": 278124,
-			"highId": 278124,
-			"ql": 300
-		},
-		"rifle-6-q1": {
-			"lowId": 278125,
-			"highId": 278126,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"rifle-6-q200": {
-			"lowId": 278127,
-			"highId": 278128,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"rifle-6-q300": {
-			"lowId": 278129,
-			"highId": 278129,
-			"ql": 300
-		},
-		"shotgun-cell": {
-			"lowId": 277927,
-			"highId": 277928,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"shotgun-1-q1": {
-			"lowId": 278250,
-			"highId": 278251,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"shotgun-1-q200": {
-			"lowId": 278252,
-			"highId": 278253,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"shotgun-1-q300": {
-			"lowId": 278254,
-			"highId": 278254,
-			"ql": 300
-		},
-		"shotgun-2-q1": {
-			"lowId": 278255,
-			"highId": 278256,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"shotgun-2-q200": {
-			"lowId": 278257,
-			"highId": 278258,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"shotgun-2-q300": {
-			"lowId": 278259,
-			"highId": 278259,
-			"ql": 300
-		},
-		"shotgun-3-q1": {
-			"lowId": 278260,
-			"highId": 278261,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"shotgun-3-q200": {
-			"lowId": 278262,
-			"highId": 278263,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"shotgun-3-q300": {
-			"lowId": 278264,
-			"highId": 278264,
-			"ql": 300
-		},
-		"shotgun-4-q1": {
-			"lowId": 278265,
-			"highId": 278266,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"shotgun-4-q200": {
-			"lowId": 278267,
-			"highId": 278268,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"shotgun-4-q300": {
-			"lowId": 278269,
-			"highId": 278269,
-			"ql": 300
-		},
-		"shotgun-5-q1": {
-			"lowId": 278270,
-			"highId": 278271,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"shotgun-5-q200": {
-			"lowId": 278272,
-			"highId": 278273,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"shotgun-5-q300": {
-			"lowId": 278274,
-			"highId": 278274,
-			"ql": 300
-		},
-		"shotgun-6-q1": {
-			"lowId": 278275,
-			"highId": 278276,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"shotgun-6-q200": {
-			"lowId": 278277,
-			"highId": 278278,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"shotgun-6-q300": {
-			"lowId": 278279,
-			"highId": 278279,
-			"ql": 300
-		}
+		"1-hand-blunt-cell": { "lowId": 277903, "highId": 277904, "minQl": 1, "maxQl": 300 },
+		"1-hand-blunt-1-q1": { "lowId": 278310, "highId": 278311, "minQl": 1, "maxQl": 199 },
+		"1-hand-blunt-1-q200": { "lowId": 278312, "highId": 278313, "minQl": 200, "maxQl": 299 },
+		"1-hand-blunt-1-q300": { "lowId": 278314, "highId": 278314, "ql": 300 },
+		"1-hand-blunt-2-q1": { "lowId": 278315, "highId": 278316, "minQl": 1, "maxQl": 199 },
+		"1-hand-blunt-2-q200": { "lowId": 278317, "highId": 278318, "minQl": 200, "maxQl": 299 },
+		"1-hand-blunt-2-q300": { "lowId": 278319, "highId": 278319, "ql": 300 },
+		"1-hand-blunt-3-q1": { "lowId": 278320, "highId": 278321, "minQl": 1, "maxQl": 199 },
+		"1-hand-blunt-3-q200": { "lowId": 278322, "highId": 278323, "minQl": 200, "maxQl": 299 },
+		"1-hand-blunt-3-q300": { "lowId": 278324, "highId": 278324, "ql": 300 },
+		"1-hand-blunt-4-q1": { "lowId": 278325, "highId": 278326, "minQl": 1, "maxQl": 199 },
+		"1-hand-blunt-4-q200": { "lowId": 278327, "highId": 278328, "minQl": 200, "maxQl": 299 },
+		"1-hand-blunt-4-q300": { "lowId": 278329, "highId": 278329, "ql": 300 },
+		"1-hand-blunt-5-q1": { "lowId": 278330, "highId": 278331, "minQl": 1, "maxQl": 199 },
+		"1-hand-blunt-5-q200": { "lowId": 278332, "highId": 278333, "minQl": 200, "maxQl": 299 },
+		"1-hand-blunt-5-q300": { "lowId": 278334, "highId": 278334, "ql": 300 },
+		"1-hand-blunt-6-q1": { "lowId": 278335, "highId": 278336, "minQl": 1, "maxQl": 199 },
+		"1-hand-blunt-6-q200": { "lowId": 278337, "highId": 278338, "minQl": 200, "maxQl": 299 },
+		"1-hand-blunt-6-q300": { "lowId": 278339, "highId": 278339, "ql": 300 },
+		"1-hand-edged-cell": { "lowId": 277907, "highId": 277908, "minQl": 1, "maxQl": 300 },
+		"1-hand-edge-1-q1": { "lowId": 278340, "highId": 278341, "minQl": 1, "maxQl": 199 },
+		"1-hand-edge-1-q200": { "lowId": 278342, "highId": 278343, "minQl": 200, "maxQl": 299 },
+		"1-hand-edge-1-q300": { "lowId": 278344, "highId": 278344, "ql": 300 },
+		"1-hand-edge-2-q1": { "lowId": 278345, "highId": 278346, "minQl": 1, "maxQl": 199 },
+		"1-hand-edge-2-q200": { "lowId": 278347, "highId": 278348, "minQl": 200, "maxQl": 299 },
+		"1-hand-edge-2-q300": { "lowId": 278349, "highId": 278349, "ql": 300 },
+		"1-hand-edge-3-q1": { "lowId": 278350, "highId": 278351, "minQl": 1, "maxQl": 199 },
+		"1-hand-edge-3-q200": { "lowId": 278352, "highId": 278353, "minQl": 200, "maxQl": 299 },
+		"1-hand-edge-3-q300": { "lowId": 278354, "highId": 278354, "ql": 300 },
+		"1-hand-edge-4-q1": { "lowId": 278355, "highId": 278356, "minQl": 1, "maxQl": 199 },
+		"1-hand-edge-4-q200": { "lowId": 278357, "highId": 278358, "minQl": 200, "maxQl": 299 },
+		"1-hand-edge-4-q300": { "lowId": 278359, "highId": 278359, "ql": 300 },
+		"1-hand-edge-5-q1": { "lowId": 278360, "highId": 278361, "minQl": 1, "maxQl": 199 },
+		"1-hand-edge-5-q200": { "lowId": 278362, "highId": 278363, "minQl": 200, "maxQl": 299 },
+		"1-hand-edge-5-q300": { "lowId": 278364, "highId": 278364, "ql": 300 },
+		"1-hand-edge-6-q1": { "lowId": 278365, "highId": 278366, "minQl": 1, "maxQl": 199 },
+		"1-hand-edge-6-q200": { "lowId": 278367, "highId": 278368, "minQl": 200, "maxQl": 299 },
+		"1-hand-edge-6-q300": { "lowId": 278369, "highId": 278369, "ql": 300 },
+		"2-hand-blunt-cell": { "lowId": 277905, "highId": 277906, "minQl": 1, "maxQl": 300 },
+		"2-hand-blunt-1-q1": { "lowId": 278400, "highId": 278401, "minQl": 1, "maxQl": 199 },
+		"2-hand-blunt-1-q200": { "lowId": 278402, "highId": 278403, "minQl": 200, "maxQl": 299 },
+		"2-hand-blunt-1-q300": { "lowId": 278404, "highId": 278404, "ql": 300 },
+		"2-hand-blunt-2-q1": { "lowId": 278405, "highId": 278406, "minQl": 1, "maxQl": 199 },
+		"2-hand-blunt-2-q200": { "lowId": 278407, "highId": 278408, "minQl": 200, "maxQl": 299 },
+		"2-hand-blunt-2-q300": { "lowId": 278409, "highId": 278409, "ql": 300 },
+		"2-hand-blunt-3-q1": { "lowId": 278410, "highId": 278411, "minQl": 1, "maxQl": 199 },
+		"2-hand-blunt-3-q200": { "lowId": 278412, "highId": 278413, "minQl": 200, "maxQl": 299 },
+		"2-hand-blunt-3-q300": { "lowId": 278414, "highId": 278414, "ql": 300 },
+		"2-hand-blunt-4-q1": { "lowId": 278415, "highId": 278416, "minQl": 1, "maxQl": 199 },
+		"2-hand-blunt-4-q200": { "lowId": 278417, "highId": 278418, "minQl": 200, "maxQl": 299 },
+		"2-hand-blunt-4-q300": { "lowId": 278419, "highId": 278419, "ql": 300 },
+		"2-hand-blunt-5-q1": { "lowId": 278420, "highId": 278421, "minQl": 1, "maxQl": 199 },
+		"2-hand-blunt-5-q200": { "lowId": 278422, "highId": 278423, "minQl": 200, "maxQl": 299 },
+		"2-hand-blunt-5-q300": { "lowId": 278424, "highId": 278424, "ql": 300 },
+		"2-hand-blunt-6-q1": { "lowId": 278425, "highId": 278426, "minQl": 1, "maxQl": 199 },
+		"2-hand-blunt-6-q200": { "lowId": 278427, "highId": 278428, "minQl": 200, "maxQl": 299 },
+		"2-hand-blunt-6-q300": { "lowId": 278429, "highId": 278429, "ql": 300 },
+		"2-hand-edged-cell": { "lowId": 277909, "highId": 277910, "minQl": 1, "maxQl": 300 },
+		"2-hand-edge-1-q1": { "lowId": 278430, "highId": 278431, "minQl": 1, "maxQl": 199 },
+		"2-hand-edge-1-q200": { "lowId": 278432, "highId": 278433, "minQl": 200, "maxQl": 299 },
+		"2-hand-edge-1-q300": { "lowId": 278434, "highId": 278434, "ql": 300 },
+		"2-hand-edge-2-q1": { "lowId": 278435, "highId": 278436, "minQl": 1, "maxQl": 199 },
+		"2-hand-edge-2-q200": { "lowId": 278437, "highId": 278438, "minQl": 200, "maxQl": 299 },
+		"2-hand-edge-2-q300": { "lowId": 278439, "highId": 278439, "ql": 300 },
+		"2-hand-edge-3-q1": { "lowId": 278440, "highId": 278441, "minQl": 1, "maxQl": 199 },
+		"2-hand-edge-3-q200": { "lowId": 278442, "highId": 278443, "minQl": 200, "maxQl": 299 },
+		"2-hand-edge-3-q300": { "lowId": 278444, "highId": 278444, "ql": 300 },
+		"2-hand-edge-4-q1": { "lowId": 278445, "highId": 278446, "minQl": 1, "maxQl": 199 },
+		"2-hand-edge-4-q200": { "lowId": 278447, "highId": 278448, "minQl": 200, "maxQl": 299 },
+		"2-hand-edge-4-q300": { "lowId": 278449, "highId": 278449, "ql": 300 },
+		"2-hand-edge-5-q1": { "lowId": 278450, "highId": 278451, "minQl": 1, "maxQl": 199 },
+		"2-hand-edge-5-q200": { "lowId": 278452, "highId": 278453, "minQl": 200, "maxQl": 299 },
+		"2-hand-edge-5-q300": { "lowId": 278454, "highId": 278454, "ql": 300 },
+		"2-hand-edge-6-q1": { "lowId": 278455, "highId": 278456, "minQl": 1, "maxQl": 199 },
+		"2-hand-edge-6-q200": { "lowId": 278457, "highId": 278458, "minQl": 200, "maxQl": 299 },
+		"2-hand-edge-6-q300": { "lowId": 278459, "highId": 278459, "ql": 300 },
+		"assault-rifle-cell": { "lowId": 277923, "highId": 277924, "minQl": 1, "maxQl": 300 },
+		"assault-rifle-1-q1": { "lowId": 278130, "highId": 278131, "minQl": 1, "maxQl": 199 },
+		"assault-rifle-1-q200": { "lowId": 278132, "highId": 278133, "minQl": 200, "maxQl": 299 },
+		"assault-rifle-1-q300": { "lowId": 278134, "highId": 278134, "ql": 300 },
+		"assault-rifle-2-q1": { "lowId": 278135, "highId": 278136, "minQl": 1, "maxQl": 199 },
+		"assault-rifle-2-q200": { "lowId": 278137, "highId": 278138, "minQl": 200, "maxQl": 299 },
+		"assault-rifle-2-q300": { "lowId": 278139, "highId": 278139, "ql": 300 },
+		"assault-rifle-3-q1": { "lowId": 278140, "highId": 278141, "minQl": 1, "maxQl": 199 },
+		"assault-rifle-3-q200": { "lowId": 278142, "highId": 278143, "minQl": 200, "maxQl": 299 },
+		"assault-rifle-3-q300": { "lowId": 278144, "highId": 278144, "ql": 300 },
+		"assault-rifle-4-q1": { "lowId": 278145, "highId": 278146, "minQl": 1, "maxQl": 199 },
+		"assault-rifle-4-q200": { "lowId": 278147, "highId": 278148, "minQl": 200, "maxQl": 299 },
+		"assault-rifle-4-q300": { "lowId": 278149, "highId": 278149, "ql": 300 },
+		"assault-rifle-5-q1": { "lowId": 278150, "highId": 278151, "minQl": 1, "maxQl": 199 },
+		"assault-rifle-5-q200": { "lowId": 278152, "highId": 278153, "minQl": 200, "maxQl": 299 },
+		"assault-rifle-5-q300": { "lowId": 278154, "highId": 278154, "ql": 300 },
+		"assault-rifle-6-q1": { "lowId": 278155, "highId": 278156, "minQl": 1, "maxQl": 199 },
+		"assault-rifle-6-q200": { "lowId": 278157, "highId": 278158, "minQl": 200, "maxQl": 299 },
+		"assault-rifle-6-q300": { "lowId": 278159, "highId": 278159, "ql": 300 },
+		"bow-cell": { "lowId": 277919, "highId": 277920, "minQl": 1, "maxQl": 300 },
+		"bow-1-q1": { "lowId": 278160, "highId": 278161, "minQl": 1, "maxQl": 199 },
+		"bow-1-q200": { "lowId": 278162, "highId": 278163, "minQl": 200, "maxQl": 299 },
+		"bow-1-q300": { "lowId": 278164, "highId": 278164, "ql": 300 },
+		"bow-2-q1": { "lowId": 278165, "highId": 278166, "minQl": 1, "maxQl": 199 },
+		"bow-2-q200": { "lowId": 278167, "highId": 278168, "minQl": 200, "maxQl": 299 },
+		"bow-2-q300": { "lowId": 278169, "highId": 278169, "ql": 300 },
+		"bow-3-q1": { "lowId": 278170, "highId": 278171, "minQl": 1, "maxQl": 199 },
+		"bow-3-q200": { "lowId": 278172, "highId": 278173, "minQl": 200, "maxQl": 299 },
+		"bow-3-q300": { "lowId": 278174, "highId": 278174, "ql": 300 },
+		"bow-4-q1": { "lowId": 278175, "highId": 278176, "minQl": 1, "maxQl": 199 },
+		"bow-4-q200": { "lowId": 278177, "highId": 278178, "minQl": 200, "maxQl": 299 },
+		"bow-4-q300": { "lowId": 278179, "highId": 278179, "ql": 300 },
+		"bow-5-q1": { "lowId": 278180, "highId": 278181, "minQl": 1, "maxQl": 199 },
+		"bow-5-q200": { "lowId": 278182, "highId": 278183, "minQl": 200, "maxQl": 299 },
+		"bow-5-q300": { "lowId": 278184, "highId": 278184, "ql": 300 },
+		"bow-6-q1": { "lowId": 278185, "highId": 278186, "minQl": 1, "maxQl": 199 },
+		"bow-6-q200": { "lowId": 278187, "highId": 278188, "minQl": 200, "maxQl": 299 },
+		"bow-6-q300": { "lowId": 278189, "highId": 278189, "ql": 300 },
+		"grenade-cell": { "lowId": 277915, "highId": 277916, "minQl": 1, "maxQl": 300 },
+		"grenade-1-q1": { "lowId": 277933, "highId": 277934, "minQl": 1, "maxQl": 199 },
+		"grenade-1-q200": { "lowId": 277935, "highId": 277936, "minQl": 200, "maxQl": 299 },
+		"grenade-1-q300": { "lowId": 277937, "highId": 277937, "ql": 300 },
+		"grenade-2-q1": { "lowId": 278007, "highId": 278008, "minQl": 1, "maxQl": 199 },
+		"grenade-2-q200": { "lowId": 278009, "highId": 278010, "minQl": 200, "maxQl": 299 },
+		"grenade-2-q300": { "lowId": 278011, "highId": 278011, "ql": 300 },
+		"grenade-3-q1": { "lowId": 278012, "highId": 278013, "minQl": 1, "maxQl": 199 },
+		"grenade-3-q200": { "lowId": 278014, "highId": 278015, "minQl": 200, "maxQl": 299 },
+		"grenade-3-q300": { "lowId": 278016, "highId": 278016, "ql": 300 },
+		"grenade-4-q1": { "lowId": 278017, "highId": 278018, "minQl": 1, "maxQl": 199 },
+		"grenade-4-q200": { "lowId": 278019, "highId": 278020, "minQl": 200, "maxQl": 299 },
+		"grenade-4-q300": { "lowId": 278021, "highId": 278021, "ql": 300 },
+		"grenade-5-q1": { "lowId": 278022, "highId": 278023, "minQl": 1, "maxQl": 199 },
+		"grenade-5-q200": { "lowId": 278024, "highId": 278025, "minQl": 200, "maxQl": 299 },
+		"grenade-5-q300": { "lowId": 278026, "highId": 278026, "ql": 300 },
+		"grenade-6-q1": { "lowId": 278027, "highId": 278028, "minQl": 1, "maxQl": 199 },
+		"grenade-6-q200": { "lowId": 278029, "highId": 278030, "minQl": 200, "maxQl": 299 },
+		"grenade-6-q300": { "lowId": 278031, "highId": 278031, "ql": 300 },
+		"heavy-weapons-cell": { "lowId": 277917, "highId": 277918, "minQl": 1, "maxQl": 300 },
+		"heavy-weapons-1-q1": { "lowId": 278040, "highId": 278041, "minQl": 1, "maxQl": 199 },
+		"heavy-weapons-1-q200": { "lowId": 278042, "highId": 278043, "minQl": 200, "maxQl": 299 },
+		"heavy-weapons-1-q300": { "lowId": 278044, "highId": 278044, "ql": 300 },
+		"heavy-weapons-2-q1": { "lowId": 278045, "highId": 278046, "minQl": 1, "maxQl": 199 },
+		"heavy-weapons-2-q200": { "lowId": 278047, "highId": 278048, "minQl": 200, "maxQl": 299 },
+		"heavy-weapons-2-q300": { "lowId": 278049, "highId": 278049, "ql": 300 },
+		"heavy-weapons-3-q1": { "lowId": 278050, "highId": 278051, "minQl": 1, "maxQl": 199 },
+		"heavy-weapons-3-q200": { "lowId": 278052, "highId": 278053, "minQl": 200, "maxQl": 299 },
+		"heavy-weapons-3-q300": { "lowId": 278054, "highId": 278054, "ql": 300 },
+		"heavy-weapons-4-q1": { "lowId": 278055, "highId": 278056, "minQl": 1, "maxQl": 199 },
+		"heavy-weapons-4-q200": { "lowId": 278057, "highId": 278058, "minQl": 200, "maxQl": 299 },
+		"heavy-weapons-4-q300": { "lowId": 278059, "highId": 278059, "ql": 300 },
+		"heavy-weapons-5-q1": { "lowId": 278060, "highId": 278061, "minQl": 1, "maxQl": 199 },
+		"heavy-weapons-5-q200": { "lowId": 278062, "highId": 278063, "minQl": 200, "maxQl": 299 },
+		"heavy-weapons-5-q300": { "lowId": 278064, "highId": 278064, "ql": 300 },
+		"heavy-weapons-6-q1": { "lowId": 278065, "highId": 278066, "minQl": 1, "maxQl": 199 },
+		"heavy-weapons-6-q200": { "lowId": 278067, "highId": 278068, "minQl": 200, "maxQl": 299 },
+		"heavy-weapons-6-q300": { "lowId": 278069, "highId": 278069, "ql": 300 },
+		"mg-smg-cell": { "lowId": 277925, "highId": 277926, "minQl": 1, "maxQl": 300 },
+		"mg-smg-1-q1": { "lowId": 278220, "highId": 278221, "minQl": 1, "maxQl": 199 },
+		"mg-smg-1-q200": { "lowId": 278222, "highId": 278223, "minQl": 200, "maxQl": 299 },
+		"mg-smg-1-q300": { "lowId": 278224, "highId": 278224, "ql": 300 },
+		"mg-smg-2-q1": { "lowId": 278225, "highId": 278226, "minQl": 1, "maxQl": 199 },
+		"mg-smg-2-q200": { "lowId": 278227, "highId": 278228, "minQl": 200, "maxQl": 299 },
+		"mg-smg-2-q300": { "lowId": 278229, "highId": 278229, "ql": 300 },
+		"mg-smg-3-q1": { "lowId": 278230, "highId": 278231, "minQl": 1, "maxQl": 199 },
+		"mg-smg-3-q200": { "lowId": 278232, "highId": 278233, "minQl": 200, "maxQl": 299 },
+		"mg-smg-3-q300": { "lowId": 278234, "highId": 278234, "ql": 300 },
+		"mg-smg-4-q1": { "lowId": 278235, "highId": 278236, "minQl": 1, "maxQl": 199 },
+		"mg-smg-4-q200": { "lowId": 278237, "highId": 278238, "minQl": 200, "maxQl": 299 },
+		"mg-smg-4-q300": { "lowId": 278239, "highId": 278239, "ql": 300 },
+		"mg-smg-5-q1": { "lowId": 278240, "highId": 278241, "minQl": 1, "maxQl": 199 },
+		"mg-smg-5-q200": { "lowId": 278242, "highId": 278243, "minQl": 200, "maxQl": 299 },
+		"mg-smg-5-q300": { "lowId": 278244, "highId": 278244, "ql": 300 },
+		"mg-smg-6-q1": { "lowId": 278245, "highId": 278246, "minQl": 1, "maxQl": 199 },
+		"mg-smg-6-q200": { "lowId": 278247, "highId": 278248, "minQl": 200, "maxQl": 299 },
+		"mg-smg-6-q300": { "lowId": 278249, "highId": 278249, "ql": 300 },
+		"martial-arts-cell": { "lowId": 277901, "highId": 277902, "minQl": 1, "maxQl": 300 },
+		"martial-arts-1-q1": { "lowId": 278370, "highId": 278371, "minQl": 1, "maxQl": 199 },
+		"martial-arts-1-q200": { "lowId": 278372, "highId": 278373, "minQl": 200, "maxQl": 299 },
+		"martial-arts-1-q300": { "lowId": 278374, "highId": 278374, "ql": 300 },
+		"martial-arts-2-q1": { "lowId": 278375, "highId": 278376, "minQl": 1, "maxQl": 199 },
+		"martial-arts-2-q200": { "lowId": 278377, "highId": 278378, "minQl": 200, "maxQl": 299 },
+		"martial-arts-2-q300": { "lowId": 278379, "highId": 278379, "ql": 300 },
+		"martial-arts-3-q1": { "lowId": 278380, "highId": 278381, "minQl": 1, "maxQl": 199 },
+		"martial-arts-3-q200": { "lowId": 278382, "highId": 278383, "minQl": 200, "maxQl": 299 },
+		"martial-arts-3-q300": { "lowId": 278384, "highId": 278384, "ql": 300 },
+		"martial-arts-4-q1": { "lowId": 278385, "highId": 278386, "minQl": 1, "maxQl": 199 },
+		"martial-arts-4-q200": { "lowId": 278387, "highId": 278388, "minQl": 200, "maxQl": 299 },
+		"martial-arts-4-q300": { "lowId": 278389, "highId": 278389, "ql": 300 },
+		"martial-arts-5-q1": { "lowId": 278390, "highId": 278391, "minQl": 1, "maxQl": 199 },
+		"martial-arts-5-q200": { "lowId": 278392, "highId": 278393, "minQl": 200, "maxQl": 299 },
+		"martial-arts-5-q300": { "lowId": 278394, "highId": 278394, "ql": 300 },
+		"martial-arts-6-q1": { "lowId": 278395, "highId": 278396, "minQl": 1, "maxQl": 199 },
+		"martial-arts-6-q200": { "lowId": 278397, "highId": 278398, "minQl": 200, "maxQl": 299 },
+		"martial-arts-6-q300": { "lowId": 278399, "highId": 278399, "ql": 300 },
+		"melee-energy-cell": { "lowId": 277913, "highId": 277914, "minQl": 1, "maxQl": 300 },
+		"melee-energy-1-q1": { "lowId": 278460, "highId": 278461, "minQl": 1, "maxQl": 199 },
+		"melee-energy-1-q200": { "lowId": 278462, "highId": 278463, "minQl": 200, "maxQl": 299 },
+		"melee-energy-1-q300": { "lowId": 278464, "highId": 278464, "ql": 300 },
+		"melee-energy-2-q1": { "lowId": 278465, "highId": 278466, "minQl": 1, "maxQl": 199 },
+		"melee-energy-2-q200": { "lowId": 278467, "highId": 278468, "minQl": 200, "maxQl": 299 },
+		"melee-energy-2-q300": { "lowId": 278469, "highId": 278469, "ql": 300 },
+		"melee-energy-3-q1": { "lowId": 278470, "highId": 278471, "minQl": 1, "maxQl": 199 },
+		"melee-energy-3-q200": { "lowId": 278472, "highId": 278473, "minQl": 200, "maxQl": 299 },
+		"melee-energy-3-q300": { "lowId": 278474, "highId": 278474, "ql": 300 },
+		"melee-energy-4-q1": { "lowId": 278475, "highId": 278476, "minQl": 1, "maxQl": 199 },
+		"melee-energy-4-q200": { "lowId": 278477, "highId": 278478, "minQl": 200, "maxQl": 299 },
+		"melee-energy-4-q300": { "lowId": 278479, "highId": 278479, "ql": 300 },
+		"melee-energy-5-q1": { "lowId": 278480, "highId": 278481, "minQl": 1, "maxQl": 199 },
+		"melee-energy-5-q200": { "lowId": 278482, "highId": 278483, "minQl": 200, "maxQl": 299 },
+		"melee-energy-5-q300": { "lowId": 278484, "highId": 278484, "ql": 300 },
+		"melee-energy-6-q1": { "lowId": 278485, "highId": 278486, "minQl": 1, "maxQl": 199 },
+		"melee-energy-6-q200": { "lowId": 278487, "highId": 278488, "minQl": 200, "maxQl": 299 },
+		"melee-energy-6-q300": { "lowId": 278489, "highId": 278489, "ql": 300 },
+		"piercing-cell": { "lowId": 277911, "highId": 277912, "minQl": 1, "maxQl": 300 },
+		"piercing-1-q1": { "lowId": 278280, "highId": 278281, "minQl": 1, "maxQl": 199 },
+		"piercing-1-q200": { "lowId": 278282, "highId": 278283, "minQl": 200, "maxQl": 299 },
+		"piercing-1-q300": { "lowId": 278284, "highId": 278284, "ql": 300 },
+		"piercing-2-q1": { "lowId": 278285, "highId": 278286, "minQl": 1, "maxQl": 199 },
+		"piercing-2-q200": { "lowId": 278287, "highId": 278288, "minQl": 200, "maxQl": 299 },
+		"piercing-2-q300": { "lowId": 278289, "highId": 278289, "ql": 300 },
+		"piercing-3-q1": { "lowId": 278290, "highId": 278291, "minQl": 1, "maxQl": 199 },
+		"piercing-3-q200": { "lowId": 278292, "highId": 278293, "minQl": 200, "maxQl": 299 },
+		"piercing-3-q300": { "lowId": 278294, "highId": 278294, "ql": 300 },
+		"piercing-4-q1": { "lowId": 278295, "highId": 278296, "minQl": 1, "maxQl": 199 },
+		"piercing-4-q200": { "lowId": 278297, "highId": 278298, "minQl": 200, "maxQl": 299 },
+		"piercing-4-q300": { "lowId": 278299, "highId": 278299, "ql": 300 },
+		"piercing-5-q1": { "lowId": 278300, "highId": 278301, "minQl": 1, "maxQl": 199 },
+		"piercing-5-q200": { "lowId": 278302, "highId": 278303, "minQl": 200, "maxQl": 299 },
+		"piercing-5-q300": { "lowId": 278304, "highId": 278304, "ql": 300 },
+		"piercing-6-q1": { "lowId": 278305, "highId": 278306, "minQl": 1, "maxQl": 199 },
+		"piercing-6-q200": { "lowId": 278307, "highId": 278308, "minQl": 200, "maxQl": 299 },
+		"piercing-6-q300": { "lowId": 278309, "highId": 278309, "ql": 300 },
+		"pistol-cell": { "lowId": 277921, "highId": 277922, "minQl": 1, "maxQl": 300 },
+		"pistol-1-q1": { "lowId": 278190, "highId": 278191, "minQl": 1, "maxQl": 199 },
+		"pistol-1-q200": { "lowId": 278192, "highId": 278193, "minQl": 200, "maxQl": 299 },
+		"pistol-1-q300": { "lowId": 278194, "highId": 278194, "ql": 300 },
+		"pistol-2-q1": { "lowId": 278195, "highId": 278196, "minQl": 1, "maxQl": 199 },
+		"pistol-2-q200": { "lowId": 278197, "highId": 278198, "minQl": 200, "maxQl": 299 },
+		"pistol-2-q300": { "lowId": 278199, "highId": 278199, "ql": 300 },
+		"pistol-3-q1": { "lowId": 278200, "highId": 278201, "minQl": 1, "maxQl": 199 },
+		"pistol-3-q200": { "lowId": 278202, "highId": 278203, "minQl": 200, "maxQl": 299 },
+		"pistol-3-q300": { "lowId": 278204, "highId": 278204, "ql": 300 },
+		"pistol-4-q1": { "lowId": 278205, "highId": 278206, "minQl": 1, "maxQl": 199 },
+		"pistol-4-q200": { "lowId": 278207, "highId": 278208, "minQl": 200, "maxQl": 299 },
+		"pistol-4-q300": { "lowId": 278209, "highId": 278209, "ql": 300 },
+		"pistol-5-q1": { "lowId": 278210, "highId": 278211, "minQl": 1, "maxQl": 199 },
+		"pistol-5-q200": { "lowId": 278212, "highId": 278213, "minQl": 200, "maxQl": 299 },
+		"pistol-5-q300": { "lowId": 278214, "highId": 278214, "ql": 300 },
+		"pistol-6-q1": { "lowId": 278215, "highId": 278216, "minQl": 1, "maxQl": 199 },
+		"pistol-6-q200": { "lowId": 278217, "highId": 278218, "minQl": 200, "maxQl": 299 },
+		"pistol-6-q300": { "lowId": 278219, "highId": 278219, "ql": 300 },
+		"ranged-energy-cell": { "lowId": 277931, "highId": 277932, "minQl": 1, "maxQl": 300 },
+		"ranged-energy-1-q1": { "lowId": 278070, "highId": 278071, "minQl": 1, "maxQl": 199 },
+		"ranged-energy-1-q200": { "lowId": 278072, "highId": 278073, "minQl": 200, "maxQl": 299 },
+		"ranged-energy-1-q300": { "lowId": 278074, "highId": 278074, "ql": 300 },
+		"ranged-energy-2-q1": { "lowId": 278075, "highId": 278076, "minQl": 1, "maxQl": 199 },
+		"ranged-energy-2-q200": { "lowId": 278077, "highId": 278078, "minQl": 200, "maxQl": 299 },
+		"ranged-energy-2-q300": { "lowId": 278079, "highId": 278079, "ql": 300 },
+		"ranged-energy-3-q1": { "lowId": 278080, "highId": 278081, "minQl": 1, "maxQl": 199 },
+		"ranged-energy-3-q200": { "lowId": 278082, "highId": 278083, "minQl": 200, "maxQl": 299 },
+		"ranged-energy-3-q300": { "lowId": 278084, "highId": 278084, "ql": 300 },
+		"ranged-energy-4-q1": { "lowId": 278085, "highId": 278086, "minQl": 1, "maxQl": 199 },
+		"ranged-energy-4-q200": { "lowId": 278087, "highId": 278088, "minQl": 200, "maxQl": 299 },
+		"ranged-energy-4-q300": { "lowId": 278089, "highId": 278089, "ql": 300 },
+		"ranged-energy-5-q1": { "lowId": 278090, "highId": 278091, "minQl": 1, "maxQl": 199 },
+		"ranged-energy-5-q200": { "lowId": 278092, "highId": 278093, "minQl": 200, "maxQl": 299 },
+		"ranged-energy-5-q300": { "lowId": 278094, "highId": 278094, "ql": 300 },
+		"ranged-energy-6-q1": { "lowId": 278095, "highId": 278096, "minQl": 1, "maxQl": 199 },
+		"ranged-energy-6-q200": { "lowId": 278097, "highId": 278098, "minQl": 200, "maxQl": 299 },
+		"ranged-energy-6-q300": { "lowId": 278099, "highId": 278099, "ql": 300 },
+		"rifle-cell": { "lowId": 277929, "highId": 277930, "minQl": 1, "maxQl": 300 },
+		"rifle-1-q1": { "lowId": 278100, "highId": 278101, "minQl": 1, "maxQl": 199 },
+		"rifle-1-q200": { "lowId": 278102, "highId": 278103, "minQl": 200, "maxQl": 299 },
+		"rifle-1-q300": { "lowId": 278104, "highId": 278104, "ql": 300 },
+		"rifle-2-q1": { "lowId": 278105, "highId": 278106, "minQl": 1, "maxQl": 199 },
+		"rifle-2-q200": { "lowId": 278107, "highId": 278108, "minQl": 200, "maxQl": 299 },
+		"rifle-2-q300": { "lowId": 278109, "highId": 278109, "ql": 300 },
+		"rifle-3-q1": { "lowId": 278110, "highId": 278111, "minQl": 1, "maxQl": 199 },
+		"rifle-3-q200": { "lowId": 278112, "highId": 278113, "minQl": 200, "maxQl": 299 },
+		"rifle-3-q300": { "lowId": 278114, "highId": 278114, "ql": 300 },
+		"rifle-4-q1": { "lowId": 278115, "highId": 278116, "minQl": 1, "maxQl": 199 },
+		"rifle-4-q200": { "lowId": 278117, "highId": 278118, "minQl": 200, "maxQl": 299 },
+		"rifle-4-q300": { "lowId": 278119, "highId": 278119, "ql": 300 },
+		"rifle-5-q1": { "lowId": 278120, "highId": 278121, "minQl": 1, "maxQl": 199 },
+		"rifle-5-q200": { "lowId": 278122, "highId": 278123, "minQl": 200, "maxQl": 299 },
+		"rifle-5-q300": { "lowId": 278124, "highId": 278124, "ql": 300 },
+		"rifle-6-q1": { "lowId": 278125, "highId": 278126, "minQl": 1, "maxQl": 199 },
+		"rifle-6-q200": { "lowId": 278127, "highId": 278128, "minQl": 200, "maxQl": 299 },
+		"rifle-6-q300": { "lowId": 278129, "highId": 278129, "ql": 300 },
+		"shotgun-cell": { "lowId": 277927, "highId": 277928, "minQl": 1, "maxQl": 300 },
+		"shotgun-1-q1": { "lowId": 278250, "highId": 278251, "minQl": 1, "maxQl": 199 },
+		"shotgun-1-q200": { "lowId": 278252, "highId": 278253, "minQl": 200, "maxQl": 299 },
+		"shotgun-1-q300": { "lowId": 278254, "highId": 278254, "ql": 300 },
+		"shotgun-2-q1": { "lowId": 278255, "highId": 278256, "minQl": 1, "maxQl": 199 },
+		"shotgun-2-q200": { "lowId": 278257, "highId": 278258, "minQl": 200, "maxQl": 299 },
+		"shotgun-2-q300": { "lowId": 278259, "highId": 278259, "ql": 300 },
+		"shotgun-3-q1": { "lowId": 278260, "highId": 278261, "minQl": 1, "maxQl": 199 },
+		"shotgun-3-q200": { "lowId": 278262, "highId": 278263, "minQl": 200, "maxQl": 299 },
+		"shotgun-3-q300": { "lowId": 278264, "highId": 278264, "ql": 300 },
+		"shotgun-4-q1": { "lowId": 278265, "highId": 278266, "minQl": 1, "maxQl": 199 },
+		"shotgun-4-q200": { "lowId": 278267, "highId": 278268, "minQl": 200, "maxQl": 299 },
+		"shotgun-4-q300": { "lowId": 278269, "highId": 278269, "ql": 300 },
+		"shotgun-5-q1": { "lowId": 278270, "highId": 278271, "minQl": 1, "maxQl": 199 },
+		"shotgun-5-q200": { "lowId": 278272, "highId": 278273, "minQl": 200, "maxQl": 299 },
+		"shotgun-5-q300": { "lowId": 278274, "highId": 278274, "ql": 300 },
+		"shotgun-6-q1": { "lowId": 278275, "highId": 278276, "minQl": 1, "maxQl": 199 },
+		"shotgun-6-q200": { "lowId": 278277, "highId": 278278, "minQl": 200, "maxQl": 299 },
+		"shotgun-6-q300": { "lowId": 278279, "highId": 278279, "ql": 300 }
 	}
 }

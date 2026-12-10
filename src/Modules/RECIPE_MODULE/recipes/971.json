@@ -3,43 +3,19 @@
 	"name": "Crawler Armor Gloves",
 	"partOf": 37,
 	"items": {
-		"robot": {
-			"lowId": 162219,
-			"highId": 162220,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"hide": {
-			"lowId": 245210,
-			"highId": 245210,
-			"ql": 75
-		},
-		"piece": {
-			"lowId": 245118,
-			"highId": 245118,
-			"ql": 75
-		}
+		"robot": { "lowId": 162219, "highId": 162220, "minQl": 1, "maxQl": 250 },
+		"hide": { "lowId": 245210, "highId": 245210, "ql": 75 },
+		"piece": { "lowId": 245118, "highId": 245118, "ql": 75 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "piece"
-			},
+			"result": { "item": "piece" },
 			"ways": [
 				{
-					"source": {
-						"item": "robot",
-						"consumed": false
-					},
-					"target": {
-						"item": "hide",
-						"consumed": true
-					},
+					"source": { "item": "robot", "consumed": false },
+					"target": { "item": "hide", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 337
-						}
+						{ "skillId": 125, "value": 337 }
 					]
 				}
 			]

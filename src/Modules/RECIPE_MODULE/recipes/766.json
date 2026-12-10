@@ -2,37 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Box of Silirrion Scones",
 	"items": {
-		"awaiting": {
-			"lowId": 258595,
-			"highId": 258595,
-			"ql": 200
-		},
-		"form": {
-			"lowId": 156345,
-			"highId": 156345,
-			"ql": 1
-		},
-		"box": {
-			"lowId": 258582,
-			"highId": 258582,
-			"ql": 200
-		}
+		"awaiting": { "lowId": 258595, "highId": 258595, "ql": 200 },
+		"form": { "lowId": 156345, "highId": 156345, "ql": 1 },
+		"box": { "lowId": 258582, "highId": 258582, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "box"
-			},
+			"result": { "item": "box" },
 			"ways": [
 				{
-					"source": {
-						"item": "awaiting",
-						"consumed": true
-					},
-					"target": {
-						"item": "form",
-						"consumed": true
-					}
+					"source": { "item": "awaiting", "consumed": true },
+					"target": { "item": "form", "consumed": true }
 				}
 			]
 		}

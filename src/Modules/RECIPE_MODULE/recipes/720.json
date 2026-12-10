@@ -1,69 +1,30 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Scoped Salabim Shotgun Supremo",
+	"partOf": 732,
 	"items": {
-		"device": {
-			"lowId": 257964,
-			"highId": 257964,
-			"ql": 250
-		},
-		"subunit": {
-			"lowId": 251240,
-			"highId": 251241,
-			"minQl": 260,
-			"maxQl": 300
-		},
-		"upgrade": {
-			"lowId": 257969,
-			"highId": 257969,
-			"ql": 250
-		},
-		"shotgun": {
-			"lowId": 253234,
-			"highId": 253235,
-			"minQl": 1,
-			"maxQl": 299
-		},
-		"supremo": {
-			"lowId": 257141,
-			"highId": 257141,
-			"ql": 300
-		}
+		"device": { "lowId": 257964, "highId": 257964, "ql": 250 },
+		"subunit": { "lowId": 251240, "highId": 251241, "minQl": 260, "maxQl": 300 },
+		"upgrade": { "lowId": 257969, "highId": 257969, "ql": 250 },
+		"shotgun": { "lowId": 253234, "highId": 253235, "minQl": 1, "maxQl": 299 },
+		"supremo": { "lowId": 257141, "highId": 257141, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "upgrade"
-			},
+			"result": { "item": "upgrade" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "subunit",
-						"consumed": true,
-						"minQl": 250
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "subunit", "consumed": true, "minQl": 250 }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "supremo"
-			},
+			"result": { "item": "supremo" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade",
-						"consumed": true
-					},
-					"target": {
-						"item": "shotgun",
-						"consumed": true,
-						"minQl": 250
-					}
+					"source": { "item": "upgrade", "consumed": true },
+					"target": { "item": "shotgun", "consumed": true, "minQl": 250 }
 				}
 			]
 		}

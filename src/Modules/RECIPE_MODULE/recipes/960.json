@@ -3,140 +3,59 @@
 	"name": "Complete Liquid Explosive",
 	"partOf": 32,
 	"items": {
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"ammo": {
-			"lowId": 21601,
-			"highId": 21601,
-			"ql": 1
-		},
-		"container": {
-			"lowId": 156074,
-			"highId": 156074,
-			"ql": 1
-		},
-		"tube": {
-			"lowId": 156029,
-			"highId": 156029,
-			"ql": 200
-		},
-		"charge": {
-			"lowId": 156030,
-			"highId": 156031,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"detonator": {
-			"lowId": 156032,
-			"highId": 156033,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"double": {
-			"lowId": 156302,
-			"highId": 156303,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"triple": {
-			"lowId": 156304,
-			"highId": 156305,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"bomb": {
-			"lowId": 156048,
-			"highId": 156049,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"ammo": { "lowId": 21601, "highId": 21601, "ql": 1 },
+		"container": { "lowId": 156074, "highId": 156074, "ql": 1 },
+		"tube": { "lowId": 156029, "highId": 156029, "ql": 200 },
+		"charge": { "lowId": 156030, "highId": 156031, "minQl": 1, "maxQl": 200 },
+		"detonator": { "lowId": 156032, "highId": 156033, "minQl": 1, "maxQl": 200 },
+		"double": { "lowId": 156302, "highId": 156303, "minQl": 1, "maxQl": 200 },
+		"triple": { "lowId": 156304, "highId": 156305, "minQl": 1, "maxQl": 200 },
+		"bomb": { "lowId": 156048, "highId": 156049, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "container"
-			},
+			"result": { "item": "container" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "ammo",
-						"consumed": true
-					}
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "ammo", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "charge"
-			},
+			"result": { "item": "charge" },
 			"ways": [
 				{
-					"source": {
-						"item": "container",
-						"consumed": true
-					},
-					"target": {
-						"item": "tube",
-						"consumed": true
-					}
+					"source": { "item": "container", "consumed": true },
+					"target": { "item": "tube", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "double"
-			},
+			"result": { "item": "double" },
 			"ways": [
 				{
-					"source": {
-						"item": "container",
-						"consumed": true
-					},
-					"target": {
-						"item": "charge",
-						"consumed": true
-					}
+					"source": { "item": "container", "consumed": true },
+					"target": { "item": "charge", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "triple"
-			},
+			"result": { "item": "triple" },
 			"ways": [
 				{
-					"source": {
-						"item": "container",
-						"consumed": true
-					},
-					"target": {
-						"item": "double",
-						"consumed": true
-					}
+					"source": { "item": "container", "consumed": true },
+					"target": { "item": "double", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "bomb"
-			},
+			"result": { "item": "bomb" },
 			"ways": [
 				{
-					"source": {
-						"item": "detonator",
-						"consumed": true
-					},
-					"target": {
-						"item": "triple",
-						"consumed": true
-					}
+					"source": { "item": "detonator", "consumed": true },
+					"target": { "item": "triple", "consumed": true }
 				}
 			]
 		}

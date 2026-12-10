@@ -3,64 +3,28 @@
 	"name": "Superior Rebuilt Perennium Blaster",
 	"partOf": 775,
 	"items": {
-		"lord": {
-			"lowId": 244802,
-			"highId": 244802,
-			"ql": 300
-		},
-		"kit": {
-			"lowId": 260724,
-			"highId": 260724,
-			"ql": 300
-		},
-		"prepared": {
-			"lowId": 260729,
-			"highId": 260729,
-			"ql": 300
-		},
-		"weapon": {
-			"lowId": 246428,
-			"highId": 246428,
-			"ql": 200
-		},
-		"rebuilt": {
-			"lowId": 260706,
-			"highId": 260706,
-			"ql": 200
-		}
+		"lord": { "lowId": 244802, "highId": 244802, "ql": 300 },
+		"kit": { "lowId": 260724, "highId": 260724, "ql": 300 },
+		"prepared": { "lowId": 260729, "highId": 260729, "ql": 300 },
+		"weapon": { "lowId": 246428, "highId": 246428, "ql": 200 },
+		"rebuilt": { "lowId": 260706, "highId": 260706, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "prepared"
-			},
+			"result": { "item": "prepared" },
 			"ways": [
 				{
-					"source": {
-						"item": "lord",
-						"consumed": true
-					},
-					"target": {
-						"item": "kit",
-						"consumed": true
-					}
+					"source": { "item": "lord", "consumed": true },
+					"target": { "item": "kit", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "rebuilt"
-			},
+			"result": { "item": "rebuilt" },
 			"ways": [
 				{
-					"source": {
-						"item": "prepared",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon",
-						"consumed": true
-					}
+					"source": { "item": "prepared", "consumed": true },
+					"target": { "item": "weapon", "consumed": true }
 				}
 			]
 		}

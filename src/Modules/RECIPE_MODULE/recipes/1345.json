@@ -4,1112 +4,200 @@
 	"partOf": 692,
 	"notes": "The Nano NCU buffs all six nano skills by up to 5 each. It takes one cell of each kind, in any order, and it works with fewer than six cells too. The type in its name shows which cells it has: every cell adds its number, e.g. Type 21 has the cells 01 and 20.<ul><li>01: Biological Metamorphosis</li><li>02: Matter Creation</li><li>04: Matter Metamorphosis</li><li>08: Psychological Modifications</li><li>10: Sensory Improvement</li><li>20: Time &amp; Space</li></ul>The recipe shows one order; every other order gives the same NCU.",
 	"items": {
-		"biological-metamorphosis-memory-cell": {
-			"lowId": 277830,
-			"highId": 277831,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"matter-creations-memory-cell": {
-			"lowId": 277832,
-			"highId": 277833,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"matter-metamorphosis-memory-cell": {
-			"lowId": 277834,
-			"highId": 277835,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"psychological-modifications-memory-cell": {
-			"lowId": 277836,
-			"highId": 277837,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"sensory-improvement-memory-cell": {
-			"lowId": 277838,
-			"highId": 277839,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"time-space-memory-cell": {
-			"lowId": 277840,
-			"highId": 277841,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"type-01-q1": {
-			"lowId": 277502,
-			"highId": 277503,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-01-q200": {
-			"lowId": 277504,
-			"highId": 277505,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-01-q300": {
-			"lowId": 277506,
-			"highId": 277506,
-			"ql": 300
-		},
-		"type-02-q1": {
-			"lowId": 277507,
-			"highId": 277508,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-02-q200": {
-			"lowId": 277509,
-			"highId": 277510,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-02-q300": {
-			"lowId": 277511,
-			"highId": 277511,
-			"ql": 300
-		},
-		"type-03-q1": {
-			"lowId": 277532,
-			"highId": 277533,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-03-q200": {
-			"lowId": 277534,
-			"highId": 277535,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-03-q300": {
-			"lowId": 277536,
-			"highId": 277536,
-			"ql": 300
-		},
-		"type-04-q1": {
-			"lowId": 277512,
-			"highId": 277513,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-04-q200": {
-			"lowId": 277514,
-			"highId": 277515,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-04-q300": {
-			"lowId": 277516,
-			"highId": 277516,
-			"ql": 300
-		},
-		"type-05-q1": {
-			"lowId": 277541,
-			"highId": 277542,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-05-q200": {
-			"lowId": 277543,
-			"highId": 277544,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-05-q300": {
-			"lowId": 277545,
-			"highId": 277545,
-			"ql": 300
-		},
-		"type-06-q1": {
-			"lowId": 277562,
-			"highId": 277563,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-06-q200": {
-			"lowId": 277564,
-			"highId": 277565,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-06-q300": {
-			"lowId": 277566,
-			"highId": 277566,
-			"ql": 300
-		},
-		"type-07-q1": {
-			"lowId": 277612,
-			"highId": 277613,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-07-q200": {
-			"lowId": 277614,
-			"highId": 277615,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-07-q300": {
-			"lowId": 277616,
-			"highId": 277616,
-			"ql": 300
-		},
-		"type-08-q1": {
-			"lowId": 277517,
-			"highId": 277518,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-08-q200": {
-			"lowId": 277519,
-			"highId": 277520,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-08-q300": {
-			"lowId": 277521,
-			"highId": 277521,
-			"ql": 300
-		},
-		"type-09-q1": {
-			"lowId": 277546,
-			"highId": 277547,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-09-q200": {
-			"lowId": 277548,
-			"highId": 277549,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-09-q300": {
-			"lowId": 277550,
-			"highId": 277550,
-			"ql": 300
-		},
-		"type-0a-q1": {
-			"lowId": 277567,
-			"highId": 277568,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-0a-q200": {
-			"lowId": 277569,
-			"highId": 277570,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-0a-q300": {
-			"lowId": 277571,
-			"highId": 277571,
-			"ql": 300
-		},
-		"type-0b-q1": {
-			"lowId": 277617,
-			"highId": 277618,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-0b-q200": {
-			"lowId": 277619,
-			"highId": 277620,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-0b-q300": {
-			"lowId": 277621,
-			"highId": 277621,
-			"ql": 300
-		},
-		"type-0c-q1": {
-			"lowId": 277582,
-			"highId": 277583,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-0c-q200": {
-			"lowId": 277584,
-			"highId": 277585,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-0c-q300": {
-			"lowId": 277586,
-			"highId": 277586,
-			"ql": 300
-		},
-		"type-0d-q1": {
-			"lowId": 277632,
-			"highId": 277633,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-0d-q200": {
-			"lowId": 277634,
-			"highId": 277635,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-0d-q300": {
-			"lowId": 277636,
-			"highId": 277636,
-			"ql": 300
-		},
-		"type-0e-q1": {
-			"lowId": 277662,
-			"highId": 277663,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-0e-q200": {
-			"lowId": 277664,
-			"highId": 277665,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-0e-q300": {
-			"lowId": 277666,
-			"highId": 277666,
-			"ql": 300
-		},
-		"type-0f-q1": {
-			"lowId": 277714,
-			"highId": 277715,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-0f-q200": {
-			"lowId": 277716,
-			"highId": 277717,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-0f-q300": {
-			"lowId": 277718,
-			"highId": 277718,
-			"ql": 300
-		},
-		"type-10-q1": {
-			"lowId": 277522,
-			"highId": 277523,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-10-q200": {
-			"lowId": 277524,
-			"highId": 277525,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-10-q300": {
-			"lowId": 277526,
-			"highId": 277526,
-			"ql": 300
-		},
-		"type-11-q1": {
-			"lowId": 277552,
-			"highId": 277553,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-11-q200": {
-			"lowId": 277554,
-			"highId": 277555,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-11-q300": {
-			"lowId": 277556,
-			"highId": 277556,
-			"ql": 300
-		},
-		"type-12-q1": {
-			"lowId": 277572,
-			"highId": 277573,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-12-q200": {
-			"lowId": 277574,
-			"highId": 277575,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-12-q300": {
-			"lowId": 277576,
-			"highId": 277576,
-			"ql": 300
-		},
-		"type-13-q1": {
-			"lowId": 277622,
-			"highId": 277623,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-13-q200": {
-			"lowId": 277624,
-			"highId": 277625,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-13-q300": {
-			"lowId": 277626,
-			"highId": 277626,
-			"ql": 300
-		},
-		"type-14-q1": {
-			"lowId": 277587,
-			"highId": 277588,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-14-q200": {
-			"lowId": 277589,
-			"highId": 277590,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-14-q300": {
-			"lowId": 277591,
-			"highId": 277591,
-			"ql": 300
-		},
-		"type-15-q1": {
-			"lowId": 277637,
-			"highId": 277638,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-15-q200": {
-			"lowId": 277639,
-			"highId": 277640,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-15-q300": {
-			"lowId": 277641,
-			"highId": 277641,
-			"ql": 300
-		},
-		"type-16-q1": {
-			"lowId": 277667,
-			"highId": 277668,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-16-q200": {
-			"lowId": 277669,
-			"highId": 277670,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-16-q300": {
-			"lowId": 277671,
-			"highId": 277671,
-			"ql": 300
-		},
-		"type-17-q1": {
-			"lowId": 277719,
-			"highId": 277720,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-17-q200": {
-			"lowId": 277721,
-			"highId": 277722,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-17-q300": {
-			"lowId": 277723,
-			"highId": 277723,
-			"ql": 300
-		},
-		"type-18-q1": {
-			"lowId": 277597,
-			"highId": 277598,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-18-q200": {
-			"lowId": 277599,
-			"highId": 277600,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-18-q300": {
-			"lowId": 277601,
-			"highId": 277601,
-			"ql": 300
-		},
-		"type-19-q1": {
-			"lowId": 277647,
-			"highId": 277648,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-19-q200": {
-			"lowId": 277649,
-			"highId": 277650,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-19-q300": {
-			"lowId": 277651,
-			"highId": 277651,
-			"ql": 300
-		},
-		"type-1a-q1": {
-			"lowId": 277677,
-			"highId": 277678,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-1a-q200": {
-			"lowId": 277679,
-			"highId": 277680,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-1a-q300": {
-			"lowId": 277681,
-			"highId": 277681,
-			"ql": 300
-		},
-		"type-1b-q1": {
-			"lowId": 277729,
-			"highId": 277730,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-1b-q200": {
-			"lowId": 277731,
-			"highId": 277732,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-1b-q300": {
-			"lowId": 277733,
-			"highId": 277733,
-			"ql": 300
-		},
-		"type-1c-q1": {
-			"lowId": 277692,
-			"highId": 277693,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-1c-q200": {
-			"lowId": 277694,
-			"highId": 277695,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-1c-q300": {
-			"lowId": 277696,
-			"highId": 277696,
-			"ql": 300
-		},
-		"type-1d-q1": {
-			"lowId": 277744,
-			"highId": 277745,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-1d-q200": {
-			"lowId": 277746,
-			"highId": 277747,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-1d-q300": {
-			"lowId": 277748,
-			"highId": 277748,
-			"ql": 300
-		},
-		"type-1e-q1": {
-			"lowId": 277764,
-			"highId": 277765,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-1e-q200": {
-			"lowId": 277766,
-			"highId": 277767,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-1e-q300": {
-			"lowId": 277768,
-			"highId": 277768,
-			"ql": 300
-		},
-		"type-1f-q1": {
-			"lowId": 277789,
-			"highId": 277790,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-1f-q200": {
-			"lowId": 277791,
-			"highId": 277792,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-1f-q300": {
-			"lowId": 277793,
-			"highId": 277793,
-			"ql": 300
-		},
-		"type-20-q1": {
-			"lowId": 277527,
-			"highId": 277528,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-20-q200": {
-			"lowId": 277529,
-			"highId": 277530,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-20-q300": {
-			"lowId": 277531,
-			"highId": 277531,
-			"ql": 300
-		},
-		"type-21-q1": {
-			"lowId": 277557,
-			"highId": 277558,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-21-q200": {
-			"lowId": 277559,
-			"highId": 277560,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-21-q300": {
-			"lowId": 277561,
-			"highId": 277561,
-			"ql": 300
-		},
-		"type-22-q1": {
-			"lowId": 277577,
-			"highId": 277578,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-22-q200": {
-			"lowId": 277579,
-			"highId": 277580,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-22-q300": {
-			"lowId": 277581,
-			"highId": 277581,
-			"ql": 300
-		},
-		"type-23-q1": {
-			"lowId": 277627,
-			"highId": 277628,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-23-q200": {
-			"lowId": 277629,
-			"highId": 277630,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-23-q300": {
-			"lowId": 277631,
-			"highId": 277631,
-			"ql": 300
-		},
-		"type-24-q1": {
-			"lowId": 277592,
-			"highId": 277593,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-24-q200": {
-			"lowId": 277594,
-			"highId": 277595,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-24-q300": {
-			"lowId": 277596,
-			"highId": 277596,
-			"ql": 300
-		},
-		"type-25-q1": {
-			"lowId": 277642,
-			"highId": 277643,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-25-q200": {
-			"lowId": 277644,
-			"highId": 277645,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-25-q300": {
-			"lowId": 277646,
-			"highId": 277646,
-			"ql": 300
-		},
-		"type-26-q1": {
-			"lowId": 277672,
-			"highId": 277673,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-26-q200": {
-			"lowId": 277674,
-			"highId": 277675,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-26-q300": {
-			"lowId": 277676,
-			"highId": 277676,
-			"ql": 300
-		},
-		"type-27-q1": {
-			"lowId": 277724,
-			"highId": 277725,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-27-q200": {
-			"lowId": 277726,
-			"highId": 277727,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-27-q300": {
-			"lowId": 277728,
-			"highId": 277728,
-			"ql": 300
-		},
-		"type-28-q1": {
-			"lowId": 277602,
-			"highId": 277603,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-28-q200": {
-			"lowId": 277604,
-			"highId": 277605,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-28-q300": {
-			"lowId": 277606,
-			"highId": 277606,
-			"ql": 300
-		},
-		"type-29-q1": {
-			"lowId": 277652,
-			"highId": 277653,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-29-q200": {
-			"lowId": 277654,
-			"highId": 277655,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-29-q300": {
-			"lowId": 277656,
-			"highId": 277656,
-			"ql": 300
-		},
-		"type-2a-q1": {
-			"lowId": 277682,
-			"highId": 277683,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-2a-q200": {
-			"lowId": 277684,
-			"highId": 277685,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-2a-q300": {
-			"lowId": 277686,
-			"highId": 277686,
-			"ql": 300
-		},
-		"type-2b-q1": {
-			"lowId": 277734,
-			"highId": 277735,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-2b-q200": {
-			"lowId": 277736,
-			"highId": 277737,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-2b-q300": {
-			"lowId": 277738,
-			"highId": 277738,
-			"ql": 300
-		},
-		"type-2c-q1": {
-			"lowId": 277697,
-			"highId": 277698,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-2c-q200": {
-			"lowId": 277699,
-			"highId": 277700,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-2c-q300": {
-			"lowId": 277701,
-			"highId": 277701,
-			"ql": 300
-		},
-		"type-2d-q1": {
-			"lowId": 277749,
-			"highId": 277750,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-2d-q200": {
-			"lowId": 277751,
-			"highId": 277752,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-2d-q300": {
-			"lowId": 277753,
-			"highId": 277753,
-			"ql": 300
-		},
-		"type-2e-q1": {
-			"lowId": 277769,
-			"highId": 277770,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-2e-q200": {
-			"lowId": 277771,
-			"highId": 277772,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-2e-q300": {
-			"lowId": 277773,
-			"highId": 277773,
-			"ql": 300
-		},
-		"type-2f-q1": {
-			"lowId": 277794,
-			"highId": 277795,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-2f-q200": {
-			"lowId": 277796,
-			"highId": 277797,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-2f-q300": {
-			"lowId": 277798,
-			"highId": 277798,
-			"ql": 300
-		},
-		"type-30-q1": {
-			"lowId": 277607,
-			"highId": 277608,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-30-q200": {
-			"lowId": 277609,
-			"highId": 277610,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-30-q300": {
-			"lowId": 277611,
-			"highId": 277611,
-			"ql": 300
-		},
-		"type-31-q1": {
-			"lowId": 277657,
-			"highId": 277658,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-31-q200": {
-			"lowId": 277659,
-			"highId": 277660,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-31-q300": {
-			"lowId": 277661,
-			"highId": 277661,
-			"ql": 300
-		},
-		"type-32-q1": {
-			"lowId": 277687,
-			"highId": 277688,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-32-q200": {
-			"lowId": 277689,
-			"highId": 277690,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-32-q300": {
-			"lowId": 277691,
-			"highId": 277691,
-			"ql": 300
-		},
-		"type-33-q1": {
-			"lowId": 277739,
-			"highId": 277740,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-33-q200": {
-			"lowId": 277741,
-			"highId": 277742,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-33-q300": {
-			"lowId": 277743,
-			"highId": 277743,
-			"ql": 300
-		},
-		"type-34-q1": {
-			"lowId": 277702,
-			"highId": 277703,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-34-q200": {
-			"lowId": 277704,
-			"highId": 277705,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-34-q300": {
-			"lowId": 277706,
-			"highId": 277706,
-			"ql": 300
-		},
-		"type-35-q1": {
-			"lowId": 277754,
-			"highId": 277755,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-35-q200": {
-			"lowId": 277756,
-			"highId": 277757,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-35-q300": {
-			"lowId": 277758,
-			"highId": 277758,
-			"ql": 300
-		},
-		"type-36-q1": {
-			"lowId": 277774,
-			"highId": 277775,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-36-q200": {
-			"lowId": 277776,
-			"highId": 277777,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-36-q300": {
-			"lowId": 277778,
-			"highId": 277778,
-			"ql": 300
-		},
-		"type-37-q1": {
-			"lowId": 277799,
-			"highId": 277800,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-37-q200": {
-			"lowId": 277801,
-			"highId": 277802,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-37-q300": {
-			"lowId": 277803,
-			"highId": 277803,
-			"ql": 300
-		},
-		"type-38-q1": {
-			"lowId": 277707,
-			"highId": 277708,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-38-q200": {
-			"lowId": 277709,
-			"highId": 277710,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-38-q300": {
-			"lowId": 277711,
-			"highId": 277711,
-			"ql": 300
-		},
-		"type-39-q1": {
-			"lowId": 277759,
-			"highId": 277760,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-39-q200": {
-			"lowId": 277761,
-			"highId": 277762,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-39-q300": {
-			"lowId": 277763,
-			"highId": 277763,
-			"ql": 300
-		},
-		"type-3a-q1": {
-			"lowId": 277779,
-			"highId": 277780,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-3a-q200": {
-			"lowId": 277781,
-			"highId": 277782,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-3a-q300": {
-			"lowId": 277783,
-			"highId": 277783,
-			"ql": 300
-		},
-		"type-3b-q1": {
-			"lowId": 277804,
-			"highId": 277805,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-3b-q200": {
-			"lowId": 277806,
-			"highId": 277807,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-3b-q300": {
-			"lowId": 277808,
-			"highId": 277808,
-			"ql": 300
-		},
-		"type-3c-q1": {
-			"lowId": 277784,
-			"highId": 277785,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-3c-q200": {
-			"lowId": 277786,
-			"highId": 277787,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-3c-q300": {
-			"lowId": 277788,
-			"highId": 277788,
-			"ql": 300
-		},
-		"type-3d-q1": {
-			"lowId": 277809,
-			"highId": 277810,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-3d-q200": {
-			"lowId": 277811,
-			"highId": 277812,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-3d-q300": {
-			"lowId": 277813,
-			"highId": 277813,
-			"ql": 300
-		},
-		"type-3e-q1": {
-			"lowId": 277814,
-			"highId": 277815,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-3e-q200": {
-			"lowId": 277816,
-			"highId": 277817,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-3e-q300": {
-			"lowId": 277818,
-			"highId": 277818,
-			"ql": 300
-		},
-		"type-3f-q1": {
-			"lowId": 277819,
-			"highId": 277820,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"type-3f-q200": {
-			"lowId": 277821,
-			"highId": 277822,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"type-3f-q300": {
-			"lowId": 277823,
-			"highId": 277823,
-			"ql": 300
-		}
+		"biological-metamorphosis-memory-cell": { "lowId": 277830, "highId": 277831, "minQl": 1, "maxQl": 300 },
+		"matter-creations-memory-cell": { "lowId": 277832, "highId": 277833, "minQl": 1, "maxQl": 300 },
+		"matter-metamorphosis-memory-cell": { "lowId": 277834, "highId": 277835, "minQl": 1, "maxQl": 300 },
+		"psychological-modifications-memory-cell": { "lowId": 277836, "highId": 277837, "minQl": 1, "maxQl": 300 },
+		"sensory-improvement-memory-cell": { "lowId": 277838, "highId": 277839, "minQl": 1, "maxQl": 300 },
+		"time-space-memory-cell": { "lowId": 277840, "highId": 277841, "minQl": 1, "maxQl": 300 },
+		"type-01-q1": { "lowId": 277502, "highId": 277503, "minQl": 1, "maxQl": 199 },
+		"type-01-q200": { "lowId": 277504, "highId": 277505, "minQl": 200, "maxQl": 299 },
+		"type-01-q300": { "lowId": 277506, "highId": 277506, "ql": 300 },
+		"type-02-q1": { "lowId": 277507, "highId": 277508, "minQl": 1, "maxQl": 199 },
+		"type-02-q200": { "lowId": 277509, "highId": 277510, "minQl": 200, "maxQl": 299 },
+		"type-02-q300": { "lowId": 277511, "highId": 277511, "ql": 300 },
+		"type-03-q1": { "lowId": 277532, "highId": 277533, "minQl": 1, "maxQl": 199 },
+		"type-03-q200": { "lowId": 277534, "highId": 277535, "minQl": 200, "maxQl": 299 },
+		"type-03-q300": { "lowId": 277536, "highId": 277536, "ql": 300 },
+		"type-04-q1": { "lowId": 277512, "highId": 277513, "minQl": 1, "maxQl": 199 },
+		"type-04-q200": { "lowId": 277514, "highId": 277515, "minQl": 200, "maxQl": 299 },
+		"type-04-q300": { "lowId": 277516, "highId": 277516, "ql": 300 },
+		"type-05-q1": { "lowId": 277541, "highId": 277542, "minQl": 1, "maxQl": 199 },
+		"type-05-q200": { "lowId": 277543, "highId": 277544, "minQl": 200, "maxQl": 299 },
+		"type-05-q300": { "lowId": 277545, "highId": 277545, "ql": 300 },
+		"type-06-q1": { "lowId": 277562, "highId": 277563, "minQl": 1, "maxQl": 199 },
+		"type-06-q200": { "lowId": 277564, "highId": 277565, "minQl": 200, "maxQl": 299 },
+		"type-06-q300": { "lowId": 277566, "highId": 277566, "ql": 300 },
+		"type-07-q1": { "lowId": 277612, "highId": 277613, "minQl": 1, "maxQl": 199 },
+		"type-07-q200": { "lowId": 277614, "highId": 277615, "minQl": 200, "maxQl": 299 },
+		"type-07-q300": { "lowId": 277616, "highId": 277616, "ql": 300 },
+		"type-08-q1": { "lowId": 277517, "highId": 277518, "minQl": 1, "maxQl": 199 },
+		"type-08-q200": { "lowId": 277519, "highId": 277520, "minQl": 200, "maxQl": 299 },
+		"type-08-q300": { "lowId": 277521, "highId": 277521, "ql": 300 },
+		"type-09-q1": { "lowId": 277546, "highId": 277547, "minQl": 1, "maxQl": 199 },
+		"type-09-q200": { "lowId": 277548, "highId": 277549, "minQl": 200, "maxQl": 299 },
+		"type-09-q300": { "lowId": 277550, "highId": 277550, "ql": 300 },
+		"type-0a-q1": { "lowId": 277567, "highId": 277568, "minQl": 1, "maxQl": 199 },
+		"type-0a-q200": { "lowId": 277569, "highId": 277570, "minQl": 200, "maxQl": 299 },
+		"type-0a-q300": { "lowId": 277571, "highId": 277571, "ql": 300 },
+		"type-0b-q1": { "lowId": 277617, "highId": 277618, "minQl": 1, "maxQl": 199 },
+		"type-0b-q200": { "lowId": 277619, "highId": 277620, "minQl": 200, "maxQl": 299 },
+		"type-0b-q300": { "lowId": 277621, "highId": 277621, "ql": 300 },
+		"type-0c-q1": { "lowId": 277582, "highId": 277583, "minQl": 1, "maxQl": 199 },
+		"type-0c-q200": { "lowId": 277584, "highId": 277585, "minQl": 200, "maxQl": 299 },
+		"type-0c-q300": { "lowId": 277586, "highId": 277586, "ql": 300 },
+		"type-0d-q1": { "lowId": 277632, "highId": 277633, "minQl": 1, "maxQl": 199 },
+		"type-0d-q200": { "lowId": 277634, "highId": 277635, "minQl": 200, "maxQl": 299 },
+		"type-0d-q300": { "lowId": 277636, "highId": 277636, "ql": 300 },
+		"type-0e-q1": { "lowId": 277662, "highId": 277663, "minQl": 1, "maxQl": 199 },
+		"type-0e-q200": { "lowId": 277664, "highId": 277665, "minQl": 200, "maxQl": 299 },
+		"type-0e-q300": { "lowId": 277666, "highId": 277666, "ql": 300 },
+		"type-0f-q1": { "lowId": 277714, "highId": 277715, "minQl": 1, "maxQl": 199 },
+		"type-0f-q200": { "lowId": 277716, "highId": 277717, "minQl": 200, "maxQl": 299 },
+		"type-0f-q300": { "lowId": 277718, "highId": 277718, "ql": 300 },
+		"type-10-q1": { "lowId": 277522, "highId": 277523, "minQl": 1, "maxQl": 199 },
+		"type-10-q200": { "lowId": 277524, "highId": 277525, "minQl": 200, "maxQl": 299 },
+		"type-10-q300": { "lowId": 277526, "highId": 277526, "ql": 300 },
+		"type-11-q1": { "lowId": 277552, "highId": 277553, "minQl": 1, "maxQl": 199 },
+		"type-11-q200": { "lowId": 277554, "highId": 277555, "minQl": 200, "maxQl": 299 },
+		"type-11-q300": { "lowId": 277556, "highId": 277556, "ql": 300 },
+		"type-12-q1": { "lowId": 277572, "highId": 277573, "minQl": 1, "maxQl": 199 },
+		"type-12-q200": { "lowId": 277574, "highId": 277575, "minQl": 200, "maxQl": 299 },
+		"type-12-q300": { "lowId": 277576, "highId": 277576, "ql": 300 },
+		"type-13-q1": { "lowId": 277622, "highId": 277623, "minQl": 1, "maxQl": 199 },
+		"type-13-q200": { "lowId": 277624, "highId": 277625, "minQl": 200, "maxQl": 299 },
+		"type-13-q300": { "lowId": 277626, "highId": 277626, "ql": 300 },
+		"type-14-q1": { "lowId": 277587, "highId": 277588, "minQl": 1, "maxQl": 199 },
+		"type-14-q200": { "lowId": 277589, "highId": 277590, "minQl": 200, "maxQl": 299 },
+		"type-14-q300": { "lowId": 277591, "highId": 277591, "ql": 300 },
+		"type-15-q1": { "lowId": 277637, "highId": 277638, "minQl": 1, "maxQl": 199 },
+		"type-15-q200": { "lowId": 277639, "highId": 277640, "minQl": 200, "maxQl": 299 },
+		"type-15-q300": { "lowId": 277641, "highId": 277641, "ql": 300 },
+		"type-16-q1": { "lowId": 277667, "highId": 277668, "minQl": 1, "maxQl": 199 },
+		"type-16-q200": { "lowId": 277669, "highId": 277670, "minQl": 200, "maxQl": 299 },
+		"type-16-q300": { "lowId": 277671, "highId": 277671, "ql": 300 },
+		"type-17-q1": { "lowId": 277719, "highId": 277720, "minQl": 1, "maxQl": 199 },
+		"type-17-q200": { "lowId": 277721, "highId": 277722, "minQl": 200, "maxQl": 299 },
+		"type-17-q300": { "lowId": 277723, "highId": 277723, "ql": 300 },
+		"type-18-q1": { "lowId": 277597, "highId": 277598, "minQl": 1, "maxQl": 199 },
+		"type-18-q200": { "lowId": 277599, "highId": 277600, "minQl": 200, "maxQl": 299 },
+		"type-18-q300": { "lowId": 277601, "highId": 277601, "ql": 300 },
+		"type-19-q1": { "lowId": 277647, "highId": 277648, "minQl": 1, "maxQl": 199 },
+		"type-19-q200": { "lowId": 277649, "highId": 277650, "minQl": 200, "maxQl": 299 },
+		"type-19-q300": { "lowId": 277651, "highId": 277651, "ql": 300 },
+		"type-1a-q1": { "lowId": 277677, "highId": 277678, "minQl": 1, "maxQl": 199 },
+		"type-1a-q200": { "lowId": 277679, "highId": 277680, "minQl": 200, "maxQl": 299 },
+		"type-1a-q300": { "lowId": 277681, "highId": 277681, "ql": 300 },
+		"type-1b-q1": { "lowId": 277729, "highId": 277730, "minQl": 1, "maxQl": 199 },
+		"type-1b-q200": { "lowId": 277731, "highId": 277732, "minQl": 200, "maxQl": 299 },
+		"type-1b-q300": { "lowId": 277733, "highId": 277733, "ql": 300 },
+		"type-1c-q1": { "lowId": 277692, "highId": 277693, "minQl": 1, "maxQl": 199 },
+		"type-1c-q200": { "lowId": 277694, "highId": 277695, "minQl": 200, "maxQl": 299 },
+		"type-1c-q300": { "lowId": 277696, "highId": 277696, "ql": 300 },
+		"type-1d-q1": { "lowId": 277744, "highId": 277745, "minQl": 1, "maxQl": 199 },
+		"type-1d-q200": { "lowId": 277746, "highId": 277747, "minQl": 200, "maxQl": 299 },
+		"type-1d-q300": { "lowId": 277748, "highId": 277748, "ql": 300 },
+		"type-1e-q1": { "lowId": 277764, "highId": 277765, "minQl": 1, "maxQl": 199 },
+		"type-1e-q200": { "lowId": 277766, "highId": 277767, "minQl": 200, "maxQl": 299 },
+		"type-1e-q300": { "lowId": 277768, "highId": 277768, "ql": 300 },
+		"type-1f-q1": { "lowId": 277789, "highId": 277790, "minQl": 1, "maxQl": 199 },
+		"type-1f-q200": { "lowId": 277791, "highId": 277792, "minQl": 200, "maxQl": 299 },
+		"type-1f-q300": { "lowId": 277793, "highId": 277793, "ql": 300 },
+		"type-20-q1": { "lowId": 277527, "highId": 277528, "minQl": 1, "maxQl": 199 },
+		"type-20-q200": { "lowId": 277529, "highId": 277530, "minQl": 200, "maxQl": 299 },
+		"type-20-q300": { "lowId": 277531, "highId": 277531, "ql": 300 },
+		"type-21-q1": { "lowId": 277557, "highId": 277558, "minQl": 1, "maxQl": 199 },
+		"type-21-q200": { "lowId": 277559, "highId": 277560, "minQl": 200, "maxQl": 299 },
+		"type-21-q300": { "lowId": 277561, "highId": 277561, "ql": 300 },
+		"type-22-q1": { "lowId": 277577, "highId": 277578, "minQl": 1, "maxQl": 199 },
+		"type-22-q200": { "lowId": 277579, "highId": 277580, "minQl": 200, "maxQl": 299 },
+		"type-22-q300": { "lowId": 277581, "highId": 277581, "ql": 300 },
+		"type-23-q1": { "lowId": 277627, "highId": 277628, "minQl": 1, "maxQl": 199 },
+		"type-23-q200": { "lowId": 277629, "highId": 277630, "minQl": 200, "maxQl": 299 },
+		"type-23-q300": { "lowId": 277631, "highId": 277631, "ql": 300 },
+		"type-24-q1": { "lowId": 277592, "highId": 277593, "minQl": 1, "maxQl": 199 },
+		"type-24-q200": { "lowId": 277594, "highId": 277595, "minQl": 200, "maxQl": 299 },
+		"type-24-q300": { "lowId": 277596, "highId": 277596, "ql": 300 },
+		"type-25-q1": { "lowId": 277642, "highId": 277643, "minQl": 1, "maxQl": 199 },
+		"type-25-q200": { "lowId": 277644, "highId": 277645, "minQl": 200, "maxQl": 299 },
+		"type-25-q300": { "lowId": 277646, "highId": 277646, "ql": 300 },
+		"type-26-q1": { "lowId": 277672, "highId": 277673, "minQl": 1, "maxQl": 199 },
+		"type-26-q200": { "lowId": 277674, "highId": 277675, "minQl": 200, "maxQl": 299 },
+		"type-26-q300": { "lowId": 277676, "highId": 277676, "ql": 300 },
+		"type-27-q1": { "lowId": 277724, "highId": 277725, "minQl": 1, "maxQl": 199 },
+		"type-27-q200": { "lowId": 277726, "highId": 277727, "minQl": 200, "maxQl": 299 },
+		"type-27-q300": { "lowId": 277728, "highId": 277728, "ql": 300 },
+		"type-28-q1": { "lowId": 277602, "highId": 277603, "minQl": 1, "maxQl": 199 },
+		"type-28-q200": { "lowId": 277604, "highId": 277605, "minQl": 200, "maxQl": 299 },
+		"type-28-q300": { "lowId": 277606, "highId": 277606, "ql": 300 },
+		"type-29-q1": { "lowId": 277652, "highId": 277653, "minQl": 1, "maxQl": 199 },
+		"type-29-q200": { "lowId": 277654, "highId": 277655, "minQl": 200, "maxQl": 299 },
+		"type-29-q300": { "lowId": 277656, "highId": 277656, "ql": 300 },
+		"type-2a-q1": { "lowId": 277682, "highId": 277683, "minQl": 1, "maxQl": 199 },
+		"type-2a-q200": { "lowId": 277684, "highId": 277685, "minQl": 200, "maxQl": 299 },
+		"type-2a-q300": { "lowId": 277686, "highId": 277686, "ql": 300 },
+		"type-2b-q1": { "lowId": 277734, "highId": 277735, "minQl": 1, "maxQl": 199 },
+		"type-2b-q200": { "lowId": 277736, "highId": 277737, "minQl": 200, "maxQl": 299 },
+		"type-2b-q300": { "lowId": 277738, "highId": 277738, "ql": 300 },
+		"type-2c-q1": { "lowId": 277697, "highId": 277698, "minQl": 1, "maxQl": 199 },
+		"type-2c-q200": { "lowId": 277699, "highId": 277700, "minQl": 200, "maxQl": 299 },
+		"type-2c-q300": { "lowId": 277701, "highId": 277701, "ql": 300 },
+		"type-2d-q1": { "lowId": 277749, "highId": 277750, "minQl": 1, "maxQl": 199 },
+		"type-2d-q200": { "lowId": 277751, "highId": 277752, "minQl": 200, "maxQl": 299 },
+		"type-2d-q300": { "lowId": 277753, "highId": 277753, "ql": 300 },
+		"type-2e-q1": { "lowId": 277769, "highId": 277770, "minQl": 1, "maxQl": 199 },
+		"type-2e-q200": { "lowId": 277771, "highId": 277772, "minQl": 200, "maxQl": 299 },
+		"type-2e-q300": { "lowId": 277773, "highId": 277773, "ql": 300 },
+		"type-2f-q1": { "lowId": 277794, "highId": 277795, "minQl": 1, "maxQl": 199 },
+		"type-2f-q200": { "lowId": 277796, "highId": 277797, "minQl": 200, "maxQl": 299 },
+		"type-2f-q300": { "lowId": 277798, "highId": 277798, "ql": 300 },
+		"type-30-q1": { "lowId": 277607, "highId": 277608, "minQl": 1, "maxQl": 199 },
+		"type-30-q200": { "lowId": 277609, "highId": 277610, "minQl": 200, "maxQl": 299 },
+		"type-30-q300": { "lowId": 277611, "highId": 277611, "ql": 300 },
+		"type-31-q1": { "lowId": 277657, "highId": 277658, "minQl": 1, "maxQl": 199 },
+		"type-31-q200": { "lowId": 277659, "highId": 277660, "minQl": 200, "maxQl": 299 },
+		"type-31-q300": { "lowId": 277661, "highId": 277661, "ql": 300 },
+		"type-32-q1": { "lowId": 277687, "highId": 277688, "minQl": 1, "maxQl": 199 },
+		"type-32-q200": { "lowId": 277689, "highId": 277690, "minQl": 200, "maxQl": 299 },
+		"type-32-q300": { "lowId": 277691, "highId": 277691, "ql": 300 },
+		"type-33-q1": { "lowId": 277739, "highId": 277740, "minQl": 1, "maxQl": 199 },
+		"type-33-q200": { "lowId": 277741, "highId": 277742, "minQl": 200, "maxQl": 299 },
+		"type-33-q300": { "lowId": 277743, "highId": 277743, "ql": 300 },
+		"type-34-q1": { "lowId": 277702, "highId": 277703, "minQl": 1, "maxQl": 199 },
+		"type-34-q200": { "lowId": 277704, "highId": 277705, "minQl": 200, "maxQl": 299 },
+		"type-34-q300": { "lowId": 277706, "highId": 277706, "ql": 300 },
+		"type-35-q1": { "lowId": 277754, "highId": 277755, "minQl": 1, "maxQl": 199 },
+		"type-35-q200": { "lowId": 277756, "highId": 277757, "minQl": 200, "maxQl": 299 },
+		"type-35-q300": { "lowId": 277758, "highId": 277758, "ql": 300 },
+		"type-36-q1": { "lowId": 277774, "highId": 277775, "minQl": 1, "maxQl": 199 },
+		"type-36-q200": { "lowId": 277776, "highId": 277777, "minQl": 200, "maxQl": 299 },
+		"type-36-q300": { "lowId": 277778, "highId": 277778, "ql": 300 },
+		"type-37-q1": { "lowId": 277799, "highId": 277800, "minQl": 1, "maxQl": 199 },
+		"type-37-q200": { "lowId": 277801, "highId": 277802, "minQl": 200, "maxQl": 299 },
+		"type-37-q300": { "lowId": 277803, "highId": 277803, "ql": 300 },
+		"type-38-q1": { "lowId": 277707, "highId": 277708, "minQl": 1, "maxQl": 199 },
+		"type-38-q200": { "lowId": 277709, "highId": 277710, "minQl": 200, "maxQl": 299 },
+		"type-38-q300": { "lowId": 277711, "highId": 277711, "ql": 300 },
+		"type-39-q1": { "lowId": 277759, "highId": 277760, "minQl": 1, "maxQl": 199 },
+		"type-39-q200": { "lowId": 277761, "highId": 277762, "minQl": 200, "maxQl": 299 },
+		"type-39-q300": { "lowId": 277763, "highId": 277763, "ql": 300 },
+		"type-3a-q1": { "lowId": 277779, "highId": 277780, "minQl": 1, "maxQl": 199 },
+		"type-3a-q200": { "lowId": 277781, "highId": 277782, "minQl": 200, "maxQl": 299 },
+		"type-3a-q300": { "lowId": 277783, "highId": 277783, "ql": 300 },
+		"type-3b-q1": { "lowId": 277804, "highId": 277805, "minQl": 1, "maxQl": 199 },
+		"type-3b-q200": { "lowId": 277806, "highId": 277807, "minQl": 200, "maxQl": 299 },
+		"type-3b-q300": { "lowId": 277808, "highId": 277808, "ql": 300 },
+		"type-3c-q1": { "lowId": 277784, "highId": 277785, "minQl": 1, "maxQl": 199 },
+		"type-3c-q200": { "lowId": 277786, "highId": 277787, "minQl": 200, "maxQl": 299 },
+		"type-3c-q300": { "lowId": 277788, "highId": 277788, "ql": 300 },
+		"type-3d-q1": { "lowId": 277809, "highId": 277810, "minQl": 1, "maxQl": 199 },
+		"type-3d-q200": { "lowId": 277811, "highId": 277812, "minQl": 200, "maxQl": 299 },
+		"type-3d-q300": { "lowId": 277813, "highId": 277813, "ql": 300 },
+		"type-3e-q1": { "lowId": 277814, "highId": 277815, "minQl": 1, "maxQl": 199 },
+		"type-3e-q200": { "lowId": 277816, "highId": 277817, "minQl": 200, "maxQl": 299 },
+		"type-3e-q300": { "lowId": 277818, "highId": 277818, "ql": 300 },
+		"type-3f-q1": { "lowId": 277819, "highId": 277820, "minQl": 1, "maxQl": 199 },
+		"type-3f-q200": { "lowId": 277821, "highId": 277822, "minQl": 200, "maxQl": 299 },
+		"type-3f-q300": { "lowId": 277823, "highId": 277823, "ql": 300 }
 	}
 }

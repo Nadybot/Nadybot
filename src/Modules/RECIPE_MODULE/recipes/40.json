@@ -2,37 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Enhanced Mantis Scissors",
 	"items": {
-		"mesh": {
-			"lowId": 202266,
-			"highId": 202266,
-			"ql": 200
-		},
-		"weapon": {
-			"lowId": 157760,
-			"highId": 157760,
-			"ql": 185
-		},
-		"enhanced": {
-			"lowId": 202265,
-			"highId": 202265,
-			"ql": 185
-		}
+		"mesh": { "lowId": 202266, "highId": 202266, "ql": 200 },
+		"weapon": { "lowId": 157760, "highId": 157760, "ql": 185 },
+		"enhanced": { "lowId": 202265, "highId": 202265, "ql": 185 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "enhanced"
-			},
+			"result": { "item": "enhanced" },
 			"ways": [
 				{
-					"source": {
-						"item": "mesh",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon",
-						"consumed": true
-					}
+					"source": { "item": "mesh", "consumed": true },
+					"target": { "item": "weapon", "consumed": true }
 				}
 			]
 		}

@@ -3,39 +3,17 @@
 	"name": "Silenced Kyr'Ozch Rifle - Type 3",
 	"partOf": 722,
 	"items": {
-		"valves": {
-			"lowId": 257962,
-			"highId": 257962,
-			"ql": 250
-		},
-		"rifle": {
-			"lowId": 254483,
-			"highId": 254484,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"silenced": {
-			"lowId": 257131,
-			"highId": 257131,
-			"ql": 300
-		}
+		"valves": { "lowId": 257962, "highId": 257962, "ql": 250 },
+		"rifle": { "lowId": 254483, "highId": 254484, "minQl": 200, "maxQl": 299 },
+		"silenced": { "lowId": 257131, "highId": 257131, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "silenced"
-			},
+			"result": { "item": "silenced" },
 			"ways": [
 				{
-					"source": {
-						"item": "valves",
-						"consumed": true
-					},
-					"target": {
-						"item": "rifle",
-						"consumed": true,
-						"minQl": 250
-					}
+					"source": { "item": "valves", "consumed": true },
+					"target": { "item": "rifle", "consumed": true, "minQl": 250 }
 				}
 			]
 		}

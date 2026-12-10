@@ -3,168 +3,64 @@
 	"name": "Perennium Blaster",
 	"partOf": 84,
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"rifle": {
-			"lowId": 123228,
-			"highId": 123228,
-			"ql": 200
-		},
-		"hacked": {
-			"lowId": 246398,
-			"highId": 246399,
-			"minQl": 50,
-			"maxQl": 200
-		},
-		"sheet": {
-			"lowId": 226018,
-			"highId": 226019,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"apparatus": {
-			"lowId": 246404,
-			"highId": 246405,
-			"minQl": 50,
-			"maxQl": 200
-		},
-		"part": {
-			"lowId": 246406,
-			"highId": 246407,
-			"minQl": 50,
-			"maxQl": 200
-		},
-		"half": {
-			"lowId": 246429,
-			"highId": 246430,
-			"minQl": 50,
-			"maxQl": 200
-		},
-		"bolts": {
-			"lowId": 226020,
-			"highId": 226021,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"weapon": {
-			"lowId": 246428,
-			"highId": 246428,
-			"ql": 200
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"rifle": { "lowId": 123228, "highId": 123228, "ql": 200 },
+		"hacked": { "lowId": 246398, "highId": 246399, "minQl": 50, "maxQl": 200 },
+		"sheet": { "lowId": 226018, "highId": 226019, "minQl": 1, "maxQl": 300 },
+		"apparatus": { "lowId": 246404, "highId": 246405, "minQl": 50, "maxQl": 200 },
+		"part": { "lowId": 246406, "highId": 246407, "minQl": 50, "maxQl": 200 },
+		"half": { "lowId": 246429, "highId": 246430, "minQl": 50, "maxQl": 200 },
+		"bolts": { "lowId": 226020, "highId": 226021, "minQl": 1, "maxQl": 300 },
+		"weapon": { "lowId": 246428, "highId": 246428, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "hacked"
-			},
+			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "rifle",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "rifle", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165,
-							"factor": 7,
-							"of": "target"
-						}
+						{ "skillId": 165, "factor": 7, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "part"
-			},
+			"result": { "item": "part" },
 			"ways": [
 				{
-					"source": {
-						"item": "sheet",
-						"consumed": true,
-						"minQl": 50
-					},
-					"target": {
-						"item": "apparatus",
-						"consumed": true
-					},
+					"source": { "item": "sheet", "consumed": true, "minQl": 50 },
+					"target": { "item": "apparatus", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"factor": 7,
-							"of": "target"
-						},
-						{
-							"skillId": 125,
-							"factor": 5,
-							"of": "target"
-						}
+						{ "skillId": 158, "factor": 7, "of": "target" },
+						{ "skillId": 125, "factor": 5, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "half"
-			},
+			"result": { "item": "half" },
 			"ways": [
 				{
-					"source": {
-						"item": "part",
-						"consumed": true
-					},
-					"target": {
-						"item": "hacked",
-						"consumed": true
-					},
+					"source": { "item": "part", "consumed": true },
+					"target": { "item": "hacked", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"factor": 7,
-							"of": "target"
-						},
-						{
-							"skillId": 125,
-							"factor": 5,
-							"of": "target"
-						}
+						{ "skillId": 158, "factor": 7, "of": "target" },
+						{ "skillId": 125, "factor": 5, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "weapon"
-			},
+			"result": { "item": "weapon" },
 			"ways": [
 				{
-					"source": {
-						"item": "bolts",
-						"consumed": true,
-						"minQl": 50
-					},
-					"target": {
-						"item": "half",
-						"consumed": true
-					},
+					"source": { "item": "bolts", "consumed": true, "minQl": 50 },
+					"target": { "item": "half", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"factor": 7,
-							"of": "target"
-						},
-						{
-							"skillId": 125,
-							"factor": 5,
-							"of": "target"
-						}
+						{ "skillId": 158, "factor": 7, "of": "target" },
+						{ "skillId": 125, "factor": 5, "of": "target" }
 					]
 				}
 			]

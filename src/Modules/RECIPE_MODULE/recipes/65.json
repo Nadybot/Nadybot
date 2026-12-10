@@ -2,97 +2,42 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Massive Steel Body Armor",
 	"items": {
-		"extractor": {
-			"lowId": 156339,
-			"highId": 156339,
-			"ql": 1
-		},
-		"camera": {
-			"lowId": 156054,
-			"highId": 156054,
-			"ql": 1
-		},
-		"id-data": {
-			"lowId": 156340,
-			"highId": 156340,
-			"ql": 1
-		},
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"armor": {
-			"lowId": 204855,
-			"highId": 204855,
-			"ql": 10
-		},
-		"hacked": {
-			"lowId": 204856,
-			"highId": 204856,
-			"ql": 10
-		},
-		"personal": {
-			"lowId": 204853,
-			"highId": 204854,
-			"minQl": 10,
-			"maxQl": 50
-		}
+		"extractor": { "lowId": 156339, "highId": 156339, "ql": 1 },
+		"camera": { "lowId": 156054, "highId": 156054, "ql": 1 },
+		"id-data": { "lowId": 156340, "highId": 156340, "ql": 1 },
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"armor": { "lowId": 204855, "highId": 204855, "ql": 10 },
+		"hacked": { "lowId": 204856, "highId": 204856, "ql": 10 },
+		"personal": { "lowId": 204853, "highId": 204854, "minQl": 10, "maxQl": 50 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "id-data"
-			},
+			"result": { "item": "id-data" },
 			"ways": [
 				{
-					"source": {
-						"item": "extractor",
-						"consumed": true
-					},
-					"target": {
-						"item": "camera",
-						"consumed": true
-					}
+					"source": { "item": "extractor", "consumed": true },
+					"target": { "item": "camera", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "hacked"
-			},
+			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "armor",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "armor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "personal"
-			},
+			"result": { "item": "personal" },
 			"ways": [
 				{
-					"source": {
-						"item": "id-data",
-						"consumed": true
-					},
-					"target": {
-						"item": "hacked",
-						"consumed": true
-					}
+					"source": { "item": "id-data", "consumed": true },
+					"target": { "item": "hacked", "consumed": true }
 				}
 			]
 		}

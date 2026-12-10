@@ -3,46 +3,20 @@
 	"name": "Poison Bamboo - Special Arrows",
 	"partOf": 13,
 	"items": {
-		"arrowheads": {
-			"lowId": 158576,
-			"highId": 158577,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"shafts": {
-			"lowId": 158575,
-			"highId": 158575,
-			"ql": 1
-		},
-		"arrows": {
-			"lowId": 158588,
-			"highId": 158589,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"arrowheads": { "lowId": 158576, "highId": 158577, "minQl": 1, "maxQl": 200 },
+		"shafts": { "lowId": 158575, "highId": 158575, "ql": 1 },
+		"arrows": { "lowId": 158588, "highId": 158589, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "arrows"
-			},
+			"result": { "item": "arrows" },
 			"ways": [
 				{
-					"source": {
-						"item": "arrowheads",
-						"consumed": true
-					},
-					"target": {
-						"item": "shafts",
-						"consumed": true
-					},
+					"source": { "item": "arrowheads", "consumed": true },
+					"target": { "item": "shafts", "consumed": true },
 					"skills": [
-						{
-							"skillId": 17
-						},
-						{
-							"skillId": 19
-						}
+						{ "skillId": 17 },
+						{ "skillId": 19 }
 					]
 				}
 			]

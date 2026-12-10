@@ -1,99 +1,41 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Hadrulf's Viral Belt Component Platform",
+	"partOf": 732,
 	"items": {
-		"storage": {
-			"lowId": 251224,
-			"highId": 251225,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"iapu": {
-			"lowId": 257959,
-			"highId": 257959,
-			"ql": 250
-		},
-		"belt": {
-			"lowId": 257540,
-			"highId": 257540,
-			"ql": 250
-		},
-		"compiler": {
-			"lowId": 251220,
-			"highId": 251221,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"belt-compiler": {
-			"lowId": 257541,
-			"highId": 257541,
-			"ql": 250
-		},
-		"powder": {
-			"lowId": 253152,
-			"highId": 253153,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"platform": {
-			"lowId": 288720,
-			"highId": 257119,
-			"minQl": 250,
-			"maxQl": 300
-		}
+		"storage": { "lowId": 251224, "highId": 251225, "minQl": 1, "maxQl": 300 },
+		"iapu": { "lowId": 257959, "highId": 257959, "ql": 250 },
+		"belt": { "lowId": 257540, "highId": 257540, "ql": 250 },
+		"compiler": { "lowId": 251220, "highId": 251221, "minQl": 1, "maxQl": 300 },
+		"belt-compiler": { "lowId": 257541, "highId": 257541, "ql": 250 },
+		"powder": { "lowId": 253152, "highId": 253153, "minQl": 1, "maxQl": 300 },
+		"platform": { "lowId": 288720, "highId": 257119, "minQl": 250, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "belt"
-			},
+			"result": { "item": "belt" },
 			"ways": [
 				{
-					"source": {
-						"item": "storage",
-						"consumed": true,
-						"minQl": 200
-					},
-					"target": {
-						"item": "iapu",
-						"consumed": true
-					}
+					"source": { "item": "storage", "consumed": true, "minQl": 200 },
+					"target": { "item": "iapu", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "belt-compiler"
-			},
+			"result": { "item": "belt-compiler" },
 			"ways": [
 				{
-					"source": {
-						"item": "compiler",
-						"consumed": true,
-						"minQl": 200
-					},
-					"target": {
-						"item": "belt",
-						"consumed": true
-					}
+					"source": { "item": "compiler", "consumed": true, "minQl": 200 },
+					"target": { "item": "belt", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "platform"
-			},
+			"result": { "item": "platform" },
 			"ways": [
 				{
-					"source": {
-						"item": "powder",
-						"consumed": true,
-						"minQl": 200
-					},
-					"target": {
-						"item": "belt-compiler",
-						"consumed": true
-					}
+					"source": { "item": "powder", "consumed": true, "minQl": 200 },
+					"target": { "item": "belt-compiler", "consumed": true }
 				}
 			]
 		}

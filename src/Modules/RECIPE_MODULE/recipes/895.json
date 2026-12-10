@@ -3,147 +3,62 @@
 	"name": "Dark Biotech Rod Ring",
 	"partOf": 19,
 	"items": {
-		"ingot": {
-			"lowId": 151370,
-			"highId": 151369,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"furnace": {
-			"lowId": 150930,
-			"highId": 150930,
-			"ql": 10
-		},
-		"liquid-gold": {
-			"lowId": 151371,
-			"highId": 151372,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"wire-machine": {
-			"lowId": 150916,
-			"highId": 150917,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"wire": {
-			"lowId": 151378,
-			"highId": 151368,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"template": {
-			"lowId": 151365,
-			"highId": 151365,
-			"ql": 10
-		},
-		"ring": {
-			"lowId": 151376,
-			"highId": 151375,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"rod": {
-			"lowId": 251270,
-			"highId": 251271,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"rod-ring": {
-			"lowId": 251757,
-			"highId": 251758,
-			"minQl": 200,
-			"maxQl": 300
-		}
+		"ingot": { "lowId": 151370, "highId": 151369, "minQl": 1, "maxQl": 250 },
+		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
+		"liquid-gold": { "lowId": 151371, "highId": 151372, "minQl": 1, "maxQl": 250 },
+		"wire-machine": { "lowId": 150916, "highId": 150917, "minQl": 1, "maxQl": 200 },
+		"wire": { "lowId": 151378, "highId": 151368, "minQl": 1, "maxQl": 250 },
+		"template": { "lowId": 151365, "highId": 151365, "ql": 10 },
+		"ring": { "lowId": 151376, "highId": 151375, "minQl": 1, "maxQl": 250 },
+		"rod": { "lowId": 251270, "highId": 251271, "minQl": 1, "maxQl": 300 },
+		"rod-ring": { "lowId": 251757, "highId": 251758, "minQl": 200, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "liquid-gold"
-			},
+			"result": { "item": "liquid-gold" },
 			"ways": [
 				{
-					"source": {
-						"item": "furnace",
-						"consumed": false
-					},
-					"target": {
-						"item": "ingot",
-						"consumed": true
-					},
+					"source": { "item": "furnace", "consumed": false },
+					"target": { "item": "ingot", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "wire"
-			},
+			"result": { "item": "wire" },
 			"ways": [
 				{
-					"source": {
-						"item": "wire-machine",
-						"consumed": false
-					},
-					"target": {
-						"item": "liquid-gold",
-						"consumed": true
-					},
+					"source": { "item": "wire-machine", "consumed": false },
+					"target": { "item": "liquid-gold", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ring"
-			},
+			"result": { "item": "ring" },
 			"ways": [
 				{
-					"source": {
-						"item": "template",
-						"consumed": false
-					},
-					"target": {
-						"item": "wire",
-						"consumed": true
-					},
+					"source": { "item": "template", "consumed": false },
+					"target": { "item": "wire", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "rod-ring"
-			},
+			"result": { "item": "rod-ring" },
 			"ways": [
 				{
-					"source": {
-						"item": "ring",
-						"consumed": true
-					},
-					"target": {
-						"item": "rod",
-						"consumed": true
-					},
+					"source": { "item": "ring", "consumed": true },
+					"target": { "item": "rod", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						},
-						{
-							"skillId": 126
-						}
+						{ "skillId": 125 },
+						{ "skillId": 126 }
 					]
 				}
 			]

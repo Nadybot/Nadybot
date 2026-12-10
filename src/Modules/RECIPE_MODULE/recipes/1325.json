@@ -3,320 +3,140 @@
 	"name": "Ancient Spirit Remedy",
 	"partOf": 761,
 	"items": {
-		"device": {
-			"lowId": 267736,
-			"highId": 267736,
-			"ql": 250
-		},
-		"fire-gland": {
-			"lowId": 267741,
-			"highId": 267741,
-			"ql": 250
-		},
-		"fire": {
-			"lowId": 267730,
-			"highId": 267730,
-			"ql": 250
-		},
-		"frost-gland": {
-			"lowId": 267742,
-			"highId": 267742,
-			"ql": 250
-		},
-		"cold": {
-			"lowId": 267731,
-			"highId": 267731,
-			"ql": 250
-		},
-		"acid-gland": {
-			"lowId": 267743,
-			"highId": 267743,
-			"ql": 250
-		},
-		"chemical": {
-			"lowId": 267732,
-			"highId": 267732,
-			"ql": 250
-		},
-		"radio-gland": {
-			"lowId": 267744,
-			"highId": 267744,
-			"ql": 250
-		},
-		"radioactive": {
-			"lowId": 267733,
-			"highId": 267733,
-			"ql": 250
-		},
-		"stage-1": {
-			"lowId": 267774,
-			"highId": 267774,
-			"ql": 250
-		},
-		"stage-2": {
-			"lowId": 267775,
-			"highId": 267775,
-			"ql": 250
-		},
-		"stage-3": {
-			"lowId": 267776,
-			"highId": 267776,
-			"ql": 250
-		},
-		"venom-gland": {
-			"lowId": 267745,
-			"highId": 267745,
-			"ql": 250
-		},
-		"poisonous": {
-			"lowId": 267734,
-			"highId": 267734,
-			"ql": 250
-		},
-		"stage-4": {
-			"lowId": 267777,
-			"highId": 267777,
-			"ql": 250
-		},
-		"remedy": {
-			"lowId": 267772,
-			"highId": 267773,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"device": { "lowId": 267736, "highId": 267736, "ql": 250 },
+		"fire-gland": { "lowId": 267741, "highId": 267741, "ql": 250 },
+		"fire": { "lowId": 267730, "highId": 267730, "ql": 250 },
+		"frost-gland": { "lowId": 267742, "highId": 267742, "ql": 250 },
+		"cold": { "lowId": 267731, "highId": 267731, "ql": 250 },
+		"acid-gland": { "lowId": 267743, "highId": 267743, "ql": 250 },
+		"chemical": { "lowId": 267732, "highId": 267732, "ql": 250 },
+		"radio-gland": { "lowId": 267744, "highId": 267744, "ql": 250 },
+		"radioactive": { "lowId": 267733, "highId": 267733, "ql": 250 },
+		"stage-1": { "lowId": 267774, "highId": 267774, "ql": 250 },
+		"stage-2": { "lowId": 267775, "highId": 267775, "ql": 250 },
+		"stage-3": { "lowId": 267776, "highId": 267776, "ql": 250 },
+		"venom-gland": { "lowId": 267745, "highId": 267745, "ql": 250 },
+		"poisonous": { "lowId": 267734, "highId": 267734, "ql": 250 },
+		"stage-4": { "lowId": 267777, "highId": 267777, "ql": 250 },
+		"remedy": { "lowId": 267772, "highId": 267773, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "fire"
-			},
+			"result": { "item": "fire" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": false
-					},
-					"target": {
-						"item": "fire-gland",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": false },
+					"target": { "item": "fire-gland", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1750
-						}
+						{ "skillId": 159, "value": 1750 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "cold"
-			},
+			"result": { "item": "cold" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": false
-					},
-					"target": {
-						"item": "frost-gland",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": false },
+					"target": { "item": "frost-gland", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1750
-						}
+						{ "skillId": 159, "value": 1750 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "chemical"
-			},
+			"result": { "item": "chemical" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": false
-					},
-					"target": {
-						"item": "acid-gland",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": false },
+					"target": { "item": "acid-gland", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1750
-						}
+						{ "skillId": 159, "value": 1750 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "radioactive"
-			},
+			"result": { "item": "radioactive" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": false
-					},
-					"target": {
-						"item": "radio-gland",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": false },
+					"target": { "item": "radio-gland", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1750
-						}
+						{ "skillId": 159, "value": 1750 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stage-1"
-			},
+			"result": { "item": "stage-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "fire",
-						"consumed": true
-					},
-					"target": {
-						"item": "cold",
-						"consumed": true
-					},
+					"source": { "item": "fire", "consumed": true },
+					"target": { "item": "cold", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"factor": 5.5,
-							"of": "target"
-						}
+						{ "skillId": 159, "factor": 5.5, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stage-2"
-			},
+			"result": { "item": "stage-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "stage-1",
-						"consumed": true
-					},
-					"target": {
-						"item": "chemical",
-						"consumed": true
-					},
+					"source": { "item": "stage-1", "consumed": true },
+					"target": { "item": "chemical", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"factor": 5.5,
-							"of": "target"
-						}
+						{ "skillId": 159, "factor": 5.5, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stage-3"
-			},
+			"result": { "item": "stage-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "stage-2",
-						"consumed": true
-					},
-					"target": {
-						"item": "radioactive",
-						"consumed": true
-					},
+					"source": { "item": "stage-2", "consumed": true },
+					"target": { "item": "radioactive", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"factor": 5.5,
-							"of": "target"
-						}
+						{ "skillId": 159, "factor": 5.5, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "poisonous"
-			},
+			"result": { "item": "poisonous" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": false
-					},
-					"target": {
-						"item": "venom-gland",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": false },
+					"target": { "item": "venom-gland", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 1750
-						}
+						{ "skillId": 159, "value": 1750 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stage-4"
-			},
+			"result": { "item": "stage-4" },
 			"ways": [
 				{
-					"source": {
-						"item": "stage-3",
-						"consumed": true
-					},
-					"target": {
-						"item": "poisonous",
-						"consumed": true
-					},
+					"source": { "item": "stage-3", "consumed": true },
+					"target": { "item": "poisonous", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"factor": 6,
-							"of": "target"
-						}
+						{ "skillId": 159, "factor": 6, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "remedy"
-			},
+			"result": { "item": "remedy" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": false
-					},
-					"target": {
-						"item": "stage-4",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": false },
+					"target": { "item": "stage-4", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"factor": 6,
-							"of": "target"
-						}
+						{ "skillId": 159, "factor": 6, "of": "target" }
 					]
 				}
 			]

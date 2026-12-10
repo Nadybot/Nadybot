@@ -3,39 +3,17 @@
 	"name": "Mass Relocating Robot (Shape Hard Armor)",
 	"partOf": 620,
 	"items": {
-		"pppe": {
-			"lowId": 162221,
-			"highId": 162221,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"ultimate": {
-			"lowId": 155592,
-			"highId": 155592,
-			"ql": 205
-		},
-		"robot": {
-			"lowId": 162217,
-			"highId": 162218,
-			"minQl": 1,
-			"maxQl": 250
-		}
+		"pppe": { "lowId": 162221, "highId": 162221, "ql": 60 },
+		"ultimate": { "lowId": 155592, "highId": 155592, "ql": 205 },
+		"robot": { "lowId": 162217, "highId": 162218, "minQl": 1, "maxQl": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "robot"
-			},
+			"result": { "item": "robot" },
 			"ways": [
 				{
-					"source": {
-						"item": "pppe",
-						"consumed": true
-					},
-					"target": {
-						"item": "ultimate",
-						"consumed": true
-					}
+					"source": { "item": "pppe", "consumed": true },
+					"target": { "item": "ultimate", "consumed": true }
 				}
 			]
 		}

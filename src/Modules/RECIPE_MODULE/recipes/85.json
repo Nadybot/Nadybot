@@ -2,192 +2,81 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Physician's Cap",
 	"items": {
-		"npi": {
-			"lowId": 161699,
-			"highId": 161699,
-			"ql": 1
-		},
-		"inactive": {
-			"lowId": 164951,
-			"highId": 164952,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"activated": {
-			"lowId": 164953,
-			"highId": 164954,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"stabilized": {
-			"lowId": 164955,
-			"highId": 164956,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"super-stabilized": {
-			"lowId": 164957,
-			"highId": 164958,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"fragment": {
-			"lowId": 136624,
-			"highId": 136625,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"chip": {
-			"lowId": 136622,
-			"highId": 136623,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"cap": {
-			"lowId": 206553,
-			"highId": 206553,
-			"ql": 15
-		},
-		"physician": {
-			"lowId": 206551,
-			"highId": 206552,
-			"minQl": 15,
-			"maxQl": 75
-		}
+		"npi": { "lowId": 161699, "highId": 161699, "ql": 1 },
+		"inactive": { "lowId": 164951, "highId": 164952, "minQl": 1, "maxQl": 200 },
+		"activated": { "lowId": 164953, "highId": 164954, "minQl": 1, "maxQl": 200 },
+		"stabilized": { "lowId": 164955, "highId": 164956, "minQl": 1, "maxQl": 200 },
+		"super-stabilized": { "lowId": 164957, "highId": 164958, "minQl": 1, "maxQl": 200 },
+		"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
+		"chip": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
+		"cap": { "lowId": 206553, "highId": 206553, "ql": 15 },
+		"physician": { "lowId": 206551, "highId": 206552, "minQl": 15, "maxQl": 75 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "activated"
-			},
+			"result": { "item": "activated" },
 			"ways": [
 				{
-					"source": {
-						"item": "npi",
-						"consumed": false
-					},
-					"target": {
-						"item": "inactive",
-						"consumed": true
-					},
+					"source": { "item": "npi", "consumed": false },
+					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stabilized"
-			},
+			"result": { "item": "stabilized" },
 			"ways": [
 				{
-					"source": {
-						"item": "fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "activated",
-						"consumed": true
-					},
+					"source": { "item": "fragment", "consumed": true },
+					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				},
 				{
-					"source": {
-						"item": "chip",
-						"consumed": true
-					},
-					"target": {
-						"item": "activated",
-						"consumed": true
-					},
+					"source": { "item": "chip", "consumed": true },
+					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "super-stabilized"
-			},
+			"result": { "item": "super-stabilized" },
 			"ways": [
 				{
-					"source": {
-						"item": "fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "stabilized",
-						"consumed": true
-					},
+					"source": { "item": "fragment", "consumed": true },
+					"target": { "item": "stabilized", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				},
 				{
-					"source": {
-						"item": "chip",
-						"consumed": true
-					},
-					"target": {
-						"item": "stabilized",
-						"consumed": true
-					},
+					"source": { "item": "chip", "consumed": true },
+					"target": { "item": "stabilized", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "physician"
-			},
+			"result": { "item": "physician" },
 			"ways": [
 				{
-					"source": {
-						"item": "super-stabilized",
-						"consumed": true
-					},
-					"target": {
-						"item": "cap",
-						"consumed": true
-					},
+					"source": { "item": "super-stabilized", "consumed": true },
+					"target": { "item": "cap", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]

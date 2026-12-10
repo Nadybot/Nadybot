@@ -3,447 +3,185 @@
 	"name": "Faithful Fixer Jobe Armor",
 	"partOf": 58,
 	"items": {
-		"blue": {
-			"lowId": 218350,
-			"highId": 218350,
-			"ql": 220
-		},
-		"notum": {
-			"lowId": 227643,
-			"highId": 227643,
-			"ql": 220
-		},
-		"revived": {
-			"lowId": 227704,
-			"highId": 227704,
-			"ql": 220
-		},
-		"insignia": {
-			"lowId": 229043,
-			"highId": 229043,
-			"ql": 220
-		},
-		"glyph": {
-			"lowId": 229052,
-			"highId": 229052,
-			"ql": 220
-		},
-		"body-2": {
-			"lowId": 218435,
-			"highId": 218436,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"body-3": {
-			"lowId": 218270,
-			"highId": 218271,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"gloves-2": {
-			"lowId": 218431,
-			"highId": 218432,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"gloves-3": {
-			"lowId": 218266,
-			"highId": 218267,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"sleeves-2": {
-			"lowId": 218433,
-			"highId": 218434,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"sleeves-3": {
-			"lowId": 218268,
-			"highId": 218269,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"pants-2": {
-			"lowId": 218439,
-			"highId": 218440,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"pants-3": {
-			"lowId": 218274,
-			"highId": 218275,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"boots-2": {
-			"lowId": 218437,
-			"highId": 218438,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"boots-3": {
-			"lowId": 218272,
-			"highId": 218273,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"helmet-2": {
-			"lowId": 218429,
-			"highId": 218430,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"helmet-3": {
-			"lowId": 218264,
-			"highId": 218265,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"shoulder-2": {
-			"lowId": 218427,
-			"highId": 218428,
-			"minQl": 160,
-			"maxQl": 220
-		},
-		"shoulder-3": {
-			"lowId": 218262,
-			"highId": 218263,
-			"minQl": 220,
-			"maxQl": 300
-		},
-		"joker": {
-			"lowId": 227905,
-			"highId": 227905,
-			"ql": 160
-		},
-		"back-0": {
-			"lowId": 214722,
-			"highId": 214722,
-			"ql": 100
-		},
-		"back-advanced": {
-			"lowId": 227906,
-			"highId": 227906,
-			"ql": 160
-		},
-		"arcana": {
-			"lowId": 227911,
-			"highId": 227911,
-			"ql": 220
-		},
-		"back-excellent": {
-			"lowId": 227909,
-			"highId": 227909,
-			"ql": 220
-		},
-		"back-profession": {
-			"lowId": 248383,
-			"highId": 248383,
-			"ql": 220
-		},
-		"back-3": {
-			"lowId": 218260,
-			"highId": 218261,
-			"minQl": 220,
-			"maxQl": 300
-		}
+		"blue": { "lowId": 218350, "highId": 218350, "ql": 220 },
+		"notum": { "lowId": 227643, "highId": 227643, "ql": 220 },
+		"revived": { "lowId": 227704, "highId": 227704, "ql": 220 },
+		"insignia": { "lowId": 229043, "highId": 229043, "ql": 220 },
+		"glyph": { "lowId": 229052, "highId": 229052, "ql": 220 },
+		"body-2": { "lowId": 218435, "highId": 218436, "minQl": 160, "maxQl": 220 },
+		"body-3": { "lowId": 218270, "highId": 218271, "minQl": 220, "maxQl": 300 },
+		"gloves-2": { "lowId": 218431, "highId": 218432, "minQl": 160, "maxQl": 220 },
+		"gloves-3": { "lowId": 218266, "highId": 218267, "minQl": 220, "maxQl": 300 },
+		"sleeves-2": { "lowId": 218433, "highId": 218434, "minQl": 160, "maxQl": 220 },
+		"sleeves-3": { "lowId": 218268, "highId": 218269, "minQl": 220, "maxQl": 300 },
+		"pants-2": { "lowId": 218439, "highId": 218440, "minQl": 160, "maxQl": 220 },
+		"pants-3": { "lowId": 218274, "highId": 218275, "minQl": 220, "maxQl": 300 },
+		"boots-2": { "lowId": 218437, "highId": 218438, "minQl": 160, "maxQl": 220 },
+		"boots-3": { "lowId": 218272, "highId": 218273, "minQl": 220, "maxQl": 300 },
+		"helmet-2": { "lowId": 218429, "highId": 218430, "minQl": 160, "maxQl": 220 },
+		"helmet-3": { "lowId": 218264, "highId": 218265, "minQl": 220, "maxQl": 300 },
+		"shoulder-2": { "lowId": 218427, "highId": 218428, "minQl": 160, "maxQl": 220 },
+		"shoulder-3": { "lowId": 218262, "highId": 218263, "minQl": 220, "maxQl": 300 },
+		"joker": { "lowId": 227905, "highId": 227905, "ql": 160 },
+		"back-0": { "lowId": 214722, "highId": 214722, "ql": 100 },
+		"back-advanced": { "lowId": 227906, "highId": 227906, "ql": 160 },
+		"arcana": { "lowId": 227911, "highId": 227911, "ql": 220 },
+		"back-excellent": { "lowId": 227909, "highId": 227909, "ql": 220 },
+		"back-profession": { "lowId": 248383, "highId": 248383, "ql": 220 },
+		"back-3": { "lowId": 218260, "highId": 218261, "minQl": 220, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "revived"
-			},
+			"result": { "item": "revived" },
 			"ways": [
 				{
-					"source": {
-						"item": "notum",
-						"consumed": true
-					},
-					"target": {
-						"item": "blue",
-						"consumed": true
-					},
+					"source": { "item": "notum", "consumed": true },
+					"target": { "item": "blue", "consumed": true },
 					"skills": [
-						{
-							"skillId": 157,
-							"value": 1210
-						},
-						{
-							"skillId": 161,
-							"value": 1210
-						}
+						{ "skillId": 157, "value": 1210 },
+						{ "skillId": 161, "value": 1210 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "glyph"
-			},
+			"result": { "item": "glyph" },
 			"ways": [
 				{
-					"source": {
-						"item": "insignia",
-						"consumed": false
-					},
-					"target": {
-						"item": "revived",
-						"consumed": true
-					},
+					"source": { "item": "insignia", "consumed": false },
+					"target": { "item": "revived", "consumed": true },
 					"skills": [
-						{
-							"skillId": 157,
-							"value": 1375
-						},
-						{
-							"skillId": 126,
-							"value": 1375
-						}
+						{ "skillId": 157, "value": 1375 },
+						{ "skillId": 126, "value": 1375 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "body-3"
-			},
+			"result": { "item": "body-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "body-2",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "body-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "gloves-3"
-			},
+			"result": { "item": "gloves-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "gloves-2",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "gloves-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sleeves-3"
-			},
+			"result": { "item": "sleeves-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "sleeves-2",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "sleeves-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			],
 			"notes": "You wear two sleeves: make this twice."
 		},
 		{
-			"result": {
-				"item": "pants-3"
-			},
+			"result": { "item": "pants-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "pants-2",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "pants-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "boots-3"
-			},
+			"result": { "item": "boots-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "boots-2",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "boots-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "helmet-3"
-			},
+			"result": { "item": "helmet-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "helmet-2",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "helmet-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "shoulder-3"
-			},
+			"result": { "item": "shoulder-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "shoulder-2",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "shoulder-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "back-advanced"
-			},
+			"result": { "item": "back-advanced" },
 			"ways": [
 				{
-					"source": {
-						"item": "joker",
-						"consumed": false
-					},
-					"target": {
-						"item": "back-0",
-						"consumed": true
-					},
+					"source": { "item": "joker", "consumed": false },
+					"target": { "item": "back-0", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "back-excellent"
-			},
+			"result": { "item": "back-excellent" },
 			"ways": [
 				{
-					"source": {
-						"item": "arcana",
-						"consumed": false
-					},
-					"target": {
-						"item": "back-advanced",
-						"consumed": true
-					},
+					"source": { "item": "arcana", "consumed": false },
+					"target": { "item": "back-advanced", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "back-profession"
-			},
+			"result": { "item": "back-profession" },
 			"ways": [
 				{
-					"use": {
-						"item": "back-excellent",
-						"consumed": true
-					}
+					"use": { "item": "back-excellent", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "back-3"
-			},
+			"result": { "item": "back-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "back-profession",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "back-profession", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 990
-						}
+						{ "skillId": 161, "value": 990 }
 					]
 				}
 			]

@@ -1,0 +1,163 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Fine-Tuned Chunkprojector",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137211, "highId": 137212, "minQl": 141, "maxQl": 160 },
+		"lock-and-stock": { "lowId": 137255, "highId": 137256, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 138753, "highId": 138754, "minQl": 141, "maxQl": 160 },
+		"short-composite-barrel": { "lowId": 137233, "highId": 137234, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 138755, "highId": 138756, "minQl": 141, "maxQl": 160 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 138856, "highId": 138857, "minQl": 141, "maxQl": 160 },
+		"flake-tubing-base-cooling-system": { "lowId": 137265, "highId": 137266, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 138858, "highId": 138859, "minQl": 141, "maxQl": 160 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 138860, "highId": 138861, "minQl": 141, "maxQl": 160 },
+		"step7": { "lowId": 138862, "highId": 138863, "minQl": 141, "maxQl": 160 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 138864, "highId": 138865, "minQl": 141, "maxQl": 160 },
+		"self-cleaning-ko-cr-device": { "lowId": 137279, "highId": 137280, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 138866, "highId": 138867, "minQl": 141, "maxQl": 160 },
+		"explosion-propulsion-containment-chamber": { "lowId": 137241, "highId": 137242, "minQl": 1, "maxQl": 200 },
+		"step10": { "lowId": 138868, "highId": 138869, "minQl": 141, "maxQl": 160 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step11": { "lowId": 138870, "highId": 138871, "minQl": 141, "maxQl": 160 },
+		"weapon": { "lowId": 121869, "highId": 121870, "minQl": 141, "maxQl": 160 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "lock-and-stock", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "short-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "flake-tubing-base-cooling-system", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "self-cleaning-ko-cr-device", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "explosion-propulsion-containment-chamber", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 3.75, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step11", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step11", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"138872\" ql=\"1\">Fine-Tuned Chunkprojector Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

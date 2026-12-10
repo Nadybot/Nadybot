@@ -2,172 +2,72 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Blade of Khione's Will",
 	"items": {
-		"ranger": {
-			"lowId": 274654,
-			"highId": 274654,
-			"ql": 1
-		},
-		"gladiator": {
-			"lowId": 274655,
-			"highId": 274655,
-			"ql": 1
-		},
-		"dull": {
-			"lowId": 274723,
-			"highId": 274723,
-			"ql": 1
-		},
-		"healer": {
-			"lowId": 274656,
-			"highId": 274656,
-			"ql": 1
-		},
-		"dim": {
-			"lowId": 274724,
-			"highId": 274724,
-			"ql": 1
-		},
-		"summoner": {
-			"lowId": 274651,
-			"highId": 274651,
-			"ql": 1
-		},
-		"sparkling": {
-			"lowId": 274725,
-			"highId": 274725,
-			"ql": 1
-		},
-		"illusionist": {
-			"lowId": 274652,
-			"highId": 274652,
-			"ql": 1
-		},
-		"shining": {
-			"lowId": 274726,
-			"highId": 274726,
-			"ql": 1
-		},
-		"jester": {
-			"lowId": 274653,
-			"highId": 274653,
-			"ql": 1
-		},
-		"awakened": {
-			"lowId": 274727,
-			"highId": 274727,
-			"ql": 1
-		},
-		"blade": {
-			"lowId": 269513,
-			"highId": 269513,
-			"ql": 1
-		},
-		"will": {
-			"lowId": 275134,
-			"highId": 275134,
-			"ql": 1
-		}
+		"ranger": { "lowId": 274654, "highId": 274654, "ql": 1 },
+		"gladiator": { "lowId": 274655, "highId": 274655, "ql": 1 },
+		"dull": { "lowId": 274723, "highId": 274723, "ql": 1 },
+		"healer": { "lowId": 274656, "highId": 274656, "ql": 1 },
+		"dim": { "lowId": 274724, "highId": 274724, "ql": 1 },
+		"summoner": { "lowId": 274651, "highId": 274651, "ql": 1 },
+		"sparkling": { "lowId": 274725, "highId": 274725, "ql": 1 },
+		"illusionist": { "lowId": 274652, "highId": 274652, "ql": 1 },
+		"shining": { "lowId": 274726, "highId": 274726, "ql": 1 },
+		"jester": { "lowId": 274653, "highId": 274653, "ql": 1 },
+		"awakened": { "lowId": 274727, "highId": 274727, "ql": 1 },
+		"blade": { "lowId": 269513, "highId": 269513, "ql": 1 },
+		"will": { "lowId": 275134, "highId": 275134, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "dull"
-			},
+			"result": { "item": "dull" },
 			"ways": [
 				{
-					"source": {
-						"item": "ranger",
-						"consumed": true
-					},
-					"target": {
-						"item": "gladiator",
-						"consumed": true
-					}
+					"source": { "item": "ranger", "consumed": true },
+					"target": { "item": "gladiator", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "dim"
-			},
+			"result": { "item": "dim" },
 			"ways": [
 				{
-					"source": {
-						"item": "dull",
-						"consumed": true
-					},
-					"target": {
-						"item": "healer",
-						"consumed": true
-					}
+					"source": { "item": "dull", "consumed": true },
+					"target": { "item": "healer", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sparkling"
-			},
+			"result": { "item": "sparkling" },
 			"ways": [
 				{
-					"source": {
-						"item": "dim",
-						"consumed": true
-					},
-					"target": {
-						"item": "summoner",
-						"consumed": true
-					}
+					"source": { "item": "dim", "consumed": true },
+					"target": { "item": "summoner", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "shining"
-			},
+			"result": { "item": "shining" },
 			"ways": [
 				{
-					"source": {
-						"item": "sparkling",
-						"consumed": true
-					},
-					"target": {
-						"item": "illusionist",
-						"consumed": true
-					}
+					"source": { "item": "sparkling", "consumed": true },
+					"target": { "item": "illusionist", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "awakened"
-			},
+			"result": { "item": "awakened" },
 			"ways": [
 				{
-					"source": {
-						"item": "shining",
-						"consumed": true
-					},
-					"target": {
-						"item": "jester",
-						"consumed": true
-					}
+					"source": { "item": "shining", "consumed": true },
+					"target": { "item": "jester", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "will"
-			},
+			"result": { "item": "will" },
 			"ways": [
 				{
-					"source": {
-						"item": "blade",
-						"consumed": true
-					},
-					"target": {
-						"item": "awakened",
-						"consumed": true
-					}
+					"source": { "item": "blade", "consumed": true },
+					"target": { "item": "awakened", "consumed": true }
 				}
 			]
 		}

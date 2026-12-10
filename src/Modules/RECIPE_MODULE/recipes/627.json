@@ -2,42 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Infused Ancient Vision Preservation Unit",
 	"items": {
-		"infuser": {
-			"lowId": 274552,
-			"highId": 274552,
-			"ql": 250
-		},
-		"unit": {
-			"lowId": 267626,
-			"highId": 267626,
-			"ql": 250
-		},
-		"infused": {
-			"lowId": 274553,
-			"highId": 274553,
-			"ql": 250
-		}
+		"infuser": { "lowId": 274552, "highId": 274552, "ql": 250 },
+		"unit": { "lowId": 267626, "highId": 267626, "ql": 250 },
+		"infused": { "lowId": 274553, "highId": 274553, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "infused"
-			},
+			"result": { "item": "infused" },
 			"ways": [
 				{
-					"source": {
-						"item": "infuser",
-						"consumed": true
-					},
-					"target": {
-						"item": "unit",
-						"consumed": true
-					},
+					"source": { "item": "infuser", "consumed": true },
+					"target": { "item": "unit", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1500
-						}
+						{ "skillId": 161, "value": 1500 }
 					]
 				}
 			]

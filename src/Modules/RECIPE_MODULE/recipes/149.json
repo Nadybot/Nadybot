@@ -1,0 +1,163 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Balanced Kolt 58 Magnum",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137201, "highId": 137202, "minQl": 121, "maxQl": 140 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 139121, "highId": 139122, "minQl": 121, "maxQl": 140 },
+		"jandawit-cleanup-cluster": { "lowId": 137281, "highId": 137282, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 141747, "highId": 141748, "minQl": 121, "maxQl": 140 },
+		"rapid-reload-and-fire-gyro": { "lowId": 137313, "highId": 137314, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 141749, "highId": 141750, "minQl": 121, "maxQl": 140 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 141751, "highId": 141752, "minQl": 121, "maxQl": 140 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 141753, "highId": 141754, "minQl": 121, "maxQl": 140 },
+		"step7": { "lowId": 141755, "highId": 141756, "minQl": 121, "maxQl": 140 },
+		"step8": { "lowId": 141757, "highId": 141758, "minQl": 121, "maxQl": 140 },
+		"lock-and-stock": { "lowId": 137255, "highId": 137256, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 141759, "highId": 141760, "minQl": 121, "maxQl": 140 },
+		"hyper-carbo-ceramic-cooling-system": { "lowId": 137267, "highId": 137268, "minQl": 1, "maxQl": 200 },
+		"step10": { "lowId": 141761, "highId": 141762, "minQl": 121, "maxQl": 140 },
+		"explosion-propulsion-containment-chamber": { "lowId": 137241, "highId": 137242, "minQl": 1, "maxQl": 200 },
+		"step11": { "lowId": 141763, "highId": 141764, "minQl": 121, "maxQl": 140 },
+		"composite-barrel": { "lowId": 137235, "highId": 137236, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 122993, "highId": 122994, "minQl": 121, "maxQl": 140 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "jandawit-cleanup-cluster", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "rapid-reload-and-fire-gyro", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "lock-and-stock", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "hyper-carbo-ceramic-cooling-system", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step11", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "explosion-propulsion-containment-chamber", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step11", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.75, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"141765\" ql=\"1\">Balanced Kolt 58 Magnum Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

@@ -3,209 +3,75 @@
 	"name": "Small Gold Ingot",
 	"partOf": 777,
 	"items": {
-		"reclaimer": {
-			"lowId": 150929,
-			"highId": 150929,
-			"ql": 10
-		},
-		"ingot": {
-			"lowId": 151370,
-			"highId": 151369,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"golden-sphere": {
-			"lowId": 136642,
-			"highId": 136643,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"golden-ring": {
-			"lowId": 136598,
-			"highId": 136599,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"marriage-ring": {
-			"lowId": 136606,
-			"highId": 136607,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"bracer-of-shielding-projectile": {
-			"lowId": 84164,
-			"highId": 84163,
-			"minQl": 15,
-			"maxQl": 200
-		},
-		"bracelet-of-ka": {
-			"lowId": 136618,
-			"highId": 136619,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"golden-bracer": {
-			"lowId": 136620,
-			"highId": 136621,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"golden-nugget": {
-			"lowId": 136630,
-			"highId": 136631,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"pink-ring": {
-			"lowId": 136614,
-			"highId": 136615,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"reclaimer": { "lowId": 150929, "highId": 150929, "ql": 10 },
+		"ingot": { "lowId": 151370, "highId": 151369, "minQl": 1, "maxQl": 250 },
+		"golden-sphere": { "lowId": 136642, "highId": 136643, "minQl": 1, "maxQl": 200 },
+		"golden-ring": { "lowId": 136598, "highId": 136599, "minQl": 1, "maxQl": 200 },
+		"marriage-ring": { "lowId": 136606, "highId": 136607, "minQl": 1, "maxQl": 200 },
+		"bracer-of-shielding-projectile": { "lowId": 84164, "highId": 84163, "minQl": 15, "maxQl": 200 },
+		"bracelet-of-ka": { "lowId": 136618, "highId": 136619, "minQl": 1, "maxQl": 200 },
+		"golden-bracer": { "lowId": 136620, "highId": 136621, "minQl": 1, "maxQl": 200 },
+		"golden-nugget": { "lowId": 136630, "highId": 136631, "minQl": 1, "maxQl": 200 },
+		"pink-ring": { "lowId": 136614, "highId": 136615, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "ingot",
-				"ql": {
-					"sameAs": "source"
-				}
-			},
+			"result": { "item": "ingot", "ql": { "sameAs": "source" } },
 			"ways": [
 				{
-					"source": {
-						"item": "golden-sphere",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "golden-sphere", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				},
 				{
-					"source": {
-						"item": "golden-ring",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "golden-ring", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				},
 				{
-					"source": {
-						"item": "marriage-ring",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "marriage-ring", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				},
 				{
-					"source": {
-						"item": "bracer-of-shielding-projectile",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "bracer-of-shielding-projectile", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				},
 				{
-					"source": {
-						"item": "bracelet-of-ka",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "bracelet-of-ka", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				},
 				{
-					"source": {
-						"item": "golden-bracer",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "golden-bracer", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				},
 				{
-					"source": {
-						"item": "golden-nugget",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "golden-nugget", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				},
 				{
-					"source": {
-						"item": "pink-ring",
-						"consumed": true
-					},
-					"target": {
-						"item": "reclaimer",
-						"consumed": false
-					},
+					"source": { "item": "pink-ring", "consumed": true },
+					"target": { "item": "reclaimer", "consumed": false },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 3.2,
-							"of": "source"
-						}
+						{ "skillId": 125, "factor": 3.2, "of": "source" }
 					]
 				}
 			]

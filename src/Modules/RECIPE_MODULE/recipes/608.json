@@ -2,95 +2,33 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Cranium Nano Cloak",
 	"items": {
-		"red-cloak": {
-			"lowId": 204995,
-			"highId": 204996,
-			"minQl": 100,
-			"maxQl": 150
-		},
-		"fqp-tool": {
-			"lowId": 164557,
-			"highId": 164558,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"grey-cranium-cloak": {
-			"lowId": 204997,
-			"highId": 204998,
-			"minQl": 100,
-			"maxQl": 150
-		},
-		"grey-cloak": {
-			"lowId": 204999,
-			"highId": 205000,
-			"minQl": 100,
-			"maxQl": 150
-		}
+		"red-cloak": { "lowId": 204995, "highId": 204996, "minQl": 100, "maxQl": 150 },
+		"fqp-tool": { "lowId": 164557, "highId": 164558, "minQl": 1, "maxQl": 200 },
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"grey-cranium-cloak": { "lowId": 204997, "highId": 204998, "minQl": 100, "maxQl": 150 },
+		"grey-cloak": { "lowId": 204999, "highId": 205000, "minQl": 100, "maxQl": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "grey-cranium-cloak",
-				"ql": {
-					"sameAs": "source"
-				}
-			},
+			"result": { "item": "grey-cranium-cloak", "ql": { "sameAs": "source" } },
 			"ways": [
 				{
-					"source": {
-						"item": "red-cloak",
-						"consumed": true
-					},
-					"target": {
-						"item": "fqp-tool",
-						"consumed": false,
-						"minQl": {
-							"factor": 0.4,
-							"of": "source"
-						}
-					},
+					"source": { "item": "red-cloak", "consumed": true },
+					"target": { "item": "fqp-tool", "consumed": false, "minQl": { "factor": 0.4, "of": "source" } },
 					"skills": [
-						{
-							"skillId": 157,
-							"factor": 5,
-							"of": "source"
-						}
+						{ "skillId": 157, "factor": 5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "grey-cloak",
-				"ql": {
-					"sameAs": "source"
-				}
-			},
+			"result": { "item": "grey-cloak", "ql": { "sameAs": "source" } },
 			"ways": [
 				{
-					"source": {
-						"item": "grey-cranium-cloak",
-						"consumed": true
-					},
-					"target": {
-						"item": "hacker-tool",
-						"consumed": false,
-						"minQl": {
-							"factor": 0.4,
-							"of": "source"
-						}
-					},
+					"source": { "item": "grey-cranium-cloak", "consumed": true },
+					"target": { "item": "hacker-tool", "consumed": false, "minQl": { "factor": 0.4, "of": "source" } },
 					"skills": [
-						{
-							"skillId": 165,
-							"factor": 6,
-							"of": "source"
-						}
+						{ "skillId": 165, "factor": 6, "of": "source" }
 					]
 				}
 			]

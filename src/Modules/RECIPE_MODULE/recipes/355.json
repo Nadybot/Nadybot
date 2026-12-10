@@ -1,0 +1,137 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Over-Tuned Electron-Charged Pistol",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137201, "highId": 137202, "minQl": 41, "maxQl": 60 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 139039, "highId": 139040, "minQl": 41, "maxQl": 60 },
+		"energy-conduction-rack": { "lowId": 137243, "highId": 137244, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 139547, "highId": 139548, "minQl": 41, "maxQl": 60 },
+		"jandawit-cleanup-cluster": { "lowId": 137281, "highId": 137282, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 142610, "highId": 142611, "minQl": 41, "maxQl": 60 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 142612, "highId": 142613, "minQl": 41, "maxQl": 60 },
+		"plasma-streamer-interface-nozzle": { "lowId": 137261, "highId": 137262, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 142614, "highId": 142615, "minQl": 41, "maxQl": 60 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 142616, "highId": 142617, "minQl": 41, "maxQl": 60 },
+		"rapid-reload-and-fire-gyro": { "lowId": 137313, "highId": 137314, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 142618, "highId": 142619, "minQl": 41, "maxQl": 60 },
+		"short-composite-barrel": { "lowId": 137233, "highId": 137234, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 142620, "highId": 142621, "minQl": 41, "maxQl": 60 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 123175, "highId": 123176, "minQl": 41, "maxQl": 60 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-conduction-rack", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "jandawit-cleanup-cluster", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "plasma-streamer-interface-nozzle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 163, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "rapid-reload-and-fire-gyro", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "short-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"142622\" ql=\"1\">Over-Tuned Electron-Charged Pistol Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

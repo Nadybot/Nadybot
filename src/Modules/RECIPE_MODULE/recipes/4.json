@@ -2,44 +2,20 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Aggression Multiplier (Jealousy Augmented)",
 	"items": {
-		"essence": {
-			"lowId": 152030,
-			"highId": 152030,
-			"ql": 42
-		},
-		"multiplier": {
-			"lowId": 83919,
-			"highId": 83919,
-			"ql": 200
-		},
-		"augmented": {
-			"lowId": 152028,
-			"highId": 152028,
-			"ql": 200
-		}
+		"essence": { "lowId": 152030, "highId": 152030, "ql": 42 },
+		"multiplier": { "lowId": 83919, "highId": 83919, "ql": 200 },
+		"augmented": { "lowId": 152028, "highId": 152028, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "augmented"
-			},
+			"result": { "item": "augmented" },
 			"ways": [
 				{
-					"source": {
-						"item": "essence",
-						"consumed": true
-					},
-					"target": {
-						"item": "multiplier",
-						"consumed": true
-					},
+					"source": { "item": "essence", "consumed": true },
+					"target": { "item": "multiplier", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						},
-						{
-							"skillId": 158
-						}
+						{ "skillId": 125 },
+						{ "skillId": 158 }
 					]
 				}
 			]

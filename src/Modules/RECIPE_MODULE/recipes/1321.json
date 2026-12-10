@@ -3,110 +3,44 @@
 	"name": "Troa'Ler Pistol",
 	"partOf": 755,
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"xan": {
-			"lowId": 280728,
-			"highId": 280728,
-			"ql": 300
-		},
-		"lord-of-lust": {
-			"lowId": 244914,
-			"highId": 244914,
-			"ql": 300
-		},
-		"lady-of-lust": {
-			"lowId": 244913,
-			"highId": 244913,
-			"ql": 299
-		},
-		"upgrade-1": {
-			"lowId": 137277,
-			"highId": 137278,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"final-1": {
-			"lowId": 281505,
-			"highId": 281505,
-			"ql": 300
-		},
-		"upgrade-2": {
-			"lowId": 137299,
-			"highId": 137300,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"final-2": {
-			"lowId": 281506,
-			"highId": 281506,
-			"ql": 300
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"xan": { "lowId": 280728, "highId": 280728, "ql": 300 },
+		"lord-of-lust": { "lowId": 244914, "highId": 244914, "ql": 300 },
+		"lady-of-lust": { "lowId": 244913, "highId": 244913, "ql": 299 },
+		"upgrade-1": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"final-1": { "lowId": 281505, "highId": 281505, "ql": 300 },
+		"upgrade-2": { "lowId": 137299, "highId": 137300, "minQl": 1, "maxQl": 200 },
+		"final-2": { "lowId": 281506, "highId": 281506, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "xan"
-			},
+			"result": { "item": "xan" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lord-of-lust",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lord-of-lust", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lady-of-lust",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lady-of-lust", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "final-1"
-			},
+			"result": { "item": "final-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade-1",
-						"consumed": true,
-						"minQl": 150
-					},
-					"target": {
-						"item": "xan",
-						"consumed": true
-					}
+					"source": { "item": "upgrade-1", "consumed": true, "minQl": 150 },
+					"target": { "item": "xan", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "final-2"
-			},
+			"result": { "item": "final-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade-2",
-						"consumed": true,
-						"minQl": 150
-					},
-					"target": {
-						"item": "final-1",
-						"consumed": true
-					}
+					"source": { "item": "upgrade-2", "consumed": true, "minQl": 150 },
+					"target": { "item": "final-1", "consumed": true }
 				}
 			]
 		}

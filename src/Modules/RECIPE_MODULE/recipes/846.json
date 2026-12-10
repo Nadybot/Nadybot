@@ -3,42 +3,19 @@
 	"name": "Radiation Adventure Shield",
 	"partOf": 3,
 	"items": {
-		"displacer": {
-			"lowId": 144784,
-			"highId": 149818,
-			"minQl": 1,
-			"maxQl": 24
-		},
-		"shield": {
-			"lowId": 158035,
-			"highId": 158035,
-			"ql": 10
-		},
-		"adventure": {
-			"lowId": 162398,
-			"highId": 162398,
-			"ql": 10
-		}
+		"displacer": { "lowId": 144784, "highId": 149818, "minQl": 1, "maxQl": 24 },
+		"shield": { "lowId": 158035, "highId": 158035, "ql": 10 },
+		"adventure": { "lowId": 162398, "highId": 162398, "ql": 10 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "adventure"
-			},
+			"result": { "item": "adventure" },
 			"ways": [
 				{
-					"source": {
-						"item": "displacer",
-						"consumed": false
-					},
-					"target": {
-						"item": "shield",
-						"consumed": true
-					},
+					"source": { "item": "displacer", "consumed": false },
+					"target": { "item": "shield", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159
-						}
+						{ "skillId": 159 }
 					]
 				}
 			]

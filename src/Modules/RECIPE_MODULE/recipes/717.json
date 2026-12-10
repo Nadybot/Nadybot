@@ -1,38 +1,19 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Vektor ND Grand Wyrm",
+	"partOf": 732,
 	"items": {
-		"unit": {
-			"lowId": 257961,
-			"highId": 257961,
-			"ql": 250
-		},
-		"shotgun": {
-			"lowId": 124262,
-			"highId": 124262,
-			"ql": 180
-		},
-		"wyrm": {
-			"lowId": 257123,
-			"highId": 257123,
-			"ql": 300
-		}
+		"unit": { "lowId": 257961, "highId": 257961, "ql": 250 },
+		"shotgun": { "lowId": 124262, "highId": 124262, "ql": 180 },
+		"wyrm": { "lowId": 257123, "highId": 257123, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "wyrm"
-			},
+			"result": { "item": "wyrm" },
 			"ways": [
 				{
-					"source": {
-						"item": "unit",
-						"consumed": true
-					},
-					"target": {
-						"item": "shotgun",
-						"consumed": true
-					}
+					"source": { "item": "unit", "consumed": true },
+					"target": { "item": "shotgun", "consumed": true }
 				}
 			]
 		}

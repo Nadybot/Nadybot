@@ -2,42 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Infused Ancient Defender",
 	"items": {
-		"infuser": {
-			"lowId": 274552,
-			"highId": 274552,
-			"ql": 250
-		},
-		"base": {
-			"lowId": 267627,
-			"highId": 267627,
-			"ql": 250
-		},
-		"infused": {
-			"lowId": 274556,
-			"highId": 274556,
-			"ql": 250
-		}
+		"infuser": { "lowId": 274552, "highId": 274552, "ql": 250 },
+		"base": { "lowId": 267627, "highId": 267627, "ql": 250 },
+		"infused": { "lowId": 274556, "highId": 274556, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "infused"
-			},
+			"result": { "item": "infused" },
 			"ways": [
 				{
-					"source": {
-						"item": "infuser",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					},
+					"source": { "item": "infuser", "consumed": true },
+					"target": { "item": "base", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1500
-						}
+						{ "skillId": 161, "value": 1500 }
 					]
 				}
 			]

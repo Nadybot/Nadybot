@@ -1,38 +1,19 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Kyr'Ozch Nano Protection Ring",
+	"partOf": 710,
 	"items": {
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"box": {
-			"lowId": 288138,
-			"highId": 288138,
-			"ql": 1
-		},
-		"result": {
-			"lowId": 288204,
-			"highId": 288204,
-			"ql": 1
-		}
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"box": { "lowId": 288138, "highId": 288138, "ql": 1 },
+		"result": { "lowId": 288204, "highId": 288204, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "box",
-						"consumed": true
-					}
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "box", "consumed": true }
 				}
 			]
 		}

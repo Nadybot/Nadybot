@@ -3,74 +3,31 @@
 	"name": "Infantry Crepuscule Skinchip",
 	"partOf": 793,
 	"items": {
-		"canister": {
-			"lowId": 223445,
-			"highId": 223446,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"novictum-hide": {
-			"lowId": 223423,
-			"highId": 223424,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"living-hide": {
-			"lowId": 223451,
-			"highId": 223452,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"bauble": {
-			"lowId": 223434,
-			"highId": 223435,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"armor": {
-			"lowId": 223083,
-			"highId": 223084,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"canister": { "lowId": 223445, "highId": 223446, "minQl": 1, "maxQl": 300 },
+		"novictum-hide": { "lowId": 223423, "highId": 223424, "minQl": 1, "maxQl": 300 },
+		"living-hide": { "lowId": 223451, "highId": 223452, "minQl": 1, "maxQl": 300 },
+		"bauble": { "lowId": 223434, "highId": 223435, "minQl": 1, "maxQl": 300 },
+		"armor": { "lowId": 223083, "highId": 223084, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "living-hide"
-			},
+			"result": { "item": "living-hide" },
 			"ways": [
 				{
-					"source": {
-						"item": "canister",
-						"consumed": true
-					},
-					"target": {
-						"item": "novictum-hide",
-						"consumed": true
-					},
+					"source": { "item": "canister", "consumed": true },
+					"target": { "item": "novictum-hide", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						}
+						{ "skillId": 160 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "armor"
-			},
+			"result": { "item": "armor" },
 			"ways": [
 				{
-					"source": {
-						"item": "bauble",
-						"consumed": true
-					},
-					"target": {
-						"item": "living-hide",
-						"consumed": true
-					}
+					"source": { "item": "bauble", "consumed": true },
+					"target": { "item": "living-hide", "consumed": true }
 				}
 			]
 		}

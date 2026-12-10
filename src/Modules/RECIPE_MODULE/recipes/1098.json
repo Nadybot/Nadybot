@@ -3,41 +3,19 @@
 	"name": "Perfectly Cut Notum Filled Gem Stone",
 	"partOf": 117,
 	"items": {
-		"cutter": {
-			"lowId": 151366,
-			"highId": 151366,
-			"ql": 10
-		},
-		"stone": {
-			"lowId": 282138,
-			"highId": 282138,
-			"ql": 150
-		},
-		"cut": {
-			"lowId": 282140,
-			"highId": 282140,
-			"ql": 150
-		}
+		"cutter": { "lowId": 151366, "highId": 151366, "ql": 10 },
+		"stone": { "lowId": 282138, "highId": 282138, "ql": 150 },
+		"cut": { "lowId": 282140, "highId": 282140, "ql": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "cut"
-			},
+			"result": { "item": "cut" },
 			"ways": [
 				{
-					"source": {
-						"item": "cutter",
-						"consumed": false
-					},
-					"target": {
-						"item": "stone",
-						"consumed": true
-					},
+					"source": { "item": "cutter", "consumed": false },
+					"target": { "item": "stone", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]

@@ -3,37 +3,17 @@
 	"name": "Twitch Pistol",
 	"partOf": 767,
 	"items": {
-		"base": {
-			"lowId": 274977,
-			"highId": 274977,
-			"ql": 300
-		},
-		"kit": {
-			"lowId": 274975,
-			"highId": 274975,
-			"ql": 250
-		},
-		"result": {
-			"lowId": 274979,
-			"highId": 274979,
-			"ql": 300
-		}
+		"base": { "lowId": 274977, "highId": 274977, "ql": 300 },
+		"kit": { "lowId": 274975, "highId": 274975, "ql": 250 },
+		"result": { "lowId": 274979, "highId": 274979, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "base",
-						"consumed": true
-					},
-					"target": {
-						"item": "kit",
-						"consumed": true
-					}
+					"source": { "item": "base", "consumed": true },
+					"target": { "item": "kit", "consumed": true }
 				}
 			]
 		}

@@ -2,75 +2,33 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Ancient Engineering Device",
 	"items": {
-		"crystal": {
-			"lowId": 267749,
-			"highId": 267749,
-			"ql": 250
-		},
-		"inactive": {
-			"lowId": 267748,
-			"highId": 267748,
-			"ql": 250
-		},
-		"activated": {
-			"lowId": 267750,
-			"highId": 267750,
-			"ql": 250
-		},
-		"memories": {
-			"lowId": 267714,
-			"highId": 267714,
-			"ql": 250
-		},
-		"device": {
-			"lowId": 267751,
-			"highId": 267751,
-			"ql": 250
-		}
+		"crystal": { "lowId": 267749, "highId": 267749, "ql": 250 },
+		"inactive": { "lowId": 267748, "highId": 267748, "ql": 250 },
+		"activated": { "lowId": 267750, "highId": 267750, "ql": 250 },
+		"memories": { "lowId": 267714, "highId": 267714, "ql": 250 },
+		"device": { "lowId": 267751, "highId": 267751, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "activated"
-			},
+			"result": { "item": "activated" },
 			"ways": [
 				{
-					"source": {
-						"item": "crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "inactive",
-						"consumed": true
-					},
+					"source": { "item": "crystal", "consumed": true },
+					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 1125
-						}
+						{ "skillId": 125, "value": 1125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "device"
-			},
+			"result": { "item": "device" },
 			"ways": [
 				{
-					"source": {
-						"item": "activated",
-						"consumed": true
-					},
-					"target": {
-						"item": "memories",
-						"consumed": true
-					},
+					"source": { "item": "activated", "consumed": true },
+					"target": { "item": "memories", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 1500
-						}
+						{ "skillId": 125, "value": 1500 }
 					]
 				}
 			]

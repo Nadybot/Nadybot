@@ -3,697 +3,122 @@
 	"name": "Alien Armor",
 	"notes": "<cmd>aiarmor</cmd> shows the tradeskill process for every alien armor, with the skills for the QL you want, e.g. <cmd>aiarmor strong 150</cmd>. A combined armor is made from two normal ones.<section title=\"Normal armor\"><ul><li><cmd label=\"Strong\">aiarmor strong</cmd></li><li><cmd label=\"Supple\">aiarmor supple</cmd></li><li><cmd label=\"Enduring\">aiarmor enduring</cmd></li><li><cmd label=\"Observant\">aiarmor observant</cmd></li><li><cmd label=\"Arithmetic\">aiarmor arithmetic</cmd></li><li><cmd label=\"Spiritual\">aiarmor spiritual</cmd></li></ul></section><section title=\"Combined armor\"><ul><li><cmd label=\"Combined Commando's\">aiarmor cc</cmd></li><li><cmd label=\"Combined Mercenary's\">aiarmor cm</cmd></li><li><cmd label=\"Combined Officer's\">aiarmor co</cmd></li><li><cmd label=\"Combined Paramedic's\">aiarmor cp</cmd></li><li><cmd label=\"Combined Scout's\">aiarmor cs</cmd></li><li><cmd label=\"Combined Sharpshooter's\">aiarmor css</cmd></li></ul></section>",
 	"items": {
-		"kyrozch-viralbots": {
-			"lowId": 247113,
-			"highId": 247114,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"kyrozch-atomic-re-structuralizing-tool": {
-			"lowId": 247099,
-			"highId": 247099,
-			"ql": 100
-		},
-		"nano-programming-interface": {
-			"lowId": 161699,
-			"highId": 161699,
-			"ql": 1
-		},
-		"memory-wiped-kyrozch-viralbots": {
-			"lowId": 247118,
-			"highId": 247119,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"formatted-kyrozch-viralbots": {
-			"lowId": 247120,
-			"highId": 247121,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-1": {
-			"lowId": 247102,
-			"highId": 247103,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-2": {
-			"lowId": 247104,
-			"highId": 247105,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-3": {
-			"lowId": 247697,
-			"highId": 247698,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-4": {
-			"lowId": 247699,
-			"highId": 247700,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-5": {
-			"lowId": 247701,
-			"highId": 247702,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-6": {
-			"lowId": 247703,
-			"highId": 247704,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-7": {
-			"lowId": 247705,
-			"highId": 247706,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-8": {
-			"lowId": 247707,
-			"highId": 247708,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-9": {
-			"lowId": 247709,
-			"highId": 247710,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-10": {
-			"lowId": 247711,
-			"highId": 247712,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-11": {
-			"lowId": 247713,
-			"highId": 247714,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-12": {
-			"lowId": 247715,
-			"highId": 247716,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-13": {
-			"lowId": 247717,
-			"highId": 247718,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-14": {
-			"lowId": 247719,
-			"highId": 247720,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-15": {
-			"lowId": 247764,
-			"highId": 254804,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"clump-16": {
-			"lowId": 288699,
-			"highId": 288700,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"pristine-kyrozch-bio-material": {
-			"lowId": 247106,
-			"highId": 247107,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"mutated-kyrozch-bio-material": {
-			"lowId": 247108,
-			"highId": 247109,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"uncle-bazzits-generic-nano-solvent": {
-			"lowId": 247110,
-			"highId": 247110,
-			"ql": 100
-		},
-		"generic-kyrozch-dna-soup": {
-			"lowId": 247111,
-			"highId": 247112,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"essential-human-dna": {
-			"lowId": 247123,
-			"highId": 247123,
-			"ql": 100
-		},
-		"dna-cocktail": {
-			"lowId": 247124,
-			"highId": 247125,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"basic-fashion-headwear": {
-			"lowId": 247157,
-			"highId": 247157,
-			"ql": 1
-		},
-		"formatted-viralbot-headwear": {
-			"lowId": 247170,
-			"highId": 247171,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"basic-fashion-vest": {
-			"lowId": 247163,
-			"highId": 247163,
-			"ql": 1
-		},
-		"formatted-viralbot-vest": {
-			"lowId": 247172,
-			"highId": 247173,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"basic-fashion-sleeve": {
-			"lowId": 247164,
-			"highId": 247164,
-			"ql": 1
-		},
-		"formatted-viralbot-sleeve": {
-			"lowId": 247174,
-			"highId": 247175,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"basic-fashion-legwear": {
-			"lowId": 247165,
-			"highId": 247165,
-			"ql": 1
-		},
-		"formatted-viralbot-legwear": {
-			"lowId": 247176,
-			"highId": 247177,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"basic-fashion-gloves": {
-			"lowId": 247166,
-			"highId": 247166,
-			"ql": 1
-		},
-		"formatted-viralbot-gloves": {
-			"lowId": 247178,
-			"highId": 247179,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"basic-fashion-footwear": {
-			"lowId": 247167,
-			"highId": 247167,
-			"ql": 1
-		},
-		"formatted-viralbot-footwear": {
-			"lowId": 247180,
-			"highId": 247181,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"strong-lead-viralbots": {
-			"lowId": 247138,
-			"highId": 247139,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"supple-lead-viralbots": {
-			"lowId": 247140,
-			"highId": 247141,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"enduring-lead-viralbots": {
-			"lowId": 247136,
-			"highId": 247137,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"observant-lead-viralbots": {
-			"lowId": 247142,
-			"highId": 247143,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"arithmetic-lead-viralbots": {
-			"lowId": 247144,
-			"highId": 247145,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"spiritual-lead-viralbots": {
-			"lowId": 247146,
-			"highId": 247147,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"strong-body-armor": {
-			"lowId": 246615,
-			"highId": 246616,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"strong-armor-headwear": {
-			"lowId": 246617,
-			"highId": 246618,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"strong-armor-sleeves": {
-			"lowId": 246613,
-			"highId": 246614,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"strong-armor-legwear": {
-			"lowId": 246609,
-			"highId": 246610,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"strong-armor-gloves": {
-			"lowId": 246611,
-			"highId": 246612,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"strong-armor-footwear": {
-			"lowId": 246607,
-			"highId": 246608,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"supple-body-armor": {
-			"lowId": 246621,
-			"highId": 246622,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"supple-armor-headwear": {
-			"lowId": 246619,
-			"highId": 246620,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"supple-armor-sleeves": {
-			"lowId": 246623,
-			"highId": 246624,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"supple-armor-legwear": {
-			"lowId": 246629,
-			"highId": 246630,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"supple-armor-gloves": {
-			"lowId": 246625,
-			"highId": 246626,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"supple-armor-footwear": {
-			"lowId": 246627,
-			"highId": 246628,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"enduring-body-armor": {
-			"lowId": 246579,
-			"highId": 246580,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"enduring-armor-headwear": {
-			"lowId": 246581,
-			"highId": 246582,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"enduring-armor-sleeves": {
-			"lowId": 246577,
-			"highId": 246578,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"enduring-armor-legwear": {
-			"lowId": 246573,
-			"highId": 246574,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"enduring-armor-gloves": {
-			"lowId": 246575,
-			"highId": 246576,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"enduring-armor-footwear": {
-			"lowId": 246571,
-			"highId": 246572,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"observant-body-armor": {
-			"lowId": 246591,
-			"highId": 246592,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"observant-armor-headwear": {
-			"lowId": 246593,
-			"highId": 246594,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"observant-armor-sleeves": {
-			"lowId": 246589,
-			"highId": 246590,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"observant-armor-legwear": {
-			"lowId": 246585,
-			"highId": 246586,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"observant-armor-gloves": {
-			"lowId": 246587,
-			"highId": 246588,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"observant-armor-footwear": {
-			"lowId": 246583,
-			"highId": 246584,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"arithmetic-body-armor": {
-			"lowId": 246559,
-			"highId": 246560,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"arithmetic-armor-headwear": {
-			"lowId": 246561,
-			"highId": 246562,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"arithmetic-armor-sleeves": {
-			"lowId": 246563,
-			"highId": 246564,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"arithmetic-armor-legwear": {
-			"lowId": 246567,
-			"highId": 246568,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"arithmetic-armor-gloves": {
-			"lowId": 246565,
-			"highId": 246566,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"arithmetic-armor-footwear": {
-			"lowId": 246569,
-			"highId": 246570,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"spiritual-body-armor": {
-			"lowId": 246599,
-			"highId": 246600,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"spiritual-armor-headwear": {
-			"lowId": 246597,
-			"highId": 246598,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"spiritual-armor-sleeves": {
-			"lowId": 246601,
-			"highId": 246602,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"spiritual-armor-legwear": {
-			"lowId": 246605,
-			"highId": 246606,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"spiritual-armor-gloves": {
-			"lowId": 246603,
-			"highId": 246604,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"spiritual-armor-footwear": {
-			"lowId": 246595,
-			"highId": 246596,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-commandos-jacket": {
-			"lowId": 246659,
-			"highId": 246660,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-commandos-headwear": {
-			"lowId": 246657,
-			"highId": 246658,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-commandos-sleeves": {
-			"lowId": 246661,
-			"highId": 246662,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-commandos-legwear": {
-			"lowId": 246665,
-			"highId": 246666,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-commandos-gloves": {
-			"lowId": 246663,
-			"highId": 246664,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-commandos-footwear": {
-			"lowId": 246667,
-			"highId": 246668,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-mercenarys-jacket": {
-			"lowId": 246637,
-			"highId": 246638,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-mercenarys-headwear": {
-			"lowId": 246635,
-			"highId": 246636,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-mercenarys-sleeves": {
-			"lowId": 246639,
-			"highId": 246640,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-mercenarys-legwear": {
-			"lowId": 246643,
-			"highId": 246644,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-mercenarys-gloves": {
-			"lowId": 246641,
-			"highId": 246642,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-mercenarys-footwear": {
-			"lowId": 246645,
-			"highId": 246646,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-officers-jacket": {
-			"lowId": 246671,
-			"highId": 246672,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-officers-headwear": {
-			"lowId": 246669,
-			"highId": 246670,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-officers-sleeves": {
-			"lowId": 246673,
-			"highId": 246674,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-officers-legwear": {
-			"lowId": 246677,
-			"highId": 246678,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-officers-gloves": {
-			"lowId": 246675,
-			"highId": 246676,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-officers-footwear": {
-			"lowId": 246679,
-			"highId": 246680,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-paramedics-jacket": {
-			"lowId": 246647,
-			"highId": 246648,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-paramedics-headwear": {
-			"lowId": 246631,
-			"highId": 246632,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-paramedics-sleeves": {
-			"lowId": 246649,
-			"highId": 246650,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-paramedics-legwear": {
-			"lowId": 246653,
-			"highId": 246654,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-paramedics-gloves": {
-			"lowId": 246651,
-			"highId": 246652,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-paramedics-footwear": {
-			"lowId": 246655,
-			"highId": 246656,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-scouts-jacket": {
-			"lowId": 246683,
-			"highId": 246684,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-scouts-headwear": {
-			"lowId": 246681,
-			"highId": 246682,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-scouts-sleeves": {
-			"lowId": 246685,
-			"highId": 246686,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-scouts-legwear": {
-			"lowId": 246689,
-			"highId": 246690,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-scouts-gloves": {
-			"lowId": 246687,
-			"highId": 246688,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-scouts-footwear": {
-			"lowId": 246691,
-			"highId": 246692,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-sharpshooters-jacket": {
-			"lowId": 246695,
-			"highId": 246696,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-sharpshooters-headwear": {
-			"lowId": 246693,
-			"highId": 246694,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-sharpshooters-sleeves": {
-			"lowId": 246697,
-			"highId": 246698,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-sharpshooters-legwear": {
-			"lowId": 246701,
-			"highId": 246702,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-sharpshooters-gloves": {
-			"lowId": 246699,
-			"highId": 246700,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"combined-sharpshooters-footwear": {
-			"lowId": 246703,
-			"highId": 246704,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"kyrozch-viralbots": { "lowId": 247113, "highId": 247114, "minQl": 1, "maxQl": 300 },
+		"kyrozch-atomic-re-structuralizing-tool": { "lowId": 247099, "highId": 247099, "ql": 100 },
+		"nano-programming-interface": { "lowId": 161699, "highId": 161699, "ql": 1 },
+		"memory-wiped-kyrozch-viralbots": { "lowId": 247118, "highId": 247119, "minQl": 1, "maxQl": 300 },
+		"formatted-kyrozch-viralbots": { "lowId": 247120, "highId": 247121, "minQl": 1, "maxQl": 300 },
+		"clump-1": { "lowId": 247102, "highId": 247103, "minQl": 1, "maxQl": 300 },
+		"clump-2": { "lowId": 247104, "highId": 247105, "minQl": 1, "maxQl": 300 },
+		"clump-3": { "lowId": 247697, "highId": 247698, "minQl": 1, "maxQl": 300 },
+		"clump-4": { "lowId": 247699, "highId": 247700, "minQl": 1, "maxQl": 300 },
+		"clump-5": { "lowId": 247701, "highId": 247702, "minQl": 1, "maxQl": 300 },
+		"clump-6": { "lowId": 247703, "highId": 247704, "minQl": 1, "maxQl": 300 },
+		"clump-7": { "lowId": 247705, "highId": 247706, "minQl": 1, "maxQl": 300 },
+		"clump-8": { "lowId": 247707, "highId": 247708, "minQl": 1, "maxQl": 300 },
+		"clump-9": { "lowId": 247709, "highId": 247710, "minQl": 1, "maxQl": 300 },
+		"clump-10": { "lowId": 247711, "highId": 247712, "minQl": 1, "maxQl": 300 },
+		"clump-11": { "lowId": 247713, "highId": 247714, "minQl": 1, "maxQl": 300 },
+		"clump-12": { "lowId": 247715, "highId": 247716, "minQl": 1, "maxQl": 300 },
+		"clump-13": { "lowId": 247717, "highId": 247718, "minQl": 1, "maxQl": 300 },
+		"clump-14": { "lowId": 247719, "highId": 247720, "minQl": 1, "maxQl": 300 },
+		"clump-15": { "lowId": 247764, "highId": 254804, "minQl": 1, "maxQl": 300 },
+		"clump-16": { "lowId": 288699, "highId": 288700, "minQl": 1, "maxQl": 300 },
+		"pristine-kyrozch-bio-material": { "lowId": 247106, "highId": 247107, "minQl": 1, "maxQl": 300 },
+		"mutated-kyrozch-bio-material": { "lowId": 247108, "highId": 247109, "minQl": 1, "maxQl": 300 },
+		"uncle-bazzits-generic-nano-solvent": { "lowId": 247110, "highId": 247110, "ql": 100 },
+		"generic-kyrozch-dna-soup": { "lowId": 247111, "highId": 247112, "minQl": 1, "maxQl": 300 },
+		"essential-human-dna": { "lowId": 247123, "highId": 247123, "ql": 100 },
+		"dna-cocktail": { "lowId": 247124, "highId": 247125, "minQl": 1, "maxQl": 300 },
+		"basic-fashion-headwear": { "lowId": 247157, "highId": 247157, "ql": 1 },
+		"formatted-viralbot-headwear": { "lowId": 247170, "highId": 247171, "minQl": 1, "maxQl": 300 },
+		"basic-fashion-vest": { "lowId": 247163, "highId": 247163, "ql": 1 },
+		"formatted-viralbot-vest": { "lowId": 247172, "highId": 247173, "minQl": 1, "maxQl": 300 },
+		"basic-fashion-sleeve": { "lowId": 247164, "highId": 247164, "ql": 1 },
+		"formatted-viralbot-sleeve": { "lowId": 247174, "highId": 247175, "minQl": 1, "maxQl": 300 },
+		"basic-fashion-legwear": { "lowId": 247165, "highId": 247165, "ql": 1 },
+		"formatted-viralbot-legwear": { "lowId": 247176, "highId": 247177, "minQl": 1, "maxQl": 300 },
+		"basic-fashion-gloves": { "lowId": 247166, "highId": 247166, "ql": 1 },
+		"formatted-viralbot-gloves": { "lowId": 247178, "highId": 247179, "minQl": 1, "maxQl": 300 },
+		"basic-fashion-footwear": { "lowId": 247167, "highId": 247167, "ql": 1 },
+		"formatted-viralbot-footwear": { "lowId": 247180, "highId": 247181, "minQl": 1, "maxQl": 300 },
+		"strong-lead-viralbots": { "lowId": 247138, "highId": 247139, "minQl": 1, "maxQl": 300 },
+		"supple-lead-viralbots": { "lowId": 247140, "highId": 247141, "minQl": 1, "maxQl": 300 },
+		"enduring-lead-viralbots": { "lowId": 247136, "highId": 247137, "minQl": 1, "maxQl": 300 },
+		"observant-lead-viralbots": { "lowId": 247142, "highId": 247143, "minQl": 1, "maxQl": 300 },
+		"arithmetic-lead-viralbots": { "lowId": 247144, "highId": 247145, "minQl": 1, "maxQl": 300 },
+		"spiritual-lead-viralbots": { "lowId": 247146, "highId": 247147, "minQl": 1, "maxQl": 300 },
+		"strong-body-armor": { "lowId": 246615, "highId": 246616, "minQl": 1, "maxQl": 300 },
+		"strong-armor-headwear": { "lowId": 246617, "highId": 246618, "minQl": 1, "maxQl": 300 },
+		"strong-armor-sleeves": { "lowId": 246613, "highId": 246614, "minQl": 1, "maxQl": 300 },
+		"strong-armor-legwear": { "lowId": 246609, "highId": 246610, "minQl": 1, "maxQl": 300 },
+		"strong-armor-gloves": { "lowId": 246611, "highId": 246612, "minQl": 1, "maxQl": 300 },
+		"strong-armor-footwear": { "lowId": 246607, "highId": 246608, "minQl": 1, "maxQl": 300 },
+		"supple-body-armor": { "lowId": 246621, "highId": 246622, "minQl": 1, "maxQl": 300 },
+		"supple-armor-headwear": { "lowId": 246619, "highId": 246620, "minQl": 1, "maxQl": 300 },
+		"supple-armor-sleeves": { "lowId": 246623, "highId": 246624, "minQl": 1, "maxQl": 300 },
+		"supple-armor-legwear": { "lowId": 246629, "highId": 246630, "minQl": 1, "maxQl": 300 },
+		"supple-armor-gloves": { "lowId": 246625, "highId": 246626, "minQl": 1, "maxQl": 300 },
+		"supple-armor-footwear": { "lowId": 246627, "highId": 246628, "minQl": 1, "maxQl": 300 },
+		"enduring-body-armor": { "lowId": 246579, "highId": 246580, "minQl": 1, "maxQl": 300 },
+		"enduring-armor-headwear": { "lowId": 246581, "highId": 246582, "minQl": 1, "maxQl": 300 },
+		"enduring-armor-sleeves": { "lowId": 246577, "highId": 246578, "minQl": 1, "maxQl": 300 },
+		"enduring-armor-legwear": { "lowId": 246573, "highId": 246574, "minQl": 1, "maxQl": 300 },
+		"enduring-armor-gloves": { "lowId": 246575, "highId": 246576, "minQl": 1, "maxQl": 300 },
+		"enduring-armor-footwear": { "lowId": 246571, "highId": 246572, "minQl": 1, "maxQl": 300 },
+		"observant-body-armor": { "lowId": 246591, "highId": 246592, "minQl": 1, "maxQl": 300 },
+		"observant-armor-headwear": { "lowId": 246593, "highId": 246594, "minQl": 1, "maxQl": 300 },
+		"observant-armor-sleeves": { "lowId": 246589, "highId": 246590, "minQl": 1, "maxQl": 300 },
+		"observant-armor-legwear": { "lowId": 246585, "highId": 246586, "minQl": 1, "maxQl": 300 },
+		"observant-armor-gloves": { "lowId": 246587, "highId": 246588, "minQl": 1, "maxQl": 300 },
+		"observant-armor-footwear": { "lowId": 246583, "highId": 246584, "minQl": 1, "maxQl": 300 },
+		"arithmetic-body-armor": { "lowId": 246559, "highId": 246560, "minQl": 1, "maxQl": 300 },
+		"arithmetic-armor-headwear": { "lowId": 246561, "highId": 246562, "minQl": 1, "maxQl": 300 },
+		"arithmetic-armor-sleeves": { "lowId": 246563, "highId": 246564, "minQl": 1, "maxQl": 300 },
+		"arithmetic-armor-legwear": { "lowId": 246567, "highId": 246568, "minQl": 1, "maxQl": 300 },
+		"arithmetic-armor-gloves": { "lowId": 246565, "highId": 246566, "minQl": 1, "maxQl": 300 },
+		"arithmetic-armor-footwear": { "lowId": 246569, "highId": 246570, "minQl": 1, "maxQl": 300 },
+		"spiritual-body-armor": { "lowId": 246599, "highId": 246600, "minQl": 1, "maxQl": 300 },
+		"spiritual-armor-headwear": { "lowId": 246597, "highId": 246598, "minQl": 1, "maxQl": 300 },
+		"spiritual-armor-sleeves": { "lowId": 246601, "highId": 246602, "minQl": 1, "maxQl": 300 },
+		"spiritual-armor-legwear": { "lowId": 246605, "highId": 246606, "minQl": 1, "maxQl": 300 },
+		"spiritual-armor-gloves": { "lowId": 246603, "highId": 246604, "minQl": 1, "maxQl": 300 },
+		"spiritual-armor-footwear": { "lowId": 246595, "highId": 246596, "minQl": 1, "maxQl": 300 },
+		"combined-commandos-jacket": { "lowId": 246659, "highId": 246660, "minQl": 1, "maxQl": 300 },
+		"combined-commandos-headwear": { "lowId": 246657, "highId": 246658, "minQl": 1, "maxQl": 300 },
+		"combined-commandos-sleeves": { "lowId": 246661, "highId": 246662, "minQl": 1, "maxQl": 300 },
+		"combined-commandos-legwear": { "lowId": 246665, "highId": 246666, "minQl": 1, "maxQl": 300 },
+		"combined-commandos-gloves": { "lowId": 246663, "highId": 246664, "minQl": 1, "maxQl": 300 },
+		"combined-commandos-footwear": { "lowId": 246667, "highId": 246668, "minQl": 1, "maxQl": 300 },
+		"combined-mercenarys-jacket": { "lowId": 246637, "highId": 246638, "minQl": 1, "maxQl": 300 },
+		"combined-mercenarys-headwear": { "lowId": 246635, "highId": 246636, "minQl": 1, "maxQl": 300 },
+		"combined-mercenarys-sleeves": { "lowId": 246639, "highId": 246640, "minQl": 1, "maxQl": 300 },
+		"combined-mercenarys-legwear": { "lowId": 246643, "highId": 246644, "minQl": 1, "maxQl": 300 },
+		"combined-mercenarys-gloves": { "lowId": 246641, "highId": 246642, "minQl": 1, "maxQl": 300 },
+		"combined-mercenarys-footwear": { "lowId": 246645, "highId": 246646, "minQl": 1, "maxQl": 300 },
+		"combined-officers-jacket": { "lowId": 246671, "highId": 246672, "minQl": 1, "maxQl": 300 },
+		"combined-officers-headwear": { "lowId": 246669, "highId": 246670, "minQl": 1, "maxQl": 300 },
+		"combined-officers-sleeves": { "lowId": 246673, "highId": 246674, "minQl": 1, "maxQl": 300 },
+		"combined-officers-legwear": { "lowId": 246677, "highId": 246678, "minQl": 1, "maxQl": 300 },
+		"combined-officers-gloves": { "lowId": 246675, "highId": 246676, "minQl": 1, "maxQl": 300 },
+		"combined-officers-footwear": { "lowId": 246679, "highId": 246680, "minQl": 1, "maxQl": 300 },
+		"combined-paramedics-jacket": { "lowId": 246647, "highId": 246648, "minQl": 1, "maxQl": 300 },
+		"combined-paramedics-headwear": { "lowId": 246631, "highId": 246632, "minQl": 1, "maxQl": 300 },
+		"combined-paramedics-sleeves": { "lowId": 246649, "highId": 246650, "minQl": 1, "maxQl": 300 },
+		"combined-paramedics-legwear": { "lowId": 246653, "highId": 246654, "minQl": 1, "maxQl": 300 },
+		"combined-paramedics-gloves": { "lowId": 246651, "highId": 246652, "minQl": 1, "maxQl": 300 },
+		"combined-paramedics-footwear": { "lowId": 246655, "highId": 246656, "minQl": 1, "maxQl": 300 },
+		"combined-scouts-jacket": { "lowId": 246683, "highId": 246684, "minQl": 1, "maxQl": 300 },
+		"combined-scouts-headwear": { "lowId": 246681, "highId": 246682, "minQl": 1, "maxQl": 300 },
+		"combined-scouts-sleeves": { "lowId": 246685, "highId": 246686, "minQl": 1, "maxQl": 300 },
+		"combined-scouts-legwear": { "lowId": 246689, "highId": 246690, "minQl": 1, "maxQl": 300 },
+		"combined-scouts-gloves": { "lowId": 246687, "highId": 246688, "minQl": 1, "maxQl": 300 },
+		"combined-scouts-footwear": { "lowId": 246691, "highId": 246692, "minQl": 1, "maxQl": 300 },
+		"combined-sharpshooters-jacket": { "lowId": 246695, "highId": 246696, "minQl": 1, "maxQl": 300 },
+		"combined-sharpshooters-headwear": { "lowId": 246693, "highId": 246694, "minQl": 1, "maxQl": 300 },
+		"combined-sharpshooters-sleeves": { "lowId": 246697, "highId": 246698, "minQl": 1, "maxQl": 300 },
+		"combined-sharpshooters-legwear": { "lowId": 246701, "highId": 246702, "minQl": 1, "maxQl": 300 },
+		"combined-sharpshooters-gloves": { "lowId": 246699, "highId": 246700, "minQl": 1, "maxQl": 300 },
+		"combined-sharpshooters-footwear": { "lowId": 246703, "highId": 246704, "minQl": 1, "maxQl": 300 }
 	}
 }

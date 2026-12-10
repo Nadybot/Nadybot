@@ -2,38 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Stalker Helmet",
 	"items": {
-		"mastercomm": {
-			"lowId": 156024,
-			"highId": 156025,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"carapace": {
-			"lowId": 247817,
-			"highId": 247817,
-			"ql": 100
-		},
-		"helmet": {
-			"lowId": 247803,
-			"highId": 247803,
-			"ql": 100
-		}
+		"mastercomm": { "lowId": 156024, "highId": 156025, "minQl": 1, "maxQl": 200 },
+		"carapace": { "lowId": 247817, "highId": 247817, "ql": 100 },
+		"helmet": { "lowId": 247803, "highId": 247803, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "helmet"
-			},
+			"result": { "item": "helmet" },
 			"ways": [
 				{
-					"source": {
-						"item": "mastercomm",
-						"consumed": true
-					},
-					"target": {
-						"item": "carapace",
-						"consumed": true
-					}
+					"source": { "item": "mastercomm", "consumed": true },
+					"target": { "item": "carapace", "consumed": true }
 				}
 			]
 		}

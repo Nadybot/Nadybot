@@ -2,64 +2,28 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Personal Lock Pick",
 	"items": {
-		"extractor": {
-			"lowId": 156339,
-			"highId": 156339,
-			"ql": 1
-		},
-		"camera": {
-			"lowId": 156054,
-			"highId": 156054,
-			"ql": 1
-		},
-		"id-data": {
-			"lowId": 156340,
-			"highId": 156340,
-			"ql": 1
-		},
-		"lock-pick": {
-			"lowId": 95577,
-			"highId": 95577,
-			"ql": 1
-		},
-		"personal": {
-			"lowId": 156639,
-			"highId": 156639,
-			"ql": 1
-		}
+		"extractor": { "lowId": 156339, "highId": 156339, "ql": 1 },
+		"camera": { "lowId": 156054, "highId": 156054, "ql": 1 },
+		"id-data": { "lowId": 156340, "highId": 156340, "ql": 1 },
+		"lock-pick": { "lowId": 95577, "highId": 95577, "ql": 1 },
+		"personal": { "lowId": 156639, "highId": 156639, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "id-data"
-			},
+			"result": { "item": "id-data" },
 			"ways": [
 				{
-					"source": {
-						"item": "extractor",
-						"consumed": true
-					},
-					"target": {
-						"item": "camera",
-						"consumed": true
-					}
+					"source": { "item": "extractor", "consumed": true },
+					"target": { "item": "camera", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "personal"
-			},
+			"result": { "item": "personal" },
 			"ways": [
 				{
-					"source": {
-						"item": "id-data",
-						"consumed": true
-					},
-					"target": {
-						"item": "lock-pick",
-						"consumed": true
-					}
+					"source": { "item": "id-data", "consumed": true },
+					"target": { "item": "lock-pick", "consumed": true }
 				}
 			]
 		}

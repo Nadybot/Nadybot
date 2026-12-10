@@ -1,0 +1,123 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Jobe-Made Bladestaff",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137221, "highId": 137222, "ql": 200 },
+		"4x-layer-carbon-notum-alloy-blade": { "lowId": 142918, "highId": 142919, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 143068, "highId": 143069, "ql": 200 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 143152, "highId": 143153, "ql": 200 },
+		"notum-enriched-nano-paste-4x-layer": { "lowId": 137307, "highId": 137308, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 143154, "highId": 143155, "ql": 200 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 143156, "highId": 143157, "ql": 200 },
+		"medium-handle": { "lowId": 142886, "highId": 142887, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 143158, "highId": 143159, "ql": 200 },
+		"8x-layer-carbon-notum-alloy-blade": { "lowId": 142920, "highId": 142921, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 143160, "highId": 143161, "ql": 200 },
+		"2h-edged-cluster-shiny": { "lowId": 101355, "highId": 101356, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 143162, "highId": 143163, "ql": 200 },
+		"optimized-co-weapon-interface": { "lowId": 142930, "highId": 142931, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121628, "highId": 121628, "minQl": 200, "maxQl": 200 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "4x-layer-carbon-notum-alloy-blade", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-4x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "medium-handle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.68, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "8x-layer-carbon-notum-alloy-blade", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "2h-edged-cluster-shiny", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "optimized-co-weapon-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 161, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"143164\" ql=\"1\">Jobe-Made Bladestaff Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

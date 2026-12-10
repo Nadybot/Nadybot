@@ -2,37 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Dawn of the Xan",
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"xan": {
-			"lowId": 280729,
-			"highId": 280729,
-			"ql": 300
-		},
-		"sword-of-dawn": {
-			"lowId": 246244,
-			"highId": 246244,
-			"ql": 200
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"xan": { "lowId": 280729, "highId": 280729, "ql": 300 },
+		"sword-of-dawn": { "lowId": 246244, "highId": 246244, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "xan"
-			},
+			"result": { "item": "xan" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "sword-of-dawn",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "sword-of-dawn", "consumed": true }
 				}
 			]
 		}

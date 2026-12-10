@@ -3,37 +3,17 @@
 	"name": "Unhallowed Carapace of the Infernal Tyrant (Body)",
 	"partOf": 121,
 	"items": {
-		"bloodseal": {
-			"lowId": 206196,
-			"highId": 206196,
-			"ql": 1
-		},
-		"carapace": {
-			"lowId": 205957,
-			"highId": 205957,
-			"ql": 1
-		},
-		"unhallowed": {
-			"lowId": 205963,
-			"highId": 205963,
-			"ql": 1
-		}
+		"bloodseal": { "lowId": 206196, "highId": 206196, "ql": 1 },
+		"carapace": { "lowId": 205957, "highId": 205957, "ql": 1 },
+		"unhallowed": { "lowId": 205963, "highId": 205963, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "unhallowed"
-			},
+			"result": { "item": "unhallowed" },
 			"ways": [
 				{
-					"source": {
-						"item": "bloodseal",
-						"consumed": true
-					},
-					"target": {
-						"item": "carapace",
-						"consumed": true
-					}
+					"source": { "item": "bloodseal", "consumed": true },
+					"target": { "item": "carapace", "consumed": true }
 				}
 			]
 		}

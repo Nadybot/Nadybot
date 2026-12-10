@@ -1,0 +1,95 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Loose Notum Spear",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137227, "highId": 137228, "minQl": 41, "maxQl": 60 },
+		"medium-handle": { "lowId": 142886, "highId": 142887, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 143341, "highId": 143342, "minQl": 41, "maxQl": 60 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 143365, "highId": 143366, "minQl": 41, "maxQl": 60 },
+		"optimized-co-weapon-interface": { "lowId": 142930, "highId": 142931, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 143367, "highId": 143368, "minQl": 41, "maxQl": 60 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 143768, "highId": 143769, "minQl": 41, "maxQl": 60 },
+		"notum-enriched-nano-paste-4x-layer": { "lowId": 137307, "highId": 137308, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 143770, "highId": 143771, "minQl": 41, "maxQl": 60 },
+		"energy-impact-super-conductor": { "lowId": 142906, "highId": 142907, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 123004, "highId": 123005, "minQl": 41, "maxQl": 60 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "medium-handle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.67, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "optimized-co-weapon-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 161, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-4x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-impact-super-conductor", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"143772\" ql=\"1\">Loose Notum Spear Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

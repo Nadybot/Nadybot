@@ -3,65 +3,29 @@
 	"name": "Techno Wizard's Signet of The Apocalypse",
 	"partOf": 697,
 	"items": {
-		"cutter": {
-			"lowId": 151366,
-			"highId": 151366,
-			"ql": 10
-		},
-		"gem": {
-			"lowId": 281219,
-			"highId": 281219,
-			"ql": 1
-		},
-		"cut": {
-			"lowId": 281235,
-			"highId": 281235,
-			"ql": 1
-		},
-		"ring": {
-			"lowId": 281267,
-			"highId": 281267,
-			"ql": 1
-		},
-		"signet": {
-			"lowId": 281205,
-			"highId": 281205,
-			"ql": 1
-		}
+		"cutter": { "lowId": 151366, "highId": 151366, "ql": 10 },
+		"gem": { "lowId": 281219, "highId": 281219, "ql": 1 },
+		"cut": { "lowId": 281235, "highId": 281235, "ql": 1 },
+		"ring": { "lowId": 281267, "highId": 281267, "ql": 1 },
+		"signet": { "lowId": 281205, "highId": 281205, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "cut"
-			},
+			"result": { "item": "cut" },
 			"ways": [
 				{
-					"source": {
-						"item": "cutter",
-						"consumed": false
-					},
-					"target": {
-						"item": "gem",
-						"consumed": true
-					},
+					"source": { "item": "cutter", "consumed": false },
+					"target": { "item": "gem", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "signet"
-			},
+			"result": { "item": "signet" },
 			"ways": [
 				{
-					"source": {
-						"item": "cut",
-						"consumed": true
-					},
-					"target": {
-						"item": "ring",
-						"consumed": true
-					},
+					"source": { "item": "cut", "consumed": true },
+					"target": { "item": "ring", "consumed": true },
 					"skills": []
 				}
 			]

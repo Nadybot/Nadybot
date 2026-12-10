@@ -3,177 +3,75 @@
 	"name": "Gold Filigree Ring set with a Perfectly Cut Gem",
 	"partOf": 62,
 	"items": {
-		"reclaimer": {
-			"lowId": 150929,
-			"highId": 150929,
-			"ql": 10
-		},
-		"engagement-ring": {
-			"lowId": 136602,
-			"highId": 136603,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"ingot": {
-			"lowId": 151370,
-			"highId": 151369,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"furnace": {
-			"lowId": 150930,
-			"highId": 150930,
-			"ql": 10
-		},
-		"liquid": {
-			"lowId": 151371,
-			"highId": 151372,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"wire-machine": {
-			"lowId": 150916,
-			"highId": 150917,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"wire": {
-			"lowId": 151378,
-			"highId": 151368,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"template": {
-			"lowId": 151365,
-			"highId": 151365,
-			"ql": 10
-		},
-		"ring": {
-			"lowId": 151376,
-			"highId": 151375,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"gem": {
-			"lowId": 151554,
-			"highId": 151552,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"crimped": {
-			"lowId": 151548,
-			"highId": 151541,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"reclaimer": { "lowId": 150929, "highId": 150929, "ql": 10 },
+		"engagement-ring": { "lowId": 136602, "highId": 136603, "minQl": 1, "maxQl": 200 },
+		"ingot": { "lowId": 151370, "highId": 151369, "minQl": 1, "maxQl": 250 },
+		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
+		"liquid": { "lowId": 151371, "highId": 151372, "minQl": 1, "maxQl": 250 },
+		"wire-machine": { "lowId": 150916, "highId": 150917, "minQl": 1, "maxQl": 200 },
+		"wire": { "lowId": 151378, "highId": 151368, "minQl": 1, "maxQl": 250 },
+		"template": { "lowId": 151365, "highId": 151365, "ql": 10 },
+		"ring": { "lowId": 151376, "highId": 151375, "minQl": 1, "maxQl": 250 },
+		"gem": { "lowId": 151554, "highId": 151552, "minQl": 1, "maxQl": 200 },
+		"crimped": { "lowId": 151548, "highId": 151541, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "ingot"
-			},
+			"result": { "item": "ingot" },
 			"ways": [
 				{
-					"source": {
-						"item": "reclaimer",
-						"consumed": false
-					},
-					"target": {
-						"item": "engagement-ring",
-						"consumed": true
-					},
+					"source": { "item": "reclaimer", "consumed": false },
+					"target": { "item": "engagement-ring", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "liquid"
-			},
+			"result": { "item": "liquid" },
 			"ways": [
 				{
-					"source": {
-						"item": "furnace",
-						"consumed": false
-					},
-					"target": {
-						"item": "ingot",
-						"consumed": true
-					},
+					"source": { "item": "furnace", "consumed": false },
+					"target": { "item": "ingot", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "wire"
-			},
+			"result": { "item": "wire" },
 			"ways": [
 				{
-					"source": {
-						"item": "wire-machine",
-						"consumed": false
-					},
-					"target": {
-						"item": "liquid",
-						"consumed": true
-					},
+					"source": { "item": "wire-machine", "consumed": false },
+					"target": { "item": "liquid", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ring"
-			},
+			"result": { "item": "ring" },
 			"ways": [
 				{
-					"source": {
-						"item": "template",
-						"consumed": false
-					},
-					"target": {
-						"item": "wire",
-						"consumed": true
-					},
+					"source": { "item": "template", "consumed": false },
+					"target": { "item": "wire", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "crimped"
-			},
+			"result": { "item": "crimped" },
 			"ways": [
 				{
-					"source": {
-						"item": "gem",
-						"consumed": true
-					},
-					"target": {
-						"item": "ring",
-						"consumed": true
-					},
+					"source": { "item": "gem", "consumed": true },
+					"target": { "item": "ring", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			],

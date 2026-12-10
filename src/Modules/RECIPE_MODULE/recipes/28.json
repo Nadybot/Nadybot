@@ -2,23 +2,9 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Building Alien Invasion Houses",
 	"items": {
-		"blueprint": {
-			"lowId": 247768,
-			"highId": 247768,
-			"ql": 100
-		},
-		"structure": {
-			"lowId": 247772,
-			"highId": 254807,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"superior-structure": {
-			"lowId": 254828,
-			"highId": 254829,
-			"minQl": 201,
-			"maxQl": 300
-		}
+		"blueprint": { "lowId": 247768, "highId": 247768, "ql": 100 },
+		"structure": { "lowId": 247772, "highId": 254807, "minQl": 1, "maxQl": 300 },
+		"superior-structure": { "lowId": 254828, "highId": 254829, "minQl": 201, "maxQl": 300 }
 	},
 	"notes": "See the Player City Building Guide: <cmd>recipe 695</cmd>."
 }

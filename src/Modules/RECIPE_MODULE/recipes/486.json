@@ -1,0 +1,163 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Second-Hand Supernova Mk VI",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137209, "highId": 137210, "minQl": 61, "maxQl": 80 },
+		"runtime-critical-area-analyzer": { "lowId": 137299, "highId": 137300, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 141024, "highId": 141025, "minQl": 61, "maxQl": 80 },
+		"auto-targeting-c-iir-5-powermolder": { "lowId": 137293, "highId": 137294, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 141026, "highId": 141027, "minQl": 61, "maxQl": 80 },
+		"energy-pack-interface": { "lowId": 137257, "highId": 137258, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 141028, "highId": 141029, "minQl": 61, "maxQl": 80 },
+		"energy-conduction-rack": { "lowId": 137243, "highId": 137244, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 141030, "highId": 141031, "minQl": 61, "maxQl": 80 },
+		"ultra-long-composite-barrel": { "lowId": 137239, "highId": 137240, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 141032, "highId": 141033, "minQl": 61, "maxQl": 80 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 141034, "highId": 141035, "minQl": 61, "maxQl": 80 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 141036, "highId": 141037, "minQl": 61, "maxQl": 80 },
+		"auto-targeting-computer-iir-4-ultra": { "lowId": 137291, "highId": 137292, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 141038, "highId": 141039, "minQl": 61, "maxQl": 80 },
+		"step10": { "lowId": 141040, "highId": 141041, "minQl": 61, "maxQl": 80 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step11": { "lowId": 141042, "highId": 141043, "minQl": 61, "maxQl": 80 },
+		"weapon": { "lowId": 122583, "highId": 122584, "minQl": 61, "maxQl": 80 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "runtime-critical-area-analyzer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "auto-targeting-c-iir-5-powermolder", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-pack-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-conduction-rack", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "ultra-long-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "auto-targeting-computer-iir-4-ultra", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step11", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step11", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"141044\" ql=\"1\">Second-Hand Supernova Mk VI Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

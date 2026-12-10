@@ -3,164 +3,70 @@
 	"name": "Stellar Shade Nanodeck",
 	"partOf": 693,
 	"items": {
-		"sealed": {
-			"lowId": 302080,
-			"highId": 302080,
-			"ql": 1
-		},
-		"mixture": {
-			"lowId": 281095,
-			"highId": 281095,
-			"ql": 1
-		},
-		"kenneth": {
-			"lowId": 255555,
-			"highId": 255555,
-			"ql": 200
-		},
-		"grostad": {
-			"lowId": 281094,
-			"highId": 281094,
-			"ql": 1
-		},
-		"cloth": {
-			"lowId": 281098,
-			"highId": 281098,
-			"ql": 1
-		},
-		"polishing": {
-			"lowId": 281099,
-			"highId": 281099,
-			"ql": 1
-		},
-		"activation": {
-			"lowId": 280785,
-			"highId": 281157,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"star": {
-			"lowId": 244703,
-			"highId": 244703,
-			"ql": 250
-		},
-		"stellar": {
-			"lowId": 281058,
-			"highId": 281058,
-			"ql": 250
-		},
-		"deck": {
-			"lowId": 270767,
-			"highId": 270767,
-			"ql": 1
-		},
-		"activated": {
-			"lowId": 280767,
-			"highId": 280767,
-			"ql": 1
-		},
-		"stellar-deck": {
-			"lowId": 280781,
-			"highId": 280781,
-			"ql": 1
-		}
+		"sealed": { "lowId": 302080, "highId": 302080, "ql": 1 },
+		"mixture": { "lowId": 281095, "highId": 281095, "ql": 1 },
+		"kenneth": { "lowId": 255555, "highId": 255555, "ql": 200 },
+		"grostad": { "lowId": 281094, "highId": 281094, "ql": 1 },
+		"cloth": { "lowId": 281098, "highId": 281098, "ql": 1 },
+		"polishing": { "lowId": 281099, "highId": 281099, "ql": 1 },
+		"activation": { "lowId": 280785, "highId": 281157, "minQl": 1, "maxQl": 300 },
+		"star": { "lowId": 244703, "highId": 244703, "ql": 250 },
+		"stellar": { "lowId": 281058, "highId": 281058, "ql": 250 },
+		"deck": { "lowId": 270767, "highId": 270767, "ql": 1 },
+		"activated": { "lowId": 280767, "highId": 280767, "ql": 1 },
+		"stellar-deck": { "lowId": 280781, "highId": 280781, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "deck"
-			},
+			"result": { "item": "deck" },
 			"ways": [
 				{
-					"use": {
-						"item": "sealed",
-						"consumed": true
-					}
+					"use": { "item": "sealed", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "grostad"
-			},
+			"result": { "item": "grostad" },
 			"ways": [
 				{
-					"source": {
-						"item": "mixture",
-						"consumed": true
-					},
-					"target": {
-						"item": "kenneth",
-						"consumed": true
-					}
+					"source": { "item": "mixture", "consumed": true },
+					"target": { "item": "kenneth", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "polishing"
-			},
+			"result": { "item": "polishing" },
 			"ways": [
 				{
-					"source": {
-						"item": "grostad",
-						"consumed": true
-					},
-					"target": {
-						"item": "cloth",
-						"consumed": true
-					}
+					"source": { "item": "grostad", "consumed": true },
+					"target": { "item": "cloth", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stellar"
-			},
+			"result": { "item": "stellar" },
 			"ways": [
 				{
-					"source": {
-						"item": "polishing",
-						"consumed": true
-					},
-					"target": {
-						"item": "star",
-						"consumed": true
-					}
+					"source": { "item": "polishing", "consumed": true },
+					"target": { "item": "star", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "activated"
-			},
+			"result": { "item": "activated" },
 			"ways": [
 				{
-					"source": {
-						"item": "activation",
-						"consumed": true
-					},
-					"target": {
-						"item": "deck",
-						"consumed": true
-					}
+					"source": { "item": "activation", "consumed": true },
+					"target": { "item": "deck", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stellar-deck"
-			},
+			"result": { "item": "stellar-deck" },
 			"ways": [
 				{
-					"source": {
-						"item": "stellar",
-						"consumed": true
-					},
-					"target": {
-						"item": "activated",
-						"consumed": true
-					}
+					"source": { "item": "stellar", "consumed": true },
+					"target": { "item": "activated", "consumed": true }
 				}
 			]
 		}

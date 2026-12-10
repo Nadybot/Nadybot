@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Martial Artist Gloves",
 	"partOf": 1174,
 	"items": {
-		"bio": {
-			"lowId": 265329,
-			"highId": 265330,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264329,
-			"highId": 264330,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264327,
-			"highId": 264328,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264325,
-			"highId": 264326,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265329, "highId": 265330, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264329, "highId": 264330, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264327, "highId": 264328, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264325, "highId": 264326, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

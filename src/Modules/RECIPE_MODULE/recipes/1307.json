@@ -3,39 +3,17 @@
 	"name": "Odum's Combined Paramedic's Headwear",
 	"partOf": 728,
 	"items": {
-		"upgrade": {
-			"lowId": 257960,
-			"highId": 257960,
-			"ql": 250
-		},
-		"headwear": {
-			"lowId": 246631,
-			"highId": 246632,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"result": {
-			"lowId": 257377,
-			"highId": 257377,
-			"ql": 300
-		}
+		"upgrade": { "lowId": 257960, "highId": 257960, "ql": 250 },
+		"headwear": { "lowId": 246631, "highId": 246632, "minQl": 1, "maxQl": 300 },
+		"result": { "lowId": 257377, "highId": 257377, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade",
-						"consumed": true
-					},
-					"target": {
-						"item": "headwear",
-						"consumed": true,
-						"minQl": 250
-					}
+					"source": { "item": "upgrade", "consumed": true },
+					"target": { "item": "headwear", "consumed": true, "minQl": 250 }
 				}
 			]
 		}

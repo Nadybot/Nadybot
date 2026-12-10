@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Standard Weapons",
+	"notes": "Many standard weapons can be built from a weapon construction kit and parts. Every weapon has its own manual, sold in the Weapon Recipes shop of the General Stores; the kits and parts are sold in Weapon Construction and Weapon Components shops. Every part has to be at least 90% of the kit's QL."
+}

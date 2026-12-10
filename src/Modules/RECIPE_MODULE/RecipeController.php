@@ -32,6 +32,7 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
 	ItemSources,
 	MetaRecipeDefinition,
 	NpcRef,
+	QlResolver,
 	RecipeDefinition,
 	RecipeItemChecker,
 	RecipeParser,
@@ -103,6 +104,41 @@ class RecipeController extends ModuleInstance {
 			return;
 		}
 		$context->reply($this->createRecipeBlob($row));
+	}
+
+	/** Show a recipe for a QL of its result, with the QLs and skill values that follow */
+	#[NCA\HandlesCommand('recipe')]
+	public function recipeShowQlCommand(CmdContext $context, int $id, int $ql): void {
+		/** @var ?Recipe */
+		$row = $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
+
+		if ($row === null) {
+			$context->reply(B::format('Could not find recipe with id <strong>{id}</strong>.', id: $id));
+			return;
+		}
+		if ($row->format !== RecipeFileFormat::Json) {
+			$context->reply(B::format('Recipe <strong>{id}</strong> cannot be shown for a QL.', id: $id));
+			return;
+		}
+		$recipe = (new RecipeParser())->parseRecipe($row->recipe);
+		foreach ($recipe->itemRoles() as $alias => $role) {
+			$ref = $recipe->items[$alias];
+			if ($role !== RecipeItemRole::Result || !($ref instanceof ItemRef)) {
+				continue;
+			}
+			if ($ql < $ref->lowestQl() || $ql > $ref->highestQl()) {
+				$context->reply(B::format(
+					'{name} exists in QL <strong>{low}</strong>-<strong>{high}</strong>, not in QL <strong>{ql}</strong>.',
+					name: $row->name,
+					low: $ref->lowestQl(),
+					high: $ref->highestQl(),
+					ql: $ql,
+				));
+				return;
+			}
+		}
+		$qls = QlResolver::resolve($recipe, $ql);
+		$context->reply($this->renderer()->render($row->id, $recipe, $this->parentOf($row), $qls)->asDocument());
 	}
 
 	/** Search for a recipe */
@@ -301,7 +337,22 @@ class RecipeController extends ModuleInstance {
 			$this->markup->parse(...),
 			$this->findSources(...),
 			$this->markup->inlineAoXml(...),
+			$this->findMakers(...),
 		);
+	}
+
+	/**
+	 * The IDs of the recipes that make the item with this low ID as what they make
+	 *
+	 * @return list<int>
+	 */
+	private function findMakers(int $lowId): array {
+		return $this->db->table(RecipeItemIndex::getTable())
+			->where('item_id', $lowId)
+			->where('role', RecipeItemRole::Result->value)
+			->orderBy('recipe_id')
+			->pluckInts('recipe_id')
+			->toList();
 	}
 
 	/** Where to get the item with this low ID, null if the item sources do not say */
@@ -360,7 +411,8 @@ class RecipeController extends ModuleInstance {
 	 *
 	 * A text recipe whose file is broken is skipped and logged, as is a JSON
 	 * recipe that does not follow the format. A JSON recipe whose items are not
-	 * in the item database is stored with a warning.
+	 * in the item database is stored with a warning. Recipes whose file is
+	 * gone are removed.
 	 */
 	private function loadRecipes(): void {
 		$this->loadItemSources();
@@ -372,11 +424,13 @@ class RecipeController extends ModuleInstance {
 		}
 
 		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
+		$files = [];
 		foreach ($fileNames as $fileName) {
 			if (!count($args = Safe::pregMatch("/^(\d+)\.(txt|json)$/", $fileName))) {
 				continue;
 			}
 			$id = (int)$args[1];
+			$files[$id] = true;
 			if (isset($recipes[$id])) {
 				if (($this->fs->getModificationTime($this->path . $fileName)) === $recipes[$id]->date) {
 					continue;
@@ -400,6 +454,12 @@ class RecipeController extends ModuleInstance {
 				$this->db->insert($recipe);
 			}
 			$recipes[$id] = $recipe;
+		}
+		$removed = array_keys(array_diff_key($recipes, $files));
+		if (count($removed)) {
+			$this->db->table(Recipe::getTable())->whereIn('id', $removed)->delete();
+			$this->db->table(RecipeItemIndex::getTable())->whereIn('recipe_id', $removed)->delete();
+			$this->logger->notice('Removed {count} recipes whose files are gone', ['count' => count($removed)]);
 		}
 		$this->checkParts();
 	}

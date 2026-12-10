@@ -1,0 +1,109 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Edge-Less Whings",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137221, "highId": 137222, "minQl": 21, "maxQl": 40 },
+		"notum-enriched-nano-paste-4x-layer": { "lowId": 137307, "highId": 137308, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 143124, "highId": 143125, "minQl": 21, "maxQl": 40 },
+		"4x-layer-carbon-notum-alloy-blade": { "lowId": 142918, "highId": 142919, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 143422, "highId": 143423, "minQl": 21, "maxQl": 40 },
+		"8x-layer-carbon-notum-alloy-blade": { "lowId": 142920, "highId": 142921, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 143424, "highId": 143425, "minQl": 21, "maxQl": 40 },
+		"long-handle": { "lowId": 142888, "highId": 142889, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 143426, "highId": 143427, "minQl": 21, "maxQl": 40 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 143428, "highId": 143429, "minQl": 21, "maxQl": 40 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 143430, "highId": 143431, "minQl": 21, "maxQl": 40 },
+		"optimized-co-weapon-interface": { "lowId": 142930, "highId": 142931, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121705, "highId": 121706, "minQl": 21, "maxQl": 40 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-4x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "4x-layer-carbon-notum-alloy-blade", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "8x-layer-carbon-notum-alloy-blade", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "long-handle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.75, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "optimized-co-weapon-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 161, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Add every part to the kit with shift+right-click."
+}

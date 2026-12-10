@@ -2,64 +2,27 @@
 	"$schema": "../recipe.schema.json",
 	"name": "The Dantian Belt of Life",
 	"items": {
-		"heart": {
-			"lowId": 245171,
-			"highId": 245171,
-			"ql": 100
-		},
-		"platform-5000": {
-			"lowId": 36784,
-			"highId": 36787,
-			"minQl": 120,
-			"maxQl": 199
-		},
-		"platform-6kx": {
-			"lowId": 36787,
-			"highId": 36787,
-			"ql": 200
-		},
-		"belt": {
-			"lowId": 245429,
-			"highId": 245429,
-			"ql": 125
-		}
+		"heart": { "lowId": 245171, "highId": 245171, "ql": 100 },
+		"platform-5000": { "lowId": 36784, "highId": 36787, "minQl": 120, "maxQl": 199 },
+		"platform-6kx": { "lowId": 36787, "highId": 36787, "ql": 200 },
+		"belt": { "lowId": 245429, "highId": 245429, "ql": 125 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "belt"
-			},
+			"result": { "item": "belt" },
 			"ways": [
 				{
-					"source": {
-						"item": "heart",
-						"consumed": true
-					},
-					"target": {
-						"item": "platform-5000",
-						"consumed": true
-					},
+					"source": { "item": "heart", "consumed": true },
+					"target": { "item": "platform-5000", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 450
-						}
+						{ "skillId": 161, "value": 450 }
 					]
 				},
 				{
-					"source": {
-						"item": "heart",
-						"consumed": true
-					},
-					"target": {
-						"item": "platform-6kx",
-						"consumed": true
-					},
+					"source": { "item": "heart", "consumed": true },
+					"target": { "item": "platform-6kx", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 450
-						}
+						{ "skillId": 161, "value": 450 }
 					]
 				}
 			]

@@ -2,42 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Ancient Nano Enhancer",
 	"items": {
-		"device": {
-			"lowId": 267709,
-			"highId": 267709,
-			"ql": 250
-		},
-		"memories": {
-			"lowId": 267713,
-			"highId": 267713,
-			"ql": 250
-		},
-		"result": {
-			"lowId": 267712,
-			"highId": 267712,
-			"ql": 250
-		}
+		"device": { "lowId": 267709, "highId": 267709, "ql": 250 },
+		"memories": { "lowId": 267713, "highId": 267713, "ql": 250 },
+		"result": { "lowId": 267712, "highId": 267712, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "memories",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "memories", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

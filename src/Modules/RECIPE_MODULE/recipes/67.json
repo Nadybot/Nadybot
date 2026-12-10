@@ -2,76 +2,33 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Mechanical Analyzer",
 	"items": {
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"brain": {
-			"lowId": 164537,
-			"highId": 164538,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"library": {
-			"lowId": 164540,
-			"highId": 164541,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"computer": {
-			"lowId": 156020,
-			"highId": 156021,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"analyzer": {
-			"lowId": 164548,
-			"highId": 164548,
-			"ql": 40
-		}
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"brain": { "lowId": 164537, "highId": 164538, "minQl": 1, "maxQl": 200 },
+		"library": { "lowId": 164540, "highId": 164541, "minQl": 1, "maxQl": 200 },
+		"computer": { "lowId": 156020, "highId": 156021, "minQl": 1, "maxQl": 200 },
+		"analyzer": { "lowId": 164548, "highId": 164548, "ql": 40 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "library"
-			},
+			"result": { "item": "library" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "brain",
-						"consumed": true
-					},
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "brain", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "analyzer"
-			},
+			"result": { "item": "analyzer" },
 			"ways": [
 				{
-					"source": {
-						"item": "library",
-						"consumed": true
-					},
-					"target": {
-						"item": "computer",
-						"consumed": true
-					},
+					"source": { "item": "library", "consumed": true },
+					"target": { "item": "computer", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]

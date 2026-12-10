@@ -1,0 +1,150 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "1244 Co - Senior Mathis Multi-Energy Rifle",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137203, "highId": 137204, "minQl": 121, "maxQl": 140 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 137996, "highId": 137997, "minQl": 121, "maxQl": 140 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 153460, "highId": 153461, "minQl": 121, "maxQl": 140 },
+		"hyper-carbo-ceramic-cooling-system": { "lowId": 137267, "highId": 137268, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 153462, "highId": 153463, "minQl": 121, "maxQl": 140 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 153464, "highId": 153465, "minQl": 121, "maxQl": 140 },
+		"ultra-long-composite-barrel": { "lowId": 137239, "highId": 137240, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 153466, "highId": 153467, "minQl": 121, "maxQl": 140 },
+		"step7": { "lowId": 153468, "highId": 153469, "minQl": 121, "maxQl": 140 },
+		"energy-pack-interface": { "lowId": 137257, "highId": 137258, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 153470, "highId": 153471, "minQl": 121, "maxQl": 140 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 153472, "highId": 153473, "minQl": 121, "maxQl": 140 },
+		"energy-conduction-rack": { "lowId": 137243, "highId": 137244, "minQl": 1, "maxQl": 200 },
+		"step10": { "lowId": 153474, "highId": 153475, "minQl": 121, "maxQl": 140 },
+		"runtime-critical-area-analyzer": { "lowId": 137299, "highId": 137300, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 152076, "highId": 152077, "minQl": 121, "maxQl": 140 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "hyper-carbo-ceramic-cooling-system", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "ultra-long-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-pack-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-conduction-rack", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "runtime-critical-area-analyzer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"153476\" ql=\"1\">1244 Co - Senior Mathis Multi-Energy Rifle Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

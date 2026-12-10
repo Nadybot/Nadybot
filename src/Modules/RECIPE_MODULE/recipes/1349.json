@@ -3,249 +3,96 @@
 	"name": "1-Hand Edge Skill NCU (6/6)",
 	"partOf": 1347,
 	"items": {
-		"base": {
-			"lowId": 277436,
-			"highId": 277436,
-			"ql": 300
-		},
-		"cell": {
-			"lowId": 277907,
-			"highId": 277908,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"ncu-1": {
-			"lowId": 278344,
-			"highId": 278344,
-			"ql": 300
-		},
-		"ncu-2": {
-			"lowId": 278349,
-			"highId": 278349,
-			"ql": 300
-		},
-		"ncu-3": {
-			"lowId": 278354,
-			"highId": 278354,
-			"ql": 300
-		},
-		"ncu-4": {
-			"lowId": 278359,
-			"highId": 278359,
-			"ql": 300
-		},
-		"ncu-5": {
-			"lowId": 278364,
-			"highId": 278364,
-			"ql": 300
-		},
-		"ncu-6": {
-			"lowId": 278369,
-			"highId": 278369,
-			"ql": 300
-		}
+		"base": { "lowId": 277436, "highId": 277436, "ql": 300 },
+		"cell": { "lowId": 277907, "highId": 277908, "minQl": 1, "maxQl": 300 },
+		"ncu-1": { "lowId": 278344, "highId": 278344, "ql": 300 },
+		"ncu-2": { "lowId": 278349, "highId": 278349, "ql": 300 },
+		"ncu-3": { "lowId": 278354, "highId": 278354, "ql": 300 },
+		"ncu-4": { "lowId": 278359, "highId": 278359, "ql": 300 },
+		"ncu-5": { "lowId": 278364, "highId": 278364, "ql": 300 },
+		"ncu-6": { "lowId": 278369, "highId": 278369, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "ncu-1"
-			},
+			"result": { "item": "ncu-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					},
+					"source": { "item": "cell", "consumed": true },
+					"target": { "item": "base", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-2"
-			},
+			"result": { "item": "ncu-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-1",
-						"consumed": true
-					},
+					"source": { "item": "cell", "consumed": true },
+					"target": { "item": "ncu-1", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-3"
-			},
+			"result": { "item": "ncu-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-2",
-						"consumed": true
-					},
+					"source": { "item": "cell", "consumed": true },
+					"target": { "item": "ncu-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-4"
-			},
+			"result": { "item": "ncu-4" },
 			"ways": [
 				{
-					"source": {
-						"item": "cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-3",
-						"consumed": true
-					},
+					"source": { "item": "cell", "consumed": true },
+					"target": { "item": "ncu-3", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-5"
-			},
+			"result": { "item": "ncu-5" },
 			"ways": [
 				{
-					"source": {
-						"item": "cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-4",
-						"consumed": true
-					},
+					"source": { "item": "cell", "consumed": true },
+					"target": { "item": "ncu-4", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "ncu-6"
-			},
+			"result": { "item": "ncu-6" },
 			"ways": [
 				{
-					"source": {
-						"item": "cell",
-						"consumed": true
-					},
-					"target": {
-						"item": "ncu-5",
-						"consumed": true
-					},
+					"source": { "item": "cell", "consumed": true },
+					"target": { "item": "ncu-5", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 160,
-							"factor": 1.5,
-							"of": "source"
-						},
-						{
-							"skillId": 161,
-							"factor": 4.5,
-							"of": "source"
-						}
+						{ "skillId": 126, "factor": 1.5, "of": "source" },
+						{ "skillId": 160, "factor": 1.5, "of": "source" },
+						{ "skillId": 161, "factor": 4.5, "of": "source" }
 					]
 				}
 			]

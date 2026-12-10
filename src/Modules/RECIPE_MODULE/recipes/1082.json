@@ -3,41 +3,19 @@
 	"name": "Perfectly Cut Blue Pearl by Conner",
 	"partOf": 117,
 	"items": {
-		"cutter": {
-			"lowId": 151366,
-			"highId": 151366,
-			"ql": 10
-		},
-		"stone": {
-			"lowId": 25830,
-			"highId": 25830,
-			"ql": 1
-		},
-		"cut": {
-			"lowId": 151525,
-			"highId": 151525,
-			"ql": 1
-		}
+		"cutter": { "lowId": 151366, "highId": 151366, "ql": 10 },
+		"stone": { "lowId": 25830, "highId": 25830, "ql": 1 },
+		"cut": { "lowId": 151525, "highId": 151525, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "cut"
-			},
+			"result": { "item": "cut" },
 			"ways": [
 				{
-					"source": {
-						"item": "cutter",
-						"consumed": false
-					},
-					"target": {
-						"item": "stone",
-						"consumed": true
-					},
+					"source": { "item": "cutter", "consumed": false },
+					"target": { "item": "stone", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]

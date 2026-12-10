@@ -2,145 +2,62 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Emergency Treatment Laboratory",
 	"items": {
-		"oil": {
-			"lowId": 154267,
-			"highId": 154268,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"jar": {
-			"lowId": 154330,
-			"highId": 154330,
-			"ql": 200
-		},
-		"oil-jar": {
-			"lowId": 154333,
-			"highId": 154334,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"serum": {
-			"lowId": 154343,
-			"highId": 154344,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"prepared": {
-			"lowId": 154335,
-			"highId": 154336,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"plasma": {
-			"lowId": 154358,
-			"highId": 154359,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"fluid": {
-			"lowId": 154337,
-			"highId": 154338,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"injector": {
-			"lowId": 154339,
-			"highId": 154340,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"lab": {
-			"lowId": 154328,
-			"highId": 154328,
-			"ql": 200
-		}
+		"oil": { "lowId": 154267, "highId": 154268, "minQl": 1, "maxQl": 200 },
+		"jar": { "lowId": 154330, "highId": 154330, "ql": 200 },
+		"oil-jar": { "lowId": 154333, "highId": 154334, "minQl": 1, "maxQl": 200 },
+		"serum": { "lowId": 154343, "highId": 154344, "minQl": 1, "maxQl": 200 },
+		"prepared": { "lowId": 154335, "highId": 154336, "minQl": 1, "maxQl": 200 },
+		"plasma": { "lowId": 154358, "highId": 154359, "minQl": 1, "maxQl": 200 },
+		"fluid": { "lowId": 154337, "highId": 154338, "minQl": 1, "maxQl": 200 },
+		"injector": { "lowId": 154339, "highId": 154340, "minQl": 1, "maxQl": 200 },
+		"lab": { "lowId": 154328, "highId": 154328, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "oil-jar"
-			},
+			"result": { "item": "oil-jar" },
 			"ways": [
 				{
-					"source": {
-						"item": "oil",
-						"consumed": true
-					},
-					"target": {
-						"item": "jar",
-						"consumed": true
-					},
+					"source": { "item": "oil", "consumed": true },
+					"target": { "item": "jar", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159
-						}
+						{ "skillId": 159 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "prepared"
-			},
+			"result": { "item": "prepared" },
 			"ways": [
 				{
-					"source": {
-						"item": "serum",
-						"consumed": true
-					},
-					"target": {
-						"item": "oil-jar",
-						"consumed": true
-					},
+					"source": { "item": "serum", "consumed": true },
+					"target": { "item": "oil-jar", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159
-						}
+						{ "skillId": 159 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "fluid"
-			},
+			"result": { "item": "fluid" },
 			"ways": [
 				{
-					"source": {
-						"item": "plasma",
-						"consumed": true
-					},
-					"target": {
-						"item": "prepared",
-						"consumed": true
-					},
+					"source": { "item": "plasma", "consumed": true },
+					"target": { "item": "prepared", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159
-						}
+						{ "skillId": 159 }
 					]
 				}
 			],
 			"notes": "The Blood Plasma is made with <cmd>recipe 20</cmd>."
 		},
 		{
-			"result": {
-				"item": "lab"
-			},
+			"result": { "item": "lab" },
 			"ways": [
 				{
-					"source": {
-						"item": "fluid",
-						"consumed": true
-					},
-					"target": {
-						"item": "injector",
-						"consumed": true
-					},
+					"source": { "item": "fluid", "consumed": true },
+					"target": { "item": "injector", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159
-						}
+						{ "skillId": 159 }
 					]
 				}
 			]

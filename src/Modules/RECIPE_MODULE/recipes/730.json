@@ -1,43 +1,21 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "ObiTom's Nano Calculator",
+	"partOf": 732,
 	"items": {
-		"coil": {
-			"lowId": 257963,
-			"highId": 257963,
-			"ql": 250
-		},
-		"base": {
-			"lowId": 244376,
-			"highId": 244376,
-			"ql": 250
-		},
-		"result": {
-			"lowId": 257118,
-			"highId": 257118,
-			"ql": 250
-		}
+		"coil": { "lowId": 257963, "highId": 257963, "ql": 250 },
+		"base": { "lowId": 244376, "highId": 244376, "ql": 250 },
+		"result": { "lowId": 257118, "highId": 257118, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "coil",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					},
+					"source": { "item": "coil", "consumed": true },
+					"target": { "item": "base", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

@@ -3,42 +3,19 @@
 	"name": "Superior Cold Adventure Shield",
 	"partOf": 3,
 	"items": {
-		"displacer": {
-			"lowId": 144784,
-			"highId": 149818,
-			"minQl": 1,
-			"maxQl": 24
-		},
-		"shield": {
-			"lowId": 158036,
-			"highId": 158036,
-			"ql": 200
-		},
-		"adventure": {
-			"lowId": 162390,
-			"highId": 162390,
-			"ql": 200
-		}
+		"displacer": { "lowId": 144784, "highId": 149818, "minQl": 1, "maxQl": 24 },
+		"shield": { "lowId": 158036, "highId": 158036, "ql": 200 },
+		"adventure": { "lowId": 162390, "highId": 162390, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "adventure"
-			},
+			"result": { "item": "adventure" },
 			"ways": [
 				{
-					"source": {
-						"item": "displacer",
-						"consumed": false
-					},
-					"target": {
-						"item": "shield",
-						"consumed": true
-					},
+					"source": { "item": "displacer", "consumed": false },
+					"target": { "item": "shield", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159
-						}
+						{ "skillId": 159 }
 					]
 				}
 			]

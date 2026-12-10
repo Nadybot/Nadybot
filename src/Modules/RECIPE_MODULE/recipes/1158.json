@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Metaphysicist Pants",
 	"partOf": 1153,
 	"items": {
-		"bio": {
-			"lowId": 265333,
-			"highId": 265334,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264389,
-			"highId": 264390,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264387,
-			"highId": 264388,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264385,
-			"highId": 264386,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265333, "highId": 265334, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264389, "highId": 264390, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264387, "highId": 264388, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264385, "highId": 264386, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

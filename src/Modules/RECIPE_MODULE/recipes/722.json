@@ -1,5 +1,6 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Silenced Kyr'Ozch Rifle",
+	"partOf": 732,
 	"notes": "The Dynamic Gas Redistribution Valves drop in Alien Playfields and can be used for various tradeskill processes."
 }

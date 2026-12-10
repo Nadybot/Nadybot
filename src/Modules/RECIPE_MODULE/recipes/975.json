@@ -3,38 +3,17 @@
 	"name": "Trimmer - Fire Damage Modifier",
 	"partOf": 38,
 	"items": {
-		"core": {
-			"lowId": 249647,
-			"highId": 249647,
-			"ql": 100
-		},
-		"casing": {
-			"lowId": 154938,
-			"highId": 263824,
-			"minQl": 200,
-			"maxQl": 300
-		},
-		"trimmer": {
-			"lowId": 249109,
-			"highId": 249109,
-			"ql": 100
-		}
+		"core": { "lowId": 249647, "highId": 249647, "ql": 100 },
+		"casing": { "lowId": 154938, "highId": 263824, "minQl": 200, "maxQl": 300 },
+		"trimmer": { "lowId": 249109, "highId": 249109, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "trimmer"
-			},
+			"result": { "item": "trimmer" },
 			"ways": [
 				{
-					"source": {
-						"item": "core",
-						"consumed": true
-					},
-					"target": {
-						"item": "casing",
-						"consumed": true
-					}
+					"source": { "item": "core", "consumed": true },
+					"target": { "item": "casing", "consumed": true }
 				}
 			]
 		}

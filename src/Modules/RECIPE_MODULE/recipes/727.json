@@ -1,38 +1,19 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Conscientious Knight Commander Nizno's Helmet",
+	"partOf": 732,
 	"items": {
-		"upgrade": {
-			"lowId": 257960,
-			"highId": 257960,
-			"ql": 250
-		},
-		"base": {
-			"lowId": 225541,
-			"highId": 225541,
-			"ql": 200
-		},
-		"result": {
-			"lowId": 257115,
-			"highId": 257115,
-			"ql": 200
-		}
+		"upgrade": { "lowId": 257960, "highId": 257960, "ql": 250 },
+		"base": { "lowId": 225541, "highId": 225541, "ql": 200 },
+		"result": { "lowId": 257115, "highId": 257115, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					}
+					"source": { "item": "upgrade", "consumed": true },
+					"target": { "item": "base", "consumed": true }
 				}
 			]
 		}

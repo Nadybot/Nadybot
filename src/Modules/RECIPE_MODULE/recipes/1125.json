@@ -3,64 +3,28 @@
 	"name": "Nano Cube (Frost Blades)",
 	"partOf": 565,
 	"items": {
-		"pattern": {
-			"lowId": 255552,
-			"highId": 255552,
-			"ql": 200
-		},
-		"cube": {
-			"lowId": 255542,
-			"highId": 255542,
-			"ql": 200
-		},
-		"death-cube": {
-			"lowId": 255548,
-			"highId": 255548,
-			"ql": 200
-		},
-		"gel": {
-			"lowId": 255555,
-			"highId": 255555,
-			"ql": 200
-		},
-		"nano-cube": {
-			"lowId": 254438,
-			"highId": 254438,
-			"ql": 211
-		}
+		"pattern": { "lowId": 255552, "highId": 255552, "ql": 200 },
+		"cube": { "lowId": 255542, "highId": 255542, "ql": 200 },
+		"death-cube": { "lowId": 255548, "highId": 255548, "ql": 200 },
+		"gel": { "lowId": 255555, "highId": 255555, "ql": 200 },
+		"nano-cube": { "lowId": 254438, "highId": 254438, "ql": 211 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "death-cube"
-			},
+			"result": { "item": "death-cube" },
 			"ways": [
 				{
-					"source": {
-						"item": "pattern",
-						"consumed": true
-					},
-					"target": {
-						"item": "cube",
-						"consumed": true
-					}
+					"source": { "item": "pattern", "consumed": true },
+					"target": { "item": "cube", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "nano-cube"
-			},
+			"result": { "item": "nano-cube" },
 			"ways": [
 				{
-					"source": {
-						"item": "gel",
-						"consumed": true
-					},
-					"target": {
-						"item": "death-cube",
-						"consumed": true
-					}
+					"source": { "item": "gel", "consumed": true },
+					"target": { "item": "death-cube", "consumed": true }
 				}
 			]
 		}

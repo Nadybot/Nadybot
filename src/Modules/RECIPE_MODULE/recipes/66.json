@@ -2,143 +2,61 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Mausser Chemical Streamer",
 	"items": {
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"streamer": {
-			"lowId": 122443,
-			"highId": 122443,
-			"ql": 200
-		},
-		"base": {
-			"lowId": 157717,
-			"highId": 157718,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"chamber": {
-			"lowId": 137247,
-			"highId": 137248,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"step1": {
-			"lowId": 157719,
-			"highId": 157720,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"barrel": {
-			"lowId": 137235,
-			"highId": 137236,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"step2": {
-			"lowId": 157721,
-			"highId": 157722,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"plating": {
-			"lowId": 156016,
-			"highId": 156017,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"chemical": {
-			"lowId": 157716,
-			"highId": 157716,
-			"ql": 200
-		}
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"streamer": { "lowId": 122443, "highId": 122443, "ql": 200 },
+		"base": { "lowId": 157717, "highId": 157718, "minQl": 1, "maxQl": 200 },
+		"chamber": { "lowId": 137247, "highId": 137248, "minQl": 1, "maxQl": 200 },
+		"step1": { "lowId": 157719, "highId": 157720, "minQl": 1, "maxQl": 200 },
+		"barrel": { "lowId": 137235, "highId": 137236, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 157721, "highId": 157722, "minQl": 1, "maxQl": 200 },
+		"plating": { "lowId": 156016, "highId": 156017, "minQl": 1, "maxQl": 200 },
+		"chemical": { "lowId": 157716, "highId": 157716, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "base"
-			},
+			"result": { "item": "base" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "streamer",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "streamer", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "step1"
-			},
+			"result": { "item": "step1" },
 			"ways": [
 				{
-					"source": {
-						"item": "chamber",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					},
+					"source": { "item": "chamber", "consumed": true },
+					"target": { "item": "base", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "step2"
-			},
+			"result": { "item": "step2" },
 			"ways": [
 				{
-					"source": {
-						"item": "barrel",
-						"consumed": true
-					},
-					"target": {
-						"item": "step1",
-						"consumed": true
-					},
+					"source": { "item": "barrel", "consumed": true },
+					"target": { "item": "step1", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "chemical"
-			},
+			"result": { "item": "chemical" },
 			"ways": [
 				{
-					"source": {
-						"item": "plating",
-						"consumed": true
-					},
-					"target": {
-						"item": "step2",
-						"consumed": true
-					},
+					"source": { "item": "plating", "consumed": true },
+					"target": { "item": "step2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]

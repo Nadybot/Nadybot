@@ -1,0 +1,20 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Making Implants",
+	"notes": "An implant is a basic implant of a body part with up to three clusters: one Shiny, one Bright and one Faded, each in its own slot, and every cluster fits only one body part. There are too many combinations for a recipe; these commands do the work:<ul><li><cmd>implantdesigner</cmd> plans the clusters of all your implants, <cmd>implantshoppinglist</cmd> then lists the basic implants and clusters to buy.</li><li><cmd>cluster agility</cmd> shows which clusters raise a skill and the body parts they fit.</li><li><cmd>implant 200</cmd> shows what an implant of a QL needs and gives; <cmd>implant 404 951</cmd> the highest QL you can wear with your ability and treatment.</li><li><cmd>npreq shiny 190</cmd> shows the Nano Programming needed to put a cluster into an implant of a QL.</li><li><cmd>ladder treatment 900</cmd> shows the order to put on implants to reach the highest QLs.</li><li><cmd>premade agility</cmd> searches the premade implants of the implant booths, when buying is enough.</li></ul>",
+	"items": {
+		"basic-head": { "lowId": 101117, "highId": 101118, "minQl": 1, "maxQl": 200 },
+		"basic-eye": { "lowId": 101101, "highId": 101102, "minQl": 1, "maxQl": 200 },
+		"basic-ear": { "lowId": 101133, "highId": 101134, "minQl": 1, "maxQl": 200 },
+		"basic-right-arm": { "lowId": 101149, "highId": 101150, "minQl": 1, "maxQl": 200 },
+		"basic-chest": { "lowId": 101165, "highId": 101166, "minQl": 1, "maxQl": 200 },
+		"basic-left-arm": { "lowId": 101181, "highId": 101182, "minQl": 1, "maxQl": 200 },
+		"basic-right-wrist": { "lowId": 101197, "highId": 101198, "minQl": 1, "maxQl": 200 },
+		"basic-waist": { "lowId": 101213, "highId": 101214, "minQl": 1, "maxQl": 200 },
+		"basic-left-wrist": { "lowId": 101229, "highId": 101230, "minQl": 1, "maxQl": 200 },
+		"basic-right-hand": { "lowId": 101245, "highId": 101246, "minQl": 1, "maxQl": 200 },
+		"basic-leg": { "lowId": 101261, "highId": 101262, "minQl": 1, "maxQl": 200 },
+		"basic-left-hand": { "lowId": 101277, "highId": 101278, "minQl": 1, "maxQl": 200 },
+		"basic-feet": { "lowId": 101293, "highId": 101294, "minQl": 1, "maxQl": 200 }
+	}
+}

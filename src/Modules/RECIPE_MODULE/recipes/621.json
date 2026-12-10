@@ -2,42 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Ancient Defender",
 	"items": {
-		"device": {
-			"lowId": 267709,
-			"highId": 267709,
-			"ql": 250
-		},
-		"memories": {
-			"lowId": 267711,
-			"highId": 267711,
-			"ql": 250
-		},
-		"defender": {
-			"lowId": 267627,
-			"highId": 267627,
-			"ql": 250
-		}
+		"device": { "lowId": 267709, "highId": 267709, "ql": 250 },
+		"memories": { "lowId": 267711, "highId": 267711, "ql": 250 },
+		"defender": { "lowId": 267627, "highId": 267627, "ql": 250 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "defender"
-			},
+			"result": { "item": "defender" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "memories",
-						"consumed": true
-					},
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "memories", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

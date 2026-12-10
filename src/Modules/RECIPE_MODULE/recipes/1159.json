@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Metaphysicist Sleeves",
 	"partOf": 1153,
 	"items": {
-		"bio": {
-			"lowId": 265333,
-			"highId": 265334,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264371,
-			"highId": 264372,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264369,
-			"highId": 264370,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264367,
-			"highId": 264368,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265333, "highId": 265334, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264371, "highId": 264372, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264369, "highId": 264370, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264367, "highId": 264368, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

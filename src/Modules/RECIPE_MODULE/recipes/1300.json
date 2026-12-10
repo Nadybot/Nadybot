@@ -3,165 +3,74 @@
 	"name": "Perfected Alien Tank Armor",
 	"partOf": 712,
 	"items": {
-		"crystal": {
-			"lowId": 268478,
-			"highId": 268478,
-			"ql": 150
-		},
-		"inactive-kit": {
-			"lowId": 268510,
-			"highId": 268510,
-			"ql": 150
-		},
-		"kit": {
-			"lowId": 268509,
-			"highId": 268509,
-			"ql": 150
-		},
-		"materials": {
-			"lowId": 268508,
-			"highId": 268508,
-			"ql": 150
-		},
-		"processed": {
-			"lowId": 268511,
-			"highId": 268511,
-			"ql": 150
-		},
-		"inactive-armor": {
-			"lowId": 268507,
-			"highId": 268507,
-			"ql": 150
-		},
-		"armor": {
-			"lowId": 268503,
-			"highId": 268503,
-			"ql": 150
-		},
-		"improved": {
-			"lowId": 268504,
-			"highId": 268504,
-			"ql": 150
-		},
-		"perfected": {
-			"lowId": 268505,
-			"highId": 268505,
-			"ql": 150
-		}
+		"crystal": { "lowId": 268478, "highId": 268478, "ql": 150 },
+		"inactive-kit": { "lowId": 268510, "highId": 268510, "ql": 150 },
+		"kit": { "lowId": 268509, "highId": 268509, "ql": 150 },
+		"materials": { "lowId": 268508, "highId": 268508, "ql": 150 },
+		"processed": { "lowId": 268511, "highId": 268511, "ql": 150 },
+		"inactive-armor": { "lowId": 268507, "highId": 268507, "ql": 150 },
+		"armor": { "lowId": 268503, "highId": 268503, "ql": 150 },
+		"improved": { "lowId": 268504, "highId": 268504, "ql": 150 },
+		"perfected": { "lowId": 268505, "highId": 268505, "ql": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "kit"
-			},
+			"result": { "item": "kit" },
 			"ways": [
 				{
-					"source": {
-						"item": "crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "inactive-kit",
-						"consumed": true
-					},
+					"source": { "item": "crystal", "consumed": true },
+					"target": { "item": "inactive-kit", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "processed"
-			},
+			"result": { "item": "processed" },
 			"ways": [
 				{
-					"source": {
-						"item": "kit",
-						"consumed": false
-					},
-					"target": {
-						"item": "materials",
-						"consumed": true
-					},
+					"source": { "item": "kit", "consumed": false },
+					"target": { "item": "materials", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "armor"
-			},
+			"result": { "item": "armor" },
 			"ways": [
 				{
-					"source": {
-						"item": "crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "inactive-armor",
-						"consumed": true
-					},
+					"source": { "item": "crystal", "consumed": true },
+					"target": { "item": "inactive-armor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "processed",
-						"consumed": true
-					},
-					"target": {
-						"item": "armor",
-						"consumed": true
-					},
+					"source": { "item": "processed", "consumed": true },
+					"target": { "item": "armor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			],
 			"notes": "This step makes the armor NODROP and UNIQUE!"
 		},
 		{
-			"result": {
-				"item": "perfected"
-			},
+			"result": { "item": "perfected" },
 			"ways": [
 				{
-					"source": {
-						"item": "processed",
-						"consumed": true
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "processed", "consumed": true },
+					"target": { "item": "improved", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"value": 450
-						}
+						{ "skillId": 125, "value": 450 }
 					]
 				}
 			]

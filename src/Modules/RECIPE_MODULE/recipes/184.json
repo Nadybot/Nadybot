@@ -1,0 +1,164 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Cast-Off Flamethrower",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137205, "highId": 137206, "minQl": 21, "maxQl": 40 },
+		"notum-enriched-nano-paste-2x-layer": { "lowId": 137305, "highId": 137306, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 137518, "highId": 137519, "minQl": 21, "maxQl": 40 },
+		"short-composite-barrel": { "lowId": 137233, "highId": 137234, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 139264, "highId": 139265, "minQl": 21, "maxQl": 40 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 139266, "highId": 139267, "minQl": 21, "maxQl": 40 },
+		"auto-targeting-computer-iir-1": { "lowId": 137285, "highId": 137286, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 139268, "highId": 139269, "minQl": 21, "maxQl": 40 },
+		"primitive-freon-bag-cooling-system": { "lowId": 137263, "highId": 137264, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 139270, "highId": 139271, "minQl": 21, "maxQl": 40 },
+		"step7": { "lowId": 139272, "highId": 139273, "minQl": 21, "maxQl": 40 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 139274, "highId": 139275, "minQl": 21, "maxQl": 40 },
+		"self-cleaning-ko-cr-device": { "lowId": 137279, "highId": 137280, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 139276, "highId": 139277, "minQl": 21, "maxQl": 40 },
+		"plasma-streamer-interface-nozzle": { "lowId": 137261, "highId": 137262, "minQl": 1, "maxQl": 200 },
+		"step10": { "lowId": 139278, "highId": 139279, "minQl": 21, "maxQl": 40 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"step11": { "lowId": 139280, "highId": 139281, "minQl": 21, "maxQl": 40 },
+		"compression-chamber-for-chemicals": { "lowId": 137247, "highId": 137248, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121914, "highId": 121915, "minQl": 21, "maxQl": 40 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-2x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "short-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "auto-targeting-computer-iir-1", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 2.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "primitive-freon-bag-cooling-system", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "self-cleaning-ko-cr-device", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 3.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "plasma-streamer-interface-nozzle", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 163, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step11", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "compression-chamber-for-chemicals", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step11", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"139282\" ql=\"1\">Cast-Off Flamethrower Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

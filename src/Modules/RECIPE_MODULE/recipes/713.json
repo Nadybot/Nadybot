@@ -1,5 +1,6 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Alien Augmentation Device",
+	"partOf": 714,
 	"notes": "All parts required for this process can be found in Sector 10. The Alien Data Storage Crystal decides which Alien Augmentation Device you get."
 }

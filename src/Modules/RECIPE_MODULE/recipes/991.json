@@ -3,45 +3,20 @@
 	"name": "Izgimmer Damage-modified Cyberdeck",
 	"partOf": 55,
 	"items": {
-		"mold": {
-			"lowId": 253156,
-			"highId": 253157,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"deck": {
-			"lowId": 233454,
-			"highId": 233454,
-			"ql": 1
-		},
-		"modified": {
-			"lowId": 253196,
-			"highId": 253196,
-			"ql": 1
-		}
+		"mold": { "lowId": 253156, "highId": 253157, "minQl": 1, "maxQl": 300 },
+		"deck": { "lowId": 233454, "highId": 233454, "ql": 1 },
+		"modified": { "lowId": 253196, "highId": 253196, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "modified"
-			},
+			"result": { "item": "modified" },
 			"ways": [
 				{
-					"source": {
-						"item": "mold",
-						"consumed": true
-					},
-					"target": {
-						"item": "deck",
-						"consumed": true
-					},
+					"source": { "item": "mold", "consumed": true },
+					"target": { "item": "deck", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						},
-						{
-							"skillId": 161
-						}
+						{ "skillId": 165 },
+						{ "skillId": 161 }
 					]
 				}
 			]

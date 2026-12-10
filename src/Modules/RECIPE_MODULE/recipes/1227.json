@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Shade Headgear",
 	"partOf": 1223,
 	"items": {
-		"bio": {
-			"lowId": 265331,
-			"highId": 265332,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264539,
-			"highId": 264540,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264537,
-			"highId": 264538,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264535,
-			"highId": 264536,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265331, "highId": 265332, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264539, "highId": 264540, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264537, "highId": 264538, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264535, "highId": 264536, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

@@ -3,44 +3,19 @@
 	"name": "Amplified Kyr'Ozch Carbine - Type 12",
 	"partOf": 731,
 	"items": {
-		"coil": {
-			"lowId": 257963,
-			"highId": 257963,
-			"ql": 250
-		},
-		"carbine": {
-			"lowId": 254504,
-			"highId": 254505,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"result": {
-			"lowId": 257143,
-			"highId": 257143,
-			"ql": 300
-		}
+		"coil": { "lowId": 257963, "highId": 257963, "ql": 250 },
+		"carbine": { "lowId": 254504, "highId": 254505, "minQl": 200, "maxQl": 299 },
+		"result": { "lowId": 257143, "highId": 257143, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "coil",
-						"consumed": true
-					},
-					"target": {
-						"item": "carbine",
-						"consumed": true,
-						"minQl": 250
-					},
+					"source": { "item": "coil", "consumed": true },
+					"target": { "item": "carbine", "consumed": true, "minQl": 250 },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 1250
-						}
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

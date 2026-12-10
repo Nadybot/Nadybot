@@ -3,144 +3,59 @@
 	"name": "Modernized ICC Delegate Cloak",
 	"partOf": 72,
 	"items": {
-		"npi": {
-			"lowId": 161699,
-			"highId": 161699,
-			"ql": 1
-		},
-		"inactive": {
-			"lowId": 164951,
-			"highId": 164952,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"activated": {
-			"lowId": 164953,
-			"highId": 164954,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"stabilized": {
-			"lowId": 164955,
-			"highId": 164956,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"fragment": {
-			"lowId": 136624,
-			"highId": 136625,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"chip": {
-			"lowId": 136622,
-			"highId": 136623,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"cloak": {
-			"lowId": 158751,
-			"highId": 158752,
-			"minQl": 50,
-			"maxQl": 100
-		},
-		"modernized": {
-			"lowId": 164973,
-			"highId": 164974,
-			"minQl": 50,
-			"maxQl": 100
-		}
+		"npi": { "lowId": 161699, "highId": 161699, "ql": 1 },
+		"inactive": { "lowId": 164951, "highId": 164952, "minQl": 1, "maxQl": 200 },
+		"activated": { "lowId": 164953, "highId": 164954, "minQl": 1, "maxQl": 200 },
+		"stabilized": { "lowId": 164955, "highId": 164956, "minQl": 1, "maxQl": 200 },
+		"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
+		"chip": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
+		"cloak": { "lowId": 158751, "highId": 158752, "minQl": 50, "maxQl": 100 },
+		"modernized": { "lowId": 164973, "highId": 164974, "minQl": 50, "maxQl": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "activated"
-			},
+			"result": { "item": "activated" },
 			"ways": [
 				{
-					"source": {
-						"item": "npi",
-						"consumed": false
-					},
-					"target": {
-						"item": "inactive",
-						"consumed": true
-					},
+					"source": { "item": "npi", "consumed": false },
+					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stabilized"
-			},
+			"result": { "item": "stabilized" },
 			"ways": [
 				{
-					"source": {
-						"item": "fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "activated",
-						"consumed": true
-					},
+					"source": { "item": "fragment", "consumed": true },
+					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				},
 				{
-					"source": {
-						"item": "chip",
-						"consumed": true
-					},
-					"target": {
-						"item": "activated",
-						"consumed": true
-					},
+					"source": { "item": "chip", "consumed": true },
+					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "modernized"
-			},
+			"result": { "item": "modernized" },
 			"ways": [
 				{
-					"source": {
-						"item": "stabilized",
-						"consumed": true
-					},
-					"target": {
-						"item": "cloak",
-						"consumed": true
-					},
+					"source": { "item": "stabilized", "consumed": true },
+					"target": { "item": "cloak", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						},
-						{
-							"skillId": 163
-						}
+						{ "skillId": 160 },
+						{ "skillId": 163 }
 					]
 				}
 			]

@@ -3,67 +3,27 @@
 	"name": "Unchipping Cyberdecks",
 	"author": "Nadyita",
 	"items": {
-		"disassembler-tool": {
-			"lowId": 253166,
-			"highId": 253167,
-			"ql": 300
-		},
-		"izgimmer-speed-modified-cyberdeck": {
-			"lowId": 253214,
-			"highId": 253214,
-			"ql": 1
-		},
-		"izgimmer-modified-cyberdeck": {
-			"lowId": 233454,
-			"highId": 233454,
-			"ql": 1
-		},
-		"izgimmer-damage-modified-cyberdeck": {
-			"lowId": 253196,
-			"highId": 253196,
-			"ql": 1
-		},
-		"izgimmer-cost-modified-cyberdeck": {
-			"lowId": 253213,
-			"highId": 253213,
-			"ql": 1
-		}
+		"disassembler-tool": { "lowId": 253166, "highId": 253167, "ql": 300 },
+		"izgimmer-speed-modified-cyberdeck": { "lowId": 253214, "highId": 253214, "ql": 1 },
+		"izgimmer-modified-cyberdeck": { "lowId": 233454, "highId": 233454, "ql": 1 },
+		"izgimmer-damage-modified-cyberdeck": { "lowId": 253196, "highId": 253196, "ql": 1 },
+		"izgimmer-cost-modified-cyberdeck": { "lowId": 253213, "highId": 253213, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "izgimmer-modified-cyberdeck"
-			},
+			"result": { "item": "izgimmer-modified-cyberdeck" },
 			"ways": [
 				{
-					"source": {
-						"item": "disassembler-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "izgimmer-speed-modified-cyberdeck",
-						"consumed": true
-					}
+					"source": { "item": "disassembler-tool", "consumed": false },
+					"target": { "item": "izgimmer-speed-modified-cyberdeck", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "disassembler-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "izgimmer-damage-modified-cyberdeck",
-						"consumed": true
-					}
+					"source": { "item": "disassembler-tool", "consumed": false },
+					"target": { "item": "izgimmer-damage-modified-cyberdeck", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "disassembler-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "izgimmer-cost-modified-cyberdeck",
-						"consumed": true
-					}
+					"source": { "item": "disassembler-tool", "consumed": false },
+					"target": { "item": "izgimmer-cost-modified-cyberdeck", "consumed": true }
 				}
 			]
 		}

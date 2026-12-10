@@ -1,0 +1,163 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Premium Supernova Mk VI",
+	"partOf": 61,
+	"items": {
+		"kit": { "lowId": 137209, "highId": 137210, "ql": 200 },
+		"auto-targeting-c-iir-5-powermolder": { "lowId": 137293, "highId": 137294, "minQl": 1, "maxQl": 200 },
+		"step2": { "lowId": 141045, "highId": 141046, "ql": 200 },
+		"runtime-critical-area-analyzer": { "lowId": 137299, "highId": 137300, "minQl": 1, "maxQl": 200 },
+		"step3": { "lowId": 141142, "highId": 141143, "ql": 200 },
+		"ultra-long-composite-barrel": { "lowId": 137239, "highId": 137240, "minQl": 1, "maxQl": 200 },
+		"step4": { "lowId": 141144, "highId": 141145, "ql": 200 },
+		"notum-alloy-strengthened-ribs": { "lowId": 137275, "highId": 137276, "minQl": 1, "maxQl": 200 },
+		"step5": { "lowId": 141146, "highId": 141147, "ql": 200 },
+		"auto-targeting-computer-iir-4-ultra": { "lowId": 137291, "highId": 137292, "minQl": 1, "maxQl": 200 },
+		"step6": { "lowId": 141148, "highId": 141149, "ql": 200 },
+		"nano-pylon": { "lowId": 137277, "highId": 137278, "minQl": 1, "maxQl": 200 },
+		"step7": { "lowId": 141150, "highId": 141151, "ql": 200 },
+		"energy-conduction-rack": { "lowId": 137243, "highId": 137244, "minQl": 1, "maxQl": 200 },
+		"step8": { "lowId": 141152, "highId": 141153, "ql": 200 },
+		"energy-pack-interface": { "lowId": 137257, "highId": 137258, "minQl": 1, "maxQl": 200 },
+		"step9": { "lowId": 141154, "highId": 141155, "ql": 200 },
+		"step10": { "lowId": 141156, "highId": 141157, "ql": 200 },
+		"step11": { "lowId": 141158, "highId": 141159, "ql": 200 },
+		"notum-enriched-nano-paste-1x-layer": { "lowId": 137303, "highId": 137304, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 122595, "highId": 122595, "minQl": 200, "maxQl": 200 }
+	},
+	"steps": [
+		{
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "auto-targeting-c-iir-5-powermolder", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step3", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "runtime-critical-area-analyzer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step2", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step4", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "ultra-long-composite-barrel", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step3", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step5", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step4", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step6", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "auto-targeting-computer-iir-4-ultra", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step5", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 3, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step7", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step6", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step8", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-conduction-rack", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step7", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 3.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step9", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "energy-pack-interface", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step8", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step10", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-alloy-strengthened-ribs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step9", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "step11", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "nano-pylon", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step10", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "weapon", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "notum-enriched-nano-paste-1x-layer", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "step11", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The steps are those of the <item id=\"141160\" ql=\"1\">Premium Supernova Mk VI Construction Manual</item>. Add every part to the kit with shift+right-click."
+}

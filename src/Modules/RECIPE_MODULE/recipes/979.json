@@ -3,132 +3,58 @@
 	"name": "Eyemutant Sinew Gloves",
 	"partOf": 43,
 	"items": {
-		"acid": {
-			"lowId": 162247,
-			"highId": 162247,
-			"ql": 10
-		},
-		"hide": {
-			"lowId": 162233,
-			"highId": 162234,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"tanned": {
-			"lowId": 162245,
-			"highId": 162246,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"beer": {
-			"lowId": 130607,
-			"highId": 130607,
-			"ql": 1
-		},
-		"sinews": {
-			"lowId": 204767,
-			"highId": 204767,
-			"ql": 50
-		},
-		"preserved": {
-			"lowId": 204770,
-			"highId": 204770,
-			"ql": 50
-		},
-		"one-bundle": {
-			"lowId": 204815,
-			"highId": 204815,
-			"ql": 20
-		},
-		"twelve-bundles": {
-			"lowId": 204826,
-			"highId": 204826,
-			"ql": 240
-		}
+		"acid": { "lowId": 162247, "highId": 162247, "ql": 10 },
+		"hide": { "lowId": 162233, "highId": 162234, "minQl": 1, "maxQl": 200 },
+		"tanned": { "lowId": 162245, "highId": 162246, "minQl": 1, "maxQl": 200 },
+		"beer": { "lowId": 130607, "highId": 130607, "ql": 1 },
+		"sinews": { "lowId": 204767, "highId": 204767, "ql": 50 },
+		"preserved": { "lowId": 204770, "highId": 204770, "ql": 50 },
+		"one-bundle": { "lowId": 204815, "highId": 204815, "ql": 20 },
+		"twelve-bundles": { "lowId": 204826, "highId": 204826, "ql": 240 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "tanned"
-			},
+			"result": { "item": "tanned" },
 			"ways": [
 				{
-					"source": {
-						"item": "acid",
-						"consumed": true
-					},
-					"target": {
-						"item": "hide",
-						"consumed": true
-					},
+					"source": { "item": "acid", "consumed": true },
+					"target": { "item": "hide", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163
-						},
-						{
-							"skillId": 17
-						}
+						{ "skillId": 163 },
+						{ "skillId": 17 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "preserved"
-			},
+			"result": { "item": "preserved" },
 			"ways": [
 				{
-					"source": {
-						"item": "beer",
-						"consumed": true
-					},
-					"target": {
-						"item": "sinews",
-						"consumed": true
-					}
+					"source": { "item": "beer", "consumed": true },
+					"target": { "item": "sinews", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "one-bundle"
-			},
+			"result": { "item": "one-bundle" },
 			"ways": [
 				{
-					"source": {
-						"item": "preserved",
-						"consumed": true
-					},
-					"target": {
-						"item": "tanned",
-						"consumed": true
-					},
+					"source": { "item": "preserved", "consumed": true },
+					"target": { "item": "tanned", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163
-						}
+						{ "skillId": 163 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "twelve-bundles"
-			},
+			"result": { "item": "twelve-bundles" },
 			"ways": [
 				{
-					"source": {
-						"item": "preserved",
-						"consumed": true
-					},
-					"target": {
-						"item": "one-bundle",
-						"consumed": true
-					},
+					"source": { "item": "preserved", "consumed": true },
+					"target": { "item": "one-bundle", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163
-						}
+						{ "skillId": 163 }
 					]
 				}
 			],

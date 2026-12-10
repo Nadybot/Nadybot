@@ -1,5 +1,6 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Alien Tank Armor",
+	"partOf": 714,
 	"notes": "Be extra careful to do the right steps for your breed: Nanomages have different steps than other breeds. The Alien Material Conversion Kit is also <cmd>recipe 588</cmd>."
 }

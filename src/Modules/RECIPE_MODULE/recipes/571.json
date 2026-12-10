@@ -2,44 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Codex of the Insulting Emerto",
 	"items": {
-		"library": {
-			"lowId": 165112,
-			"highId": 165111,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"matrix": {
-			"lowId": 253170,
-			"highId": 253171,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"codex": {
-			"lowId": 253186,
-			"highId": 253187,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"library": { "lowId": 165112, "highId": 165111, "minQl": 1, "maxQl": 200 },
+		"matrix": { "lowId": 253170, "highId": 253171, "minQl": 1, "maxQl": 300 },
+		"codex": { "lowId": 253186, "highId": 253187, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "codex"
-			},
+			"result": { "item": "codex" },
 			"ways": [
 				{
-					"source": {
-						"item": "library",
-						"consumed": true
-					},
-					"target": {
-						"item": "matrix",
-						"consumed": true
-					},
+					"source": { "item": "library", "consumed": true },
+					"target": { "item": "matrix", "consumed": true },
 					"skills": [
-						{
-							"skillId": 165
-						}
+						{ "skillId": 165 }
 					]
 				}
 			]

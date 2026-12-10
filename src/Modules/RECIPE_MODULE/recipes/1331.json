@@ -3,64 +3,28 @@
 	"name": "Superior Rebuilt Perennium Beamer",
 	"partOf": 775,
 	"items": {
-		"lord": {
-			"lowId": 244843,
-			"highId": 244843,
-			"ql": 300
-		},
-		"kit": {
-			"lowId": 260725,
-			"highId": 260725,
-			"ql": 300
-		},
-		"prepared": {
-			"lowId": 260728,
-			"highId": 260728,
-			"ql": 300
-		},
-		"weapon": {
-			"lowId": 246421,
-			"highId": 246421,
-			"ql": 200
-		},
-		"rebuilt": {
-			"lowId": 260713,
-			"highId": 260713,
-			"ql": 200
-		}
+		"lord": { "lowId": 244843, "highId": 244843, "ql": 300 },
+		"kit": { "lowId": 260725, "highId": 260725, "ql": 300 },
+		"prepared": { "lowId": 260728, "highId": 260728, "ql": 300 },
+		"weapon": { "lowId": 246421, "highId": 246421, "ql": 200 },
+		"rebuilt": { "lowId": 260713, "highId": 260713, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "prepared"
-			},
+			"result": { "item": "prepared" },
 			"ways": [
 				{
-					"source": {
-						"item": "lord",
-						"consumed": true
-					},
-					"target": {
-						"item": "kit",
-						"consumed": true
-					}
+					"source": { "item": "lord", "consumed": true },
+					"target": { "item": "kit", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "rebuilt"
-			},
+			"result": { "item": "rebuilt" },
 			"ways": [
 				{
-					"source": {
-						"item": "prepared",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon",
-						"consumed": true
-					}
+					"source": { "item": "prepared", "consumed": true },
+					"target": { "item": "weapon", "consumed": true }
 				}
 			]
 		}

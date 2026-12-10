@@ -2,42 +2,19 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Premium Merren Flamethrower",
 	"items": {
-		"upgrade": {
-			"lowId": 248516,
-			"highId": 248517,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"weapon": {
-			"lowId": 121930,
-			"highId": 121930,
-			"ql": 200
-		},
-		"viral": {
-			"lowId": 248607,
-			"highId": 248607,
-			"ql": 200
-		}
+		"upgrade": { "lowId": 248516, "highId": 248517, "minQl": 1, "maxQl": 200 },
+		"weapon": { "lowId": 121930, "highId": 121930, "ql": 200 },
+		"viral": { "lowId": 248607, "highId": 248607, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "viral"
-			},
+			"result": { "item": "viral" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon",
-						"consumed": true
-					},
+					"source": { "item": "upgrade", "consumed": true },
+					"target": { "item": "weapon", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]

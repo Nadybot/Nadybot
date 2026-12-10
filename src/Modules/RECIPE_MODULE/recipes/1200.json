@@ -3,72 +3,28 @@
 	"name": "Penultimate Ofab Nano Technician Pants",
 	"partOf": 1195,
 	"items": {
-		"bio": {
-			"lowId": 265335,
-			"highId": 265336,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"piece": {
-			"lowId": 264425,
-			"highId": 264426,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"improved": {
-			"lowId": 264423,
-			"highId": 264424,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"penultimate": {
-			"lowId": 264421,
-			"highId": 264422,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"bio": { "lowId": 265335, "highId": 265336, "minQl": 1, "maxQl": 300 },
+		"piece": { "lowId": 264425, "highId": 264426, "minQl": 1, "maxQl": 300 },
+		"improved": { "lowId": 264423, "highId": 264424, "minQl": 1, "maxQl": 300 },
+		"penultimate": { "lowId": 264421, "highId": 264422, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "improved"
-			},
+			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "piece",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "penultimate"
-			},
+			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": {
-						"item": "bio",
-						"consumed": true,
-						"minQl": {
-							"factor": 0.85,
-							"of": "target"
-						}
-					},
-					"target": {
-						"item": "improved",
-						"consumed": true
-					},
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
 			]

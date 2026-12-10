@@ -2,37 +2,17 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Enhanced Queen Blade",
 	"items": {
-		"mesh": {
-			"lowId": 202266,
-			"highId": 202266,
-			"ql": 200
-		},
-		"weapon": {
-			"lowId": 157761,
-			"highId": 157761,
-			"ql": 200
-		},
-		"enhanced": {
-			"lowId": 202264,
-			"highId": 202264,
-			"ql": 200
-		}
+		"mesh": { "lowId": 202266, "highId": 202266, "ql": 200 },
+		"weapon": { "lowId": 157761, "highId": 157761, "ql": 200 },
+		"enhanced": { "lowId": 202264, "highId": 202264, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "enhanced"
-			},
+			"result": { "item": "enhanced" },
 			"ways": [
 				{
-					"source": {
-						"item": "mesh",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon",
-						"consumed": true
-					}
+					"source": { "item": "mesh", "consumed": true },
+					"target": { "item": "weapon", "consumed": true }
 				}
 			]
 		}

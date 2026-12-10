@@ -3,81 +3,33 @@
 	"name": "Kur'Ush Mallet",
 	"partOf": 746,
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"xan": {
-			"lowId": 280717,
-			"highId": 280717,
-			"ql": 300
-		},
-		"lord-of-abandonment": {
-			"lowId": 244742,
-			"highId": 244742,
-			"ql": 300
-		},
-		"lady-of-abandonment": {
-			"lowId": 244743,
-			"highId": 244743,
-			"ql": 299
-		},
-		"upgrade-1": {
-			"lowId": 137311,
-			"highId": 137312,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"final-1": {
-			"lowId": 281503,
-			"highId": 281503,
-			"ql": 300
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"xan": { "lowId": 280717, "highId": 280717, "ql": 300 },
+		"lord-of-abandonment": { "lowId": 244742, "highId": 244742, "ql": 300 },
+		"lady-of-abandonment": { "lowId": 244743, "highId": 244743, "ql": 299 },
+		"upgrade-1": { "lowId": 137311, "highId": 137312, "minQl": 1, "maxQl": 200 },
+		"final-1": { "lowId": 281503, "highId": 281503, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "xan"
-			},
+			"result": { "item": "xan" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lord-of-abandonment",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lord-of-abandonment", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lady-of-abandonment",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lady-of-abandonment", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "final-1"
-			},
+			"result": { "item": "final-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade-1",
-						"consumed": true,
-						"minQl": 150
-					},
-					"target": {
-						"item": "xan",
-						"consumed": true
-					}
+					"source": { "item": "upgrade-1", "consumed": true, "minQl": 150 },
+					"target": { "item": "xan", "consumed": true }
 				}
 			]
 		}

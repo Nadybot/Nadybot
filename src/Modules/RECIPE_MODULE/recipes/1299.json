@@ -3,37 +3,17 @@
 	"name": "Alien Beacon",
 	"partOf": 711,
 	"items": {
-		"crystal": {
-			"lowId": 268478,
-			"highId": 268478,
-			"ql": 150
-		},
-		"inactive": {
-			"lowId": 268494,
-			"highId": 268494,
-			"ql": 150
-		},
-		"active": {
-			"lowId": 268495,
-			"highId": 268495,
-			"ql": 150
-		}
+		"crystal": { "lowId": 268478, "highId": 268478, "ql": 150 },
+		"inactive": { "lowId": 268494, "highId": 268494, "ql": 150 },
+		"active": { "lowId": 268495, "highId": 268495, "ql": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "active"
-			},
+			"result": { "item": "active" },
 			"ways": [
 				{
-					"source": {
-						"item": "crystal",
-						"consumed": true
-					},
-					"target": {
-						"item": "inactive",
-						"consumed": true
-					}
+					"source": { "item": "crystal", "consumed": true },
+					"target": { "item": "inactive", "consumed": true }
 				}
 			]
 		}

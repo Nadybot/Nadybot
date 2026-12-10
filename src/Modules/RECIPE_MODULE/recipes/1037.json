@@ -3,80 +3,35 @@
 	"name": "Inactive Android Service Tower",
 	"partOf": 83,
 	"items": {
-		"tuner": {
-			"lowId": 202575,
-			"highId": 202575,
-			"ql": 300
-		},
-		"library": {
-			"lowId": 202532,
-			"highId": 202532,
-			"ql": 75
-		},
-		"brain": {
-			"lowId": 202526,
-			"highId": 202526,
-			"ql": 75
-		},
-		"shell": {
-			"lowId": 202580,
-			"highId": 202581,
-			"minQl": 75,
-			"maxQl": 300
-		},
-		"tower": {
-			"lowId": 203108,
-			"highId": 203108,
-			"ql": 75
-		}
+		"tuner": { "lowId": 202575, "highId": 202575, "ql": 300 },
+		"library": { "lowId": 202532, "highId": 202532, "ql": 75 },
+		"brain": { "lowId": 202526, "highId": 202526, "ql": 75 },
+		"shell": { "lowId": 202580, "highId": 202581, "minQl": 75, "maxQl": 300 },
+		"tower": { "lowId": 203108, "highId": 203108, "ql": 75 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "brain"
-			},
+			"result": { "item": "brain" },
 			"ways": [
 				{
-					"source": {
-						"item": "tuner",
-						"consumed": false
-					},
-					"target": {
-						"item": "library",
-						"consumed": true
-					},
+					"source": { "item": "tuner", "consumed": false },
+					"target": { "item": "library", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						},
-						{
-							"skillId": 126
-						}
+						{ "skillId": 125 },
+						{ "skillId": 126 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "tower"
-			},
+			"result": { "item": "tower" },
 			"ways": [
 				{
-					"source": {
-						"item": "shell",
-						"consumed": true
-					},
-					"target": {
-						"item": "brain",
-						"consumed": true
-					},
+					"source": { "item": "shell", "consumed": true },
+					"target": { "item": "brain", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						},
-						{
-							"skillId": 126
-						}
+						{ "skillId": 125 },
+						{ "skillId": 126 }
 					]
 				}
 			]

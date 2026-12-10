@@ -3,251 +3,105 @@
 	"name": "First Tier Martial Artist Jobe Armor",
 	"partOf": 56,
 	"items": {
-		"canister": {
-			"lowId": 223445,
-			"highId": 223446,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"yellow": {
-			"lowId": 218339,
-			"highId": 218339,
-			"ql": 100
-		},
-		"awakened": {
-			"lowId": 227624,
-			"highId": 227624,
-			"ql": 100
-		},
-		"novictum": {
-			"lowId": 218478,
-			"highId": 218478,
-			"ql": 100
-		},
-		"glyph": {
-			"lowId": 227748,
-			"highId": 227748,
-			"ql": 100
-		},
-		"gloves-0": {
-			"lowId": 214725,
-			"highId": 214725,
-			"ql": 100
-		},
-		"gloves-1": {
-			"lowId": 217682,
-			"highId": 217683,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"sleeves-0": {
-			"lowId": 214726,
-			"highId": 214726,
-			"ql": 100
-		},
-		"sleeves-1": {
-			"lowId": 217684,
-			"highId": 217685,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"pants-0": {
-			"lowId": 214728,
-			"highId": 214728,
-			"ql": 100
-		},
-		"pants-1": {
-			"lowId": 217690,
-			"highId": 217691,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"boots-0": {
-			"lowId": 214729,
-			"highId": 214729,
-			"ql": 100
-		},
-		"boots-1": {
-			"lowId": 217688,
-			"highId": 217689,
-			"minQl": 100,
-			"maxQl": 160
-		},
-		"body-0": {
-			"lowId": 214727,
-			"highId": 214727,
-			"ql": 100
-		},
-		"body-1": {
-			"lowId": 217686,
-			"highId": 217687,
-			"minQl": 100,
-			"maxQl": 160
-		}
+		"canister": { "lowId": 223445, "highId": 223446, "minQl": 1, "maxQl": 300 },
+		"yellow": { "lowId": 218339, "highId": 218339, "ql": 100 },
+		"awakened": { "lowId": 227624, "highId": 227624, "ql": 100 },
+		"novictum": { "lowId": 218478, "highId": 218478, "ql": 100 },
+		"glyph": { "lowId": 227748, "highId": 227748, "ql": 100 },
+		"gloves-0": { "lowId": 214725, "highId": 214725, "ql": 100 },
+		"gloves-1": { "lowId": 217682, "highId": 217683, "minQl": 100, "maxQl": 160 },
+		"sleeves-0": { "lowId": 214726, "highId": 214726, "ql": 100 },
+		"sleeves-1": { "lowId": 217684, "highId": 217685, "minQl": 100, "maxQl": 160 },
+		"pants-0": { "lowId": 214728, "highId": 214728, "ql": 100 },
+		"pants-1": { "lowId": 217690, "highId": 217691, "minQl": 100, "maxQl": 160 },
+		"boots-0": { "lowId": 214729, "highId": 214729, "ql": 100 },
+		"boots-1": { "lowId": 217688, "highId": 217689, "minQl": 100, "maxQl": 160 },
+		"body-0": { "lowId": 214727, "highId": 214727, "ql": 100 },
+		"body-1": { "lowId": 217686, "highId": 217687, "minQl": 100, "maxQl": 160 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "awakened"
-			},
+			"result": { "item": "awakened" },
 			"ways": [
 				{
-					"source": {
-						"item": "canister",
-						"consumed": true
-					},
-					"target": {
-						"item": "yellow",
-						"consumed": true
-					},
+					"source": { "item": "canister", "consumed": true },
+					"target": { "item": "yellow", "consumed": true },
 					"skills": [
-						{
-							"skillId": 157,
-							"value": 550
-						},
-						{
-							"skillId": 161,
-							"value": 550
-						}
+						{ "skillId": 157, "value": 550 },
+						{ "skillId": 161, "value": 550 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "glyph"
-			},
+			"result": { "item": "glyph" },
 			"ways": [
 				{
-					"source": {
-						"item": "novictum",
-						"consumed": true
-					},
-					"target": {
-						"item": "awakened",
-						"consumed": true
-					},
+					"source": { "item": "novictum", "consumed": true },
+					"target": { "item": "awakened", "consumed": true },
 					"skills": [
-						{
-							"skillId": 162,
-							"value": 600
-						}
+						{ "skillId": 162, "value": 600 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "gloves-1"
-			},
+			"result": { "item": "gloves-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "gloves-0",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "gloves-0", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 450
-						}
+						{ "skillId": 161, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sleeves-1"
-			},
+			"result": { "item": "sleeves-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "sleeves-0",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "sleeves-0", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 450
-						}
+						{ "skillId": 161, "value": 450 }
 					]
 				}
 			],
 			"notes": "You wear two sleeves: make this twice."
 		},
 		{
-			"result": {
-				"item": "pants-1"
-			},
+			"result": { "item": "pants-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "pants-0",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "pants-0", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 450
-						}
+						{ "skillId": 161, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "boots-1"
-			},
+			"result": { "item": "boots-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "boots-0",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "boots-0", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 450
-						}
+						{ "skillId": 161, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "body-1"
-			},
+			"result": { "item": "body-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "glyph",
-						"consumed": true
-					},
-					"target": {
-						"item": "body-0",
-						"consumed": true
-					},
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "body-0", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161,
-							"value": 450
-						}
+						{ "skillId": 161, "value": 450 }
 					]
 				}
 			]

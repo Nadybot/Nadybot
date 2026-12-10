@@ -1,38 +1,19 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "High Lord of Angst",
+	"partOf": 732,
 	"items": {
-		"upgrade": {
-			"lowId": 257962,
-			"highId": 257962,
-			"ql": 250
-		},
-		"base": {
-			"lowId": 244821,
-			"highId": 244821,
-			"ql": 300
-		},
-		"result": {
-			"lowId": 257128,
-			"highId": 257128,
-			"ql": 300
-		}
+		"upgrade": { "lowId": 257962, "highId": 257962, "ql": 250 },
+		"base": { "lowId": 244821, "highId": 244821, "ql": 300 },
+		"result": { "lowId": 257128, "highId": 257128, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "upgrade",
-						"consumed": true
-					},
-					"target": {
-						"item": "base",
-						"consumed": true
-					}
+					"source": { "item": "upgrade", "consumed": true },
+					"target": { "item": "base", "consumed": true }
 				}
 			]
 		}

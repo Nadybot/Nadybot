@@ -3,43 +3,19 @@
 	"name": "Yalmaha - 29610 - Dusk",
 	"partOf": 616,
 	"items": {
-		"kit": {
-			"lowId": 254823,
-			"highId": 254823,
-			"ql": 200
-		},
-		"xl": {
-			"lowId": 117322,
-			"highId": 96088,
-			"minQl": 30,
-			"maxQl": 200
-		},
-		"yalm": {
-			"lowId": 253579,
-			"highId": 253580,
-			"minQl": 200,
-			"maxQl": 300
-		}
+		"kit": { "lowId": 254823, "highId": 254823, "ql": 200 },
+		"xl": { "lowId": 117322, "highId": 96088, "minQl": 30, "maxQl": 200 },
+		"yalm": { "lowId": 253579, "highId": 253580, "minQl": 200, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "yalm"
-			},
+			"result": { "item": "yalm" },
 			"ways": [
 				{
-					"source": {
-						"item": "kit",
-						"consumed": true
-					},
-					"target": {
-						"item": "xl",
-						"consumed": true
-					},
+					"source": { "item": "kit", "consumed": true },
+					"target": { "item": "xl", "consumed": true },
 					"skills": [
-						{
-							"skillId": 161
-						}
+						{ "skillId": 161 }
 					]
 				}
 			]

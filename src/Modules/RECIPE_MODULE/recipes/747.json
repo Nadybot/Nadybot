@@ -2,67 +2,27 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Anger of the Xan",
 	"items": {
-		"device": {
-			"lowId": 280786,
-			"highId": 280786,
-			"ql": 300
-		},
-		"xan": {
-			"lowId": 280722,
-			"highId": 280722,
-			"ql": 300
-		},
-		"lord-of-anger": {
-			"lowId": 244802,
-			"highId": 244802,
-			"ql": 300
-		},
-		"lady-of-anger": {
-			"lowId": 244801,
-			"highId": 244801,
-			"ql": 299
-		},
-		"superior-rebuilt-perennium-blaster": {
-			"lowId": 260706,
-			"highId": 260706,
-			"ql": 200
-		}
+		"device": { "lowId": 280786, "highId": 280786, "ql": 300 },
+		"xan": { "lowId": 280722, "highId": 280722, "ql": 300 },
+		"lord-of-anger": { "lowId": 244802, "highId": 244802, "ql": 300 },
+		"lady-of-anger": { "lowId": 244801, "highId": 244801, "ql": 299 },
+		"superior-rebuilt-perennium-blaster": { "lowId": 260706, "highId": 260706, "ql": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "xan"
-			},
+			"result": { "item": "xan" },
 			"ways": [
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lord-of-anger",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lord-of-anger", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "lady-of-anger",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "lady-of-anger", "consumed": true }
 				},
 				{
-					"source": {
-						"item": "device",
-						"consumed": true
-					},
-					"target": {
-						"item": "superior-rebuilt-perennium-blaster",
-						"consumed": true
-					}
+					"source": { "item": "device", "consumed": true },
+					"target": { "item": "superior-rebuilt-perennium-blaster", "consumed": true }
 				}
 			]
 		}

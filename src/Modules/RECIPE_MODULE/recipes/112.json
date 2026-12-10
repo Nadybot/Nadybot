@@ -2,657 +2,277 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Solar-Powered Engineer Pistol",
 	"items": {
-		"calculator": {
-			"lowId": 156058,
-			"highId": 156058,
-			"ql": 1
-		},
-		"targeting-computer": {
-			"lowId": 137291,
-			"highId": 137292,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"cleanup-cluster": {
-			"lowId": 137281,
-			"highId": 137282,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"river-mv": {
-			"lowId": 123666,
-			"highId": 123667,
-			"minQl": 1,
-			"maxQl": 20
-		},
-		"weapon-supervisor": {
-			"lowId": 164522,
-			"highId": 164523,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"weapon-device": {
-			"lowId": 164524,
-			"highId": 164525,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"solar-pistol": {
-			"lowId": 121567,
-			"highId": 121567,
-			"ql": 1
-		},
-		"ore-extractor": {
-			"lowId": 150281,
-			"highId": 150276,
-			"minQl": 1,
-			"maxQl": 24
-		},
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"preservation-system": {
-			"lowId": 164528,
-			"highId": 164529,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"notum-chip": {
-			"lowId": 136622,
-			"highId": 136623,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"notum-fragment": {
-			"lowId": 136624,
-			"highId": 136625,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"modified-extractor": {
-			"lowId": 164526,
-			"highId": 164527,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"unstable-system": {
-			"lowId": 164530,
-			"highId": 164531,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"stable-system": {
-			"lowId": 164535,
-			"highId": 164536,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"tinker-pistol": {
-			"lowId": 164489,
-			"highId": 164490,
-			"minQl": 1,
-			"maxQl": 39
-		},
-		"mechanical-analyzer": {
-			"lowId": 164548,
-			"highId": 164548,
-			"ql": 40
-		},
-		"mender-pistol": {
-			"lowId": 164497,
-			"highId": 164498,
-			"minQl": 40,
-			"maxQl": 99
-		},
-		"tutoring-device": {
-			"lowId": 55694,
-			"highId": 55693,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"hacker-tool": {
-			"lowId": 87814,
-			"highId": 87814,
-			"ql": 200
-		},
-		"disposal-toolset": {
-			"lowId": 164552,
-			"highId": 164552,
-			"ql": 100
-		},
-		"hacked-tutoring-device": {
-			"lowId": 164549,
-			"highId": 164550,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"modified-toolset": {
-			"lowId": 164553,
-			"highId": 164553,
-			"ql": 100
-		},
-		"mechanic-pistol": {
-			"lowId": 164500,
-			"highId": 164501,
-			"minQl": 100,
-			"maxQl": 139
-		},
-		"backpack": {
-			"lowId": 164564,
-			"highId": 164564,
-			"ql": 140
-		},
-		"machinist-pistol": {
-			"lowId": 164510,
-			"highId": 164511,
-			"minQl": 140,
-			"maxQl": 179
-		},
-		"classifying-computer": {
-			"lowId": 164568,
-			"highId": 164568,
-			"ql": 180
-		},
-		"mist-jar": {
-			"lowId": 164565,
-			"highId": 164566,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"nanobot-transmitter": {
-			"lowId": 164574,
-			"highId": 164574,
-			"ql": 180
-		},
-		"engineer-pistol": {
-			"lowId": 164512,
-			"highId": 164513,
-			"minQl": 180,
-			"maxQl": 199
-		},
-		"accelerated-ncu": {
-			"lowId": 164607,
-			"highId": 164608,
-			"minQl": 120,
-			"maxQl": 200
-		},
-		"hippocampus": {
-			"lowId": 164598,
-			"highId": 164598,
-			"ql": 200
-		},
-		"symbiotic-ncu": {
-			"lowId": 164620,
-			"highId": 164620,
-			"ql": 200
-		},
-		"master-engineer-pistol": {
-			"lowId": 164515,
-			"highId": 164515,
-			"ql": 200
-		},
-		"notum-infuser": {
-			"lowId": 274558,
-			"highId": 274558,
-			"ql": 250
-		},
-		"infused-pistol": {
-			"lowId": 274557,
-			"highId": 274557,
-			"ql": 300
-		},
-		"upgrade-kit": {
-			"lowId": 274975,
-			"highId": 274975,
-			"ql": 250
-		},
-		"augmented-pistol": {
-			"lowId": 274973,
-			"highId": 274973,
-			"ql": 300
-		}
+		"calculator": { "lowId": 156058, "highId": 156058, "ql": 1 },
+		"targeting-computer": { "lowId": 137291, "highId": 137292, "minQl": 1, "maxQl": 200 },
+		"cleanup-cluster": { "lowId": 137281, "highId": 137282, "minQl": 1, "maxQl": 200 },
+		"river-mv": { "lowId": 123666, "highId": 123667, "minQl": 1, "maxQl": 20 },
+		"weapon-supervisor": { "lowId": 164522, "highId": 164523, "minQl": 1, "maxQl": 200 },
+		"weapon-device": { "lowId": 164524, "highId": 164525, "minQl": 1, "maxQl": 200 },
+		"solar-pistol": { "lowId": 121567, "highId": 121567, "ql": 1 },
+		"ore-extractor": { "lowId": 150281, "highId": 150276, "minQl": 1, "maxQl": 24 },
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"preservation-system": { "lowId": 164528, "highId": 164529, "minQl": 1, "maxQl": 200 },
+		"notum-chip": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
+		"notum-fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
+		"modified-extractor": { "lowId": 164526, "highId": 164527, "minQl": 1, "maxQl": 200 },
+		"unstable-system": { "lowId": 164530, "highId": 164531, "minQl": 1, "maxQl": 200 },
+		"stable-system": { "lowId": 164535, "highId": 164536, "minQl": 1, "maxQl": 200 },
+		"tinker-pistol": { "lowId": 164489, "highId": 164490, "minQl": 1, "maxQl": 39 },
+		"mechanical-analyzer": { "lowId": 164548, "highId": 164548, "ql": 40 },
+		"mender-pistol": { "lowId": 164497, "highId": 164498, "minQl": 40, "maxQl": 99 },
+		"tutoring-device": { "lowId": 55694, "highId": 55693, "minQl": 1, "maxQl": 200 },
+		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"disposal-toolset": { "lowId": 164552, "highId": 164552, "ql": 100 },
+		"hacked-tutoring-device": { "lowId": 164549, "highId": 164550, "minQl": 1, "maxQl": 200 },
+		"modified-toolset": { "lowId": 164553, "highId": 164553, "ql": 100 },
+		"mechanic-pistol": { "lowId": 164500, "highId": 164501, "minQl": 100, "maxQl": 139 },
+		"backpack": { "lowId": 164564, "highId": 164564, "ql": 140 },
+		"machinist-pistol": { "lowId": 164510, "highId": 164511, "minQl": 140, "maxQl": 179 },
+		"classifying-computer": { "lowId": 164568, "highId": 164568, "ql": 180 },
+		"mist-jar": { "lowId": 164565, "highId": 164566, "minQl": 1, "maxQl": 200 },
+		"nanobot-transmitter": { "lowId": 164574, "highId": 164574, "ql": 180 },
+		"engineer-pistol": { "lowId": 164512, "highId": 164513, "minQl": 180, "maxQl": 199 },
+		"accelerated-ncu": { "lowId": 164607, "highId": 164608, "minQl": 120, "maxQl": 200 },
+		"hippocampus": { "lowId": 164598, "highId": 164598, "ql": 200 },
+		"symbiotic-ncu": { "lowId": 164620, "highId": 164620, "ql": 200 },
+		"master-engineer-pistol": { "lowId": 164515, "highId": 164515, "ql": 200 },
+		"notum-infuser": { "lowId": 274558, "highId": 274558, "ql": 250 },
+		"infused-pistol": { "lowId": 274557, "highId": 274557, "ql": 300 },
+		"upgrade-kit": { "lowId": 274975, "highId": 274975, "ql": 250 },
+		"augmented-pistol": { "lowId": 274973, "highId": 274973, "ql": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "weapon-supervisor"
-			},
+			"result": { "item": "weapon-supervisor" },
 			"ways": [
 				{
-					"source": {
-						"item": "targeting-computer",
-						"consumed": true
-					},
-					"target": {
-						"item": "calculator",
-						"consumed": true
-					},
+					"source": { "item": "targeting-computer", "consumed": true },
+					"target": { "item": "calculator", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "weapon-device"
-			},
+			"result": { "item": "weapon-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "cleanup-cluster",
-						"consumed": true
-					},
-					"target": {
-						"item": "weapon-supervisor",
-						"consumed": true
-					},
+					"source": { "item": "cleanup-cluster", "consumed": true },
+					"target": { "item": "weapon-supervisor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "solar-pistol"
-			},
+			"result": { "item": "solar-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "weapon-device",
-						"consumed": true
-					},
-					"target": {
-						"item": "river-mv",
-						"consumed": true
-					},
+					"source": { "item": "weapon-device", "consumed": true },
+					"target": { "item": "river-mv", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "modified-extractor"
-			},
+			"result": { "item": "modified-extractor" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "ore-extractor",
-						"consumed": true
-					},
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "ore-extractor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			],
 			"notes": "If you already have a Solar-Powered Pistol, start here."
 		},
 		{
-			"result": {
-				"item": "unstable-system"
-			},
+			"result": { "item": "unstable-system" },
 			"ways": [
 				{
-					"source": {
-						"item": "preservation-system",
-						"consumed": true
-					},
-					"target": {
-						"item": "modified-extractor",
-						"consumed": true
-					},
+					"source": { "item": "preservation-system", "consumed": true },
+					"target": { "item": "modified-extractor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stable-system"
-			},
+			"result": { "item": "stable-system" },
 			"ways": [
 				{
-					"source": {
-						"item": "notum-chip",
-						"consumed": true
-					},
-					"target": {
-						"item": "unstable-system",
-						"consumed": true
-					},
+					"source": { "item": "notum-chip", "consumed": true },
+					"target": { "item": "unstable-system", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				},
 				{
-					"source": {
-						"item": "notum-fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "unstable-system",
-						"consumed": true
-					},
+					"source": { "item": "notum-fragment", "consumed": true },
+					"target": { "item": "unstable-system", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "tinker-pistol"
-			},
+			"result": { "item": "tinker-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "stable-system",
-						"consumed": true
-					},
-					"target": {
-						"item": "solar-pistol",
-						"consumed": true
-					},
+					"source": { "item": "stable-system", "consumed": true },
+					"target": { "item": "solar-pistol", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "mender-pistol"
-			},
+			"result": { "item": "mender-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "mechanical-analyzer",
-						"consumed": true
-					},
-					"target": {
-						"item": "tinker-pistol",
-						"consumed": true,
-						"minQl": 39
-					},
+					"source": { "item": "mechanical-analyzer", "consumed": true },
+					"target": { "item": "tinker-pistol", "consumed": true, "minQl": 39 },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			],
 			"notes": "Increase the QL of your pistol to 39 by right-clicking on it first. The Mechanical Analyzer is made with <cmd>recipe 67</cmd>."
 		},
 		{
-			"result": {
-				"item": "hacked-tutoring-device"
-			},
+			"result": { "item": "hacked-tutoring-device" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "tutoring-device",
-						"consumed": true
-					},
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "tutoring-device", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "modified-toolset"
-			},
+			"result": { "item": "modified-toolset" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacked-tutoring-device",
-						"consumed": true
-					},
-					"target": {
-						"item": "disposal-toolset",
-						"consumed": true
-					},
+					"source": { "item": "hacked-tutoring-device", "consumed": true },
+					"target": { "item": "disposal-toolset", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "mechanic-pistol"
-			},
+			"result": { "item": "mechanic-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "modified-toolset",
-						"consumed": true
-					},
-					"target": {
-						"item": "mender-pistol",
-						"consumed": true,
-						"minQl": 99
-					},
+					"source": { "item": "modified-toolset", "consumed": true },
+					"target": { "item": "mender-pistol", "consumed": true, "minQl": 99 },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			],
 			"notes": "Increase the QL of your pistol to 99 by right-clicking on it first."
 		},
 		{
-			"result": {
-				"item": "machinist-pistol"
-			},
+			"result": { "item": "machinist-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "backpack",
-						"consumed": true
-					},
-					"target": {
-						"item": "mechanic-pistol",
-						"consumed": true,
-						"minQl": 139
-					},
+					"source": { "item": "backpack", "consumed": true },
+					"target": { "item": "mechanic-pistol", "consumed": true, "minQl": 139 },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			],
 			"notes": "Increase the QL of your pistol to 139 by right-clicking on it first. The Notum Threaded Backpack is made with <cmd>recipe 78</cmd>."
 		},
 		{
-			"result": {
-				"item": "nanobot-transmitter"
-			},
+			"result": { "item": "nanobot-transmitter" },
 			"ways": [
 				{
-					"source": {
-						"item": "classifying-computer",
-						"consumed": true
-					},
-					"target": {
-						"item": "mist-jar",
-						"consumed": true
-					},
+					"source": { "item": "classifying-computer", "consumed": true },
+					"target": { "item": "mist-jar", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "engineer-pistol"
-			},
+			"result": { "item": "engineer-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "nanobot-transmitter",
-						"consumed": true
-					},
-					"target": {
-						"item": "machinist-pistol",
-						"consumed": true,
-						"minQl": 179
-					},
+					"source": { "item": "nanobot-transmitter", "consumed": true },
+					"target": { "item": "machinist-pistol", "consumed": true, "minQl": 179 },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			],
 			"notes": "Increase the QL of your pistol to 179 by right-clicking on it first."
 		},
 		{
-			"result": {
-				"item": "symbiotic-ncu"
-			},
+			"result": { "item": "symbiotic-ncu" },
 			"ways": [
 				{
-					"source": {
-						"item": "accelerated-ncu",
-						"consumed": true
-					},
-					"target": {
-						"item": "hippocampus",
-						"consumed": true
-					},
+					"source": { "item": "accelerated-ncu", "consumed": true },
+					"target": { "item": "hippocampus", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			],
 			"notes": "The Accelerated NCU Memory is made with <cmd>recipe 1</cmd>."
 		},
 		{
-			"result": {
-				"item": "master-engineer-pistol"
-			},
+			"result": { "item": "master-engineer-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "symbiotic-ncu",
-						"consumed": true
-					},
-					"target": {
-						"item": "engineer-pistol",
-						"consumed": true,
-						"minQl": 199
-					},
+					"source": { "item": "symbiotic-ncu", "consumed": true },
+					"target": { "item": "engineer-pistol", "consumed": true, "minQl": 199 },
 					"skills": [
-						{
-							"skillId": 158
-						}
+						{ "skillId": 158 }
 					]
 				}
 			],
 			"notes": "Increase the QL of your pistol to 199 by right-clicking on it first."
 		},
 		{
-			"result": {
-				"item": "infused-pistol"
-			},
+			"result": { "item": "infused-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "notum-infuser",
-						"consumed": true
-					},
-					"target": {
-						"item": "master-engineer-pistol",
-						"consumed": true
-					},
+					"source": { "item": "notum-infuser", "consumed": true },
+					"target": { "item": "master-engineer-pistol", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"value": 1000
-						},
-						{
-							"skillId": 125,
-							"value": 1800
-						},
-						{
-							"skillId": 126,
-							"value": 1800
-						}
+						{ "skillId": 158, "value": 1000 },
+						{ "skillId": 125, "value": 1800 },
+						{ "skillId": 126, "value": 1800 }
 					]
 				}
 			],
 			"notes": "You must have the Lost Eden expansion to use the pistol once modified beyond this point!"
 		},
 		{
-			"result": {
-				"item": "augmented-pistol"
-			},
+			"result": { "item": "augmented-pistol" },
 			"ways": [
 				{
-					"source": {
-						"item": "infused-pistol",
-						"consumed": true
-					},
-					"target": {
-						"item": "upgrade-kit",
-						"consumed": true
-					},
+					"source": { "item": "infused-pistol", "consumed": true },
+					"target": { "item": "upgrade-kit", "consumed": true },
 					"skills": [
-						{
-							"skillId": 158,
-							"value": 1500
-						},
-						{
-							"skillId": 125,
-							"value": 2100
-						},
-						{
-							"skillId": 126,
-							"value": 2100
-						}
+						{ "skillId": 158, "value": 1500 },
+						{ "skillId": 125, "value": 2100 },
+						{ "skillId": 126, "value": 2100 }
 					]
 				}
 			]

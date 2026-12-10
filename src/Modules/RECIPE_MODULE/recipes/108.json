@@ -2,1853 +2,331 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Inamorata and Sacrosanct Weapons",
 	"items": {
-		"grey-glyph-of-aban": {
-			"lowId": 218371,
-			"highId": 218372,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-aban-shere": {
-			"lowId": 218391,
-			"highId": 218392,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-aban-thar": {
-			"lowId": 218389,
-			"highId": 218390,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-bhotaar": {
-			"lowId": 218363,
-			"highId": 218364,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-enel": {
-			"lowId": 218369,
-			"highId": 218370,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-enel-thar": {
-			"lowId": 218387,
-			"highId": 218388,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-enel-xum": {
-			"lowId": 218385,
-			"highId": 218386,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-ocra": {
-			"lowId": 218361,
-			"highId": 218362,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-ocra-bhotaar": {
-			"lowId": 218379,
-			"highId": 218380,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-ocra-roch": {
-			"lowId": 218381,
-			"highId": 218382,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-ocra-shere": {
-			"lowId": 218377,
-			"highId": 218378,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-ocra-xum": {
-			"lowId": 218383,
-			"highId": 218384,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-roch": {
-			"lowId": 218365,
-			"highId": 218366,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-shere": {
-			"lowId": 218367,
-			"highId": 218368,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-thar": {
-			"lowId": 218373,
-			"highId": 218374,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"grey-glyph-of-xum": {
-			"lowId": 218375,
-			"highId": 218376,
-			"minQl": 100,
-			"maxQl": 300
-		},
-		"inamorata-aban-cutlass-100": {
-			"lowId": 212499,
-			"highId": 212500,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-cutlass-200": {
-			"lowId": 212501,
-			"highId": 212502,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-cutlass-300": {
-			"lowId": 212503,
-			"highId": 212503,
-			"ql": 300
-		},
-		"inamorata-aban-rapier-100": {
-			"lowId": 212882,
-			"highId": 212883,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-rapier-200": {
-			"lowId": 212884,
-			"highId": 212885,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-rapier-300": {
-			"lowId": 212886,
-			"highId": 212886,
-			"ql": 300
-		},
-		"inamorata-aban-tonfa-100": {
-			"lowId": 212524,
-			"highId": 212525,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-tonfa-200": {
-			"lowId": 212526,
-			"highId": 212527,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-tonfa-300": {
-			"lowId": 212528,
-			"highId": 212528,
-			"ql": 300
-		},
-		"inamorata-aban-trident-100": {
-			"lowId": 212781,
-			"highId": 212782,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-trident-200": {
-			"lowId": 212783,
-			"highId": 212784,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-trident-300": {
-			"lowId": 212785,
-			"highId": 212785,
-			"ql": 300
-		},
-		"inamorata-aban-shere-cutlass-100": {
-			"lowId": 212469,
-			"highId": 212470,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-shere-cutlass-200": {
-			"lowId": 212471,
-			"highId": 212472,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-shere-cutlass-300": {
-			"lowId": 212473,
-			"highId": 212473,
-			"ql": 300
-		},
-		"inamorata-aban-shere-rapier-100": {
-			"lowId": 212847,
-			"highId": 212848,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-shere-rapier-200": {
-			"lowId": 212849,
-			"highId": 212850,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-shere-rapier-300": {
-			"lowId": 212851,
-			"highId": 212851,
-			"ql": 300
-		},
-		"inamorata-aban-shere-tonfa-100": {
-			"lowId": 212554,
-			"highId": 212555,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-shere-tonfa-200": {
-			"lowId": 212556,
-			"highId": 212557,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-shere-tonfa-300": {
-			"lowId": 212558,
-			"highId": 212558,
-			"ql": 300
-		},
-		"inamorata-aban-shere-trident-100": {
-			"lowId": 212761,
-			"highId": 212762,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-shere-trident-200": {
-			"lowId": 212763,
-			"highId": 212764,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-shere-trident-300": {
-			"lowId": 212765,
-			"highId": 212765,
-			"ql": 300
-		},
-		"inamorata-aban-thar-cutlass-100": {
-			"lowId": 212474,
-			"highId": 212475,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-thar-cutlass-200": {
-			"lowId": 212476,
-			"highId": 212477,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-thar-cutlass-300": {
-			"lowId": 212478,
-			"highId": 212478,
-			"ql": 300
-		},
-		"inamorata-aban-thar-rapier-100": {
-			"lowId": 212852,
-			"highId": 212853,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-thar-rapier-200": {
-			"lowId": 212854,
-			"highId": 212855,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-thar-rapier-300": {
-			"lowId": 212856,
-			"highId": 212856,
-			"ql": 300
-		},
-		"inamorata-aban-thar-tonfa-100": {
-			"lowId": 212549,
-			"highId": 212550,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-thar-tonfa-200": {
-			"lowId": 212551,
-			"highId": 212552,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-thar-tonfa-300": {
-			"lowId": 212553,
-			"highId": 212553,
-			"ql": 300
-		},
-		"inamorata-aban-thar-trident-100": {
-			"lowId": 212766,
-			"highId": 212767,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-aban-thar-trident-200": {
-			"lowId": 212768,
-			"highId": 212769,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-aban-thar-trident-300": {
-			"lowId": 212770,
-			"highId": 212770,
-			"ql": 300
-		},
-		"inamorata-assault-rifle-100": {
-			"lowId": 212298,
-			"highId": 212299,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-assault-rifle-200": {
-			"lowId": 212300,
-			"highId": 212301,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-assault-rifle-300": {
-			"lowId": 212302,
-			"highId": 212302,
-			"ql": 300
-		},
-		"inamorata-bhotaar-assault-rifle-100": {
-			"lowId": 212278,
-			"highId": 212279,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-bhotaar-assault-rifle-200": {
-			"lowId": 212280,
-			"highId": 212281,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-bhotaar-assault-rifle-300": {
-			"lowId": 212282,
-			"highId": 212282,
-			"ql": 300
-		},
-		"inamorata-bhotaar-blaster-100": {
-			"lowId": 212233,
-			"highId": 212234,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-bhotaar-blaster-200": {
-			"lowId": 212235,
-			"highId": 212236,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-bhotaar-blaster-300": {
-			"lowId": 212237,
-			"highId": 212237,
-			"ql": 300
-		},
-		"inamorata-bhotaar-pistol-100": {
-			"lowId": 212203,
-			"highId": 212204,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-bhotaar-pistol-200": {
-			"lowId": 212205,
-			"highId": 212206,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-bhotaar-pistol-300": {
-			"lowId": 212207,
-			"highId": 212207,
-			"ql": 300
-		},
-		"inamorata-blaster-100": {
-			"lowId": 212238,
-			"highId": 212239,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-blaster-200": {
-			"lowId": 212240,
-			"highId": 212241,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-blaster-300": {
-			"lowId": 212242,
-			"highId": 212242,
-			"ql": 300
-		},
-		"inamorata-bow-100": {
-			"lowId": 212378,
-			"highId": 212379,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-bow-200": {
-			"lowId": 212380,
-			"highId": 212381,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-bow-300": {
-			"lowId": 212382,
-			"highId": 212382,
-			"ql": 300
-		},
-		"inamorata-cutlass-100": {
-			"lowId": 212509,
-			"highId": 212510,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-cutlass-200": {
-			"lowId": 212511,
-			"highId": 212512,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-cutlass-300": {
-			"lowId": 212513,
-			"highId": 212513,
-			"ql": 300
-		},
-		"inamorata-enel-cutlass-100": {
-			"lowId": 212494,
-			"highId": 212495,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-cutlass-200": {
-			"lowId": 212496,
-			"highId": 212497,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-cutlass-300": {
-			"lowId": 212498,
-			"highId": 212498,
-			"ql": 300
-		},
-		"inamorata-enel-naginata-100": {
-			"lowId": 212655,
-			"highId": 212656,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-naginata-200": {
-			"lowId": 212657,
-			"highId": 212658,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-naginata-300": {
-			"lowId": 212659,
-			"highId": 212659,
-			"ql": 300
-		},
-		"inamorata-enel-quarterstaff-100": {
-			"lowId": 212680,
-			"highId": 212681,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-quarterstaff-200": {
-			"lowId": 212682,
-			"highId": 212683,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-quarterstaff-300": {
-			"lowId": 212684,
-			"highId": 212684,
-			"ql": 300
-		},
-		"inamorata-enel-rapier-100": {
-			"lowId": 212867,
-			"highId": 212868,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-rapier-200": {
-			"lowId": 212869,
-			"highId": 212870,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-rapier-300": {
-			"lowId": 212871,
-			"highId": 212871,
-			"ql": 300
-		},
-		"inamorata-enel-swatter-100": {
-			"lowId": 212388,
-			"highId": 212389,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-swatter-200": {
-			"lowId": 212390,
-			"highId": 212391,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-swatter-300": {
-			"lowId": 212392,
-			"highId": 212392,
-			"ql": 300
-		},
-		"inamorata-enel-tonfa-100": {
-			"lowId": 212529,
-			"highId": 212530,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-tonfa-200": {
-			"lowId": 212531,
-			"highId": 212532,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-tonfa-300": {
-			"lowId": 212533,
-			"highId": 212533,
-			"ql": 300
-		},
-		"inamorata-enel-trident-100": {
-			"lowId": 212776,
-			"highId": 212777,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-trident-200": {
-			"lowId": 212778,
-			"highId": 212779,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-trident-300": {
-			"lowId": 212780,
-			"highId": 212780,
-			"ql": 300
-		},
-		"inamorata-enel-thar-cutlass-100": {
-			"lowId": 212479,
-			"highId": 212480,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-thar-cutlass-200": {
-			"lowId": 212481,
-			"highId": 212482,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-thar-cutlass-300": {
-			"lowId": 212483,
-			"highId": 212483,
-			"ql": 300
-		},
-		"inamorata-enel-thar-naginata-100": {
-			"lowId": 212635,
-			"highId": 212636,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-thar-naginata-200": {
-			"lowId": 212637,
-			"highId": 212638,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-thar-naginata-300": {
-			"lowId": 212639,
-			"highId": 212639,
-			"ql": 300
-		},
-		"inamorata-enel-thar-quarterstaff-100": {
-			"lowId": 212690,
-			"highId": 212691,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-thar-quarterstaff-200": {
-			"lowId": 212692,
-			"highId": 212693,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-thar-quarterstaff-300": {
-			"lowId": 212694,
-			"highId": 212694,
-			"ql": 300
-		},
-		"inamorata-enel-thar-rapier-100": {
-			"lowId": 212857,
-			"highId": 212858,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-thar-rapier-200": {
-			"lowId": 212859,
-			"highId": 212860,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-thar-rapier-300": {
-			"lowId": 212861,
-			"highId": 212861,
-			"ql": 300
-		},
-		"inamorata-enel-thar-tonfa-100": {
-			"lowId": 212544,
-			"highId": 212545,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-thar-tonfa-200": {
-			"lowId": 212546,
-			"highId": 212547,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-thar-tonfa-300": {
-			"lowId": 212548,
-			"highId": 212548,
-			"ql": 300
-		},
-		"inamorata-enel-thar-trident-100": {
-			"lowId": 212771,
-			"highId": 212772,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-thar-trident-200": {
-			"lowId": 212773,
-			"highId": 212774,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-thar-trident-300": {
-			"lowId": 212775,
-			"highId": 212775,
-			"ql": 300
-		},
-		"inamorata-enel-xum-cutlass-100": {
-			"lowId": 212484,
-			"highId": 212485,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-xum-cutlass-200": {
-			"lowId": 212486,
-			"highId": 212487,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-xum-cutlass-300": {
-			"lowId": 212488,
-			"highId": 212488,
-			"ql": 300
-		},
-		"inamorata-enel-xum-naginata-100": {
-			"lowId": 212640,
-			"highId": 212641,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-xum-naginata-200": {
-			"lowId": 212642,
-			"highId": 212643,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-xum-naginata-300": {
-			"lowId": 212644,
-			"highId": 212644,
-			"ql": 300
-		},
-		"inamorata-enel-xum-quarterstaff-100": {
-			"lowId": 212685,
-			"highId": 212686,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-xum-quarterstaff-200": {
-			"lowId": 212687,
-			"highId": 212688,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-xum-quarterstaff-300": {
-			"lowId": 212689,
-			"highId": 212689,
-			"ql": 300
-		},
-		"inamorata-enel-xum-rapier-100": {
-			"lowId": 212862,
-			"highId": 212863,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-xum-rapier-200": {
-			"lowId": 212864,
-			"highId": 212865,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-xum-rapier-300": {
-			"lowId": 212866,
-			"highId": 212866,
-			"ql": 300
-		},
-		"inamorata-enel-xum-swatter-100": {
-			"lowId": 212394,
-			"highId": 212395,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-xum-swatter-200": {
-			"lowId": 212396,
-			"highId": 212397,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-xum-swatter-300": {
-			"lowId": 212398,
-			"highId": 212398,
-			"ql": 300
-		},
-		"inamorata-enel-xum-tonfa-100": {
-			"lowId": 212539,
-			"highId": 212540,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-enel-xum-tonfa-200": {
-			"lowId": 212541,
-			"highId": 212542,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-enel-xum-tonfa-300": {
-			"lowId": 212543,
-			"highId": 212543,
-			"ql": 300
-		},
-		"inamorata-naginata-100": {
-			"lowId": 212660,
-			"highId": 212661,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-naginata-200": {
-			"lowId": 212662,
-			"highId": 212663,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-naginata-300": {
-			"lowId": 212664,
-			"highId": 212664,
-			"ql": 300
-		},
-		"inamorata-ocra-pistol-100": {
-			"lowId": 212208,
-			"highId": 212209,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-ocra-pistol-200": {
-			"lowId": 212210,
-			"highId": 212211,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-ocra-pistol-300": {
-			"lowId": 212212,
-			"highId": 212212,
-			"ql": 300
-		},
-		"inamorata-ocra-shotgun-100": {
-			"lowId": 212253,
-			"highId": 212254,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-ocra-shotgun-200": {
-			"lowId": 212255,
-			"highId": 212256,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-ocra-shotgun-300": {
-			"lowId": 212257,
-			"highId": 212257,
-			"ql": 300
-		},
-		"inamorata-ocra-bhotaar-assault-rifle-100": {
-			"lowId": 212273,
-			"highId": 212274,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-ocra-bhotaar-assault-rifle-200": {
-			"lowId": 212275,
-			"highId": 212276,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-ocra-bhotaar-assault-rifle-300": {
-			"lowId": 212277,
-			"highId": 212277,
-			"ql": 300
-		},
-		"inamorata-ocra-roch-assault-rifle-100": {
-			"lowId": 212288,
-			"highId": 212289,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-ocra-roch-assault-rifle-200": {
-			"lowId": 212290,
-			"highId": 212291,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-ocra-roch-assault-rifle-300": {
-			"lowId": 212292,
-			"highId": 212292,
-			"ql": 300
-		},
-		"inamorata-ocra-shere-rifle-100": {
-			"lowId": 212343,
-			"highId": 212344,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-ocra-shere-rifle-200": {
-			"lowId": 212345,
-			"highId": 212346,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-ocra-shere-rifle-300": {
-			"lowId": 212347,
-			"highId": 212347,
-			"ql": 300
-		},
-		"inamorata-ocra-xum-assault-rifle-100": {
-			"lowId": 212293,
-			"highId": 212294,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-ocra-xum-assault-rifle-200": {
-			"lowId": 212295,
-			"highId": 212296,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-ocra-xum-assault-rifle-300": {
-			"lowId": 212297,
-			"highId": 212297,
-			"ql": 300
-		},
-		"inamorata-pistol-100": {
-			"lowId": 212213,
-			"highId": 212214,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-pistol-200": {
-			"lowId": 212215,
-			"highId": 212216,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-pistol-300": {
-			"lowId": 212217,
-			"highId": 212217,
-			"ql": 300
-		},
-		"inamorata-quarterstaff-100": {
-			"lowId": 212665,
-			"highId": 212666,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-quarterstaff-200": {
-			"lowId": 212667,
-			"highId": 212668,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-quarterstaff-300": {
-			"lowId": 212669,
-			"highId": 212669,
-			"ql": 300
-		},
-		"inamorata-rapier-100": {
-			"lowId": 212887,
-			"highId": 212888,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-rapier-200": {
-			"lowId": 212889,
-			"highId": 212890,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-rapier-300": {
-			"lowId": 212891,
-			"highId": 212891,
-			"ql": 300
-		},
-		"inamorata-rifle-100": {
-			"lowId": 212333,
-			"highId": 212335,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-rifle-200": {
-			"lowId": 212335,
-			"highId": 212336,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-rifle-300": {
-			"lowId": 212337,
-			"highId": 212337,
-			"ql": 300
-		},
-		"inamorata-roch-assault-rifle-100": {
-			"lowId": 212283,
-			"highId": 212284,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-roch-assault-rifle-200": {
-			"lowId": 212285,
-			"highId": 212286,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-roch-assault-rifle-300": {
-			"lowId": 212287,
-			"highId": 212287,
-			"ql": 300
-		},
-		"inamorata-shere-bow-100": {
-			"lowId": 212373,
-			"highId": 212374,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-shere-bow-200": {
-			"lowId": 212375,
-			"highId": 212376,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-shere-bow-300": {
-			"lowId": 212377,
-			"highId": 212377,
-			"ql": 300
-		},
-		"inamorata-shere-rifle-100": {
-			"lowId": 212338,
-			"highId": 212339,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-shere-rifle-200": {
-			"lowId": 212340,
-			"highId": 212341,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-shere-rifle-300": {
-			"lowId": 212342,
-			"highId": 212342,
-			"ql": 300
-		},
-		"inamorata-shotgun-100": {
-			"lowId": 212258,
-			"highId": 212259,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-shotgun-200": {
-			"lowId": 212260,
-			"highId": 212261,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-shotgun-300": {
-			"lowId": 212262,
-			"highId": 212262,
-			"ql": 300
-		},
-		"inamorata-swatter-100": {
-			"lowId": 212383,
-			"highId": 212384,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-swatter-200": {
-			"lowId": 212385,
-			"highId": 212386,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-swatter-300": {
-			"lowId": 212387,
-			"highId": 212387,
-			"ql": 300
-		},
-		"inamorata-thar-cutlass-100": {
-			"lowId": 212504,
-			"highId": 212505,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-thar-cutlass-200": {
-			"lowId": 212506,
-			"highId": 212507,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-thar-cutlass-300": {
-			"lowId": 212508,
-			"highId": 212508,
-			"ql": 300
-		},
-		"inamorata-thar-naginata-100": {
-			"lowId": 212645,
-			"highId": 212646,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-thar-naginata-200": {
-			"lowId": 212647,
-			"highId": 212648,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-thar-naginata-300": {
-			"lowId": 212649,
-			"highId": 212649,
-			"ql": 300
-		},
-		"inamorata-thar-quarterstaff-100": {
-			"lowId": 212670,
-			"highId": 212671,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-thar-quarterstaff-200": {
-			"lowId": 212672,
-			"highId": 212673,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-thar-quarterstaff-300": {
-			"lowId": 212674,
-			"highId": 212674,
-			"ql": 300
-		},
-		"inamorata-thar-rapier-100": {
-			"lowId": 212877,
-			"highId": 212878,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-thar-rapier-200": {
-			"lowId": 212879,
-			"highId": 212880,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-thar-rapier-300": {
-			"lowId": 212881,
-			"highId": 212881,
-			"ql": 300
-		},
-		"inamorata-thar-tonfa-100": {
-			"lowId": 212519,
-			"highId": 212520,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-thar-tonfa-200": {
-			"lowId": 212521,
-			"highId": 212522,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-thar-tonfa-300": {
-			"lowId": 212523,
-			"highId": 212523,
-			"ql": 300
-		},
-		"inamorata-thar-trident-100": {
-			"lowId": 212786,
-			"highId": 212787,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-thar-trident-200": {
-			"lowId": 212788,
-			"highId": 212789,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-thar-trident-300": {
-			"lowId": 212790,
-			"highId": 212790,
-			"ql": 300
-		},
-		"inamorata-tonfa-100": {
-			"lowId": 212514,
-			"highId": 212515,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-tonfa-200": {
-			"lowId": 212516,
-			"highId": 212517,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-tonfa-300": {
-			"lowId": 212518,
-			"highId": 212518,
-			"ql": 300
-		},
-		"inamorata-trident-100": {
-			"lowId": 212791,
-			"highId": 212792,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-trident-200": {
-			"lowId": 212793,
-			"highId": 212794,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-trident-300": {
-			"lowId": 212795,
-			"highId": 212795,
-			"ql": 300
-		},
-		"inamorata-xum-cutlass-100": {
-			"lowId": 212489,
-			"highId": 212490,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-xum-cutlass-200": {
-			"lowId": 212491,
-			"highId": 212492,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-xum-cutlass-300": {
-			"lowId": 212493,
-			"highId": 212493,
-			"ql": 300
-		},
-		"inamorata-xum-naginata-100": {
-			"lowId": 212650,
-			"highId": 212651,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-xum-naginata-200": {
-			"lowId": 212652,
-			"highId": 212653,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-xum-naginata-300": {
-			"lowId": 212654,
-			"highId": 212654,
-			"ql": 300
-		},
-		"inamorata-xum-quarterstaff-100": {
-			"lowId": 212675,
-			"highId": 212676,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-xum-quarterstaff-200": {
-			"lowId": 212677,
-			"highId": 212678,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-xum-quarterstaff-300": {
-			"lowId": 212679,
-			"highId": 212679,
-			"ql": 300
-		},
-		"inamorata-xum-rapier-100": {
-			"lowId": 212872,
-			"highId": 212873,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-xum-rapier-200": {
-			"lowId": 212874,
-			"highId": 212875,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-xum-rapier-300": {
-			"lowId": 212876,
-			"highId": 212876,
-			"ql": 300
-		},
-		"inamorata-xum-swatter-100": {
-			"lowId": 212399,
-			"highId": 212400,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-xum-swatter-200": {
-			"lowId": 212401,
-			"highId": 212402,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-xum-swatter-300": {
-			"lowId": 212403,
-			"highId": 212403,
-			"ql": 300
-		},
-		"inamorata-xum-tonfa-100": {
-			"lowId": 212534,
-			"highId": 212535,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"inamorata-xum-tonfa-200": {
-			"lowId": 212536,
-			"highId": 212537,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"inamorata-xum-tonfa-300": {
-			"lowId": 212538,
-			"highId": 212538,
-			"ql": 300
-		},
-		"sacrosanct-aban-mallet-100": {
-			"lowId": 212600,
-			"highId": 212601,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-aban-mallet-200": {
-			"lowId": 212602,
-			"highId": 212603,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-aban-mallet-300": {
-			"lowId": 212604,
-			"highId": 212604,
-			"ql": 300
-		},
-		"sacrosanct-aban-short-sword-100": {
-			"lowId": 212429,
-			"highId": 212430,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-aban-short-sword-200": {
-			"lowId": 212431,
-			"highId": 212432,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-aban-short-sword-300": {
-			"lowId": 212433,
-			"highId": 212433,
-			"ql": 300
-		},
-		"sacrosanct-aban-shere-mallet-100": {
-			"lowId": 212564,
-			"highId": 212565,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-aban-shere-mallet-200": {
-			"lowId": 212566,
-			"highId": 212567,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-aban-shere-mallet-300": {
-			"lowId": 212568,
-			"highId": 212568,
-			"ql": 300
-		},
-		"sacrosanct-aban-shere-short-sword-100": {
-			"lowId": 212464,
-			"highId": 212465,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-aban-shere-short-sword-200": {
-			"lowId": 212466,
-			"highId": 212467,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-aban-shere-short-sword-300": {
-			"lowId": 212468,
-			"highId": 212468,
-			"ql": 300
-		},
-		"sacrosanct-aban-thar-mallet-100": {
-			"lowId": 212569,
-			"highId": 212570,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-aban-thar-mallet-200": {
-			"lowId": 212571,
-			"highId": 212572,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-aban-thar-mallet-300": {
-			"lowId": 212573,
-			"highId": 212573,
-			"ql": 300
-		},
-		"sacrosanct-aban-thar-short-sword-100": {
-			"lowId": 212459,
-			"highId": 212460,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-aban-thar-short-sword-200": {
-			"lowId": 212461,
-			"highId": 212462,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-aban-thar-short-sword-300": {
-			"lowId": 212463,
-			"highId": 212463,
-			"ql": 300
-		},
-		"sacrosanct-bhotaar-blaster-100": {
-			"lowId": 212243,
-			"highId": 212244,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-bhotaar-blaster-200": {
-			"lowId": 212245,
-			"highId": 212246,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-bhotaar-blaster-300": {
-			"lowId": 212247,
-			"highId": 212247,
-			"ql": 300
-		},
-		"sacrosanct-bhotaar-pistol-100": {
-			"lowId": 212218,
-			"highId": 212219,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-bhotaar-pistol-200": {
-			"lowId": 212220,
-			"highId": 212221,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-bhotaar-pistol-300": {
-			"lowId": 212222,
-			"highId": 212222,
-			"ql": 300
-		},
-		"sacrosanct-blaster-100": {
-			"lowId": 212248,
-			"highId": 212249,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-blaster-200": {
-			"lowId": 212250,
-			"highId": 212251,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-blaster-300": {
-			"lowId": 212252,
-			"highId": 212252,
-			"ql": 300
-		},
-		"sacrosanct-enel-mallet-100": {
-			"lowId": 212590,
-			"highId": 212591,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-mallet-200": {
-			"lowId": 212592,
-			"highId": 212593,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-mallet-300": {
-			"lowId": 212594,
-			"highId": 212594,
-			"ql": 300
-		},
-		"sacrosanct-enel-nunchaku-100": {
-			"lowId": 212409,
-			"highId": 212410,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-nunchaku-200": {
-			"lowId": 212411,
-			"highId": 212412,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-nunchaku-300": {
-			"lowId": 212413,
-			"highId": 212413,
-			"ql": 300
-		},
-		"sacrosanct-enel-short-sword-100": {
-			"lowId": 212439,
-			"highId": 212440,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-short-sword-200": {
-			"lowId": 212441,
-			"highId": 212442,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-short-sword-300": {
-			"lowId": 212443,
-			"highId": 212443,
-			"ql": 300
-		},
-		"sacrosanct-enel-sword-staff-100": {
-			"lowId": 212610,
-			"highId": 212611,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-sword-staff-200": {
-			"lowId": 212612,
-			"highId": 212613,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-sword-staff-300": {
-			"lowId": 212614,
-			"highId": 212614,
-			"ql": 300
-		},
-		"sacrosanct-enel-thar-mallet-100": {
-			"lowId": 212575,
-			"highId": 212576,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-thar-mallet-200": {
-			"lowId": 212577,
-			"highId": 212578,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-thar-mallet-300": {
-			"lowId": 212579,
-			"highId": 212579,
-			"ql": 300
-		},
-		"sacrosanct-enel-thar-short-sword-100": {
-			"lowId": 212454,
-			"highId": 212455,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-thar-short-sword-200": {
-			"lowId": 212456,
-			"highId": 212457,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-thar-short-sword-300": {
-			"lowId": 212458,
-			"highId": 212458,
-			"ql": 300
-		},
-		"sacrosanct-enel-thar-sword-staff-100": {
-			"lowId": 212630,
-			"highId": 212631,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-thar-sword-staff-200": {
-			"lowId": 212632,
-			"highId": 212633,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-thar-sword-staff-300": {
-			"lowId": 212634,
-			"highId": 212634,
-			"ql": 300
-		},
-		"sacrosanct-enel-xum-mallet-100": {
-			"lowId": 212580,
-			"highId": 212581,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-xum-mallet-200": {
-			"lowId": 212582,
-			"highId": 212583,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-xum-mallet-300": {
-			"lowId": 212584,
-			"highId": 212584,
-			"ql": 300
-		},
-		"sacrosanct-enel-xum-nunchaku-100": {
-			"lowId": 212414,
-			"highId": 212415,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-xum-nunchaku-200": {
-			"lowId": 212416,
-			"highId": 212417,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-xum-nunchaku-300": {
-			"lowId": 212418,
-			"highId": 212418,
-			"ql": 300
-		},
-		"sacrosanct-enel-xum-short-sword-100": {
-			"lowId": 212449,
-			"highId": 212450,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-xum-short-sword-200": {
-			"lowId": 212451,
-			"highId": 212452,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-xum-short-sword-300": {
-			"lowId": 212453,
-			"highId": 212453,
-			"ql": 300
-		},
-		"sacrosanct-enel-xum-sword-staff-100": {
-			"lowId": 212625,
-			"highId": 212626,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-enel-xum-sword-staff-200": {
-			"lowId": 212627,
-			"highId": 212628,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-enel-xum-sword-staff-300": {
-			"lowId": 212629,
-			"highId": 212629,
-			"ql": 300
-		},
-		"sacrosanct-mallet-100": {
-			"lowId": 212559,
-			"highId": 212560,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-mallet-200": {
-			"lowId": 212561,
-			"highId": 212562,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-mallet-300": {
-			"lowId": 212563,
-			"highId": 212563,
-			"ql": 300
-		},
-		"sacrosanct-nunchaku-100": {
-			"lowId": 212404,
-			"highId": 212405,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-nunchaku-200": {
-			"lowId": 212406,
-			"highId": 212407,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-nunchaku-300": {
-			"lowId": 212408,
-			"highId": 212408,
-			"ql": 300
-		},
-		"sacrosanct-ocra-pistol-100": {
-			"lowId": 212223,
-			"highId": 212224,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-ocra-pistol-200": {
-			"lowId": 212225,
-			"highId": 212226,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-ocra-pistol-300": {
-			"lowId": 212227,
-			"highId": 212227,
-			"ql": 300
-		},
-		"sacrosanct-ocra-shotgun-100": {
-			"lowId": 212263,
-			"highId": 212264,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-ocra-shotgun-200": {
-			"lowId": 212265,
-			"highId": 212266,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-ocra-shotgun-300": {
-			"lowId": 212267,
-			"highId": 212267,
-			"ql": 300
-		},
-		"sacrosanct-pistol-100": {
-			"lowId": 212228,
-			"highId": 212229,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-pistol-200": {
-			"lowId": 212230,
-			"highId": 212231,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-pistol-300": {
-			"lowId": 212232,
-			"highId": 212232,
-			"ql": 300
-		},
-		"sacrosanct-short-sword-100": {
-			"lowId": 212424,
-			"highId": 212425,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-short-sword-200": {
-			"lowId": 212426,
-			"highId": 212427,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-short-sword-300": {
-			"lowId": 212428,
-			"highId": 212428,
-			"ql": 300
-		},
-		"sacrosanct-shotgun-100": {
-			"lowId": 212268,
-			"highId": 212269,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-shotgun-200": {
-			"lowId": 212270,
-			"highId": 212271,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-shotgun-300": {
-			"lowId": 212272,
-			"highId": 212272,
-			"ql": 300
-		},
-		"sacrosanct-sword-staff-100": {
-			"lowId": 212605,
-			"highId": 212606,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-sword-staff-200": {
-			"lowId": 212607,
-			"highId": 212608,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-sword-staff-300": {
-			"lowId": 212609,
-			"highId": 212609,
-			"ql": 300
-		},
-		"sacrosanct-thar-mallet-100": {
-			"lowId": 212595,
-			"highId": 212596,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-thar-mallet-200": {
-			"lowId": 212597,
-			"highId": 212598,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-thar-mallet-300": {
-			"lowId": 212599,
-			"highId": 212599,
-			"ql": 300
-		},
-		"sacrosanct-thar-short-sword-100": {
-			"lowId": 212434,
-			"highId": 212435,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-thar-short-sword-200": {
-			"lowId": 212436,
-			"highId": 212437,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-thar-short-sword-300": {
-			"lowId": 212438,
-			"highId": 212438,
-			"ql": 300
-		},
-		"sacrosanct-thar-sword-staff-100": {
-			"lowId": 212620,
-			"highId": 212621,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-thar-sword-staff-200": {
-			"lowId": 212622,
-			"highId": 212623,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-thar-sword-staff-300": {
-			"lowId": 212624,
-			"highId": 212624,
-			"ql": 300
-		},
-		"sacrosanct-xum-mallet-100": {
-			"lowId": 212585,
-			"highId": 212586,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-xum-mallet-200": {
-			"lowId": 212587,
-			"highId": 212588,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-xum-mallet-300": {
-			"lowId": 212589,
-			"highId": 212589,
-			"ql": 300
-		},
-		"sacrosanct-xum-nunchaku-100": {
-			"lowId": 212419,
-			"highId": 212420,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-xum-nunchaku-200": {
-			"lowId": 212421,
-			"highId": 212422,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-xum-nunchaku-300": {
-			"lowId": 212423,
-			"highId": 212423,
-			"ql": 300
-		},
-		"sacrosanct-xum-short-sword-100": {
-			"lowId": 212444,
-			"highId": 212445,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-xum-short-sword-200": {
-			"lowId": 212446,
-			"highId": 212447,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-xum-short-sword-300": {
-			"lowId": 212448,
-			"highId": 212448,
-			"ql": 300
-		},
-		"sacrosanct-xum-sword-staff-100": {
-			"lowId": 212615,
-			"highId": 212616,
-			"minQl": 100,
-			"maxQl": 199
-		},
-		"sacrosanct-xum-sword-staff-200": {
-			"lowId": 212617,
-			"highId": 212618,
-			"minQl": 200,
-			"maxQl": 299
-		},
-		"sacrosanct-xum-sword-staff-300": {
-			"lowId": 212619,
-			"highId": 212619,
-			"ql": 300
-		}
+		"grey-glyph-of-aban": { "lowId": 218371, "highId": 218372, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-aban-shere": { "lowId": 218391, "highId": 218392, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-aban-thar": { "lowId": 218389, "highId": 218390, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-bhotaar": { "lowId": 218363, "highId": 218364, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-enel": { "lowId": 218369, "highId": 218370, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-enel-thar": { "lowId": 218387, "highId": 218388, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-enel-xum": { "lowId": 218385, "highId": 218386, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-ocra": { "lowId": 218361, "highId": 218362, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-ocra-bhotaar": { "lowId": 218379, "highId": 218380, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-ocra-roch": { "lowId": 218381, "highId": 218382, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-ocra-shere": { "lowId": 218377, "highId": 218378, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-ocra-xum": { "lowId": 218383, "highId": 218384, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-roch": { "lowId": 218365, "highId": 218366, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-shere": { "lowId": 218367, "highId": 218368, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-thar": { "lowId": 218373, "highId": 218374, "minQl": 100, "maxQl": 300 },
+		"grey-glyph-of-xum": { "lowId": 218375, "highId": 218376, "minQl": 100, "maxQl": 300 },
+		"inamorata-aban-cutlass-100": { "lowId": 212499, "highId": 212500, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-cutlass-200": { "lowId": 212501, "highId": 212502, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-cutlass-300": { "lowId": 212503, "highId": 212503, "ql": 300 },
+		"inamorata-aban-rapier-100": { "lowId": 212882, "highId": 212883, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-rapier-200": { "lowId": 212884, "highId": 212885, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-rapier-300": { "lowId": 212886, "highId": 212886, "ql": 300 },
+		"inamorata-aban-tonfa-100": { "lowId": 212524, "highId": 212525, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-tonfa-200": { "lowId": 212526, "highId": 212527, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-tonfa-300": { "lowId": 212528, "highId": 212528, "ql": 300 },
+		"inamorata-aban-trident-100": { "lowId": 212781, "highId": 212782, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-trident-200": { "lowId": 212783, "highId": 212784, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-trident-300": { "lowId": 212785, "highId": 212785, "ql": 300 },
+		"inamorata-aban-shere-cutlass-100": { "lowId": 212469, "highId": 212470, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-shere-cutlass-200": { "lowId": 212471, "highId": 212472, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-shere-cutlass-300": { "lowId": 212473, "highId": 212473, "ql": 300 },
+		"inamorata-aban-shere-rapier-100": { "lowId": 212847, "highId": 212848, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-shere-rapier-200": { "lowId": 212849, "highId": 212850, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-shere-rapier-300": { "lowId": 212851, "highId": 212851, "ql": 300 },
+		"inamorata-aban-shere-tonfa-100": { "lowId": 212554, "highId": 212555, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-shere-tonfa-200": { "lowId": 212556, "highId": 212557, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-shere-tonfa-300": { "lowId": 212558, "highId": 212558, "ql": 300 },
+		"inamorata-aban-shere-trident-100": { "lowId": 212761, "highId": 212762, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-shere-trident-200": { "lowId": 212763, "highId": 212764, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-shere-trident-300": { "lowId": 212765, "highId": 212765, "ql": 300 },
+		"inamorata-aban-thar-cutlass-100": { "lowId": 212474, "highId": 212475, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-thar-cutlass-200": { "lowId": 212476, "highId": 212477, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-thar-cutlass-300": { "lowId": 212478, "highId": 212478, "ql": 300 },
+		"inamorata-aban-thar-rapier-100": { "lowId": 212852, "highId": 212853, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-thar-rapier-200": { "lowId": 212854, "highId": 212855, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-thar-rapier-300": { "lowId": 212856, "highId": 212856, "ql": 300 },
+		"inamorata-aban-thar-tonfa-100": { "lowId": 212549, "highId": 212550, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-thar-tonfa-200": { "lowId": 212551, "highId": 212552, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-thar-tonfa-300": { "lowId": 212553, "highId": 212553, "ql": 300 },
+		"inamorata-aban-thar-trident-100": { "lowId": 212766, "highId": 212767, "minQl": 100, "maxQl": 199 },
+		"inamorata-aban-thar-trident-200": { "lowId": 212768, "highId": 212769, "minQl": 200, "maxQl": 299 },
+		"inamorata-aban-thar-trident-300": { "lowId": 212770, "highId": 212770, "ql": 300 },
+		"inamorata-assault-rifle-100": { "lowId": 212298, "highId": 212299, "minQl": 100, "maxQl": 199 },
+		"inamorata-assault-rifle-200": { "lowId": 212300, "highId": 212301, "minQl": 200, "maxQl": 299 },
+		"inamorata-assault-rifle-300": { "lowId": 212302, "highId": 212302, "ql": 300 },
+		"inamorata-bhotaar-assault-rifle-100": { "lowId": 212278, "highId": 212279, "minQl": 100, "maxQl": 199 },
+		"inamorata-bhotaar-assault-rifle-200": { "lowId": 212280, "highId": 212281, "minQl": 200, "maxQl": 299 },
+		"inamorata-bhotaar-assault-rifle-300": { "lowId": 212282, "highId": 212282, "ql": 300 },
+		"inamorata-bhotaar-blaster-100": { "lowId": 212233, "highId": 212234, "minQl": 100, "maxQl": 199 },
+		"inamorata-bhotaar-blaster-200": { "lowId": 212235, "highId": 212236, "minQl": 200, "maxQl": 299 },
+		"inamorata-bhotaar-blaster-300": { "lowId": 212237, "highId": 212237, "ql": 300 },
+		"inamorata-bhotaar-pistol-100": { "lowId": 212203, "highId": 212204, "minQl": 100, "maxQl": 199 },
+		"inamorata-bhotaar-pistol-200": { "lowId": 212205, "highId": 212206, "minQl": 200, "maxQl": 299 },
+		"inamorata-bhotaar-pistol-300": { "lowId": 212207, "highId": 212207, "ql": 300 },
+		"inamorata-blaster-100": { "lowId": 212238, "highId": 212239, "minQl": 100, "maxQl": 199 },
+		"inamorata-blaster-200": { "lowId": 212240, "highId": 212241, "minQl": 200, "maxQl": 299 },
+		"inamorata-blaster-300": { "lowId": 212242, "highId": 212242, "ql": 300 },
+		"inamorata-bow-100": { "lowId": 212378, "highId": 212379, "minQl": 100, "maxQl": 199 },
+		"inamorata-bow-200": { "lowId": 212380, "highId": 212381, "minQl": 200, "maxQl": 299 },
+		"inamorata-bow-300": { "lowId": 212382, "highId": 212382, "ql": 300 },
+		"inamorata-cutlass-100": { "lowId": 212509, "highId": 212510, "minQl": 100, "maxQl": 199 },
+		"inamorata-cutlass-200": { "lowId": 212511, "highId": 212512, "minQl": 200, "maxQl": 299 },
+		"inamorata-cutlass-300": { "lowId": 212513, "highId": 212513, "ql": 300 },
+		"inamorata-enel-cutlass-100": { "lowId": 212494, "highId": 212495, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-cutlass-200": { "lowId": 212496, "highId": 212497, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-cutlass-300": { "lowId": 212498, "highId": 212498, "ql": 300 },
+		"inamorata-enel-naginata-100": { "lowId": 212655, "highId": 212656, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-naginata-200": { "lowId": 212657, "highId": 212658, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-naginata-300": { "lowId": 212659, "highId": 212659, "ql": 300 },
+		"inamorata-enel-quarterstaff-100": { "lowId": 212680, "highId": 212681, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-quarterstaff-200": { "lowId": 212682, "highId": 212683, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-quarterstaff-300": { "lowId": 212684, "highId": 212684, "ql": 300 },
+		"inamorata-enel-rapier-100": { "lowId": 212867, "highId": 212868, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-rapier-200": { "lowId": 212869, "highId": 212870, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-rapier-300": { "lowId": 212871, "highId": 212871, "ql": 300 },
+		"inamorata-enel-swatter-100": { "lowId": 212388, "highId": 212389, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-swatter-200": { "lowId": 212390, "highId": 212391, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-swatter-300": { "lowId": 212392, "highId": 212392, "ql": 300 },
+		"inamorata-enel-tonfa-100": { "lowId": 212529, "highId": 212530, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-tonfa-200": { "lowId": 212531, "highId": 212532, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-tonfa-300": { "lowId": 212533, "highId": 212533, "ql": 300 },
+		"inamorata-enel-trident-100": { "lowId": 212776, "highId": 212777, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-trident-200": { "lowId": 212778, "highId": 212779, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-trident-300": { "lowId": 212780, "highId": 212780, "ql": 300 },
+		"inamorata-enel-thar-cutlass-100": { "lowId": 212479, "highId": 212480, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-thar-cutlass-200": { "lowId": 212481, "highId": 212482, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-thar-cutlass-300": { "lowId": 212483, "highId": 212483, "ql": 300 },
+		"inamorata-enel-thar-naginata-100": { "lowId": 212635, "highId": 212636, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-thar-naginata-200": { "lowId": 212637, "highId": 212638, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-thar-naginata-300": { "lowId": 212639, "highId": 212639, "ql": 300 },
+		"inamorata-enel-thar-quarterstaff-100": { "lowId": 212690, "highId": 212691, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-thar-quarterstaff-200": { "lowId": 212692, "highId": 212693, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-thar-quarterstaff-300": { "lowId": 212694, "highId": 212694, "ql": 300 },
+		"inamorata-enel-thar-rapier-100": { "lowId": 212857, "highId": 212858, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-thar-rapier-200": { "lowId": 212859, "highId": 212860, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-thar-rapier-300": { "lowId": 212861, "highId": 212861, "ql": 300 },
+		"inamorata-enel-thar-tonfa-100": { "lowId": 212544, "highId": 212545, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-thar-tonfa-200": { "lowId": 212546, "highId": 212547, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-thar-tonfa-300": { "lowId": 212548, "highId": 212548, "ql": 300 },
+		"inamorata-enel-thar-trident-100": { "lowId": 212771, "highId": 212772, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-thar-trident-200": { "lowId": 212773, "highId": 212774, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-thar-trident-300": { "lowId": 212775, "highId": 212775, "ql": 300 },
+		"inamorata-enel-xum-cutlass-100": { "lowId": 212484, "highId": 212485, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-xum-cutlass-200": { "lowId": 212486, "highId": 212487, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-xum-cutlass-300": { "lowId": 212488, "highId": 212488, "ql": 300 },
+		"inamorata-enel-xum-naginata-100": { "lowId": 212640, "highId": 212641, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-xum-naginata-200": { "lowId": 212642, "highId": 212643, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-xum-naginata-300": { "lowId": 212644, "highId": 212644, "ql": 300 },
+		"inamorata-enel-xum-quarterstaff-100": { "lowId": 212685, "highId": 212686, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-xum-quarterstaff-200": { "lowId": 212687, "highId": 212688, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-xum-quarterstaff-300": { "lowId": 212689, "highId": 212689, "ql": 300 },
+		"inamorata-enel-xum-rapier-100": { "lowId": 212862, "highId": 212863, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-xum-rapier-200": { "lowId": 212864, "highId": 212865, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-xum-rapier-300": { "lowId": 212866, "highId": 212866, "ql": 300 },
+		"inamorata-enel-xum-swatter-100": { "lowId": 212394, "highId": 212395, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-xum-swatter-200": { "lowId": 212396, "highId": 212397, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-xum-swatter-300": { "lowId": 212398, "highId": 212398, "ql": 300 },
+		"inamorata-enel-xum-tonfa-100": { "lowId": 212539, "highId": 212540, "minQl": 100, "maxQl": 199 },
+		"inamorata-enel-xum-tonfa-200": { "lowId": 212541, "highId": 212542, "minQl": 200, "maxQl": 299 },
+		"inamorata-enel-xum-tonfa-300": { "lowId": 212543, "highId": 212543, "ql": 300 },
+		"inamorata-naginata-100": { "lowId": 212660, "highId": 212661, "minQl": 100, "maxQl": 199 },
+		"inamorata-naginata-200": { "lowId": 212662, "highId": 212663, "minQl": 200, "maxQl": 299 },
+		"inamorata-naginata-300": { "lowId": 212664, "highId": 212664, "ql": 300 },
+		"inamorata-ocra-pistol-100": { "lowId": 212208, "highId": 212209, "minQl": 100, "maxQl": 199 },
+		"inamorata-ocra-pistol-200": { "lowId": 212210, "highId": 212211, "minQl": 200, "maxQl": 299 },
+		"inamorata-ocra-pistol-300": { "lowId": 212212, "highId": 212212, "ql": 300 },
+		"inamorata-ocra-shotgun-100": { "lowId": 212253, "highId": 212254, "minQl": 100, "maxQl": 199 },
+		"inamorata-ocra-shotgun-200": { "lowId": 212255, "highId": 212256, "minQl": 200, "maxQl": 299 },
+		"inamorata-ocra-shotgun-300": { "lowId": 212257, "highId": 212257, "ql": 300 },
+		"inamorata-ocra-bhotaar-assault-rifle-100": { "lowId": 212273, "highId": 212274, "minQl": 100, "maxQl": 199 },
+		"inamorata-ocra-bhotaar-assault-rifle-200": { "lowId": 212275, "highId": 212276, "minQl": 200, "maxQl": 299 },
+		"inamorata-ocra-bhotaar-assault-rifle-300": { "lowId": 212277, "highId": 212277, "ql": 300 },
+		"inamorata-ocra-roch-assault-rifle-100": { "lowId": 212288, "highId": 212289, "minQl": 100, "maxQl": 199 },
+		"inamorata-ocra-roch-assault-rifle-200": { "lowId": 212290, "highId": 212291, "minQl": 200, "maxQl": 299 },
+		"inamorata-ocra-roch-assault-rifle-300": { "lowId": 212292, "highId": 212292, "ql": 300 },
+		"inamorata-ocra-shere-rifle-100": { "lowId": 212343, "highId": 212344, "minQl": 100, "maxQl": 199 },
+		"inamorata-ocra-shere-rifle-200": { "lowId": 212345, "highId": 212346, "minQl": 200, "maxQl": 299 },
+		"inamorata-ocra-shere-rifle-300": { "lowId": 212347, "highId": 212347, "ql": 300 },
+		"inamorata-ocra-xum-assault-rifle-100": { "lowId": 212293, "highId": 212294, "minQl": 100, "maxQl": 199 },
+		"inamorata-ocra-xum-assault-rifle-200": { "lowId": 212295, "highId": 212296, "minQl": 200, "maxQl": 299 },
+		"inamorata-ocra-xum-assault-rifle-300": { "lowId": 212297, "highId": 212297, "ql": 300 },
+		"inamorata-pistol-100": { "lowId": 212213, "highId": 212214, "minQl": 100, "maxQl": 199 },
+		"inamorata-pistol-200": { "lowId": 212215, "highId": 212216, "minQl": 200, "maxQl": 299 },
+		"inamorata-pistol-300": { "lowId": 212217, "highId": 212217, "ql": 300 },
+		"inamorata-quarterstaff-100": { "lowId": 212665, "highId": 212666, "minQl": 100, "maxQl": 199 },
+		"inamorata-quarterstaff-200": { "lowId": 212667, "highId": 212668, "minQl": 200, "maxQl": 299 },
+		"inamorata-quarterstaff-300": { "lowId": 212669, "highId": 212669, "ql": 300 },
+		"inamorata-rapier-100": { "lowId": 212887, "highId": 212888, "minQl": 100, "maxQl": 199 },
+		"inamorata-rapier-200": { "lowId": 212889, "highId": 212890, "minQl": 200, "maxQl": 299 },
+		"inamorata-rapier-300": { "lowId": 212891, "highId": 212891, "ql": 300 },
+		"inamorata-rifle-100": { "lowId": 212333, "highId": 212335, "minQl": 100, "maxQl": 199 },
+		"inamorata-rifle-200": { "lowId": 212335, "highId": 212336, "minQl": 200, "maxQl": 299 },
+		"inamorata-rifle-300": { "lowId": 212337, "highId": 212337, "ql": 300 },
+		"inamorata-roch-assault-rifle-100": { "lowId": 212283, "highId": 212284, "minQl": 100, "maxQl": 199 },
+		"inamorata-roch-assault-rifle-200": { "lowId": 212285, "highId": 212286, "minQl": 200, "maxQl": 299 },
+		"inamorata-roch-assault-rifle-300": { "lowId": 212287, "highId": 212287, "ql": 300 },
+		"inamorata-shere-bow-100": { "lowId": 212373, "highId": 212374, "minQl": 100, "maxQl": 199 },
+		"inamorata-shere-bow-200": { "lowId": 212375, "highId": 212376, "minQl": 200, "maxQl": 299 },
+		"inamorata-shere-bow-300": { "lowId": 212377, "highId": 212377, "ql": 300 },
+		"inamorata-shere-rifle-100": { "lowId": 212338, "highId": 212339, "minQl": 100, "maxQl": 199 },
+		"inamorata-shere-rifle-200": { "lowId": 212340, "highId": 212341, "minQl": 200, "maxQl": 299 },
+		"inamorata-shere-rifle-300": { "lowId": 212342, "highId": 212342, "ql": 300 },
+		"inamorata-shotgun-100": { "lowId": 212258, "highId": 212259, "minQl": 100, "maxQl": 199 },
+		"inamorata-shotgun-200": { "lowId": 212260, "highId": 212261, "minQl": 200, "maxQl": 299 },
+		"inamorata-shotgun-300": { "lowId": 212262, "highId": 212262, "ql": 300 },
+		"inamorata-swatter-100": { "lowId": 212383, "highId": 212384, "minQl": 100, "maxQl": 199 },
+		"inamorata-swatter-200": { "lowId": 212385, "highId": 212386, "minQl": 200, "maxQl": 299 },
+		"inamorata-swatter-300": { "lowId": 212387, "highId": 212387, "ql": 300 },
+		"inamorata-thar-cutlass-100": { "lowId": 212504, "highId": 212505, "minQl": 100, "maxQl": 199 },
+		"inamorata-thar-cutlass-200": { "lowId": 212506, "highId": 212507, "minQl": 200, "maxQl": 299 },
+		"inamorata-thar-cutlass-300": { "lowId": 212508, "highId": 212508, "ql": 300 },
+		"inamorata-thar-naginata-100": { "lowId": 212645, "highId": 212646, "minQl": 100, "maxQl": 199 },
+		"inamorata-thar-naginata-200": { "lowId": 212647, "highId": 212648, "minQl": 200, "maxQl": 299 },
+		"inamorata-thar-naginata-300": { "lowId": 212649, "highId": 212649, "ql": 300 },
+		"inamorata-thar-quarterstaff-100": { "lowId": 212670, "highId": 212671, "minQl": 100, "maxQl": 199 },
+		"inamorata-thar-quarterstaff-200": { "lowId": 212672, "highId": 212673, "minQl": 200, "maxQl": 299 },
+		"inamorata-thar-quarterstaff-300": { "lowId": 212674, "highId": 212674, "ql": 300 },
+		"inamorata-thar-rapier-100": { "lowId": 212877, "highId": 212878, "minQl": 100, "maxQl": 199 },
+		"inamorata-thar-rapier-200": { "lowId": 212879, "highId": 212880, "minQl": 200, "maxQl": 299 },
+		"inamorata-thar-rapier-300": { "lowId": 212881, "highId": 212881, "ql": 300 },
+		"inamorata-thar-tonfa-100": { "lowId": 212519, "highId": 212520, "minQl": 100, "maxQl": 199 },
+		"inamorata-thar-tonfa-200": { "lowId": 212521, "highId": 212522, "minQl": 200, "maxQl": 299 },
+		"inamorata-thar-tonfa-300": { "lowId": 212523, "highId": 212523, "ql": 300 },
+		"inamorata-thar-trident-100": { "lowId": 212786, "highId": 212787, "minQl": 100, "maxQl": 199 },
+		"inamorata-thar-trident-200": { "lowId": 212788, "highId": 212789, "minQl": 200, "maxQl": 299 },
+		"inamorata-thar-trident-300": { "lowId": 212790, "highId": 212790, "ql": 300 },
+		"inamorata-tonfa-100": { "lowId": 212514, "highId": 212515, "minQl": 100, "maxQl": 199 },
+		"inamorata-tonfa-200": { "lowId": 212516, "highId": 212517, "minQl": 200, "maxQl": 299 },
+		"inamorata-tonfa-300": { "lowId": 212518, "highId": 212518, "ql": 300 },
+		"inamorata-trident-100": { "lowId": 212791, "highId": 212792, "minQl": 100, "maxQl": 199 },
+		"inamorata-trident-200": { "lowId": 212793, "highId": 212794, "minQl": 200, "maxQl": 299 },
+		"inamorata-trident-300": { "lowId": 212795, "highId": 212795, "ql": 300 },
+		"inamorata-xum-cutlass-100": { "lowId": 212489, "highId": 212490, "minQl": 100, "maxQl": 199 },
+		"inamorata-xum-cutlass-200": { "lowId": 212491, "highId": 212492, "minQl": 200, "maxQl": 299 },
+		"inamorata-xum-cutlass-300": { "lowId": 212493, "highId": 212493, "ql": 300 },
+		"inamorata-xum-naginata-100": { "lowId": 212650, "highId": 212651, "minQl": 100, "maxQl": 199 },
+		"inamorata-xum-naginata-200": { "lowId": 212652, "highId": 212653, "minQl": 200, "maxQl": 299 },
+		"inamorata-xum-naginata-300": { "lowId": 212654, "highId": 212654, "ql": 300 },
+		"inamorata-xum-quarterstaff-100": { "lowId": 212675, "highId": 212676, "minQl": 100, "maxQl": 199 },
+		"inamorata-xum-quarterstaff-200": { "lowId": 212677, "highId": 212678, "minQl": 200, "maxQl": 299 },
+		"inamorata-xum-quarterstaff-300": { "lowId": 212679, "highId": 212679, "ql": 300 },
+		"inamorata-xum-rapier-100": { "lowId": 212872, "highId": 212873, "minQl": 100, "maxQl": 199 },
+		"inamorata-xum-rapier-200": { "lowId": 212874, "highId": 212875, "minQl": 200, "maxQl": 299 },
+		"inamorata-xum-rapier-300": { "lowId": 212876, "highId": 212876, "ql": 300 },
+		"inamorata-xum-swatter-100": { "lowId": 212399, "highId": 212400, "minQl": 100, "maxQl": 199 },
+		"inamorata-xum-swatter-200": { "lowId": 212401, "highId": 212402, "minQl": 200, "maxQl": 299 },
+		"inamorata-xum-swatter-300": { "lowId": 212403, "highId": 212403, "ql": 300 },
+		"inamorata-xum-tonfa-100": { "lowId": 212534, "highId": 212535, "minQl": 100, "maxQl": 199 },
+		"inamorata-xum-tonfa-200": { "lowId": 212536, "highId": 212537, "minQl": 200, "maxQl": 299 },
+		"inamorata-xum-tonfa-300": { "lowId": 212538, "highId": 212538, "ql": 300 },
+		"sacrosanct-aban-mallet-100": { "lowId": 212600, "highId": 212601, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-aban-mallet-200": { "lowId": 212602, "highId": 212603, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-aban-mallet-300": { "lowId": 212604, "highId": 212604, "ql": 300 },
+		"sacrosanct-aban-short-sword-100": { "lowId": 212429, "highId": 212430, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-aban-short-sword-200": { "lowId": 212431, "highId": 212432, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-aban-short-sword-300": { "lowId": 212433, "highId": 212433, "ql": 300 },
+		"sacrosanct-aban-shere-mallet-100": { "lowId": 212564, "highId": 212565, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-aban-shere-mallet-200": { "lowId": 212566, "highId": 212567, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-aban-shere-mallet-300": { "lowId": 212568, "highId": 212568, "ql": 300 },
+		"sacrosanct-aban-shere-short-sword-100": { "lowId": 212464, "highId": 212465, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-aban-shere-short-sword-200": { "lowId": 212466, "highId": 212467, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-aban-shere-short-sword-300": { "lowId": 212468, "highId": 212468, "ql": 300 },
+		"sacrosanct-aban-thar-mallet-100": { "lowId": 212569, "highId": 212570, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-aban-thar-mallet-200": { "lowId": 212571, "highId": 212572, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-aban-thar-mallet-300": { "lowId": 212573, "highId": 212573, "ql": 300 },
+		"sacrosanct-aban-thar-short-sword-100": { "lowId": 212459, "highId": 212460, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-aban-thar-short-sword-200": { "lowId": 212461, "highId": 212462, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-aban-thar-short-sword-300": { "lowId": 212463, "highId": 212463, "ql": 300 },
+		"sacrosanct-bhotaar-blaster-100": { "lowId": 212243, "highId": 212244, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-bhotaar-blaster-200": { "lowId": 212245, "highId": 212246, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-bhotaar-blaster-300": { "lowId": 212247, "highId": 212247, "ql": 300 },
+		"sacrosanct-bhotaar-pistol-100": { "lowId": 212218, "highId": 212219, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-bhotaar-pistol-200": { "lowId": 212220, "highId": 212221, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-bhotaar-pistol-300": { "lowId": 212222, "highId": 212222, "ql": 300 },
+		"sacrosanct-blaster-100": { "lowId": 212248, "highId": 212249, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-blaster-200": { "lowId": 212250, "highId": 212251, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-blaster-300": { "lowId": 212252, "highId": 212252, "ql": 300 },
+		"sacrosanct-enel-mallet-100": { "lowId": 212590, "highId": 212591, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-mallet-200": { "lowId": 212592, "highId": 212593, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-mallet-300": { "lowId": 212594, "highId": 212594, "ql": 300 },
+		"sacrosanct-enel-nunchaku-100": { "lowId": 212409, "highId": 212410, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-nunchaku-200": { "lowId": 212411, "highId": 212412, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-nunchaku-300": { "lowId": 212413, "highId": 212413, "ql": 300 },
+		"sacrosanct-enel-short-sword-100": { "lowId": 212439, "highId": 212440, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-short-sword-200": { "lowId": 212441, "highId": 212442, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-short-sword-300": { "lowId": 212443, "highId": 212443, "ql": 300 },
+		"sacrosanct-enel-sword-staff-100": { "lowId": 212610, "highId": 212611, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-sword-staff-200": { "lowId": 212612, "highId": 212613, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-sword-staff-300": { "lowId": 212614, "highId": 212614, "ql": 300 },
+		"sacrosanct-enel-thar-mallet-100": { "lowId": 212575, "highId": 212576, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-thar-mallet-200": { "lowId": 212577, "highId": 212578, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-thar-mallet-300": { "lowId": 212579, "highId": 212579, "ql": 300 },
+		"sacrosanct-enel-thar-short-sword-100": { "lowId": 212454, "highId": 212455, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-thar-short-sword-200": { "lowId": 212456, "highId": 212457, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-thar-short-sword-300": { "lowId": 212458, "highId": 212458, "ql": 300 },
+		"sacrosanct-enel-thar-sword-staff-100": { "lowId": 212630, "highId": 212631, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-thar-sword-staff-200": { "lowId": 212632, "highId": 212633, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-thar-sword-staff-300": { "lowId": 212634, "highId": 212634, "ql": 300 },
+		"sacrosanct-enel-xum-mallet-100": { "lowId": 212580, "highId": 212581, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-xum-mallet-200": { "lowId": 212582, "highId": 212583, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-xum-mallet-300": { "lowId": 212584, "highId": 212584, "ql": 300 },
+		"sacrosanct-enel-xum-nunchaku-100": { "lowId": 212414, "highId": 212415, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-xum-nunchaku-200": { "lowId": 212416, "highId": 212417, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-xum-nunchaku-300": { "lowId": 212418, "highId": 212418, "ql": 300 },
+		"sacrosanct-enel-xum-short-sword-100": { "lowId": 212449, "highId": 212450, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-xum-short-sword-200": { "lowId": 212451, "highId": 212452, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-xum-short-sword-300": { "lowId": 212453, "highId": 212453, "ql": 300 },
+		"sacrosanct-enel-xum-sword-staff-100": { "lowId": 212625, "highId": 212626, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-enel-xum-sword-staff-200": { "lowId": 212627, "highId": 212628, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-enel-xum-sword-staff-300": { "lowId": 212629, "highId": 212629, "ql": 300 },
+		"sacrosanct-mallet-100": { "lowId": 212559, "highId": 212560, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-mallet-200": { "lowId": 212561, "highId": 212562, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-mallet-300": { "lowId": 212563, "highId": 212563, "ql": 300 },
+		"sacrosanct-nunchaku-100": { "lowId": 212404, "highId": 212405, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-nunchaku-200": { "lowId": 212406, "highId": 212407, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-nunchaku-300": { "lowId": 212408, "highId": 212408, "ql": 300 },
+		"sacrosanct-ocra-pistol-100": { "lowId": 212223, "highId": 212224, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-ocra-pistol-200": { "lowId": 212225, "highId": 212226, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-ocra-pistol-300": { "lowId": 212227, "highId": 212227, "ql": 300 },
+		"sacrosanct-ocra-shotgun-100": { "lowId": 212263, "highId": 212264, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-ocra-shotgun-200": { "lowId": 212265, "highId": 212266, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-ocra-shotgun-300": { "lowId": 212267, "highId": 212267, "ql": 300 },
+		"sacrosanct-pistol-100": { "lowId": 212228, "highId": 212229, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-pistol-200": { "lowId": 212230, "highId": 212231, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-pistol-300": { "lowId": 212232, "highId": 212232, "ql": 300 },
+		"sacrosanct-short-sword-100": { "lowId": 212424, "highId": 212425, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-short-sword-200": { "lowId": 212426, "highId": 212427, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-short-sword-300": { "lowId": 212428, "highId": 212428, "ql": 300 },
+		"sacrosanct-shotgun-100": { "lowId": 212268, "highId": 212269, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-shotgun-200": { "lowId": 212270, "highId": 212271, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-shotgun-300": { "lowId": 212272, "highId": 212272, "ql": 300 },
+		"sacrosanct-sword-staff-100": { "lowId": 212605, "highId": 212606, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-sword-staff-200": { "lowId": 212607, "highId": 212608, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-sword-staff-300": { "lowId": 212609, "highId": 212609, "ql": 300 },
+		"sacrosanct-thar-mallet-100": { "lowId": 212595, "highId": 212596, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-thar-mallet-200": { "lowId": 212597, "highId": 212598, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-thar-mallet-300": { "lowId": 212599, "highId": 212599, "ql": 300 },
+		"sacrosanct-thar-short-sword-100": { "lowId": 212434, "highId": 212435, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-thar-short-sword-200": { "lowId": 212436, "highId": 212437, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-thar-short-sword-300": { "lowId": 212438, "highId": 212438, "ql": 300 },
+		"sacrosanct-thar-sword-staff-100": { "lowId": 212620, "highId": 212621, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-thar-sword-staff-200": { "lowId": 212622, "highId": 212623, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-thar-sword-staff-300": { "lowId": 212624, "highId": 212624, "ql": 300 },
+		"sacrosanct-xum-mallet-100": { "lowId": 212585, "highId": 212586, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-xum-mallet-200": { "lowId": 212587, "highId": 212588, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-xum-mallet-300": { "lowId": 212589, "highId": 212589, "ql": 300 },
+		"sacrosanct-xum-nunchaku-100": { "lowId": 212419, "highId": 212420, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-xum-nunchaku-200": { "lowId": 212421, "highId": 212422, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-xum-nunchaku-300": { "lowId": 212423, "highId": 212423, "ql": 300 },
+		"sacrosanct-xum-short-sword-100": { "lowId": 212444, "highId": 212445, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-xum-short-sword-200": { "lowId": 212446, "highId": 212447, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-xum-short-sword-300": { "lowId": 212448, "highId": 212448, "ql": 300 },
+		"sacrosanct-xum-sword-staff-100": { "lowId": 212615, "highId": 212616, "minQl": 100, "maxQl": 199 },
+		"sacrosanct-xum-sword-staff-200": { "lowId": 212617, "highId": 212618, "minQl": 200, "maxQl": 299 },
+		"sacrosanct-xum-sword-staff-300": { "lowId": 212619, "highId": 212619, "ql": 300 }
 	},
 	"notes": "Use a Grey Glyph on a plain Inamorata or Sacrosanct weapon; the glyph decides the special attacks the weapon gets. The recipe for the Inamorata Bhotaar Assault Rifle shows how:<ul><li><item id=\"218372\" ql=\"300\">Grey Glyph of Aban</item>: adds Sneak Attack</li><li><item id=\"218380\" ql=\"300\">Grey Glyph of Ocra-Bhotaar</item>: adds Burst and Fling Shot</li><li><item id=\"218392\" ql=\"300\">Grey Glyph of Aban-Shere</item>: adds Sneak Attack, Fast Attack and Brawl</li><li><item id=\"218382\" ql=\"300\">Grey Glyph of Ocra-Roch</item>: adds Fling Shot and Full Auto</li><li><item id=\"218390\" ql=\"300\">Grey Glyph of Aban-Thar</item>: adds Sneak Attack and Fast Attack</li><li><item id=\"218378\" ql=\"300\">Grey Glyph of Ocra-Shere</item>: adds Fling Shot and Aimed Shot</li><li><item id=\"218364\" ql=\"300\">Grey Glyph of Bhotaar</item>: adds Burst</li><li><item id=\"218384\" ql=\"300\">Grey Glyph of Ocra-Xum</item>: adds Burst and Full Auto</li><li><item id=\"218370\" ql=\"300\">Grey Glyph of Enel</item>: adds Brawl</li><li><item id=\"218366\" ql=\"300\">Grey Glyph of Roch</item>: adds Full Auto</li><li><item id=\"218388\" ql=\"300\">Grey Glyph of Enel-Thar</item>: adds Brawl and Fast Attack</li><li><item id=\"218368\" ql=\"300\">Grey Glyph of Shere</item>: adds Aimed Shot</li><li><item id=\"218386\" ql=\"300\">Grey Glyph of Enel-Xum</item>: adds Brawl and Dimach</li><li><item id=\"218374\" ql=\"300\">Grey Glyph of Thar</item>: adds Fast Attack</li><li><item id=\"218362\" ql=\"300\">Grey Glyph of Ocra</item>: adds Fling Shot</li><li><item id=\"218376\" ql=\"300\">Grey Glyph of Xum</item>: adds Dimach</li></ul>See also <cmd>recipe 569</cmd> (Turn Spirit Weapon)."
 }

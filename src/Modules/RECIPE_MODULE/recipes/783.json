@@ -4,626 +4,256 @@
 	"author": "Nadyita",
 	"partOf": 695,
 	"items": {
-		"nanobots": {
-			"lowId": 247760,
-			"highId": 247760,
-			"ql": 100
-		},
-		"hsr": {
-			"lowId": 202539,
-			"highId": 202540,
-			"minQl": 10,
-			"maxQl": 300
-		},
-		"strong": {
-			"lowId": 247757,
-			"highId": 247757,
-			"ql": 100
-		},
-		"gois": {
-			"lowId": 247766,
-			"highId": 254822,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"superior-bioplate": {
-			"lowId": 247767,
-			"highId": 254806,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"blueprint": {
-			"lowId": 247768,
-			"highId": 247768,
-			"ql": 100
-		},
-		"structure": {
-			"lowId": 247772,
-			"highId": 254807,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"hacker-tool": {
-			"lowId": 87810,
-			"highId": 87810,
-			"ql": 1
-		},
-		"pool-floorplan": {
-			"lowId": 254795,
-			"highId": 254795,
-			"ql": 100
-		},
-		"hacked": {
-			"lowId": 287176,
-			"highId": 287176,
-			"ql": 100
-		},
-		"box": {
-			"lowId": 287177,
-			"highId": 287177,
-			"ql": 100
-		},
-		"abies": {
-			"lowId": 287126,
-			"highId": 287126,
-			"ql": 200
-		},
-		"peridotite": {
-			"lowId": 287131,
-			"highId": 287131,
-			"ql": 200
-		},
-		"betula": {
-			"lowId": 287127,
-			"highId": 287127,
-			"ql": 200
-		},
-		"eucalyptus": {
-			"lowId": 287133,
-			"highId": 287133,
-			"ql": 200
-		},
-		"thermal": {
-			"lowId": 287134,
-			"highId": 287134,
-			"ql": 200
-		},
-		"grate": {
-			"lowId": 287135,
-			"highId": 287135,
-			"ql": 200
-		},
-		"tiles": {
-			"lowId": 287136,
-			"highId": 287136,
-			"ql": 200
-		},
-		"thuja": {
-			"lowId": 287128,
-			"highId": 287128,
-			"ql": 200
-		},
-		"pail": {
-			"lowId": 287143,
-			"highId": 287143,
-			"ql": 200
-		},
-		"ladle": {
-			"lowId": 287144,
-			"highId": 287144,
-			"ql": 200
-		},
-		"globe": {
-			"lowId": 287145,
-			"highId": 287145,
-			"ql": 200
-		},
-		"rod": {
-			"lowId": 287146,
-			"highId": 287146,
-			"ql": 200
-		},
-		"gauge": {
-			"lowId": 287147,
-			"highId": 287147,
-			"ql": 200
-		},
-		"psychrometer": {
-			"lowId": 287148,
-			"highId": 287148,
-			"ql": 200
-		},
-		"brush": {
-			"lowId": 287149,
-			"highId": 287149,
-			"ql": 200
-		},
-		"recompiler-1": {
-			"lowId": 287178,
-			"highId": 287178,
-			"ql": 100
-		},
-		"recompiler-2": {
-			"lowId": 287179,
-			"highId": 287179,
-			"ql": 100
-		},
-		"recompiler-3": {
-			"lowId": 287180,
-			"highId": 287180,
-			"ql": 100
-		},
-		"recompiler-4": {
-			"lowId": 287181,
-			"highId": 287181,
-			"ql": 100
-		},
-		"recompiler-5": {
-			"lowId": 287182,
-			"highId": 287182,
-			"ql": 100
-		},
-		"recompiler-6": {
-			"lowId": 287183,
-			"highId": 287183,
-			"ql": 100
-		},
-		"recompiler-7": {
-			"lowId": 287184,
-			"highId": 287184,
-			"ql": 100
-		},
-		"recompiler-8": {
-			"lowId": 287185,
-			"highId": 287185,
-			"ql": 100
-		},
-		"recompiler-9": {
-			"lowId": 287186,
-			"highId": 287186,
-			"ql": 100
-		},
-		"recompiler-10": {
-			"lowId": 287187,
-			"highId": 287187,
-			"ql": 100
-		},
-		"recompiler-11": {
-			"lowId": 287188,
-			"highId": 287188,
-			"ql": 100
-		},
-		"recompiler-12": {
-			"lowId": 287189,
-			"highId": 287189,
-			"ql": 100
-		},
-		"recompiler-13": {
-			"lowId": 287190,
-			"highId": 287190,
-			"ql": 100
-		},
-		"recompiler-14": {
-			"lowId": 287191,
-			"highId": 287191,
-			"ql": 100
-		},
-		"recompiler-15": {
-			"lowId": 287192,
-			"highId": 287192,
-			"ql": 100
-		},
-		"sauna-floorplan": {
-			"lowId": 287193,
-			"highId": 287193,
-			"ql": 100
-		},
-		"unaligned": {
-			"lowId": 287202,
-			"highId": 287202,
-			"ql": 100
-		},
-		"sauna": {
-			"lowId": 287307,
-			"highId": 287307,
-			"ql": 1
-		}
+		"nanobots": { "lowId": 247760, "highId": 247760, "ql": 100 },
+		"hsr": { "lowId": 202539, "highId": 202540, "minQl": 10, "maxQl": 300 },
+		"strong": { "lowId": 247757, "highId": 247757, "ql": 100 },
+		"gois": { "lowId": 247766, "highId": 254822, "minQl": 1, "maxQl": 300 },
+		"superior-bioplate": { "lowId": 247767, "highId": 254806, "minQl": 1, "maxQl": 300 },
+		"blueprint": { "lowId": 247768, "highId": 247768, "ql": 100 },
+		"structure": { "lowId": 247772, "highId": 254807, "minQl": 1, "maxQl": 300 },
+		"hacker-tool": { "lowId": 87810, "highId": 87810, "ql": 1 },
+		"pool-floorplan": { "lowId": 254795, "highId": 254795, "ql": 100 },
+		"hacked": { "lowId": 287176, "highId": 287176, "ql": 100 },
+		"box": { "lowId": 287177, "highId": 287177, "ql": 100 },
+		"abies": { "lowId": 287126, "highId": 287126, "ql": 200 },
+		"peridotite": { "lowId": 287131, "highId": 287131, "ql": 200 },
+		"betula": { "lowId": 287127, "highId": 287127, "ql": 200 },
+		"eucalyptus": { "lowId": 287133, "highId": 287133, "ql": 200 },
+		"thermal": { "lowId": 287134, "highId": 287134, "ql": 200 },
+		"grate": { "lowId": 287135, "highId": 287135, "ql": 200 },
+		"tiles": { "lowId": 287136, "highId": 287136, "ql": 200 },
+		"thuja": { "lowId": 287128, "highId": 287128, "ql": 200 },
+		"pail": { "lowId": 287143, "highId": 287143, "ql": 200 },
+		"ladle": { "lowId": 287144, "highId": 287144, "ql": 200 },
+		"globe": { "lowId": 287145, "highId": 287145, "ql": 200 },
+		"rod": { "lowId": 287146, "highId": 287146, "ql": 200 },
+		"gauge": { "lowId": 287147, "highId": 287147, "ql": 200 },
+		"psychrometer": { "lowId": 287148, "highId": 287148, "ql": 200 },
+		"brush": { "lowId": 287149, "highId": 287149, "ql": 200 },
+		"recompiler-1": { "lowId": 287178, "highId": 287178, "ql": 100 },
+		"recompiler-2": { "lowId": 287179, "highId": 287179, "ql": 100 },
+		"recompiler-3": { "lowId": 287180, "highId": 287180, "ql": 100 },
+		"recompiler-4": { "lowId": 287181, "highId": 287181, "ql": 100 },
+		"recompiler-5": { "lowId": 287182, "highId": 287182, "ql": 100 },
+		"recompiler-6": { "lowId": 287183, "highId": 287183, "ql": 100 },
+		"recompiler-7": { "lowId": 287184, "highId": 287184, "ql": 100 },
+		"recompiler-8": { "lowId": 287185, "highId": 287185, "ql": 100 },
+		"recompiler-9": { "lowId": 287186, "highId": 287186, "ql": 100 },
+		"recompiler-10": { "lowId": 287187, "highId": 287187, "ql": 100 },
+		"recompiler-11": { "lowId": 287188, "highId": 287188, "ql": 100 },
+		"recompiler-12": { "lowId": 287189, "highId": 287189, "ql": 100 },
+		"recompiler-13": { "lowId": 287190, "highId": 287190, "ql": 100 },
+		"recompiler-14": { "lowId": 287191, "highId": 287191, "ql": 100 },
+		"recompiler-15": { "lowId": 287192, "highId": 287192, "ql": 100 },
+		"sauna-floorplan": { "lowId": 287193, "highId": 287193, "ql": 100 },
+		"unaligned": { "lowId": 287202, "highId": 287202, "ql": 100 },
+		"sauna": { "lowId": 287307, "highId": 287307, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "strong"
-			},
+			"result": { "item": "strong" },
 			"ways": [
 				{
-					"source": {
-						"item": "nanobots",
-						"consumed": true
-					},
-					"target": {
-						"item": "hsr",
-						"consumed": true
-					},
+					"source": { "item": "nanobots", "consumed": true },
+					"target": { "item": "hsr", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163,
-							"factor": 4,
-							"of": "target"
-						}
+						{ "skillId": 163, "factor": 4, "of": "target" }
 					]
 				}
 			],
 			"notes": "The Strong Regenerating Bioplate can also be made from a Stalker Carapace and Rollerrat Queen Blood: <cmd>recipe 1388</cmd>."
 		},
 		{
-			"result": {
-				"item": "superior-bioplate",
-				"ql": {
-					"sameAs": "target"
-				}
-			},
+			"result": { "item": "superior-bioplate", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "strong",
-						"consumed": true
-					},
-					"target": {
-						"item": "gois",
-						"consumed": true
-					},
+					"source": { "item": "strong", "consumed": true },
+					"target": { "item": "gois", "consumed": true },
 					"skills": [
-						{
-							"skillId": 159,
-							"value": 400
-						}
+						{ "skillId": 159, "value": 400 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "structure",
-				"ql": {
-					"sameAs": "target"
-				}
-			},
+			"result": { "item": "structure", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "blueprint",
-						"consumed": false
-					},
-					"target": {
-						"item": "superior-bioplate",
-						"consumed": true
-					},
+					"source": { "item": "blueprint", "consumed": false },
+					"target": { "item": "superior-bioplate", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125,
-							"factor": 4,
-							"of": "target"
-						}
+						{ "skillId": 125, "factor": 4, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "hacked"
-			},
+			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacker-tool",
-						"consumed": false
-					},
-					"target": {
-						"item": "pool-floorplan",
-						"consumed": true
-					}
+					"source": { "item": "hacker-tool", "consumed": false },
+					"target": { "item": "pool-floorplan", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-1"
-			},
+			"result": { "item": "recompiler-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "hacked",
-						"consumed": true
-					},
-					"target": {
-						"item": "box",
-						"consumed": true
-					}
+					"source": { "item": "hacked", "consumed": true },
+					"target": { "item": "box", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-2"
-			},
+			"result": { "item": "recompiler-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "abies",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-1",
-						"consumed": true
-					}
+					"source": { "item": "abies", "consumed": true },
+					"target": { "item": "recompiler-1", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-3"
-			},
+			"result": { "item": "recompiler-3" },
 			"ways": [
 				{
-					"source": {
-						"item": "peridotite",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-2",
-						"consumed": true
-					}
+					"source": { "item": "peridotite", "consumed": true },
+					"target": { "item": "recompiler-2", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-4"
-			},
+			"result": { "item": "recompiler-4" },
 			"ways": [
 				{
-					"source": {
-						"item": "betula",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-3",
-						"consumed": true
-					}
+					"source": { "item": "betula", "consumed": true },
+					"target": { "item": "recompiler-3", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-5"
-			},
+			"result": { "item": "recompiler-5" },
 			"ways": [
 				{
-					"source": {
-						"item": "eucalyptus",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-4",
-						"consumed": true
-					}
+					"source": { "item": "eucalyptus", "consumed": true },
+					"target": { "item": "recompiler-4", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-6"
-			},
+			"result": { "item": "recompiler-6" },
 			"ways": [
 				{
-					"source": {
-						"item": "thermal",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-5",
-						"consumed": true
-					}
+					"source": { "item": "thermal", "consumed": true },
+					"target": { "item": "recompiler-5", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-7"
-			},
+			"result": { "item": "recompiler-7" },
 			"ways": [
 				{
-					"source": {
-						"item": "grate",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-6",
-						"consumed": true
-					}
+					"source": { "item": "grate", "consumed": true },
+					"target": { "item": "recompiler-6", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-8"
-			},
+			"result": { "item": "recompiler-8" },
 			"ways": [
 				{
-					"source": {
-						"item": "tiles",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-7",
-						"consumed": true
-					}
+					"source": { "item": "tiles", "consumed": true },
+					"target": { "item": "recompiler-7", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-9"
-			},
+			"result": { "item": "recompiler-9" },
 			"ways": [
 				{
-					"source": {
-						"item": "thuja",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-8",
-						"consumed": true
-					}
+					"source": { "item": "thuja", "consumed": true },
+					"target": { "item": "recompiler-8", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-10"
-			},
+			"result": { "item": "recompiler-10" },
 			"ways": [
 				{
-					"source": {
-						"item": "pail",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-9",
-						"consumed": true
-					}
+					"source": { "item": "pail", "consumed": true },
+					"target": { "item": "recompiler-9", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-11"
-			},
+			"result": { "item": "recompiler-11" },
 			"ways": [
 				{
-					"source": {
-						"item": "ladle",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-10",
-						"consumed": true
-					}
+					"source": { "item": "ladle", "consumed": true },
+					"target": { "item": "recompiler-10", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-12"
-			},
+			"result": { "item": "recompiler-12" },
 			"ways": [
 				{
-					"source": {
-						"item": "globe",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-11",
-						"consumed": true
-					}
+					"source": { "item": "globe", "consumed": true },
+					"target": { "item": "recompiler-11", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-13"
-			},
+			"result": { "item": "recompiler-13" },
 			"ways": [
 				{
-					"source": {
-						"item": "rod",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-12",
-						"consumed": true
-					}
+					"source": { "item": "rod", "consumed": true },
+					"target": { "item": "recompiler-12", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-14"
-			},
+			"result": { "item": "recompiler-14" },
 			"ways": [
 				{
-					"source": {
-						"item": "gauge",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-13",
-						"consumed": true
-					}
+					"source": { "item": "gauge", "consumed": true },
+					"target": { "item": "recompiler-13", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "recompiler-15"
-			},
+			"result": { "item": "recompiler-15" },
 			"ways": [
 				{
-					"source": {
-						"item": "psychrometer",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-14",
-						"consumed": true
-					}
+					"source": { "item": "psychrometer", "consumed": true },
+					"target": { "item": "recompiler-14", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sauna-floorplan"
-			},
+			"result": { "item": "sauna-floorplan" },
 			"ways": [
 				{
-					"source": {
-						"item": "brush",
-						"consumed": true
-					},
-					"target": {
-						"item": "recompiler-15",
-						"consumed": true
-					}
+					"source": { "item": "brush", "consumed": true },
+					"target": { "item": "recompiler-15", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "unaligned"
-			},
+			"result": { "item": "unaligned" },
 			"ways": [
 				{
-					"source": {
-						"item": "sauna-floorplan",
-						"consumed": true
-					},
-					"target": {
-						"item": "structure",
-						"consumed": true
-					}
+					"source": { "item": "sauna-floorplan", "consumed": true },
+					"target": { "item": "structure", "consumed": true }
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sauna"
-			},
+			"result": { "item": "sauna" },
 			"ways": [
 				{
-					"use": {
-						"item": "unaligned",
-						"consumed": true
-					}
+					"use": { "item": "unaligned", "consumed": true }
 				}
 			],
 			"notes": "Right-clicking the Unaligned Building Structure gives the Sauna of your own faction: a <item id=\"287305\" ql=\"1\">Clan Sauna</item>, a Neutral Sauna or an <item id=\"287308\" ql=\"1\">Omni Sauna</item>."

@@ -3,38 +3,17 @@
 	"name": "Trimmer - Energy Damage Modifier",
 	"partOf": 38,
 	"items": {
-		"core": {
-			"lowId": 249646,
-			"highId": 249646,
-			"ql": 100
-		},
-		"casing": {
-			"lowId": 154938,
-			"highId": 263824,
-			"minQl": 200,
-			"maxQl": 300
-		},
-		"trimmer": {
-			"lowId": 249110,
-			"highId": 249110,
-			"ql": 100
-		}
+		"core": { "lowId": 249646, "highId": 249646, "ql": 100 },
+		"casing": { "lowId": 154938, "highId": 263824, "minQl": 200, "maxQl": 300 },
+		"trimmer": { "lowId": 249110, "highId": 249110, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "trimmer"
-			},
+			"result": { "item": "trimmer" },
 			"ways": [
 				{
-					"source": {
-						"item": "core",
-						"consumed": true
-					},
-					"target": {
-						"item": "casing",
-						"consumed": true
-					}
+					"source": { "item": "core", "consumed": true },
+					"target": { "item": "casing", "consumed": true }
 				}
 			]
 		}

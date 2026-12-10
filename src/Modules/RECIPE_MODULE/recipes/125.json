@@ -2,46 +2,20 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Yalmaha Tuning",
 	"items": {
-		"paint": {
-			"lowId": 204205,
-			"highId": 204205,
-			"ql": 1
-		},
-		"yalmaha": {
-			"lowId": 117322,
-			"highId": 96088,
-			"minQl": 30,
-			"maxQl": 200
-		},
-		"painted": {
-			"lowId": 203292,
-			"highId": 203293,
-			"minQl": 30,
-			"maxQl": 200
-		}
+		"paint": { "lowId": 204205, "highId": 204205, "ql": 1 },
+		"yalmaha": { "lowId": 117322, "highId": 96088, "minQl": 30, "maxQl": 200 },
+		"painted": { "lowId": 203292, "highId": 203293, "minQl": 30, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "painted"
-			},
+			"result": { "item": "painted" },
 			"ways": [
 				{
-					"source": {
-						"item": "paint",
-						"consumed": true
-					},
-					"target": {
-						"item": "yalmaha",
-						"consumed": true
-					},
+					"source": { "item": "paint", "consumed": true },
+					"target": { "item": "yalmaha", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						},
-						{
-							"skillId": 161
-						}
+						{ "skillId": 125 },
+						{ "skillId": 161 }
 					]
 				}
 			]

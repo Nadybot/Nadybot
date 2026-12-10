@@ -3,74 +3,31 @@
 	"name": "Control Unit Crepuscule Boots",
 	"partOf": 797,
 	"items": {
-		"canister": {
-			"lowId": 223445,
-			"highId": 223446,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"novictum-hide": {
-			"lowId": 223425,
-			"highId": 223426,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"living-hide": {
-			"lowId": 223453,
-			"highId": 223454,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"bauble": {
-			"lowId": 223442,
-			"highId": 223443,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"armor": {
-			"lowId": 223419,
-			"highId": 223420,
-			"minQl": 1,
-			"maxQl": 300
-		}
+		"canister": { "lowId": 223445, "highId": 223446, "minQl": 1, "maxQl": 300 },
+		"novictum-hide": { "lowId": 223425, "highId": 223426, "minQl": 1, "maxQl": 300 },
+		"living-hide": { "lowId": 223453, "highId": 223454, "minQl": 1, "maxQl": 300 },
+		"bauble": { "lowId": 223442, "highId": 223443, "minQl": 1, "maxQl": 300 },
+		"armor": { "lowId": 223419, "highId": 223420, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "living-hide"
-			},
+			"result": { "item": "living-hide" },
 			"ways": [
 				{
-					"source": {
-						"item": "canister",
-						"consumed": true
-					},
-					"target": {
-						"item": "novictum-hide",
-						"consumed": true
-					},
+					"source": { "item": "canister", "consumed": true },
+					"target": { "item": "novictum-hide", "consumed": true },
 					"skills": [
-						{
-							"skillId": 160
-						}
+						{ "skillId": 160 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "armor"
-			},
+			"result": { "item": "armor" },
 			"ways": [
 				{
-					"source": {
-						"item": "bauble",
-						"consumed": true
-					},
-					"target": {
-						"item": "living-hide",
-						"consumed": true
-					}
+					"source": { "item": "bauble", "consumed": true },
+					"target": { "item": "living-hide", "consumed": true }
 				}
 			]
 		}

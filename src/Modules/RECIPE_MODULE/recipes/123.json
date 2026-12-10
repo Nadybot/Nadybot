@@ -2,315 +2,141 @@
 	"$schema": "../recipe.schema.json",
 	"name": "Virral Triumvirate Egg",
 	"items": {
-		"furnace": {
-			"lowId": 150930,
-			"highId": 150930,
-			"ql": 10
-		},
-		"egg": {
-			"lowId": 157947,
-			"highId": 157947,
-			"ql": 190
-		},
-		"petrified": {
-			"lowId": 157950,
-			"highId": 157950,
-			"ql": 190
-		},
-		"gold-wire": {
-			"lowId": 151378,
-			"highId": 151368,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"partial-1": {
-			"lowId": 157949,
-			"highId": 157949,
-			"ql": 190
-		},
-		"partial-2": {
-			"lowId": 157948,
-			"highId": 157948,
-			"ql": 190
-		},
-		"fully": {
-			"lowId": 157951,
-			"highId": 157951,
-			"ql": 190
-		},
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"junk": {
-			"lowId": 42620,
-			"highId": 42619,
-			"minQl": 1,
-			"maxQl": 400
-		},
-		"sensor": {
-			"lowId": 150923,
-			"highId": 150924,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"circuitry-wire": {
-			"lowId": 150918,
-			"highId": 150919,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"interfaced": {
-			"lowId": 150926,
-			"highId": 150925,
-			"minQl": 1,
-			"maxQl": 250
-		},
-		"incomplete": {
-			"lowId": 157952,
-			"highId": 157952,
-			"ql": 190
-		},
-		"soul-fragment": {
-			"lowId": 151483,
-			"highId": 151484,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"one-gem": {
-			"lowId": 157954,
-			"highId": 157954,
-			"ql": 190
-		},
-		"two-gems": {
-			"lowId": 157953,
-			"highId": 157953,
-			"ql": 190
-		},
-		"virral": {
-			"lowId": 157955,
-			"highId": 157955,
-			"ql": 190
-		}
+		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
+		"egg": { "lowId": 157947, "highId": 157947, "ql": 190 },
+		"petrified": { "lowId": 157950, "highId": 157950, "ql": 190 },
+		"gold-wire": { "lowId": 151378, "highId": 151368, "minQl": 1, "maxQl": 250 },
+		"partial-1": { "lowId": 157949, "highId": 157949, "ql": 190 },
+		"partial-2": { "lowId": 157948, "highId": 157948, "ql": 190 },
+		"fully": { "lowId": 157951, "highId": 157951, "ql": 190 },
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"junk": { "lowId": 42620, "highId": 42619, "minQl": 1, "maxQl": 400 },
+		"sensor": { "lowId": 150923, "highId": 150924, "minQl": 1, "maxQl": 250 },
+		"circuitry-wire": { "lowId": 150918, "highId": 150919, "minQl": 1, "maxQl": 250 },
+		"interfaced": { "lowId": 150926, "highId": 150925, "minQl": 1, "maxQl": 250 },
+		"incomplete": { "lowId": 157952, "highId": 157952, "ql": 190 },
+		"soul-fragment": { "lowId": 151483, "highId": 151484, "minQl": 1, "maxQl": 200 },
+		"one-gem": { "lowId": 157954, "highId": 157954, "ql": 190 },
+		"two-gems": { "lowId": 157953, "highId": 157953, "ql": 190 },
+		"virral": { "lowId": 157955, "highId": 157955, "ql": 190 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "petrified"
-			},
+			"result": { "item": "petrified" },
 			"ways": [
 				{
-					"source": {
-						"item": "furnace",
-						"consumed": false
-					},
-					"target": {
-						"item": "egg",
-						"consumed": true
-					},
+					"source": { "item": "furnace", "consumed": false },
+					"target": { "item": "egg", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "partial-1"
-			},
+			"result": { "item": "partial-1" },
 			"ways": [
 				{
-					"source": {
-						"item": "gold-wire",
-						"consumed": true
-					},
-					"target": {
-						"item": "petrified",
-						"consumed": true
-					},
+					"source": { "item": "gold-wire", "consumed": true },
+					"target": { "item": "petrified", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "partial-2"
-			},
+			"result": { "item": "partial-2" },
 			"ways": [
 				{
-					"source": {
-						"item": "gold-wire",
-						"consumed": true
-					},
-					"target": {
-						"item": "partial-1",
-						"consumed": true
-					},
+					"source": { "item": "gold-wire", "consumed": true },
+					"target": { "item": "partial-1", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "fully"
-			},
+			"result": { "item": "fully" },
 			"ways": [
 				{
-					"source": {
-						"item": "gold-wire",
-						"consumed": true
-					},
-					"target": {
-						"item": "partial-2",
-						"consumed": true
-					},
+					"source": { "item": "gold-wire", "consumed": true },
+					"target": { "item": "partial-2", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "sensor"
-			},
+			"result": { "item": "sensor" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "junk",
-						"consumed": true
-					},
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "junk", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "interfaced"
-			},
+			"result": { "item": "interfaced" },
 			"ways": [
 				{
-					"source": {
-						"item": "circuitry-wire",
-						"consumed": true
-					},
-					"target": {
-						"item": "sensor",
-						"consumed": true
-					},
+					"source": { "item": "circuitry-wire", "consumed": true },
+					"target": { "item": "sensor", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126
-						}
+						{ "skillId": 126 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "incomplete"
-			},
+			"result": { "item": "incomplete" },
 			"ways": [
 				{
-					"source": {
-						"item": "interfaced",
-						"consumed": true
-					},
-					"target": {
-						"item": "fully",
-						"consumed": true
-					},
+					"source": { "item": "interfaced", "consumed": true },
+					"target": { "item": "fully", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "one-gem"
-			},
+			"result": { "item": "one-gem" },
 			"ways": [
 				{
-					"source": {
-						"item": "soul-fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "incomplete",
-						"consumed": true
-					},
+					"source": { "item": "soul-fragment", "consumed": true },
+					"target": { "item": "incomplete", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "two-gems"
-			},
+			"result": { "item": "two-gems" },
 			"ways": [
 				{
-					"source": {
-						"item": "soul-fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "one-gem",
-						"consumed": true
-					},
+					"source": { "item": "soul-fragment", "consumed": true },
+					"target": { "item": "one-gem", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "virral"
-			},
+			"result": { "item": "virral" },
 			"ways": [
 				{
-					"source": {
-						"item": "soul-fragment",
-						"consumed": true
-					},
-					"target": {
-						"item": "two-gems",
-						"consumed": true
-					},
+					"source": { "item": "soul-fragment", "consumed": true },
+					"target": { "item": "two-gems", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]

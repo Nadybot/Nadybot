@@ -3,43 +3,19 @@
 	"name": "Perfectly Cut Rubi-Ka Ruby",
 	"partOf": 117,
 	"items": {
-		"cutter": {
-			"lowId": 151366,
-			"highId": 151366,
-			"ql": 10
-		},
-		"stone": {
-			"lowId": 25822,
-			"highId": 25831,
-			"minQl": 1,
-			"maxQl": 150
-		},
-		"cut": {
-			"lowId": 151409,
-			"highId": 151410,
-			"minQl": 1,
-			"maxQl": 150
-		}
+		"cutter": { "lowId": 151366, "highId": 151366, "ql": 10 },
+		"stone": { "lowId": 25822, "highId": 25831, "minQl": 1, "maxQl": 150 },
+		"cut": { "lowId": 151409, "highId": 151410, "minQl": 1, "maxQl": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "cut"
-			},
+			"result": { "item": "cut" },
 			"ways": [
 				{
-					"source": {
-						"item": "cutter",
-						"consumed": false
-					},
-					"target": {
-						"item": "stone",
-						"consumed": true
-					},
+					"source": { "item": "cutter", "consumed": false },
+					"target": { "item": "stone", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						}
+						{ "skillId": 125 }
 					]
 				}
 			]

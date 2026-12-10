@@ -3,77 +3,33 @@
 	"name": "Polymerizing Stim",
 	"partOf": 579,
 	"items": {
-		"bladder": {
-			"lowId": 245115,
-			"highId": 245115,
-			"ql": 100
-		},
-		"stim-unit": {
-			"lowId": 247234,
-			"highId": 247235,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"sample": {
-			"lowId": 245274,
-			"highId": 245274,
-			"ql": 100
-		},
-		"oil": {
-			"lowId": 154267,
-			"highId": 154268,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"stim": {
-			"lowId": 245167,
-			"highId": 245167,
-			"ql": 100
-		}
+		"bladder": { "lowId": 245115, "highId": 245115, "ql": 100 },
+		"stim-unit": { "lowId": 247234, "highId": 247235, "minQl": 1, "maxQl": 200 },
+		"sample": { "lowId": 245274, "highId": 245274, "ql": 100 },
+		"oil": { "lowId": 154267, "highId": 154268, "minQl": 1, "maxQl": 200 },
+		"stim": { "lowId": 245167, "highId": 245167, "ql": 100 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "sample"
-			},
+			"result": { "item": "sample" },
 			"ways": [
 				{
-					"source": {
-						"item": "bladder",
-						"consumed": true
-					},
-					"target": {
-						"item": "stim-unit",
-						"consumed": true
-					},
+					"source": { "item": "bladder", "consumed": true },
+					"target": { "item": "stim-unit", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163,
-							"value": 450
-						}
+						{ "skillId": 163, "value": 450 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "stim"
-			},
+			"result": { "item": "stim" },
 			"ways": [
 				{
-					"source": {
-						"item": "sample",
-						"consumed": true
-					},
-					"target": {
-						"item": "oil",
-						"consumed": true
-					},
+					"source": { "item": "sample", "consumed": true },
+					"target": { "item": "oil", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163,
-							"value": 525
-						}
+						{ "skillId": 163, "value": 525 }
 					]
 				}
 			]

@@ -3,43 +3,19 @@
 	"name": "Storm Carbonum Plate Helmet",
 	"partOf": 110,
 	"items": {
-		"tool": {
-			"lowId": 208313,
-			"highId": 208313,
-			"ql": 50
-		},
-		"carbonum": {
-			"lowId": 162426,
-			"highId": 162437,
-			"minQl": 1,
-			"maxQl": 200
-		},
-		"sided": {
-			"lowId": 208261,
-			"highId": 208262,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"tool": { "lowId": 208313, "highId": 208313, "ql": 50 },
+		"carbonum": { "lowId": 162426, "highId": 162437, "minQl": 1, "maxQl": 200 },
+		"sided": { "lowId": 208261, "highId": 208262, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "sided"
-			},
+			"result": { "item": "sided", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": {
-						"item": "tool",
-						"consumed": true
-					},
-					"target": {
-						"item": "carbonum",
-						"consumed": true
-					},
+					"source": { "item": "tool", "consumed": true },
+					"target": { "item": "carbonum", "consumed": true },
 					"skills": [
-						{
-							"skillId": 163
-						}
+						{ "skillId": 163, "factor": 4, "of": "target" }
 					]
 				}
 			]

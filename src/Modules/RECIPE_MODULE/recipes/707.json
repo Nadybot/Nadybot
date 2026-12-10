@@ -1,38 +1,19 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Viral Communications Larvae",
+	"partOf": 710,
 	"items": {
-		"screwdriver": {
-			"lowId": 150922,
-			"highId": 150922,
-			"ql": 10
-		},
-		"box": {
-			"lowId": 288137,
-			"highId": 288137,
-			"ql": 1
-		},
-		"result": {
-			"lowId": 288281,
-			"highId": 288281,
-			"ql": 1
-		}
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"box": { "lowId": 288137, "highId": 288137, "ql": 1 },
+		"result": { "lowId": 288281, "highId": 288281, "ql": 1 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "result"
-			},
+			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": {
-						"item": "screwdriver",
-						"consumed": false
-					},
-					"target": {
-						"item": "box",
-						"consumed": true
-					}
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "box", "consumed": true }
 				}
 			]
 		}

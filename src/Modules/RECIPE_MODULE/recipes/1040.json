@@ -3,80 +3,35 @@
 	"name": "Inactive Semi-Sentient Service Tower",
 	"partOf": 83,
 	"items": {
-		"tuner": {
-			"lowId": 202575,
-			"highId": 202575,
-			"ql": 300
-		},
-		"library": {
-			"lowId": 202579,
-			"highId": 202579,
-			"ql": 150
-		},
-		"brain": {
-			"lowId": 202578,
-			"highId": 202578,
-			"ql": 150
-		},
-		"shell": {
-			"lowId": 202580,
-			"highId": 202581,
-			"minQl": 75,
-			"maxQl": 300
-		},
-		"tower": {
-			"lowId": 203109,
-			"highId": 203109,
-			"ql": 150
-		}
+		"tuner": { "lowId": 202575, "highId": 202575, "ql": 300 },
+		"library": { "lowId": 202579, "highId": 202579, "ql": 150 },
+		"brain": { "lowId": 202578, "highId": 202578, "ql": 150 },
+		"shell": { "lowId": 202580, "highId": 202581, "minQl": 75, "maxQl": 300 },
+		"tower": { "lowId": 203109, "highId": 203109, "ql": 150 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "brain"
-			},
+			"result": { "item": "brain" },
 			"ways": [
 				{
-					"source": {
-						"item": "tuner",
-						"consumed": false
-					},
-					"target": {
-						"item": "library",
-						"consumed": true
-					},
+					"source": { "item": "tuner", "consumed": false },
+					"target": { "item": "library", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						},
-						{
-							"skillId": 126
-						}
+						{ "skillId": 125 },
+						{ "skillId": 126 }
 					]
 				}
 			]
 		},
 		{
-			"result": {
-				"item": "tower"
-			},
+			"result": { "item": "tower" },
 			"ways": [
 				{
-					"source": {
-						"item": "shell",
-						"consumed": true
-					},
-					"target": {
-						"item": "brain",
-						"consumed": true
-					},
+					"source": { "item": "shell", "consumed": true },
+					"target": { "item": "brain", "consumed": true },
 					"skills": [
-						{
-							"skillId": 125
-						},
-						{
-							"skillId": 126
-						}
+						{ "skillId": 125 },
+						{ "skillId": 126 }
 					]
 				}
 			]

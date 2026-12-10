@@ -2,47 +2,20 @@
 	"$schema": "../recipe.schema.json",
 	"name": "De'Valos Sleeves",
 	"items": {
-		"sleeves": {
-			"lowId": 85477,
-			"highId": 21917,
-			"minQl": 1,
-			"maxQl": 199
-		},
-		"viral-bots": {
-			"lowId": 253148,
-			"highId": 253149,
-			"minQl": 1,
-			"maxQl": 300
-		},
-		"devalos": {
-			"lowId": 253184,
-			"highId": 253185,
-			"minQl": 1,
-			"maxQl": 200
-		}
+		"sleeves": { "lowId": 85477, "highId": 21917, "minQl": 1, "maxQl": 199 },
+		"viral-bots": { "lowId": 253148, "highId": 253149, "minQl": 1, "maxQl": 300 },
+		"devalos": { "lowId": 253184, "highId": 253185, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": {
-				"item": "devalos"
-			},
+			"result": { "item": "devalos" },
 			"ways": [
 				{
-					"source": {
-						"item": "sleeves",
-						"consumed": true
-					},
-					"target": {
-						"item": "viral-bots",
-						"consumed": true
-					},
+					"source": { "item": "sleeves", "consumed": true },
+					"target": { "item": "viral-bots", "consumed": true },
 					"skills": [
-						{
-							"skillId": 126
-						},
-						{
-							"skillId": 160
-						}
+						{ "skillId": 126 },
+						{ "skillId": 160 }
 					]
 				}
 			]
