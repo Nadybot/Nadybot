@@ -442,7 +442,14 @@
 			"additionalProperties": false,
 			"properties": {
 				"result": {
-					"$ref": "#/definitions/result"
+					"oneOf": [
+						{
+							"$ref": "#/definitions/result"
+						},
+						{
+							"$ref": "#/definitions/textResult"
+						}
+					]
 				},
 				"results": {
 					"type": "array",
@@ -514,21 +521,40 @@
 					"$ref": "#/definitions/alias"
 				},
 				"ql": {
-					"type": "object",
-					"required": [
-						"sameAs"
+					"$ref": "#/definitions/resultQl"
+				}
+			}
+		},
+		"textResult": {
+			"type": "object",
+			"description": "A result that is no one defined item, e.g. a random implant; it can only be the single result of a step, and no later step can use it",
+			"required": [
+				"text"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"text": {
+					"$ref": "#/definitions/notes"
+				},
+				"ql": {
+					"$ref": "#/definitions/resultQl"
+				}
+			}
+		},
+		"resultQl": {
+			"type": "object",
+			"required": [
+				"sameAs"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"sameAs": {
+					"enum": [
+						"source",
+						"target",
+						"use"
 					],
-					"additionalProperties": false,
-					"properties": {
-						"sameAs": {
-							"enum": [
-								"source",
-								"target",
-								"use"
-							],
-							"description": "\"use\" in a step whose ways use one item on its own"
-						}
-					}
+					"description": "\"use\" in a step whose ways use one item on its own"
 				}
 			}
 		},

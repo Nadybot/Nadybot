@@ -12,7 +12,10 @@
 			"ways": [
 				{
 					"source": { "item": "upgrade", "consumed": true },
-					"target": { "item": "base", "consumed": true }
+					"target": { "item": "base", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 5, "of": "target" }
+					]
 				}
 			]
 		}

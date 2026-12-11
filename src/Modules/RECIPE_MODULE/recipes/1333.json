@@ -13,7 +13,10 @@
 			"ways": [
 				{
 					"source": { "item": "seed", "consumed": true },
-					"target": { "item": "hilt", "consumed": true }
+					"target": { "item": "hilt", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "value": 500 }
+					]
 				}
 			]
 		}

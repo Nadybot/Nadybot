@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Source Excavator Shell",
+	"notes": "The shell is not NODROP, so an Engineer or Trader can make it for you. Other ingredients may give other QLs, but only the Yuttos' Helper and the Carnival Fungus are known to be in the game; both are sold by Yuttos Tools vendors."
+}

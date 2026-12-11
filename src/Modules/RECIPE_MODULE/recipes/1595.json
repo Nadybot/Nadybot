@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: [Spawn PB] Unredeemed Dalja",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242664, "highId": 242664, "ql": 170 },
+		"bhotaar": { "lowId": 242520, "highId": 242520, "ql": 170 },
+		"chi": { "lowId": 242521, "highId": 242521, "ql": 170 },
+		"dom": { "lowId": 242522, "highId": 242522, "ql": 170 },
+		"ab": { "lowId": 242523, "highId": 242523, "ql": 170 },
+		"abc": { "lowId": 242524, "highId": 242524, "ql": 170 },
+		"blueprint": { "lowId": 242525, "highId": 242525, "ql": 170 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 170, "maxQl": 300 },
+		"etched": { "lowId": 242526, "highId": 242526, "ql": 170 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 170, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 170, "maxQl": 300 },
+		"crystalBoss": { "lowId": 242527, "highId": 242527, "ql": 170 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 170 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 170 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 170 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 170 or higher, e.g. Adonis East (level 170)."
+}

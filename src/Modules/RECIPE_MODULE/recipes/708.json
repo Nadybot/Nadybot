@@ -15,7 +15,8 @@
 			"ways": [
 				{
 					"source": { "item": "stabilizer", "consumed": true },
-					"target": { "item": "mainboard", "consumed": true }
+					"target": { "item": "mainboard", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -24,7 +25,8 @@
 			"ways": [
 				{
 					"source": { "item": "inactive", "consumed": true },
-					"target": { "item": "base", "consumed": true }
+					"target": { "item": "base", "consumed": true },
+					"skills": []
 				}
 			]
 		}

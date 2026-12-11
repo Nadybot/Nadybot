@@ -138,6 +138,17 @@ class RecipeParserTest extends TestCase {
 	}
 
 	#[Test]
+	public function aResultCanBeAText(): void {
+		$recipe = (new RecipeParser())->parseRecipe(QlResolverTest::TEXT_RESULT);
+		$result = $recipe->steps[1]->results[0];
+		$this->assertNull($result->item);
+		$this->assertSame('a random Brain, Eye or Ear implant', $result->text);
+		$this->assertSame(Side::Source, $result->ql?->sameAs);
+		$this->assertSame([], $recipe->steps[1]->resultItems());
+		$this->assertSame('intermediate', $recipe->itemRoles()['sanctified']->value);
+	}
+
+	#[Test]
 	public function aStepCanHaveSeveralResults(): void {
 		$json = file_get_contents(__DIR__ . '/fixtures/results.json');
 		self::assertIsString($json);
@@ -425,6 +436,17 @@ class RecipeParserTest extends TestCase {
 			$r['steps'][0]['times'] = 2;
 			$r['steps'][0]['repeats'] = 'both';
 		}, 'steps[0].repeats: must be "source" or "target"'];
+		yield 'a text result with an item' => [static function (array &$r): void {
+			$r['steps'][0]['result']['text'] = 'a random implant';
+		}, 'steps[0].result: unknown field item'];
+		yield 'a text result in results' => [static function (array &$r): void {
+			$r['steps'][0]['results'] = [$r['steps'][0]['result'], ['text' => 'a random implant']];
+			unset($r['steps'][0]['result']);
+		}, 'steps[0].results[1]: a text result can only be the single result of a step'];
+		yield 'a text result that is no AoXML' => [static function (array &$r): void {
+			$r['steps'][0]['result'] = ['text' => 42];
+			unset($r['items']['result']);
+		}, 'steps[0].result.text'];
 		yield 'result QL with a bad field' => [static function (array &$r): void {
 			$r['steps'][0]['result']['ql'] = ['same' => 'target'];
 		}, 'steps[0].result.ql: sameAs is missing'];

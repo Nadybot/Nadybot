@@ -15,7 +15,7 @@
 		"mutating-egg": { "lowId": 247789, "highId": 247789, "ql": 100 },
 		"poison": { "lowId": 247791, "highId": 247791, "ql": 100 },
 		"poisoned-egg": { "lowId": 247790, "highId": 247790, "ql": 100 },
-		"comminutor": { "lowId": 154332, "highId": 154332, "ql": 200 },
+		"comminutor": { "lowId": 154331, "highId": 154332, "ql": 200 },
 		"bio-pulp": { "lowId": 247792, "highId": 247792, "ql": 100 },
 		"ai": { "lowId": 247794, "highId": 247794, "ql": 100 },
 		"computer": { "lowId": 247795, "highId": 247795, "ql": 100 },

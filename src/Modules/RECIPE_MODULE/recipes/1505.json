@@ -1,0 +1,39 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Spike of Menace",
+	"partOf": 569,
+	"items": {
+		"glyph": { "lowId": 218391, "highId": 218392, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212887, "highId": 212888, "minQl": 100, "maxQl": 300 },
+		"glyphed": { "lowId": 212847, "highId": 212848, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215056, "highId": 215057, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214156, "highId": 214157, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "glyphed", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true, "minQl": 100 },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "glyphed", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Shade weapon for Omni. In QL 300 it is the Susurrating Spike of Menace."
+}

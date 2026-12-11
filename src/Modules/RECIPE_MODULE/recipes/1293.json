@@ -147,7 +147,8 @@
 			"result": { "item": "unit" },
 			"ways": [
 				{
-					"use": { "item": "inactive-unit", "consumed": true }
+					"use": { "item": "inactive-unit", "consumed": true },
+					"skills": []
 				}
 			],
 			"notes": "Activating the Tuning Unit makes it NODROP."

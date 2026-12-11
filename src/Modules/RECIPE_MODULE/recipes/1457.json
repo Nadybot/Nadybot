@@ -1,0 +1,22 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Lightened Murder Maul",
+	"partOf": 732,
+	"items": {
+		"iapu": { "lowId": 257959, "highId": 257959, "ql": 250 },
+		"maul": { "lowId": 233335, "highId": 233336, "minQl": 250, "maxQl": 299 },
+		"result": { "lowId": 257111, "highId": 257111, "ql": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "result" },
+			"ways": [
+				{
+					"source": { "item": "iapu", "consumed": true },
+					"target": { "item": "maul", "consumed": true, "minQl": 250 }
+				}
+			]
+		}
+	],
+	"notes": "The Inertial Adjustment Processing Unit drops in the Alien Playfields. The Murder Maul has to be QL 250 or higher."
+}

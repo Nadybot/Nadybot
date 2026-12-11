@@ -1,0 +1,24 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Robe of City Lights",
+	"partOf": 1460,
+	"items": {
+		"tool": { "lowId": 269805, "highId": 269805, "ql": 250 },
+		"compound": { "lowId": 270000, "highId": 270000, "ql": 250 },
+		"jewel": { "lowId": 269999, "highId": 269999, "ql": 150 }
+	},
+	"steps": [
+		{
+			"result": { "item": "jewel" },
+			"ways": [
+				{
+					"source": { "item": "tool", "consumed": false },
+					"target": { "item": "compound", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "value": 1500 }
+					]
+				}
+			]
+		}
+	]
+}

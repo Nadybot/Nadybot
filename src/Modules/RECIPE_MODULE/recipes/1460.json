@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Galactic Jewels from Frozen Crystal Compounds",
+	"notes": "Penumbra mobs drop Frozen Crystal Compounds. Melt one with a Permafrost Melting Tool to get a Galactic Jewel, or the Robe of City Lights. All compounds have the same name: which jewel you get depends on the item ID of the compound, so check it in a tradeskill window before you melt it."
+}

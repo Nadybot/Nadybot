@@ -10,7 +10,7 @@
 		"super-stabilized": { "lowId": 164957, "highId": 164958, "minQl": 1, "maxQl": 200 },
 		"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
 		"chip": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
-		"nano-armor": { "lowId": 85594, "highId": 21809, "minQl": 1, "maxQl": 199 },
+		"nano-armor": { "lowId": 85594, "highId": 21809, "minQl": 1, "maxQl": 200 },
 		"barter": { "lowId": 164935, "highId": 164936, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [

@@ -6,7 +6,7 @@
 		"displacer": { "lowId": 149815, "highId": 149823, "minQl": 100, "maxQl": 124 },
 		"carapace": { "lowId": 247817, "highId": 247817, "ql": 100 },
 		"nonregen": { "lowId": 247755, "highId": 247755, "ql": 100 },
-		"comminutor": { "lowId": 154332, "highId": 154332, "ql": 200 },
+		"comminutor": { "lowId": 154331, "highId": 154332, "ql": 200 },
 		"blood": { "lowId": 247758, "highId": 247758, "ql": 100 },
 		"erythrocyte": { "lowId": 247759, "highId": 247759, "ql": 100 },
 		"strong": { "lowId": 247757, "highId": 247757, "ql": 100 }

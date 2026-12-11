@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: [Scheol Keys] Weary Empath Min-Ji Liu",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242652, "highId": 242652, "ql": 135 },
+		"bhotaar": { "lowId": 242653, "highId": 242653, "ql": 135 },
+		"chi": { "lowId": 242654, "highId": 242654, "ql": 135 },
+		"dom": { "lowId": 242655, "highId": 242655, "ql": 135 },
+		"ab": { "lowId": 242656, "highId": 242656, "ql": 135 },
+		"abc": { "lowId": 242657, "highId": 242657, "ql": 135 },
+		"blueprint": { "lowId": 242658, "highId": 242658, "ql": 135 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 135, "maxQl": 300 },
+		"etched": { "lowId": 242659, "highId": 242659, "ql": 135 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 135, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 135, "maxQl": 300 },
+		"crystalBoss": { "lowId": 242660, "highId": 242660, "ql": 135 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 135 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 135 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 135 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 135 or higher, e.g. Scheol South (level 140)."
+}

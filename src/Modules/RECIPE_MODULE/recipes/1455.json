@@ -1,0 +1,25 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Trick Boots",
+	"items": {
+		"boots": { "lowId": 70558, "highId": 85640, "minQl": 1, "maxQl": 200 },
+		"jelly": { "lowId": 253178, "highId": 253179, "minQl": 1, "maxQl": 300 },
+		"trick-boots": { "lowId": 253190, "highId": 253191, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "trick-boots", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "boots", "consumed": true, "minQl": { "factor": 0.3, "of": "target" } },
+					"target": { "item": "jelly", "consumed": true },
+					"skills": [
+						{ "skillId": 163, "factor": 5, "of": "target" },
+						{ "skillId": 125, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Trick Boots are NODROP, so build them on the character who wears them. The Variable Friction Jelly drops from alien generals in city raids; the Battered Low-Tech Armor Boots are sold in armor shops and can be a mission reward."
+}

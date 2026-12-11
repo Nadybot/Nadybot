@@ -1,0 +1,34 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Half Digested Human Arms",
+	"partOf": 49,
+	"items": {
+		"comminutor": { "lowId": 154331, "highId": 154332, "minQl": 1, "maxQl": 200 },
+		"half-digested-arms": { "lowId": 223575, "highId": 223576, "minQl": 1, "maxQl": 400 },
+		"sanctified-arms": { "lowId": 224038, "highId": 224048, "minQl": 1, "maxQl": 400 }
+	},
+	"steps": [
+		{
+			"result": { "item": "sanctified-arms", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "comminutor", "consumed": true, "minQl": { "factor": 0.65, "of": "target" } },
+					"target": { "item": "half-digested-arms", "consumed": true },
+					"skills": [
+						{ "skillId": 128, "factor": 7, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "text": "a random Right Arm or Left Arm implant", "ql": { "sameAs": "use" } },
+			"ways": [
+				{
+					"use": { "item": "sanctified-arms", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Bio-Comminutor is destroyed in the process. Right-clicking the <item id=\"223575\" ql=\"1\">Half Digested Human Arms</item> itself also gives an implant, but only about three times out of four."
+}

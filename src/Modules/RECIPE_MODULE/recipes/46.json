@@ -4,7 +4,7 @@
 	"items": {
 		"shaped-robot": { "lowId": 162219, "highId": 162220, "minQl": 1, "maxQl": 250 },
 		"monster-parts": { "lowId": 42640, "highId": 42641, "minQl": 1, "maxQl": 400 },
-		"hood": { "lowId": 163217, "highId": 163217, "ql": 200 }
+		"hood": { "lowId": 163216, "highId": 163217, "ql": 200 }
 	},
 	"steps": [
 		{

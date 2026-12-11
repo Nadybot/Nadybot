@@ -4,7 +4,7 @@
 	"partOf": 79,
 	"items": {
 		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
-		"armor": { "lowId": 85724, "highId": 21971, "minQl": 1, "maxQl": 199 },
+		"armor": { "lowId": 85724, "highId": 21971, "minQl": 1, "maxQl": 200 },
 		"hacked": { "lowId": 245943, "highId": 245944, "minQl": 25, "maxQl": 200 },
 		"omnifier": { "lowId": 208312, "highId": 208312, "ql": 50 },
 		"omni": { "lowId": 245931, "highId": 245932, "minQl": 25, "maxQl": 200 }

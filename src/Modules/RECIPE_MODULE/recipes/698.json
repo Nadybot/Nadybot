@@ -3,16 +3,27 @@
 	"name": "Trimmer - Improve Actuators",
 	"items": {
 		"liquid": { "lowId": 253172, "highId": 253173, "minQl": 1, "maxQl": 300 },
+		"casing-low": { "lowId": 154912, "highId": 154938, "minQl": 1, "maxQl": 199 },
 		"casing": { "lowId": 154938, "highId": 263824, "minQl": 200, "maxQl": 300 },
 		"trimmer": { "lowId": 253188, "highId": 253189, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "trimmer" },
+			"result": { "item": "trimmer", "ql": { "sameAs": "source" } },
 			"ways": [
 				{
 					"source": { "item": "liquid", "consumed": true },
-					"target": { "item": "casing", "consumed": true, "minQl": { "factor": 0.9, "of": "source" } }
+					"target": { "item": "casing-low", "consumed": true, "minQl": { "factor": 0.9, "of": "source" } },
+					"skills": [
+						{ "skillId": 126, "factor": 6, "of": "source" }
+					]
+				},
+				{
+					"source": { "item": "liquid", "consumed": true },
+					"target": { "item": "casing", "consumed": true, "minQl": { "factor": 0.9, "of": "source" } },
+					"skills": [
+						{ "skillId": 126, "factor": 6, "of": "source" }
+					]
 				}
 			]
 		}

@@ -94,7 +94,7 @@ final class NeededItems {
 		$runs = [];
 		for ($i = count($recipe->steps) - 1; $i >= 0; $i--) {
 			$step = $recipe->steps[$i];
-			$runs[$i] = max(1, ...array_map(static fn (string $alias): int => $demand[$alias] ?? 0, $step->resultItems()));
+			$runs[$i] = max([1, ...array_map(static fn (string $alias): int => $demand[$alias] ?? 0, array_values($step->resultItems()))]);
 
 			/** @var array<string,int> */
 			$stepDemand = [];

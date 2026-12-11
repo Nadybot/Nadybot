@@ -1,0 +1,23 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pistol of Education",
+	"partOf": 569,
+	"items": {
+		"weapon": { "lowId": 212228, "highId": 212229, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215098, "highId": 215099, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214297, "highId": 214298, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Bureaucrat weapon for Clan. In QL 300 it is the Pistol of Indoctrination."
+}

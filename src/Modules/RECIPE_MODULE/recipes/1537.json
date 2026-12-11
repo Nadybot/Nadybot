@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: Spiritless Soul Dredge",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242685, "highId": 242685, "ql": 115 },
+		"bhotaar": { "lowId": 231505, "highId": 231505, "ql": 115 },
+		"chi": { "lowId": 231506, "highId": 231506, "ql": 115 },
+		"dom": { "lowId": 231507, "highId": 231507, "ql": 115 },
+		"ab": { "lowId": 231508, "highId": 231508, "ql": 115 },
+		"abc": { "lowId": 231509, "highId": 231509, "ql": 115 },
+		"blueprint": { "lowId": 231510, "highId": 231510, "ql": 115 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 115, "maxQl": 300 },
+		"etched": { "lowId": 231511, "highId": 231511, "ql": 115 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 115, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 115, "maxQl": 300 },
+		"crystalBoss": { "lowId": 231512, "highId": 231512, "ql": 115 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 115 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 115 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 115 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 115 or higher, e.g. Elysium South (level 115). For the boss's drops see <cmd>pocketboss Spiritless Soul Dredge</cmd>."
+}

@@ -15,13 +15,13 @@
 	},
 	"steps": [
 		{
-			"result": { "item": "liquid-gold" },
+			"result": { "item": "liquid-gold", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "furnace", "consumed": false },
 					"target": { "item": "ingot", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 3.4, "of": "target" }
 					]
 				}
 			]
@@ -51,14 +51,14 @@
 			]
 		},
 		{
-			"result": { "item": "rod-ring" },
+			"result": { "item": "rod-ring", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": { "item": "ring", "consumed": true },
+					"source": { "item": "ring", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "rod", "consumed": true },
 					"skills": [
-						{ "skillId": 125 },
-						{ "skillId": 126 }
+						{ "skillId": 125, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 6, "of": "target" }
 					]
 				}
 			]

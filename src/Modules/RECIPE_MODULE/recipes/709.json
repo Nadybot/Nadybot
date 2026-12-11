@@ -13,7 +13,8 @@
 			"ways": [
 				{
 					"source": { "item": "screwdriver", "consumed": false },
-					"target": { "item": "box", "consumed": true }
+					"target": { "item": "box", "consumed": true },
+					"skills": []
 				}
 			]
 		}

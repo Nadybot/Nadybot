@@ -13,12 +13,13 @@
 			"ways": [
 				{
 					"source": { "item": "kit", "consumed": true },
-					"target": { "item": "xl", "consumed": true },
+					"target": { "item": "xl", "consumed": true, "minQl": 1 },
 					"skills": [
 						{ "skillId": 161 }
 					]
 				}
-			]
+			],
+			"notes": "Your Computer Literacy decides the QL of the yalmaha: QL 300 needs 1500, the lowest QL 750. The QL of the Yalmaha XL does not matter."
 		}
 	]
 }

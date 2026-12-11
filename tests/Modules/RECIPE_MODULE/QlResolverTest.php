@@ -53,6 +53,59 @@ class QlResolverTest extends TestCase {
 		}
 		JSON;
 
+	/**
+	 * comminutor (at least 65% of the head's QL) + head = sanctified (same QL as the head),
+	 * use sanctified = a random implant (same QL as the sanctified head)
+	 */
+	public const TEXT_RESULT = <<<'JSON'
+		{
+			"name": "Half Digested Human Head",
+			"items": {
+				"comminutor": { "lowId": 154331, "highId": 154332, "minQl": 1, "maxQl": 200 },
+				"head": { "lowId": 223568, "highId": 223569, "minQl": 1, "maxQl": 300 },
+				"sanctified": { "lowId": 224040, "highId": 224041, "minQl": 1, "maxQl": 300 }
+			},
+			"steps": [
+				{
+					"result": { "item": "sanctified", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "comminutor", "consumed": true, "minQl": { "factor": 0.65, "of": "target" } },
+							"target": { "item": "head", "consumed": true },
+							"skills": [
+								{ "skillId": 128, "factor": 7, "of": "target" }
+							]
+						}
+					]
+				},
+				{
+					"result": { "text": "a random Brain, Eye or Ear implant", "ql": { "sameAs": "use" } },
+					"ways": [
+						{
+							"use": { "item": "sanctified", "consumed": true }
+						}
+					]
+				}
+			]
+		}
+		JSON;
+
+	#[Test]
+	public function aTextResultPassesTheQlOn(): void {
+		$qls = QlResolver::resolve(self::recipe(self::TEXT_RESULT), 200);
+		$this->assertSame(200, $qls->of('sanctified'));
+		$this->assertSame(200, $qls->of('head'));
+		$this->assertSame(130, $qls->of('comminutor'));
+		$this->assertTrue($qls->isMinimum('comminutor'));
+	}
+
+	#[Test]
+	public function aTextResultWithoutSameAsStopsTheChain(): void {
+		$qls = QlResolver::resolve(self::recipe(str_replace(', "ql": { "sameAs": "use" }', '', self::TEXT_RESULT)), 200);
+		$this->assertNull($qls->of('sanctified'));
+		$this->assertNull($qls->of('head'));
+	}
+
 	#[Test]
 	public function theQlGoesBackThroughTheSteps(): void {
 		$qls = QlResolver::resolve(self::recipe(), 121);

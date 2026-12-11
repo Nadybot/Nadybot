@@ -8,13 +8,14 @@
 	},
 	"steps": [
 		{
-			"result": { "item": "blaster" },
+			"result": { "item": "blaster", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": { "item": "device", "consumed": true },
+					"source": { "item": "device", "consumed": true, "minQl": { "factor": 1, "of": "target" } },
 					"target": { "item": "tubing", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 125, "factor": 5.25, "of": "target" },
+						{ "skillId": 158, "factor": 5.5, "of": "target" }
 					]
 				}
 			]

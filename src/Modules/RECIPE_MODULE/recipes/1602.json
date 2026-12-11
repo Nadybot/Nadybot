@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: Zoetic Oak",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242734, "highId": 242734, "ql": 180 },
+		"bhotaar": { "lowId": 231955, "highId": 231955, "ql": 180 },
+		"chi": { "lowId": 231956, "highId": 231956, "ql": 180 },
+		"dom": { "lowId": 231957, "highId": 231957, "ql": 180 },
+		"ab": { "lowId": 231958, "highId": 231958, "ql": 180 },
+		"abc": { "lowId": 231959, "highId": 231959, "ql": 180 },
+		"blueprint": { "lowId": 231960, "highId": 231960, "ql": 180 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 180, "maxQl": 300 },
+		"etched": { "lowId": 231961, "highId": 231961, "ql": 180 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 180, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 180, "maxQl": 300 },
+		"crystalBoss": { "lowId": 231962, "highId": 231962, "ql": 180 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 180 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 180 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 180 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 180 or higher, e.g. Adonis West (level 190). For the boss's drops see <cmd>pocketboss Zoetic Oak</cmd>."
+}

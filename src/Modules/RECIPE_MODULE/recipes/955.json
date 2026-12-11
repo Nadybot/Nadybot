@@ -10,7 +10,7 @@
 		"super-stabilized": { "lowId": 164957, "highId": 164958, "minQl": 1, "maxQl": 200 },
 		"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
 		"chip": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
-		"graft": { "lowId": 120579, "highId": 142679, "minQl": 1, "maxQl": 199 },
+		"graft": { "lowId": 120579, "highId": 142679, "minQl": 1, "maxQl": 200 },
 		"cas": { "lowId": 165003, "highId": 165004, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [

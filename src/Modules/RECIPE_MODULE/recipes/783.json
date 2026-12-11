@@ -253,7 +253,8 @@
 			"result": { "item": "sauna" },
 			"ways": [
 				{
-					"use": { "item": "unaligned", "consumed": true }
+					"use": { "item": "unaligned", "consumed": true },
+					"skills": []
 				}
 			],
 			"notes": "Right-clicking the Unaligned Building Structure gives the Sauna of your own faction: a <item id=\"287305\" ql=\"1\">Clan Sauna</item>, a Neutral Sauna or an <item id=\"287308\" ql=\"1\">Omni Sauna</item>."

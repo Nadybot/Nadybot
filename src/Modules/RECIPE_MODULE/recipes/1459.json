@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Nano Crystal (Summon The Rihwen)",
+	"items": {
+		"pattern": { "lowId": 255549, "highId": 255549, "ql": 200 },
+		"cube": { "lowId": 255542, "highId": 255542, "ql": 200 },
+		"life-cube": { "lowId": 255544, "highId": 255544, "ql": 200 },
+		"gel": { "lowId": 255555, "highId": 255555, "ql": 200 },
+		"crystal": { "lowId": 254860, "highId": 254860, "ql": 220 }
+	},
+	"steps": [
+		{
+			"result": { "item": "life-cube" },
+			"ways": [
+				{
+					"source": { "item": "pattern", "consumed": true },
+					"target": { "item": "cube", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "crystal" },
+			"ways": [
+				{
+					"source": { "item": "gel", "consumed": true },
+					"target": { "item": "life-cube", "consumed": true }
+				}
+			]
+		}
+	],
+	"notes": "A Meta-Physicist pet. The Pattern of Indomitable Life drops from Urqhart the Absorber in the Biodomes, the Nophex Cube from team mission bosses, and Kenneth's Polishing Gel is sold in Uncle Bazzit's shop."
+}

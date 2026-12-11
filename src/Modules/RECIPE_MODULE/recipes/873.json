@@ -12,10 +12,11 @@
 			"result": { "item": "upgraded" },
 			"ways": [
 				{
-					"source": { "item": "bio-material", "consumed": true },
+					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "weapon", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 125, "factor": 6, "of": "target" },
+						{ "skillId": 158, "factor": 6, "of": "target" }
 					]
 				}
 			]

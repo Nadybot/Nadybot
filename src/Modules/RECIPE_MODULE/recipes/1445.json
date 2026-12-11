@@ -170,7 +170,8 @@
 			"result": { "item": "back-profession" },
 			"ways": [
 				{
-					"use": { "item": "back-excellent", "consumed": true }
+					"use": { "item": "back-excellent", "consumed": true },
+					"skills": []
 				}
 			]
 		},

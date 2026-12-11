@@ -45,7 +45,8 @@
 			],
 			"ways": [
 				{
-					"use": { "item": "explosion", "consumed": true }
+					"use": { "item": "explosion", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -81,7 +82,8 @@
 			"ways": [
 				{
 					"source": { "item": "soul-ranger", "consumed": true },
-					"target": { "item": "soul-gladiator", "consumed": true }
+					"target": { "item": "soul-gladiator", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -90,7 +92,8 @@
 			"ways": [
 				{
 					"source": { "item": "dull", "consumed": true },
-					"target": { "item": "soul-healer", "consumed": true }
+					"target": { "item": "soul-healer", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -99,7 +102,8 @@
 			"ways": [
 				{
 					"source": { "item": "dim", "consumed": true },
-					"target": { "item": "soul-summoner", "consumed": true }
+					"target": { "item": "soul-summoner", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -108,7 +112,8 @@
 			"ways": [
 				{
 					"source": { "item": "sparkling", "consumed": true },
-					"target": { "item": "soul-illusionist", "consumed": true }
+					"target": { "item": "soul-illusionist", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -117,7 +122,8 @@
 			"ways": [
 				{
 					"source": { "item": "shining", "consumed": true },
-					"target": { "item": "soul-jester", "consumed": true }
+					"target": { "item": "soul-jester", "consumed": true },
+					"skills": []
 				}
 			]
 		},

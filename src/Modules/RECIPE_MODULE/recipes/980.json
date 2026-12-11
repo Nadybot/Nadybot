@@ -13,7 +13,10 @@
 			"ways": [
 				{
 					"source": { "item": "device", "consumed": true },
-					"target": { "item": "spirit", "consumed": true }
+					"target": { "item": "spirit", "consumed": true },
+					"skills": [
+						{ "skillId": 141, "value": 250 }
+					]
 				}
 			]
 		}

@@ -13,7 +13,10 @@
 			"ways": [
 				{
 					"source": { "item": "npi", "consumed": false },
-					"target": { "item": "source", "consumed": true }
+					"target": { "item": "source", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "value": 1000 }
+					]
 				}
 			]
 		}

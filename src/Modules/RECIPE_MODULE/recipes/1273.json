@@ -6,7 +6,7 @@
 		"analyzer": { "lowId": 247100, "highId": 247100, "ql": 100 },
 		"clump": { "lowId": 247764, "highId": 254804, "minQl": 1, "maxQl": 300 },
 		"serum": { "lowId": 247765, "highId": 254805, "minQl": 1, "maxQl": 300 },
-		"comminutor": { "lowId": 154332, "highId": 154332, "ql": 200 },
+		"comminutor": { "lowId": 154331, "highId": 154332, "ql": 200 },
 		"membrane": { "lowId": 247762, "highId": 247762, "ql": 100 },
 		"pulp": { "lowId": 247763, "highId": 247763, "ql": 100 },
 		"gois": { "lowId": 247766, "highId": 254822, "minQl": 1, "maxQl": 300 }

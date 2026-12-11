@@ -89,6 +89,20 @@ class RecipeItemCheckerTest extends TestCase {
 		);
 	}
 
+	#[Test]
+	public function acceptsAQlRangeThatSpansTheFamily(): void {
+		$family = [self::item(2, 3, 1, 199, 'Base'), self::item(4, 4, 200, 300, 'Base')];
+		$checker = new RecipeItemChecker(
+			static fn (int $id): ?AODBEntry => [1 => self::item(1, 1, 1, 300, 'Tool'), 2 => $family[0], 5 => self::item(5, 6, 1, 200, 'Result')][$id] ?? null,
+			static fn (int $lowId): array => ($lowId === 2) ? $family : [],
+		);
+		$this->assertSame([], $checker->problems(self::recipe('{"lowId": 2, "highId": 3, "minQl": 1, "maxQl": 300}')));
+		$this->assertSame(
+			['items.base: Base exists in QL 1-199, not in QL 1-301'],
+			$checker->problems(self::recipe('{"lowId": 2, "highId": 3, "minQl": 1, "maxQl": 301}')),
+		);
+	}
+
 	private static function checker(AODBEntry ...$entries): RecipeItemChecker {
 		$byId = [];
 		foreach ($entries as $entry) {

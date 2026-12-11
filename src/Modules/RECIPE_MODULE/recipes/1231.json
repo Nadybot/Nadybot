@@ -37,7 +37,10 @@
 			"ways": [
 				{
 					"source": { "item": "nanobots", "consumed": true },
-					"target": { "item": "processing-unit", "consumed": true }
+					"target": { "item": "processing-unit", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "value": 400 }
+					]
 				}
 			]
 		},
@@ -60,7 +63,8 @@
 					"source": { "item": "gel", "consumed": true },
 					"target": { "item": "crystalline", "consumed": true },
 					"skills": [
-						{ "skillId": 163, "value": 400 }
+						{ "skillId": 163, "value": 400 },
+						{ "skillId": 160, "value": 400 }
 					]
 				}
 			]

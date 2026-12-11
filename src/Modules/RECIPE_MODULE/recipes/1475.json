@@ -1,0 +1,23 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Patch of Hard Novictum Spangled Hide",
+	"items": {
+		"small": { "lowId": 223423, "highId": 223424, "minQl": 1, "maxQl": 300 },
+		"patch": { "lowId": 223425, "highId": 223426, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "patch" },
+			"ways": [
+				{
+					"source": { "item": "small", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "small", "consumed": true },
+					"skills": [
+						{ "skillId": 163, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Most unfactioned Shadowlands mobs drop small patches; patches and large patches also drop in Pandemonium and from some dynamic bosses."
+}

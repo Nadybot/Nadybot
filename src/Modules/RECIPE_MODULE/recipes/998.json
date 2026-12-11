@@ -1,7 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Gold Filigree Ring",
-	"partOf": 62,
+	"partOf": 999,
 	"items": {
 		"reclaimer": { "lowId": 150929, "highId": 150929, "ql": 10 },
 		"engagement-ring": { "lowId": 136602, "highId": 136603, "minQl": 1, "maxQl": 200 },
@@ -39,25 +39,26 @@
 			]
 		},
 		{
-			"result": { "item": "wire" },
+			"result": { "item": "wire", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": { "item": "wire-machine", "consumed": false },
+					"source": { "item": "wire-machine", "consumed": false, "minQl": { "factor": 0.3, "of": "target" } },
 					"target": { "item": "liquid", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 4.8, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": { "item": "ring" },
+			"result": { "item": "ring", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "template", "consumed": false },
 					"target": { "item": "wire", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 4.8, "of": "target" },
+						{ "skillId": 17, "factor": 1.65, "of": "target" }
 					]
 				}
 			]

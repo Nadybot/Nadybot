@@ -1,0 +1,39 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Spastic Assault Rifle",
+	"partOf": 569,
+	"items": {
+		"glyph": { "lowId": 218383, "highId": 218384, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212298, "highId": 212299, "minQl": 100, "maxQl": 300 },
+		"glyphed": { "lowId": 212293, "highId": 212294, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215076, "highId": 215077, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214208, "highId": 214209, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "glyphed", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true, "minQl": 100 },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "glyphed", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Soldier weapon for Omni. In QL 300 it is the Spasmodic Assault Rifle."
+}

@@ -17,7 +17,8 @@
 			"ways": [
 				{
 					"source": { "item": "control", "consumed": true },
-					"target": { "item": "basic", "consumed": true }
+					"target": { "item": "basic", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -26,7 +27,8 @@
 			"ways": [
 				{
 					"source": { "item": "slots", "consumed": true },
-					"target": { "item": "with-control", "consumed": true }
+					"target": { "item": "with-control", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -35,7 +37,8 @@
 			"ways": [
 				{
 					"source": { "item": "power", "consumed": true },
-					"target": { "item": "viral", "consumed": true }
+					"target": { "item": "viral", "consumed": true },
+					"skills": []
 				}
 			]
 		}

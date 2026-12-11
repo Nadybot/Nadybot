@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: White",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242716, "highId": 242716, "ql": 120 },
+		"bhotaar": { "lowId": 231784, "highId": 231784, "ql": 120 },
+		"chi": { "lowId": 231785, "highId": 231785, "ql": 120 },
+		"dom": { "lowId": 231786, "highId": 231786, "ql": 120 },
+		"ab": { "lowId": 231787, "highId": 231787, "ql": 120 },
+		"abc": { "lowId": 231788, "highId": 231788, "ql": 120 },
+		"blueprint": { "lowId": 231789, "highId": 231789, "ql": 120 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 120, "maxQl": 300 },
+		"etched": { "lowId": 231790, "highId": 231790, "ql": 120 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 120, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 120, "maxQl": 300 },
+		"crystalBoss": { "lowId": 231791, "highId": 231791, "ql": 120 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 120 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 120 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 120 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 120 or higher, e.g. Elysium North (level 130). For the boss's drops see <cmd>pocketboss White</cmd>."
+}

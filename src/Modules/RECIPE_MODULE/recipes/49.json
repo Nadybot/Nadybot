@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Half Digested Human Parts",
+	"notes": "Half Digested Human body parts drop from Hecklers, Horrors and Mortiigs in the Shadowlands. Right-clicking a part has a 75% chance to give a random implant of its body slots in the QL of the part. Using a Bio-Comminutor of at least 65% of the QL of the part on it first raises the chance to 100%: it gives a Sanctified and Cleaned Human part, which always gives its implant when right-clicked; the torso gives the implant right away."
+}

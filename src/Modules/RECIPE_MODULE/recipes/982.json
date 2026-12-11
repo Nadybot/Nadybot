@@ -15,7 +15,10 @@
 			"ways": [
 				{
 					"source": { "item": "device", "consumed": true },
-					"target": { "item": "spirit", "consumed": true }
+					"target": { "item": "spirit", "consumed": true },
+					"skills": [
+						{ "skillId": 141, "value": 250 }
+					]
 				}
 			]
 		},
@@ -24,7 +27,10 @@
 			"ways": [
 				{
 					"source": { "item": "program", "consumed": true },
-					"target": { "item": "primitive", "consumed": true }
+					"target": { "item": "primitive", "consumed": true },
+					"skills": [
+						{ "skillId": 141, "value": 300 }
+					]
 				}
 			],
 			"notes": "This one is for HUD 1."

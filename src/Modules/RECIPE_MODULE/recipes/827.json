@@ -14,10 +14,11 @@
 			"result": { "item": "living-hide" },
 			"ways": [
 				{
-					"source": { "item": "canister", "consumed": true },
+					"source": { "item": "canister", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "novictum-hide", "consumed": true },
 					"skills": [
-						{ "skillId": 160 }
+						{ "skillId": 160, "factor": 4.5, "of": "target" },
+						{ "skillId": 161, "factor": 4.5, "of": "target" }
 					]
 				}
 			]
@@ -26,7 +27,7 @@
 			"result": { "item": "armor" },
 			"ways": [
 				{
-					"source": { "item": "bauble", "consumed": true },
+					"source": { "item": "bauble", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "living-hide", "consumed": true }
 				}
 			]

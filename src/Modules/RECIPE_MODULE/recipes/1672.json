@@ -1,0 +1,24 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Crystal Filled by the Source",
+	"partOf": 87,
+	"items": {
+		"unpolluted": { "lowId": 235298, "highId": 235299, "minQl": 1, "maxQl": 300 },
+		"tower": { "object": "Control Tower", "minQl": 1, "maxQl": 300 },
+		"filled": { "lowId": 229603, "highId": 229604, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "filled", "ql": { "sameAs": "source" } },
+			"ways": [
+				{
+					"source": { "item": "unpolluted", "consumed": true },
+					"target": { "item": "tower", "consumed": false, "minQl": { "factor": 1, "of": "source" } },
+					"skills": [],
+					"notes": "Target the Control Tower and right-click the Unpolluted Crystal. This drains your whole nano pool."
+				}
+			]
+		}
+	],
+	"notes": "A Meta-Physicist makes the Unpolluted Crystal with one of the Boon of Ergo nanos."
+}

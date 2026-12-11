@@ -12,7 +12,7 @@
 			"result": { "item": "modified" },
 			"ways": [
 				{
-					"source": { "item": "mold", "consumed": true },
+					"source": { "item": "mold", "consumed": true, "minQl": 200 },
 					"target": { "item": "deck", "consumed": true },
 					"skills": [
 						{ "skillId": 165 },

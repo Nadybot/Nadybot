@@ -352,7 +352,7 @@ final class RecipeParser {
 	 */
 	private function readResults(array $obj, string $path, array $items, ?bool $isUse): array {
 		if (array_key_exists('result', $obj)) {
-			return [$this->readResult($obj['result'], "{$path}.result", $items, $isUse)];
+			return [$this->readResult($obj['result'], "{$path}.result", $items, $isUse, allowText: true)];
 		}
 		$results = $this->list($obj['results'], "{$path}.results");
 		if (count($results) < 2) {
@@ -360,9 +360,12 @@ final class RecipeParser {
 		}
 		$read = [];
 		foreach ($results as $k => $result) {
+			if (is_object($result) && property_exists($result, 'text')) {
+				throw InvalidRecipeException::at("{$path}.results[{$k}]", 'a text result can only be the single result of a step');
+			}
 			$read[] = $this->readResult($result, "{$path}.results[{$k}]", $items, $isUse);
 		}
-		$aliases = array_map(static fn (StepResult $result): string => $result->item, $read);
+		$aliases = array_map(static fn (StepResult $result): ?string => $result->item, $read);
 		if (count(array_unique($aliases)) !== count($aliases)) {
 			throw InvalidRecipeException::at("{$path}.results", 'lists an item twice');
 		}
@@ -374,8 +377,11 @@ final class RecipeParser {
 	 *
 	 * @throws InvalidRecipeException
 	 */
-	private function readResult(mixed $data, string $path, array $items, ?bool $isUse): StepResult {
-		$obj = $this->object($data, $path, required: ['item'], optional: ['ql']);
+	private function readResult(mixed $data, string $path, array $items, ?bool $isUse, bool $allowText=false): StepResult {
+		$isText = $allowText && is_object($data) && property_exists($data, 'text');
+		$obj = $isText
+			? $this->object($data, $path, required: ['text'], optional: ['ql'])
+			: $this->object($data, $path, required: ['item'], optional: ['ql']);
 		$ql = null;
 		if (isset($obj['ql'])) {
 			$qlObj = $this->object($obj['ql'], "{$path}.ql", required: ['sameAs']);
@@ -383,6 +389,9 @@ final class RecipeParser {
 				throw InvalidRecipeException::at("{$path}.ql", 'a step whose ways both combine and use items cannot take the QL of one of them');
 			}
 			$ql = new ResultQl($this->side($qlObj['sameAs'], "{$path}.ql.sameAs", $isUse));
+		}
+		if ($isText) {
+			return new StepResult(item: null, ql: $ql, text: $this->notes($obj['text'], "{$path}.text"));
 		}
 		return new StepResult(
 			item: $this->alias($obj['item'], "{$path}.item", $items),

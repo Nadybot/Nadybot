@@ -14,7 +14,7 @@
 					"source": { "item": "bow", "consumed": true },
 					"target": { "item": "upgrade", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 158, "factor": 5, "of": "source" }
 					]
 				}
 			]

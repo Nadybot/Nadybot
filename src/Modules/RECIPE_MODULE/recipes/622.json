@@ -84,7 +84,7 @@
 					"source": { "item": "active-bracer", "consumed": true },
 					"target": { "item": "crystal", "consumed": true },
 					"skills": [
-						{ "skillId": 125, "value": 1250 }
+						{ "skillId": 161, "value": 1250 }
 					]
 				}
 			]

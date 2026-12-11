@@ -12,7 +12,8 @@
 			"result": { "item": "helmet" },
 			"ways": [
 				{
-					"use": { "item": "gear", "consumed": true }
+					"use": { "item": "gear", "consumed": true },
+					"skills": []
 				}
 			]
 		},

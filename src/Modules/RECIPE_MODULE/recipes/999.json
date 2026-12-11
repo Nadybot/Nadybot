@@ -1,82 +1,119 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Gold Filigree Ring set with a Perfectly Cut Gem",
+	"name": "Filigree Rings",
 	"partOf": 62,
+	"notes": "How to set a Perfectly Cut gem into a Silver, Gold or Platinum Filigree Ring, with the skills for every QL, is shown by <cmd>filigree</cmd>. The rings themselves are in the recipes below; cutting the gems is in <cmd>recipe 117</cmd>.<br/><br/>Jewels with SL stones give a little buff:<ul><li>Almandine: Strength, Agility</li><li>Amber: Melee Init, Psychic Init, Ranged Init</li><li>Aquamarine: Sensory Improvement, Psychological Modifications, Max Health</li><li>Balas Ruby: Add All Offense</li><li>Black Opal: Add All Defense</li><li>Chrysoberyl: Max Health, Heal Delta</li><li>Coral: Nano Delta, Heal Delta, Max Health</li><li>Demantoid: Melee Damage, Projectile Damage, Energy Damage</li><li>Diamond: Space Time, Psychological Modifications</li><li>Emerald: Biological Metamorphosis, Sensory Improvement</li><li>Fire Opal: Fire AC, Max Health</li><li>Jet: Matter Metamorphosis, Nano Cast Init</li><li>Pearl: Chemical AC, Cold Damage</li><li>Red Beryl: Stamina, Intelligence</li><li>Ruby Pearl: Sense, Intelligence</li><li>Sapphire: Matter Metamorphosis, Biological Metamorphosis, Max NCU</li><li>Star Ruby: Matter Creation, Space Time, Max Nano</li><li>Topaz: Energy AC, Projectile AC</li><li>Water Opal: Nano Delta, Max Nano</li><li>White Opal: Cold AC, Poison AC</li></ul>",
 	"items": {
-		"reclaimer": { "lowId": 150929, "highId": 150929, "ql": 10 },
-		"engagement-ring": { "lowId": 136602, "highId": 136603, "minQl": 1, "maxQl": 200 },
-		"ingot": { "lowId": 151370, "highId": 151369, "minQl": 1, "maxQl": 250 },
-		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
-		"liquid": { "lowId": 151371, "highId": 151372, "minQl": 1, "maxQl": 250 },
-		"wire-machine": { "lowId": 150916, "highId": 150917, "minQl": 1, "maxQl": 200 },
-		"wire": { "lowId": 151378, "highId": 151368, "minQl": 1, "maxQl": 250 },
-		"template": { "lowId": 151365, "highId": 151365, "ql": 10 },
-		"ring": { "lowId": 151376, "highId": 151375, "minQl": 1, "maxQl": 250 },
-		"gem": { "lowId": 151554, "highId": 151552, "minQl": 1, "maxQl": 200 },
-		"crimped": { "lowId": 151548, "highId": 151541, "minQl": 1, "maxQl": 200 }
-	},
-	"steps": [
-		{
-			"result": { "item": "ingot" },
-			"ways": [
-				{
-					"source": { "item": "reclaimer", "consumed": false },
-					"target": { "item": "engagement-ring", "consumed": true },
-					"skills": [
-						{ "skillId": 125 }
-					]
-				}
-			]
-		},
-		{
-			"result": { "item": "liquid" },
-			"ways": [
-				{
-					"source": { "item": "furnace", "consumed": false },
-					"target": { "item": "ingot", "consumed": true },
-					"skills": [
-						{ "skillId": 125 }
-					]
-				}
-			]
-		},
-		{
-			"result": { "item": "wire" },
-			"ways": [
-				{
-					"source": { "item": "wire-machine", "consumed": false },
-					"target": { "item": "liquid", "consumed": true },
-					"skills": [
-						{ "skillId": 125 }
-					]
-				}
-			]
-		},
-		{
-			"result": { "item": "ring" },
-			"ways": [
-				{
-					"source": { "item": "template", "consumed": false },
-					"target": { "item": "wire", "consumed": true },
-					"skills": [
-						{ "skillId": 125 }
-					]
-				}
-			]
-		},
-		{
-			"result": { "item": "crimped" },
-			"ways": [
-				{
-					"source": { "item": "gem", "consumed": true },
-					"target": { "item": "ring", "consumed": true },
-					"skills": [
-						{ "skillId": 125 }
-					]
-				}
-			],
-			"notes": "The Perfectly Cut Gem is made with <cmd>recipe 117</cmd>."
-		}
-	],
-	"notes": "Jewels with SL stones give a little buff:<ul><li>Almandine: Strength, Agility</li><li>Amber: Melee Init, Psychic Init, Ranged Init</li><li>Aquamarine: Sensory Improvement, Psychological Modifications, Max Health</li><li>Balas Ruby: Add All Offense</li><li>Black Opal: Add All Defense</li><li>Chrysoberyl: Max Health, Heal Delta</li><li>Coral: Nano Delta, Heal Delta, Max Health</li><li>Demantoid: Melee Damage, Projectile Damage, Energy Damage</li><li>Diamond: Space Time, Psychological Modifications</li><li>Emerald: Biological Metamorphosis, Sensory Improvement</li><li>Fire Opal: Fire AC, Max Health</li><li>Jet: Matter Metamorphosis, Nano Cast Init</li><li>Pearl: Chemical AC, Cold Damage</li><li>Red Beryl: Stamina, Intelligence</li><li>Ruby Pearl: Sense, Intelligence</li><li>Sapphire: Matter Metamorphosis, Biological Metamorphosis, Max NCU</li><li>Star Ruby: Matter Creation, Space Time, Max Nano</li><li>Topaz: Energy AC, Projectile AC</li><li>Water Opal: Nano Delta, Max Nano</li><li>White Opal: Cold AC, Poison AC</li></ul>"
+		"gold-almandine": { "lowId": 244475, "highId": 244481, "minQl": 1, "maxQl": 400 },
+		"gold-amber": { "lowId": 244460, "highId": 244466, "minQl": 1, "maxQl": 400 },
+		"gold-aquamarine": { "lowId": 244252, "highId": 244258, "minQl": 1, "maxQl": 400 },
+		"gold-balas-ruby": { "lowId": 244396, "highId": 244402, "minQl": 1, "maxQl": 400 },
+		"gold-black-opal": { "lowId": 244336, "highId": 244342, "minQl": 1, "maxQl": 400 },
+		"gold-blue-pearl-by-conner": { "lowId": 151519, "highId": 151519, "ql": 1 },
+		"gold-chrysoberyl": { "lowId": 244308, "highId": 244314, "minQl": 1, "maxQl": 400 },
+		"gold-cold-stone": { "lowId": 151590, "highId": 151583, "minQl": 1, "maxQl": 200 },
+		"gold-coral": { "lowId": 244531, "highId": 244537, "minQl": 1, "maxQl": 400 },
+		"gold-crystal-sphere": { "lowId": 151576, "highId": 151569, "minQl": 1, "maxQl": 200 },
+		"gold-demantoid": { "lowId": 244382, "highId": 244388, "minQl": 1, "maxQl": 400 },
+		"gold-diamond": { "lowId": 244294, "highId": 244300, "minQl": 1, "maxQl": 400 },
+		"gold-ember": { "lowId": 151505, "highId": 151500, "minQl": 1, "maxQl": 200 },
+		"gold-ember-sphere": { "lowId": 151561, "highId": 151555, "minQl": 1, "maxQl": 200 },
+		"gold-emerald": { "lowId": 244411, "highId": 244417, "minQl": 1, "maxQl": 400 },
+		"gold-fire-opal": { "lowId": 244238, "highId": 244244, "minQl": 1, "maxQl": 400 },
+		"gold-flawless-spring-crystal": { "lowId": 151458, "highId": 151458, "ql": 300 },
+		"gold-gem": { "lowId": 151548, "highId": 151541, "minQl": 1, "maxQl": 200 },
+		"gold-high-quality-silver-onyx": { "lowId": 154875, "highId": 154875, "ql": 250 },
+		"gold-hot-stone": { "lowId": 151534, "highId": 151528, "minQl": 1, "maxQl": 200 },
+		"gold-jet": { "lowId": 244446, "highId": 244452, "minQl": 1, "maxQl": 400 },
+		"gold-pearl": { "lowId": 244517, "highId": 244523, "minQl": 1, "maxQl": 400 },
+		"gold-pearl-of-rubi-ka": { "lowId": 151427, "highId": 151428, "minQl": 1, "maxQl": 200 },
+		"gold-red-beryl": { "lowId": 244489, "highId": 244495, "minQl": 1, "maxQl": 400 },
+		"gold-rubi-ka-ruby": { "lowId": 151413, "highId": 151414, "minQl": 1, "maxQl": 150 },
+		"gold-ruby": { "lowId": 151492, "highId": 151485, "minQl": 1, "maxQl": 200 },
+		"gold-ruby-pearl": { "lowId": 244503, "highId": 244509, "minQl": 1, "maxQl": 400 },
+		"gold-sapphire": { "lowId": 244266, "highId": 244272, "minQl": 1, "maxQl": 400 },
+		"gold-silver-onyx": { "lowId": 154803, "highId": 154803, "ql": 1 },
+		"gold-silver-perl": { "lowId": 151449, "highId": 151444, "minQl": 1, "maxQl": 200 },
+		"gold-soul-fragment": { "lowId": 151478, "highId": 151471, "minQl": 1, "maxQl": 200 },
+		"gold-soul-sphere-by-divaad": { "lowId": 151514, "highId": 151514, "ql": 400 },
+		"gold-spring-crystal": { "lowId": 151464, "highId": 151464, "ql": 1 },
+		"gold-star-ruby": { "lowId": 244280, "highId": 244286, "minQl": 1, "maxQl": 400 },
+		"gold-topaz": { "lowId": 244432, "highId": 244438, "minQl": 1, "maxQl": 400 },
+		"gold-water-opal": { "lowId": 244322, "highId": 244328, "minQl": 1, "maxQl": 400 },
+		"gold-white-opal": { "lowId": 244367, "highId": 244373, "minQl": 1, "maxQl": 400 },
+		"platinum-almandine": { "lowId": 244477, "highId": 244483, "minQl": 1, "maxQl": 400 },
+		"platinum-amber": { "lowId": 244462, "highId": 244468, "minQl": 1, "maxQl": 400 },
+		"platinum-aquamarine": { "lowId": 244254, "highId": 244260, "minQl": 1, "maxQl": 400 },
+		"platinum-balas-ruby": { "lowId": 244398, "highId": 244404, "minQl": 1, "maxQl": 400 },
+		"platinum-black-opal": { "lowId": 244338, "highId": 244344, "minQl": 1, "maxQl": 400 },
+		"platinum-blue-pearl-by-conner": { "lowId": 151520, "highId": 151520, "ql": 1 },
+		"platinum-chrysoberyl": { "lowId": 244310, "highId": 244316, "minQl": 1, "maxQl": 400 },
+		"platinum-cold-stone": { "lowId": 151588, "highId": 151584, "minQl": 1, "maxQl": 200 },
+		"platinum-coral": { "lowId": 244533, "highId": 244539, "minQl": 1, "maxQl": 400 },
+		"platinum-crystal-sphere": { "lowId": 151574, "highId": 151570, "minQl": 1, "maxQl": 200 },
+		"platinum-demantoid": { "lowId": 244384, "highId": 244390, "minQl": 1, "maxQl": 400 },
+		"platinum-diamond": { "lowId": 244296, "highId": 244302, "minQl": 1, "maxQl": 400 },
+		"platinum-ember": { "lowId": 151506, "highId": 151498, "minQl": 1, "maxQl": 200 },
+		"platinum-ember-sphere": { "lowId": 151562, "highId": 151556, "minQl": 1, "maxQl": 200 },
+		"platinum-emerald": { "lowId": 244413, "highId": 244419, "minQl": 1, "maxQl": 400 },
+		"platinum-fire-opal": { "lowId": 244240, "highId": 244246, "minQl": 1, "maxQl": 400 },
+		"platinum-flawless-spring-crystal": { "lowId": 151456, "highId": 151456, "ql": 300 },
+		"platinum-gem": { "lowId": 151547, "highId": 151542, "minQl": 1, "maxQl": 200 },
+		"platinum-high-quality-silver-onyx": { "lowId": 154874, "highId": 154874, "ql": 250 },
+		"platinum-hot-stone": { "lowId": 151532, "highId": 151527, "minQl": 1, "maxQl": 200 },
+		"platinum-jet": { "lowId": 244448, "highId": 244454, "minQl": 1, "maxQl": 400 },
+		"platinum-pearl": { "lowId": 244519, "highId": 244525, "minQl": 1, "maxQl": 400 },
+		"platinum-pearl-of-rubi-ka": { "lowId": 151431, "highId": 151432, "minQl": 1, "maxQl": 200 },
+		"platinum-red-beryl": { "lowId": 244491, "highId": 244497, "minQl": 1, "maxQl": 400 },
+		"platinum-rubi-ka-ruby": { "lowId": 151417, "highId": 151418, "minQl": 1, "maxQl": 150 },
+		"platinum-ruby": { "lowId": 151491, "highId": 151486, "minQl": 1, "maxQl": 200 },
+		"platinum-ruby-pearl": { "lowId": 244505, "highId": 244511, "minQl": 1, "maxQl": 400 },
+		"platinum-sapphire": { "lowId": 244268, "highId": 244274, "minQl": 1, "maxQl": 400 },
+		"platinum-silver-onyx": { "lowId": 154802, "highId": 154802, "ql": 1 },
+		"platinum-silver-perl": { "lowId": 151450, "highId": 151443, "minQl": 1, "maxQl": 200 },
+		"platinum-soul-fragment": { "lowId": 151476, "highId": 151472, "minQl": 1, "maxQl": 200 },
+		"platinum-soul-sphere-by-divaad": { "lowId": 151512, "highId": 151512, "ql": 400 },
+		"platinum-spring-crystal": { "lowId": 151462, "highId": 151462, "ql": 1 },
+		"platinum-star-ruby": { "lowId": 244282, "highId": 244288, "minQl": 1, "maxQl": 400 },
+		"platinum-topaz": { "lowId": 244434, "highId": 244440, "minQl": 1, "maxQl": 400 },
+		"platinum-water-opal": { "lowId": 244324, "highId": 244330, "minQl": 1, "maxQl": 400 },
+		"platinum-white-opal": { "lowId": 244369, "highId": 244375, "minQl": 1, "maxQl": 400 },
+		"silver-almandine": { "lowId": 244473, "highId": 244479, "minQl": 1, "maxQl": 400 },
+		"silver-amber": { "lowId": 244458, "highId": 244464, "minQl": 1, "maxQl": 400 },
+		"silver-aquamarine": { "lowId": 244250, "highId": 244256, "minQl": 1, "maxQl": 400 },
+		"silver-balas-ruby": { "lowId": 244394, "highId": 244400, "minQl": 1, "maxQl": 400 },
+		"silver-black-opal": { "lowId": 244334, "highId": 244340, "minQl": 1, "maxQl": 400 },
+		"silver-blue-pearl-by-conner": { "lowId": 151522, "highId": 151522, "ql": 1 },
+		"silver-chrysoberyl": { "lowId": 244306, "highId": 244312, "minQl": 1, "maxQl": 400 },
+		"silver-cold-stone": { "lowId": 151591, "highId": 151586, "minQl": 1, "maxQl": 200 },
+		"silver-coral": { "lowId": 244529, "highId": 244535, "minQl": 1, "maxQl": 400 },
+		"silver-crystal-sphere": { "lowId": 151577, "highId": 151572, "minQl": 1, "maxQl": 200 },
+		"silver-demantoid": { "lowId": 244380, "highId": 244386, "minQl": 1, "maxQl": 400 },
+		"silver-diamond": { "lowId": 244292, "highId": 244298, "minQl": 1, "maxQl": 400 },
+		"silver-ember": { "lowId": 151508, "highId": 151502, "minQl": 1, "maxQl": 200 },
+		"silver-ember-sphere": { "lowId": 151563, "highId": 151558, "minQl": 1, "maxQl": 200 },
+		"silver-emerald": { "lowId": 244409, "highId": 244415, "minQl": 1, "maxQl": 400 },
+		"silver-fire-opal": { "lowId": 244236, "highId": 244242, "minQl": 1, "maxQl": 400 },
+		"silver-flawless-spring-crystal": { "lowId": 151459, "highId": 151459, "ql": 300 },
+		"silver-gem": { "lowId": 151549, "highId": 151544, "minQl": 1, "maxQl": 200 },
+		"silver-high-quality-silver-onyx": { "lowId": 154876, "highId": 154876, "ql": 250 },
+		"silver-hot-stone": { "lowId": 151535, "highId": 151529, "minQl": 1, "maxQl": 200 },
+		"silver-jet": { "lowId": 244444, "highId": 244450, "minQl": 1, "maxQl": 400 },
+		"silver-pearl": { "lowId": 244515, "highId": 244521, "minQl": 1, "maxQl": 400 },
+		"silver-pearl-of-rubi-ka": { "lowId": 151435, "highId": 151436, "minQl": 1, "maxQl": 200 },
+		"silver-red-beryl": { "lowId": 244487, "highId": 244493, "minQl": 1, "maxQl": 400 },
+		"silver-rubi-ka-ruby": { "lowId": 151421, "highId": 151422, "minQl": 1, "maxQl": 150 },
+		"silver-ruby": { "lowId": 151493, "highId": 151488, "minQl": 1, "maxQl": 200 },
+		"silver-ruby-pearl": { "lowId": 244501, "highId": 244507, "minQl": 1, "maxQl": 400 },
+		"silver-sapphire": { "lowId": 244264, "highId": 244270, "minQl": 1, "maxQl": 400 },
+		"silver-silver-onyx": { "lowId": 154804, "highId": 154804, "ql": 1 },
+		"silver-silver-perl": { "lowId": 151452, "highId": 151445, "minQl": 1, "maxQl": 200 },
+		"silver-soul-fragment": { "lowId": 151479, "highId": 151473, "minQl": 1, "maxQl": 200 },
+		"silver-soul-sphere-by-divaad": { "lowId": 151515, "highId": 151515, "ql": 400 },
+		"silver-spring-crystal": { "lowId": 151466, "highId": 151466, "ql": 1 },
+		"silver-star-ruby": { "lowId": 244278, "highId": 244284, "minQl": 1, "maxQl": 400 },
+		"silver-topaz": { "lowId": 244430, "highId": 244436, "minQl": 1, "maxQl": 400 },
+		"silver-water-opal": { "lowId": 244320, "highId": 244326, "minQl": 1, "maxQl": 400 },
+		"silver-white-opal": { "lowId": 244365, "highId": 244371, "minQl": 1, "maxQl": 400 }
+	}
 }

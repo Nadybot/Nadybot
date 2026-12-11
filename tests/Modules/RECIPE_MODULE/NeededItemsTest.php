@@ -19,6 +19,13 @@ class NeededItemsTest extends TestCase {
 	}
 
 	#[Test]
+	public function aTextResultNeedsItsUseOnce(): void {
+		$recipe = (new RecipeParser())->parseRecipe(QlResolverTest::TEXT_RESULT);
+		$this->assertSame([0 => 1, 1 => 1], NeededItems::runs($recipe));
+		$this->assertSame(['1 comminutor', '1 head'], self::describe(NeededItems::of($recipe)->required));
+	}
+
+	#[Test]
 	public function waysWithDifferentItemsAreAlternatives(): void {
 		$needed = NeededItems::of((new RecipeParser())->parseRecipe(self::fixture('102.json')));
 		$this->assertSame(

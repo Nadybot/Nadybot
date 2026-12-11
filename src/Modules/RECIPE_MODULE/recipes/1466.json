@@ -1,0 +1,24 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Galactic Jewel of the Silent Killer",
+	"partOf": 1460,
+	"items": {
+		"tool": { "lowId": 269805, "highId": 269805, "ql": 250 },
+		"compound": { "lowId": 269815, "highId": 269815, "ql": 250 },
+		"jewel": { "lowId": 168843, "highId": 168843, "ql": 200 }
+	},
+	"steps": [
+		{
+			"result": { "item": "jewel" },
+			"ways": [
+				{
+					"source": { "item": "tool", "consumed": false },
+					"target": { "item": "compound", "consumed": true },
+					"skills": [
+						{ "skillId": 163, "value": 1750 }
+					]
+				}
+			]
+		}
+	]
+}

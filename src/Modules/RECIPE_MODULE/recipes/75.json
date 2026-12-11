@@ -128,7 +128,11 @@
 			"ways": [
 				{
 					"source": { "item": "mesh-coat", "consumed": true },
-					"target": { "item": "spiritech", "consumed": true }
+					"target": { "item": "spiritech", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "source" },
+						{ "skillId": 157, "factor": 4.5, "of": "source" }
+					]
 				}
 			]
 		}

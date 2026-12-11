@@ -1,0 +1,39 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Double Sword of Counteraction",
+	"partOf": 569,
+	"items": {
+		"glyph": { "lowId": 218387, "highId": 218388, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212605, "highId": 212606, "minQl": 100, "maxQl": 300 },
+		"glyphed": { "lowId": 212630, "highId": 212631, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215116, "highId": 215117, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214343, "highId": 214344, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "glyphed", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true, "minQl": 100 },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "glyphed", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Keeper weapon for Clan. In QL 300 it is the Duplex Sword of Counteraction."
+}

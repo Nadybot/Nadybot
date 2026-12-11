@@ -1,0 +1,23 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Shotgun of Noticeable Presence",
+	"partOf": 569,
+	"items": {
+		"weapon": { "lowId": 212258, "highId": 212259, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215090, "highId": 215091, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214277, "highId": 214278, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Trader weapon for Omni. In QL 300 it is the Shotgun of Impressive Presence."
+}

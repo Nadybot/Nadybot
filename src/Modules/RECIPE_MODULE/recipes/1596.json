@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: The Peristaltic Abomination",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242745, "highId": 242745, "ql": 172 },
+		"bhotaar": { "lowId": 232054, "highId": 232054, "ql": 172 },
+		"chi": { "lowId": 232055, "highId": 232055, "ql": 172 },
+		"dom": { "lowId": 232056, "highId": 232056, "ql": 172 },
+		"ab": { "lowId": 232057, "highId": 232057, "ql": 172 },
+		"abc": { "lowId": 232058, "highId": 232058, "ql": 172 },
+		"blueprint": { "lowId": 232059, "highId": 232059, "ql": 172 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 172, "maxQl": 300 },
+		"etched": { "lowId": 232060, "highId": 232060, "ql": 172 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 172, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 172, "maxQl": 300 },
+		"crystalBoss": { "lowId": 232061, "highId": 232061, "ql": 172 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 172 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 172 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 172 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 172 or higher, e.g. Adonis West (level 190). For the boss's drops see <cmd>pocketboss The Peristaltic Abomination</cmd>."
+}

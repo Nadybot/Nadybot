@@ -1,0 +1,24 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Half Digested Human Torso",
+	"partOf": 49,
+	"items": {
+		"comminutor": { "lowId": 154331, "highId": 154332, "minQl": 1, "maxQl": 200 },
+		"half-digested-torso": { "lowId": 223566, "highId": 223567, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "text": "a random Chest or Waist implant", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "comminutor", "consumed": true, "minQl": { "factor": 0.65, "of": "target" } },
+					"target": { "item": "half-digested-torso", "consumed": true },
+					"skills": [
+						{ "skillId": 128, "factor": 7, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The Bio-Comminutor is destroyed in the process. Right-clicking the <item id=\"223566\" ql=\"1\">Half Digested Human Torso</item> itself also gives an implant, but only about three times out of four. Unlike the other body parts, the torso gives the implant right away, there is no Sanctified and Cleaned Human Torso to right-click."
+}

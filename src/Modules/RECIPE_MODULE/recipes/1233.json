@@ -62,7 +62,7 @@
 					"source": { "item": "combat-scrap", "consumed": true },
 					"target": { "item": "inert", "consumed": true },
 					"skills": [
-						{ "skillId": 159, "value": 1750 }
+						{ "skillId": 163, "value": 1750 }
 					]
 				}
 			]

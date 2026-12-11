@@ -1,0 +1,39 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Outrider Microblaster",
+	"partOf": 569,
+	"items": {
+		"glyph": { "lowId": 218363, "highId": 218364, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212213, "highId": 212214, "minQl": 100, "maxQl": 300 },
+		"glyphed": { "lowId": 212203, "highId": 212204, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215068, "highId": 215069, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214187, "highId": 214188, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "glyphed", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true, "minQl": 100 },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "glyphed", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Adventurer weapon for Omni. In QL 300 it is the Lookout Microblaster."
+}

@@ -22,7 +22,8 @@
 			"ways": [
 				{
 					"source": { "item": "ranger", "consumed": true },
-					"target": { "item": "gladiator", "consumed": true }
+					"target": { "item": "gladiator", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -31,7 +32,8 @@
 			"ways": [
 				{
 					"source": { "item": "dull", "consumed": true },
-					"target": { "item": "healer", "consumed": true }
+					"target": { "item": "healer", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -40,7 +42,8 @@
 			"ways": [
 				{
 					"source": { "item": "dim", "consumed": true },
-					"target": { "item": "summoner", "consumed": true }
+					"target": { "item": "summoner", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -49,7 +52,8 @@
 			"ways": [
 				{
 					"source": { "item": "sparkling", "consumed": true },
-					"target": { "item": "illusionist", "consumed": true }
+					"target": { "item": "illusionist", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -58,7 +62,8 @@
 			"ways": [
 				{
 					"source": { "item": "shining", "consumed": true },
-					"target": { "item": "jester", "consumed": true }
+					"target": { "item": "jester", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -67,7 +72,8 @@
 			"ways": [
 				{
 					"source": { "item": "blade", "consumed": true },
-					"target": { "item": "awakened", "consumed": true }
+					"target": { "item": "awakened", "consumed": true },
+					"skills": []
 				}
 			]
 		}

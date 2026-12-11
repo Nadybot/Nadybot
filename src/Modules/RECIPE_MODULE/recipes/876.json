@@ -4,7 +4,7 @@
 	"partOf": 12,
 	"items": {
 		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
-		"leather": { "lowId": 85645, "highId": 85644, "minQl": 1, "maxQl": 199 },
+		"leather": { "lowId": 85645, "highId": 85644, "minQl": 1, "maxQl": 200 },
 		"hacked": { "lowId": 245978, "highId": 245979, "minQl": 10, "maxQl": 200 },
 		"clanalizer": { "lowId": 208313, "highId": 208313, "ql": 50 },
 		"apocalypse": { "lowId": 245966, "highId": 245967, "minQl": 10, "maxQl": 200 }

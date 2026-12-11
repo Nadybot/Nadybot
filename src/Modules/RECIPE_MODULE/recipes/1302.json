@@ -13,7 +13,10 @@
 			"ways": [
 				{
 					"source": { "item": "valves", "consumed": true },
-					"target": { "item": "rifle", "consumed": true, "minQl": 250 }
+					"target": { "item": "rifle", "consumed": true, "minQl": 250 },
+					"skills": [
+						{ "skillId": 161, "value": 1250 }
+					]
 				}
 			]
 		}

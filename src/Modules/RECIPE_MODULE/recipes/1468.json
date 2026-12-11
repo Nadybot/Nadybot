@@ -1,0 +1,24 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Galactic Jewel of Burning Plasma",
+	"partOf": 1460,
+	"items": {
+		"tool": { "lowId": 269805, "highId": 269805, "ql": 250 },
+		"compound": { "lowId": 269817, "highId": 269817, "ql": 250 },
+		"jewel": { "lowId": 168513, "highId": 168513, "ql": 200 }
+	},
+	"steps": [
+		{
+			"result": { "item": "jewel" },
+			"ways": [
+				{
+					"source": { "item": "tool", "consumed": false },
+					"target": { "item": "compound", "consumed": true },
+					"skills": [
+						{ "skillId": 163, "value": 1750 }
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,34 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Half Digested Human Head",
+	"partOf": 49,
+	"items": {
+		"comminutor": { "lowId": 154331, "highId": 154332, "minQl": 1, "maxQl": 200 },
+		"half-digested-head": { "lowId": 223568, "highId": 223569, "minQl": 1, "maxQl": 300 },
+		"sanctified-head": { "lowId": 224040, "highId": 224041, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "sanctified-head", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "comminutor", "consumed": true, "minQl": { "factor": 0.65, "of": "target" } },
+					"target": { "item": "half-digested-head", "consumed": true },
+					"skills": [
+						{ "skillId": 128, "factor": 7, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "text": "a random Brain, Eye or Ear implant", "ql": { "sameAs": "use" } },
+			"ways": [
+				{
+					"use": { "item": "sanctified-head", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Bio-Comminutor is destroyed in the process. Right-clicking the <item id=\"223568\" ql=\"1\">Half Digested Human Head</item> itself also gives an implant, but only about three times out of four."
+}

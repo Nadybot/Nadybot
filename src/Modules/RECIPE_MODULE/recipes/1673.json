@@ -1,0 +1,54 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Silver Filigree Ring",
+	"partOf": 999,
+	"items": {
+		"ingot": { "lowId": 150914, "highId": 150912, "minQl": 1, "maxQl": 250 },
+		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
+		"liquid": { "lowId": 150913, "highId": 150915, "minQl": 1, "maxQl": 250 },
+		"wire-machine": { "lowId": 150916, "highId": 150917, "minQl": 1, "maxQl": 200 },
+		"wire": { "lowId": 150933, "highId": 150932, "minQl": 1, "maxQl": 250 },
+		"template": { "lowId": 151365, "highId": 151365, "ql": 10 },
+		"ring": { "lowId": 151367, "highId": 151377, "minQl": 1, "maxQl": 250 }
+	},
+	"steps": [
+		{
+			"result": { "item": "liquid" },
+			"ways": [
+				{
+					"source": { "item": "furnace", "consumed": false },
+					"target": { "item": "ingot", "consumed": true },
+					"skills": [
+						{ "skillId": 125 }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "wire", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "wire-machine", "consumed": false, "minQl": { "factor": 0.3, "of": "target" } },
+					"target": { "item": "liquid", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "ring", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "template", "consumed": false },
+					"target": { "item": "wire", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 4.1, "of": "target" },
+						{ "skillId": 17, "factor": 1.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Set a Perfectly Cut gem into the ring with <cmd>filigree</cmd>."
+}

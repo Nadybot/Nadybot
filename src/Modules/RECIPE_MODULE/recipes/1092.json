@@ -4,18 +4,19 @@
 	"partOf": 117,
 	"items": {
 		"cutter": { "lowId": 151366, "highId": 151366, "ql": 10 },
-		"stone": { "lowId": 232808, "highId": 232809, "minQl": 250, "maxQl": 400 },
+		"stone": { "lowId": 232808, "highId": 232809, "minQl": 1, "maxQl": 400 },
 		"cut": { "lowId": 244233, "highId": 244234, "minQl": 1, "maxQl": 400 }
 	},
 	"steps": [
 		{
-			"result": { "item": "cut" },
+			"result": { "item": "cut", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cutter", "consumed": false },
 					"target": { "item": "stone", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 5, "of": "target" },
+						{ "skillId": 17, "factor": 1.9, "of": "target" }
 					]
 				}
 			]

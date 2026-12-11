@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: [Spawn PB] Redeemed Cama",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242667, "highId": 242667, "ql": 200 },
+		"bhotaar": { "lowId": 242538, "highId": 242538, "ql": 200 },
+		"chi": { "lowId": 242539, "highId": 242539, "ql": 200 },
+		"dom": { "lowId": 242540, "highId": 242540, "ql": 200 },
+		"ab": { "lowId": 242541, "highId": 242541, "ql": 200 },
+		"abc": { "lowId": 242542, "highId": 242542, "ql": 200 },
+		"blueprint": { "lowId": 242543, "highId": 242543, "ql": 200 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 200, "maxQl": 300 },
+		"etched": { "lowId": 242544, "highId": 242544, "ql": 200 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 200, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 200, "maxQl": 300 },
+		"crystalBoss": { "lowId": 242545, "highId": 242545, "ql": 200 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 200 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 200 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 200 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 200 or higher, e.g. Penumbra West (level 200)."
+}

@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: Upenpet",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242820, "highId": 242820, "ql": 48 },
+		"bhotaar": { "lowId": 239708, "highId": 239708, "ql": 48 },
+		"chi": { "lowId": 239709, "highId": 239709, "ql": 48 },
+		"dom": { "lowId": 239710, "highId": 239710, "ql": 48 },
+		"ab": { "lowId": 239711, "highId": 239711, "ql": 48 },
+		"abc": { "lowId": 239712, "highId": 239712, "ql": 48 },
+		"blueprint": { "lowId": 239713, "highId": 239713, "ql": 48 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 48, "maxQl": 300 },
+		"etched": { "lowId": 239714, "highId": 239714, "ql": 48 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 48, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 48, "maxQl": 300 },
+		"crystalBoss": { "lowId": 239715, "highId": 239715, "ql": 48 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 48 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 48 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 48 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 48 or higher, e.g. Nascense (level 75). For the boss's drops see <cmd>pocketboss Upenpet</cmd>."
+}

@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: Waqa",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242765, "highId": 242765, "ql": 220 },
+		"bhotaar": { "lowId": 234109, "highId": 234109, "ql": 220 },
+		"chi": { "lowId": 234110, "highId": 234110, "ql": 220 },
+		"dom": { "lowId": 234111, "highId": 234111, "ql": 220 },
+		"ab": { "lowId": 234112, "highId": 234112, "ql": 220 },
+		"abc": { "lowId": 234113, "highId": 234113, "ql": 220 },
+		"blueprint": { "lowId": 234114, "highId": 234114, "ql": 220 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 220, "maxQl": 300 },
+		"etched": { "lowId": 234115, "highId": 234115, "ql": 220 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 220, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 220, "maxQl": 300 },
+		"crystalBoss": { "lowId": 234116, "highId": 234116, "ql": 220 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 220 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 220 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 220 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 220 or higher, e.g. Inferno South (level 225). For the boss's drops see <cmd>pocketboss Waqa</cmd>."
+}

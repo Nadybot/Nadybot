@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: Rallies Fete",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242785, "highId": 242785, "ql": 235 },
+		"bhotaar": { "lowId": 234293, "highId": 234293, "ql": 235 },
+		"chi": { "lowId": 234294, "highId": 234294, "ql": 235 },
+		"dom": { "lowId": 234295, "highId": 234295, "ql": 235 },
+		"ab": { "lowId": 234296, "highId": 234296, "ql": 235 },
+		"abc": { "lowId": 234297, "highId": 234297, "ql": 235 },
+		"blueprint": { "lowId": 234298, "highId": 234298, "ql": 235 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 235, "maxQl": 300 },
+		"etched": { "lowId": 234299, "highId": 234299, "ql": 235 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 235, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 235, "maxQl": 300 },
+		"crystalBoss": { "lowId": 234300, "highId": 234300, "ql": 235 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 235 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 235 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 235 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 235 or higher, e.g. Inferno North (level 255). For the boss's drops see <cmd>pocketboss Rallies Fete</cmd>."
+}

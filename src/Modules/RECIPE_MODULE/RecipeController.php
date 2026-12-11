@@ -23,16 +23,19 @@ use Nadybot\Core\{
 };
 use Nadybot\Modules\ITEMS_MODULE\{
 	AODBEntry,
+	ItemGroup,
 	ItemsController,
 	ItemsImportedEvent,
 };
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	InvalidRecipeException,
+	ItemFamily,
 	ItemRef,
 	ItemSources,
 	MetaRecipeDefinition,
 	NpcRef,
 	QlResolver,
+	RecipeCompleteness,
 	RecipeDefinition,
 	RecipeItemChecker,
 	RecipeParser,
@@ -55,6 +58,10 @@ use Psr\Log\LoggerInterface;
 	)
 ]
 class RecipeController extends ModuleInstance {
+	/** Always report and flag incomplete/missing data for recipes */
+	#[NCA\Setting\Boolean]
+	public bool $alwaysCheckRecipes = false;
+
 	#[NCA\Inject]
 	private DB $db;
 
@@ -121,11 +128,7 @@ class RecipeController extends ModuleInstance {
 			return;
 		}
 		$recipe = (new RecipeParser())->parseRecipe($row->recipe);
-		foreach ($recipe->itemRoles() as $alias => $role) {
-			$ref = $recipe->items[$alias];
-			if ($role !== RecipeItemRole::Result || !($ref instanceof ItemRef)) {
-				continue;
-			}
+		foreach ($recipe->resultQlItems() as $ref) {
 			if ($ql < $ref->lowestQl() || $ql > $ref->highestQl()) {
 				$context->reply(B::format(
 					'{name} exists in QL <strong>{low}</strong>-<strong>{high}</strong>, not in QL <strong>{ql}</strong>.',
@@ -166,14 +169,18 @@ class RecipeController extends ModuleInstance {
 			$context->reply($this->createRecipeBlob($data[0]));
 			return;
 		}
-		$blob = "<header2>Recipes containing \"{$search}\"<end>\n";
+		$list = B::ul();
 		foreach ($data as $row) {
-			$blob .= '<tab>' . Text::makeChatcmd($row->name, "/tell <myname> recipe {$row->id}") . "\n";
+			$list->addItem(B::text(
+				B::cmd("recipe {$row->id}", $row->name),
+				$this->isIncomplete($row) ? RecipeRenderer::incomplete() : null,
+			));
 		}
-
-		$msg = Text::makeBlob("Recipes matching '{$search}' ({$count})", $blob);
-
-		$context->reply($msg);
+		$context->reply(
+			B::window("Recipes matching '{$search}' ({$count})")
+				->add(B::section("Recipes containing \"{$search}\"")->add($list))
+				->asDocument()
+		);
 	}
 
 	public function formatRecipeText(string $input): string {
@@ -201,7 +208,13 @@ class RecipeController extends ModuleInstance {
 				->where('part_of', $row->id)
 				->orderBy('name')
 				->asObjArr(Recipe::class);
-			return $this->renderer()->renderMeta($row->id, $meta, $this->parentOf($row), $parts)->asDocument();
+			$incomplete = [];
+			foreach ($parts as $part) {
+				if ($this->isIncomplete($part)) {
+					$incomplete[$part->id] = true;
+				}
+			}
+			return $this->renderer()->renderMeta($row->id, $meta, $this->parentOf($row), $parts, $incomplete)->asDocument();
 		}
 		$recipeName = $row->name;
 		$author = ($row->author === '') ? 'Unknown' : $row->author;
@@ -217,9 +230,10 @@ class RecipeController extends ModuleInstance {
 	 * The lower-case text that a word search looks in: the recipe's name, the names of
 	 * its items and the names of its objects and NPCs
 	 *
-	 * @param callable(int):?AODBEntry $findItem
+	 * @param callable(int):?AODBEntry       $findItem
+	 * @param ?callable(int):list<AODBEntry> $findFamily All items of an item's family, by its low ID
 	 */
-	public static function searchText(RecipeDefinition|MetaRecipeDefinition $recipe, callable $findItem): string {
+	public static function searchText(RecipeDefinition|MetaRecipeDefinition $recipe, callable $findItem, ?callable $findFamily=null): string {
 		$names = [$recipe->name];
 		foreach ($recipe->items as $ref) {
 			if (!($ref instanceof ItemRef)) {
@@ -230,20 +244,26 @@ class RecipeController extends ModuleInstance {
 			if ($entry === null || $entry->lowid !== $ref->lowId) {
 				continue;
 			}
-			$names[] = $entry->name;
-			if (isset($entry->high_name) && $entry->high_name !== $entry->name) {
-				$names[] = $entry->high_name;
+			$family = isset($findFamily) ? $findFamily($entry->lowid) : [];
+			foreach (ItemFamily::cover($entry, $family, $ref->lowestQl(), $ref->highestQl()) ?? [$entry] as $row) {
+				$names[] = $row->name;
+				if (isset($row->high_name) && $row->high_name !== $row->name) {
+					$names[] = $row->high_name;
+				}
 			}
 		}
 		return mb_strtolower(implode("\n", array_unique($names)));
 	}
 
 	/**
-	 * The rows of the item index for a recipe: its low and high IDs with their role
+	 * The rows of the item index for a recipe: its low and high IDs with their role,
+	 * and those of the other items of a family that an item's QL range spans
+	 *
+	 * @param ?callable(ItemRef):list<AODBEntry> $spanned The items an item's QL range spans
 	 *
 	 * @return list<RecipeItemIndex>
 	 */
-	public static function indexRows(int $id, RecipeDefinition|MetaRecipeDefinition $recipe): array {
+	public static function indexRows(int $id, RecipeDefinition|MetaRecipeDefinition $recipe, ?callable $spanned=null): array {
 		$rows = [];
 		$roles = ($recipe instanceof RecipeDefinition)
 			? $recipe->itemRoles()
@@ -254,7 +274,12 @@ class RecipeController extends ModuleInstance {
 		foreach ($roles as $alias => $role) {
 			$ref = $recipe->items[$alias];
 			assert($ref instanceof ItemRef);
-			foreach (array_unique([$ref->lowId, $ref->highId]) as $itemId) {
+			$ids = [$ref->lowId, $ref->highId];
+			foreach (isset($spanned) ? $spanned($ref) : [] as $row) {
+				$ids[] = $row->lowid;
+				$ids[] = $row->highid;
+			}
+			foreach (array_unique($ids) as $itemId) {
 				$rows["{$itemId}/{$role->value}"] = new RecipeItemIndex(recipe_id: $id, item_id: $itemId, role: $role);
 			}
 		}
@@ -338,7 +363,50 @@ class RecipeController extends ModuleInstance {
 			$this->findSources(...),
 			$this->markup->inlineAoXml(...),
 			$this->findMakers(...),
+			$this->alwaysCheckRecipes,
+			$this->findFamily(...),
 		);
+	}
+
+	/**
+	 * All items of the family of an item, by its low ID, in the order of their QLs;
+	 * empty if the item is in no family
+	 *
+	 * @return list<AODBEntry>
+	 */
+	private function findFamily(int $lowId): array {
+		return $this->db->table(AODBEntry::getTable(), 'a')
+			->join(ItemGroup::getTable(as: 'g'), 'g.item_id', 'a.lowid')
+			->join(ItemGroup::getTable(as: 'm'), 'm.group_id', 'g.group_id')
+			->where('m.item_id', $lowId)
+			->orderBy('a.lowql')
+			->select('a.*')
+			->asObjArr(AODBEntry::class);
+	}
+
+	/**
+	 * The items that the QL range of an item reference spans: the item itself, or
+	 * the items of its family; empty if the item is unknown or its family has a gap
+	 *
+	 * @return list<AODBEntry>
+	 */
+	private function spanned(ItemRef $ref): array {
+		$entry = $this->itemsController->findById($ref->lowId);
+		if ($entry === null || $entry->lowid !== $ref->lowId) {
+			return [];
+		}
+		return ItemFamily::cover($entry, $this->findFamily($entry->lowid), $ref->lowestQl(), $ref->highestQl()) ?? [];
+	}
+
+	/**
+	 * Whether a recipe in the JSON format leaves something open, only checked
+	 * when the alwaysCheckRecipes setting is on
+	 */
+	private function isIncomplete(Recipe $row): bool {
+		if (!$this->alwaysCheckRecipes || $row->format !== RecipeFileFormat::Json) {
+			return false;
+		}
+		return !RecipeCompleteness::of((new RecipeParser())->parseRecipe($row->recipe))->isComplete();
 	}
 
 	/**
@@ -392,7 +460,7 @@ class RecipeController extends ModuleInstance {
 
 		/** @var list<mixed> the entries as they are in the file, parsed above */
 		$raw = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
-		$checker = new RecipeItemChecker($this->itemsController->findById(...));
+		$checker = new RecipeItemChecker($this->itemsController->findById(...), $this->findFamily(...));
 		$this->db->table(RecipeItemSources::getTable())->truncate();
 		foreach ($entries as $i => $entry) {
 			foreach ($checker->sourceProblems($entry) as $problem) {
@@ -491,7 +559,7 @@ class RecipeController extends ModuleInstance {
 		$json = $this->fs->read($this->path . $fileName);
 		$definition = (new RecipeParser())->parse($json);
 		$findItem = $this->itemsController->findById(...);
-		foreach ((new RecipeItemChecker($findItem))->problems($definition) as $problem) {
+		foreach ((new RecipeItemChecker($findItem, $this->findFamily(...)))->problems($definition) as $problem) {
 			$this->logger->warning('Recipe {file}: {problem}', [
 				'file' => $fileName,
 				'problem' => $problem,
@@ -499,7 +567,7 @@ class RecipeController extends ModuleInstance {
 		}
 
 		$this->db->table(RecipeItemIndex::getTable())->where('recipe_id', $id)->delete();
-		foreach (self::indexRows($id, $definition) as $row) {
+		foreach (self::indexRows($id, $definition, $this->spanned(...)) as $row) {
 			$this->db->insert($row);
 		}
 		return new Recipe(
@@ -509,7 +577,7 @@ class RecipeController extends ModuleInstance {
 			recipe: $json,
 			date: $this->fs->getModificationTime($this->path . $fileName),
 			format: ($definition instanceof MetaRecipeDefinition) ? RecipeFileFormat::Meta : RecipeFileFormat::Json,
-			search: self::searchText($definition, $findItem),
+			search: self::searchText($definition, $findItem, $this->findFamily(...)),
 			part_of: $definition->partOf,
 		);
 	}

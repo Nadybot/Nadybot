@@ -15,8 +15,9 @@
 					"source": { "item": "glyph", "consumed": true },
 					"target": { "item": "weapon", "consumed": true },
 					"skills": [
-						{ "skillId": 125 },
-						{ "skillId": 126 }
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
 					]
 				}
 			]

@@ -7,9 +7,13 @@ use Nadybot\Modules\ITEMS_MODULE\AODBEntry;
 
 /** Checks the items of a recipe or of the item sources against the item database */
 final class RecipeItemChecker {
-	/** @param Closure(int):?AODBEntry $findByLowId Looks up an item by its low ID, e.g. ItemsController::findById(...) */
+	/**
+	 * @param Closure(int):?AODBEntry       $findByLowId Looks up an item by its low ID, e.g. ItemsController::findById(...)
+	 * @param ?Closure(int):list<AODBEntry> $findFamily  All items of the family of an item, by its low ID; empty if it has none
+	 */
 	public function __construct(
 		private Closure $findByLowId,
+		private ?Closure $findFamily=null,
 	) {
 	}
 
@@ -63,10 +67,16 @@ final class RecipeItemChecker {
 		if ($entry->highid !== $ref->highId) {
 			return "the high ID of {$entry->name} is {$entry->highid}, not {$ref->highId}";
 		}
-		if ($withQl && ($ref->lowestQl() < $entry->lowql || $ref->highestQl() > $entry->highql)) {
+		if ($withQl && !$this->covers($entry, $ref)) {
 			$wanted = ($ref->lowestQl() === $ref->highestQl()) ? "QL {$ref->lowestQl()}" : "QL {$ref->lowestQl()}-{$ref->highestQl()}";
 			return "{$entry->name} exists in QL {$entry->lowql}-{$entry->highql}, not in {$wanted}";
 		}
 		return null;
+	}
+
+	/** Whether the item, or else its family, exists in all QLs of the reference */
+	private function covers(AODBEntry $entry, ItemRef $ref): bool {
+		$family = isset($this->findFamily) ? ($this->findFamily)($entry->lowid) : [];
+		return ItemFamily::cover($entry, $family, $ref->lowestQl(), $ref->highestQl()) !== null;
 	}
 }

@@ -3,7 +3,7 @@
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, AodbType};
-use Nadybot\Modules\RECIPE_MODULE\Format\{MetaRecipeDefinition, RecipeDefinition, RecipeParser};
+use Nadybot\Modules\RECIPE_MODULE\Format\{ItemRef, MetaRecipeDefinition, RecipeDefinition, RecipeParser};
 use Nadybot\Modules\RECIPE_MODULE\{RecipeController, RecipeItemIndex, RecipeItemRole};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
@@ -43,6 +43,26 @@ class RecipeIndexTest extends TestCase {
 		$this->assertContains('102 164953 intermediate', $rows);
 		$this->assertContains('102 205738 needed', $rows);
 		$this->assertSame(count(array_unique($rows)), count($rows), 'an item with lowId = highId is indexed once');
+	}
+
+	#[Test]
+	public function theIndexAndSearchTextHaveTheFamilyAnItemSpans(): void {
+		$recipe = (new RecipeParser())->parse('{"name": "Spanning", "items": {"blaster": {"lowId": 214187, "highId": 214188, "minQl": 100, "maxQl": 300}}}');
+		$family = [
+			self::item(214_187, 214_188, 'Outrider Microblaster', 100, 299),
+			self::item(214_191, 214_191, 'Lookout Microblaster', 300, 300),
+		];
+		$rows = array_map(
+			static fn (RecipeItemIndex $row): string => "{$row->item_id}",
+			RecipeController::indexRows(1, $recipe, static fn (ItemRef $ref): array => $family),
+		);
+		$this->assertSame(['214187', '214188', '214191'], $rows);
+		$text = RecipeController::searchText(
+			$recipe,
+			static fn (int $id): ?AODBEntry => ($id === 214_187) ? $family[0] : null,
+			static fn (int $lowId): array => $family,
+		);
+		$this->assertSame("spanning\noutrider microblaster\nlookout microblaster", $text);
 	}
 
 	#[Test]
@@ -90,12 +110,12 @@ class RecipeIndexTest extends TestCase {
 		return (new RecipeParser())->parseRecipe($json);
 	}
 
-	private static function item(int $lowId, int $highId, string $name): AODBEntry {
+	private static function item(int $lowId, int $highId, string $name, int $lowQl=1, int $highQl=300): AODBEntry {
 		return new AODBEntry(
 			lowid: $lowId,
 			highid: $highId,
-			lowql: 1,
-			highql: 300,
+			lowql: $lowQl,
+			highql: $highQl,
 			name: $name,
 			icon: 0,
 			slot: 0,

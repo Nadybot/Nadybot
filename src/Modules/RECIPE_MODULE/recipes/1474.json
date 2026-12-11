@@ -1,0 +1,25 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Source Excavator Shell (QL 100)",
+	"partOf": 1472,
+	"items": {
+		"tool": { "lowId": 233109, "highId": 233109, "ql": 200 },
+		"ingredient": { "lowId": 233103, "highId": 233103, "ql": 100 },
+		"shell": { "lowId": 231273, "highId": 231274, "ql": 100 }
+	},
+	"steps": [
+		{
+			"result": { "item": "shell" },
+			"ways": [
+				{
+					"source": { "item": "tool", "consumed": false },
+					"target": { "item": "ingredient", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.0, "of": "target" },
+						{ "skillId": 126, "factor": 5.0, "of": "target" }
+					]
+				}
+			]
+		}
+	]
+}

@@ -69,4 +69,34 @@ final class RecipeDefinition {
 		}
 		return $roles;
 	}
+
+	/**
+	 * The items that limit the QL a recipe can be made in: its results, and for
+	 * a text result with the QL of a used item, that item
+	 *
+	 * @return list<ItemRef>
+	 */
+	public function resultQlItems(): array {
+		$refs = [];
+		foreach ($this->itemRoles() as $alias => $role) {
+			$ref = $this->items[$alias];
+			if ($role === RecipeItemRole::Result && ($ref instanceof ItemRef)) {
+				$refs[] = $ref;
+			}
+		}
+		foreach ($this->steps as $step) {
+			foreach ($step->results as $result) {
+				if (isset($result->item) || !isset($result->ql)) {
+					continue;
+				}
+				foreach ($step->ways as $way) {
+					$ref = $this->items[$way->use($result->ql->sameAs)->item ?? ''] ?? null;
+					if ($ref instanceof ItemRef) {
+						$refs[] = $ref;
+					}
+				}
+			}
+		}
+		return $refs;
+	}
 }

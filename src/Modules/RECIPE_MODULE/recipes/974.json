@@ -4,6 +4,7 @@
 	"partOf": 38,
 	"items": {
 		"core": { "lowId": 249646, "highId": 249646, "ql": 100 },
+		"casing-low": { "lowId": 154912, "highId": 154938, "minQl": 1, "maxQl": 199 },
 		"casing": { "lowId": 154938, "highId": 263824, "minQl": 200, "maxQl": 300 },
 		"trimmer": { "lowId": 249110, "highId": 249110, "ql": 100 }
 	},
@@ -13,7 +14,17 @@
 			"ways": [
 				{
 					"source": { "item": "core", "consumed": true },
-					"target": { "item": "casing", "consumed": true }
+					"target": { "item": "casing-low", "consumed": true, "minQl": 90 },
+					"skills": [
+						{ "skillId": 125, "value": 370 }
+					]
+				},
+				{
+					"source": { "item": "core", "consumed": true },
+					"target": { "item": "casing", "consumed": true, "minQl": 90 },
+					"skills": [
+						{ "skillId": 125, "value": 370 }
+					]
 				}
 			]
 		}

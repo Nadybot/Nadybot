@@ -363,7 +363,7 @@
 		]
 	},
 	{
-		"item": { "lowId": 154332, "highId": 154332 },
+		"item": { "lowId": 154331, "highId": 154332 },
 		"sources": [
 			{ "type": "shop", "name": "every shop" }
 		]
@@ -658,6 +658,12 @@
 		"item": { "lowId": 208313, "highId": 208313 },
 		"sources": [
 			{ "type": "drop", "mob": "Rubi-Ka mission chests and dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 235298, "highId": 235299 },
+		"sources": [
+			{ "type": "other", "text": "A Meta-Physicist casts one of the Boon of Ergo nanos: <item id=\"229925\" ql=\"25\">Aban-Shere</item> (level 20, TS and MC 200), <item id=\"229927\" ql=\"50\">Ocra-Bhotaar</item> (level 40, TS and MC 300), <item id=\"229929\" ql=\"75\">Ocra-Thar</item> (level 60, TS and MC 400), <item id=\"229931\" ql=\"100\">Ocra-Roch</item> (level 80, TS and MC 500), <item id=\"229933\" ql=\"115\">Ocra-Xum</item> (level 100, TS and MC 600), <item id=\"229935\" ql=\"130\">Ocra-Shere</item> (level 120, TS and MC 700), <item id=\"229937\" ql=\"140\">Enel-Bhotaar</item> (level 140, TS and MC 800), <item id=\"229939\" ql=\"160\">Enel-Thar</item> (level 170, TS and MC 1000), <item id=\"229941\" ql=\"180\">Enel-Roch</item> (level 200, TS and MC 1200), <item id=\"229943\" ql=\"200\">Enel-Xum</item> (level 220, TS and MC 1500)." }
 		]
 	}
 ]

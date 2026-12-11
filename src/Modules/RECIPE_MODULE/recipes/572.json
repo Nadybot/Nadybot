@@ -3,7 +3,7 @@
 	"name": "Guise of the Hooded Crow",
 	"items": {
 		"spirit": { "lowId": 245888, "highId": 245888, "ql": 200 },
-		"helmet": { "lowId": 21813, "highId": 21813, "ql": 200 },
+		"helmet": { "lowId": 85555, "highId": 21813, "ql": 200 },
 		"guise": { "lowId": 245887, "highId": 245887, "ql": 200 }
 	},
 	"steps": [
@@ -12,7 +12,11 @@
 			"ways": [
 				{
 					"source": { "item": "spirit", "consumed": true },
-					"target": { "item": "helmet", "consumed": true }
+					"target": { "item": "helmet", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "value": 1000 },
+						{ "skillId": 161, "value": 800 }
+					]
 				}
 			]
 		}

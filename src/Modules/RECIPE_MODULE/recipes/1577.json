@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: [Adonis Sanctuary Key] Diviner Gil Kald-Thar",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242666, "highId": 242666, "ql": 150 },
+		"bhotaar": { "lowId": 242529, "highId": 242529, "ql": 150 },
+		"chi": { "lowId": 242530, "highId": 242530, "ql": 150 },
+		"dom": { "lowId": 242531, "highId": 242531, "ql": 150 },
+		"ab": { "lowId": 242532, "highId": 242532, "ql": 150 },
+		"abc": { "lowId": 242533, "highId": 242533, "ql": 150 },
+		"blueprint": { "lowId": 242534, "highId": 242534, "ql": 150 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 150, "maxQl": 300 },
+		"etched": { "lowId": 242535, "highId": 242535, "ql": 150 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 150, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 150, "maxQl": 300 },
+		"crystalBoss": { "lowId": 242536, "highId": 242536, "ql": 150 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 150 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 150 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 150 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 150 or higher, e.g. Scheol North (level 160)."
+}

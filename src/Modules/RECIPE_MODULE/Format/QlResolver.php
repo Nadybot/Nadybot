@@ -29,13 +29,15 @@ final class QlResolver {
 		}
 		foreach (array_reverse($recipe->steps) as $step) {
 			foreach ($step->results as $result) {
-				if (!isset($result->ql, $qls[$result->item])) {
+				// A text result is the end of a chain, so it is made in the QL one asked for
+				$resultQl = isset($result->item) ? ($qls[$result->item] ?? null) : $ql;
+				if (!isset($result->ql, $resultQl)) {
 					continue;
 				}
 				foreach ($step->ways as $way) {
 					$use = $way->use($result->ql->sameAs);
 					if (isset($use)) {
-						$qls[$use->item] ??= $qls[$result->item];
+						$qls[$use->item] ??= $resultQl;
 					}
 				}
 			}

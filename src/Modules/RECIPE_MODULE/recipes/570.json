@@ -14,7 +14,7 @@
 					"source": { "item": "upgrade", "consumed": true },
 					"target": { "item": "weapon", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 158, "factor": 5, "of": "target" }
 					]
 				}
 			]

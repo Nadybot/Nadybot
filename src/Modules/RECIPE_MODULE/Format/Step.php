@@ -21,12 +21,18 @@ final class Step {
 	}
 
 	/**
-	 * The aliases of the step's results
+	 * The aliases of the step's results that are items, by their index in results
 	 *
-	 * @return non-empty-list<string>
+	 * @return array<int,string>
 	 */
 	public function resultItems(): array {
-		return array_map(static fn (StepResult $result): string => $result->item, $this->results);
+		$items = [];
+		foreach ($this->results as $i => $result) {
+			if (isset($result->item)) {
+				$items[$i] = $result->item;
+			}
+		}
+		return $items;
 	}
 
 	/** Where a result is in the file: "result", or "results[1]" if the step has several */

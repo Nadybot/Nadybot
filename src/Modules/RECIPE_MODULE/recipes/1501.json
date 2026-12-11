@@ -1,0 +1,44 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Bow of Sympathy",
+	"partOf": 569,
+	"items": {
+		"glyph": { "lowId": 218367, "highId": 218368, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212378, "highId": 212379, "minQl": 100, "maxQl": 300 },
+		"glyphed": { "lowId": 212373, "highId": 212374, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215114, "highId": 215115, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214338, "highId": 214339, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "glyphed", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true, "minQl": 100 },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "glyphed", "consumed": true },
+					"skills": []
+				},
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Meta-Physicist weapon for Omni. The Turn Spirit also works on the bow without a glyph, but then the bow has no special attack. In QL 300 it is the Bow of Solace."
+}

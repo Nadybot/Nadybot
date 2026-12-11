@@ -1,0 +1,22 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "X1-R4 Viral Force-Blades",
+	"partOf": 732,
+	"items": {
+		"upgrade": { "lowId": 257960, "highId": 257960, "ql": 250 },
+		"blades": { "lowId": 257147, "highId": 257147, "ql": 300 },
+		"result": { "lowId": 301885, "highId": 301885, "ql": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "result" },
+			"ways": [
+				{
+					"source": { "item": "upgrade", "consumed": true },
+					"target": { "item": "blades", "consumed": true }
+				}
+			]
+		}
+	],
+	"notes": "The Action Probability Estimator drops in Sector 13. The Blades of Boltar are made with an Energy Redistribution Unit, see <cmd>recipe 715</cmd>."
+}

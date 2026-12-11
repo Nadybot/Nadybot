@@ -1,0 +1,22 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Powerful Controller Recompiler Unit",
+	"items": {
+		"useful": { "lowId": 254326, "highId": 254350, "minQl": 1, "maxQl": 25 },
+		"capable": { "lowId": 254327, "highId": 254359, "minQl": 2, "maxQl": 50 },
+		"powerful": { "lowId": 254328, "highId": 254367, "minQl": 3, "maxQl": 75 }
+	},
+	"steps": [
+		{
+			"result": { "item": "powerful" },
+			"ways": [
+				{
+					"source": { "item": "useful", "consumed": true },
+					"target": { "item": "capable", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "A Useful (25%) and a Capable (50%) Controller Recompiler Unit make a Powerful (75%) one."
+}

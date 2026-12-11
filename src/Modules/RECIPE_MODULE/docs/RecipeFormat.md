@@ -130,6 +130,21 @@ An item is its low ID, its high ID and a QL, or a QL range instead of the QL:
 There is no default: an item without `ql` and without `minQl`/`maxQl` is an error.
 Every item has to be used by at least one step.
 
+Many items are several items of the item database, one per QL range, grouped as a family:
+the Inamorata Pistol, for instance, is 212213/212214 in QL 100-199, 212215/212216 in
+QL 200-299 and 212217 in QL 300. An item names one of them, and its QL range may span the
+whole family:
+
+```json
+"pistol": {"lowId": 212213, "highId": 212214, "minQl": 100, "maxQl": 300}
+```
+
+Among the ingredients and as the final result, the bot then shows the item with a link to
+the lowest and highest QL of each part, `Inamorata Pistol (QL 100+) [100] [199] [200]
+[299] [300]`; inside a step it links only the lowest QL, `Inamorata Pistol (QL 100+)`.
+For one QL it links the part that QL falls into, with that part's name. The range has to
+be covered by the family without a gap.
+
 ### Objects and NPCs
 
 Some combines use an item on something that is not in the inventory: a planted Control
@@ -188,7 +203,7 @@ skills: these are the step's `ways`. All ways of a step give the same result.
 
 | Field | | |
 |---|---|---|
-| `result` | this, or `results` | `{"item": alias}`, optionally with `"ql": {"sameAs": "source"\|"target"\|"use"}`: the result has the QL of that item |
+| `result` | this, or `results` | `{"item": alias}`, optionally with `"ql": {"sameAs": "source"\|"target"\|"use"}`: the result has the QL of that item; or `{"text": AoXML}` for a result that is no one defined item, see "Text results" |
 | `results` | or this | A list of at least two results, if one run of the step gives several items |
 | `ways` | required | The alternatives, at least one |
 | `notes` | optional | AoXML |
@@ -224,6 +239,25 @@ the step gives one of each, so it is done as often as the most used of them requ
 	"ways": [{"use": {"item": "explosion", "consumed": true}}]
 }
 ```
+
+### Text results
+
+Some steps give no defined item: right-clicking a Sanctified and Cleaned Human Head gives a
+random Brain, Eye or Ear implant. Such a result is a text instead of an item, AoXML like
+`notes`; it can have a `ql` like an item result:
+
+```json
+{
+	"result": {"text": "a random Brain, Eye or Ear implant", "ql": {"sameAs": "use"}},
+	"ways": [{"use": {"item": "sanctified-head", "consumed": true}}]
+}
+```
+
+A text result is the single `result` of its step, never one of `results`, and no later step
+can use it. The bot shows it as "Use (right-click) Sanctified and Cleaned Human Head = a
+random Brain, Eye or Ear implant". When the recipe is shown for a QL, that is the QL of the
+text result, and its `sameAs` passes it on like an item result's; the QLs the item it is the
+same as exists in limit the QLs one can ask for.
 
 ### Ways
 
@@ -279,6 +313,11 @@ combine:
 
 The serum has to be at least 0.6 × the QL of the target. A rule of the source refers to the
 target and the other way round.
+
+A use of an item with a QL range needs a QL: a `minQl` or `maxQl`, or one that follows from
+the chain (see "In the bot"). If any QL works, say so with `"minQl": 1`; without it, the QL
+counts as unknown. Items whose low and high ID are the same exist in one QL only and need
+none.
 
 ### Skills
 
@@ -336,7 +375,8 @@ On top of the schema, the parser checks:
 - every alias that a step names is in `items`, and every item is used,
 - an item, object or NPC has only the fields of its kind, a `pfId` is known to
   `Playfield`, and `x` and `y` come together,
-- results are items, and no QL rule or `sameAs` refers to an NPC,
+- results are items or texts, and no QL rule or `sameAs` refers to an NPC,
+- a text result is the single result of its step,
 - a result comes from one step only and is not used by that step or an earlier one,
 - `minQl` ≤ `maxQl` where both are absolute,
 - a QL rule of a use refers to the other item of the combine,
@@ -348,7 +388,8 @@ When all files are read, the bot checks that every `partOf` names a meta recipe,
 meta recipes have parts or items and that no recipe is part of itself; a problem is logged as an error.
 
 `RecipeItemChecker` checks against the item database that the low ID exists, the high ID
-belongs to it, and the QLs are within the item's QL range; it skips objects and NPCs.
+belongs to it, and the QLs are within the item's QL range, or within its family's (see
+"Items"); it skips objects and NPCs.
 
 ## In the bot
 
@@ -363,9 +404,20 @@ belongs to it, and the QLs are within the item's QL range; it skips objects and 
   error and skipped; items that are not in the item database are logged as a warning, the
   recipe is stored anyway and shows them as "Item not in game!".
 - The table `recipe_items` lists the low and high ID of every item with its role
-  (`needed`, `intermediate`, `result`, and `related` for the items of a meta recipe); a
-  dragged item finds the recipes through it.
+  (`needed`, `intermediate`, `result`, and `related` for the items of a meta recipe), and
+  those of every part of a family an item spans; a dragged item finds the recipes through
+  it. `search` has the names of those parts, too.
 - A word search looks in `search`: every word has to be in the name or in an item name.
+- A QL range that reaches the highest QL the item (or its family) exists in is shown
+  open-ended, "QL 100+" instead of "QL 100-300"; "QL 20-50" stays where the range ends
+  below it.
+- Inside a step an item with a QL range is linked in its lowest QL, among the ingredients
+  and as the final result in its highest. A use with absolute QL limits shows them instead
+  of the item's QL range and links the lowest QL that is enough (or the highest, if there
+  is only `maxQl`), even for an item spanning its family: "Disturbed Sequence of Novictum
+  (QL 125+)". The ingredients show such limits, too, when all uses of the item have the
+  same ones, so an item reads the same in both. A limit of exactly the QL of the other side
+  reads "at least the QL of the source".
 - `!recipe <id> <ql>` shows a recipe for that QL of its final product, with the QLs and
   skill values that follow from it. They are worked out back from the last step: a result
   with `sameAs` passes its QL on to that source or target, a use whose `minQl` is relative to
@@ -376,6 +428,11 @@ belongs to it, and the QLs are within the item's QL range; it skips objects and 
   warning that its QLs cannot be computed, and keeps the relative values; an item needed in
   a QL outside its range is a warning, too. A QL the final product does not exist in is
   refused.
+- With the setting `always_check_recipes` on, a recipe flags what it leaves open, in red:
+  `(QL ???)` after a use of an item whose QL is unknown (see "Uses") and after it in the
+  ingredients, `Skills: ???` for a way without `skills`, and `???` after a skill without
+  `value` or `factor`. Search results and the parts of a meta recipe add `(incomplete)`
+  after such a recipe.
 
 ## Item sources
 

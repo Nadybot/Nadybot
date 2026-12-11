@@ -1,0 +1,23 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Motivator Pistol",
+	"partOf": 569,
+	"items": {
+		"weapon": { "lowId": 212213, "highId": 212214, "minQl": 100, "maxQl": 300 },
+		"spirit": { "lowId": 215096, "highId": 215097, "minQl": 100, "maxQl": 300 },
+		"result": { "lowId": 214292, "highId": 214293, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "result", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spirit", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "The Bureaucrat weapon for Omni. In QL 300 it is the Mobilizer Pistol."
+}

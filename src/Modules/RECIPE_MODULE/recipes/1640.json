@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: [Inf Key Omni] Haqa",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242773, "highId": 242773, "ql": 220 },
+		"bhotaar": { "lowId": 234181, "highId": 234181, "ql": 220 },
+		"chi": { "lowId": 234182, "highId": 234182, "ql": 220 },
+		"dom": { "lowId": 234183, "highId": 234183, "ql": 220 },
+		"ab": { "lowId": 234184, "highId": 234184, "ql": 220 },
+		"abc": { "lowId": 234185, "highId": 234185, "ql": 220 },
+		"blueprint": { "lowId": 234186, "highId": 234186, "ql": 220 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 220, "maxQl": 300 },
+		"etched": { "lowId": 234187, "highId": 234187, "ql": 220 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 220, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 220, "maxQl": 300 },
+		"crystalBoss": { "lowId": 234188, "highId": 234188, "ql": 220 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 220 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 220 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 220 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 220 or higher, e.g. Inferno South (level 225)."
+}

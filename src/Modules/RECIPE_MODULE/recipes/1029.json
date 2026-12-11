@@ -4,8 +4,8 @@
 	"partOf": 80,
 	"items": {
 		"displacer": { "lowId": 144784, "highId": 149818, "minQl": 1, "maxQl": 24 },
-		"armor": { "lowId": 85486, "highId": 28735, "minQl": 1, "maxQl": 199 },
-		"overtuned": { "lowId": 161844, "highId": 161845, "minQl": 1, "maxQl": 199 }
+		"armor": { "lowId": 85486, "highId": 28735, "minQl": 1, "maxQl": 200 },
+		"overtuned": { "lowId": 161844, "highId": 161845, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{

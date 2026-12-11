@@ -127,6 +127,145 @@ groups:
         unexpected:
           - Cannot compute
           - Item not in game
+      - command: recipe 1450 250
+        name: A random implant at the end of a recipe takes the QL one asks for
+        expect:
+          - Recipe for Half Digested Human Head \(QL 250\)
+          - Bio-Comminutor.*\(QL 163\+\)
+          - Biological Metamorphosis.*1750
+          - Sanctified and Cleaned Human Head
+          - a random Brain, Eye or Ear implant \(QL 250\)
+        unexpected:
+          - Cannot compute
+          - Item not in game
+      - command: recipe 1450 301
+        name: A random implant only exists in the QLs of the item it comes from
+        expect: Half Digested Human Head exists in QL .*1.*-.*300.*, not in QL .*301
+      - command: recipe 1452 400
+        name: A too high QL of a body part needs a Bio-Comminutor that does not exist
+        expect: is needed in QL 260, but only exists in QL 1-200
+      - command: recipe <a href='itemref://223569/223569/250'>Half Digested Human Head</a>
+        name: A body part finds its recipe
+        expect: Half Digested Human Head
+      - command: recipe 1479
+        name: An item spanning its family links each part
+        expect:
+          - Outrider Microblaster \(QL 100\+\)
+          - itemref://214189/214190/299
+          - itemref://214191/214191/300
+      - command: recipe 1479 300
+        name: One QL of a family links the part with that QL
+        expect: itemref://214191/214191/300.>Lookout Microblaster
+      - command: recipe <a href='itemref://214191/214191/300'>Lookout Microblaster</a>
+        name: The QL 300 part of a family finds the recipe
+        expect: Outrider Microblaster
+      - command: recipe <a href='itemref://242673/242673/80'>Abhan Pattern 'Silver Fang'</a>
+        name: A pocket boss pattern finds its recipe
+        expect:
+          - Pocket Boss.*Silver Fang
+          - Novictalized Notum Crystal with 'Silver Fang'
+          - itemref://214940/229944/89
+          - itemref://214941/229945/90
+      - command: recipe 1484
+        name: Inside a step a family item links its lowest QL, the final result all its parts
+        expect:
+          - Sancrosanct Rifle</a> \(QL 100\+\)<highlight> = <end>
+          - Rebellion Rifle \(QL 100\+\) \[
+          - 1× <a href='itemref://218367/218368/300'>Grey Glyph of Shere</a> \(QL 100\+\)
+          - itemref://218367/218368/100'>Grey Glyph of Shere</a> \(QL 100\+\)<highlight> \+ <end>
+          - 1× <a [^>]*>Turn Spirit of Retrogression</a> \(QL 100\+\)
+        unexpected: \(QL 100-300\)
+      - command: recipe 1484 255
+        name: Ingredients and steps show the same QL limits for one QL of the result
+        expect:
+          - 1× <a href='itemref://218367/218368/300'>Grey Glyph of Shere</a> \(QL 100\+\)
+          - itemref://218367/218368/100'>Grey Glyph of Shere</a> \(QL 100\+\)<highlight> \+ <end>
+          - Turn Spirit of Retrogression</a> \(QL 204\+\)
+        unexpected: \(QL 100-300\)
+      - command: recipe 1546
+        name: A use with a lowest QL links that QL instead of the range of its family
+        expect:
+          - itemref://214941/229945/125'>Provoked Bond of Novictum</a> \(QL 125\+\)<highlight> = <end>
+          - itemref://229603/229604/125'>Crystal Filled by the Source</a> \(QL 125\+\)<highlight> \+ <end>
+          - Disturbed Sequence of Novictum \(QL 125\+\) \[
+        unexpected: \(QL 125-300\)
+      - command: recipe 1672
+        name: A combine on an object, with an item source that links nanos
+        expect:
+          - Control Tower
+          - itemref://229943/229943/200'>Enel-Xum
+      - command: filigree
+        name: The gems of the Filigree Rings
+        expect:
+          - Shadowlands
+          - Rubi-Ka
+          - filigree Black opal'>Black opal</a> \(AAD\)
+          - filigree Almandine'>Almandine</a> \(STR/AGI\)
+          - filigree Star Ruby'>Star Ruby</a> \(MC/TS/Nano\)
+        unexpected: filigree Ruby'>Ruby</a> \(
+      - command: filigree black opal 250
+        name: A Filigree Ring for a QL
+        expect:
+          - Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
+          - Perfectly Cut Black opal</a> \(QL 200\+\)
+          - Perfectly Cut Black opal</a> \(QL 213\+\) for Platinum
+          - Mechanical Engineering.*1000
+          - Wire Drawing Machine</a> \(QL 75\+\)
+          - Platinum Filigree Ring set with a Perfectly Cut Black opal</a> \(QL 250\)
+          - "- Mechanical Engineering <highlight>1163<end>"
+        unexpected: skillid://
+      - command: filigree almandine
+        name: A Filigree Ring without a QL shows the factors
+        expect:
+          - 5 × QL of the gem
+          - 4.65 × QL of the ring
+      - command: filigree opal
+        name: Several gems match
+        expect:
+          - choose the gem
+          - filigree White opal'>White opal
+      - command: filigree <a href='itemref://244336/244342/250'>Gold Filigree Ring set with a Perfectly Cut Black opal</a>
+        name: A dragged ring shows its gem and QL
+        expect: Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
+      - command: filigree ruby 300
+        name: Rings exist only up to QL 250
+        expect: not in QL .*300
+      - command: filigree nothing
+        name: No gem matches
+        expect: There is no Filigree Ring with a gem matching
+      - command: recipe 999
+        name: The meta recipe of the Filigree Rings points to the command
+        expect:
+          - filigree
+          - Silver Filigree Ring
+          - Platinum Filigree Ring
+      - command: settings save always_check_recipes 1
+        name: Turn on the recipe check
+        expect: has been saved
+      - command: recipe 1005
+        name: The check flags unknown QLs and skill values
+        expect:
+          - Recipe for Metallic Mantis Helmet
+          - \(QL \?\?\?\)
+          - \?\?\?
+      - command: recipe 1450
+        name: A complete recipe has nothing to flag
+        unexpected: \?\?\?
+      - command: recipe 49
+        name: The parts of a meta recipe say if they are incomplete
+        expect:
+          - Half Digested Human Torso
+        unexpected: incomplete
+      - command: recipe metallic mantis
+        name: Search results say if a recipe is incomplete
+        expect: Metallic Mantis Helmet.*incomplete
+      - command: settings save always_check_recipes 0
+        name: Turn off the recipe check
+        expect: has been saved
+      - command: recipe 1005
+        name: Without the check nothing is flagged
+        expect: Recipe for Metallic Mantis Helmet
+        unexpected: \?\?\?
       - command: recipe <a href='itemref://101117/101118/100'>Basic Head Implant</a>
         name: A basic implant finds the recipe that points to the implant commands
         expect:

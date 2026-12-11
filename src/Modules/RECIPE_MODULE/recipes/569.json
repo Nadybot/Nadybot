@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Turn Spirit Weapons",
+	"notes": "Each profession has a Turn Spirit weapon for Omni (made from an Inamorata weapon) and one for Clan (made from a Sacrosanct weapon). Most first need a Grey Glyph, see <cmd>recipe 108</cmd>; the glyph's QL does not matter, but adding it needs Weapon Smithing 6×, Electrical Engineering 5× and Field Quantum Physics 4× the QL of the weapon.<br/><br/>Adding the Turn Spirit needs no tradeskills, but the Turn Spirit has to be at least 80% of the QL of the weapon. Right-click a Turn Spirit Flesh Pouch to get a Turn Spirit; buy the pouch in at least 80% of the QL of your weapon. The finished weapon is NODROP and has the QL of the Inamorata or Sacrosanct weapon; high skills or a higher QL Turn Spirit do not raise it. In QL 300 it has another name."
+}

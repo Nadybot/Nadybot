@@ -21,7 +21,8 @@
 			"result": { "item": "deck" },
 			"ways": [
 				{
-					"use": { "item": "sealed", "consumed": true }
+					"use": { "item": "sealed", "consumed": true },
+					"skills": []
 				}
 			]
 		},

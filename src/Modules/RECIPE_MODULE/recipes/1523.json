@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: Sawi",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242808, "highId": 242808, "ql": 50 },
+		"bhotaar": { "lowId": 239599, "highId": 239599, "ql": 50 },
+		"chi": { "lowId": 239600, "highId": 239600, "ql": 50 },
+		"dom": { "lowId": 239601, "highId": 239601, "ql": 50 },
+		"ab": { "lowId": 239602, "highId": 239602, "ql": 50 },
+		"abc": { "lowId": 239603, "highId": 239603, "ql": 50 },
+		"blueprint": { "lowId": 239604, "highId": 239604, "ql": 50 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 50, "maxQl": 300 },
+		"etched": { "lowId": 239605, "highId": 239605, "ql": 50 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 50, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 50, "maxQl": 300 },
+		"crystalBoss": { "lowId": 239606, "highId": 239606, "ql": 50 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 50 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 50 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 50 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 50 or higher, e.g. Nascense (level 75)."
+}

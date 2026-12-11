@@ -22,7 +22,7 @@
 			]
 		},
 		{
-			"result": { "item": "infused" },
+			"result": { "item": "infused", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "active", "consumed": true },

@@ -15,7 +15,8 @@
 			"ways": [
 				{
 					"source": { "item": "inertial-adjustment-processing-unit", "consumed": true },
-					"target": { "item": "diamondine-kick-pistol", "consumed": true }
+					"target": { "item": "diamondine-kick-pistol", "consumed": true },
+					"skills": []
 				}
 			]
 		},

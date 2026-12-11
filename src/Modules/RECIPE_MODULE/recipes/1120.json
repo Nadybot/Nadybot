@@ -5,7 +5,7 @@
 	"items": {
 		"swatch": { "lowId": 249704, "highId": 249704, "ql": 1 },
 		"inactive": { "lowId": 248815, "highId": 248815, "ql": 1 },
-		"hood": { "lowId": 250459, "highId": 250460, "minQl": 1, "maxQl": 220 }
+		"hood": { "lowId": 250459, "highId": 250460, "ql": 1 }
 	},
 	"steps": [
 		{

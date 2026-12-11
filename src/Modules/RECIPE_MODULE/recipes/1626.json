@@ -1,0 +1,88 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pocket Boss: The Maggot Lord",
+	"partOf": 87,
+	"items": {
+		"abhan": { "lowId": 242725, "highId": 242725, "ql": 205 },
+		"bhotaar": { "lowId": 231865, "highId": 231865, "ql": 205 },
+		"chi": { "lowId": 231866, "highId": 231866, "ql": 205 },
+		"dom": { "lowId": 231867, "highId": 231867, "ql": 205 },
+		"ab": { "lowId": 231868, "highId": 231868, "ql": 205 },
+		"abc": { "lowId": 231869, "highId": 231869, "ql": 205 },
+		"blueprint": { "lowId": 231870, "highId": 231870, "ql": 205 },
+		"crystal": { "lowId": 229603, "highId": 229604, "minQl": 205, "maxQl": 300 },
+		"etched": { "lowId": 231871, "highId": 231871, "ql": 205 },
+		"refiner": { "lowId": 229870, "highId": 229870, "ql": 1 },
+		"novictum": { "lowId": 214940, "highId": 229944, "minQl": 205, "maxQl": 300 },
+		"flow": { "lowId": 229659, "highId": 229924, "minQl": 205, "maxQl": 300 },
+		"crystalBoss": { "lowId": 231872, "highId": 231872, "ql": 205 }
+	},
+	"steps": [
+		{
+			"result": { "item": "ab" },
+			"ways": [
+				{
+					"source": { "item": "abhan", "consumed": true },
+					"target": { "item": "bhotaar", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "abc" },
+			"ways": [
+				{
+					"source": { "item": "ab", "consumed": true },
+					"target": { "item": "chi", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "blueprint" },
+			"ways": [
+				{
+					"source": { "item": "abc", "consumed": true },
+					"target": { "item": "dom", "consumed": true },
+					"skills": [],
+					"notes": "Your level must be at least 75% of the pattern's QL."
+				}
+			]
+		},
+		{
+			"result": { "item": "etched" },
+			"ways": [
+				{
+					"source": { "item": "crystal", "consumed": true, "minQl": 205 },
+					"target": { "item": "blueprint", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "flow", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "refiner", "consumed": false },
+					"target": { "item": "novictum", "consumed": true, "minQl": 205 },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "crystalBoss" },
+			"ways": [
+				{
+					"source": { "item": "flow", "consumed": true, "minQl": 205 },
+					"target": { "item": "etched", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Use the crystal on an incarnator of level 205 or higher, e.g. Penumbra East (level 215). For the boss's drops see <cmd>pocketboss The Maggot Lord</cmd>."
+}
