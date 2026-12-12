@@ -240,7 +240,7 @@ class FiligreeController extends ModuleInstance {
 		$liquid = $this->item($metal->liquid()[0], $ql);
 		$wire = $this->item($metal->wire()[0], $ql);
 		$ring = $this->item($metal->ring()[0], $ql);
-		$result = $this->link($this->rows($metal->value . self::SET_WITH . $gem), $ql, $metal->value . self::SET_WITH . $gem);
+		$result = $this->link($this->rows($metal->value . self::SET_WITH . $gem), $ql ?? Filigree::MAX_QL, $metal->value . self::SET_WITH . $gem);
 		$qlOf = static fn (?int $at): ?string => isset($at) ? " (QL {$at})" : null;
 
 		/** @return array<string,string> */
