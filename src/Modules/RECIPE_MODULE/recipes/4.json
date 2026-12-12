@@ -3,19 +3,19 @@
 	"name": "Aggression Multiplier (Jealousy Augmented)",
 	"items": {
 		"essence": { "lowId": 152030, "highId": 152030, "ql": 42 },
-		"multiplier": { "lowId": 83919, "highId": 83919, "ql": 200 },
-		"augmented": { "lowId": 152028, "highId": 152028, "ql": 200 }
+		"multiplier": { "lowId": 83919, "highId": 83919, "minQl": 1, "maxQl": 200 },
+		"augmented": { "lowId": 152028, "highId": 152028, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": { "item": "augmented" },
+			"result": { "item": "augmented", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "essence", "consumed": true },
 					"target": { "item": "multiplier", "consumed": true },
 					"skills": [
-						{ "skillId": 125 },
-						{ "skillId": 158 }
+						{ "skillId": 125, "factor": 4.5, "of": "target" },
+						{ "skillId": 158, "factor": 4.5, "of": "target" }
 					]
 				}
 			]

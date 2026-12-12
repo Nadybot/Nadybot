@@ -443,10 +443,9 @@ class RecipeRendererTest extends TestCase {
 			self::item(205_742, 205_743, 20, 50, "Repairman's Hat"),
 			...self::microblaster(),
 		];
-		$byId = [];
+		$byPair = [];
 		foreach ($items as $item) {
-			$byId[$item->lowid] = $item;
-			$byId[$item->highid] = $item;
+			$byPair["{$item->lowid}/{$item->highid}"] = $item;
 		}
 		$json = file_get_contents(__DIR__ . '/fixtures/item_sources.json');
 		self::assertIsString($json);
@@ -455,7 +454,7 @@ class RecipeRendererTest extends TestCase {
 			$sources[$entry->lowId] = $entry;
 		}
 		return new RecipeRenderer(
-			static fn (int $id): ?AODBEntry => $byId[$id] ?? null,
+			static fn (int $lowId, int $highId): ?AODBEntry => $byPair["{$lowId}/{$highId}"] ?? null,
 			static fn (string $aoxml): Document => (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse($aoxml),
 			static fn (int $lowId): ?ItemSources => $sources[$lowId] ?? null,
 			static fn (string $aoxml): InlineContent => B::text('[', strip_tags($aoxml), ']'),

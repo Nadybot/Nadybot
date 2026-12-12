@@ -92,8 +92,18 @@ class RecipeItemCheckerTest extends TestCase {
 	#[Test]
 	public function acceptsAQlRangeThatSpansTheFamily(): void {
 		$family = [self::item(2, 3, 1, 199, 'Base'), self::item(4, 4, 200, 300, 'Base')];
+		$tool = self::item(1, 1, 1, 300, 'Tool');
+		$result = self::item(5, 6, 1, 200, 'Result');
+		$byLowId = [];
+		$byPair = [];
+		foreach ([$tool, ...$family, $result] as $entry) {
+			$byLowId[$entry->lowid] = $entry;
+			$byLowId[$entry->highid] = $entry;
+			$byPair["{$entry->lowid}/{$entry->highid}"] = $entry;
+		}
 		$checker = new RecipeItemChecker(
-			static fn (int $id): ?AODBEntry => [1 => self::item(1, 1, 1, 300, 'Tool'), 2 => $family[0], 5 => self::item(5, 6, 1, 200, 'Result')][$id] ?? null,
+			static fn (int $lowId, int $highId): ?AODBEntry => $byPair["{$lowId}/{$highId}"] ?? null,
+			static fn (int $id): ?AODBEntry => $byLowId[$id] ?? null,
 			static fn (int $lowId): array => ($lowId === 2) ? $family : [],
 		);
 		$this->assertSame([], $checker->problems(self::recipe('{"lowId": 2, "highId": 3, "minQl": 1, "maxQl": 300}')));
@@ -103,13 +113,56 @@ class RecipeItemCheckerTest extends TestCase {
 		);
 	}
 
-	private static function checker(AODBEntry ...$entries): RecipeItemChecker {
-		$byId = [];
-		foreach ($entries as $entry) {
-			$byId[$entry->lowid] = $entry;
-			$byId[$entry->highid] = $entry;
+	#[Test]
+	public function acceptsAnItemThatIsTheHighIdOfAnotherSegment(): void {
+		// "64 NCU Memory": the single-QL end of a stepped family, its own low and
+		// high ID are equal. An unpredictable ID lookup would find the segment
+		// before it, whose high ID it also is, and wrongly reject the reference
+		$checker = self::checker(
+			self::item(1, 1, 1, 300, 'Tool'),
+			self::item(36_781, 95_520, 120, 199, 'Platform'),
+			self::item(95_520, 95_520, 200, 200, '64 NCU Memory'),
+			self::item(5, 6, 1, 200, 'Result'),
+		);
+		$this->assertSame([], $checker->problems(self::recipe('{"lowId": 95520, "highId": 95520, "ql": 200}')));
+	}
+
+	#[Test]
+	public function acceptsAQlRangeThatSpansASteppedFamilyFromItsLastSegment(): void {
+		$family = [
+			self::item(36_778, 95_519, 1, 119, 'Platform'),
+			self::item(95_519, 95_520, 120, 199, 'Platform'),
+			self::item(95_520, 95_520, 200, 200, '64 NCU Memory'),
+		];
+		$tool = self::item(1, 1, 1, 300, 'Tool');
+		$result = self::item(5, 6, 1, 200, 'Result');
+		$byLowId = [];
+		$byPair = [];
+		foreach ([$tool, ...$family, $result] as $entry) {
+			$byLowId[$entry->lowid] = $entry;
+			$byLowId[$entry->highid] = $entry;
+			$byPair["{$entry->lowid}/{$entry->highid}"] = $entry;
 		}
-		return new RecipeItemChecker(static fn (int $id): ?AODBEntry => $byId[$id] ?? null);
+		$checker = new RecipeItemChecker(
+			static fn (int $lowId, int $highId): ?AODBEntry => $byPair["{$lowId}/{$highId}"] ?? null,
+			static fn (int $id): ?AODBEntry => $byLowId[$id] ?? null,
+			static fn (int $lowId): array => ($lowId === 95_520) ? $family : [],
+		);
+		$this->assertSame([], $checker->problems(self::recipe('{"lowId": 95520, "highId": 95520, "minQl": 1, "maxQl": 200}')));
+	}
+
+	private static function checker(AODBEntry ...$entries): RecipeItemChecker {
+		$byLowId = [];
+		$byPair = [];
+		foreach ($entries as $entry) {
+			$byLowId[$entry->lowid] = $entry;
+			$byLowId[$entry->highid] = $entry;
+			$byPair["{$entry->lowid}/{$entry->highid}"] = $entry;
+		}
+		return new RecipeItemChecker(
+			static fn (int $lowId, int $highId): ?AODBEntry => $byPair["{$lowId}/{$highId}"] ?? null,
+			static fn (int $id): ?AODBEntry => $byLowId[$id] ?? null,
+		);
 	}
 
 	private static function recipe(string $base='{"lowId": 2, "highId": 3, "minQl": 1, "maxQl": 200}'): RecipeDefinition {

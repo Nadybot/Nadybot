@@ -37,7 +37,7 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
  */
 final class RecipeRenderer {
 	/**
-	 * @param Closure(int):?AODBEntry         $findItem    Looks up an item by its low ID
+	 * @param Closure(int, int):?AODBEntry    $findItem    Looks up an item by its low and high ID
 	 * @param Closure(string):Document        $parseNotes  Parses AoXML notes
 	 * @param ?Closure(int):?ItemSources      $findSources Where to get the item with this low ID
 	 * @param ?Closure(string):?InlineContent $parseInline Parses AoXML that stays on one line
@@ -504,8 +504,8 @@ final class RecipeRenderer {
 		if ($ref instanceof NpcRef) {
 			return B::text(B::strong($ref->name), self::range('level', $ref->minLevel, $ref->maxLevel), self::location($ref->location));
 		}
-		$entry = ($this->findItem)($ref->lowId);
-		if ($entry === null || $entry->lowid !== $ref->lowId) {
+		$entry = ($this->findItem)($ref->lowId, $ref->highId);
+		if ($entry === null) {
 			return B::text("Item {$ref->lowId} ", B::error('(Item not in game!)'));
 		}
 		$family = isset($this->findFamily) ? ($this->findFamily)($entry->lowid) : [];
@@ -535,7 +535,7 @@ final class RecipeRenderer {
 
 	/** The highest QL an item exists in, over its whole family */
 	private function topQl(ItemRef $ref): int {
-		$entry = ($this->findItem)($ref->lowId);
+		$entry = ($this->findItem)($ref->lowId, $ref->highId);
 		if ($entry === null) {
 			return $ref->highestQl();
 		}

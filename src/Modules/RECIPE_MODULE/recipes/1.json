@@ -3,49 +3,50 @@
 	"name": "Accelerated NCU Memory",
 	"items": {
 		"lock-pick": { "lowId": 95577, "highId": 95577, "ql": 1 },
-		"ncu": { "lowId": 95520, "highId": 95520, "ql": 200 },
+		"ncu": { "lowId": 95520, "highId": 95520, "minQl": 120, "maxQl": 200 },
 		"npi": { "lowId": 161699, "highId": 161699, "ql": 1 },
-		"recompiler": { "lowId": 95518, "highId": 95519, "minQl": 20, "maxQl": 200 },
+		"recompiler": { "lowId": 95518, "highId": 95519, "minQl": 108, "maxQl": 200 },
 		"disconnected": { "lowId": 164602, "highId": 164601, "minQl": 1, "maxQl": 200 },
 		"reconfigured": { "lowId": 164599, "highId": 164600, "minQl": 1, "maxQl": 200 },
 		"accelerated": { "lowId": 164607, "highId": 164608, "minQl": 120, "maxQl": 200 }
 	},
 	"steps": [
 		{
-			"result": { "item": "disconnected" },
+			"result": { "item": "disconnected", "ql": { "sameAs": "target"} },
 			"ways": [
 				{
 					"source": { "item": "lock-pick", "consumed": false },
 					"target": { "item": "ncu", "consumed": true },
 					"skills": [
-						{ "skillId": 165 },
-						{ "skillId": 161 }
+						{ "skillId": 165, "factor": 3.5, "of": "target" },
+						{ "skillId": 161, "factor": 3.5, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": { "item": "reconfigured" },
+			"result": { "item": "reconfigured", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "npi", "consumed": false },
 					"target": { "item": "recompiler", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
-						{ "skillId": 161 }
+						{ "skillId": 160, "factor": 2.5, "of": "target" },
+						{ "skillId": 161, "factor": 3.5, "of": "target" }
 					]
 				}
 			]
 		},
 		{
-			"result": { "item": "accelerated" },
+			"result": { "item": "accelerated", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": { "item": "reconfigured", "consumed": true },
+					"source": { "item": "reconfigured", "minQl": { "factor": 0.9, "of": "target" }, "consumed": true },
 					"target": { "item": "disconnected", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
-						{ "skillId": 161 }
+						{ "skillId": 160, "factor": 2.5, "of": "target" },
+						{ "skillId": 161, "factor": 3.5, "of": "target" },
+						{ "skillId": 165, "factor": 3.5, "of": "target" }
 					]
 				}
 			]

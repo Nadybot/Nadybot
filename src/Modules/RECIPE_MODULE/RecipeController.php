@@ -231,7 +231,7 @@ class RecipeController extends ModuleInstance {
 	 * The lower-case text that a word search looks in: the recipe's name, the names of
 	 * its items and the names of its objects and NPCs
 	 *
-	 * @param callable(int):?AODBEntry       $findItem
+	 * @param callable(int, int):?AODBEntry  $findItem   Looks up an item by its low and high ID
 	 * @param ?callable(int):list<AODBEntry> $findFamily All items of an item's family, by its low ID
 	 */
 	public static function searchText(RecipeDefinition|MetaRecipeDefinition $recipe, callable $findItem, ?callable $findFamily=null): string {
@@ -241,8 +241,8 @@ class RecipeController extends ModuleInstance {
 				$names[] = $ref->name;
 				continue;
 			}
-			$entry = $findItem($ref->lowId);
-			if ($entry === null || $entry->lowid !== $ref->lowId) {
+			$entry = $findItem($ref->lowId, $ref->highId);
+			if ($entry === null) {
 				continue;
 			}
 			$family = isset($findFamily) ? $findFamily($entry->lowid) : [];
@@ -392,8 +392,8 @@ class RecipeController extends ModuleInstance {
 	 * @return list<AODBEntry>
 	 */
 	private function spanned(ItemRef $ref): array {
-		$entry = $this->itemsController->findById($ref->lowId);
-		if ($entry === null || $entry->lowid !== $ref->lowId) {
+		$entry = $this->itemsController->findByPair($ref->lowId, $ref->highId);
+		if ($entry === null) {
 			return [];
 		}
 		return ItemFamily::cover($entry, $this->findFamily($entry->lowid), $ref->lowestQl(), $ref->highestQl()) ?? [];
@@ -461,7 +461,7 @@ class RecipeController extends ModuleInstance {
 
 		/** @var list<mixed> the entries as they are in the file, parsed above */
 		$raw = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
-		$checker = new RecipeItemChecker($this->itemsController->findById(...), $this->findFamily(...));
+		$checker = new RecipeItemChecker($this->itemsController->findByPair(...), $this->itemsController->findById(...), $this->findFamily(...));
 		$this->db->table(RecipeItemSources::getTable())->truncate();
 		foreach ($entries as $i => $entry) {
 			foreach ($checker->sourceProblems($entry) as $problem) {
@@ -569,8 +569,8 @@ class RecipeController extends ModuleInstance {
 	private function parseJSONFile(int $id, string $fileName): Recipe {
 		$json = $this->fs->read($this->path . $fileName);
 		$definition = (new RecipeParser())->parse($json);
-		$findItem = $this->itemsController->findById(...);
-		foreach ((new RecipeItemChecker($findItem, $this->findFamily(...)))->problems($definition) as $problem) {
+		$findPair = $this->itemsController->findByPair(...);
+		foreach ((new RecipeItemChecker($findPair, $this->itemsController->findById(...), $this->findFamily(...)))->problems($definition) as $problem) {
 			$this->logger->warning('Recipe {file}: {problem}', [
 				'file' => $fileName,
 				'problem' => $problem,
@@ -588,7 +588,7 @@ class RecipeController extends ModuleInstance {
 			recipe: $json,
 			date: $this->fs->getModificationTime($this->path . $fileName),
 			format: ($definition instanceof MetaRecipeDefinition) ? RecipeFileFormat::Meta : RecipeFileFormat::Json,
-			search: self::searchText($definition, $findItem, $this->findFamily(...)),
+			search: self::searchText($definition, $findPair, $this->findFamily(...)),
 			part_of: $definition->partOf,
 		);
 	}

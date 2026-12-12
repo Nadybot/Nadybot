@@ -59,7 +59,7 @@ class RecipeIndexTest extends TestCase {
 		$this->assertSame(['214187', '214188', '214191'], $rows);
 		$text = RecipeController::searchText(
 			$recipe,
-			static fn (int $id): ?AODBEntry => ($id === 214_187) ? $family[0] : null,
+			static fn (int $lowId, int $highId): ?AODBEntry => ($lowId === 214_187 && $highId === 214_188) ? $family[0] : null,
 			static fn (int $lowId): array => $family,
 		);
 		$this->assertSame("spanning\noutrider microblaster\nlookout microblaster", $text);
@@ -68,10 +68,10 @@ class RecipeIndexTest extends TestCase {
 	#[Test]
 	public function theSearchTextHasTheNameAndAllItemNames(): void {
 		$items = [
-			150_922 => self::item(150_922, 150_922, 'Screwdriver'),
-			257_109 => self::item(257_109, 257_109, 'Low Recoil Diamondine Kick Pistol'),
+			'150922/150922' => self::item(150_922, 150_922, 'Screwdriver'),
+			'257109/257109' => self::item(257_109, 257_109, 'Low Recoil Diamondine Kick Pistol'),
 		];
-		$text = RecipeController::searchText(self::recipe('779.json'), static fn (int $id): ?AODBEntry => $items[$id] ?? null);
+		$text = RecipeController::searchText(self::recipe('779.json'), static fn (int $lowId, int $highId): ?AODBEntry => $items["{$lowId}/{$highId}"] ?? null);
 		$this->assertSame("perfected diamondine kick pistol\nscrewdriver\nlow recoil diamondine kick pistol", $text);
 	}
 
@@ -84,10 +84,10 @@ class RecipeIndexTest extends TestCase {
 			RecipeController::indexRows(591, $meta),
 		);
 		$this->assertSame(['591 265321 related', '591 265322 related', '591 265068 related'], $rows);
-		$items = [265_068 => self::item(265_068, 265_068, 'Ofab Shark Mk 1')];
+		$items = ['265068/265068' => self::item(265_068, 265_068, 'Ofab Shark Mk 1')];
 		$this->assertSame(
 			"ofab weapons\nofab shark mk 1",
-			RecipeController::searchText($meta, static fn (int $id): ?AODBEntry => $items[$id] ?? null),
+			RecipeController::searchText($meta, static fn (int $lowId, int $highId): ?AODBEntry => $items["{$lowId}/{$highId}"] ?? null),
 		);
 	}
 
@@ -100,7 +100,7 @@ class RecipeIndexTest extends TestCase {
 		);
 		$this->assertNotContains(0, $rows);
 		$this->assertCount(9, $rows, 'only the five items, with their low and high IDs');
-		$text = RecipeController::searchText($recipe, static fn (int $id): ?AODBEntry => null);
+		$text = RecipeController::searchText($recipe, static fn (int $lowId, int $highId): ?AODBEntry => null);
 		$this->assertSame("crystal filled by the source\ncontrol tower\ndefender of the three\nchimera monitor\naltar", $text);
 	}
 

@@ -4,7 +4,7 @@
 	"items": {
 		"chip": { "lowId": 206742, "highId": 206742, "ql": 20 },
 		"hat": { "lowId": 205738, "highId": 205738, "ql": 20 },
-		"advanced": { "lowId": 206740, "highId": 206741, "minQl": 20, "maxQl": 75 }
+		"advanced": { "lowId": 206740, "highId": 206741, "ql": 20 }
 	},
 	"steps": [
 		{
@@ -12,7 +12,10 @@
 			"ways": [
 				{
 					"source": { "item": "chip", "consumed": true },
-					"target": { "item": "hat", "consumed": true }
+					"target": { "item": "hat", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "value": 125 }
+					]
 				}
 			]
 		}

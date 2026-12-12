@@ -8,10 +8,12 @@ use Nadybot\Modules\ITEMS_MODULE\AODBEntry;
 /** Checks the items of a recipe or of the item sources against the item database */
 final class RecipeItemChecker {
 	/**
-	 * @param Closure(int):?AODBEntry       $findByLowId Looks up an item by its low ID, e.g. ItemsController::findById(...)
+	 * @param Closure(int, int):?AODBEntry  $findByPair  Looks up an item by its low and high ID, e.g. ItemsController::findByPair(...)
+	 * @param Closure(int):?AODBEntry       $findByLowId Looks up an item by its low ID, to tell a missing low ID apart from a wrong high ID
 	 * @param ?Closure(int):list<AODBEntry> $findFamily  All items of the family of an item, by its low ID; empty if it has none
 	 */
 	public function __construct(
+		private Closure $findByPair,
 		private Closure $findByLowId,
 		private ?Closure $findFamily=null,
 	) {
@@ -60,18 +62,27 @@ final class RecipeItemChecker {
 	}
 
 	private function check(ItemRef $ref, bool $withQl=true): ?string {
-		$entry = ($this->findByLowId)($ref->lowId);
-		if ($entry === null || $entry->lowid !== $ref->lowId) {
-			return "there is no item with the low ID {$ref->lowId}";
-		}
-		if ($entry->highid !== $ref->highId) {
-			return "the high ID of {$entry->name} is {$entry->highid}, not {$ref->highId}";
+		$entry = ($this->findByPair)($ref->lowId, $ref->highId);
+		if ($entry === null) {
+			return $this->whyPairIsMissing($ref);
 		}
 		if ($withQl && !$this->covers($entry, $ref)) {
 			$wanted = ($ref->lowestQl() === $ref->highestQl()) ? "QL {$ref->lowestQl()}" : "QL {$ref->lowestQl()}-{$ref->highestQl()}";
 			return "{$entry->name} exists in QL {$entry->lowql}-{$entry->highql}, not in {$wanted}";
 		}
 		return null;
+	}
+
+	/**
+	 * Why an item's low and high ID are no row of the item database: the low ID
+	 * exists nowhere, or it exists, but with another high ID
+	 */
+	private function whyPairIsMissing(ItemRef $ref): string {
+		$byLowId = ($this->findByLowId)($ref->lowId);
+		if ($byLowId === null || $byLowId->lowid !== $ref->lowId) {
+			return "there is no item with the low ID {$ref->lowId}";
+		}
+		return "the high ID of {$byLowId->name} is {$byLowId->highid}, not {$ref->highId}";
 	}
 
 	/** Whether the item, or else its family, exists in all QLs of the reference */

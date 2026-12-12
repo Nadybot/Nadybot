@@ -115,13 +115,30 @@ class ItemsController extends ModuleInstance {
 		)));
 	}
 
+	/**
+	 * Find an item by a single ID, which can be its low or high ID
+	 *
+	 * Two rows of the item database can match: one with the ID as its low ID,
+	 * one with it as the high ID. The low ID wins, as an arbitrary order over
+	 * their union returns an unpredictable one.
+	 */
 	public function findById(int $id): ?AODBEntry {
-		return $this->db->table(AODBEntry::getTable())
+		$entry = $this->db->table(AODBEntry::getTable())
 			->where('lowid', $id)
-			->union(
-				$this->db->table(AODBEntry::getTable())
-					->where('highid', $id)
-			)
+			->firstObj(AODBEntry::class);
+		if ($entry !== null) {
+			return $entry;
+		}
+		return $this->db->table(AODBEntry::getTable())
+			->where('highid', $id)
+			->firstObj(AODBEntry::class);
+	}
+
+	/** Find the item that exists in exactly this low and high ID, e.g. an item of a recipe */
+	public function findByPair(int $lowId, int $highId): ?AODBEntry {
+		return $this->db->table(AODBEntry::getTable())
+			->where('lowid', $lowId)
+			->where('highid', $highId)
 			->firstObj(AODBEntry::class);
 	}
 
