@@ -5,6 +5,7 @@ namespace Nadybot\Modules\RECIPE_MODULE;
 use Amp\File\FilesystemException;
 use AO\Markup\{Build as B, Document};
 use Exception;
+use Illuminate\Database\QueryException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -479,8 +480,9 @@ class RecipeController extends ModuleInstance {
 	 *
 	 * A text recipe whose file is broken is skipped and logged, as is a JSON
 	 * recipe that does not follow the format. A JSON recipe whose items are not
-	 * in the item database is stored with a warning. Recipes whose file is
-	 * gone are removed.
+	 * in the item database is stored with a warning. A recipe that cannot be
+	 * stored in the database is skipped and logged. Recipes whose file is gone
+	 * are removed.
 	 */
 	private function loadRecipes(): void {
 		$this->loadItemSources();
@@ -516,10 +518,19 @@ class RecipeController extends ModuleInstance {
 				]);
 				continue;
 			}
-			if (isset($recipes[$id])) {
-				$this->db->update($recipe);
-			} else {
-				$this->db->insert($recipe);
+			try {
+				if (isset($recipes[$id])) {
+					$this->db->update($recipe);
+				} else {
+					$this->db->insert($recipe);
+				}
+			} catch (QueryException $e) {
+				$this->logger->error('Recipe {file} could not be stored, skipping it: {error}', [
+					'file' => $fileName,
+					'error' => $e->getMessage(),
+					'exception' => $e,
+				]);
+				continue;
 			}
 			$recipes[$id] = $recipe;
 		}
