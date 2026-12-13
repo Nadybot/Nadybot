@@ -14,7 +14,7 @@
 					"source": { "item": "disruptor", "consumed": true },
 					"target": { "item": "cannon", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 158, "value": 40 }
 					]
 				}
 			]

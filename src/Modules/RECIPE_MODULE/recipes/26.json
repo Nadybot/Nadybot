@@ -16,7 +16,10 @@
 			"ways": [
 				{
 					"source": { "item": "extractor", "consumed": true },
-					"target": { "item": "camera", "consumed": true }
+					"target": { "item": "camera", "consumed": true },
+					"skills": [
+						{ "skillId": 162, "value": 7 }
+					]
 				}
 			]
 		},
@@ -27,7 +30,7 @@
 					"source": { "item": "id-data", "consumed": true },
 					"target": { "item": "order", "consumed": true },
 					"skills": [
-						{ "skillId": 162 }
+						{ "skillId": 162, "value": 250 }
 					]
 				}
 			]
@@ -39,7 +42,7 @@
 					"source": { "item": "multi-form", "consumed": true },
 					"target": { "item": "personal-order", "consumed": true },
 					"skills": [
-						{ "skillId": 162 }
+						{ "skillId": 162, "value": 375 }
 					]
 				}
 			]

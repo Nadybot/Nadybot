@@ -365,19 +365,19 @@
 	{
 		"item": { "lowId": 154331, "highId": 154332 },
 		"sources": [
-			{ "type": "shop", "name": "every shop" }
+			{ "type": "shop", "name": "RK Store" }
 		]
 	},
 	{
 		"item": { "lowId": 149815, "highId": 149823 },
 		"sources": [
-			{ "type": "shop", "name": "every shop" }
+			{ "type": "shop", "name": "RK Store" }
 		]
 	},
 	{
 		"item": { "lowId": 87810, "highId": 87810 },
 		"sources": [
-			{ "type": "shop", "name": "every shop" }
+			{ "type": "shop", "name": "RK Store" }
 		]
 	},
 	{
@@ -651,13 +651,13 @@
 	{
 		"item": { "lowId": 208312, "highId": 208312 },
 		"sources": [
-			{ "type": "drop", "mob": "Rubi-Ka mission chests and dyna bosses" }
+			{ "type": "drop", "mob": "RK mission chests and dyna bosses" }
 		]
 	},
 	{
 		"item": { "lowId": 208313, "highId": 208313 },
 		"sources": [
-			{ "type": "drop", "mob": "Rubi-Ka mission chests and dyna bosses" }
+			{ "type": "drop", "mob": "RK mission chests and dyna bosses" }
 		]
 	},
 	{
@@ -676,6 +676,114 @@
 		"item": { "lowId": 207249, "highId": 207249 },
 		"sources": [
 			{ "type": "drop", "mob": "Juggernaut", "location": { "pfId": 696, "x": 2000, "y": 1200 } }
+		]
+	},
+	{
+		"item": { "lowId": 202281, "highId": 202281 },
+		"sources": [
+			{ "type": "drop", "mob": "Notum Trainee", "location": { "pfId": 620, "x": 2010, "y": 2420 } }
+		]
+	},
+	{
+		"item": { "lowId": 202280, "highId": 202280 },
+		"sources": [
+			{ "type": "drop", "mob": "Notum Soldier", "location": { "pfId": 620, "x": 2010, "y": 2420 } }
+		]
+	},
+	{
+		"item": { "lowId": 201942, "highId": 201942 },
+		"sources": [
+			{ "type": "drop", "mob": "Obediency Enforcer", "location": { "pfId": 620, "x": 1225, "y": 2800 } }
+		]
+	},
+	{
+		"item": { "lowId": 201941, "highId": 201941 },
+		"sources": [
+			{ "type": "drop", "mob": "Obediency Inspector", "location": { "pfId": 620, "x": 1225, "y": 2800 } }
+		]
+	},
+	{
+		"item": { "lowId": 153976, "highId": 153976 },
+		"sources": [
+			{ "type": "drop", "mob": "Prototype Inferno", "location": { "pfId": 1833, "x": 101, "y": 200 } }
+		]
+	},
+	{
+		"item": { "lowId": 156331, "highId": 156332 },
+		"sources": [
+			{ "type": "drop", "mob": "Lab Director", "location": "Foreman's" }
+		]
+	},
+	{
+		"item": { "lowId": 156339, "highId": 156339 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill/Office" }
+		]
+	},
+	{
+		"item": { "lowId": 156054, "highId": 156054 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill/Office" }
+		]
+	},
+	{
+		"item": { "lowId": 156345, "highId": 156345 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill/Office" }
+		]
+	},
+	{
+		"item": { "lowId": 206398, "highId": 206398 },
+		"sources": [
+			{ "type": "drop", "mob": "Crat Mobs in RK missions or RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 156344, "highId": 156344 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill/Office" }
+		]
+	},
+	{
+		"item": { "lowId": 156050, "highId": 156051 },
+		"sources": [
+			{ "type": "shop", "name": "sided RK Store - Tradeskill/Pharmacy and Chemistry" }
+		]
+	},
+	{
+		"item": { "lowId": 164557, "highId": 164558 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill/Engineering" }
+		]
+	},
+	{
+		"item": { "lowId": 204973, "highId": 204974 },
+		"sources": [
+			{ "type": "drop", "mob": "Eye Mutants", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 157760, "highId": 157760 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis", "location": "Smuggler's Den" }
+		]
+	},
+	{
+		"item": { "lowId": 202266, "highId": 202266 },
+		"sources": [
+			{ "type": "drop", "mob": "Diamondine Soldier", "location": { "pfId": 620, "x": 1925, "y": 1450 } }
+		]
+	},
+	{
+		"item": { "lowId": 157761, "highId": 157761 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis Queen", "location": { "pfId": 125, "x": 61, "y": 300 } }
+		]
+	},
+	{
+		"item": { "lowId": 153977, "highId": 153977 },
+		"sources": [
+			{ "type": "drop", "mob": "Augmented Cyborg Hellfury", "location": { "pfId": 1833, "x": 113, "y": 179 } }
 		]
 	}
 ]

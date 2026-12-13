@@ -4,7 +4,8 @@
 	"items": {
 		"generator": { "lowId": 201942, "highId": 201942, "ql": 200 },
 		"cannon": { "lowId": 153976, "highId": 153976, "ql": 84 },
-		"augmented": { "lowId": 201939, "highId": 201939, "ql": 190 }
+		"augmented": { "lowId": 201939, "highId": 201939, "ql": 190 },
+		"boosted": { "lowId": 201940, "highId": 201940, "ql": 190 }
 	},
 	"steps": [
 		{
@@ -14,7 +15,14 @@
 					"source": { "item": "generator", "consumed": true },
 					"target": { "item": "cannon", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 158, "value": 42 }
+					]
+				},
+				{
+					"source": { "item": "generator", "consumed": true },
+					"target": { "item": "boosted", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "value": 95 }
 					]
 				}
 			]

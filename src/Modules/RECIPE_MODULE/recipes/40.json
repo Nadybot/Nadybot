@@ -12,7 +12,10 @@
 			"ways": [
 				{
 					"source": { "item": "mesh", "consumed": true },
-					"target": { "item": "weapon", "consumed": true }
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "value": 92 }
+					]
 				}
 			]
 		}

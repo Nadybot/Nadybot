@@ -776,6 +776,7 @@ enum Playfield: int implements EnumParameterInterface {
 			self::JobePlaza => 'Jobe Plaza',
 			self::JobeResearch => 'Jobe Research',
 			self::StepsOfMadness => 'Steps of Madness',
+			self::CyborgBarracks => 'Cyborg Barracks',
 			self::JunkyardNeutralTraining => 'Junkyard: Neutral Training',
 			self::LoxHub => 'LoX Hub',
 			self::LushFields => 'Lush Fields',
@@ -911,6 +912,7 @@ enum Playfield: int implements EnumParameterInterface {
 			self::JobePlaza => 'PLAZA',
 			self::JobeResearch => 'RESEARCH',
 			self::StepsOfMadness => 'SoM',
+			self::CyborgBarracks => 'CBB',
 			self::JunkyardNeutralTraining => 'JY',
 			self::LoxHub => 'LOXHUB',
 			self::LushFields => 'LF',
@@ -991,7 +993,7 @@ enum Playfield: int implements EnumParameterInterface {
 
 	case Unknown = 0;
 	case Camelot = 120;
-	case SmugglersDen = 123;
+	case SmugglersDen = 125;
 	case Grid = 152;
 	case Avalon = 505;
 	case OldAthen = 540;
@@ -1045,6 +1047,7 @@ enum Playfield: int implements EnumParameterInterface {
 	case HoloworldOmniTraining = 950;
 	case ParkClanTraining = 952;
 	case JunkyardNeutralTraining = 954;
+	case CyborgBarracks = 1_833;
 	case StepsOfMadness = 1_933;
 	case JobeResearch = 4_001;
 	case BurningMarshes = 4_005;
