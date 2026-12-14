@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\RECIPE_MODULE;
 
 use Amp\File\FilesystemException;
-use AO\Markup\{Build as B, Document};
+use AO\Markup\{Build as B, Content};
 use Exception;
 use Illuminate\Database\QueryException;
 use Nadybot\Core\{
@@ -24,7 +24,6 @@ use Nadybot\Core\{
 };
 use Nadybot\Modules\ITEMS_MODULE\{
 	AODBEntry,
-	ItemGroup,
 	ItemsController,
 	ItemsImportedEvent,
 };
@@ -32,7 +31,6 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
 	InvalidRecipeException,
 	ItemFamily,
 	ItemRef,
-	ItemSources,
 	MetaRecipeDefinition,
 	NpcRef,
 	QlResolver,
@@ -129,20 +127,8 @@ class RecipeController extends ModuleInstance {
 			return;
 		}
 		$recipe = (new RecipeParser())->parseRecipe($row->recipe);
-		foreach ($recipe->resultQlItems() as $ref) {
-			if ($ql < $ref->lowestQl() || $ql > $ref->highestQl()) {
-				$context->reply(B::format(
-					'{name} exists in QL <strong>{low}</strong>-<strong>{high}</strong>, not in QL <strong>{ql}</strong>.',
-					name: $row->name,
-					low: $ref->lowestQl(),
-					high: $ref->highestQl(),
-					ql: $ql,
-				));
-				return;
-			}
-		}
 		$qls = QlResolver::resolve($recipe, $ql);
-		$context->reply($this->renderer()->render($row->id, $recipe, $this->parentOf($row), $qls)->asDocument());
+		$context->reply($this->renderer()->render($row->id, $recipe, $this->parentOf($row), $qls));
 	}
 
 	/** Search for a recipe */
@@ -197,10 +183,10 @@ class RecipeController extends ModuleInstance {
 		return $input;
 	}
 
-	public function createRecipeBlob(Recipe $row): string|Document {
+	public function createRecipeBlob(Recipe $row): string|Content {
 		if ($row->format === RecipeFileFormat::Json) {
 			$recipe = (new RecipeParser())->parseRecipe($row->recipe);
-			return $this->renderer()->render($row->id, $recipe, $this->parentOf($row))->asDocument();
+			return $this->renderer()->render($row->id, $recipe, $this->parentOf($row));
 		}
 		if ($row->format === RecipeFileFormat::Meta) {
 			$meta = (new RecipeParser())->parse($row->recipe);
@@ -359,30 +345,15 @@ class RecipeController extends ModuleInstance {
 
 	private function renderer(): RecipeRenderer {
 		return new RecipeRenderer(
-			$this->itemsController->findById(...),
-			$this->markup->parse(...),
-			$this->findSources(...),
-			$this->markup->inlineAoXml(...),
-			$this->findMakers(...),
-			$this->alwaysCheckRecipes,
-			$this->findFamily(...),
+			lookup: $this->lookup(),
+			parseNotes: $this->markup->parse(...),
+			parseInline: $this->markup->inlineAoXml(...),
+			check: $this->alwaysCheckRecipes,
 		);
 	}
 
-	/**
-	 * All items of the family of an item, by its low ID, in the order of their QLs;
-	 * empty if the item is in no family
-	 *
-	 * @return list<AODBEntry>
-	 */
-	private function findFamily(int $lowId): array {
-		return $this->db->table(AODBEntry::getTable(), 'a')
-			->join(ItemGroup::getTable(as: 'g'), 'g.item_id', 'a.lowid')
-			->join(ItemGroup::getTable(as: 'm'), 'm.group_id', 'g.group_id')
-			->where('m.item_id', $lowId)
-			->orderBy('a.lowql')
-			->select('a.*')
-			->asObjArr(AODBEntry::class);
+	private function lookup(): DbRecipeLookup {
+		return new DbRecipeLookup($this->db, $this->itemsController);
 	}
 
 	/**
@@ -396,7 +367,7 @@ class RecipeController extends ModuleInstance {
 		if ($entry === null) {
 			return [];
 		}
-		return ItemFamily::cover($entry, $this->findFamily($entry->lowid), $ref->lowestQl(), $ref->highestQl()) ?? [];
+		return ItemFamily::cover($entry, $this->lookup()->family($entry->lowid), $ref->lowestQl(), $ref->highestQl()) ?? [];
 	}
 
 	/**
@@ -408,35 +379,6 @@ class RecipeController extends ModuleInstance {
 			return false;
 		}
 		return !RecipeCompleteness::of((new RecipeParser())->parseRecipe($row->recipe))->isComplete();
-	}
-
-	/**
-	 * The IDs of the recipes that make the item with this low ID as what they make
-	 *
-	 * @return list<int>
-	 */
-	private function findMakers(int $lowId): array {
-		return $this->db->table(RecipeItemIndex::getTable())
-			->where('item_id', $lowId)
-			->where('role', RecipeItemRole::Result->value)
-			->orderBy('recipe_id')
-			->pluckInts('recipe_id')
-			->toList();
-	}
-
-	/** Where to get the item with this low ID, null if the item sources do not say */
-	private function findSources(int $lowId): ?ItemSources {
-		$row = $this->db->table(RecipeItemSources::getTable())
-			->where('low_id', $lowId)
-			->firstObj(RecipeItemSources::class);
-		if ($row === null) {
-			return null;
-		}
-		try {
-			return (new RecipeParser())->parseItemSourcesEntry($row->sources);
-		} catch (InvalidRecipeException) {
-			return null;
-		}
 	}
 
 	/**
@@ -461,7 +403,7 @@ class RecipeController extends ModuleInstance {
 
 		/** @var list<mixed> the entries as they are in the file, parsed above */
 		$raw = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
-		$checker = new RecipeItemChecker($this->itemsController->findByPair(...), $this->itemsController->findById(...), $this->findFamily(...));
+		$checker = new RecipeItemChecker($this->itemsController->findByPair(...), $this->itemsController->findById(...), $this->lookup()->family(...));
 		$this->db->table(RecipeItemSources::getTable())->truncate();
 		foreach ($entries as $i => $entry) {
 			foreach ($checker->sourceProblems($entry) as $problem) {
@@ -570,7 +512,7 @@ class RecipeController extends ModuleInstance {
 		$json = $this->fs->read($this->path . $fileName);
 		$definition = (new RecipeParser())->parse($json);
 		$findPair = $this->itemsController->findByPair(...);
-		foreach ((new RecipeItemChecker($findPair, $this->itemsController->findById(...), $this->findFamily(...)))->problems($definition) as $problem) {
+		foreach ((new RecipeItemChecker($findPair, $this->itemsController->findById(...), $this->lookup()->family(...)))->problems($definition) as $problem) {
 			$this->logger->warning('Recipe {file}: {problem}', [
 				'file' => $fileName,
 				'problem' => $problem,
@@ -588,7 +530,7 @@ class RecipeController extends ModuleInstance {
 			recipe: $json,
 			date: $this->fs->getModificationTime($this->path . $fileName),
 			format: ($definition instanceof MetaRecipeDefinition) ? RecipeFileFormat::Meta : RecipeFileFormat::Json,
-			search: self::searchText($definition, $findPair, $this->findFamily(...)),
+			search: self::searchText($definition, $findPair, $this->lookup()->family(...)),
 			part_of: $definition->partOf,
 		);
 	}

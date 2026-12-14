@@ -13,7 +13,7 @@
 				{
 					"source": { "item": "juggernaut-unit", "consumed": true },
 					"target": { "item": "backpack", "consumed": true },
-					"skills": [ ]
+					"skills": []
 				}
 			]
 		}

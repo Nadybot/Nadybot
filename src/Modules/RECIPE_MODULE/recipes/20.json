@@ -17,28 +17,28 @@
 					"source": { "item": "comminutor", "minQl": { "factor": 0.6, "of": "target" }, "consumed": false },
 					"target": { "item": "monster-parts", "consumed": true },
 					"skills": [
-						{ "skillId": 159 , "factor": 2.5, "of": "target" }
+						{ "skillId": 159, "factor": 2.5, "of": "target" }
 					]
 				},
 				{
 					"source": { "item": "comminutor", "minQl": { "factor": 0.6, "of": "target" }, "consumed": false },
 					"target": { "item": "ivory-parts", "consumed": true },
 					"skills": [
-						{ "skillId": 159 , "factor": 2.5, "of": "target" }
+						{ "skillId": 159, "factor": 2.5, "of": "target" }
 					]
 				},
 				{
 					"source": { "item": "comminutor", "minQl": { "factor": 0.6, "of": "target" }, "consumed": false },
 					"target": { "item": "pelted-parts", "consumed": true },
 					"skills": [
-						{ "skillId": 159 , "factor": 2.5, "of": "target" }
+						{ "skillId": 159, "factor": 2.5, "of": "target" }
 					]
 				},
 				{
 					"source": { "item": "comminutor", "minQl": { "factor": 0.6, "of": "target" }, "consumed": false },
 					"target": { "item": "pelted-ivory-parts", "consumed": true },
 					"skills": [
-						{ "skillId": 159 , "factor": 2.5, "of": "target" }
+						{ "skillId": 159, "factor": 2.5, "of": "target" }
 					]
 				}
 			]

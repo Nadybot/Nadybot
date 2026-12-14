@@ -1,0 +1,557 @@
+# Recipe display
+
+How the bot shows a recipe: the rules `!recipe` follows when it renders recipes. The data
+the rules work on is described in [RecipeFormat.md](RecipeFormat.md).
+
+The document goes from the coarse to the fine: the window, then the blocks in it, then
+the formats the content of the blocks is written in.
+
+## How to read this
+
+- Every rule is one fact with an ID of its own (`B2.3`), so a test can check exactly one
+  rule and name it (`b2Dot3AStepWithAlternativesGetsOneLine`).
+- **MUST** and **MUST NOT** mark what the output has to do. Text without them explains.
+- A format has a name in capitals and an ID: INGREDIENT (F6). A rule that says "in the
+  format INGREDIENT" means: the content MUST follow every rule of F6.
+- A rule only refers to formats further down, never back up.
+- Rules are stated for the AoXML document a command builds, not for what an exporter
+  makes of it. Examples are AoXML snippets; `…` stands for content that other rules
+  describe.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| recipe | A recipe file with `steps`, see RecipeFormat.md |
+| meta recipe | A recipe file without `steps` that lists other recipes |
+| step, way | As in RecipeFormat.md: a step has one or more ways that make the same results |
+| use | The source or the target of a way: an item of the recipe, with the QL limits it may have |
+| side | Source or target |
+| given QL | The QL of the result the user asked for: `!recipe 1484 255` |
+| known QL | With a given QL, the QL an item or a side needs, computed back from the result (see RecipeFormat.md, "In the bot"); with or without a given QL, the `ql` of an item with a fixed QL |
+| final result | An item that is a result of a step and no use of a later step |
+| QL range | The QLs an item may have in the recipe: its `ql`, or `minQl` to `maxQl` |
+| id-pair | One row of the item database: a lowId, a highId and the QL range between them |
+| family | The id-pairs that are the same item in different QL ranges, see `ItemFamily`; a family is a group of `item_groups` and may have a name in `item_group_names` |
+| top QL | The highest QL an item exists in, over its whole family |
+
+## 1 Window
+
+- **W1** Without a given QL, the title of the window MUST be `Recipe for {name}`, with
+  `{name}` the `name` of the recipe.
+- **W2** With a given QL, the title MUST be `Recipe for {name} (QL {ql})`.
+- **W3** The window MUST hold these blocks in this order:
+  1. the Header (B1),
+  2. the Ingredients (B2),
+  3. You also need (B3), if and only if the recipe needs an object or an NPC,
+  4. one Step (B4) per step of the recipe, in the order of the recipe,
+  5. the Notes (B5), if and only if the recipe has `notes`.
+- **W4** A `<pagebreak/>` MUST come right before every Step and right before the Notes,
+  and nowhere else.
+- **W5** If the given QL is outside the QL range of a final result, there MUST NOT be a
+  window. The reply MUST be the final result linked (F21) in the lowest QL of its range,
+  followed by ` only exists in QL {range}.`, with `{range}` `{ql}` for a fixed QL, else
+  `{min}-{max}`.
+
+```xml
+<p><item id="116804" ql="179">Nano Crystal (A Maker's Touch)</item> only exists in QL 179.</p>
+```
+
+```xml
+<window title="Recipe for Rebellion Rifle (QL 255)">
+	<dl>…</dl>
+	<section title="Ingredients">…</section>
+	<section title="You also need">…</section>
+	<pagebreak/>
+	<section title="Step 1">…</section>
+	<pagebreak/>
+	<section title="Step 2">…</section>
+	<pagebreak/>
+	<section title="Notes">…</section>
+</window>
+```
+
+## 2 Blocks
+
+### B1 – Header
+
+- **B1.1** The Header MUST be a `<dl>`.
+- **B1.2** Its first field MUST be `Recipe Id` with the ID of the recipe.
+- **B1.3** Its second field MUST be `Author` with the `author` of the recipe, or
+  `Unknown` if it has none.
+- **B1.4** If the recipe is part of a meta recipe, its third field MUST be `Part of`
+  with a `<cmd>` to `recipe {id}` of the meta recipe, labelled with its name.
+- **B1.5** If the recipe is part of no meta recipe, there MUST NOT be a `Part of` field.
+
+```xml
+<dl>
+	<dt>Recipe Id</dt><dd>1484</dd>
+	<dt>Author</dt><dd>Nadyita</dd>
+	<dt>Part of</dt><dd><cmd label="Rifles">recipe 62</cmd></dd>
+</dl>
+```
+
+### B2 – Ingredients
+
+- **B2.1** The Ingredients MUST be a `<section title="Ingredients">` holding one `<ul>`.
+- **B2.2** The list MUST start with one `<li>` per item every way needs, in the format
+  INGREDIENT (F6), in the order the items are first used.
+- **B2.3** After them, if the recipe has at least one step with more than 1 way, the list MUST have one `<li>` per step whose ways need different
+  items, in the format ALTERNATIVES (F5), in the order of the steps.
+
+```xml
+<section title="Ingredients">
+	<ul>
+		<li>…</li>                  <!-- INGREDIENT -->
+		<li>…</li>                  <!-- INGREDIENT -->
+		<li>…</li>                  <!-- ALTERNATIVES -->
+	</ul>
+</section>
+```
+
+### B3 – You also need
+
+- **B3.1** You also need MUST be a `<section title="You also need">` holding one `<ul>`.
+- **B3.2** The list MUST have one `<li>` per object or NPC every way needs, in the
+  format WORLD-ITEM (F7).
+
+### B4 – Step
+
+- **B4.1** The nth Step MUST be a `<section title="Step {n}">`, counting from 1.
+- **B4.2** A step done more than once MUST start with a paragraph in the format REPEAT
+  (F2).
+- **B4.3** With a given QL, the warnings of the step MUST follow, each a paragraph in the
+  format WARNING (F3).
+- **B4.4** Then MUST come the ways of the step, each in the format WAY (F1), in the
+  order of the recipe.
+- **B4.5** Between two ways there MUST be a paragraph `<strong>OR</strong>`.
+- **B4.6** If the step has `notes`, they MUST come last, as the AoXML they are.
+
+```xml
+<section title="Step 2">
+	<p>…</p>                        <!-- REPEAT -->
+	<p>…</p>                        <!-- WARNING -->
+	<p>…</p>                        <!-- WAY -->
+	<p><strong>OR</strong></p>
+	<p>…</p>                        <!-- WAY -->
+	<p>Notes of the step</p>
+</section>
+```
+
+### B5 – Notes
+
+- **B5.1** The Notes MUST be a `<section title="Notes">` holding the `notes` of the
+  recipe, as the AoXML they are.
+
+## 3 Formats
+
+### Block formats
+
+#### F1 – WAY
+
+- **F1.1** A WAY MUST start with one paragraph whose lines are separated by `<br/>`.
+- **F1.2** Its first line MUST be in the format COMBINE (F4).
+- **F1.3** For each side whose limits stay relative (F16.6), a line in the format
+  LIMIT-LINE (F8) MUST follow: the source first, then the target.
+- **F1.4** Then MUST follow the skills of the way in the format SKILLS (F9), if F9 gives
+  any.
+- **F1.5** If the way has `notes`, they MUST come last, as the AoXML they are.
+
+```xml
+<p>
+	…<br/>                          <!-- COMBINE -->
+	…<br/>                          <!-- LIMIT-LINE -->
+	Skills:                         <!-- SKILLS -->
+</p>
+<indent><dl>…</dl></indent>         <!-- SKILLS -->
+<p>Notes of the way</p>
+```
+
+#### F2 – REPEAT
+
+- **F2.1** A REPEAT MUST be
+  `Do this <strong>{n} times</strong>, each time with a new source on the same target:`
+  if the source changes on every repeat.
+- **F2.2** It MUST be
+  `Do this <strong>{n} times</strong>, each time with the same source on a new target:`
+  if the target changes on every repeat.
+
+#### F3 – WARNING
+
+- **F3.1** A WARNING MUST be a `<warning>`.
+- **F3.2** The first warning of a step MUST be
+  `Cannot compute the required QLs of this step due to missing dependencies.` if a QL of
+  the step cannot be computed.
+- **F3.3** Then MUST follow one warning per item the step needs in a QL the item does not
+  exist in: the item linked (F21) in the lowest QL of its QL range, without a QL after it,
+  then ` is needed in QL {ql}, but only exists in QL {lowest}-{highest}.`
+
+```xml
+<warning><item …/> is needed in QL 260, but only exists in QL 1-200.</warning>
+```
+
+### Line formats
+
+#### F4 – COMBINE
+
+- **F4.1** The COMBINE of a way with a target MUST be the source in the format USE
+  (F10), `<strong> + </strong>`, the target in the format USE (F10),
+  `<strong> = </strong>`, then the results.
+- **F4.2** The COMBINE of a way without a target MUST be `Use (right-click) `, the
+  source in the format USE (F10), `<strong> = </strong>`, then the results.
+- **F4.3** Each result MUST be in the format RESULT (F11), and several results MUST be
+  joined with `<strong> + </strong>`.
+- **F4.4** A result that is a NODROP item, in a way whose source and target (if any) are
+  both not NODROP, MUST be followed by ` <red>NODROP</red>`.
+- **F4.5** A result that is not a NODROP item, in a way whose target is NODROP, MUST be
+  followed by ` <green>YESDROP</green>`.
+- **F4.6** The NODROP flag of an item MUST be the one of the id-pair it is linked with
+  (F21); a result that is a text MUST NOT be followed by either.
+
+```xml
+<item …/> @ QL 125+<strong> + </strong><item …/><strong> = </strong><item …/>
+Use (right-click) <item …/><strong> = </strong><item …/>
+<item …/><strong> + </strong><item …/><strong> = </strong><item …/> <red>NODROP</red>
+<item …/><strong> + </strong><item …/><strong> = </strong><item …/> @ QL 200 <green>YESDROP</green>
+```
+
+#### F5 – ALTERNATIVES
+
+- **F5.1** ALTERNATIVES MUST hold one entry per way of the step that needs items the
+  other ways do not: these items, each in the format INGREDIENT (F6), joined with
+  ` and `.
+- **F5.2** The entries MUST be joined with `<br/><strong>OR</strong> `.
+
+`OR` in capitals is the choice between ways, here and between the ways of a step (B4.5);
+a plain `or` only joins sources (F18).
+
+```xml
+1× <item …>Notum Fragment</item> @ QL 1+ - drops from …<br/><strong>OR</strong> 1× <item …>Notum Chip</item> @ QL 1-100 - made with [<cmd label="recipe 104">recipe 104</cmd>]
+```
+
+#### F6 – INGREDIENT
+
+- **F6.1** An INGREDIENT of an item MUST start with `{amount}× `.
+- **F6.2** Then MUST follow the item:
+  - with a given QL in the format ITEM-AT-QL (F14), with its known QL,
+  - with the check on and the QL left open in the format UNKNOWN-QL (F15),
+  - else in the format OVERVIEW-ITEM (F12).
+- **F6.3** If every use of the item has limits that are all numbers (F16), and all of
+  them read the same, OVERVIEW-ITEM MUST show these limits instead of the QL range of
+  the item (F12.2).
+- **F6.4** An item that is not used up MUST then be followed by ` (not used up)`.
+- **F6.5** If the item has sources, they MUST then follow after ` - `, in the format
+  SOURCES (F18).
+- **F6.6** The INGREDIENT of an object MUST be in the format OBJECT (F19), the one of an
+  NPC in the format NPC (F20), without anything else.
+
+```xml
+1× <item …>Screwdriver</item> @ QL 10 (not used up) - sold in Basic Tradeskill Store @ QL 1-200, or made with [<cmd label="recipe 12">recipe 12</cmd>]
+1× <item …>Notum Chip</item> @ QL 1-100 - made with [<cmd label="recipe 104">recipe 104</cmd>] or [<cmd label="recipe 119">recipe 119</cmd>]
+```
+
+#### F7 – WORLD-ITEM
+
+- **F7.1** A WORLD-ITEM MUST be a paragraph with the object in the format OBJECT (F19)
+  or the NPC in the format NPC (F20).
+- **F7.2** If the object or NPC has `notes`, they MUST follow, as the AoXML they are.
+
+```xml
+<p><strong>Control Tower</strong> @ QL 1-300</p><p>Notes of the tower</p>
+```
+
+#### F8 – LIMIT-LINE
+
+- **F8.1** A LIMIT-LINE MUST be `<i>{side}: QL {limits}</i>`, with `{limits}` in the
+  format LIMITS (F16).
+- **F8.2** `{side}` MUST be `Source` or `Target`, or `Used item` in a way without a
+  target.
+
+```xml
+<i>Source: QL at least 80% of the QL of the target</i>
+<i>Target: QL at least the QL of the source</i>
+```
+
+#### F9 – SKILLS
+
+The skills of a way are one line in the paragraph of the WAY, unless there are several:
+then the line only says `Skills:` and a `<dl>` follows the paragraph.
+
+- **F9.1** A way whose recipe lists no skills (no `skills`) MUST NOT have SKILLS, unless
+  the check is on (F9.2).
+- **F9.2** With the check on (`always_check_recipes`), a way without `skills` MUST have
+  the line `Skills: <red>???</red>`.
+- **F9.3** A way that needs no skills (`skills: []`) MUST have the line `Skills: none`.
+- **F9.4** A way that needs one skill MUST have the line `Skill: `, the name of the skill
+  (F17), a space and its value (F17), in `<strong>` unless it is `<red>???</red>`.
+- **F9.5** A way that needs several skills MUST have the line `Skills:`, and after the
+  paragraph an `<indent>` holding a `<dl>` with one field per skill in the order of the
+  recipe: the name (F17) as `<dt>`, the value (F17) as `<dd>`.
+
+```xml
+<p>…<br/>Skills: none</p>
+<p>…<br/>Skills: <red>???</red></p>
+<p>…<br/>Skill: Agility <strong>375</strong></p>
+<p>…<br/>Skill: Agility <red>???</red></p>
+<p>…<br/>Skills:</p>
+<indent><dl>
+	<dt>Weapon Smithing</dt><dd>1530</dd>
+	<dt>Electrical Engineering</dt><dd>4 × the QL of the target</dd>
+</dl></indent>
+```
+
+### Inline formats
+
+#### F10 – USE
+
+- **F10.1** With the check on and the QL of the use left open, a USE MUST be in the
+  format UNKNOWN-QL (F15).
+- **F10.2** If the limits of the use are all numbers, the item MUST be linked (F21) in
+  its known QL if there is one, else in the lowest QL of the limits, or the highest if
+  there is no lowest, and be followed by ` @ QL {limits}` in the format LIMITS (F16).
+  The item MUST NOT have a QL of its own after it then.
+- **F10.3** Else, with a given QL, it MUST be in the format ITEM-AT-QL (F14).
+- **F10.4** Else, if its limits stay relative (F16.6), the item MUST be linked (F21) in
+  the lowest QL of its QL range, without a QL after it: the WAY shows its limits in a
+  LIMIT-LINE (F8).
+- **F10.5** Else, without limits, it MUST be in the format ITEM (F13).
+
+```xml
+<item id="235300" ql="125">Crystal Filled by the Source</item> @ QL 125+
+<item id="119172/119173" ql="20">Notum Chip</item> @ QL 20-50
+```
+
+#### F11 – RESULT
+
+- **F11.1** A result that is an item MUST be in the format ITEM-AT-QL (F14) with a given
+  QL, in the format OVERVIEW-ITEM (F12) if it is a final result, else in the format ITEM
+  (F13).
+- **F11.2** A result that is a text MUST be that text, as inline AoXML, followed by
+  ` @ QL {ql}` if its QL is the one of a side whose QL is known.
+
+#### F12 – OVERVIEW-ITEM
+
+An item with all the QLs it may have: among the ingredients and as a final result.
+
+- **F12.1** If the QL range of the item lies within one id-pair, it MUST be linked (F21)
+  in the lowest QL of the range, followed by its QL range (F12.2). Where shared limits
+  replace the QL range (F6.3), that is their lowest QL: the lowest QL that is valid.
+- **F12.2** The QL range MUST be ` @ QL {min}-{max}`, or ` @ QL {min}+` if `{max}` is the
+  top QL of the item. An item with a fixed `ql` MUST NOT be followed by a QL.
+- **F12.3** If the QL range spans more than one id-pair of the family, it MUST be the
+  name of the family as plain text, its QL range (F12.2), then one link per QL to link.
+- **F12.4** The name of the family MUST be its group name (`item_group_names`), or the
+  name of the id-pair of the item's `lowId` if the family has no group name.
+- **F12.5** The QLs to link MUST be the lowest and the highest QL of each id-pair, cut to
+  the QL range of the item, in ascending order, without doubles.
+- **F12.6** Each of these links MUST be ` [`, the item linked (F21) in that QL with the
+  QL as its text, and `]`.
+
+```xml
+<item id="150922" ql="10">Screwdriver</item>
+<item id="119172/119173" ql="1">Notum Chip</item> @ QL 1-100
+Sancrosanct Rifle @ QL 100+ [<item id="214286" ql="100">100</item>] [<item id="214286/214287" ql="199">199</item>] […]
+```
+
+#### F13 – ITEM
+
+An item inside a step, without a given QL.
+
+- **F13.1** An ITEM MUST be linked (F21) in the lowest QL of its QL range.
+- **F13.2** It MUST be followed by ` @ QL {min}-{max}`, or ` @ QL {min}+` if `{max}` is
+  the top QL of the item. An item with a fixed `ql` MUST NOT be followed by a QL.
+
+```xml
+<item id="214286" ql="100">Sancrosanct Rifle</item> @ QL 100+
+```
+
+#### F14 – ITEM-AT-QL
+
+An item in the QL it is needed in, with a given QL.
+
+- **F14.1** An ITEM-AT-QL MUST be linked (F21) in its known QL, cut to its QL range.
+- **F14.2** It MUST be followed by ` @ QL {ql}`, or ` @ QL {ql}+` if the QL is only the
+  lowest that is enough.
+- **F14.3** An item whose QL range lies within one id-pair whose `lowId` and `highId`
+  are the same MUST NOT be followed by a QL.
+
+```xml
+<item id="214289/214290" ql="255">Rebellion Rifle</item> @ QL 255
+<item id="152027/152028" ql="204">Grey Glyph of Shere</item> @ QL 204+
+```
+
+#### F15 – UNKNOWN-QL
+
+- **F15.1** An item whose QL the recipe leaves open MUST be linked (F21) in the highest
+  QL of its QL range, followed by ` @ QL <red>???</red>`.
+
+#### F16 – LIMITS
+
+- **F16.1** A relative limit MUST be computed if the QL of the side it refers to is known:
+  a lowest QL rounded up, a highest QL rounded down.
+- **F16.2** A highest QL that is at least the top QL of the item MUST be left out.
+- **F16.3** LIMITS MUST be `{min}-{max}` if both are numbers, and `{min}+` if the lowest
+  QL is a number and the highest is not.
+- **F16.4** A relative lowest QL MUST be `at least {rule}`, a highest QL that is no part
+  of `{min}-{max}` MUST be `up to {max}` or `up to {rule}`, the two joined with `, `.
+- **F16.5** A rule MUST be `{percent}% of the QL of the {source|target}`, with
+  `{percent}` the factor × 100 without trailing zeros, and `the QL of the {source|target}`
+  if the factor is 1.
+- **F16.6** Limits with a rule that is not computed stay relative.
+
+```
+125+   20-50   up to 50   20+, up to 80% of the QL of the target   at least 80% of the QL of the target   at least the QL of the source
+```
+
+#### F17 – SKILL
+
+The name and the value of a skill. SKILLS (F9) puts them on a line or into a `<dl>`, and
+emphasises the value there.
+
+- **F17.1** The name of a skill MUST be its full name (`Skill::fullName()`) as plain
+  text, without a link.
+- **F17.2** A fixed value MUST be the number.
+- **F17.3** A value relative to a known QL MUST be computed, rounded up.
+- **F17.4** A value relative to a QL that is not known MUST be
+  `{factor} × the QL of the {source|target}`, and `{factor} × the QL of the used item`
+  in a way without a target; without `{factor} × ` if the factor is 1.
+- **F17.5** A skill without a value MUST have the value `<red>???</red>`.
+
+#### F18 – SOURCES
+
+- **F18.1** The sources of an item MUST be its entries in `item_sources.json`, in their
+  order, then one source of the type recipe for every other recipe making the item.
+- **F18.2** Sources of the same type MUST form one group, the groups in the order their
+  type first appears. Sources of the type other MUST each be a group of their own.
+- **F18.3** A group MUST start with the intro of its type, once:
+
+  | Type | Intro | Source |
+  |---|---|---|
+  | shop | `sold in ` | `{name}` as PLACE-NAME (F24) |
+  | drop | `drops from ` | `{name}` as PLACE-NAME (F24) |
+  | dungeon | `found in ` | `{name}` as PLACE-NAME (F24) |
+  | quest | `obtained from ` | `{name} quest` |
+  | recipe | `made with ` | `[<cmd label="recipe {id}">recipe {id}</cmd>]` |
+  | other | none | its text, as inline AoXML |
+
+- **F18.4** The sources of a group MUST follow its intro, joined with `, ` and the last
+  with ` or `.
+- **F18.5** The groups MUST be joined with `, ` and the last with `, or `.
+- **F18.6** A source with a location MUST be followed by it in the format LOCATION (F22).
+- **F18.7** A source with a QL range MUST then be followed by it in the format RANGE
+  (F23). It is the range of the source, not of the item.
+- **F18.8** A source with `notes` MUST then be followed by them in parentheses.
+
+```xml
+sold in Basic Tradeskill Store @ QL 1-200
+drops from The Iron Golem in Nascence Wilds or The Pest, or found in Inner Sanctum
+drops from <waypoint pf="1833" x="113" y="179">Augmented Cyborg Hellfury</waypoint> in Cyborg Barracks
+drops from A, B or C, sold in Omni Store, or made with [<cmd label="recipe 7">recipe 7</cmd>]
+obtained from Guarding the Source quest or The Last Stand quest
+```
+
+#### F19 – OBJECT
+
+- **F19.1** An OBJECT MUST be its name as PLACE-NAME (F24), in `<strong>` unless it is
+  a waypoint.
+- **F19.2** An object with a QL range MUST then be followed by it in the format RANGE
+  (F23), with the unit `QL`.
+- **F19.3** An object with a location MUST then be followed by it in the format LOCATION
+  (F22).
+
+```xml
+<strong>Control Tower</strong> @ QL 1-300
+<waypoint pf="4005" x="1328" y="583">Chimera Monitor</waypoint> in Inferno Burning Marshes
+```
+
+#### F20 – NPC
+
+- **F20.1** An NPC MUST be its name as PLACE-NAME (F24), in `<strong>` unless it is
+  a waypoint.
+- **F20.2** An NPC with a level range MUST then be followed by it in the format RANGE
+  (F23), with the unit `level`.
+- **F20.3** An NPC with a location MUST then be followed by it in the format LOCATION
+  (F22).
+
+```xml
+<strong>Defender of the Three</strong> @ level 50+ in Temple of the Three Winds
+```
+
+#### F21 – Item link
+
+- **F21.1** An item linked in a QL MUST be an `<item>` with the IDs of the id-pair of
+  its family that QL falls in, and that QL.
+- **F21.2** The text of the link MUST be the name of that id-pair, unless the rule
+  linking it gives another text.
+- **F21.3** An item whose id-pair is not in the item database MUST instead be
+  `Item {lowId} <error>(Item not in game!)</error>`, without a link, in every format.
+
+```xml
+<item id="152027/152028" ql="100">Grey Glyph of Shere</item>
+Item 100001 <error>(Item not in game!)</error>
+```
+
+#### F22 – LOCATION
+
+- **F22.1** A LOCATION MUST be ` in {place}`: the long name of the playfield, or the text
+  of the location.
+- **F22.2** A LOCATION MUST NOT show coordinates: they are in the waypoint of the name
+  (F24).
+
+#### F23 – RANGE
+
+- **F23.1** A RANGE MUST be ` @ {unit} {min}-{max}`, ` @ {unit} {min}+` with only a
+  lowest value, or ` @ {unit} up to {max}` with only a highest one.
+
+#### F24 – PLACE-NAME
+
+The name of something that has a place in the world: a shop, a mob, a dungeon, an object or
+an NPC.
+
+- **F24.1** A name whose location is complete, a playfield with `x` and `y`, MUST be a
+  `<waypoint>` with `pf`, `x` and `y` of the location and the name as its text.
+- **F24.2** A name without a location, with a location as text, or with a playfield
+  without coordinates MUST be plain text, without a link.
+
+```xml
+<waypoint pf="1833" x="113" y="179">Augmented Cyborg Hellfury</waypoint>
+Basic Tradeskill Store
+```
+
+## 4 Meta recipes
+
+- **M1** The title of the window of a meta recipe MUST be its `name`, without
+  `Recipe for`.
+- **M2** The window MUST hold the Header (B1), then the section "Choose a recipe"
+  (M3), then the section "Notes" (B5) if the meta recipe has `notes`, without page
+  breaks.
+- **M3** The section `<section title="Choose a recipe">` MUST be there if the meta
+  recipe has parts, or if it has no `items`.
+- **M4** It MUST hold a `<ul>` with one `<li>` per part: a `<cmd>` to `recipe {id}`
+  labelled with the name of the part.
+- **M5** A part that is a meta recipe itself MUST be followed by ` (several recipes)`.
+- **M6** A part that leaves something open MUST be followed by
+  ` (<red>incomplete</red>)`.
+- **M7** Without parts, the section MUST hold the paragraph
+  `There are no recipes for this yet.` instead of the list.
+
+```xml
+<window title="Pocket Bosses">
+	<dl>…</dl>
+	<section title="Choose a recipe">
+		<ul>
+			<li><cmd label="Crystal Filled by the Source">recipe 1672</cmd></li>
+			<li><cmd label="Pocket Boss A">recipe 1511</cmd> (several recipes)</li>
+			<li><cmd label="Pocket Boss B">recipe 1512</cmd> (<red>incomplete</red>)</li>
+		</ul>
+	</section>
+	<section title="Notes">…</section>
+</window>
+```
+
+## Open questions
+
+**O8 – User settings** (TODO.md): icons, steps below each other, skills under
+"Ingredients". Part of these rules, or later? Also to try: the NODROP change (F4.4, F4.5)
+as a line of its own after COMBINE, `The result becomes <red>NODROP</red>.`
+

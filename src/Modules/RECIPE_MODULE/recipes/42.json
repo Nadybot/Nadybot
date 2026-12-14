@@ -13,7 +13,7 @@
 			"result": { "item": "inactive", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": { "item": "acid", "consumed": true, "minQl": { "factor": 0.6, "of": "target"} },
+					"source": { "item": "acid", "consumed": true, "minQl": { "factor": 0.6, "of": "target" } },
 					"target": { "item": "eye", "consumed": true },
 					"skills": [
 						{ "skillId": 163, "factor": 4.5, "of": "target" }

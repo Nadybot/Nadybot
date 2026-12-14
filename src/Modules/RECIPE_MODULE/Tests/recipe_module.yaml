@@ -81,7 +81,7 @@ groups:
         expect:
           - Recipe for Sauna
           - found in Vortexx
-          - "Hacker Tool</a> \\(not used up\\): sold in every shop"
+          - "Hacker Tool</a> \\(not used up\\) - sold in RK Store"
           - Use \(right-click\)
           - Unaligned Building Structure
       - command: recipe 1386
@@ -89,7 +89,7 @@ groups:
         expect:
           - Recipe for Neutral Guard House
           - Superior Building Structure
-          - Uncle Bazzit's Shop in Newland Desert
+          - Uncle Bazzit's Shop</a> in Newland Desert
           - recipe 1388
       - command: recipe sacrosanct xum mallet
         name: Every Inamorata and Sacrosanct weapon leads to the glyph recipe
@@ -109,7 +109,7 @@ groups:
         unexpected: Strong Lead Viralbots
       - command: recipe 1331
         name: An ingredient that another recipe makes points to that recipe
-        expect: "\\[<a href='chatcmd:///tell [^']+ !recipe 1041'>recipe</a>\\]"
+        expect: "made with \\[<a href='chatcmd:///tell [^']+ !recipe 1041'>recipe 1041</a>\\]"
       - command: recipe 1062 120
         name: For a QL of the result, the QLs and skills are computed
         expect:
@@ -120,9 +120,9 @@ groups:
         name: A construction kit goes through every step of its kit
         expect:
           - Recipe for Ill-Treated Grenade-Thrower \(QL 20\)
-          - Grenades Construction Kit.*\(QL 20\)
+          - Grenades Construction Kit.* @ QL 20
           - Grenade Construction Kit \(Step 8\)
-          - Poison Chemical Combination Chamber.*\(QL 18\+\)
+          - Poison Chemical Combination Chamber.* @ QL 18\+
           - Chemistry.*80
         unexpected:
           - Cannot compute
@@ -131,26 +131,26 @@ groups:
         name: A random implant at the end of a recipe takes the QL one asks for
         expect:
           - Recipe for Half Digested Human Head \(QL 250\)
-          - Bio-Comminutor.*\(QL 163\+\)
+          - Bio-Comminutor.* @ QL 163\+
           - Biological Metamorphosis.*1750
           - Sanctified and Cleaned Human Head
-          - a random Brain, Eye or Ear implant \(QL 250\)
+          - a random Brain, Eye or Ear implant @ QL 250
         unexpected:
           - Cannot compute
           - Item not in game
       - command: recipe 1450 301
         name: A random implant only exists in the QLs of the item it comes from
-        expect: Half Digested Human Head exists in QL .*1.*-.*300.*, not in QL .*301
+        expect: Sanctified and Cleaned Human Head</a> only exists in QL 1-300\.
       - command: recipe 1452 400
         name: A too high QL of a body part needs a Bio-Comminutor that does not exist
-        expect: is needed in QL 260, but only exists in QL 1-200
+        expect: Bio-Comminutor</a> is needed in QL 260, but only exists in QL 1-200
       - command: recipe <a href='itemref://223569/223569/250'>Half Digested Human Head</a>
         name: A body part finds its recipe
         expect: Half Digested Human Head
       - command: recipe 1479
         name: An item spanning its family links each part
         expect:
-          - Outrider Microblaster \(QL 100\+\)
+          - Outrider/Lookout Microblaster @ QL 100\+
           - itemref://214189/214190/299
           - itemref://214191/214191/300
       - command: recipe 1479 300
@@ -169,26 +169,26 @@ groups:
       - command: recipe 1484
         name: Inside a step a family item links its lowest QL, the final result all its parts
         expect:
-          - Sancrosanct Rifle</a> \(QL 100\+\)<highlight> = <end>
-          - Rebellion Rifle \(QL 100\+\) \[
-          - 1× <a href='itemref://218367/218368/300'>Grey Glyph of Shere</a> \(QL 100\+\)
-          - itemref://218367/218368/100'>Grey Glyph of Shere</a> \(QL 100\+\)<highlight> \+ <end>
-          - 1× <a [^>]*>Turn Spirit of Retrogression</a> \(QL 100\+\)
-        unexpected: \(QL 100-300\)
+          - Sancrosanct Rifle</a> @ QL 100\+<highlight> = <end>
+          - Rebellion/Revolution Rifle @ QL 100\+ \[
+          - 1× <a href='itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+
+          - itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+<highlight> \+ <end>
+          - 1× <a [^>]*>Turn Spirit of Retrogression</a> @ QL 100\+
+        unexpected: QL 100-300
       - command: recipe 1484 255
         name: Ingredients and steps show the same QL limits for one QL of the result
         expect:
-          - 1× <a href='itemref://218367/218368/300'>Grey Glyph of Shere</a> \(QL 100\+\)
-          - itemref://218367/218368/100'>Grey Glyph of Shere</a> \(QL 100\+\)<highlight> \+ <end>
-          - Turn Spirit of Retrogression</a> \(QL 204\+\)
-        unexpected: \(QL 100-300\)
+          - 1× <a href='itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+
+          - itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+<highlight> \+ <end>
+          - Turn Spirit of Retrogression</a> @ QL 204\+
+        unexpected: QL 100-300
       - command: recipe 1546
         name: A use with a lowest QL links that QL instead of the range of its family
         expect:
-          - itemref://214941/229945/125'>Provoked Bond of Novictum</a> \(QL 125\+\)<highlight> = <end>
-          - itemref://229603/229604/125'>Crystal Filled by the Source</a> \(QL 125\+\)<highlight> \+ <end>
-          - Disturbed Sequence of Novictum \(QL 125\+\) \[
-        unexpected: \(QL 125-300\)
+          - itemref://214941/229945/125'>Provoked Bond of Novictum</a> @ QL 125\+<highlight> = <end>
+          - itemref://229603/229604/125'>Crystal Filled by the Source</a> @ QL 125\+<highlight> \+ <end>
+          - Novictum @ QL 125\+ \[
+        unexpected: QL 125-300
       - command: recipe 1672
         name: A combine on an object, with an item source that links nanos
         expect:
@@ -246,7 +246,7 @@ groups:
         name: The check flags unknown QLs and skill values
         expect:
           - Recipe for Metallic Mantis Helmet
-          - \(QL \?\?\?\)
+          - '@ QL <red>\?\?\?'
           - \?\?\?
       - command: recipe 1450
         name: A complete recipe has nothing to flag
@@ -293,8 +293,8 @@ groups:
       - command: recipe 946 200
         name: The QLs go back through every step
         expect:
-          - Mass Relocating Robot \(Shape Hard Armor\).*\(QL 40\+\)
-          - Sheet of Curved Carbonum Plating.*\(QL 200\)
+          - Mass Relocating Robot \(Shape Hard Armor\).* @ QL 40\+
+          - Sheet of Curved Carbonum Plating.* @ QL 200
           - Mechanical Engineering.*900
         unexpected: Cannot compute
       - command: recipe 1005 120
@@ -302,7 +302,7 @@ groups:
         expect: '<u>/!\\</u> Cannot compute the required QLs of this step due to missing dependencies.'
       - command: recipe 1062 250
         name: A QL the result does not exist in is refused
-        expect: Omni Carbonum Breastplate exists in QL .*1.*-.*200.*, not in QL .*250
+        expect: Omni Carbonum Breastplate</a> only exists in QL 1-200\.
       - command: recipe 798
         name: A part names the meta recipe it belongs to
         expect:

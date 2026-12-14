@@ -3,15 +3,15 @@
 namespace Nadybot\Modules\RECIPE_MODULE;
 
 use AO\Markup\{Build as B, Content, Document, InlineContent};
-use AO\Markup\Builder\{SectionBuilder, WindowBuilder};
+use AO\Markup\Builder\{LiBuilder, SectionBuilder, WindowBuilder};
 use Closure;
 use Nadybot\Core\Markup\Widgets\Warning;
+use Nadybot\Core\Types\ItemFlag;
 use Nadybot\Modules\ITEMS_MODULE\AODBEntry;
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	ItemFamily,
 	ItemRef,
 	ItemSource,
-	ItemSources,
 	Location,
 	MetaRecipeDefinition,
 	NeededItem,
@@ -25,84 +25,71 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
 	Side,
 	SkillRequirement,
 	SourceType,
+	Step,
 	StepResult,
 	Way,
 	WorldObjectRef,
 };
 
 /**
- * A plain window for a recipe in the JSON format: what one needs, then the steps
+ * Shows a recipe in the JSON format as the rules of docs/RecipeDisplay.md say
  *
- * This is the interim output until the rendering gets its own design.
+ * The rule IDs in the comments (W1, B2.3, F12.4) point to that document. Every
+ * format of it is one method here.
  */
 final class RecipeRenderer {
+	/** The recipe being rendered, set by render() on a copy of the renderer */
+	private RecipeDefinition $recipe;
+
+	/** The ID of the recipe being rendered */
+	private int $id = 0;
+
+	/** The QLs for the given QL, null without a given QL */
+	private ?ResolvedQls $given = null;
+
+	/** The known QLs: those of the given QL, or without one the fixed QLs of the items */
+	private ResolvedQls $known;
+
+	/** What the recipe leaves open, null unless the check is on */
+	private ?RecipeCompleteness $open = null;
+
 	/**
-	 * @param Closure(int, int):?AODBEntry    $findItem    Looks up an item by its low and high ID
-	 * @param Closure(string):Document        $parseNotes  Parses AoXML notes
-	 * @param ?Closure(int):?ItemSources      $findSources Where to get the item with this low ID
-	 * @param ?Closure(string):?InlineContent $parseInline Parses AoXML that stays on one line
-	 * @param ?Closure(int):list<int>         $findMakers  IDs of the recipes that make the item with this low ID
-	 * @param bool                            $check       Flag what a recipe leaves open: unknown QLs, skills and skill values
-	 * @param ?Closure(int):list<AODBEntry>   $findFamily  All items of the family of the item with this low ID
+	 * @param Closure(string):Document       $parseNotes  Parses AoXML notes
+	 * @param Closure(string):?InlineContent $parseInline Parses AoXML that stays on one line
+	 * @param bool                           $check       Flag what a recipe leaves open: unknown QLs, skills and skill values
 	 */
 	public function __construct(
-		private Closure $findItem,
+		private RecipeLookup $lookup,
 		private Closure $parseNotes,
-		private ?Closure $findSources=null,
-		private ?Closure $parseInline=null,
-		private ?Closure $findMakers=null,
+		private Closure $parseInline,
 		private bool $check=false,
-		private ?Closure $findFamily=null,
 	) {
 	}
 
-	/** @param ?ResolvedQls $qls The QLs of the items for one QL of the result, see QlResolver */
-	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null): WindowBuilder {
-		$needed = NeededItems::of($recipe);
-		$open = $this->check ? RecipeCompleteness::of($recipe) : null;
-		$title = isset($qls) ? "Recipe for {$recipe->name} (QL {$qls->ql})" : "Recipe for {$recipe->name}";
-		$window = B::window($title)->add(
-			$this->header($id, $recipe->author, $parent),
-			$this->ingredients($id, $recipe, $needed, $qls, $open),
-		);
-		if (count($needed->world)) {
-			$window->add($this->alsoNeeded($needed->world));
-		}
-		foreach ($recipe->steps as $i => $step) {
-			$section = B::section('Step ' . ($i + 1));
-			if ($step->times > 1) {
-				$section->add(B::p(B::text(
-					'Do this ',
-					B::strong("{$step->times} times"),
-					$step->repeats === Side::Source
-						? ', each time with a new source on the same target:'
-						: ', each time with the same source on a new target:',
-				)));
-			}
-			if (isset($qls)) {
-				foreach ($this->qlWarnings($recipe, $step->ways, $qls) as $warning) {
-					$section->add(B::p($warning));
+	/**
+	 * The window of a recipe, or the answer that the given QL does not exist (W5)
+	 *
+	 * @param ?ResolvedQls $qls The QLs of the items for the given QL of the result, see QlResolver
+	 */
+	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null): Content {
+		$r = clone $this;
+		$r->recipe = $recipe;
+		$r->id = $id;
+		$r->given = $qls;
+		$r->known = $qls ?? self::fixedQls($recipe);
+		$r->open = $this->check ? RecipeCompleteness::of($recipe) : null;
+		if (isset($qls)) {
+			foreach ($recipe->resultQlItems() as $ref) {
+				if ($qls->ql < $ref->lowestQl() || $qls->ql > $ref->highestQl()) {
+					return $r->notInRange($ref);
 				}
 			}
-			foreach ($step->ways as $wayIndex => $way) {
-				if ($wayIndex > 0) {
-					$section->add(B::p(B::strong('OR')));
-				}
-				$section->add(...$this->way($recipe, $way, $step->results, $qls, $open));
-			}
-			if (isset($step->notes)) {
-				$section->add(($this->parseNotes)($step->notes));
-			}
-			$window->add(B::pagebreak(), $section);
 		}
-		if (isset($recipe->notes)) {
-			$window->add(B::pagebreak(), B::section('Notes')->add(($this->parseNotes)($recipe->notes)));
-		}
-		return $window;
+		return $r->window($parent)->asDocument();
 	}
 
 	/**
-	 * A meta recipe: its notes and the recipes that are part of it
+	 * A meta recipe: its notes and the recipes that are part of it (M1-M7)
 	 *
 	 * Its items are only there to find it, so they are not shown.
 	 *
@@ -118,7 +105,7 @@ final class RecipeRenderer {
 				isset($incomplete[$part->id]) ? self::incomplete() : null,
 			));
 		}
-		$window = B::window($meta->name)->add($this->header($id, $meta->author, $parent));
+		$window = B::window($meta->name)->add(self::header($id, $meta->author, $parent));
 		if (count($parts) || !count($meta->items)) {
 			$window->add(B::section('Choose a recipe')->add(count($parts) ? $list : B::p('There are no recipes for this yet.')));
 		}
@@ -128,196 +115,124 @@ final class RecipeRenderer {
 		return $window;
 	}
 
-	/** " (incomplete)" after a link to a recipe that leaves something open */
+	/** " (incomplete)" after a link to a recipe that leaves something open (M6) */
 	public static function incomplete(): InlineContent {
 		return B::text(' (', B::red('incomplete'), ')');
 	}
 
-	private function header(int $id, ?string $author, ?Recipe $parent): Content {
+	// ------------------------------------------------------------------
+	// 1 Window and 2 Blocks
+	// ------------------------------------------------------------------
+
+	/** W1-W4 */
+	private function window(?Recipe $parent): WindowBuilder {
+		$needed = NeededItems::of($this->recipe);
+		$title = isset($this->given)
+			? "Recipe for {$this->recipe->name} (QL {$this->given->ql})"
+			: "Recipe for {$this->recipe->name}";
+		$window = B::window($title)->add(
+			self::header($this->id, $this->recipe->author, $parent),
+			$this->ingredients($needed),
+		);
+		if (count($needed->world)) {
+			$window->add($this->alsoNeeded($needed->world));
+		}
+		foreach ($this->recipe->steps as $i => $step) {
+			$window->add(B::pagebreak(), $this->step($i + 1, $step));
+		}
+		if (isset($this->recipe->notes)) {
+			$window->add(B::pagebreak(), B::section('Notes')->add(($this->parseNotes)($this->recipe->notes)));
+		}
+		return $window;
+	}
+
+	/** W5: "{result} only exists in QL {range}." */
+	private function notInRange(ItemRef $ref): Content {
+		$range = isset($ref->ql) ? (string)$ref->ql : "{$ref->lowestQl()}-{$ref->highestQl()}";
+		return B::document(B::p($this->link($ref, $ref->lowestQl()), " only exists in QL {$range}."));
+	}
+
+	/** B1 */
+	private static function header(int $id, ?string $author, ?Recipe $parent): Content {
 		return B::dl()
-			->addField('Recipe Id', B::strong((string)$id))
-			->addField('Author', B::strong($author ?? 'Unknown'))
+			->addField('Recipe Id', (string)$id)
+			->addField('Author', $author ?? 'Unknown')
 			->addField('Part of', isset($parent) ? B::cmd("recipe {$parent->id}", $parent->name) : null);
 	}
 
-	private function ingredients(int $id, RecipeDefinition $recipe, NeededItems $needed, ?ResolvedQls $qls, ?RecipeCompleteness $open): SectionBuilder {
+	/** B2 */
+	private function ingredients(NeededItems $needed): SectionBuilder {
 		$list = B::ul();
 		foreach ($needed->required as $item) {
-			$list->addItem($this->neededItem($id, $recipe, $item, $qls, $open));
+			$list->addItem($this->ingredient($item));
 		}
 		foreach ($needed->alternatives as $alternative) {
-			$ways = array_values(array_filter(
-				array_map(
-					fn (array $items): ?InlineContent => count($items)
-						? B::join(array_map(fn (NeededItem $item): InlineContent => $this->neededItem($id, $recipe, $item, $qls, $open, inAlternative: true), $items), ' and ')
-						: null,
-					$alternative->ways,
-				),
-			));
-			if (count($ways)) {
-				$list->addItem(B::join($ways, B::text(B::br(), B::strong('or'), ' ')));
-			}
+			$list->addItem($this->alternatives($alternative->ways));
 		}
 		return B::section('Ingredients')->add($list);
 	}
 
 	/**
-	 * The objects and NPCs every way needs, with where they are and their notes
+	 * B3
 	 *
 	 * @param list<NeededItem> $world
 	 */
 	private function alsoNeeded(array $world): SectionBuilder {
 		$list = B::ul();
 		foreach ($world as $needed) {
-			$ref = $needed->item;
-			assert(!($ref instanceof ItemRef));
-			$li = B::li()->add(B::p($this->item($ref)));
-			if (isset($ref->notes)) {
-				$li->add(($this->parseNotes)($ref->notes));
-			}
-			$list->add($li);
+			$list->add($this->worldItem($needed->item));
 		}
 		return B::section('You also need')->add($list);
 	}
 
-	/**
-	 * "1× Item: where to get it [recipe]": the item sources, then a link "recipe" to
-	 * every other recipe that makes it; in an alternative the sources go in
-	 * parentheses, so their "or" is not mistaken for the one between the ways
-	 *
-	 * @param int $id The ID of the recipe shown, which does not count as a maker
-	 */
-	private function neededItem(int $id, RecipeDefinition $recipe, NeededItem $item, ?ResolvedQls $qls, ?RecipeCompleteness $open, bool $inAlternative=false): InlineContent {
-		if (!($item->item instanceof ItemRef)) {
-			return $this->item($item->item);
+	/** B4 */
+	private function step(int $number, Step $step): SectionBuilder {
+		$section = B::section("Step {$number}");
+		if ($step->times > 1) {
+			$section->add(B::p($this->repeat($step)));
 		}
-		$sources = isset($this->findSources) ? ($this->findSources)($item->item->lowId) : null;
-		$makers = isset($this->findMakers) ? ($this->findMakers)($item->item->lowId) : [];
-		$where = array_map($this->source(...), $sources->sources ?? []);
-		$recipes = array_map(
-			static fn (int $maker): InlineContent => B::text(' [', B::cmd("recipe {$maker}", 'recipe'), ']'),
-			array_values(array_filter($makers, static fn (int $maker): bool => $maker !== $id)),
-		);
-		return B::text(
-			"{$item->amount}× ",
-			$this->item(
-				$item->item,
-				$qls?->of($item->alias),
-				minimum: $qls?->isMinimum($item->alias) ?? false,
-				qlMissing: $open?->itemQlMissing($item->alias) ?? false,
-				overview: true,
-				limits: $this->sharedLimits($recipe, $item->alias),
-			),
-			$item->consumed ? null : ' (not used up)',
-			match (true) {
-				!count($where) => null,
-				$inAlternative => B::text(' (', B::join($where, ', ', ', or '), ')'),
-				default => B::text(': ', B::join($where, ', ', ', or ')),
-			},
-			...$recipes,
-		);
-	}
-
-	/**
-	 * The absolute QL limits all uses of an item share, "100+" or "20-50", so the
-	 * ingredients show them like the steps do; null if a use has none or other ones
-	 */
-	private function sharedLimits(RecipeDefinition $recipe, string $alias): ?string {
-		$shared = null;
-		foreach ($recipe->steps as $step) {
-			foreach ($step->ways as $way) {
-				foreach ([$way->source, $way->target] as $use) {
-					if (!isset($use) || $use->item !== $alias) {
-						continue;
-					}
-					$min = $use->minQl;
-					$max = $use->maxQl;
-					if ($min instanceof QlRule || $max instanceof QlRule) {
-						return null;
-					}
-					$ref = $recipe->items[$alias];
-					$limits = self::limits($min, $max, ($ref instanceof ItemRef) ? $this->topQl($ref) : null);
-					if (!isset($limits) || (isset($shared) && $shared !== $limits)) {
-						return null;
-					}
-					$shared = $limits;
-				}
+		if (isset($this->given)) {
+			foreach ($this->warnings($step->ways, $this->given) as $warning) {
+				$section->add(B::p($warning));
 			}
 		}
-		return $shared;
-	}
-
-	/** "Guarding the Source quest", "drops from The Beast in Pandemonium", "sold in …" */
-	private function source(ItemSource $source): InlineContent {
-		if ($source->type === SourceType::Other) {
-			return B::text($this->inline($source->name), self::range('QL', $source->minQl, $source->maxQl));
+		foreach ($step->ways as $i => $way) {
+			if ($i > 0) {
+				$section->add(B::p(B::strong('OR')));
+			}
+			$section->add(...$this->way($way, $step->results));
 		}
-		return B::text(
-			match ($source->type) {
-				SourceType::Shop => "sold in {$source->name}",
-				SourceType::Drop => "drops from {$source->name}",
-				SourceType::Quest => "{$source->name} quest",
-				SourceType::Dungeon => "found in {$source->name}",
-			},
-			self::location($source->location),
-			self::range('QL', $source->minQl, $source->maxQl),
-			isset($source->notes) ? B::text(' (', $this->inline($source->notes), ')') : null,
-		);
+		if (isset($step->notes)) {
+			$section->add(($this->parseNotes)($step->notes));
+		}
+		return $section;
 	}
 
-	private function inline(string $aoxml): InlineContent {
-		$content = isset($this->parseInline) ? ($this->parseInline)($aoxml) : null;
-		return $content ?? B::text(strip_tags($aoxml));
-	}
+	// ------------------------------------------------------------------
+	// 3 Formats: block formats
+	// ------------------------------------------------------------------
 
 	/**
+	 * F1 WAY: the combine, the limit lines, the skills, then the notes
+	 *
 	 * @param non-empty-list<StepResult> $results
 	 *
 	 * @return list<Content>
 	 */
-	private function way(RecipeDefinition $recipe, Way $way, array $results, ?ResolvedQls $qls, ?RecipeCompleteness $open): array {
-		$made = B::join(array_map(fn (StepResult $result): InlineContent => $this->result($recipe, $way, $result, $qls), $results), B::strong(' + '));
-		$lines = [
-			isset($way->target)
-				? B::text(
-					$this->use($recipe, $way, Side::Source, $qls, $open),
-					B::strong(' + '),
-					$this->use($recipe, $way, Side::Target, $qls, $open),
-					B::strong(' = '),
-					$made,
-				)
-				: B::text(
-					'Use (right-click) ',
-					$this->use($recipe, $way, Side::Source, $qls, $open),
-					B::strong(' = '),
-					$made,
-				),
-		];
+	private function way(Way $way, array $results): array {
+		$lines = [$this->combine($way, $results)];
 		foreach ([Side::Source, Side::Target] as $side) {
-			[$limits, $relative] = $this->useLimits($recipe, $way, $side, $qls);
-			if (isset($limits) && $relative) {
-				$name = match (true) {
-					$way->isUse() => 'Used item',
-					$side === Side::Source => 'Source',
-					default => 'Target',
-				};
-				$lines[] = B::i("{$name}: QL {$limits}");
+			$limits = $this->limits($way, $side);
+			if (isset($limits) && $limits->relative) {
+				$lines[] = $this->limitLine($way, $side, $limits->text);
 			}
 		}
-		$skills = array_map(fn (SkillRequirement $req): InlineContent => $this->skill($req, $way, $qls, isset($open)), $way->skills ?? []);
-		if (isset($open) && RecipeCompleteness::skillsMissing($way)) {
-			$lines[] = B::text('Skills: ', self::unknown());
-		} elseif (isset($way->skills) && count($skills) < 2) {
-			$lines[] = B::text('Skills: ', $skills[0] ?? 'none');
-		} elseif (count($skills) > 1) {
-			$lines[] = 'Skills:';
+		[$line, $list] = $this->skills($way);
+		if (isset($line)) {
+			$lines[] = $line;
 		}
 		$blocks = [B::p(B::join($lines, B::br()))];
-		if (count($skills) > 1) {
-			$list = B::ul();
-			foreach ($skills as $skill) {
-				$list->addItem($skill);
-			}
+		if (isset($list)) {
 			$blocks[] = B::indent($list);
 		}
 		if (isset($way->notes)) {
@@ -326,121 +241,25 @@ final class RecipeRenderer {
 		return $blocks;
 	}
 
-	/** An item that a way makes, or the text of a result that is no one defined item */
-	private function result(RecipeDefinition $recipe, Way $way, StepResult $result, ?ResolvedQls $qls): InlineContent {
-		if (isset($result->item)) {
-			$final = ($recipe->itemRoles()[$result->item] ?? null) === RecipeItemRole::Result;
-			return $this->item($recipe->items[$result->item], $qls?->of($result->item), overview: $final);
-		}
-		assert(isset($result->text));
-		$ql = isset($result->ql) ? $qls?->side($way, $result->ql->sameAs) : null;
-		return B::text($this->inline($result->text), isset($ql) ? " (QL {$ql})" : null);
-	}
-
-	/**
-	 * A source or target with its QL limits if they are numbers; limits
-	 * relative to the QL of the other side get a line of their own in way()
-	 */
-	private function use(RecipeDefinition $recipe, Way $way, Side $side, ?ResolvedQls $qls, ?RecipeCompleteness $open): InlineContent {
-		$use = $way->use($side);
-		assert(isset($use));
-		[$limits, $relative] = $this->useLimits($recipe, $way, $side, $qls);
-		$inline = $relative ? null : $limits;
-		$ql = $qls?->of($use->item);
-		if (isset($inline) && !isset($ql)) {
-			// The limits say the QLs: link the lowest QL that is enough instead of the item's range
-			$ql = is_int($use->minQl) ? $use->minQl : (is_int($use->maxQl) ? $use->maxQl : null);
-		}
+	/** F2 REPEAT */
+	private function repeat(Step $step): InlineContent {
 		return B::text(
-			$this->item($recipe->items[$use->item], $ql, showQl: !isset($inline), qlMissing: $open?->qlMissing($use) ?? false),
-			isset($inline) ? " (QL {$inline})" : null,
+			'Do this ',
+			B::strong("{$step->times} times"),
+			($step->repeats === Side::Source)
+				? ', each time with a new source on the same target:'
+				: ', each time with the same source on a new target:',
 		);
 	}
 
 	/**
-	 * The QL limits of a side of a way, and whether they are relative to a QL
-	 * that is not known
-	 *
-	 * @return array{?string,bool}
-	 */
-	private function useLimits(RecipeDefinition $recipe, Way $way, Side $side, ?ResolvedQls $qls): array {
-		$use = $way->use($side);
-		if (!isset($use)) {
-			return [null, false];
-		}
-		$min = isset($use->minQl) ? $this->ql($use->minQl, $way, $qls, atLeast: true) : null;
-		$max = isset($use->maxQl) ? $this->ql($use->maxQl, $way, $qls, atLeast: false) : null;
-		$ref = $recipe->items[$use->item];
-		$top = ($ref instanceof ItemRef) ? $this->topQl($ref) : null;
-		return [self::limits($min, $max, $top), is_string($min) || is_string($max)];
-	}
-
-	/**
-	 * The QL limits of a use: "24-50", "24+", "at most 50", or with a QL that
-	 * is not known "at least 0.2 × the QL of the target"
-	 *
-	 * @param ?int $top The highest QL the item exists in: a maximum that reaches it is no limit, "24+"
-	 */
-	private static function limits(null|int|string $min, null|int|string $max, ?int $top=null): ?string {
-		if (is_int($max) && isset($top) && $max >= $top) {
-			$max = null;
-		}
-		if (is_int($min) && is_int($max)) {
-			return "{$min}-{$max}";
-		}
-		$limits = array_values(array_filter([
-			match (true) {
-				is_int($min) => "{$min}+",
-				isset($min) => "at least {$min}",
-				default => null,
-			},
-			isset($max) ? "at most {$max}" : null,
-		]));
-		return count($limits) ? implode(', ', $limits) : null;
-	}
-
-	/** A QL limit: a number, or factor × the QL of the other side, computed if that QL is known */
-	private function ql(int|QlRule $ql, Way $way, ?ResolvedQls $qls, bool $atLeast): int|string {
-		if (is_int($ql)) {
-			return $ql;
-		}
-		$of = $qls?->side($way, $ql->of);
-		if (isset($of)) {
-			return $atLeast ? QlResolver::atLeast($ql->factor * $of) : QlResolver::atMost($ql->factor * $of);
-		}
-		return (($ql->factor === 1.0) ? '' : "{$ql->factor} × ") . "the QL of the {$ql->of->value}";
-	}
-
-	/** @param bool $check Flag a skill without a value */
-	private function skill(SkillRequirement $req, Way $way, ?ResolvedQls $qls, bool $check): InlineContent {
-		$name = B::skill($req->skill->value, $req->skill->fullName());
-		if (isset($req->value)) {
-			return B::text($name, ' ', B::strong((string)$req->value));
-		}
-		if (isset($req->factor, $req->of)) {
-			$of = $qls?->side($way, $req->of);
-			if (isset($of)) {
-				return B::text($name, ' ', B::strong((string)QlResolver::atLeast($req->factor * $of)));
-			}
-			return B::text($name, ' ', B::strong("{$req->factor} × QL"), $way->isUse() ? ' of the used item' : " of the {$req->of->value}");
-		}
-		return $check ? B::text($name, ' ', self::unknown()) : $name;
-	}
-
-	/** "???" for what a recipe leaves open */
-	private static function unknown(): InlineContent {
-		return B::red('???');
-	}
-
-	/**
-	 * The warnings of a step shown for one QL of the result: QLs that cannot be
-	 * computed, and items that do not exist in the QL they need
+	 * F3 WARNING: QLs that cannot be computed, and items needed in a QL they do not exist in
 	 *
 	 * @param list<Way> $ways
 	 *
 	 * @return list<InlineContent>
 	 */
-	private function qlWarnings(RecipeDefinition $recipe, array $ways, ResolvedQls $qls): array {
+	private function warnings(array $ways, ResolvedQls $qls): array {
 		$warnings = [];
 		$missing = false;
 		foreach ($ways as $way) {
@@ -448,13 +267,13 @@ final class RecipeRenderer {
 				$missing = $missing || ($qls->side($way, $side) === null);
 			}
 			foreach (array_filter([$way->source, $way->target]) as $use) {
-				$ref = $recipe->items[$use->item];
+				$ref = $this->recipe->items[$use->item];
 				$ql = $qls->of($use->item);
 				if (!($ref instanceof ItemRef) || !isset($ql) || ($ql >= $ref->lowestQl() && $ql <= $ref->highestQl())) {
 					continue;
 				}
 				$warnings[$use->item] = Warning::of(
-					$this->item($ref),
+					$this->link($ref, $ref->lowestQl()),
 					" is needed in QL {$ql}, but only exists in QL {$ref->lowestQl()}-{$ref->highestQl()}.",
 				);
 			}
@@ -463,6 +282,536 @@ final class RecipeRenderer {
 			array_unshift($warnings, Warning::of('Cannot compute the required QLs of this step due to missing dependencies.'));
 		}
 		return array_values($warnings);
+	}
+
+	// ------------------------------------------------------------------
+	// 3 Formats: line formats
+	// ------------------------------------------------------------------
+
+	/**
+	 * F4 COMBINE: source + target = results, or Use (right-click) source = results
+	 *
+	 * @param non-empty-list<StepResult> $results
+	 */
+	private function combine(Way $way, array $results): InlineContent {
+		$made = B::join(array_map(fn (StepResult $result): InlineContent => $this->result($way, $result), $results), B::strong(' + '));
+		if (!isset($way->target)) {
+			return B::text('Use (right-click) ', $this->use($way, Side::Source), B::strong(' = '), $made);
+		}
+		return B::text($this->use($way, Side::Source), B::strong(' + '), $this->use($way, Side::Target), B::strong(' = '), $made);
+	}
+
+	/**
+	 * F5 ALTERNATIVES: what each way needs on top of the required items, joined with OR
+	 *
+	 * @param list<list<NeededItem>> $ways
+	 */
+	private function alternatives(array $ways): InlineContent {
+		$entries = [];
+		foreach ($ways as $items) {
+			if (count($items)) {
+				$entries[] = B::join(array_map($this->ingredient(...), $items), ' and ');
+			}
+		}
+		return B::join($entries, B::text(B::br(), B::strong('OR'), ' '));
+	}
+
+	/** F6 INGREDIENT: "{amount}× {item} (not used up) - {sources}" */
+	private function ingredient(NeededItem $needed): InlineContent {
+		$ref = $needed->item;
+		if (!($ref instanceof ItemRef)) {
+			return $this->place($ref);
+		}
+		if ($this->lookup->item($ref->lowId, $ref->highId) === null) {
+			return B::text("{$needed->amount}× ", self::notInGame($ref));
+		}
+		$ql = $this->given?->of($needed->alias);
+		$minimum = $this->given?->isMinimum($needed->alias) ?? false;
+		$item = match (true) {
+			isset($ql) => $this->itemAtQl($ref, $ql, $minimum),
+			$this->open?->itemQlMissing($needed->alias) ?? false => $this->unknownQl($ref),
+			default => $this->overviewItem($ref, ...$this->sharedLimits($needed->alias)),
+		};
+		$sources = $this->sources($ref);
+		return B::text(
+			"{$needed->amount}× ",
+			$item,
+			$needed->consumed ? null : ' (not used up)',
+			isset($sources) ? B::text(' - ', $sources) : null,
+		);
+	}
+
+	/** F7 WORLD-ITEM: the object or NPC, then its notes */
+	private function worldItem(ItemRef|WorldObjectRef|NpcRef $ref): LiBuilder {
+		assert(!($ref instanceof ItemRef));
+		$li = B::li()->add(B::p($this->place($ref)));
+		if (isset($ref->notes)) {
+			$li->add(($this->parseNotes)($ref->notes));
+		}
+		return $li;
+	}
+
+	/** F8 LIMIT-LINE: "<i>Source: QL {limits}</i>" */
+	private function limitLine(Way $way, Side $side, string $limits): InlineContent {
+		$name = match (true) {
+			$way->isUse() => 'Used item',
+			$side === Side::Source => 'Source',
+			default => 'Target',
+		};
+		return B::i("{$name}: QL {$limits}");
+	}
+
+	/**
+	 * F9 SKILLS: the line in the paragraph of the way, and the <dl> after it for several skills
+	 *
+	 * @return array{?InlineContent,?Content}
+	 */
+	private function skills(Way $way): array {
+		if (!isset($way->skills)) {
+			return [isset($this->open) ? B::text('Skills: ', self::unknown()) : null, null];
+		}
+		if (!count($way->skills)) {
+			return [B::text('Skills: none'), null];
+		}
+		if (count($way->skills) === 1) {
+			$value = $this->skillValue($way->skills[0], $way);
+			return [B::text('Skill: ', $way->skills[0]->skill->fullName(), ' ', is_string($value) ? B::strong($value) : $value), null];
+		}
+		$list = B::dl();
+		foreach ($way->skills as $req) {
+			$list->addField($req->skill->fullName(), $this->skillValue($req, $way));
+		}
+		return [B::text('Skills:'), $list];
+	}
+
+	// ------------------------------------------------------------------
+	// 3 Formats: inline formats
+	// ------------------------------------------------------------------
+
+	/** F10 USE: a source or target with its QL limits if they are numbers */
+	private function use(Way $way, Side $side): InlineContent {
+		$use = $way->use($side);
+		assert(isset($use));
+		$ref = $this->recipe->items[$use->item];
+		if (!($ref instanceof ItemRef)) {
+			return $this->place($ref);
+		}
+		if ($this->lookup->item($ref->lowId, $ref->highId) === null) {
+			return self::notInGame($ref);
+		}
+		if ($this->open?->qlMissing($use) ?? false) {
+			return $this->unknownQl($ref);
+		}
+		$limits = $this->limits($way, $side);
+		if (isset($limits) && !$limits->relative) {
+			$ql = $this->known->of($use->item) ?? $limits->min ?? $limits->max ?? $ref->lowestQl();
+			return B::text($this->link($ref, $ql), " @ QL {$limits->text}");
+		}
+		$ql = $this->given?->of($use->item);
+		$minimum = $this->given?->isMinimum($use->item) ?? false;
+		if (isset($ql)) {
+			return $this->itemAtQl($ref, $ql, $minimum);
+		}
+		if (isset($limits)) {
+			return $this->link($ref, $ref->lowestQl());
+		}
+		return $this->item($ref);
+	}
+
+	/** F11 RESULT, followed by NODROP or YESDROP when the combine changes it (F4.4-F4.6) */
+	private function result(Way $way, StepResult $result): InlineContent {
+		if (!isset($result->item)) {
+			assert(isset($result->text));
+			$ql = isset($result->ql) ? $this->known->side($way, $result->ql->sameAs) : null;
+			return B::text($this->inline($result->text), isset($ql) ? " @ QL {$ql}" : null);
+		}
+		$ref = $this->recipe->items[$result->item];
+		assert($ref instanceof ItemRef);
+		if ($this->lookup->item($ref->lowId, $ref->highId) === null) {
+			return self::notInGame($ref);
+		}
+		$ql = $this->given?->of($result->item);
+		$final = ($this->recipe->itemRoles()[$result->item] ?? null) === RecipeItemRole::Result;
+		$item = match (true) {
+			isset($ql) => $this->itemAtQl($ref, $ql, false),
+			$final => $this->overviewItem($ref),
+			default => $this->item($ref),
+		};
+		$nodrop = $this->isNodrop($ref, $ql ?? $ref->lowestQl());
+		$source = $this->useIsNodrop($way, Side::Source);
+		$target = $this->useIsNodrop($way, Side::Target);
+		return B::text(
+			$item,
+			match (true) {
+				$nodrop && !$source && !($target ?? false) => B::text(' ', B::red('NODROP')),
+				!$nodrop && ($target ?? false) => B::text(' ', B::green('YESDROP')),
+				default => null,
+			},
+		);
+	}
+
+	/**
+	 * F12 OVERVIEW-ITEM: an item with all the QLs it may have
+	 *
+	 * @param ?string $limits Shared limits that replace the QL range (F6.3), with their lowest and highest QL
+	 */
+	private function overviewItem(ItemRef $ref, ?string $limits=null, ?int $min=null, ?int $max=null): InlineContent {
+		$low = $min ?? $ref->lowestQl();
+		$high = $max ?? $ref->highestQl();
+		$range = match (true) {
+			isset($limits) => " @ QL {$limits}",
+			isset($ref->ql) => null,
+			default => $this->qlRange($ref),
+		};
+		$entry = $this->lookup->item($ref->lowId, $ref->highId);
+		assert(isset($entry));
+		$rows = $this->rows($ref, $entry);
+		if (count($rows) < 2) {
+			return B::text($this->link($ref, $low), $range);
+		}
+		$parts = [$this->lookup->groupName($entry->lowid) ?? $entry->name, $range];
+		foreach (ItemFamily::linkQls($rows, $low, $high) as $ql) {
+			$parts[] = ' [';
+			$parts[] = $this->link($ref, $ql, (string)$ql);
+			$parts[] = ']';
+		}
+		return B::text(...$parts);
+	}
+
+	/** F13 ITEM: linked in its lowest QL, with its QL range */
+	private function item(ItemRef $ref): InlineContent {
+		return B::text(
+			$this->link($ref, $ref->lowestQl()),
+			isset($ref->ql) ? null : $this->qlRange($ref),
+		);
+	}
+
+	/** F12.2 F13.2: " @ QL {min}-{max}", or " @ QL {min}+" up to the top QL of the item */
+	private function qlRange(ItemRef $ref): string {
+		return ' @ QL ' . (self::limitsText($ref->lowestQl(), $ref->highestQl(), $this->topQl($ref)) ?? '');
+	}
+
+	/**
+	 * F14 ITEM-AT-QL: linked in its known QL, followed by it
+	 *
+	 * @param bool $minimum Whether the QL is only the lowest that is enough
+	 */
+	private function itemAtQl(ItemRef $ref, int $ql, bool $minimum): InlineContent {
+		$entry = $this->lookup->item($ref->lowId, $ref->highId);
+		$single = isset($entry) && $ref->lowId === $ref->highId && count($this->rows($ref, $entry)) === 1;
+		return B::text(
+			$this->link($ref, max($ref->lowestQl(), min($ref->highestQl(), $ql))),
+			$single ? null : ' @ QL ' . $ql . ($minimum ? '+' : ''),
+		);
+	}
+
+	/** F15 UNKNOWN-QL: linked in its highest QL, "@ QL ???" */
+	private function unknownQl(ItemRef $ref): InlineContent {
+		return B::text($this->link($ref, $ref->highestQl()), ' @ QL ', self::unknown());
+	}
+
+	/**
+	 * F16 LIMITS of a side of a way, null if it has none
+	 *
+	 * A relative limit is computed if the QL of the side it refers to is known.
+	 */
+	private function limits(Way $way, Side $side): ?UseLimits {
+		$use = $way->use($side);
+		if (!isset($use) || (!isset($use->minQl) && !isset($use->maxQl))) {
+			return null;
+		}
+		$min = isset($use->minQl) ? $this->limit($use->minQl, $way, atLeast: true) : null;
+		$max = isset($use->maxQl) ? $this->limit($use->maxQl, $way, atLeast: false) : null;
+		$ref = $this->recipe->items[$use->item];
+		$top = ($ref instanceof ItemRef) ? $this->topQl($ref) : null;
+		if (is_int($max) && isset($top) && $max >= $top) {
+			$max = null;
+		}
+		$text = self::limitsText($min, $max);
+		if (!isset($text)) {
+			return null;
+		}
+		return new UseLimits(
+			text: $text,
+			relative: is_string($min) || is_string($max),
+			min: is_int($min) ? $min : null,
+			max: is_int($max) ? $max : null,
+		);
+	}
+
+	/** One QL limit: a number, the computed rule, or the rule as text (F16.1, F16.5) */
+	private function limit(int|QlRule $ql, Way $way, bool $atLeast): int|string {
+		if (is_int($ql)) {
+			return $ql;
+		}
+		$of = $this->known->side($way, $ql->of);
+		if (isset($of)) {
+			return $atLeast ? QlResolver::atLeast($ql->factor * $of) : QlResolver::atMost($ql->factor * $of);
+		}
+		return self::percentRule($ql->factor, "the QL of the {$ql->of->value}");
+	}
+
+	/**
+	 * F16.3 F16.4: "20-50", "20+", "up to 50", "at least {rule}, up to 50"
+	 *
+	 * @param ?int $top The top QL of the item: a highest QL that reaches it is left out (F16.2)
+	 */
+	private static function limitsText(null|int|string $min, null|int|string $max, ?int $top=null): ?string {
+		if (is_int($max) && isset($top) && $max >= $top) {
+			$max = null;
+		}
+		if (is_int($min) && is_int($max)) {
+			return "{$min}-{$max}";
+		}
+		if (is_int($min) && !isset($max)) {
+			return "{$min}+";
+		}
+		if (is_int($min)) {
+			return "{$min}+, up to {$max}";
+		}
+		$parts = [];
+		if (isset($min)) {
+			$parts[] = "at least {$min}";
+		}
+		if (isset($max)) {
+			$parts[] = "up to {$max}";
+		}
+		return count($parts) ? implode(', ', $parts) : null;
+	}
+
+	/** F16.5: "{percent}% of {what}", or {what} for the factor 1 */
+	private static function percentRule(float $factor, string $what): string {
+		if ($factor === 1.0) {
+			return $what;
+		}
+		$percent = rtrim(rtrim(number_format($factor * 100, 2, '.', ''), '0'), '.');
+		return "{$percent}% of {$what}";
+	}
+
+	/** F17.4: "{factor} × {what}", or {what} for the factor 1 */
+	private static function rule(float $factor, string $what): string {
+		return ($factor === 1.0) ? $what : "{$factor} × {$what}";
+	}
+
+	/** F17 SKILL: the value of a skill, a number or a rule as text, or ??? */
+	private function skillValue(SkillRequirement $req, Way $way): string|InlineContent {
+		if (isset($req->value)) {
+			return (string)$req->value;
+		}
+		if (!isset($req->factor, $req->of)) {
+			return self::unknown();
+		}
+		$of = $this->known->side($way, $req->of);
+		if (isset($of)) {
+			return (string)QlResolver::atLeast($req->factor * $of);
+		}
+		return self::rule($req->factor, $way->isUse() ? 'the QL of the used item' : "the QL of the {$req->of->value}");
+	}
+
+	/** F18 SOURCES: the item sources and the other recipes making the item, grouped by type */
+	private function sources(ItemRef $ref): ?InlineContent {
+		/** @var list<string> $intros the intro of each group */
+		$intros = [];
+
+		/** @var list<list<InlineContent>> $groups the sources of each group */
+		$groups = [];
+
+		/** @var array<string,int> $index the group of each type, by type */
+		$index = [];
+		foreach ($this->lookup->sources($ref->lowId)->sources ?? [] as $source) {
+			$entry = $this->source($source);
+			$type = $source->type->value;
+			if ($source->type === SourceType::Other || !isset($index[$type])) {
+				$index[$type] = count($groups);
+				$intros[] = self::intro($source->type);
+				$groups[] = [];
+			}
+			$groups[$index[$type]][] = $entry;
+		}
+		$makers = array_values(array_filter($this->lookup->makers($ref->lowId), fn (int $maker): bool => $maker !== $this->id));
+		if (count($makers)) {
+			$intros[] = 'made with ';
+			$groups[] = array_map(static fn (int $maker): InlineContent => B::text('[', B::cmd("recipe {$maker}", "recipe {$maker}"), ']'), $makers);
+		}
+		if (!count($groups)) {
+			return null;
+		}
+		$texts = [];
+		foreach ($groups as $i => $sources) {
+			$texts[] = B::text($intros[$i], B::join($sources, ', ', ' or '));
+		}
+		return B::join($texts, ', ', ', or ');
+	}
+
+	/** F18.3 The intro of a group of sources */
+	private static function intro(SourceType $type): string {
+		return match ($type) {
+			SourceType::Shop => 'sold in ',
+			SourceType::Drop => 'drops from ',
+			SourceType::Dungeon => 'found in ',
+			SourceType::Quest => 'obtained from ',
+			SourceType::Other => '',
+		};
+	}
+
+	/** F18.3 F18.6-F18.8 One source without its intro */
+	private function source(ItemSource $source): InlineContent {
+		$range = self::range('QL', $source->minQl, $source->maxQl);
+		if ($source->type === SourceType::Other) {
+			return B::text($this->inline($source->name), $range);
+		}
+		return B::text(
+			($source->type === SourceType::Quest) ? "{$source->name} quest" : self::placeName($source->name, $source->location),
+			self::location($source->location),
+			$range,
+			isset($source->notes) ? B::text(' (', $this->inline($source->notes), ')') : null,
+		);
+	}
+
+	/** F19 OBJECT and F20 NPC */
+	private function place(WorldObjectRef|NpcRef $ref): InlineContent {
+		$name = self::placeName($ref->name, $ref->location);
+		return B::text(
+			is_string($name) ? B::strong($name) : $name,
+			($ref instanceof WorldObjectRef)
+				? self::range('QL', $ref->minQl, $ref->maxQl)
+				: self::range('level', $ref->minLevel, $ref->maxLevel),
+			self::location($ref->location),
+		);
+	}
+
+	/** F21 Item link: the item in a QL, linked with the id-pair of its family that QL falls in */
+	private function link(ItemRef $ref, int $ql, ?string $label=null): InlineContent {
+		$entry = $this->lookup->item($ref->lowId, $ref->highId);
+		if ($entry === null) {
+			return self::notInGame($ref);
+		}
+		return ItemFamily::at($this->rows($ref, $entry), $ql)->itemLink($ql, $label);
+	}
+
+	/** F21.3 */
+	private static function notInGame(ItemRef $ref): InlineContent {
+		return B::text("Item {$ref->lowId} ", B::error('(Item not in game!)'));
+	}
+
+	/** F22 LOCATION: " in {playfield}" or " in {text}" */
+	private static function location(null|string|Location $location): ?string {
+		return match (true) {
+			$location === null => null,
+			is_string($location) => " in {$location}",
+			default => " in {$location->playfield->long()}",
+		};
+	}
+
+	/** F23 RANGE: " @ QL 100-200", " @ level 50+", " @ QL up to 200" */
+	private static function range(string $unit, ?int $min, ?int $max): ?string {
+		return match (true) {
+			isset($min, $max) => " @ {$unit} {$min}-{$max}",
+			isset($min) => " @ {$unit} {$min}+",
+			isset($max) => " @ {$unit} up to {$max}",
+			default => null,
+		};
+	}
+
+	/** F24 PLACE-NAME: a waypoint for a complete location, else the plain name */
+	private static function placeName(string $name, null|string|Location $location): string|InlineContent {
+		if (!($location instanceof Location) || !isset($location->x, $location->y)) {
+			return $name;
+		}
+		return B::waypoint($location->x, $location->y, $location->playfield->value, $name);
+	}
+
+	// ------------------------------------------------------------------
+	// Helpers
+	// ------------------------------------------------------------------
+
+	/** "???" for what a recipe leaves open */
+	private static function unknown(): InlineContent {
+		return B::red('???');
+	}
+
+	private function inline(string $aoxml): InlineContent {
+		return ($this->parseInline)($aoxml) ?? B::text(strip_tags($aoxml));
+	}
+
+	/** The known QLs without a given QL: the items with a fixed QL */
+	private static function fixedQls(RecipeDefinition $recipe): ResolvedQls {
+		$qls = [];
+		foreach ($recipe->items as $alias => $ref) {
+			if (($ref instanceof ItemRef) && isset($ref->ql)) {
+				$qls[$alias] = $ref->ql;
+			}
+		}
+		return new ResolvedQls(0, $qls);
+	}
+
+	/**
+	 * The id-pairs the QL range of an item spans
+	 *
+	 * @return non-empty-list<AODBEntry>
+	 */
+	private function rows(ItemRef $ref, AODBEntry $entry): array {
+		return ItemFamily::cover($entry, $this->lookup->family($entry->lowid), $ref->lowestQl(), $ref->highestQl()) ?? [$entry];
+	}
+
+	/** The highest QL an item exists in, over its whole family */
+	private function topQl(ItemRef $ref): int {
+		$entry = $this->lookup->item($ref->lowId, $ref->highId);
+		if ($entry === null) {
+			return $ref->highestQl();
+		}
+		return max([$entry->highql, ...array_map(static fn (AODBEntry $row): int => $row->highql, $this->lookup->family($entry->lowid))]);
+	}
+
+	/**
+	 * F6.3: the limits all uses of an item share, if they are numbers and read the same
+	 *
+	 * @return array{?string,?int,?int} The limits, their lowest and their highest QL
+	 */
+	private function sharedLimits(string $alias): array {
+		$shared = null;
+		foreach ($this->recipe->steps as $step) {
+			foreach ($step->ways as $way) {
+				foreach ([Side::Source, Side::Target] as $side) {
+					$use = $way->use($side);
+					if (!isset($use) || $use->item !== $alias) {
+						continue;
+					}
+					if (!is_int($use->minQl ?? 0) || !is_int($use->maxQl ?? 0)) {
+						return [null, null, null];
+					}
+					$limits = $this->limits($way, $side);
+					if (!isset($limits) || (isset($shared) && $shared->text !== $limits->text)) {
+						return [null, null, null];
+					}
+					$shared = $limits;
+				}
+			}
+		}
+		return isset($shared) ? [$shared->text, $shared->min, $shared->max] : [null, null, null];
+	}
+
+	/** Whether the id-pair an item is linked with in a QL is NODROP (F4.6) */
+	private function isNodrop(ItemRef $ref, int $ql): bool {
+		$entry = $this->lookup->item($ref->lowId, $ref->highId);
+		if ($entry === null) {
+			return false;
+		}
+		$ql = max($ref->lowestQl(), min($ref->highestQl(), $ql));
+		return ItemFamily::at($this->rows($ref, $entry), $ql)->flags->has(ItemFlag::NO_DROP);
+	}
+
+	/** Whether the item of a side of a way is NODROP, null if the way has no such side */
+	private function useIsNodrop(Way $way, Side $side): ?bool {
+		$use = $way->use($side);
+		if (!isset($use)) {
+			return null;
+		}
+		$ref = $this->recipe->items[$use->item];
+		if (!($ref instanceof ItemRef)) {
+			return false;
+		}
+		return $this->isNodrop($ref, $this->known->of($use->item) ?? $ref->lowestQl());
 	}
 
 	/**
@@ -485,99 +834,5 @@ final class RecipeRenderer {
 			}
 		}
 		return array_values($sides);
-	}
-
-	/**
-	 * @param ?int    $ql        The QL the item is needed in, if known
-	 * @param bool    $showQl    Whether to show that QL after an item with a QL range: not when the QL limits of its use say it
-	 * @param bool    $minimum   Whether that QL is the lowest that is enough, shown as "QL 24+"
-	 * @param bool    $qlMissing Whether the recipe leaves the QL open, shown as "(QL ???)"
-	 * @param bool    $overview  Whether the item is shown with all its QLs (ingredients and final
-	 *                           results): with links to each part of its family, and else linked
-	 *                           in its highest QL; inside a step it is linked in its lowest QL
-	 * @param ?string $limits    The QL limits of its uses, "100+", shown instead of its QL range
-	 */
-	private function item(ItemRef|WorldObjectRef|NpcRef $ref, ?int $ql=null, bool $showQl=true, bool $minimum=false, bool $qlMissing=false, bool $overview=false, ?string $limits=null): InlineContent {
-		if ($ref instanceof WorldObjectRef) {
-			return B::text(B::strong($ref->name), self::range('QL', $ref->minQl, $ref->maxQl), self::location($ref->location));
-		}
-		if ($ref instanceof NpcRef) {
-			return B::text(B::strong($ref->name), self::range('level', $ref->minLevel, $ref->maxLevel), self::location($ref->location));
-		}
-		$entry = ($this->findItem)($ref->lowId, $ref->highId);
-		if ($entry === null) {
-			return B::text("Item {$ref->lowId} ", B::error('(Item not in game!)'));
-		}
-		$family = isset($this->findFamily) ? ($this->findFamily)($entry->lowid) : [];
-		$rows = ItemFamily::cover($entry, $family, $ref->lowestQl(), $ref->highestQl()) ?? [$entry];
-		if ($qlMissing) {
-			return B::text(ItemFamily::at($rows, $ref->highestQl())->itemLink($ref->highestQl()), ' ', B::red('(QL ???)'));
-		}
-		if (isset($ql)) {
-			$ql = max($ref->lowestQl(), min($ref->highestQl(), $ql));
-			$plus = $minimum ? '+' : '';
-			$spansQls = $ref->lowId !== $ref->highId || count($rows) > 1;
-			return B::text(ItemFamily::at($rows, $ql)->itemLink($ql), ($showQl && $spansQls) ? " (QL {$ql}{$plus})" : null);
-		}
-		$range = match (true) {
-			isset($limits) => " (QL {$limits})",
-			$ref->ql === null => ' (QL ' . (self::limits($ref->lowestQl(), $ref->highestQl(), $this->topQl($ref)) ?? '') . ')',
-			default => null,
-		};
-		if (!$overview) {
-			return B::text(ItemFamily::at($rows, $ref->lowestQl())->itemLink($ref->lowestQl()), $range);
-		}
-		if (count($rows) > 1) {
-			return $this->familyLinks($entry, $rows, $ref, $range);
-		}
-		return B::text($entry->itemLink($ref->highestQl()), $range);
-	}
-
-	/** The highest QL an item exists in, over its whole family */
-	private function topQl(ItemRef $ref): int {
-		$entry = ($this->findItem)($ref->lowId, $ref->highId);
-		if ($entry === null) {
-			return $ref->highestQl();
-		}
-		$family = isset($this->findFamily) ? ($this->findFamily)($entry->lowid) : [];
-		return max([$entry->highql, ...array_map(static fn (AODBEntry $row): int => $row->highql, $family)]);
-	}
-
-	/**
-	 * An item whose QL range spans several items of its family: its name and QL range,
-	 * then a link to the lowest and highest QL of each of them, "Pistol (QL 100-300) [100] [199] [200] [299] [300]"
-	 *
-	 * @param non-empty-list<AODBEntry> $rows
-	 */
-	private function familyLinks(AODBEntry $entry, array $rows, ItemRef $ref, ?string $range): InlineContent {
-		$parts = [$entry->name, $range];
-		foreach (ItemFamily::linkQls($rows, $ref->lowestQl(), $ref->highestQl()) as $ql) {
-			$parts[] = ' [';
-			$parts[] = ItemFamily::at($rows, $ql)->itemLink($ql, (string)$ql);
-			$parts[] = ']';
-		}
-		return B::text(...$parts);
-	}
-
-	/** " (QL 100+)", " (level 50-100)", " (QL up to 200)" or nothing */
-	private static function range(string $unit, ?int $min, ?int $max): ?string {
-		return match (true) {
-			isset($min, $max) => " ({$unit} {$min}-{$max})",
-			isset($min) => " ({$unit} {$min}+)",
-			isset($max) => " ({$unit} up to {$max})",
-			default => null,
-		};
-	}
-
-	/** " in Inferno (1328, 583)", " in Temple of the Three Winds" or nothing */
-	private static function location(null|string|Location $location): ?string {
-		if ($location === null) {
-			return null;
-		}
-		if (is_string($location)) {
-			return " in {$location}";
-		}
-		$coordinates = isset($location->x, $location->y) ? " ({$location->x}, {$location->y})" : '';
-		return " in {$location->playfield->long()}{$coordinates}";
 	}
 }

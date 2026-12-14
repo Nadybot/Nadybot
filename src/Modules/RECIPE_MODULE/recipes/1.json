@@ -12,7 +12,7 @@
 	},
 	"steps": [
 		{
-			"result": { "item": "disconnected", "ql": { "sameAs": "target"} },
+			"result": { "item": "disconnected", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "lock-pick", "consumed": false },
