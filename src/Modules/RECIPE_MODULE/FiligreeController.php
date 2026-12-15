@@ -117,10 +117,11 @@ class FiligreeController extends ModuleInstance {
 			foreach ($ring->buffs as $buff) {
 				$skills[$buff->skill->value] = $buff->skill->abbreviation();
 			}
-			if (count($skills)) {
-				// The database returns the buffs in no defined order
-				ksort($skills);
-				$buffs[Filigree::gemOf($ring->name)[0]] = array_values(array_unique($skills));
+			// The database returns the buffs in no defined order
+			ksort($skills);
+			$names = array_values(array_unique($skills));
+			if ($names !== []) {
+				$buffs[Filigree::gemOf($ring->name)[0]] = $names;
 			}
 		}
 		return $buffs;
