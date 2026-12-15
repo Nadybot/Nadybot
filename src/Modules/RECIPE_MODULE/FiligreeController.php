@@ -115,10 +115,12 @@ class FiligreeController extends ModuleInstance {
 		foreach ($this->itemsController->addBuffs(...$rings) as $ring) {
 			$skills = [];
 			foreach ($ring->buffs as $buff) {
-				$skills[$buff->skill->abbreviation()] = true;
+				$skills[$buff->skill->value] = $buff->skill->abbreviation();
 			}
 			if (count($skills)) {
-				$buffs[Filigree::gemOf($ring->name)[0]] = array_keys($skills);
+				// The database returns the buffs in no defined order
+				ksort($skills);
+				$buffs[Filigree::gemOf($ring->name)[0]] = array_values(array_unique($skills));
 			}
 		}
 		return $buffs;
