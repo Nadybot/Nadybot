@@ -10,7 +10,14 @@ groups:
         expect: Help \(disc\)
       - command: disc Gnat's Wing
         name: "\"Gnat's Wing\" must turn into \"Steady Nerves\""
-        expect: Steady Nerves
+        expect:
+          - Steady Nerves
+          - '\(Steady Nerves\)</item> \(.*\) \[<popup window="[^"]+">recipe</popup>\]'
+          - '<window [^>]*title="Recipe for Nano Crystal \(Steady Nerves\)"'
+      - command: disc cut red tape
+        name: A disc without a recipe has no recipe link
+        expect: Cut Red Tape\)</item> \(.*\)\.
+        unexpected: '>recipe</popup>'
       - command: disc errornotfound
         name: Invalid disc name must give error
         expect: cannot be turned into a nano

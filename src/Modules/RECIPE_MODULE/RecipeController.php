@@ -21,6 +21,7 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\Status,
 };
+use Nadybot\Modules\DISC_MODULE\{Disc, DiscController};
 use Nadybot\Modules\ITEMS_MODULE\{
 	AODBEntry,
 	ItemGroup,
@@ -70,6 +71,9 @@ class RecipeController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private ItemsController $itemsController;
+
+	#[NCA\Inject]
+	private DiscController $discController;
 
 	#[NCA\Inject]
 	private Markup $markup;
@@ -131,9 +135,14 @@ class RecipeController extends ModuleInstance {
 		$context->reply($this->renderer()->render($row->id, $recipe, $this->parentOf($row), $qls));
 	}
 
-	/** Search for a recipe */
+	/** Search for a recipe; an Instruction Disc, dragged or by its full name, shows what it turns into, like !disc */
 	#[NCA\HandlesCommand('recipe')]
 	public function recipeSearchCommand(CmdContext $context, string $search): void {
+		$disc = $this->discOf($search);
+		if (isset($disc)) {
+			$this->discController->discCommand($context, $disc);
+			return;
+		}
 		$query = $this->db->table(Recipe::getTable())->orderBy('name');
 
 		/** @var array<int,string> */
@@ -260,6 +269,20 @@ class RecipeController extends ModuleInstance {
 		return " (needs QL {$text})";
 	}
 
+	/** The recipe as it is in its file now, null if the file cannot be read or parsed */
+	public function definition(int $id): null|RecipeDefinition|MetaRecipeDefinition {
+		try {
+			return (new RecipeParser())->parse($this->fs->read(self::path() . "{$id}.json"));
+		} catch (FilesystemException | InvalidRecipeException $e) {
+			$this->logger->error('Recipe {id} could not be read: {error}', [
+				'id' => $id,
+				'error' => $e->getMessage(),
+				'exception' => $e,
+			]);
+			return null;
+		}
+	}
+
 	/**
 	 * Find the recipes with an item of a dragged item's family (S1)
 	 *
@@ -350,22 +373,21 @@ class RecipeController extends ModuleInstance {
 			->select('ri.recipe_id');
 	}
 
-	private function find(int $id): ?Recipe {
-		return $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
+	/** The Instruction Disc a search is: a dragged disc, or the full name of one */
+	private function discOf(string $search): ?Disc {
+		if (PItem::matches($search)) {
+			return $this->discController->getDiscById((new PItem($search))->lowID);
+		}
+		foreach ($this->discController->getDiscsByName($search) as $disc) {
+			if (strcasecmp($disc->disc_name, trim($search)) === 0) {
+				return $disc;
+			}
+		}
+		return null;
 	}
 
-	/** The recipe as it is in its file now, null if the file cannot be read or parsed */
-	private function definition(int $id): null|RecipeDefinition|MetaRecipeDefinition {
-		try {
-			return (new RecipeParser())->parse($this->fs->read(self::path() . "{$id}.json"));
-		} catch (FilesystemException | InvalidRecipeException $e) {
-			$this->logger->error('Recipe {id} could not be read: {error}', [
-				'id' => $id,
-				'error' => $e->getMessage(),
-				'exception' => $e,
-			]);
-			return null;
-		}
+	private function find(int $id): ?Recipe {
+		return $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
 	}
 
 	/** The window of a recipe or meta recipe, null if its file cannot be read */

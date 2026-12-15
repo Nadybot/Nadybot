@@ -280,6 +280,39 @@ groups:
       - command: filigree nothing
         name: No gem matches
         expect: There is no Filigree Ring with a gem matching
+      - command: discrecipe maker touch
+        name: The nano of a disc is built like recipe 45, with the library of its school
+        expect:
+          - Recipe for Nano Crystal \(A Maker's Touch\)
+          - Symbol Library - Medical
+          - Crystal Reflection Pattern - Medical
+          - Compiled Algorithm \(A Maker's Touch\)
+        unexpected: This is an example
+      - command: discrecipe <a href='itemref://160855/160855/169'>Instruction Disc (Gnat's Wing)</a>
+        name: A dragged disc shows the recipe of the nano it turns into
+        expect:
+          - Recipe for Nano Crystal \(Steady Nerves\)
+          - Symbol Library - 
+      - command: recipe <a href='itemref://160855/160855/169'>Instruction Disc (Gnat's Wing)</a>
+        name: A dragged Instruction Disc gives the answer of !disc
+        expect:
+          - will turn into
+          - '>recipe</popup>'
+      - command: recipe Instruction Disc (Gnat's Wing)
+        name: The full name of an Instruction Disc gives the answer of !disc
+        expect: Steady Nerves\)</item> \(
+      - command: recipe instruction disc
+        name: Only words of a disc name still search the recipes
+        unexpected: will turn into
+      - command: discrecipe Cut Red Tape
+        name: A disc without a Compiled Algorithm has no recipe
+        expect: There is no known way to build
+      - command: discrecipe freedom
+        name: Several discs matching present a choice of discrecipe commands
+        expect: '>discrecipe Instruction Disc'
+      - command: discrecipe errornotfound
+        name: No disc matches
+        expect: was mistyped
       - command: recipe 999
         name: The meta recipe of the Filigree Rings points to the command
         expect:
