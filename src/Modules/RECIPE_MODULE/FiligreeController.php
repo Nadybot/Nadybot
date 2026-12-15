@@ -2,20 +2,20 @@
 
 namespace Nadybot\Modules\RECIPE_MODULE;
 
-use AO\Markup\{Build as B, Content, InlineContent};
-use AO\Markup\Builder\{SectionBuilder, WindowBuilder};
+use AO\Markup\{Build as B, Content};
+use AO\Markup\Builder\WindowBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
+	Markup,
 	ModuleInstance,
 	ParamClass\PItem,
 	Types\AccessLevel,
 };
-use Nadybot\Core\Markup\Widgets\Warning;
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, ItemsController};
-use Nadybot\Modules\RECIPE_MODULE\Filigree\{Filigree, FiligreeMetal};
-use Nadybot\Modules\RECIPE_MODULE\Format\ItemFamily;
+use Nadybot\Modules\RECIPE_MODULE\Filigree\{Filigree, FiligreeMetal, FiligreeRecipe};
+use Nadybot\Modules\RECIPE_MODULE\Format\{ItemRef, QlResolver, RecipeDefinition, ResolvedQls};
 
 /**
  * Filigree Rings set with a Perfectly Cut gem: cutting the gem, drawing the
@@ -37,6 +37,9 @@ class FiligreeController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private ItemsController $itemsController;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	/** List the gems a Filigree Ring can be set with */
 	#[NCA\HandlesCommand('filigree')]
@@ -169,130 +172,100 @@ class FiligreeController extends ModuleInstance {
 		));
 	}
 
+	/** G3: the window of a gem, with a given QL or without one */
 	private function recipe(string $gem, ?int $ql): WindowBuilder {
-		$cut = $this->rows("Perfectly Cut {$gem}");
-		$metals = array_values(array_filter(
-			FiligreeMetal::cases(),
-			fn (FiligreeMetal $metal): bool => count($this->rows($metal->value . self::SET_WITH . $gem)) > 0,
-		));
-		$title = "Filigree Ring set with a Perfectly Cut {$gem}" . (isset($ql) ? " (QL {$ql})" : '');
-		$window = B::window($title)->add(B::p(
+		$stone = $this->ref($this->rows($gem));
+		$cut = $this->ref($this->rows("Perfectly Cut {$gem}"));
+
+		/** @var array<string,RecipeDefinition> the recipe of each metal there is a ring with the gem for, by metal */
+		$recipes = [];
+
+		/** @var array<string,?ResolvedQls> the QLs of each recipe for the given QL, by metal */
+		$qls = [];
+		foreach (FiligreeMetal::cases() as $metal) {
+			$result = $this->ref($this->rows($metal->value . self::SET_WITH . $gem));
+			if (!isset($stone, $cut, $result)) {
+				continue;
+			}
+			$recipes[$metal->value] = FiligreeRecipe::of($metal, $gem, $stone, $cut, $result);
+			$qls[$metal->value] = isset($ql) ? QlResolver::resolve($recipes[$metal->value], $ql) : null;
+		}
+
+		/** @var array<int,list<string>> the metals needing each QL of the Perfectly Cut gem, by QL (G3.9) */
+		$byGemQl = [];
+		foreach ($qls as $metal => $resolved) {
+			$byGemQl[$resolved?->of(FiligreeRecipe::CUT_GEM) ?? 0][] = $metal;
+		}
+		ksort($byGemQl);
+
+		$renderer = new RecipeRenderer(
+			lookup: new DbRecipeLookup($this->db, $this->itemsController),
+			parseNotes: $this->markup->parse(...),
+			parseInline: $this->markup->inlineAoXml(...),
+		);
+
+		/** @var array<string,list<list<Content>>> the blocks of the steps of each recipe, by metal */
+		$steps = [];
+		foreach ($recipes as $metal => $recipe) {
+			$after = [];
+			if (count($byGemQl) > 1) {
+				$gemQl = $qls[$metal]?->of(FiligreeRecipe::CUT_GEM) ?? 0;
+				$after[FiligreeRecipe::CUT] = ' for ' . implode(' and ', $byGemQl[$gemQl]);
+			}
+			$steps[$metal] = $renderer->renderSteps($recipe, $qls[$metal], $after);
+		}
+
+		$title = "Recipe for Filigree Ring set with a Perfectly Cut {$gem}" . (isset($ql) ? " (QL {$ql})" : '');
+		$window = B::window($title);
+		if (!isset($ql)) {
+			$window->add(B::p(
+				'Use ',
+				B::syntax("filigree {$gem} <ql>"),
+				' to get the requirements for one QL of the ring ([',
+				B::cmd("filigree {$gem} " . Filigree::MAX_QL, 'show'),
+				'] for QL ' . Filigree::MAX_QL . ').',
+			));
+		}
+		$window->add(B::p(
 			'The ring has the QL of the liquid metal. The Perfectly Cut gem has to be at least ',
 			B::strong('80%'),
 			' of the QL of the ring, ',
 			B::strong('85%'),
 			' for Platinum.',
 		));
-		$window->add($this->cutSection($gem, $cut, $metals, $ql));
-		foreach ($metals as $metal) {
-			$window->add(B::pagebreak(), $this->metalSection($metal, $gem, $cut, $ql));
+		if (!count($steps)) {
+			return $window;
+		}
+		$cutSection = B::section('Cut the gem');
+		foreach ($byGemQl as $metals) {
+			$cutSection->add(...$steps[$metals[0]][FiligreeRecipe::CUT]);
+		}
+		$window->add(B::pagebreak(), $cutSection);
+		foreach ($steps as $metal => $blocks) {
+			$list = B::ol();
+			foreach ([FiligreeRecipe::WIRE, FiligreeRecipe::RING, FiligreeRecipe::SET] as $i) {
+				$list->add(B::li()->add(...$blocks[$i]));
+			}
+			$window->add(B::pagebreak(), B::section($metal)->add($list));
 		}
 		return $window;
 	}
 
 	/**
-	 * Cutting the gem, once for each QL of the gem the metals need
+	 * An item with the QL range of the id-pairs of $rows, linked by the first one
 	 *
-	 * @param list<AODBEntry>     $cut
-	 * @param list<FiligreeMetal> $metals
+	 * @param list<AODBEntry> $rows
 	 */
-	private function cutSection(string $gem, array $cut, array $metals, ?int $ql): SectionBuilder {
-		$section = B::section('Cut the gem');
-		$cutter = $this->item(Filigree::GEM_CUTTER);
-		$stone = $this->rows($gem);
-		if (!isset($ql)) {
-			return $section->add(...$this->combine(
-				[B::text($cutter, B::strong(' + '), $this->link($stone, null, $gem), B::strong(' = '), $this->link($cut, null, "Perfectly Cut {$gem}"))],
-				[
-					'Mechanical Engineering' => Filigree::CUT_ME . ' × QL of the gem',
-					'Agility' => Filigree::CUT_AGI . ' × QL of the gem',
-				],
-			));
+	private function ref(array $rows): ?ItemRef {
+		if (!count($rows)) {
+			return null;
 		}
-		$byQl = [];
-		foreach ($metals as $metal) {
-			$byQl[Filigree::gemQl($metal, $ql)][] = $metal->value;
-		}
-		foreach ($byQl as $gemQl => $forMetals) {
-			$lines = [B::text(
-				$cutter,
-				B::strong(' + '),
-				$this->link($stone, $gemQl, $gem),
-				" (QL {$gemQl}+)",
-				B::strong(' = '),
-				$this->link($cut, $gemQl, "Perfectly Cut {$gem}"),
-				" (QL {$gemQl}+)",
-				count($byQl) > 1 ? ' for ' . implode(' and ', $forMetals) : null,
-			)];
-			if (count($cut) && $gemQl > max(array_map(static fn (AODBEntry $row): int => $row->highql, $cut))) {
-				$lines[] = Warning::of("Perfectly Cut {$gem} does not exist in QL {$gemQl}.");
-			}
-			$section->add(...$this->combine(
-				$lines,
-				[
-					'Mechanical Engineering' => (string)Filigree::atLeast(Filigree::CUT_ME, $gemQl),
-					'Agility' => (string)Filigree::atLeast(Filigree::CUT_AGI, $gemQl),
-				],
-			));
-		}
-		return $section;
-	}
-
-	/** @param list<AODBEntry> $cut */
-	private function metalSection(FiligreeMetal $metal, string $gem, array $cut, ?int $ql): SectionBuilder {
-		$liquid = $this->item($metal->liquid()[0], $ql);
-		$wire = $this->item($metal->wire()[0], $ql);
-		$ring = $this->item($metal->ring()[0], $ql);
-		$result = $this->link($this->rows($metal->value . self::SET_WITH . $gem), $ql ?? Filigree::MAX_QL, $metal->value . self::SET_WITH . $gem);
-		$qlOf = static fn (?int $at): ?string => isset($at) ? " (QL {$at})" : null;
-
-		/** @return array<string,string> */
-		$skills = static function (float $me, ?float $agi, string $of) use ($ql): array {
-			$value = static fn (float $factor): string => isset($ql) ? (string)Filigree::atLeast($factor, $ql) : "{$factor} × QL of the {$of}";
-			return ['Mechanical Engineering' => $value($me)] + (isset($agi) ? ['Agility' => $value($agi)] : []);
-		};
-		$machineQl = isset($ql) ? Filigree::atLeast(Filigree::MACHINE_SHARE, $ql) : null;
-		$gemQl = isset($ql) ? Filigree::gemQl($metal, $ql) : null;
-		$steps = B::ol();
-		$steps->add(B::li()->add(...$this->combine(
-			[B::text(
-				$this->item(Filigree::WIRE_MACHINE[0], $machineQl ?? 1),
-				isset($machineQl) ? " (QL {$machineQl}+)" : ' (QL at least 30% of the liquid metal)',
-				B::strong(' + '),
-				$liquid,
-				$qlOf($ql),
-				B::strong(' = '),
-				$wire,
-				$qlOf($ql),
-			)],
-			$skills($metal->wireMe(), null, 'liquid metal'),
-		)));
-		$steps->add(B::li()->add(...$this->combine(
-			[B::text(
-				$this->item(Filigree::RING_TEMPLATE),
-				B::strong(' + '),
-				$wire,
-				$qlOf($ql),
-				B::strong(' = '),
-				$ring,
-				$qlOf($ql),
-			)],
-			$skills($metal->ringMe(), $metal->ringAgi(), 'wire'),
-		)));
-		$steps->add(B::li()->add(...$this->combine(
-			[B::text(
-				$ring,
-				$qlOf($ql),
-				B::strong(' + '),
-				$this->link($cut, $gemQl, "Perfectly Cut {$gem}"),
-				isset($gemQl) ? " (QL {$gemQl}+)" : ' (QL at least ' . (int)round($metal->gemShare() * 100) . '% of the ring)',
-				B::strong(' = '),
-				$result,
-				$qlOf($ql),
-			)],
-			$skills($metal->setMe(), $metal->setAgi(), 'ring'),
-		)));
-		return B::section($metal->value)->add($steps);
+		return new ItemRef(
+			lowId: $rows[0]->lowid,
+			highId: $rows[0]->highid,
+			minQl: min(array_map(static fn (AODBEntry $row): int => $row->lowql, $rows)),
+			maxQl: max(array_map(static fn (AODBEntry $row): int => $row->highql, $rows)),
+		);
 	}
 
 	/** @return list<AODBEntry> The items called $name, lowest QL first */
@@ -301,53 +274,5 @@ class FiligreeController extends ModuleInstance {
 			->where('name', $name)
 			->orderBy('lowql')
 			->asObjArr(AODBEntry::class);
-	}
-
-	/**
-	 * A link to the item of $rows that has $ql, or its highest QL
-	 *
-	 * @param list<AODBEntry> $rows
-	 */
-	private function link(array $rows, ?int $ql, string $name): InlineContent {
-		if (!count($rows)) {
-			return B::text($name);
-		}
-		$row = isset($ql) ? ItemFamily::at($rows, $ql) : $rows[count($rows) - 1];
-		$ql = isset($ql) ? max($row->lowql, min($row->highql, $ql)) : $row->highql;
-		return $row->itemLink($ql);
-	}
-
-	/** A link to the item $lowId, in $ql or its highest QL */
-	private function item(int $lowId, ?int $ql=null): InlineContent {
-		$row = $this->itemsController->findById($lowId);
-		if ($row === null) {
-			return B::text("Item {$lowId}");
-		}
-		$ql = isset($ql) ? max($row->lowql, min($row->highql, $ql)) : $row->highql;
-		return $row->itemLink($ql);
-	}
-
-	/**
-	 * A combine: its lines, then its skills, on the same line if there is one,
-	 * else listed below each other
-	 *
-	 * @param non-empty-list<InlineContent> $lines
-	 * @param array<string,string>          $skills value by skill name
-	 *
-	 * @return list<Content>
-	 */
-	private function combine(array $lines, array $skills): array {
-		$values = [];
-		foreach ($skills as $name => $value) {
-			$values[] = B::text("{$name} ", B::strong($value));
-		}
-		if (count($values) === 1) {
-			return [B::p(B::join([...$lines, B::text('Skills: ', $values[0])], B::br()))];
-		}
-		$list = B::ul();
-		foreach ($values as $value) {
-			$list->addItem($value);
-		}
-		return [B::p(B::join([...$lines, B::text('Skills:')], B::br())), B::indent($list)];
 	}
 }

@@ -1029,6 +1029,37 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	// ------------------------------------------------------------------
+	// 6 !filigree
+	// ------------------------------------------------------------------
+
+	#[Test]
+	#[TestDox('G3 The steps without a window are the ways of each step, without the section around them')]
+	public function g3StepsWithoutWindow(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::basic());
+		$steps = self::renderer()->renderSteps($recipe, null);
+		$this->assertCount(1, $steps);
+		$aoxml = self::export(B::document(...$steps[0]));
+		$this->assertStringContainsString(self::TOOL . self::PLUS . self::PISTOL . self::EQUALS . self::LOWRECOIL . "\nSkills: none", $aoxml);
+		$this->assertStringNotContainsString('<section', $aoxml);
+	}
+
+	#[Test]
+	#[TestDox('G3.9 A text after the COMBINE of a step follows the results')]
+	public function g3Dot9TextAfterCombine(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::basic());
+		$steps = self::renderer()->renderSteps($recipe, null, [0 => ' for Platinum']);
+		$this->assertStringContainsString(self::LOWRECOIL . " for Platinum\n", self::export(B::document(...$steps[0])));
+	}
+
+	#[Test]
+	#[TestDox('G3.9 The warnings of a step come before its ways, with a given QL')]
+	public function g3Dot9WarningsBeforeWays(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::glyphFromChip());
+		$steps = self::renderer()->renderSteps($recipe, QlResolver::resolve($recipe, 250));
+		$this->assertMatchesRegularExpression('#<warning>.*is needed in QL 250.*</warning>.*' . preg_quote(self::TOOL, '#') . '#s', self::export(B::document(...$steps[0])));
+	}
+
+	// ------------------------------------------------------------------
 	// Recipes
 	// ------------------------------------------------------------------
 

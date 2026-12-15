@@ -1,6 +1,7 @@
 # Recipe display
 
-How the bot shows a recipe: the rules `!recipe` follows when it renders recipes. The data
+How the bot shows a recipe: the rules `!recipe` follows when it renders recipes, and
+`!filigree` for the Filigree Rings (section 6). The data
 the rules work on is described in [RecipeFormat.md](RecipeFormat.md).
 
 The document goes from the coarse to the fine: the window, then the blocks in it, then
@@ -575,9 +576,152 @@ Accelerated NCU Memory (needs QL 1-19, 50-60, or 200)
 Some Recipe (needs QL 17)
 ```
 
+## 6 !filigree
+
+`!filigree` shows the Filigree Rings set with a Perfectly Cut gem. There is no recipe file
+for them: the bot builds the combines from the rules in `Filigree` and `FiligreeMetal`
+for every gem and metal there is a ring for. The combines follow the formats of section 3
+as if they were the ways of a recipe; this section only adds what `!recipe` does not have.
+
+### G1 – The ways
+
+- **G1.1** Each combine MUST be shown as a way with the uses, limits, results and skills
+  of this table, `{metal}` being Silver, Gold or Platinum:
+
+| Way | Source | Target | Result | Skills |
+|---|---|---|---|---|
+| cut | Jensen Gem Cutter, not used up | the gem | Perfectly Cut gem, QL of the target | ME 5 ×, Agility 1.9 × the target |
+| wire | Wire Drawing Machine, not used up, at least 30% of the QL of the target | Liquid {metal} | {metal} Filigree Wire, QL of the target | ME × the target |
+| ring | Generic Ring Template | {metal} Filigree Wire | {metal} Filigree Ring, QL of the target | ME, Agility × the target |
+| set | {metal} Filigree Ring | Perfectly Cut gem, at least 80% (Platinum 85%) of the QL of the source | {metal} Filigree Ring set with a Perfectly Cut {gem}, QL of the source | ME, Agility × the source |
+
+- **G1.2** The factors of the skills MUST be the ones of `FiligreeMetal` for the metal of
+  the way.
+- **G1.3** The given QL is the QL of the ring set with the gem; the known QLs of the other
+  items are computed back from it like in a recipe.
+- **G1.4** The liquid metals, wires and rings MUST be treated as having the QL range
+  1-250 (`Filigree::MAX_QL`); the tools, gems and Perfectly Cut gems as having the QL
+  range of their id-pairs. An item that exists in one QL only (Jensen Gem Cutter, Generic
+  Ring Template: QL 10) counts as an item with a fixed `ql`.
+
+### G2 – The gems
+
+- **G2.1** `!filigree` without a gem MUST reply with a window titled `Filigree Rings`.
+- **G2.2** It MUST start with the paragraph
+  `Choose the gem; add a QL to get the skills for a ring of that QL.`
+- **G2.3** Then MUST follow `<section title="Shadowlands">` and
+  `<section title="Rubi-Ka">`, in this order, each holding one `<ul>` with one `<li>` per
+  gem of that place (`Filigree::SHADOWLANDS_GEMS`; every other gem is from Rubi-Ka).
+- **G2.4** The gems MUST be the ones there is a Filigree Ring with in any metal, ordered
+  by name, case-insensitive and with numbers in natural order.
+- **G2.5** Each `<li>` MUST be a `<cmd>` to `filigree {gem}` labelled with the gem, then
+  ` ({buffs})` if the Platinum ring set with the gem buffs any skill.
+- **G2.6** `{buffs}` MUST be the abbreviations of the skills it buffs
+  (`Skill::abbreviation()`), ordered by skill ID, without doubles, joined with `/`.
+
+```xml
+<window title="Filigree Rings">
+	<p>Choose the gem; add a QL to get the skills for a ring of that QL.</p>
+	<section title="Shadowlands">
+		<ul>
+			<li><cmd label="Almandine">filigree Almandine</cmd> (STR/AGI)</li>
+			<li><cmd label="Black opal">filigree Black opal</cmd> (AAD)</li>
+		</ul>
+	</section>
+	<section title="Rubi-Ka">
+		<ul>
+			<li><cmd label="Ruby">filigree Ruby</cmd></li>
+		</ul>
+	</section>
+</window>
+```
+
+### G3 – The window of a gem
+
+- **G3.1** The title MUST be `Recipe for Filigree Ring set with a Perfectly Cut {gem}`,
+  followed by ` (QL {ql})` with a given QL.
+- **G3.2** The window MUST NOT have a Header (B1) or Ingredients (B2).
+- **G3.3** Without a given QL, the window MUST start with the paragraph
+  `Use <syntax>filigree {gem} &lt;ql&gt;</syntax> to get the requirements for one QL of
+  the ring ([<cmd label="show">filigree {gem} 250</cmd>] for QL 250).`
+- **G3.4** Then MUST follow the paragraph `The ring has the QL of the liquid
+  metal. The Perfectly Cut gem has to be at least <strong>80%</strong> of the QL of the
+  ring, <strong>85%</strong> for Platinum.`
+- **G3.5** Then MUST follow the section Cut the gem (G3.7), then one section per metal
+  there is a ring with the gem for (G3.10), in the order Silver, Gold, Platinum.
+- **G3.6** A `<pagebreak/>` MUST come right before every section, and nowhere else.
+- **G3.7** Cut the gem MUST be a `<section title="Cut the gem">`.
+- **G3.8** Without a given QL, it MUST hold the way cut in the format WAY (F1).
+- **G3.9** With a given QL, it MUST hold one way cut per QL of the Perfectly Cut gem the
+  metals need, lowest QL first, each in the format WAY (F1), each preceded by its
+  warnings in the format WARNING (F3). If there is more than one, the COMBINE of each
+  MUST be followed by ` for {metals}`, the metals needing that QL joined with ` and `.
+- **G3.10** The section of a metal MUST be a `<section title="{metal}">` holding an
+  `<ol>` with one `<li>` per way wire, ring and set, in this order, each in the format
+  WAY (F1).
+
+Without a given QL:
+
+```xml
+<window title="Recipe for Filigree Ring set with a Perfectly Cut Almandine">
+	<p>Use <syntax>filigree Almandine &lt;ql&gt;</syntax> to get the requirements for one QL of the ring ([<cmd label="show">filigree Almandine 250</cmd>] for QL 250).</p>
+	<p>The ring has the QL of the liquid metal. …</p>
+	<pagebreak/>
+	<section title="Cut the gem">
+		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Almandine</item> @ QL …<strong> = </strong><item …>Perfectly Cut Almandine</item> @ QL …<br/>Skills:</p>
+		<indent><dl>
+			<dt>Mechanical Engineering</dt><dd>5 × the QL of the target</dd>
+			<dt>Agility</dt><dd>1.9 × the QL of the target</dd>
+		</dl></indent>
+	</section>
+	<pagebreak/>
+	<section title="Silver">
+		<ol>
+			<li>
+				<p><item …>Wire Drawing Machine</item><strong> + </strong><item …>Liquid Silver</item> @ QL 1+<strong> = </strong><item …>Silver Filigree Wire</item> @ QL 1+<br/><i>Source: QL at least 30% of the QL of the target</i><br/>Skill: Mechanical Engineering <strong>4.5 × the QL of the target</strong></p>
+			</li>
+			…
+		</ol>
+	</section>
+	…
+</window>
+```
+
+With a given QL:
+
+```xml
+<window title="Recipe for Filigree Ring set with a Perfectly Cut Black opal (QL 250)">
+	<p>The ring has the QL of the liquid metal. …</p>
+	<pagebreak/>
+	<section title="Cut the gem">
+		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 200<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 200 for Silver and Gold<br/>Skills:</p>
+		<indent><dl>…</dl></indent>
+		<warning><item …>Perfectly Cut Black opal</item> is needed in QL 213, but only exists in QL 1-200.</warning>
+		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 213<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 213 for Platinum<br/>Skills:</p>
+		<indent><dl>…</dl></indent>
+	</section>
+	…
+</window>
+```
+
+### G4 – Short replies
+
+- **G4.1** A gem that is a dragged item MUST be read from its name: a ring set with a
+  Perfectly Cut gem gives the gem and, without a QL in the command, the QL of the ring as
+  the given QL; a gem or a Perfectly Cut gem gives the gem.
+- **G4.2** A given QL outside 1-250 MUST be answered without a window:
+  `Filigree Rings can be made in QL <strong>1</strong>-<strong>250</strong>, not in QL
+  <strong>{ql}</strong>.`
+- **G4.3** A gem that matches no gem MUST be answered with
+  `There is no Filigree Ring with a gem matching <kbd>{gem}</kbd>.`
+- **G4.4** A gem matches the gem of the same name, case-insensitive; if there is none,
+  every gem whose name contains all words of it.
+- **G4.5** Several matching gems MUST be answered with a window titled
+  `Filigree Rings - choose the gem`, holding a `<ul>` with one `<li>` per gem: a `<cmd>`
+  to `filigree {gem}`, or `filigree {gem} {ql}` with a given QL, labelled with the gem.
+
 ## Open questions
 
 **O8 – User settings** (TODO.md): icons, steps below each other, skills under
 "Ingredients". Part of these rules, or later? Also to try: the NODROP change (F4.4, F4.5)
 as a line of its own after COMBINE, `The result becomes <red>NODROP</red>.`
-

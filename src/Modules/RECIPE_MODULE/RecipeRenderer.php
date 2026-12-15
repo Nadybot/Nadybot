@@ -115,6 +115,25 @@ final class RecipeRenderer {
 		return $window;
 	}
 
+	/**
+	 * The steps of a recipe without the window around them, for a command that
+	 * lays them out itself (G3): for each step its warnings with a given QL
+	 * (F3), then its ways (F1)
+	 *
+	 * @param ?ResolvedQls      $qls   The QLs of the items for the given QL of the result, see QlResolver
+	 * @param array<int,string> $after Text after the COMBINE of the ways of a step, by index of the step (G3.9)
+	 *
+	 * @return list<list<Content>> The blocks of each step
+	 */
+	public function renderSteps(RecipeDefinition $recipe, ?ResolvedQls $qls, array $after=[]): array {
+		$r = $this->for(0, $recipe, $qls);
+		$steps = [];
+		foreach ($recipe->steps as $i => $step) {
+			$steps[] = $r->stepBlocks($step, $after[$i] ?? null);
+		}
+		return $steps;
+	}
+
 	/** " (incomplete)" after a link to a recipe that leaves something open (M6) */
 	public static function incomplete(): InlineContent {
 		return B::text(' (', B::red('incomplete'), ')');
@@ -205,25 +224,36 @@ final class RecipeRenderer {
 
 	/** B4 */
 	private function step(int $number, Step $step): SectionBuilder {
-		$section = B::section("Step {$number}");
+		return B::section("Step {$number}")->add(...$this->stepBlocks($step));
+	}
+
+	/**
+	 * B4.2-B4.6: the content of a step
+	 *
+	 * @param ?string $after Text after the COMBINE of each way
+	 *
+	 * @return list<Content>
+	 */
+	private function stepBlocks(Step $step, ?string $after=null): array {
+		$blocks = [];
 		if ($step->times > 1) {
-			$section->add(B::p($this->repeat($step)));
+			$blocks[] = B::p($this->repeat($step));
 		}
 		if (isset($this->given)) {
 			foreach ($this->warnings($step->ways, $this->given) as $warning) {
-				$section->add(B::p($warning));
+				$blocks[] = B::p($warning);
 			}
 		}
 		foreach ($step->ways as $i => $way) {
 			if ($i > 0) {
-				$section->add(B::p(B::strong('OR')));
+				$blocks[] = B::p(B::strong('OR'));
 			}
-			$section->add(...$this->way($way, $step->results));
+			array_push($blocks, ...$this->way($way, $step->results, $after));
 		}
 		if (isset($step->notes)) {
-			$section->add(($this->parseNotes)($step->notes));
+			$blocks[] = ($this->parseNotes)($step->notes);
 		}
-		return $section;
+		return $blocks;
 	}
 
 	// ------------------------------------------------------------------
@@ -234,11 +264,12 @@ final class RecipeRenderer {
 	 * F1 WAY: the combine, the limit lines, the skills, then the notes
 	 *
 	 * @param non-empty-list<StepResult> $results
+	 * @param ?string                    $after   Text after the COMBINE
 	 *
 	 * @return list<Content>
 	 */
-	private function way(Way $way, array $results): array {
-		$lines = [$this->combine($way, $results)];
+	private function way(Way $way, array $results, ?string $after=null): array {
+		$lines = [B::text($this->combine($way, $results), $after)];
 		foreach ([Side::Source, Side::Target] as $side) {
 			$limits = $this->limits($way, $side);
 			if (isset($limits) && $limits->relative) {

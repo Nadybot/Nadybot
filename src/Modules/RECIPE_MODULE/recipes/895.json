@@ -42,7 +42,7 @@
 			"result": { "item": "ring" },
 			"ways": [
 				{
-					"source": { "item": "template", "consumed": false },
+					"source": { "item": "template", "consumed": true },
 					"target": { "item": "wire", "consumed": true },
 					"skills": [
 						{ "skillId": 125, "factor": 4.8, "of": "target" },

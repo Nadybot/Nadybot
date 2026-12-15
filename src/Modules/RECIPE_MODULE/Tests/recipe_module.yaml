@@ -247,19 +247,25 @@ groups:
       - command: filigree black opal 250
         name: A Filigree Ring for a QL
         expect:
-          - Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
-          - Perfectly Cut Black opal</item> \(QL 200\+\)
-          - Perfectly Cut Black opal</item> \(QL 213\+\) for Platinum
-          - Mechanical Engineering.*1000
-          - Wire Drawing Machine</item> \(QL 75\+\)
-          - Platinum Filigree Ring set with a Perfectly Cut Black opal</item> \(QL 250\)
-          - <li>Mechanical Engineering <strong>1163</strong></li>
-        unexpected: <skill
+          - Recipe for Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
+          - Perfectly Cut Black opal</item> @ QL 200 for Silver and Gold
+          - Perfectly Cut Black opal</item> @ QL 213 for Platinum
+          - <dt>Mechanical Engineering</dt><dd>1000</dd>
+          - Wire Drawing Machine</item> @ QL 75\+
+          - Platinum Filigree Ring set with a Perfectly Cut Black opal</item> @ QL 250
+          - <dt>Mechanical Engineering</dt><dd>1163</dd>
+        unexpected:
+          - <skill
+          - to get the requirements for one QL
       - command: filigree almandine
         name: A Filigree Ring without a QL shows the factors
         expect:
-          - 5 × QL of the gem
-          - 4.65 × QL of the ring
+          - Recipe for Filigree Ring set with a Perfectly Cut Almandine<
+          - Use <syntax>filigree Almandine &lt;ql&gt;</syntax> to get the requirements for one QL of the ring \(\[<cmd label="show">filigree Almandine 250</cmd>\] for QL 250\)\.
+          - <dd>5 × the QL of the target</dd>
+          - <dd>4.65 × the QL of the source</dd>
+          - '<i>Source: QL at least 30% of the QL of the target</i>'
+          - '<i>Target: QL at least 80% of the QL of the source</i>'
       - command: filigree opal
         name: Several gems match
         expect:
