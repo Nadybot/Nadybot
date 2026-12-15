@@ -20,7 +20,7 @@
 					"source": { "item": "npi", "consumed": false },
 					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
+						{ "skillId": 160, "factor": 4, "of": "target" },
 						{ "skillId": 163 }
 					]
 				}
@@ -30,19 +30,19 @@
 			"result": { "item": "stabilized" },
 			"ways": [
 				{
-					"source": { "item": "fragment", "consumed": true },
+					"source": { "item": "fragment", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
-						{ "skillId": 163 }
+						{ "skillId": 160, "factor": 4, "of": "target" },
+						{ "skillId": 163, "factor": 4.5, "of": "target" }
 					]
 				},
 				{
-					"source": { "item": "chip", "consumed": true },
+					"source": { "item": "chip", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
-						{ "skillId": 163 }
+						{ "skillId": 160, "factor": 4, "of": "target" },
+						{ "skillId": 163, "factor": 4.5, "of": "target" }
 					]
 				}
 			]
@@ -51,7 +51,7 @@
 			"result": { "item": "modernized" },
 			"ways": [
 				{
-					"source": { "item": "stabilized", "consumed": true },
+					"source": { "item": "stabilized", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "cloak", "consumed": true },
 					"skills": [
 						{ "skillId": 160 },

@@ -21,7 +21,7 @@
 					"source": { "item": "npi", "consumed": false },
 					"target": { "item": "inactive", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
+						{ "skillId": 160, "factor": 4, "of": "target" },
 						{ "skillId": 163 }
 					]
 				}
@@ -31,7 +31,7 @@
 			"result": { "item": "stabilized" },
 			"ways": [
 				{
-					"source": { "item": "fragment", "consumed": true },
+					"source": { "item": "fragment", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "activated", "consumed": true },
 					"skills": [
 						{ "skillId": 160 },
@@ -39,7 +39,7 @@
 					]
 				},
 				{
-					"source": { "item": "chip", "consumed": true },
+					"source": { "item": "chip", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "activated", "consumed": true },
 					"skills": [
 						{ "skillId": 160 },
@@ -52,19 +52,19 @@
 			"result": { "item": "super-stabilized" },
 			"ways": [
 				{
-					"source": { "item": "fragment", "consumed": true },
+					"source": { "item": "fragment", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "stabilized", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
-						{ "skillId": 163 }
+						{ "skillId": 160, "factor": 4, "of": "target" },
+						{ "skillId": 163, "factor": 1, "of": "target" }
 					]
 				},
 				{
-					"source": { "item": "chip", "consumed": true },
+					"source": { "item": "chip", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "stabilized", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
-						{ "skillId": 163 }
+						{ "skillId": 160, "factor": 4, "of": "target" },
+						{ "skillId": 163, "factor": 1, "of": "target" }
 					]
 				}
 			]
@@ -76,8 +76,8 @@
 					"source": { "item": "super-stabilized", "consumed": true },
 					"target": { "item": "nano-armor", "consumed": true },
 					"skills": [
-						{ "skillId": 160 },
-						{ "skillId": 163 }
+						{ "skillId": 163, "factor": 4.5, "of": "target" },
+						{ "skillId": 160, "factor": 1, "of": "target" }
 					]
 				}
 			]

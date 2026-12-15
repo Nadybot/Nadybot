@@ -28,7 +28,7 @@
 					"source": { "item": "furnace", "consumed": false },
 					"target": { "item": "egg", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 760 }
 					]
 				}
 			]
@@ -40,7 +40,8 @@
 					"source": { "item": "gold-wire", "consumed": true },
 					"target": { "item": "petrified", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 760 },
+						{ "skillId": 17, "value": 275 }
 					]
 				}
 			]
@@ -52,7 +53,8 @@
 					"source": { "item": "gold-wire", "consumed": true },
 					"target": { "item": "partial-1", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 760 },
+						{ "skillId": 17, "value": 275 }
 					]
 				}
 			]
@@ -64,7 +66,8 @@
 					"source": { "item": "gold-wire", "consumed": true },
 					"target": { "item": "partial-2", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 760 },
+						{ "skillId": 17, "value": 275 }
 					]
 				}
 			]
@@ -85,10 +88,11 @@
 			"result": { "item": "interfaced" },
 			"ways": [
 				{
-					"source": { "item": "circuitry-wire", "consumed": true },
+					"source": { "item": "circuitry-wire", "consumed": true, "minQl": { "factor": 0.5, "of": "target" } },
 					"target": { "item": "sensor", "consumed": true },
 					"skills": [
-						{ "skillId": 126 }
+						{ "skillId": 125, "factor": 3.5, "of": "target" },
+						{ "skillId": 126, "factor": 4.25, "of": "target" }
 					]
 				}
 			]
@@ -100,7 +104,8 @@
 					"source": { "item": "interfaced", "consumed": true },
 					"target": { "item": "fully", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 788 },
+						{ "skillId": 17, "value": 275 }
 					]
 				}
 			]
@@ -112,7 +117,8 @@
 					"source": { "item": "soul-fragment", "consumed": true },
 					"target": { "item": "incomplete", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 807 },
+						{ "skillId": 17, "value": 285 }
 					]
 				}
 			]
@@ -124,7 +130,8 @@
 					"source": { "item": "soul-fragment", "consumed": true },
 					"target": { "item": "one-gem", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 807 },
+						{ "skillId": 17, "value": 294 }
 					]
 				}
 			]
@@ -136,7 +143,8 @@
 					"source": { "item": "soul-fragment", "consumed": true },
 					"target": { "item": "two-gems", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "value": 807 },
+						{ "skillId": 17, "value": 304 }
 					]
 				}
 			]

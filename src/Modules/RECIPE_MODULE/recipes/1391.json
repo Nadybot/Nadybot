@@ -14,7 +14,10 @@
 			"ways": [
 				{
 					"source": { "item": "plasma", "consumed": true },
-					"target": { "item": "plasma", "consumed": true }
+					"target": { "item": "plasma", "consumed": true },
+					"skills": [
+						{ "skillId": 159, "factor": 5, "of": "target" }
+					]
 				}
 			]
 		},
@@ -23,7 +26,10 @@
 			"ways": [
 				{
 					"source": { "item": "double", "consumed": true },
-					"target": { "item": "semi", "consumed": true }
+					"target": { "item": "semi", "consumed": true },
+					"skills": [
+						{ "skillId": 159, "factor": 5, "of": "target" }
+					]
 				}
 			]
 		}

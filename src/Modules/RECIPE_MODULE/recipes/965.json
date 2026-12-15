@@ -26,7 +26,8 @@
 			"ways": [
 				{
 					"source": { "item": "extractor", "consumed": true },
-					"target": { "item": "camera", "consumed": true }
+					"target": { "item": "camera", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -37,7 +38,7 @@
 					"source": { "item": "hacker-tool", "consumed": false },
 					"target": { "item": "container", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 165, "value": 300 }
 					]
 				}
 			]
@@ -92,7 +93,10 @@
 			"ways": [
 				{
 					"source": { "item": "sealed-note", "consumed": true },
-					"target": { "item": "multi-form", "consumed": true }
+					"target": { "item": "multi-form", "consumed": true },
+					"skills": [
+						{ "skillId": 162, "value": 300 }
+					]
 				}
 			]
 		},
@@ -101,7 +105,10 @@
 			"ways": [
 				{
 					"source": { "item": "block", "consumed": true },
-					"target": { "item": "new-machine", "consumed": true }
+					"target": { "item": "new-machine", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "value": 300 }
+					]
 				}
 			]
 		}

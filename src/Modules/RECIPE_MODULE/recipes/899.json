@@ -17,8 +17,8 @@
 					"source": { "item": "acid", "consumed": true },
 					"target": { "item": "hide", "consumed": true },
 					"skills": [
-						{ "skillId": 163 },
-						{ "skillId": 17 }
+						{ "skillId": 163, "factor": 4.5, "of": "target" },
+						{ "skillId": 17, "factor": 2.5, "of": "target" }
 					]
 				}
 			]
@@ -28,7 +28,12 @@
 			"ways": [
 				{
 					"source": { "item": "shaped-robot", "consumed": false },
-					"target": { "item": "tanned", "consumed": true }
+					"target": { "item": "tanned", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 3.5, "of": "target" },
+						{ "skillId": 17, "factor": 2, "of": "target" },
+						{ "skillId": 19, "factor": 2.5, "of": "target" }
+					]
 				}
 			]
 		}

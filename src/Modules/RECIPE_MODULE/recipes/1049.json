@@ -15,7 +15,11 @@
 			"ways": [
 				{
 					"source": { "item": "screwdriver", "consumed": false },
-					"target": { "item": "damaged", "consumed": true }
+					"target": { "item": "damaged", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "value": 500 },
+						{ "skillId": 126, "value": 450 }
+					]
 				}
 			]
 		},
@@ -24,7 +28,10 @@
 			"ways": [
 				{
 					"source": { "item": "unit", "consumed": true },
-					"target": { "item": "crawler", "consumed": true }
+					"target": { "item": "crawler", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "value": 75 }
+					]
 				}
 			]
 		}

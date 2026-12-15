@@ -11,10 +11,10 @@
 			"result": { "item": "rebuilt", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
-					"source": { "item": "tool", "consumed": false },
+					"source": { "item": "tool", "consumed": false, "minQl": { "factor": 0.4, "of": "target" } },
 					"target": { "item": "outdated", "consumed": true },
 					"skills": [
-						{ "skillId": 157 }
+						{ "skillId": 157, "factor": 5, "of": "target" }
 					]
 				}
 			]

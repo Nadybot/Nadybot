@@ -21,7 +21,7 @@
 					"source": { "item": "hacker-tool", "consumed": false },
 					"target": { "item": "sealed", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 165, "factor": 3, "of": "target" }
 					]
 				}
 			]
@@ -31,7 +31,8 @@
 			"ways": [
 				{
 					"source": { "item": "extractor", "consumed": true },
-					"target": { "item": "camera", "consumed": true }
+					"target": { "item": "camera", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -42,7 +43,7 @@
 					"source": { "item": "id-data", "consumed": true },
 					"target": { "item": "hacked", "consumed": true },
 					"skills": [
-						{ "skillId": 162 }
+						{ "skillId": 162, "factor": 2.5, "of": "target" }
 					]
 				}
 			]

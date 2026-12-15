@@ -14,8 +14,8 @@
 					"source": { "item": "lock-pick", "consumed": true },
 					"target": { "item": "npi", "consumed": true },
 					"skills": [
-						{ "skillId": 165 },
-						{ "skillId": 160 }
+						{ "skillId": 165, "value": 60 },
+						{ "skillId": 160, "value": 25 }
 					]
 				}
 			]

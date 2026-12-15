@@ -12,7 +12,10 @@
 			"ways": [
 				{
 					"source": { "item": "mastercomm", "consumed": true },
-					"target": { "item": "carapace", "consumed": true }
+					"target": { "item": "carapace", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "value": 500 }
+					]
 				}
 			]
 		}

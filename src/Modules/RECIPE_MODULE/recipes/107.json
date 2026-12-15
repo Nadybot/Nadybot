@@ -22,7 +22,10 @@
 			"ways": [
 				{
 					"source": { "item": "chip", "consumed": true },
-					"target": { "item": "helmet", "consumed": true }
+					"target": { "item": "helmet", "consumed": true, "minQl": 100 },
+					"skills": [
+						{ "skillId": 163, "factor": 2.5, "of": "target" }
+					]
 				}
 			]
 		}

@@ -15,7 +15,7 @@
 					"source": { "item": "data", "consumed": true },
 					"target": { "item": "camera", "consumed": true },
 					"skills": [
-						{ "skillId": 126 }
+						{ "skillId": 126, "value": 150 }
 					]
 				}
 			]

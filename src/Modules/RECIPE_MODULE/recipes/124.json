@@ -36,7 +36,7 @@
 					"source": { "item": "npi", "consumed": false },
 					"target": { "item": "cold-stone", "consumed": true },
 					"skills": [
-						{ "skillId": 160 }
+						{ "skillId": 160, "factor": 4.5, "of": "target" }
 					]
 				}
 			]
@@ -45,8 +45,12 @@
 			"result": { "item": "one" },
 			"ways": [
 				{
-					"source": { "item": "sentient", "consumed": true },
-					"target": { "item": "wire", "consumed": true }
+					"source": { "item": "sentient", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "wire", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 4.5, "of": "target" },
+						{ "skillId": 126, "factor": 3, "of": "target" }
+					]
 				}
 			]
 		},
@@ -108,7 +112,7 @@
 			"result": { "item": "quadruple" },
 			"ways": [
 				{
-					"source": { "item": "double", "consumed": true },
+					"source": { "item": "double", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "double", "consumed": true }
 				}
 			]
@@ -118,7 +122,11 @@
 			"ways": [
 				{
 					"source": { "item": "quadruple", "consumed": true },
-					"target": { "item": "double", "consumed": true }
+					"target": { "item": "double", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 4.5, "of": "target" },
+						{ "skillId": 126, "factor": 3, "of": "target" }
+					]
 				}
 			]
 		},
@@ -126,10 +134,11 @@
 			"result": { "item": "kit-1" },
 			"ways": [
 				{
-					"source": { "item": "chassis", "consumed": true },
+					"source": { "item": "chassis", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "kit", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 5.5, "of": "target" },
+						{ "skillId": 126, "factor": 3.25, "of": "target" }
 					]
 				}
 			]
@@ -138,10 +147,11 @@
 			"result": { "item": "kit-2" },
 			"ways": [
 				{
-					"source": { "item": "engine", "consumed": true },
+					"source": { "item": "engine", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "kit-1", "consumed": true },
 					"skills": [
-						{ "skillId": 157 }
+						{ "skillId": 157, "factor": 5, "of": "target" },
+						{ "skillId": 126, "factor": 3.25, "of": "target" }
 					]
 				}
 			]
@@ -150,8 +160,12 @@
 			"result": { "item": "kit-3" },
 			"ways": [
 				{
-					"source": { "item": "orbiter", "consumed": true },
-					"target": { "item": "kit-2", "consumed": true }
+					"source": { "item": "orbiter", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit-2", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 5, "of": "target" },
+						{ "skillId": 160, "factor": 3.25, "of": "target" }
+					]
 				}
 			]
 		},
@@ -159,8 +173,12 @@
 			"result": { "item": "kit-4" },
 			"ways": [
 				{
-					"source": { "item": "bsec", "consumed": true },
-					"target": { "item": "kit-3", "consumed": true }
+					"source": { "item": "bsec", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit-3", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 5.5, "of": "target" },
+						{ "skillId": 126, "factor": 3.25, "of": "target" }
+					]
 				}
 			]
 		},
@@ -168,8 +186,13 @@
 			"result": { "item": "unmarked" },
 			"ways": [
 				{
-					"source": { "item": "mesh", "consumed": true },
-					"target": { "item": "kit-4", "consumed": true }
+					"source": { "item": "mesh", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "kit-4", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 4.5, "of": "target" },
+						{ "skillId": 157, "factor": 5, "of": "target" },
+						{ "skillId": 126, "factor": 3.25, "of": "target" }
+					]
 				}
 			]
 		},

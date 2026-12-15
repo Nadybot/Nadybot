@@ -13,7 +13,10 @@
 			"ways": [
 				{
 					"source": { "item": "tarasque", "consumed": true },
-					"target": { "item": "shaped-robot", "consumed": false }
+					"target": { "item": "shaped-robot", "consumed": false },
+					"skills": [
+						{ "skillId": 163, "value": 450 }
+					]
 				}
 			]
 		}

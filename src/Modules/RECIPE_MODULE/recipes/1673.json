@@ -19,7 +19,7 @@
 					"source": { "item": "furnace", "consumed": false },
 					"target": { "item": "ingot", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 3, "of": "target" }
 					]
 				}
 			]

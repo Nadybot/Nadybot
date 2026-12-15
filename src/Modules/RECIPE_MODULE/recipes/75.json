@@ -28,7 +28,7 @@
 					"source": { "item": "npi", "consumed": false },
 					"target": { "item": "cold-stone", "consumed": true },
 					"skills": [
-						{ "skillId": 160 }
+						{ "skillId": 160, "factor": 4.5, "of": "target" }
 					]
 				}
 			]
@@ -82,8 +82,12 @@
 			"result": { "item": "complete" },
 			"ways": [
 				{
-					"source": { "item": "sentient", "consumed": true },
-					"target": { "item": "five", "consumed": true }
+					"source": { "item": "sentient", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "five", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 4.5, "of": "target" },
+						{ "skillId": 126, "factor": 3, "of": "target" }
+					]
 				}
 			]
 		},
@@ -110,7 +114,11 @@
 			"ways": [
 				{
 					"source": { "item": "quadruple", "consumed": true },
-					"target": { "item": "double", "consumed": true }
+					"target": { "item": "double", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 4.5, "of": "target" },
+						{ "skillId": 126, "factor": 3, "of": "target" }
+					]
 				}
 			]
 		},
@@ -119,7 +127,11 @@
 			"ways": [
 				{
 					"source": { "item": "trenchcoat", "consumed": true },
-					"target": { "item": "mesh", "consumed": true }
+					"target": { "item": "mesh", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 4.5, "of": "target" },
+						{ "skillId": 157, "factor": 5, "of": "target" }
+					]
 				}
 			]
 		},

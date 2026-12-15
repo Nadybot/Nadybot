@@ -17,10 +17,10 @@
 			"result": { "item": "oil-jar" },
 			"ways": [
 				{
-					"source": { "item": "oil", "consumed": true },
+					"source": { "item": "oil", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "jar", "consumed": true },
 					"skills": [
-						{ "skillId": 159 }
+						{ "skillId": 159, "factor": 4, "of": "target" }
 					]
 				}
 			]
@@ -32,7 +32,7 @@
 					"source": { "item": "serum", "consumed": true },
 					"target": { "item": "oil-jar", "consumed": true },
 					"skills": [
-						{ "skillId": 159 }
+						{ "skillId": 159, "factor": 4, "of": "target" }
 					]
 				}
 			]
@@ -44,7 +44,7 @@
 					"source": { "item": "plasma", "consumed": true },
 					"target": { "item": "prepared", "consumed": true },
 					"skills": [
-						{ "skillId": 159 }
+						{ "skillId": 159, "factor": 4, "of": "target" }
 					]
 				}
 			],

@@ -73,7 +73,8 @@
 					"source": { "item": "weapon-device", "consumed": true },
 					"target": { "item": "river-mv", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 126, "factor": 3.5, "of": "target" },
+						{ "skillId": 158, "factor": 4.5, "of": "target" }
 					]
 				}
 			]
@@ -141,7 +142,8 @@
 					"source": { "item": "mechanical-analyzer", "consumed": true },
 					"target": { "item": "tinker-pistol", "consumed": true, "minQl": 39 },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 125, "factor": 3.5, "of": "source" },
+						{ "skillId": 158, "factor": 4.5, "of": "source" }
 					]
 				}
 			],
@@ -178,7 +180,8 @@
 					"source": { "item": "modified-toolset", "consumed": true },
 					"target": { "item": "mender-pistol", "consumed": true, "minQl": 99 },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 158, "value": 450 },
+						{ "skillId": 126, "value": 350 }
 					]
 				}
 			],
@@ -216,7 +219,8 @@
 					"source": { "item": "nanobot-transmitter", "consumed": true },
 					"target": { "item": "machinist-pistol", "consumed": true, "minQl": 179 },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 158, "value": 810 },
+						{ "skillId": 160, "value": 450 }
 					]
 				}
 			],
@@ -242,7 +246,8 @@
 					"source": { "item": "symbiotic-ncu", "consumed": true },
 					"target": { "item": "engineer-pistol", "consumed": true, "minQl": 199 },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 160, "value": 500 },
+						{ "skillId": 158, "value": 900 }
 					]
 				}
 			],

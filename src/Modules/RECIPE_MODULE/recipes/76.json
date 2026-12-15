@@ -14,7 +14,7 @@
 					"source": { "item": "sledgehammer", "consumed": false },
 					"target": { "item": "nugget", "consumed": true },
 					"skills": [
-						{ "skillId": 16 }
+						{ "skillId": 16, "factor": 3, "of": "target" }
 					]
 				}
 			]

@@ -27,10 +27,10 @@
 			"result": { "item": "brain" },
 			"ways": [
 				{
-					"source": { "item": "computer", "consumed": true },
+					"source": { "item": "computer", "consumed": true, "minQl": { "factor": 0.6, "of": "target" } },
 					"target": { "item": "sensor", "consumed": true },
 					"skills": [
-						{ "skillId": 126 }
+						{ "skillId": 126, "factor": 4.5, "of": "target" }
 					]
 				}
 			]
@@ -39,10 +39,10 @@
 			"result": { "item": "personalized" },
 			"ways": [
 				{
-					"source": { "item": "mastercomm", "consumed": true },
+					"source": { "item": "mastercomm", "consumed": true, "minQl": { "factor": 0.6, "of": "target" } },
 					"target": { "item": "brain", "consumed": true },
 					"skills": [
-						{ "skillId": 126 }
+						{ "skillId": 126, "factor": 4.5, "of": "target" }
 					]
 				}
 			]

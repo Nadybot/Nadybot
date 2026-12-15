@@ -20,7 +20,7 @@
 					"source": { "item": "reclaimer", "consumed": false },
 					"target": { "item": "junk", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 6, "of": "target" }
 					]
 				}
 			]
@@ -44,7 +44,7 @@
 					"source": { "item": "robot", "consumed": false },
 					"target": { "item": "pattern", "consumed": true },
 					"skills": [
-						{ "skillId": 126 },
+						{ "skillId": 126, "factor": 4, "of": "target" },
 						{ "skillId": 125 }
 					]
 				},
@@ -52,7 +52,7 @@
 					"source": { "item": "screwdriver", "consumed": false },
 					"target": { "item": "pattern", "consumed": true },
 					"skills": [
-						{ "skillId": 126 },
+						{ "skillId": 126, "factor": 6, "of": "target" },
 						{ "skillId": 125 }
 					]
 				}

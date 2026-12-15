@@ -21,7 +21,7 @@
 					"source": { "item": "reclaimer", "consumed": false },
 					"target": { "item": "engagement-ring", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 3.2, "of": "target" }
 					]
 				}
 			]
@@ -33,7 +33,7 @@
 					"source": { "item": "furnace", "consumed": false },
 					"target": { "item": "ingot", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 3.4, "of": "target" }
 					]
 				}
 			]

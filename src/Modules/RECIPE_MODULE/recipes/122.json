@@ -12,7 +12,10 @@
 			"ways": [
 				{
 					"source": { "item": "circlet", "consumed": true },
-					"target": { "item": "cloak", "consumed": true }
+					"target": { "item": "cloak", "consumed": true },
+					"skills": [
+						{ "skillId": 161, "value": 400 }
+					]
 				}
 			]
 		}

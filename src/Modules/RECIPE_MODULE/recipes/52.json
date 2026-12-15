@@ -13,10 +13,10 @@
 			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": { "item": "packs", "consumed": true },
+					"source": { "item": "packs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "faded", "consumed": true },
 					"skills": [
-						{ "skillId": 126 }
+						{ "skillId": 126, "factor": 4.5, "of": "target" }
 					]
 				},
 				{

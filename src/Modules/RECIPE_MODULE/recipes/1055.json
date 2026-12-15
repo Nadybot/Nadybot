@@ -17,7 +17,7 @@
 					"source": { "item": "hacker-tool", "consumed": false },
 					"target": { "item": "receptacle", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 165, "factor": 3.5, "of": "target" }
 					]
 				}
 			]
@@ -26,10 +26,10 @@
 			"result": { "item": "weapon" },
 			"ways": [
 				{
-					"source": { "item": "unfinished", "consumed": true },
+					"source": { "item": "unfinished", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "part", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 158, "factor": 3.7, "of": "target" }
 					]
 				}
 			]

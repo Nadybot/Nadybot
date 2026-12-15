@@ -14,7 +14,8 @@
 			"ways": [
 				{
 					"source": { "item": "extractor", "consumed": true },
-					"target": { "item": "camera", "consumed": true }
+					"target": { "item": "camera", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -23,7 +24,10 @@
 			"ways": [
 				{
 					"source": { "item": "id-data", "consumed": true },
-					"target": { "item": "lock-pick", "consumed": true }
+					"target": { "item": "lock-pick", "consumed": true },
+					"skills": [
+						{ "skillId": 162, "value": 20 }
+					]
 				}
 			]
 		}

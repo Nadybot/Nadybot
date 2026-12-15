@@ -15,7 +15,10 @@
 			"ways": [
 				{
 					"source": { "item": "extractor", "consumed": false },
-					"target": { "item": "pellet", "consumed": true }
+					"target": { "item": "pellet", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 5, "of": "target" }
+					]
 				}
 			]
 		},
@@ -23,7 +26,7 @@
 			"result": { "item": "result" },
 			"ways": [
 				{
-					"source": { "item": "refined", "consumed": true },
+					"source": { "item": "refined", "consumed": true, "minQl": { "factor": 0.75, "of": "target" } },
 					"target": { "item": "semi", "consumed": true }
 				}
 			]

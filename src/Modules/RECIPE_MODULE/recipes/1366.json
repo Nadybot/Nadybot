@@ -31,7 +31,8 @@
 			"ways": [
 				{
 					"source": { "item": "mixture", "consumed": true },
-					"target": { "item": "kenneth", "consumed": true }
+					"target": { "item": "kenneth", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -40,7 +41,8 @@
 			"ways": [
 				{
 					"source": { "item": "grostad", "consumed": true },
-					"target": { "item": "cloth", "consumed": true }
+					"target": { "item": "cloth", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -49,7 +51,8 @@
 			"ways": [
 				{
 					"source": { "item": "polishing", "consumed": true },
-					"target": { "item": "star", "consumed": true }
+					"target": { "item": "star", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -58,7 +61,8 @@
 			"ways": [
 				{
 					"source": { "item": "activation", "consumed": true },
-					"target": { "item": "deck", "consumed": true }
+					"target": { "item": "deck", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -67,7 +71,8 @@
 			"ways": [
 				{
 					"source": { "item": "stellar", "consumed": true },
-					"target": { "item": "activated", "consumed": true }
+					"target": { "item": "activated", "consumed": true },
+					"skills": []
 				}
 			]
 		}

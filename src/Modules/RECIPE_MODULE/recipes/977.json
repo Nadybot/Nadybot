@@ -20,8 +20,8 @@
 					"source": { "item": "acid", "consumed": true },
 					"target": { "item": "hide", "consumed": true },
 					"skills": [
-						{ "skillId": 163 },
-						{ "skillId": 17 }
+						{ "skillId": 163, "factor": 4.5, "of": "target" },
+						{ "skillId": 17, "factor": 2.6, "of": "target" }
 					]
 				}
 			]
@@ -54,7 +54,7 @@
 					"source": { "item": "preserved", "consumed": true },
 					"target": { "item": "one-bundle", "consumed": true },
 					"skills": [
-						{ "skillId": 163 }
+						{ "skillId": 163, "value": 1500 }
 					]
 				}
 			],

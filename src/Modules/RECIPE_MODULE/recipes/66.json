@@ -17,10 +17,10 @@
 			"result": { "item": "base" },
 			"ways": [
 				{
-					"source": { "item": "hacker-tool", "consumed": false },
+					"source": { "item": "hacker-tool", "consumed": false, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "streamer", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 165, "factor": 4.2, "of": "target" }
 					]
 				}
 			]
@@ -29,10 +29,10 @@
 			"result": { "item": "step1" },
 			"ways": [
 				{
-					"source": { "item": "chamber", "consumed": true },
+					"source": { "item": "chamber", "consumed": true, "minQl": { "factor": 0.95, "of": "target" } },
 					"target": { "item": "base", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 158, "factor": 4.2, "of": "target" }
 					]
 				}
 			]
@@ -41,10 +41,11 @@
 			"result": { "item": "step2" },
 			"ways": [
 				{
-					"source": { "item": "barrel", "consumed": true },
+					"source": { "item": "barrel", "consumed": true, "minQl": { "factor": 0.95, "of": "target" } },
 					"target": { "item": "step1", "consumed": true },
 					"skills": [
-						{ "skillId": 158 }
+						{ "skillId": 125, "factor": 4, "of": "target" },
+						{ "skillId": 158, "factor": 4.1, "of": "target" }
 					]
 				}
 			]
@@ -53,10 +54,11 @@
 			"result": { "item": "chemical" },
 			"ways": [
 				{
-					"source": { "item": "plating", "consumed": true },
+					"source": { "item": "plating", "consumed": true, "minQl": { "factor": 0.95, "of": "target" } },
 					"target": { "item": "step2", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 4, "of": "target" },
+						{ "skillId": 158, "factor": 4.1, "of": "target" }
 					]
 				}
 			]

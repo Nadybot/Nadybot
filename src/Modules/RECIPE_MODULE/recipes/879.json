@@ -17,7 +17,7 @@
 					"source": { "item": "hacker-tool", "consumed": false },
 					"target": { "item": "leather", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 165, "factor": 6, "of": "target" }
 					]
 				}
 			]

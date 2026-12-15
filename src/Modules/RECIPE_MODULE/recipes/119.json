@@ -14,11 +14,11 @@
 			"result": { "item": "hacked-device" },
 			"ways": [
 				{
-					"source": { "item": "hacker-tool", "consumed": false },
+					"source": { "item": "hacker-tool", "consumed": false, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "device", "consumed": true },
 					"skills": [
-						{ "skillId": 165 },
-						{ "skillId": 161 }
+						{ "skillId": 165, "factor": 4.25, "of": "target" },
+						{ "skillId": 161, "factor": 4, "of": "target" }
 					]
 				}
 			]
@@ -27,11 +27,11 @@
 			"result": { "item": "hacked-clinic" },
 			"ways": [
 				{
-					"source": { "item": "hacker-tool", "consumed": false },
+					"source": { "item": "hacker-tool", "consumed": false, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "clinic", "consumed": true },
 					"skills": [
-						{ "skillId": 165 },
-						{ "skillId": 161 }
+						{ "skillId": 165, "factor": 4.25, "of": "target" },
+						{ "skillId": 161, "factor": 4, "of": "target" }
 					]
 				}
 			]
@@ -43,8 +43,8 @@
 					"source": { "item": "hacked-clinic", "consumed": true },
 					"target": { "item": "hacked-device", "consumed": true },
 					"skills": [
-						{ "skillId": 126 },
-						{ "skillId": 161 }
+						{ "skillId": 126, "factor": 4.5, "of": "target" },
+						{ "skillId": 161, "factor": 4, "of": "target" }
 					]
 				}
 			]

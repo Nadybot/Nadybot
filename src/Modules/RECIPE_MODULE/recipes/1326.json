@@ -13,7 +13,8 @@
 			"ways": [
 				{
 					"source": { "item": "base", "consumed": true },
-					"target": { "item": "kit", "consumed": true }
+					"target": { "item": "kit", "consumed": true },
+					"skills": []
 				}
 			]
 		}

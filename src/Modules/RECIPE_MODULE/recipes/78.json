@@ -14,10 +14,10 @@
 			"result": { "item": "hacked" },
 			"ways": [
 				{
-					"source": { "item": "hacker-tool", "consumed": false },
+					"source": { "item": "hacker-tool", "consumed": false, "minQl": { "factor": 0.9, "of": "target" } },
 					"target": { "item": "fqp-tool", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 165, "factor": 3.5, "of": "target" }
 					]
 				}
 			]
@@ -27,7 +27,11 @@
 			"ways": [
 				{
 					"source": { "item": "fqp-tool", "consumed": false },
-					"target": { "item": "hacked", "consumed": true }
+					"target": { "item": "hacked", "consumed": true },
+					"skills": [
+						{ "skillId": 157, "factor": 2.5, "of": "target" },
+						{ "skillId": 126, "factor": 3.5, "of": "target" }
+					]
 				}
 			]
 		},
@@ -36,7 +40,10 @@
 			"ways": [
 				{
 					"source": { "item": "blanket", "consumed": true },
-					"target": { "item": "chamber", "consumed": true }
+					"target": { "item": "chamber", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 3.5, "of": "target" }
+					]
 				}
 			]
 		}

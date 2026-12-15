@@ -14,8 +14,8 @@
 					"source": { "item": "chip", "consumed": true },
 					"target": { "item": "dress", "consumed": true },
 					"skills": [
-						{ "skillId": 162 },
-						{ "skillId": 161 }
+						{ "skillId": 162, "value": 750 },
+						{ "skillId": 161, "value": 750 }
 					]
 				}
 			]

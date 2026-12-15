@@ -58,7 +58,7 @@
 					"source": { "item": "once", "consumed": true },
 					"target": { "item": "activated", "consumed": true },
 					"skills": [
-						{ "skillId": 160 }
+						{ "skillId": 160, "value": 540 }
 					]
 				}
 			],

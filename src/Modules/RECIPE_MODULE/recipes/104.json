@@ -26,8 +26,8 @@
 					"source": { "item": "acid", "consumed": true },
 					"target": { "item": "flesh", "consumed": true },
 					"skills": [
-						{ "skillId": 17 },
-						{ "skillId": 163 }
+						{ "skillId": 163, "value": 45 },
+						{ "skillId": 17, "value": 26 }
 					]
 				}
 			]
@@ -39,7 +39,8 @@
 					"source": { "item": "hacker-tool", "consumed": false },
 					"target": { "item": "mastercomm", "consumed": true },
 					"skills": [
-						{ "skillId": 165 }
+						{ "skillId": 165, "factor": 5, "of": "target" },
+						{ "skillId": 161, "factor": 3.73, "of": "target" }
 					]
 				}
 			]
@@ -86,8 +87,8 @@
 					"source": { "item": "screwdriver", "consumed": false },
 					"target": { "item": "excellent", "consumed": true },
 					"skills": [
-						{ "skillId": 125 },
-						{ "skillId": 126 }
+						{ "skillId": 125, "value": 450 },
+						{ "skillId": 126, "value": 450 }
 					]
 				},
 				{
@@ -107,7 +108,8 @@
 					"source": { "item": "disassembled", "consumed": true },
 					"target": { "item": "carbonum", "consumed": true },
 					"skills": [
-						{ "skillId": 125 }
+						{ "skillId": 125, "factor": 5, "of": "target" },
+						{ "skillId": 163, "factor": 5, "of": "target" }
 					]
 				}
 			],

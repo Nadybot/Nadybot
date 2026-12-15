@@ -17,8 +17,9 @@
 					"source": { "item": "tuner", "consumed": false },
 					"target": { "item": "library", "consumed": true },
 					"skills": [
-						{ "skillId": 125 },
-						{ "skillId": 126 }
+						{ "skillId": 125, "factor": 5.75, "of": "target" },
+						{ "skillId": 126, "factor": 4, "of": "target" },
+						{ "skillId": 160, "factor": 4, "of": "target" }
 					]
 				}
 			]
@@ -30,7 +31,7 @@
 					"source": { "item": "shell", "consumed": true },
 					"target": { "item": "brain", "consumed": true },
 					"skills": [
-						{ "skillId": 125 },
+						{ "skillId": 125, "factor": 4, "of": "target" },
 						{ "skillId": 126 }
 					]
 				}

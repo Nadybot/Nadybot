@@ -15,7 +15,9 @@
 					"source": { "item": "displacer", "consumed": false },
 					"target": { "item": "armor", "consumed": true },
 					"skills": [
-						{ "skillId": 157 }
+						{ "skillId": 125, "factor": 1, "of": "target" },
+						{ "skillId": 157, "factor": 1, "of": "target" },
+						{ "skillId": 165, "factor": 2.5, "of": "target" }
 					]
 				}
 			]

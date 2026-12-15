@@ -21,7 +21,8 @@
 			"ways": [
 				{
 					"source": { "item": "tidal", "consumed": true },
-					"target": { "item": "arachnid", "consumed": true }
+					"target": { "item": "arachnid", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -30,7 +31,8 @@
 			"ways": [
 				{
 					"source": { "item": "combined-1", "consumed": true },
-					"target": { "item": "spacial", "consumed": true }
+					"target": { "item": "spacial", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -39,7 +41,8 @@
 			"ways": [
 				{
 					"source": { "item": "combined-2", "consumed": true },
-					"target": { "item": "burning", "consumed": true }
+					"target": { "item": "burning", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -48,7 +51,8 @@
 			"ways": [
 				{
 					"source": { "item": "combined-3", "consumed": true },
-					"target": { "item": "darkness", "consumed": true }
+					"target": { "item": "darkness", "consumed": true },
+					"skills": []
 				}
 			]
 		},
@@ -57,7 +61,8 @@
 			"ways": [
 				{
 					"source": { "item": "base", "consumed": true },
-					"target": { "item": "complete", "consumed": true }
+					"target": { "item": "complete", "consumed": true },
+					"skills": []
 				}
 			]
 		}
