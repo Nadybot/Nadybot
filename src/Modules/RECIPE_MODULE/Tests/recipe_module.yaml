@@ -1,5 +1,6 @@
 ---
 name: Recipe Module
+format: aoxml
 groups:
 
   - name: Recipe command
@@ -18,9 +19,22 @@ groups:
         expect:
           - Recipe for Glowing Biotech Rod Ring
           - Small Gold Ingot
-      - command: recipe 781
+      - command: recipe 779
         name: Recipes can be accessed by their ID
-        expect: Windguaerd's Peruvian Ceviche
+        expect: Perfected Diamondine Kick Pistol
+      - command: recipe 781
+        name: Text recipes are not loaded anymore
+        expect: Could not find recipe with id
+      - command: recipe <a href='itemref://36779/36778/10'>2 - 3 NCU Memory</a>
+        name: Every member of a family finds the recipe, with the QLs the recipe needs
+        expect: Accelerated NCU Memory.{0,40}\(needs QL 120\+\)
+      - command: recipe <a href='itemref://36781/95520/150'>32 - 63 NCU Memory</a>
+        name: An item within the QLs of the recipe gets no note
+        expect: Accelerated NCU Memory
+        unexpected: Accelerated NCU Memory.{0,40}needs QL
+      - command: recipe 2 - 3 ncu accelerated
+        name: A word search finds recipes by the names of the families of their items
+        expect: Accelerated NCU Memory
       - command: recipe <a href='itemref://150930/150930/10'>Personal Furnace</a>
         name: We can also search by dropping items
         expect:
@@ -81,7 +95,7 @@ groups:
         expect:
           - Recipe for Sauna
           - found in Vortexx
-          - "Hacker Tool</a> \\(not used up\\) - sold in RK Store"
+          - "Hacker Tool</item> \\(not used up\\) - sold in RK Store"
           - Use \(right-click\)
           - Unaligned Building Structure
       - command: recipe 1386
@@ -89,7 +103,7 @@ groups:
         expect:
           - Recipe for Neutral Guard House
           - Superior Building Structure
-          - Uncle Bazzit's Shop</a> in Newland Desert
+          - Uncle Bazzit's Shop</waypoint> in Newland Desert
           - recipe 1388
       - command: recipe sacrosanct xum mallet
         name: Every Inamorata and Sacrosanct weapon leads to the glyph recipe
@@ -109,7 +123,7 @@ groups:
         unexpected: Strong Lead Viralbots
       - command: recipe 1331
         name: An ingredient that another recipe makes points to that recipe
-        expect: "made with \\[<a href='chatcmd:///tell [^']+ !recipe 1041'>recipe 1041</a>\\]"
+        expect: made with \[<cmd label="recipe 1041">recipe 1041</cmd>\]
       - command: recipe 1062 120
         name: For a QL of the result, the QLs and skills are computed
         expect:
@@ -140,10 +154,10 @@ groups:
           - Item not in game
       - command: recipe 1450 301
         name: A random implant only exists in the QLs of the item it comes from
-        expect: Sanctified and Cleaned Human Head</a> only exists in QL 1-300\.
+        expect: Sanctified and Cleaned Human Head</item> only exists in QL 1-300\.
       - command: recipe 1452 400
         name: A too high QL of a body part needs a Bio-Comminutor that does not exist
-        expect: Bio-Comminutor</a> is needed in QL 260, but only exists in QL 1-200
+        expect: Bio-Comminutor</item> is needed in QL 260, but only exists in QL 1-200
       - command: recipe <a href='itemref://223569/223569/250'>Half Digested Human Head</a>
         name: A body part finds its recipe
         expect: Half Digested Human Head
@@ -151,11 +165,11 @@ groups:
         name: An item spanning its family links each part
         expect:
           - Outrider/Lookout Microblaster @ QL 100\+
-          - itemref://214189/214190/299
-          - itemref://214191/214191/300
+          - <item id="214189/214190" ql="299">
+          - <item id="214191" ql="300">
       - command: recipe 1479 300
         name: One QL of a family links the part with that QL
-        expect: itemref://214191/214191/300.>Lookout Microblaster
+        expect: <item id="214191" ql="300">Lookout Microblaster
       - command: recipe <a href='itemref://214191/214191/300'>Lookout Microblaster</a>
         name: The QL 300 part of a family finds the recipe
         expect: Outrider Microblaster
@@ -164,56 +178,56 @@ groups:
         expect:
           - Pocket Boss.*Silver Fang
           - Novictalized Notum Crystal with 'Silver Fang'
-          - itemref://214940/229944/89
-          - itemref://214941/229945/90
+          - <item id="214940/229944" ql="89">
+          - <item id="214941/229945" ql="90">
       - command: recipe 1484
         name: Inside a step a family item links its lowest QL, the final result all its parts
         expect:
-          - Sancrosanct Rifle</a> @ QL 100\+<highlight> = <end>
+          - Sancrosanct Rifle</item> @ QL 100\+<strong> = </strong>
           - Rebellion/Revolution Rifle @ QL 100\+ \[
-          - 1× <a href='itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+
-          - itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+<highlight> \+ <end>
-          - 1× <a [^>]*>Turn Spirit of Retrogression</a> @ QL 100\+
+          - 1× <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+
+          - <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+<strong> \+ </strong>
+          - 1× <item [^>]*>Turn Spirit of Retrogression</item> @ QL 100\+
         unexpected: QL 100-300
       - command: recipe 1484 255
         name: Ingredients and steps show the same QL limits for one QL of the result
         expect:
-          - 1× <a href='itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+
-          - itemref://218367/218368/100'>Grey Glyph of Shere</a> @ QL 100\+<highlight> \+ <end>
-          - Turn Spirit of Retrogression</a> @ QL 204\+
+          - 1× <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+
+          - <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+<strong> \+ </strong>
+          - Turn Spirit of Retrogression</item> @ QL 204\+
         unexpected: QL 100-300
       - command: recipe 1546
         name: A use with a lowest QL links that QL instead of the range of its family
         expect:
-          - itemref://214941/229945/125'>Provoked Bond of Novictum</a> @ QL 125\+<highlight> = <end>
-          - itemref://229603/229604/125'>Crystal Filled by the Source</a> @ QL 125\+<highlight> \+ <end>
+          - <item id="214941/229945" ql="125">Provoked Bond of Novictum</item> @ QL 125\+<strong> = </strong>
+          - <item id="229603/229604" ql="125">Crystal Filled by the Source</item> @ QL 125\+<strong> \+ </strong>
           - Novictum @ QL 125\+ \[
         unexpected: QL 125-300
       - command: recipe 1672
         name: A combine on an object, with an item source that links nanos
         expect:
           - Control Tower
-          - itemref://229943/229943/200'>Enel-Xum
+          - <item id="229943" ql="200">Enel-Xum
       - command: filigree
         name: The gems of the Filigree Rings
         expect:
           - Shadowlands
           - Rubi-Ka
-          - filigree Black opal'>Black opal</a> \(AAD\)
-          - filigree Almandine'>Almandine</a> \(STR/AGI\)
-          - filigree Star Ruby'>Star Ruby</a> \(MC/TS/Nano\)
-        unexpected: filigree Ruby'>Ruby</a> \(
+          - <cmd label="Black opal">filigree Black opal</cmd> \(AAD\)
+          - <cmd label="Almandine">filigree Almandine</cmd> \(STR/AGI\)
+          - <cmd label="Star Ruby">filigree Star Ruby</cmd> \(MC/TS/Nano\)
+        unexpected: <cmd label="Ruby">filigree Ruby</cmd> \(
       - command: filigree black opal 250
         name: A Filigree Ring for a QL
         expect:
           - Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
-          - Perfectly Cut Black opal</a> \(QL 200\+\)
-          - Perfectly Cut Black opal</a> \(QL 213\+\) for Platinum
+          - Perfectly Cut Black opal</item> \(QL 200\+\)
+          - Perfectly Cut Black opal</item> \(QL 213\+\) for Platinum
           - Mechanical Engineering.*1000
-          - Wire Drawing Machine</a> \(QL 75\+\)
-          - Platinum Filigree Ring set with a Perfectly Cut Black opal</a> \(QL 250\)
-          - "- Mechanical Engineering <highlight>1163<end>"
-        unexpected: skillid://
+          - Wire Drawing Machine</item> \(QL 75\+\)
+          - Platinum Filigree Ring set with a Perfectly Cut Black opal</item> \(QL 250\)
+          - <li>Mechanical Engineering <strong>1163</strong></li>
+        unexpected: <skill
       - command: filigree almandine
         name: A Filigree Ring without a QL shows the factors
         expect:
@@ -223,7 +237,7 @@ groups:
         name: Several gems match
         expect:
           - choose the gem
-          - filigree White opal'>White opal
+          - <cmd label="White opal">filigree White opal</cmd>
       - command: filigree <a href='itemref://244336/244342/250'>Gold Filigree Ring set with a Perfectly Cut Black opal</a>
         name: A dragged ring shows its gem and QL
         expect: Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
@@ -297,12 +311,22 @@ groups:
           - Sheet of Curved Carbonum Plating.* @ QL 200
           - Mechanical Engineering.*900
         unexpected: Cannot compute
+      - command: recipe 45
+        name: A result that exists in one QL only is computed for that QL, without it in the title
+        expect:
+          - Recipe for Building Nanoprograms. Nano Crystal \(A Maker's Touch\)["<]
+          - '@ QL 45\+'
+          - '@ QL 90\+'
+          - <dt>Nano Programming</dt><dd>716</dd>
+        unexpected:
+          - × the QL of
+          - \(QL 179\)
       - command: recipe 1005 120
         name: A step whose QLs cannot be computed says so
-        expect: '<u>/!\\</u> Cannot compute the required QLs of this step due to missing dependencies.'
+        expect: <warning>Cannot compute the required QLs of this step due to missing dependencies.</warning>
       - command: recipe 1062 250
         name: A QL the result does not exist in is refused
-        expect: Omni Carbonum Breastplate</a> only exists in QL 1-200\.
+        expect: Omni Carbonum Breastplate</item> only exists in QL 1-200\.
       - command: recipe 798
         name: A part names the meta recipe it belongs to
         expect:

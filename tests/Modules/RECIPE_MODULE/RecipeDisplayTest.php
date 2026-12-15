@@ -9,7 +9,7 @@ use AO\Markup\Export\AoXmlSerializer;
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
 use Nadybot\Modules\RECIPE_MODULE\Format\{MetaRecipeDefinition, QlResolver, RecipeParser};
-use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeFileFormat, RecipeRenderer};
+use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeRenderer};
 use PHPUnit\Framework\Attributes\{CoversClass, Test, TestDox};
 use PHPUnit\Framework\TestCase;
 
@@ -67,6 +67,20 @@ class RecipeDisplayTest extends TestCase {
 	#[TestDox('W2 With a given QL, the title is "Recipe for {name} (QL {ql})"')]
 	public function w2TitleWithQl(): void {
 		$this->assertStringContainsString('title="Recipe for Test (QL 150)"', self::render(self::glyphFromChip(), 150));
+	}
+
+	#[Test]
+	#[TestDox('W1 Final results with one single QL give no QL in the title, even with a given QL')]
+	public function w1TitleOfASingleQlResult(): void {
+		$this->assertStringContainsString('title="Recipe for Test">', self::render(self::crystalFromLiquid(), 179));
+	}
+
+	#[Test]
+	#[TestDox('Terms Without a given QL, the single QL of the final results is the given QL')]
+	public function givenQlOfASingleQlResult(): void {
+		$result = self::render(self::crystalFromLiquid());
+		$this->assertStringContainsString(self::PLUS . '<item id="164953/164954" ql="179">', $result);
+		$this->assertStringContainsString('Skill: Mechanical Engineering <strong>358</strong>', $result);
 	}
 
 	#[Test]
@@ -145,7 +159,7 @@ class RecipeDisplayTest extends TestCase {
 	#[Test]
 	#[TestDox('B1.4 A part of a meta recipe has a third field "Part of" with a command to it')]
 	public function b1Dot4PartOf(): void {
-		$result = self::render(self::basic(), parent: self::row(62, 'Rifles', RecipeFileFormat::Meta));
+		$result = self::render(self::basic(), parent: self::row(62, 'Rifles', meta: true));
 		$this->assertMatchesRegularExpression('#<dt>Author</dt><dd>Unknown</dd>\s*<dt>Part of</dt><dd><cmd label="Rifles">recipe 62</cmd></dd>\s*</dl>#', $result);
 	}
 
@@ -986,7 +1000,7 @@ class RecipeDisplayTest extends TestCase {
 	public function m4Parts(): void {
 		$result = self::renderMeta('{"name": "Pocket Bosses"}', [
 			self::row(1_672, 'Crystal Filled by the Source'),
-			self::row(1_511, 'Pocket Boss A', RecipeFileFormat::Meta),
+			self::row(1_511, 'Pocket Boss A', meta: true),
 			self::row(1_512, 'Pocket Boss B'),
 		], [1_512 => true]);
 		$this->assertMatchesRegularExpression(
@@ -1035,6 +1049,18 @@ class RecipeDisplayTest extends TestCase {
 		return self::recipe([
 			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]),
 		]);
+	}
+
+	/** tool + liquid = crystal, which exists in QL 179 only, in the QL of the liquid */
+	private static function crystalFromLiquid(): string {
+		return self::recipe([[
+			'result' => ['item' => 'crystal', 'ql' => ['sameAs' => 'target']],
+			'ways' => [[
+				'source' => self::use('tool', false),
+				'target' => self::use('liquid'),
+				'skills' => [['skillId' => 125, 'factor' => 2, 'of' => 'target']],
+			]],
+		]]);
 	}
 
 	/** tool + fragment or tool + chip = glyph */
@@ -1099,8 +1125,8 @@ class RecipeDisplayTest extends TestCase {
 		return ['item' => $item, 'consumed' => $consumed, ...$fields];
 	}
 
-	private static function row(int $id, string $name, RecipeFileFormat $format=RecipeFileFormat::Json): Recipe {
-		return new Recipe(id: $id, name: $name, author: 'Nadyita', recipe: '', date: 0, format: $format);
+	private static function row(int $id, string $name, bool $meta=false): Recipe {
+		return new Recipe(id: $id, name: $name, author: 'Nadyita', date: 0, meta: $meta, complete: true);
 	}
 
 	// ------------------------------------------------------------------

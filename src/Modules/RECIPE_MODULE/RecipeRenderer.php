@@ -72,12 +72,7 @@ final class RecipeRenderer {
 	 * @param ?ResolvedQls $qls The QLs of the items for the given QL of the result, see QlResolver
 	 */
 	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null): Content {
-		$r = clone $this;
-		$r->recipe = $recipe;
-		$r->id = $id;
-		$r->given = $qls;
-		$r->known = $qls ?? self::fixedQls($recipe);
-		$r->open = $this->check ? RecipeCompleteness::of($recipe) : null;
+		$r = $this->for($id, $recipe, $qls);
 		if (isset($qls)) {
 			foreach ($recipe->resultQlItems() as $ref) {
 				if ($qls->ql < $ref->lowestQl() || $qls->ql > $ref->highestQl()) {
@@ -86,6 +81,11 @@ final class RecipeRenderer {
 			}
 		}
 		return $r->window($parent)->asDocument();
+	}
+
+	/** The window of a recipe without a given QL (W1-W4), for a message that has its link (S5) */
+	public function renderWindow(int $id, RecipeDefinition $recipe, ?Recipe $parent=null): WindowBuilder {
+		return $this->for($id, $recipe, null)->window($parent);
 	}
 
 	/**
@@ -101,7 +101,7 @@ final class RecipeRenderer {
 		foreach ($parts as $part) {
 			$list->addItem(B::text(
 				B::cmd("recipe {$part->id}", $part->name),
-				($part->format === RecipeFileFormat::Meta) ? ' (several recipes)' : null,
+				$part->meta ? ' (several recipes)' : null,
 				isset($incomplete[$part->id]) ? self::incomplete() : null,
 			));
 		}
@@ -120,6 +120,24 @@ final class RecipeRenderer {
 		return B::text(' (', B::red('incomplete'), ')');
 	}
 
+	/**
+	 * A copy of the renderer for one recipe and the given QL, if any; without
+	 * one, the QL of final results that have one single QL is the given QL
+	 */
+	private function for(int $id, RecipeDefinition $recipe, ?ResolvedQls $qls): self {
+		$single = $recipe->singleResultQl();
+		if (!isset($qls) && isset($single)) {
+			$qls = QlResolver::resolve($recipe, $single);
+		}
+		$r = clone $this;
+		$r->recipe = $recipe;
+		$r->id = $id;
+		$r->given = $qls;
+		$r->known = $qls ?? self::fixedQls($recipe);
+		$r->open = $this->check ? RecipeCompleteness::of($recipe) : null;
+		return $r;
+	}
+
 	// ------------------------------------------------------------------
 	// 1 Window and 2 Blocks
 	// ------------------------------------------------------------------
@@ -127,7 +145,7 @@ final class RecipeRenderer {
 	/** W1-W4 */
 	private function window(?Recipe $parent): WindowBuilder {
 		$needed = NeededItems::of($this->recipe);
-		$title = isset($this->given)
+		$title = (isset($this->given) && $this->recipe->singleResultQl() === null)
 			? "Recipe for {$this->recipe->name} (QL {$this->given->ql})"
 			: "Recipe for {$this->recipe->name}";
 		$window = B::window($title)->add(

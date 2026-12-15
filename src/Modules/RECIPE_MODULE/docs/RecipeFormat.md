@@ -176,7 +176,7 @@ too, told apart by their key:
   NPCs cannot be the result of a step.
 - They are no ingredients one brings along: the bot lists those every way needs under
   "You also need", the others with the alternatives of their step. They are not in the
-  item index, but their names are in the search text.
+  item index, but a word search finds them by their names (table `recipe_terms`).
 - `consumed` stays required: an NPC may keep what it is given.
 
 ## Steps
@@ -398,16 +398,28 @@ belongs to it, and the QLs are within the item's QL range, or within its family'
   process that ends in one of several products is one recipe per product, grouped by a
   meta recipe. `!recipe <meta id>` lists its parts; a part shows the meta recipe it
   belongs to.
-- The bot reads new and changed files when it connects and after an item import, into the
-  shared table `recipes` (the JSON as it is, `format` = `json` or `meta`, `part_of`, and
-  `search`: the name, the item names and the names of objects and NPCs in lower case). A file that does not follow the format is logged as an
-  error and skipped; items that are not in the item database are logged as a warning, the
-  recipe is stored anyway and shows them as "Item not in game!".
-- The table `recipe_items` lists the low and high ID of every item with its role
-  (`needed`, `intermediate`, `result`, and `related` for the items of a meta recipe), and
-  those of every part of a family an item spans; a dragged item finds the recipes through
-  it. `search` has the names of those parts, too.
-- A word search looks in `search`: every word has to be in the name or in an item name.
+- The bot reads new and changed `*.json` files when it connects and after an item import,
+  all of them in one transaction. The shared table `recipes` keeps what a search and a
+  list of recipes need, not the recipe itself: `name`, `author`, the file's `date`, `meta`
+  (a meta recipe), `complete` (the recipe leaves nothing open, see below) and
+  `part_of`. Showing a recipe reads its file. A file that does not follow the format is
+  logged as an error and skipped; items that are not in the item database are logged as a
+  warning, the recipe is stored anyway and shows them as "Item not in game!". Text recipes
+  (`*.txt`) are not read anymore.
+- The table `recipe_items` has one row per item and role of a recipe (`needed`,
+  `intermediate`, `result`, and `related` for the items of a meta recipe): the item's
+  `lowId` (the `lowid` of its row in the item database) and its QL range in the recipe
+  (`ql`, or `minQl` to `maxQl`). Aliases of one item with the same role share one row,
+  from their lowest to their highest QL. The families of the items are not stored: a
+  search looks them up in the item database, so they follow every item import.
+- The table `recipe_terms` has the names of the objects and NPCs of a recipe.
+- A dragged item finds every recipe that has an item of its family; where the dragged QL
+  fits none of the recipe's QL ranges, the hit says which QLs it needs
+  (RecipeDisplay.md, S1-S5).
+- A word search is case-insensitive and looks for parts of words: every word has to be in
+  the recipe's name, the name of one of its objects or NPCs, the name of one of its items,
+  or the name of a family of one of its items or of a member of that family. A word
+  starting with `-` must be in none of them.
 - A QL range that reaches the highest QL the item (or its family) exists in is shown
   open-ended, "QL 100+" instead of "QL 100-300"; "QL 20-50" stays where the range ends
   below it.
@@ -422,6 +434,8 @@ belongs to it, and the QLs are within the item's QL range, or within its family'
   skill values that follow from it. They are worked out back from the last step: a result
   with `sameAs` passes its QL on to that source or target, a use whose `minQl` is relative to
   the other side needs the lowest QL that is enough, and items with a fixed `ql` keep it.
+  A recipe whose final products exist in one single QL is always shown for that QL, also
+  without `<ql>`, but without the QL in the title.
   Requirements (`factor` × QL for skills and `minQl`) are rounded up, `maxQl` limits down;
   a QL that is only the lowest that is enough is shown as "QL 24+".
   A step with a skill or QL limit relative to an item whose QL follows from nothing shows a
@@ -432,7 +446,8 @@ belongs to it, and the QLs are within the item's QL range, or within its family'
   `(QL ???)` after a use of an item whose QL is unknown (see "Uses") and after it in the
   ingredients, `Skills: ???` for a way without `skills`, and `???` after a skill without
   `value` or `factor`. Search results and the parts of a meta recipe add `(incomplete)`
-  after such a recipe.
+  after such a recipe; whether it leaves something open is checked when it is loaded
+  (`recipes.complete`).
 
 ## Item sources
 

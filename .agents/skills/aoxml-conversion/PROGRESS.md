@@ -267,7 +267,15 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       Inamorata/Sacrosanct weapons and Grey Glyphs, the example is 1393.
       56–58 (Jobe Armor Tier 1–3) are metas with one recipe per profession (1394–1421) and,
       for Tier 3, per side (1422–1449); the IPS hand-ins are item sources of the glyphs.
-      Pending: the real rendering, converting the txt output and Tests to `format: aoxml`.
+      Rendering (2026-12-14): `RecipeRenderer` follows `docs/RecipeDisplay.md`.
+      Schema (2026-12-15): `recipes` keeps no recipe text, `format` and `search` gave way
+      to `meta` and `complete`; `recipe_items` has one row per item (aodb lowid) and role
+      with its QL range, families are resolved at search time; `recipe_terms` for objects
+      and NPCs; loading in one transaction, items looked up at once, rows written with
+      `chunkInsert()` (1502 recipes in about 1s). The txt recipes (111, 559, 589, 700, 780, 781)
+      are not loaded anymore until they are converted.
+      Tests use `format: aoxml` (2026-12-15).
+      Pending: converting the remaining txt recipes.
       Arul Saba and the construction-kit manuals (126–539) are out of scope for now.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are

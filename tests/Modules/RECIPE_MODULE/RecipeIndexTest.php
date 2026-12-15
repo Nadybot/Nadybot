@@ -2,10 +2,9 @@
 
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
-use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, AodbType};
-use Nadybot\Modules\RECIPE_MODULE\Format\{ItemRef, MetaRecipeDefinition, RecipeDefinition, RecipeParser};
-use Nadybot\Modules\RECIPE_MODULE\{RecipeController, RecipeItemIndex, RecipeItemRole};
-use PHPUnit\Framework\Attributes\{CoversClass, Test};
+use Nadybot\Modules\RECIPE_MODULE\Format\{MetaRecipeDefinition, RecipeDefinition, RecipeParser};
+use Nadybot\Modules\RECIPE_MODULE\{RecipeController, RecipeItemIndex, RecipeItemRole, RecipeTerm};
+use PHPUnit\Framework\Attributes\{CoversClass, Test, TestDox};
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(RecipeController::class)]
@@ -31,99 +30,154 @@ class RecipeIndexTest extends TestCase {
 	}
 
 	#[Test]
-	public function theIndexHasTheLowAndHighIdOfEveryItem(): void {
-		$rows = array_map(
-			static fn (RecipeItemIndex $row): string => "{$row->recipe_id} {$row->item_id} {$row->role->value}",
-			RecipeController::indexRows(102, self::recipe('102.json')),
+	public function theIndexHasOneRowPerItemWithItsLowIdAndQlRange(): void {
+		$this->assertSame(
+			[
+				'102 136624 needed 1-200',
+				'102 136622 needed 1-200',
+				'102 205738 needed 20-20',
+				'102 161699 needed 1-1',
+				'102 164952 needed 1-200',
+				'102 164557 needed 1-200',
+				'102 205741 intermediate 20-20',
+				'102 164953 intermediate 1-200',
+				'102 164955 intermediate 1-200',
+				'102 205742 result 20-50',
+			],
+			self::rows(RecipeController::indexRows(102, self::recipe('102.json'))),
 		);
-		$this->assertContains('102 136624 needed', $rows);
-		$this->assertContains('102 136625 needed', $rows);
-		$this->assertContains('102 205742 result', $rows);
-		$this->assertContains('102 205743 result', $rows);
-		$this->assertContains('102 164953 intermediate', $rows);
-		$this->assertContains('102 205738 needed', $rows);
-		$this->assertSame(count(array_unique($rows)), count($rows), 'an item with lowId = highId is indexed once');
 	}
 
 	#[Test]
-	public function theIndexAndSearchTextHaveTheFamilyAnItemSpans(): void {
-		$recipe = (new RecipeParser())->parse('{"name": "Spanning", "items": {"blaster": {"lowId": 214187, "highId": 214188, "minQl": 100, "maxQl": 300}}}');
-		$family = [
-			self::item(214_187, 214_188, 'Outrider Microblaster', 100, 299),
-			self::item(214_191, 214_191, 'Lookout Microblaster', 300, 300),
-		];
-		$rows = array_map(
-			static fn (RecipeItemIndex $row): string => "{$row->item_id}",
-			RecipeController::indexRows(1, $recipe, static fn (ItemRef $ref): array => $family),
+	public function aliasesOfOneItemWithTheSameRoleShareOneRowOverAllTheirQls(): void {
+		$recipe = (new RecipeParser())->parse(<<<'JSON'
+			{"name": "Twice", "items": {
+				"low": {"lowId": 1, "highId": 2, "minQl": 10, "maxQl": 20},
+				"high": {"lowId": 1, "highId": 2, "ql": 150},
+				"tool": {"lowId": 3, "highId": 3, "ql": 1},
+				"result": {"lowId": 4, "highId": 4, "ql": 1}
+			}, "steps": [
+				{"result": {"item": "result"}, "ways": [
+					{"source": {"item": "tool", "consumed": false}, "target": {"item": "low", "consumed": true}},
+					{"source": {"item": "tool", "consumed": false}, "target": {"item": "high", "consumed": true}}
+				]}
+			]}
+			JSON);
+		$this->assertSame(
+			['7 1 needed 10-150', '7 3 needed 1-1', '7 4 result 1-1'],
+			self::rows(RecipeController::indexRows(7, $recipe)),
 		);
-		$this->assertSame(['214187', '214188', '214191'], $rows);
-		$text = RecipeController::searchText(
-			$recipe,
-			static fn (int $lowId, int $highId): ?AODBEntry => ($lowId === 214_187 && $highId === 214_188) ? $family[0] : null,
-			static fn (int $lowId): array => $family,
-		);
-		$this->assertSame("spanning\noutrider microblaster\nlookout microblaster", $text);
-	}
-
-	#[Test]
-	public function theSearchTextHasTheNameAndAllItemNames(): void {
-		$items = [
-			'150922/150922' => self::item(150_922, 150_922, 'Screwdriver'),
-			'257109/257109' => self::item(257_109, 257_109, 'Low Recoil Diamondine Kick Pistol'),
-		];
-		$text = RecipeController::searchText(self::recipe('779.json'), static fn (int $lowId, int $highId): ?AODBEntry => $items["{$lowId}/{$highId}"] ?? null);
-		$this->assertSame("perfected diamondine kick pistol\nscrewdriver\nlow recoil diamondine kick pistol", $text);
 	}
 
 	#[Test]
 	public function theItemsOfAMetaRecipeAreRelated(): void {
-		$meta = (new RecipeParser())->parse('{"name": "Ofab Weapons", "items": {"bio": {"lowId": 265321, "highId": 265322, "minQl": 1, "maxQl": 300}, "shark": {"lowId": 265068, "highId": 265068, "ql": 300}}}');
+		$meta = (new RecipeParser())->parse(<<<'JSON'
+			{"name": "Ofab Weapons", "items": {
+				"bio": {"lowId": 265321, "highId": 265322, "minQl": 1, "maxQl": 300},
+				"shark": {"lowId": 265068, "highId": 265068, "ql": 300}
+			}}
+			JSON);
 		$this->assertInstanceOf(MetaRecipeDefinition::class, $meta);
-		$rows = array_map(
-			static fn (RecipeItemIndex $row): string => "{$row->recipe_id} {$row->item_id} {$row->role->value}",
-			RecipeController::indexRows(591, $meta),
-		);
-		$this->assertSame(['591 265321 related', '591 265322 related', '591 265068 related'], $rows);
-		$items = ['265068/265068' => self::item(265_068, 265_068, 'Ofab Shark Mk 1')];
 		$this->assertSame(
-			"ofab weapons\nofab shark mk 1",
-			RecipeController::searchText($meta, static fn (int $lowId, int $highId): ?AODBEntry => $items["{$lowId}/{$highId}"] ?? null),
+			['591 265321 related 1-300', '591 265068 related 300-300'],
+			self::rows(RecipeController::indexRows(591, $meta)),
 		);
 	}
 
 	#[Test]
-	public function objectsAndNpcsAreSearchedByNameButNotIndexed(): void {
+	public function objectsAndNpcsAreTermsAndNotIndexed(): void {
 		$recipe = self::recipe('world.json');
-		$rows = array_map(
-			static fn (RecipeItemIndex $row): int => $row->item_id,
-			RecipeController::indexRows(1, $recipe),
+		$this->assertCount(5, RecipeController::indexRows(1, $recipe), 'only the five items');
+		$this->assertSame(
+			['Control Tower', 'Defender of the Three', 'Chimera Monitor', 'Altar'],
+			array_map(static fn (RecipeTerm $term): string => $term->term, RecipeController::terms(1, $recipe)),
 		);
-		$this->assertNotContains(0, $rows);
-		$this->assertCount(9, $rows, 'only the five items, with their low and high IDs');
-		$text = RecipeController::searchText($recipe, static fn (int $lowId, int $highId): ?AODBEntry => null);
-		$this->assertSame("crystal filled by the source\ncontrol tower\ndefender of the three\nchimera monitor\naltar", $text);
+	}
+
+	#[Test]
+	public function aNameIsATermOnlyOnce(): void {
+		$recipe = (new RecipeParser())->parse('{"name": "Two Altars", "items": {"one": {"object": "Altar"}, "two": {"object": "Altar"}}}');
+		$this->assertCount(1, RecipeController::terms(1, $recipe));
+	}
+
+	#[Test]
+	#[TestDox('S3: a QL within one of the ranges gets no QL-NOTE')]
+	public function s3QlWithinARange(): void {
+		$this->assertNull(RecipeController::qlNote(150, [self::row(1, 19), self::row(120, 200)], 200));
+	}
+
+	#[Test]
+	#[TestDox('S3: a QL outside every range gets one')]
+	public function s3QlOutsideTheRanges(): void {
+		$this->assertSame(' (needs QL 120-150)', RecipeController::qlNote(10, [self::row(120, 150)], 200));
+	}
+
+	#[Test]
+	#[TestDox('S3: rows with the role result give no range')]
+	public function s3ResultRowsGiveNoRange(): void {
+		$this->assertNull(RecipeController::qlNote(10, [self::row(120, 200, RecipeItemRole::Result)], 200));
+		$this->assertSame(
+			' (needs QL 50)',
+			RecipeController::qlNote(10, [self::row(120, 200, RecipeItemRole::Result), self::row(50, 50)], 200),
+		);
+	}
+
+	#[Test]
+	#[TestDox('S3: rows of a meta recipe give their range')]
+	public function s3RelatedRowsGiveTheirRange(): void {
+		$this->assertSame(' (needs QL 300)', RecipeController::qlNote(10, [self::row(300, 300, RecipeItemRole::Related)], 300));
+	}
+
+	#[Test]
+	#[TestDox('S4: one QL is {ql}')]
+	public function s4OneQl(): void {
+		$this->assertSame(' (needs QL 17)', RecipeController::qlNote(10, [self::row(17, 17)], 200));
+	}
+
+	#[Test]
+	#[TestDox('S4: a range up to the top QL is {min}+ (F16.2, F16.3)')]
+	public function s4UpToTheTopQl(): void {
+		$this->assertSame(' (needs QL 120+)', RecipeController::qlNote(10, [self::row(120, 200)], 200));
+		$this->assertSame(' (needs QL 120-200)', RecipeController::qlNote(10, [self::row(120, 200)], null), 'without a top QL');
+	}
+
+	#[Test]
+	#[TestDox('S4: two ranges are joined with " or ", in ascending order, without doubles')]
+	public function s4TwoRanges(): void {
+		$this->assertSame(
+			' (needs QL 1-19 or 200)',
+			RecipeController::qlNote(150, [self::row(200, 200), self::row(1, 19), self::row(200, 200, RecipeItemRole::Intermediate)], 300),
+		);
+	}
+
+	#[Test]
+	#[TestDox('S4: more ranges are joined with ", ", the last one with ", or "')]
+	public function s4MoreRanges(): void {
+		$this->assertSame(
+			' (needs QL 1-19, 50-60, or 200)',
+			RecipeController::qlNote(150, [self::row(200, 200), self::row(50, 60), self::row(1, 19)], 300),
+		);
+	}
+
+	/**
+	 * @param list<RecipeItemIndex> $rows
+	 *
+	 * @return list<string>
+	 */
+	private static function rows(array $rows): array {
+		return array_map(
+			static fn (RecipeItemIndex $row): string => "{$row->recipe_id} {$row->item_id} {$row->role->value} {$row->min_ql}-{$row->max_ql}",
+			$rows,
+		);
+	}
+
+	private static function row(int $min, int $max, RecipeItemRole $role=RecipeItemRole::Needed): RecipeItemIndex {
+		return new RecipeItemIndex(recipe_id: 1, item_id: 1, role: $role, min_ql: $min, max_ql: $max);
 	}
 
 	private static function recipe(string $fixture): RecipeDefinition {
 		$json = file_get_contents(__DIR__ . "/fixtures/{$fixture}");
 		self::assertIsString($json);
 		return (new RecipeParser())->parseRecipe($json);
-	}
-
-	private static function item(int $lowId, int $highId, string $name, int $lowQl=1, int $highQl=300): AODBEntry {
-		return new AODBEntry(
-			lowid: $lowId,
-			highid: $highId,
-			lowql: $lowQl,
-			highql: $highQl,
-			name: $name,
-			icon: 0,
-			slot: 0,
-			flags: 0,
-			in_game: true,
-			type: AodbType::Misc,
-			froob_friendly: true,
-			properties: 0,
-		);
 	}
 }

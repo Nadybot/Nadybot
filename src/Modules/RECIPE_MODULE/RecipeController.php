@@ -4,6 +4,7 @@ namespace Nadybot\Modules\RECIPE_MODULE;
 
 use Amp\File\FilesystemException;
 use AO\Markup\{Build as B, Content};
+use AO\Markup\Builder\WindowBuilder;
 use Exception;
 use Illuminate\Database\QueryException;
 use Nadybot\Core\{
@@ -11,25 +12,24 @@ use Nadybot\Core\{
 	CmdContext,
 	DB,
 	Events\ConnectEvent,
-	Exceptions\UserException,
 	Filesystem,
 	Markup,
 	ModuleInstance,
 	ParamClass\PItem,
 	QueryBuilder,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
 use Nadybot\Modules\ITEMS_MODULE\{
 	AODBEntry,
+	ItemGroup,
+	ItemGroupName,
 	ItemsController,
 	ItemsImportedEvent,
 };
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	InvalidRecipeException,
-	ItemFamily,
 	ItemRef,
 	MetaRecipeDefinition,
 	NpcRef,
@@ -41,6 +41,7 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
 	WorldObjectRef,
 };
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * @author Tyrence
@@ -76,8 +77,6 @@ class RecipeController extends ModuleInstance {
 	#[NCA\Logger]
 	private LoggerInterface $logger;
 
-	private string $path;
-
 	/**
 	 * Initializes the recipe database
 	 *
@@ -102,31 +101,32 @@ class RecipeController extends ModuleInstance {
 	/** Show a specific recipe */
 	#[NCA\HandlesCommand('recipe')]
 	public function recipeShowCommand(CmdContext $context, int $id): void {
-		/** @var ?Recipe */
-		$row = $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
-
+		$row = $this->find($id);
 		if ($row === null) {
 			$context->reply(B::format('Could not find recipe with id <strong>{id}</strong>.', id: $id));
 			return;
 		}
-		$context->reply($this->createRecipeBlob($row));
+		$window = $this->window($row);
+		$context->reply($window?->asDocument() ?? self::unreadable($id));
 	}
 
 	/** Show a recipe for a QL of its result, with the QLs and skill values that follow */
 	#[NCA\HandlesCommand('recipe')]
 	public function recipeShowQlCommand(CmdContext $context, int $id, int $ql): void {
-		/** @var ?Recipe */
-		$row = $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
-
+		$row = $this->find($id);
 		if ($row === null) {
 			$context->reply(B::format('Could not find recipe with id <strong>{id}</strong>.', id: $id));
 			return;
 		}
-		if ($row->format !== RecipeFileFormat::Json) {
+		if ($row->meta) {
 			$context->reply(B::format('Recipe <strong>{id}</strong> cannot be shown for a QL.', id: $id));
 			return;
 		}
-		$recipe = (new RecipeParser())->parseRecipe($row->recipe);
+		$recipe = $this->definition($id);
+		if (!($recipe instanceof RecipeDefinition)) {
+			$context->reply(self::unreadable($id));
+			return;
+		}
 		$qls = QlResolver::resolve($recipe, $ql);
 		$context->reply($this->renderer()->render($row->id, $recipe, $this->parentOf($row), $qls));
 	}
@@ -134,14 +134,16 @@ class RecipeController extends ModuleInstance {
 	/** Search for a recipe */
 	#[NCA\HandlesCommand('recipe')]
 	public function recipeSearchCommand(CmdContext $context, string $search): void {
-		$query = $this->db->table(Recipe::getTable())
-			->orderBy('name');
+		$query = $this->db->table(Recipe::getTable())->orderBy('name');
+
+		/** @var array<int,string> */
+		$notes = [];
 		if (PItem::matches($search)) {
 			$item = new PItem($search);
 			$search = $item->name;
-			$this->addItemSearch($query, $item);
+			$notes = $this->addItemSearch($query, $item);
 		} else {
-			$this->db->addWhereFromParams($query, explode(' ', $search), 'search');
+			$this->addWordSearch($query, $search);
 		}
 
 		$data = $query->asObjArr(Recipe::class);
@@ -153,13 +155,17 @@ class RecipeController extends ModuleInstance {
 			return;
 		}
 		if ($count === 1) {
-			$context->reply($this->createRecipeBlob($data[0]));
+			$hit = $data[0];
+			$window = $this->window($hit);
+			$note = $notes[$hit->id] ?? null;
+			$context->reply(isset($window) ? B::document($window->link(), $note) : self::unreadable($hit->id));
 			return;
 		}
 		$list = B::ul();
 		foreach ($data as $row) {
 			$list->addItem(B::text(
 				B::cmd("recipe {$row->id}", $row->name),
+				$notes[$row->id] ?? null,
 				$this->isIncomplete($row) ? RecipeRenderer::incomplete() : null,
 			));
 		}
@@ -170,136 +176,233 @@ class RecipeController extends ModuleInstance {
 		);
 	}
 
-	public function formatRecipeText(string $input): string {
-		$input = str_replace('\\n', "\n", $input);
-		$input = Safe::pregReplaceCallback('/#L "([^"]+)" "([0-9]+)"/', $this->replaceItem(...), $input);
-		$input = Safe::pregReplace('/#L "([^"]+)" "([^"]+)"/', "<a href='chatcmd://\\2'>\\1</a>", $input);
-
-		// we can't use <myname> in the SQL since that will get converted on load,
-		// and we need to wait to convert until display time due to the possibility
-		// of several bots sharing the same db
-		$input = str_replace('{myname}', '<myname>', $input);
-
-		return $input;
-	}
-
-	public function createRecipeBlob(Recipe $row): string|Content {
-		if ($row->format === RecipeFileFormat::Json) {
-			$recipe = (new RecipeParser())->parseRecipe($row->recipe);
-			return $this->renderer()->render($row->id, $recipe, $this->parentOf($row));
-		}
-		if ($row->format === RecipeFileFormat::Meta) {
-			$meta = (new RecipeParser())->parse($row->recipe);
-			assert($meta instanceof MetaRecipeDefinition);
-			$parts = $this->db->table(Recipe::getTable())
-				->where('part_of', $row->id)
-				->orderBy('name')
-				->asObjArr(Recipe::class);
-			$incomplete = [];
-			foreach ($parts as $part) {
-				if ($this->isIncomplete($part)) {
-					$incomplete[$part->id] = true;
-				}
-			}
-			return $this->renderer()->renderMeta($row->id, $meta, $this->parentOf($row), $parts, $incomplete)->asDocument();
-		}
-		$recipeName = $row->name;
-		$author = ($row->author === '') ? 'Unknown' : $row->author;
-
-		$recipeText = "Recipe Id: <highlight>{$row->id}<end>\n";
-		$recipeText .= "Author: <highlight>{$author}<end>\n\n";
-		$recipeText .= $this->formatRecipeText($row->recipe);
-
-		return Text::makeBlob("Recipe for {$recipeName}", $recipeText);
-	}
-
 	/**
-	 * The lower-case text that a word search looks in: the recipe's name, the names of
-	 * its items and the names of its objects and NPCs
-	 *
-	 * @param callable(int, int):?AODBEntry  $findItem   Looks up an item by its low and high ID
-	 * @param ?callable(int):list<AODBEntry> $findFamily All items of an item's family, by its low ID
-	 */
-	public static function searchText(RecipeDefinition|MetaRecipeDefinition $recipe, callable $findItem, ?callable $findFamily=null): string {
-		$names = [$recipe->name];
-		foreach ($recipe->items as $ref) {
-			if (!($ref instanceof ItemRef)) {
-				$names[] = $ref->name;
-				continue;
-			}
-			$entry = $findItem($ref->lowId, $ref->highId);
-			if ($entry === null) {
-				continue;
-			}
-			$family = isset($findFamily) ? $findFamily($entry->lowid) : [];
-			foreach (ItemFamily::cover($entry, $family, $ref->lowestQl(), $ref->highestQl()) ?? [$entry] as $row) {
-				$names[] = $row->name;
-				if (isset($row->high_name) && $row->high_name !== $row->name) {
-					$names[] = $row->high_name;
-				}
-			}
-		}
-		return mb_strtolower(implode("\n", array_unique($names)));
-	}
-
-	/**
-	 * The rows of the item index for a recipe: its low and high IDs with their role,
-	 * and those of the other items of a family that an item's QL range spans
-	 *
-	 * @param ?callable(ItemRef):list<AODBEntry> $spanned The items an item's QL range spans
+	 * The rows of the item index for a recipe: one per item and role, with the
+	 * QL range the recipe gives the item; an item with the same role under
+	 * several aliases gets one row from the lowest to the highest QL of them
 	 *
 	 * @return list<RecipeItemIndex>
 	 */
-	public static function indexRows(int $id, RecipeDefinition|MetaRecipeDefinition $recipe, ?callable $spanned=null): array {
-		$rows = [];
+	public static function indexRows(int $id, RecipeDefinition|MetaRecipeDefinition $recipe): array {
 		$roles = ($recipe instanceof RecipeDefinition)
 			? $recipe->itemRoles()
 			: array_map(
 				static fn (ItemRef $ref): RecipeItemRole => RecipeItemRole::Related,
 				array_filter($recipe->items, static fn (ItemRef|WorldObjectRef|NpcRef $ref): bool => $ref instanceof ItemRef),
 			);
+
+		/** @var array<string,RecipeItemIndex> */
+		$rows = [];
 		foreach ($roles as $alias => $role) {
 			$ref = $recipe->items[$alias];
 			assert($ref instanceof ItemRef);
-			$ids = [$ref->lowId, $ref->highId];
-			foreach (isset($spanned) ? $spanned($ref) : [] as $row) {
-				$ids[] = $row->lowid;
-				$ids[] = $row->highid;
-			}
-			foreach (array_unique($ids) as $itemId) {
-				$rows["{$itemId}/{$role->value}"] = new RecipeItemIndex(recipe_id: $id, item_id: $itemId, role: $role);
-			}
+			$key = "{$ref->lowId}/{$role->value}";
+			$known = $rows[$key] ?? null;
+			$rows[$key] = new RecipeItemIndex(
+				recipe_id: $id,
+				item_id: $ref->lowId,
+				role: $role,
+				min_ql: min($ref->lowestQl(), $known->min_ql ?? $ref->lowestQl()),
+				max_ql: max($ref->highestQl(), $known->max_ql ?? $ref->highestQl()),
+			);
 		}
 		return array_values($rows);
 	}
 
 	/**
-	 * Find recipes with a dragged item: JSON recipes through the item index,
-	 * text recipes by the item's ID or name in their text
+	 * The names of a recipe's world objects and NPCs, for the word search
+	 *
+	 * @return list<RecipeTerm>
 	 */
-	private function addItemSearch(QueryBuilder $query, PItem $item): void {
-		$recipeIds = $this->db->table(RecipeItemIndex::getTable())
-			->whereIn('item_id', array_values(array_unique([$item->lowID, $item->highID])))
+	public static function terms(int $id, RecipeDefinition|MetaRecipeDefinition $recipe): array {
+		$terms = [];
+		foreach ($recipe->items as $ref) {
+			if (!($ref instanceof ItemRef)) {
+				$terms[$ref->name] = new RecipeTerm(recipe_id: $id, term: $ref->name);
+			}
+		}
+		return array_values($terms);
+	}
+
+	/**
+	 * The QL-NOTE of a hit of a search with an item (S3, S4): null if the item's
+	 * QL fits, otherwise " (needs QL {ranges})"
+	 *
+	 * @param list<RecipeItemIndex> $rows  The rows of the hit that the item's family matched
+	 * @param ?int                  $topQl The top QL of the item's family, null if unknown
+	 */
+	public static function qlNote(int $ql, array $rows, ?int $topQl): ?string {
+		$ranges = [];
+		foreach ($rows as $row) {
+			if ($row->role === RecipeItemRole::Result) {
+				continue;
+			}
+			if ($ql >= $row->min_ql && $ql <= $row->max_ql) {
+				return null;
+			}
+			$ranges[sprintf('%05d %05d', $row->min_ql, $row->max_ql)] = match (true) {
+				$row->min_ql === $row->max_ql => (string)$row->min_ql,
+				isset($topQl) && $row->max_ql >= $topQl => "{$row->min_ql}+",
+				default => "{$row->min_ql}-{$row->max_ql}",
+			};
+		}
+		if (!count($ranges)) {
+			return null;
+		}
+		ksort($ranges);
+		$ranges = array_values(array_unique($ranges));
+		$last = array_pop($ranges);
+		$text = match (count($ranges)) {
+			0 => $last,
+			1 => "{$ranges[0]} or {$last}",
+			default => implode(', ', $ranges) . ", or {$last}",
+		};
+		return " (needs QL {$text})";
+	}
+
+	/**
+	 * Find the recipes with an item of a dragged item's family (S1)
+	 *
+	 * @return array<int,string> The QL-NOTE of each hit that has one (S3), by recipe ID
+	 */
+	private function addItemSearch(QueryBuilder $query, PItem $item): array {
+		$entry = $this->itemsController->findByPair($item->lowID, $item->highID)
+			?? $this->itemsController->findById($item->lowID);
+		$lowId = $entry->lowid ?? $item->lowID;
+		$family = $this->lookup()->family($lowId);
+		$ids = array_values(array_unique([$lowId, ...array_map(static fn (AODBEntry $member): int => $member->lowid, $family)]));
+		$tops = array_map(static fn (AODBEntry $member): int => $member->highql, isset($entry) ? [$entry, ...$family] : $family);
+		$topQl = count($tops) ? max($tops) : null;
+
+		/** @var array<int,list<RecipeItemIndex>> */
+		$hits = [];
+		$rows = $this->db->table(RecipeItemIndex::getTable())
+			->whereIn('item_id', $ids)
+			->asObjArr(RecipeItemIndex::class);
+		foreach ($rows as $row) {
+			$hits[$row->recipe_id][] = $row;
+		}
+		$query->whereIn('id', array_keys($hits));
+
+		$notes = [];
+		foreach ($hits as $id => $matched) {
+			$note = self::qlNote($item->ql, $matched, $topQl);
+			if (isset($note)) {
+				$notes[$id] = $note;
+			}
+		}
+		return $notes;
+	}
+
+	/**
+	 * Find the recipes that have every word of a search, case-insensitive, in
+	 * their name, the names of their objects and NPCs, the names of their items,
+	 * or of their items' families; a word starting with "-" must be in none of them
+	 */
+	private function addWordSearch(QueryBuilder $query, string $search): void {
+		foreach (Safe::pregSplitNonEmpty('/\s+/', $search) as $word) {
+			$exclude = str_starts_with($word, '-') && strlen($word) > 1;
+			$pattern = '%' . ($exclude ? substr($word, 1) : $word) . '%';
+			$matches = function (QueryBuilder $query) use ($pattern): void {
+				$query->whereIlike('name', $pattern)
+					->orWhereIn('id', $this->termMatches($pattern))
+					->orWhereIn('id', $this->itemNameMatches($pattern))
+					->orWhereIn('id', $this->familyNameMatches($pattern));
+			};
+			if ($exclude) {
+				$query->whereNot($matches);
+			} else {
+				$query->where($matches);
+			}
+		}
+	}
+
+	/** The IDs of the recipes with an object or NPC whose name matches */
+	private function termMatches(string $pattern): QueryBuilder {
+		return $this->db->table(RecipeTerm::getTable())
+			->whereIlike('term', $pattern)
 			->select('recipe_id');
-		$query->where(static function (QueryBuilder $query) use ($recipeIds, $item): void {
-			$query->where(static function (QueryBuilder $query) use ($recipeIds): void {
-				$query->whereIn('format', [RecipeFileFormat::Json->value, RecipeFileFormat::Meta->value])
-					->whereIn('id', $recipeIds);
-			})->orWhere(static function (QueryBuilder $query) use ($item): void {
-				$query->where('format', RecipeFileFormat::Text->value)
-					->where(static function (QueryBuilder $query) use ($item): void {
-						$query->whereIlike('recipe', "%{$item->lowID}%")
-							->orWhereIlike('recipe', "%{$item->name}%");
-					});
-			});
-		});
+	}
+
+	/** The IDs of the recipes with an item whose name matches */
+	private function itemNameMatches(string $pattern): QueryBuilder {
+		return $this->db->table(RecipeItemIndex::getTable(), 'ri')
+			->join(AODBEntry::getTable(as: 'a'), 'a.lowid', 'ri.item_id')
+			->where(static function (QueryBuilder $query) use ($pattern): void {
+				$query->whereIlike('a.name', $pattern)
+					->orWhereIlike('a.high_name', $pattern);
+			})
+			->select('ri.recipe_id');
+	}
+
+	/** The IDs of the recipes with an item whose family or one of its members has a matching name */
+	private function familyNameMatches(string $pattern): QueryBuilder {
+		return $this->db->table(RecipeItemIndex::getTable(), 'ri')
+			->join(ItemGroup::getTable(as: 'g'), 'g.item_id', 'ri.item_id')
+			->join(ItemGroup::getTable(as: 'm'), 'm.group_id', 'g.group_id')
+			->join(AODBEntry::getTable(as: 'a'), 'a.lowid', 'm.item_id')
+			->leftJoin(ItemGroupName::getTable(as: 'n'), 'n.group_id', 'g.group_id')
+			->where(static function (QueryBuilder $query) use ($pattern): void {
+				$query->whereIlike('a.name', $pattern)
+					->orWhereIlike('a.high_name', $pattern)
+					->orWhereIlike('n.name', $pattern);
+			})
+			->select('ri.recipe_id');
+	}
+
+	private function find(int $id): ?Recipe {
+		return $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
+	}
+
+	/** The recipe as it is in its file now, null if the file cannot be read or parsed */
+	private function definition(int $id): null|RecipeDefinition|MetaRecipeDefinition {
+		try {
+			return (new RecipeParser())->parse($this->fs->read(self::path() . "{$id}.json"));
+		} catch (FilesystemException | InvalidRecipeException $e) {
+			$this->logger->error('Recipe {id} could not be read: {error}', [
+				'id' => $id,
+				'error' => $e->getMessage(),
+				'exception' => $e,
+			]);
+			return null;
+		}
+	}
+
+	/** The window of a recipe or meta recipe, null if its file cannot be read */
+	private function window(Recipe $row): ?WindowBuilder {
+		$recipe = $this->definition($row->id);
+		if ($recipe instanceof RecipeDefinition) {
+			return $this->renderer()->renderWindow($row->id, $recipe, $this->parentOf($row));
+		}
+		if ($recipe === null) {
+			return null;
+		}
+		$parts = $this->db->table(Recipe::getTable())
+			->where('part_of', $row->id)
+			->orderBy('name')
+			->asObjArr(Recipe::class);
+		$incomplete = [];
+		foreach ($parts as $part) {
+			if ($this->isIncomplete($part)) {
+				$incomplete[$part->id] = true;
+			}
+		}
+		return $this->renderer()->renderMeta($row->id, $recipe, $this->parentOf($row), $parts, $incomplete);
+	}
+
+	private static function unreadable(int $id): Content {
+		return B::format('Recipe <strong>{id}</strong> cannot be read.', id: $id);
+	}
+
+	private static function path(): string {
+		return __DIR__ . '/recipes/';
 	}
 
 	private function parentOf(Recipe $row): ?Recipe {
 		if ($row->part_of === null) {
 			return null;
 		}
-		return $this->db->table(Recipe::getTable())->where('id', $row->part_of)->firstObj(Recipe::class);
+		return $this->find($row->part_of);
 	}
 
 	/**
@@ -320,7 +423,7 @@ class RecipeController extends ModuleInstance {
 				continue;
 			}
 			$parent = $recipes[$recipe->part_of] ?? null;
-			if ($parent === null || $parent->format !== RecipeFileFormat::Meta) {
+			if ($parent === null || !$parent->meta) {
 				$this->logger->error('Recipe {id} is part of {parent}, which is no meta recipe', ['id' => $id, 'parent' => $recipe->part_of]);
 				continue;
 			}
@@ -337,7 +440,7 @@ class RecipeController extends ModuleInstance {
 			}
 		}
 		foreach ($recipes as $id => $recipe) {
-			if ($recipe->format === RecipeFileFormat::Meta && !isset($hasParts[$id]) && !isset($hasItems[$id])) {
+			if ($recipe->meta && !isset($hasParts[$id]) && !isset($hasItems[$id])) {
 				$this->logger->error('Meta recipe {id} has no parts', ['id' => $id]);
 			}
 		}
@@ -356,29 +459,9 @@ class RecipeController extends ModuleInstance {
 		return new DbRecipeLookup($this->db, $this->itemsController);
 	}
 
-	/**
-	 * The items that the QL range of an item reference spans: the item itself, or
-	 * the items of its family; empty if the item is unknown or its family has a gap
-	 *
-	 * @return list<AODBEntry>
-	 */
-	private function spanned(ItemRef $ref): array {
-		$entry = $this->itemsController->findByPair($ref->lowId, $ref->highId);
-		if ($entry === null) {
-			return [];
-		}
-		return ItemFamily::cover($entry, $this->lookup()->family($entry->lowid), $ref->lowestQl(), $ref->highestQl()) ?? [];
-	}
-
-	/**
-	 * Whether a recipe in the JSON format leaves something open, only checked
-	 * when the alwaysCheckRecipes setting is on
-	 */
+	/** Whether to flag a recipe as leaving something open: only with the alwaysCheckRecipes setting */
 	private function isIncomplete(Recipe $row): bool {
-		if (!$this->alwaysCheckRecipes || $row->format !== RecipeFileFormat::Json) {
-			return false;
-		}
-		return !RecipeCompleteness::of((new RecipeParser())->parseRecipe($row->recipe))->isComplete();
+		return $this->alwaysCheckRecipes && !$row->complete;
 	}
 
 	/**
@@ -403,151 +486,202 @@ class RecipeController extends ModuleInstance {
 
 		/** @var list<mixed> the entries as they are in the file, parsed above */
 		$raw = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
-		$checker = new RecipeItemChecker($this->itemsController->findByPair(...), $this->itemsController->findById(...), $this->lookup()->family(...));
-		$this->db->table(RecipeItemSources::getTable())->truncate();
+		$checker = new RecipeItemChecker(
+			$this->itemsController->findByPair(...),
+			$this->itemsController->findById(...),
+			$this->lookup()->family(...),
+		);
+		$rows = [];
 		foreach ($entries as $i => $entry) {
 			foreach ($checker->sourceProblems($entry) as $problem) {
 				$this->logger->warning('Item sources [{index}]: {problem}', ['index' => $i, 'problem' => $problem]);
 			}
-			$this->db->insert(new RecipeItemSources(
-				low_id: $entry->lowId,
-				high_id: $entry->highId,
-				sources: json_encode($raw[$i], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
-			));
+			$rows[] = [
+				'low_id' => $entry->lowId,
+				'high_id' => $entry->highId,
+				'sources' => json_encode($raw[$i], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+			];
 		}
+		$this->db->awaitBeginTransaction();
+		try {
+			$this->db->table(RecipeItemSources::getTable())->truncate();
+			$this->db->table(RecipeItemSources::getTable())->chunkInsert($rows);
+		} catch (Throwable $e) {
+			$this->db->rollback();
+			throw $e;
+		}
+		$this->db->commit();
 	}
 
 	/**
 	 * Load the recipe files that are new or changed since they were loaded
 	 *
-	 * A text recipe whose file is broken is skipped and logged, as is a JSON
-	 * recipe that does not follow the format. A JSON recipe whose items are not
-	 * in the item database is stored with a warning. A recipe that cannot be
-	 * stored in the database is skipped and logged. Recipes whose file is gone
-	 * are removed.
+	 * The files are read and checked first, then everything is stored in one
+	 * transaction. A recipe that does not follow the format is skipped and
+	 * logged, a recipe whose items are not in the item database is stored with
+	 * a warning. If storing fails, nothing is stored and it is logged. Recipes
+	 * whose file is gone are removed. Only *.json files are recipes.
 	 */
 	private function loadRecipes(): void {
 		$this->loadItemSources();
-		$this->path = __DIR__ . '/recipes/';
 		try {
-			$fileNames = $this->fs->listFiles($this->path);
+			$fileNames = $this->fs->listFiles(self::path());
 		} catch (FilesystemException $e) {
-			throw new Exception("Could not open '{$this->path}' for loading recipes: " . $e->getMessage(), 0, $e);
+			throw new Exception("Could not open '" . self::path() . "' for loading recipes: " . $e->getMessage(), 0, $e);
 		}
 
-		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
+		/** @var array<int,int> the date of every stored recipe, by ID */
+		$dates = $this->db->table(Recipe::getTable())->asObj(Recipe::class)
+			->keyByInt('id')
+			->map(static fn (Recipe $recipe): int => $recipe->date)
+			->toArray();
+
+		/** @var array<int,array{string,int}> file name and date of the new and changed recipes, by ID */
+		$changed = [];
 		$files = [];
 		foreach ($fileNames as $fileName) {
-			if (!count($args = Safe::pregMatch("/^(\d+)\.(txt|json)$/", $fileName))) {
+			if (!count($args = Safe::pregMatch('/^(\d+)\.json$/', $fileName))) {
 				continue;
 			}
 			$id = (int)$args[1];
 			$files[$id] = true;
-			if (isset($recipes[$id])) {
-				if (($this->fs->getModificationTime($this->path . $fileName)) === $recipes[$id]->date) {
-					continue;
-				}
+			$date = $this->fs->getModificationTime(self::path() . $fileName);
+			if (($dates[$id] ?? null) !== $date) {
+				$changed[$id] = [$fileName, $date];
 			}
+		}
+		$removed = array_keys(array_diff_key($dates, $files));
+		if (!count($changed) && !count($removed)) {
+			return;
+		}
+
+		$start = microtime(true);
+		$this->logger->notice('Importing {count} new or changed recipes...', ['count' => count($changed)]);
+
+		/** @var array<int,RecipeDefinition|MetaRecipeDefinition> the new and changed recipes that follow the format, by ID */
+		$definitions = [];
+		foreach ($changed as $id => [$fileName]) {
 			try {
-				$recipe = ($args[2] === 'txt')
-					? $this->parseTextFile($id, $fileName)
-					: $this->parseJSONFile($id, $fileName);
-			} catch (UserException | InvalidRecipeException $e) {
+				$definitions[$id] = (new RecipeParser())->parse($this->fs->read(self::path() . $fileName));
+			} catch (FilesystemException | InvalidRecipeException $e) {
 				$this->logger->error('Recipe {file} could not be loaded: {error}', [
 					'file' => $fileName,
 					'error' => $e->getMessage(),
 					'exception' => $e,
 				]);
-				continue;
 			}
-			try {
-				if (isset($recipes[$id])) {
-					$this->db->update($recipe);
-				} else {
-					$this->db->insert($recipe);
-				}
-			} catch (QueryException $e) {
-				$this->logger->error('Recipe {file} could not be stored, skipping it: {error}', [
+		}
+		$read = microtime(true);
+
+		$items = $this->snapshot($definitions);
+		$checker = new RecipeItemChecker($items->findByPair(...), $items->findById(...), $items->family(...));
+		$recipes = [];
+		$index = [];
+		$terms = [];
+		foreach ($definitions as $id => $definition) {
+			[$fileName, $date] = $changed[$id];
+			foreach ($checker->problems($definition) as $problem) {
+				$this->logger->warning('Recipe {file}: {problem}', [
 					'file' => $fileName,
-					'error' => $e->getMessage(),
-					'exception' => $e,
+					'problem' => $problem,
 				]);
-				continue;
 			}
-			$recipes[$id] = $recipe;
+			$recipes[] = [
+				'id' => $id,
+				'name' => $definition->name,
+				'author' => $definition->author ?? '',
+				'date' => $date,
+				'meta' => !($definition instanceof RecipeDefinition),
+				'complete' => !($definition instanceof RecipeDefinition) || RecipeCompleteness::of($definition)->isComplete(),
+				'part_of' => $definition->partOf,
+			];
+			foreach (self::indexRows($id, $definition) as $row) {
+				$index[] = [
+					'recipe_id' => $row->recipe_id,
+					'item_id' => $row->item_id,
+					'role' => $row->role->value,
+					'min_ql' => $row->min_ql,
+					'max_ql' => $row->max_ql,
+				];
+			}
+			foreach (self::terms($id, $definition) as $term) {
+				$terms[] = ['recipe_id' => $term->recipe_id, 'term' => $term->term];
+			}
 		}
-		$removed = array_keys(array_diff_key($recipes, $files));
-		if (count($removed)) {
-			$this->db->table(Recipe::getTable())->whereIn('id', $removed)->delete();
-			$this->db->table(RecipeItemIndex::getTable())->whereIn('recipe_id', $removed)->delete();
-			$this->logger->notice('Removed {count} recipes whose files are gone', ['count' => count($removed)]);
+		$checked = microtime(true);
+
+		$this->db->awaitBeginTransaction();
+		try {
+			foreach (array_chunk([...array_keys($definitions), ...$removed], 1_000) as $ids) {
+				$this->db->table(Recipe::getTable())->whereIn('id', $ids)->delete();
+				$this->db->table(RecipeItemIndex::getTable())->whereIn('recipe_id', $ids)->delete();
+				$this->db->table(RecipeTerm::getTable())->whereIn('recipe_id', $ids)->delete();
+			}
+			$this->db->table(Recipe::getTable())->chunkInsert($recipes);
+			$this->db->table(RecipeItemIndex::getTable())->chunkInsert($index);
+			$this->db->table(RecipeTerm::getTable())->chunkInsert($terms);
+		} catch (QueryException $e) {
+			$this->db->rollback();
+			$this->logger->error('The recipes could not be stored, keeping the ones stored before: {error}', [
+				'error' => $e->getMessage(),
+				'exception' => $e,
+			]);
+			return;
+		} catch (Throwable $e) {
+			$this->db->rollback();
+			throw $e;
 		}
+		$this->db->commit();
+		$end = microtime(true);
+		$this->logger->notice(
+			'Imported {imported} of {count} new or changed recipes in {duration}s '.
+			'(reading {reading}s, checking {checking}s, storing {storing}s), removed {removed} whose files are gone',
+			[
+				'imported' => count($definitions),
+				'count' => count($changed),
+				'duration' => number_format($end - $start, 1),
+				'reading' => number_format($read - $start, 1),
+				'checking' => number_format($checked - $read, 1),
+				'storing' => number_format($end - $checked, 1),
+				'removed' => count($removed),
+			]
+		);
 		$this->checkParts();
 	}
 
-	/** @throws UserException */
-	private function parseTextFile(int $id, string $fileName): Recipe {
-		/** @psalm-var non-empty-list<string> */
-		$lines = explode("\n", $this->fs->read($this->path . $fileName));
-		$nameLine = trim(array_shift($lines));
-		if (!count($lines)) {
-			throw new UserException('Broken recipe data');
-		}
-		$authorLine = trim(array_shift($lines));
-		$name = (strlen($nameLine) > 6) ? substr($nameLine, 6) : 'Unknown';
-		$text = implode("\n", $lines);
-		return new Recipe(
-			id: $id,
-			name: $name,
-			author: (strlen($authorLine) > 8) ? substr($authorLine, 8) : 'Unknown',
-			recipe: $text,
-			date: $this->fs->getModificationTime($this->path . $fileName),
-			format: RecipeFileFormat::Text,
-			search: mb_strtolower($name . "\n" . strip_tags($text)),
-		);
-	}
-
-	/** @throws InvalidRecipeException */
-	private function parseJSONFile(int $id, string $fileName): Recipe {
-		$json = $this->fs->read($this->path . $fileName);
-		$definition = (new RecipeParser())->parse($json);
-		$findPair = $this->itemsController->findByPair(...);
-		foreach ((new RecipeItemChecker($findPair, $this->itemsController->findById(...), $this->lookup()->family(...)))->problems($definition) as $problem) {
-			$this->logger->warning('Recipe {file}: {problem}', [
-				'file' => $fileName,
-				'problem' => $problem,
-			]);
-		}
-
-		$this->db->table(RecipeItemIndex::getTable())->where('recipe_id', $id)->delete();
-		foreach (self::indexRows($id, $definition, $this->spanned(...)) as $row) {
-			$this->db->insert($row);
-		}
-		return new Recipe(
-			id: $id,
-			name: $definition->name,
-			author: $definition->author ?? '',
-			recipe: $json,
-			date: $this->fs->getModificationTime($this->path . $fileName),
-			format: ($definition instanceof MetaRecipeDefinition) ? RecipeFileFormat::Meta : RecipeFileFormat::Json,
-			search: self::searchText($definition, $findPair, $this->lookup()->family(...)),
-			part_of: $definition->partOf,
-		);
-	}
-
 	/**
-	 * @param string[] $arr
+	 * The items of some recipes with all members of their families, in a few queries
 	 *
-	 * @psalm-assert list{string,numeric-string,string} $arr
+	 * @param array<int,RecipeDefinition|MetaRecipeDefinition> $definitions
 	 */
-	private function replaceItem(array $arr): string {
-		$id = (int)$arr[2];
-		$row = $this->itemsController->findById($id);
-		if ($row !== null) {
-			$output = $row->getLink(ql: $row->highql);
-		} else {
-			$output = "#L \"{$arr[1]}\" \"/tell <myname> itemid {$arr[2]}\"";
+	private function snapshot(array $definitions): ItemSnapshot {
+		$lowIds = [];
+		foreach ($definitions as $definition) {
+			foreach ($definition->items as $ref) {
+				if ($ref instanceof ItemRef) {
+					$lowIds[$ref->lowId] = $ref->lowId;
+				}
+			}
 		}
-		return $output;
+
+		$groups = [];
+		foreach (array_chunk(array_values($lowIds), 1_000) as $ids) {
+			foreach ($this->db->table(ItemGroup::getTable())->whereIn('item_id', $ids)->asObjArr(ItemGroup::class) as $row) {
+				$groups[$row->item_id][] = $row->group_id;
+			}
+		}
+		$members = [];
+		$groupIds = array_values(array_unique(array_merge(...array_values($groups))));
+		foreach (array_chunk($groupIds, 1_000) as $ids) {
+			foreach ($this->db->table(ItemGroup::getTable())->whereIn('group_id', $ids)->asObjArr(ItemGroup::class) as $row) {
+				$members[$row->group_id][] = $row->item_id;
+				$lowIds[$row->item_id] = $row->item_id;
+			}
+		}
+		$items = [];
+		foreach (array_chunk(array_values($lowIds), 1_000) as $ids) {
+			array_push($items, ...$this->db->table(AODBEntry::getTable())->whereIn('lowid', $ids)->asObjArr(AODBEntry::class));
+		}
+		return new ItemSnapshot($items, $groups, $members, $this->itemsController->findById(...));
 	}
 }

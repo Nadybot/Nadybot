@@ -99,4 +99,19 @@ final class RecipeDefinition {
 		}
 		return $refs;
 	}
+
+	/**
+	 * The one QL the recipe can be made in: the QL of its final results if they
+	 * all have the same single QL (a ql, or minQl equal to maxQl), otherwise null
+	 */
+	public function singleResultQl(): ?int {
+		$qls = [];
+		foreach ($this->resultQlItems() as $ref) {
+			if ($ref->lowestQl() !== $ref->highestQl()) {
+				return null;
+			}
+			$qls[$ref->lowestQl()] = true;
+		}
+		return (count($qls) === 1) ? array_key_first($qls) : null;
+	}
 }

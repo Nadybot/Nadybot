@@ -13,11 +13,11 @@ use Psr\Log\LoggerInterface;
  *
  * This one migration replaces the former chain of CreateRecipesTable (2021),
  * CleanBrokenRecipes (2022), AddFormatAndSearch (2026-12-08) and AddPartOf
- * (2026-12-08). The table only ever mirrors the recipe files and is fully
- * re-imported after being dropped, so old entries for the removed migrations
- * in the migrations tables are harmless left-overs.
+ * (2026-12-08), and its own earlier versions. The table only ever mirrors the
+ * recipe files and is fully re-imported after being dropped, so old entries for
+ * the removed migrations in the migrations tables are harmless left-overs.
  */
-#[NCA\Migration(order: 2026_12_12_12_00_00, shared: true)]
+#[NCA\Migration(order: 2026_12_15_12_00_00, shared: true)]
 class CreateRecipesTable implements SchemaMigration {
 	public function migrate(LoggerInterface $logger, DB $db): void {
 		$table = Recipe::getTable();
@@ -26,10 +26,9 @@ class CreateRecipesTable implements SchemaMigration {
 			$table->integer('id')->primary();
 			$table->string('name', 255);
 			$table->string('author', 255);
-			$table->text('recipe');
 			$table->integer('date');
-			$table->string('format', 10)->default('text');
-			$table->text('search')->nullable();
+			$table->boolean('meta');
+			$table->boolean('complete');
 			$table->integer('part_of')->nullable()->index();
 		});
 	}

@@ -27,7 +27,7 @@ the formats the content of the blocks is written in.
 | step, way | As in RecipeFormat.md: a step has one or more ways that make the same results |
 | use | The source or the target of a way: an item of the recipe, with the QL limits it may have |
 | side | Source or target |
-| given QL | The QL of the result the user asked for: `!recipe 1484 255` |
+| given QL | The QL of the result the user asked for: `!recipe 1484 255`; without one, the QL of the final results if they all have the same single QL (`ql`, or `minQl` equal to `maxQl`) |
 | known QL | With a given QL, the QL an item or a side needs, computed back from the result (see RecipeFormat.md, "In the bot"); with or without a given QL, the `ql` of an item with a fixed QL |
 | final result | An item that is a result of a step and no use of a later step |
 | QL range | The QLs an item may have in the recipe: its `ql`, or `minQl` to `maxQl` |
@@ -37,9 +37,9 @@ the formats the content of the blocks is written in.
 
 ## 1 Window
 
-- **W1** Without a given QL, the title of the window MUST be `Recipe for {name}`, with
-  `{name}` the `name` of the recipe.
-- **W2** With a given QL, the title MUST be `Recipe for {name} (QL {ql})`.
+- **W1** Without a given QL, and if the final results have one single QL, the title of
+  the window MUST be `Recipe for {name}`, with `{name}` the `name` of the recipe.
+- **W2** Otherwise, with a given QL, the title MUST be `Recipe for {name} (QL {ql})`.
 - **W3** The window MUST hold these blocks in this order:
   1. the Header (B1),
   2. the Ingredients (B2),
@@ -391,7 +391,7 @@ An item in the QL it is needed in, with a given QL.
   a lowest QL rounded up, a highest QL rounded down.
 - **F16.2** A highest QL that is at least the top QL of the item MUST be left out.
 - **F16.3** LIMITS MUST be `{min}-{max}` if both are numbers, and `{min}+` if the lowest
-  QL is a number and the highest is not.
+  QL is a number and the highest is a rule or left out (F16.2).
 - **F16.4** A relative lowest QL MUST be `at least {rule}`, a highest QL that is no part
   of `{min}-{max}` MUST be `up to {max}` or `up to {rule}`, the two joined with `, `.
 - **F16.5** A rule MUST be `{percent}% of the QL of the {source|target}`, with
@@ -547,6 +547,30 @@ Basic Tradeskill Store
 	</section>
 	<section title="Notes">…</section>
 </window>
+```
+
+## 5 Search results
+
+- **S1** A search with an item MUST find every recipe that has an item of the item's
+  family (the item itself included), in any role.
+- **S2** A hit MUST be one line: the recipe's name as a command link to `recipe {id}`,
+  then its QL-NOTE (S3).
+- **S3** QL-NOTE: only in a search with an item. The rows of the hit that the family
+  matched, without those with the role `result`, give the QL ranges. If there are none,
+  or the item's QL lies within one of them, there MUST NOT be a QL-NOTE; otherwise it
+  MUST be ` (needs QL {ranges})`.
+- **S4** Each range MUST be `{ql}` if its lowest and highest QL are the same, otherwise
+  LIMITS (F16) of the two numbers. The ranges MUST be in ascending order, without
+  doubles. Two ranges MUST be joined with ` or `; more MUST be joined with `, `, and the
+  last one with `, or `.
+- **S5** With exactly one hit, the reply MUST be the link of the recipe's window followed
+  by its QL-NOTE, in one message.
+
+```
+Accelerated NCU Memory (needs QL 120+)
+Accelerated NCU Memory (needs QL 1-19 or 200)
+Accelerated NCU Memory (needs QL 1-19, 50-60, or 200)
+Some Recipe (needs QL 17)
 ```
 
 ## Open questions
