@@ -785,5 +785,183 @@
 		"sources": [
 			{ "type": "drop", "mob": "Augmented Cyborg Hellfury", "location": { "pfId": 1833, "x": 113, "y": 179 } }
 		]
+	},
+	{
+		"item": { "lowId": 248306, "highId": 248306 },
+		"sources": [
+			{ "type": "shop", "name": "Antonio Stacklund's shop", "location": "Arete (shopping area)" }
+		]
+	},
+	{
+		"item": { "lowId": 248322, "highId": 248322 },
+		"sources": [
+			{ "type": "drop", "mob": "Fleas", "location": "Arete (junk yard)" }
+		]
+	},
+	{
+		"item": { "lowId": 248328, "highId": 248328 },
+		"sources": [
+			{ "type": "drop", "mob": "Reets", "location": "Arete (west of the lake)" }
+		]
+	},
+	{
+		"item": { "lowId": 248323, "highId": 248323 },
+		"sources": [
+			{ "type": "drop", "mob": "Leets", "location": "Arete (east of the lake)" }
+		]
+	},
+	{
+		"item": { "lowId": 248330, "highId": 248330 },
+		"sources": [
+			{ "type": "drop", "mob": "Minibulls", "location": "Arete (south of the lake)" }
+		]
+	},
+	{
+		"item": { "lowId": 248325, "highId": 248325 },
+		"sources": [
+			{ "type": "drop", "mob": "Minibulls", "location": "Arete (south of the lake)" }
+		]
+	},
+	{
+		"item": { "lowId": 248315, "highId": 248315 },
+		"sources": [
+			{ "type": "drop", "mob": "Waste Collectors", "location": "Arete (junk yard)" }
+		]
+	},
+	{
+		"item": { "lowId": 248333, "highId": 248333 },
+		"sources": [
+			{ "type": "drop", "mob": "Rollerrats", "location": "Arete (north of the lake)" }
+		]
+	},
+	{
+		"item": { "lowId": 248334, "highId": 248334 },
+		"sources": [
+			{ "type": "drop", "mob": "Waste Collectors", "location": "Arete (junk yard)" }
+		]
+	},
+	{
+		"item": { "lowId": 248307, "highId": 248307 },
+		"sources": [
+			{ "type": "drop", "mob": "32-V Dockers", "location": "Arete (junk yard)" }
+		]
+	},
+	{
+		"item": { "lowId": 248310, "highId": 248310 },
+		"sources": [
+			{ "type": "drop", "mob": "Minibulls", "location": "Arete (south of the lake)" }
+		]
+	},
+	{
+		"item": { "lowId": 248319, "highId": 248319 },
+		"sources": [
+			{ "type": "drop", "mob": "Waste Collectors", "location": "Arete (junk yard)" }
+		]
+	},
+	{
+		"item": { "lowId": 248318, "highId": 248318 },
+		"sources": [
+			{ "type": "drop", "mob": "32-V Dockers", "location": "Arete (junk yard)" }
+		]
+	},
+	{
+		"item": { "lowId": 269800, "highId": 269800 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269811, "highId": 269811 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269812, "highId": 269812 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269813, "highId": 269813 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269814, "highId": 269814 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269815, "highId": 269815 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269816, "highId": 269816 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269817, "highId": 269817 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269818, "highId": 269818 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 269819, "highId": 269819 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 270000, "highId": 270000 },
+		"sources": [
+			{ "type": "drop", "mob": "Cascading Molokh", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Novictum Blight", "location": "Alappaa" },
+			{ "type": "drop", "mob": "Reprogrammed Mezzorash", "location": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 204759, "highId": 204759 },
+		"sources": [
+			{ "type": "drop", "mob": "Exarchs", "location": "Temple of the Three Winds" }
+		]
+	},
+	{
+		"item": { "lowId": 247701, "highId": 247702 },
+		"sources": [
+			{ "type": "other", "text": "found in LE missions, APFs and AI city raids: basically anywhere you find aliens" }
+		]
 	}
 ]

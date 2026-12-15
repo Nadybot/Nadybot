@@ -404,8 +404,8 @@ belongs to it, and the QLs are within the item's QL range, or within its family'
   (a meta recipe), `complete` (the recipe leaves nothing open, see below) and
   `part_of`. Showing a recipe reads its file. A file that does not follow the format is
   logged as an error and skipped; items that are not in the item database are logged as a
-  warning, the recipe is stored anyway and shows them as "Item not in game!". Text recipes
-  (`*.txt`) are not read anymore.
+  warning, the recipe is stored anyway and shows them as "Item not in game!". Other
+  files in `recipes/` are ignored.
 - The table `recipe_items` has one row per item and role of a recipe (`needed`,
   `intermediate`, `result`, and `related` for the items of a meta recipe): the item's
   `lowId` (the `lowid` of its row in the item database) and its QL range in the recipe

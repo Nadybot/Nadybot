@@ -1,7 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Galactic Jewel of the Infinite Moebius",
-	"partOf": 1460,
+	"partOf": 700,
 	"items": {
 		"tool": { "lowId": 269805, "highId": 269805, "ql": 250 },
 		"compound": { "lowId": 269800, "highId": 269800, "ql": 250 },

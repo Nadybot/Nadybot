@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Polished Eliminator",
+	"partOf": 559,
+	"items": {
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"solar-powered-shotgun": { "lowId": 121570, "highId": 121570, "ql": 1 },
+		"polished-eliminator": { "lowId": 248345, "highId": 248345, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "polished-eliminator" },
+			"ways": [
+				{
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "solar-powered-shotgun", "consumed": true }
+				}
+			]
+		}
+	]
+}

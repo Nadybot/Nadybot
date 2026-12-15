@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Wailing Bat",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"reet-beak": { "lowId": 248328, "highId": 248328, "ql": 1 },
+		"reet-beak-whistling-plug": { "lowId": 248327, "highId": 248327, "ql": 1 },
+		"worn-baseball-bat": { "lowId": 121564, "highId": 121564, "ql": 1 },
+		"wailing-bat": { "lowId": 248341, "highId": 248341, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "reet-beak-whistling-plug" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "reet-beak", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "wailing-bat" },
+			"ways": [
+				{
+					"source": { "item": "reet-beak-whistling-plug", "consumed": true },
+					"target": { "item": "worn-baseball-bat", "consumed": true }
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Shaolin Sporting Bow",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"rollerrat-intestines": { "lowId": 248333, "highId": 248333, "ql": 1 },
+		"gut-bowstring": { "lowId": 248332, "highId": 248332, "ql": 1 },
+		"worn-bow": { "lowId": 248339, "highId": 248339, "ql": 1 },
+		"shaolin-sporting-bow": { "lowId": 248354, "highId": 248354, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "gut-bowstring" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "rollerrat-intestines", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "shaolin-sporting-bow" },
+			"ways": [
+				{
+					"source": { "item": "gut-bowstring", "consumed": true },
+					"target": { "item": "worn-bow", "consumed": true }
+				}
+			]
+		}
+	]
+}

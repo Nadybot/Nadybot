@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Spine Sword",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"spinal-section": { "lowId": 248323, "highId": 248323, "ql": 1 },
+		"bone-cross-guard": { "lowId": 248324, "highId": 248324, "ql": 1 },
+		"worn-sword": { "lowId": 218404, "highId": 218404, "ql": 1 },
+		"spine-sword": { "lowId": 248351, "highId": 248351, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "bone-cross-guard" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "spinal-section", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "spine-sword" },
+			"ways": [
+				{
+					"source": { "item": "bone-cross-guard", "consumed": true },
+					"target": { "item": "worn-sword", "consumed": true }
+				}
+			]
+		}
+	]
+}

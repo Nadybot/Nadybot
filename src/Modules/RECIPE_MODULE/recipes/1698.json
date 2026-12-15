@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Electrical Surge Pistol",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"power-supply": { "lowId": 248307, "highId": 248307, "ql": 1 },
+		"adapted-power-supply": { "lowId": 248308, "highId": 248308, "ql": 1 },
+		"solar-powered-pistol": { "lowId": 121567, "highId": 121567, "ql": 1 },
+		"electrical-surge-pistol": { "lowId": 248343, "highId": 248343, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "adapted-power-supply" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "power-supply", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "electrical-surge-pistol" },
+			"ways": [
+				{
+					"source": { "item": "adapted-power-supply", "consumed": true },
+					"target": { "item": "solar-powered-pistol", "consumed": true }
+				}
+			]
+		}
+	]
+}

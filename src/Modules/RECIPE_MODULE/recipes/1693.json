@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Nizno's Bomb Thrower",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"compression-chamber": { "lowId": 248334, "highId": 248334, "ql": 1 },
+		"pneumatic-compression-chamber": { "lowId": 248335, "highId": 248335, "ql": 1 },
+		"solar-powered-grenade-launcher": { "lowId": 248338, "highId": 248338, "ql": 1 },
+		"nizno-s-bomb-thrower": { "lowId": 248346, "highId": 248346, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "pneumatic-compression-chamber" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "compression-chamber", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "nizno-s-bomb-thrower" },
+			"ways": [
+				{
+					"source": { "item": "pneumatic-compression-chamber", "consumed": true },
+					"target": { "item": "solar-powered-grenade-launcher", "consumed": true }
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Strong Oak Bo",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"leather-hide": { "lowId": 248325, "highId": 248325, "ql": 1 },
+		"leather-grip-tape": { "lowId": 248326, "highId": 248326, "ql": 1 },
+		"worn-oak-bo": { "lowId": 121565, "highId": 121565, "ql": 1 },
+		"strong-oak-bo": { "lowId": 301071, "highId": 301071, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "leather-grip-tape" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "leather-hide", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "strong-oak-bo" },
+			"ways": [
+				{
+					"source": { "item": "leather-grip-tape", "consumed": true },
+					"target": { "item": "worn-oak-bo", "consumed": true }
+				}
+			]
+		}
+	]
+}

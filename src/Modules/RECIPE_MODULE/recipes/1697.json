@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Injector Dagger",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"venom-sample": { "lowId": 248322, "highId": 248322, "ql": 1 },
+		"venom-cartridge": { "lowId": 248321, "highId": 248321, "ql": 1 },
+		"worn-dagger": { "lowId": 218395, "highId": 218395, "ql": 1 },
+		"injector-dagger": { "lowId": 248350, "highId": 248350, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "venom-cartridge" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "venom-sample", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "injector-dagger" },
+			"ways": [
+				{
+					"source": { "item": "venom-cartridge", "consumed": true },
+					"target": { "item": "worn-dagger", "consumed": true }
+				}
+			]
+		}
+	]
+}

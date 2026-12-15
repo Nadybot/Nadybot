@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Grip Blade",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"leather-hide": { "lowId": 248325, "highId": 248325, "ql": 1 },
+		"leather-grip-tape": { "lowId": 248326, "highId": 248326, "ql": 1 },
+		"worn-blade": { "lowId": 218403, "highId": 218403, "ql": 1 },
+		"grip-blade": { "lowId": 248352, "highId": 248352, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "leather-grip-tape" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "leather-hide", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "grip-blade" },
+			"ways": [
+				{
+					"source": { "item": "leather-grip-tape", "consumed": true },
+					"target": { "item": "worn-blade", "consumed": true }
+				}
+			]
+		}
+	]
+}

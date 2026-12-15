@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Cerset Zapper Rifle",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"optical-enhancer": { "lowId": 248318, "highId": 248318, "ql": 1 },
+		"recalibrated-scope-unit": { "lowId": 248317, "highId": 248317, "ql": 1 },
+		"solar-powered-rifle": { "lowId": 121568, "highId": 121568, "ql": 1 },
+		"cerset-zapper-rifle": { "lowId": 248348, "highId": 248348, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "recalibrated-scope-unit" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "optical-enhancer", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "cerset-zapper-rifle" },
+			"ways": [
+				{
+					"source": { "item": "recalibrated-scope-unit", "consumed": true },
+					"target": { "item": "solar-powered-rifle", "consumed": true }
+				}
+			]
+		}
+	]
+}

@@ -23,8 +23,35 @@ groups:
         name: Recipes can be accessed by their ID
         expect: Perfected Diamondine Kick Pistol
       - command: recipe 781
-        name: Text recipes are not loaded anymore
+        name: A recipe ID that does not exist
         expect: Could not find recipe with id
+      - command: recipe 559
+        name: The upgrades of the starter weapons are one recipe each
+        expect:
+          - ICC Shuttleport Weapons
+          - Hand Staff of Naja
+          - Polished Eliminator
+      - command: recipe 1686
+        name: An upgrade comes from Antonio's Adaptation Factory and a drop
+        expect:
+          - Antonio's Adaptation Factory</item> - sold in Antonio Stacklund's shop in Arete \(shopping area\)
+          - Venom Sample</item> - drops from Fleas in Arete \(junk yard\)
+          - Damaged Staff of Naja
+      - command: recipe 700
+        name: Every Frozen Crystal Compound gives its own Galactic Jewel
+        expect:
+          - Galactic Jewel of the Jagged Landscape
+          - Robe of City Lights
+      - command: recipe 589
+        name: An item given to an NPC
+        expect:
+          - Exarch Robe
+          - Blind Cultist
+      - command: recipe 111 200
+        name: A random result in the QL of the clump
+        expect:
+          - a random Kyr'Ozch Bio-Material @ QL 200
+          - <dt>Electrical Engineering</dt><dd>900</dd>
       - command: recipe <a href='itemref://36779/36778/10'>2 - 3 NCU Memory</a>
         name: Every member of a family finds the recipe, with the QLs the recipe needs
         expect: Accelerated NCU Memory.{0,40}\(needs QL 120\+\)

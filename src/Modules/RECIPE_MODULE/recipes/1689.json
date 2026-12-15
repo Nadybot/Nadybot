@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Balanced War Hammer",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"large-skull": { "lowId": 248330, "highId": 248330, "ql": 1 },
+		"reinforced-hammer-head": { "lowId": 248331, "highId": 248331, "ql": 1 },
+		"worn-hammer": { "lowId": 218406, "highId": 218406, "ql": 1 },
+		"balanced-war-hammer": { "lowId": 248353, "highId": 248353, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "reinforced-hammer-head" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "large-skull", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "balanced-war-hammer" },
+			"ways": [
+				{
+					"source": { "item": "reinforced-hammer-head", "consumed": true },
+					"target": { "item": "worn-hammer", "consumed": true }
+				}
+			]
+		}
+	]
+}

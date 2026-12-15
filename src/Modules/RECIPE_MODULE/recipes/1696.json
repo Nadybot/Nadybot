@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Stabilized Silent Spitter",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"bone-plates": { "lowId": 248310, "highId": 248310, "ql": 1 },
+		"bone-stock": { "lowId": 248312, "highId": 248312, "ql": 1 },
+		"solar-powered-submachine-gun": { "lowId": 121571, "highId": 121571, "ql": 1 },
+		"stabilized-silent-spitter": { "lowId": 248344, "highId": 248344, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "bone-stock" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "bone-plates", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "stabilized-silent-spitter" },
+			"ways": [
+				{
+					"source": { "item": "bone-stock", "consumed": true },
+					"target": { "item": "solar-powered-submachine-gun", "consumed": true }
+				}
+			]
+		}
+	]
+}

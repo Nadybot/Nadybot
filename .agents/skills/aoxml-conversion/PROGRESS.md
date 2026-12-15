@@ -275,7 +275,11 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       `chunkInsert()` (1502 recipes in about 1s). The txt recipes (111, 559, 589, 700, 780, 781)
       are not loaded anymore until they are converted.
       Tests use `format: aoxml` (2026-12-15).
-      Pending: converting the remaining txt recipes.
+      Last txt recipes converted (2026-12-15): 111 (random Bio-Material), 589 (an NPC),
+      700 is the meta recipe of the Galactic Jewels (1461–1471, formerly under 1460, which
+      is gone), 559 the meta recipe of Antonio Stacklund's weapon upgrades (1686–1701,
+      after AO-Universe; the gadgets stay under 586); 780 and 781 (real-life cooking)
+      deleted. No txt recipes are left. Duplicates removed: 106 (= 769), 120 (= 615).
       Arul Saba and the construction-kit manuals (126–539) are out of scope for now.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are

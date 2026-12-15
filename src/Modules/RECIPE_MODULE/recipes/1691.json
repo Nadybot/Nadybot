@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "BO-18 (Blue Offset)",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"fluid-sample": { "lowId": 248315, "highId": 248315, "ql": 1 },
+		"chemical-tempering-fluid": { "lowId": 248316, "highId": 248316, "ql": 1 },
+		"solar-powered-assault-rifle": { "lowId": 121569, "highId": 121569, "ql": 1 },
+		"bo-18-blue-offset": { "lowId": 248347, "highId": 248347, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "chemical-tempering-fluid" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "fluid-sample", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "bo-18-blue-offset" },
+			"ways": [
+				{
+					"source": { "item": "chemical-tempering-fluid", "consumed": true },
+					"target": { "item": "solar-powered-assault-rifle", "consumed": true }
+				}
+			]
+		}
+	]
+}

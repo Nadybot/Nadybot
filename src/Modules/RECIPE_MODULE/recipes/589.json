@@ -1,0 +1,22 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sealed Inner Sanctum Pass",
+	"items": {
+		"robe": { "lowId": 204759, "highId": 204759, "ql": 1 },
+		"cultist": { "npc": "Blind Cultist", "location": "Temple of the Three Winds", "notes": "He stands outside the entrance." },
+		"pass": { "lowId": 207107, "highId": 207107, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "pass" },
+			"ways": [
+				{
+					"source": { "item": "robe", "consumed": true },
+					"target": { "item": "cultist", "consumed": false },
+					"skills": []
+				}
+			]
+		}
+	],
+	"notes": "Your pass to the Inner Sanctum. Give the robe to the Blind Cultist to receive it."
+}

@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Wave Heated Plasma Gun",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"fuel-chamber": { "lowId": 248319, "highId": 248319, "ql": 1 },
+		"resonating-chamber": { "lowId": 248320, "highId": 248320, "ql": 1 },
+		"solar-powered-energy-rifle": { "lowId": 248340, "highId": 248340, "ql": 1 },
+		"wave-heated-plasma-gun": { "lowId": 248349, "highId": 248349, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "resonating-chamber" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "fuel-chamber", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "wave-heated-plasma-gun" },
+			"ways": [
+				{
+					"source": { "item": "resonating-chamber", "consumed": true },
+					"target": { "item": "solar-powered-energy-rifle", "consumed": true }
+				}
+			]
+		}
+	]
+}

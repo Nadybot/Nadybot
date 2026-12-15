@@ -1,0 +1,24 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Bio-Material",
+	"items": {
+		"analyzer": { "lowId": 247100, "highId": 247100, "ql": 100 },
+		"clump": { "lowId": 247701, "highId": 247702, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "text": "a random Kyr'Ozch Bio-Material", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "analyzer", "consumed": false },
+					"target": { "item": "clump", "consumed": true },
+					"skills": [
+						{ "skillId": 126, "factor": 4.5, "of": "target" },
+						{ "skillId": 161, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "Which type of Bio-Material you get is random, e.g. <item id=\"247683/247684\" ql=\"1\">Kyr'Ozch Bio-Material - Type 1</item>."
+}

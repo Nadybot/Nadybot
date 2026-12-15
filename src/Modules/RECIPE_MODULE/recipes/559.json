@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "ICC Shuttleport Weapons",
+	"notes": "Antonio Stacklund sells Antonio's Adaptation Factory in the shopping area of Arete. With it, parts that drop from the creatures around Arete become upgrades for the starter weapons, and a few gadgets."
+}

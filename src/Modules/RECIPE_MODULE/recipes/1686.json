@@ -1,0 +1,32 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Hand Staff of Naja",
+	"partOf": 559,
+	"items": {
+		"factory": { "lowId": 248306, "highId": 248306, "ql": 1 },
+		"venom-sample": { "lowId": 248322, "highId": 248322, "ql": 1 },
+		"venom-cartridge": { "lowId": 248321, "highId": 248321, "ql": 1 },
+		"damaged-staff-of-naja": { "lowId": 302163, "highId": 302163, "ql": 1 },
+		"hand-staff-of-naja": { "lowId": 302602, "highId": 302602, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "venom-cartridge" },
+			"ways": [
+				{
+					"source": { "item": "factory", "consumed": true },
+					"target": { "item": "venom-sample", "consumed": true }
+				}
+			]
+		},
+		{
+			"result": { "item": "hand-staff-of-naja" },
+			"ways": [
+				{
+					"source": { "item": "venom-cartridge", "consumed": true },
+					"target": { "item": "damaged-staff-of-naja", "consumed": true }
+				}
+			]
+		}
+	]
+}
