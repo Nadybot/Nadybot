@@ -34,9 +34,9 @@ groups:
       - command: recipe 1686
         name: An upgrade comes from Antonio's Adaptation Factory and a drop
         expect:
-          - Antonio's Adaptation Factory</item> - sold in <waypoint x="3442" y="834" pf="6553">Antonio Stacklund</waypoint> in Arete
+          - Antonio's Adaptation Factory</item> - sold by <waypoint x="3442" y="834" pf="6553">Antonio Stacklund</waypoint> in Arete
           - Venom Sample</item> - drops from Fleas in Arete \(junk yard\)
-          - Damaged Staff of Naja</item> - sold in <waypoint x="3442" y="834" pf="6553">Antonio Stacklund</waypoint> in Arete
+          - Damaged Staff of Naja</item> - sold by <waypoint x="3442" y="834" pf="6553">Antonio Stacklund</waypoint> in Arete
       - command: recipe 700
         name: Every Frozen Crystal Compound gives its own Galactic Jewel
         expect:

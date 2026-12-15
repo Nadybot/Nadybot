@@ -19,6 +19,7 @@
 			{ "type": "drop", "mob": "A" },
 			{ "type": "drop", "mob": "B" },
 			{ "type": "shop", "name": "Omni Store" },
+			{ "type": "vendor", "npc": "Antonio Stacklund", "location": { "pfId": 6553, "x": 3442, "y": 834 } },
 			{ "type": "drop", "mob": "C" },
 			{ "type": "quest", "name": "Guarding the Source" },
 			{ "type": "other", "text": "Ask <strong>Ergo</strong>" },

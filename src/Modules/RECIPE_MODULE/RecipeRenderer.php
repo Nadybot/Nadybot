@@ -665,6 +665,7 @@ final class RecipeRenderer {
 	private static function intro(SourceType $type): string {
 		return match ($type) {
 			SourceType::Shop => 'sold in ',
+			SourceType::Vendor => 'sold by ',
 			SourceType::Drop => 'drops from ',
 			SourceType::Dungeon => 'found in ',
 			SourceType::Quest => 'obtained from ',

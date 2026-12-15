@@ -428,6 +428,7 @@ emphasises the value there.
   | Type | Intro | Source |
   |---|---|---|
   | shop | `sold in ` | `{name}` as PLACE-NAME (F24) |
+  | vendor | `sold by ` | `{npc}` as PLACE-NAME (F24) |
   | drop | `drops from ` | `{name}` as PLACE-NAME (F24) |
   | dungeon | `found in ` | `{name}` as PLACE-NAME (F24) |
   | quest | `obtained from ` | `{name} quest` |
@@ -444,6 +445,7 @@ emphasises the value there.
 
 ```xml
 sold in Basic Tradeskill Store @ QL 1-200
+sold by <waypoint pf="6553" x="3442" y="834">Antonio Stacklund</waypoint> in Arete
 drops from The Iron Golem in Nascence Wilds or The Pest, or found in Inner Sanctum
 drops from <waypoint pf="1833" x="113" y="179">Augmented Cyborg Hellfury</waypoint> in Cyborg Barracks
 drops from A, B or C, sold in Omni Store, or made with [<cmd label="recipe 7">recipe 7</cmd>]
@@ -505,8 +507,8 @@ Item 100001 <error>(Item not in game!)</error>
 
 #### F24 – PLACE-NAME
 
-The name of something that has a place in the world: a shop, a mob, a dungeon, an object or
-an NPC.
+The name of something that has a place in the world: a shop, a vendor, a mob, a dungeon, an
+object or an NPC.
 
 - **F24.1** A name whose location is complete, a playfield with `x` and `y`, MUST be a
   `<waypoint>` with `pf`, `x` and `y` of the location and the name as its text.

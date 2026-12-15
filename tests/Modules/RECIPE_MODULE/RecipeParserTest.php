@@ -180,9 +180,10 @@ class RecipeParserTest extends TestCase {
 		);
 		$sources = $entries[1]->sources;
 		$this->assertEquals(new ItemSource(SourceType::Drop, 'Many mobs'), $sources[0]);
-		$this->assertEquals(new ItemSource(SourceType::Quest, 'Guarding the Source', location: 'Inferno', notes: 'Ask <strong>Ergo</strong>.'), $sources[1]);
-		$this->assertEquals(new Location(Playfield::GreaterTirCounty, 1_200, 3_000), $sources[2]->location);
-		$this->assertEquals(new ItemSource(SourceType::Other, 'Get them from <cmd>recipe 102</cmd>.'), $sources[3]);
+		$this->assertEquals(new ItemSource(SourceType::Vendor, 'Antonio Stacklund', notes: 'Only for newbies.'), $sources[1]);
+		$this->assertEquals(new ItemSource(SourceType::Quest, 'Guarding the Source', location: 'Inferno', notes: 'Ask <strong>Ergo</strong>.'), $sources[2]);
+		$this->assertEquals(new Location(Playfield::GreaterTirCounty, 1_200, 3_000), $sources[3]->location);
+		$this->assertEquals(new ItemSource(SourceType::Other, 'Get them from <cmd>recipe 102</cmd>.'), $sources[4]);
 		$this->assertEquals($entries[1], (new RecipeParser())->parseItemSourcesEntry((string)json_encode(json_decode($json)[1])));
 	}
 
@@ -190,8 +191,9 @@ class RecipeParserTest extends TestCase {
 	public static function brokenItemSources(): iterable {
 		yield 'no list' => ['{}', 'must be a list'];
 		yield 'no sources' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": []}]', '[0].sources: must not be empty'];
-		yield 'unknown type' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "vendor", "name": "X"}]}]', '[0].sources[0].type: must be one of'];
+		yield 'unknown type' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "trader", "name": "X"}]}]', '[0].sources[0].type: must be one of'];
 		yield 'mob missing' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "drop", "name": "X"}]}]', '[0].sources[0]: mob is missing'];
+		yield 'vendor with a name' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "vendor", "name": "X"}]}]', '[0].sources[0]: npc is missing'];
 		yield 'old playfield' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "shop", "name": "X", "playfield": "ICC"}]}]', '[0].sources[0]: unknown field playfield'];
 		yield 'location on other' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "other", "text": "X", "location": "ICC"}]}]', '[0].sources[0]: unknown field location'];
 		yield 'bad notes' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "quest", "name": "X", "notes": "<foo>"}]}]', '[0].sources[0].notes: invalid AoXML'];

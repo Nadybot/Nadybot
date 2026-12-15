@@ -199,9 +199,10 @@ final class RecipeParser {
 		$obj = $this->object($data, $path, required: ['type']);
 		$type = is_string($obj['type']) ? SourceType::tryFrom($obj['type']) : null;
 		if ($type === null) {
-			throw InvalidRecipeException::at("{$path}.type", 'must be one of shop, drop, quest, dungeon, other');
+			throw InvalidRecipeException::at("{$path}.type", 'must be one of shop, vendor, drop, quest, dungeon, other');
 		}
 		$key = match ($type) {
+			SourceType::Vendor => 'npc',
 			SourceType::Drop => 'mob',
 			SourceType::Other => 'text',
 			SourceType::Shop, SourceType::Quest, SourceType::Dungeon => 'name',

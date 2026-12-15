@@ -70,6 +70,38 @@
 							"type": "object",
 							"required": [
 								"type",
+								"npc"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"type": {
+									"const": "vendor"
+								},
+								"npc": {
+									"type": "string",
+									"minLength": 1,
+									"description": "The NPC who sells it"
+								},
+								"location": {
+									"$ref": "#/definitions/location"
+								},
+								"minQl": {
+									"$ref": "#/definitions/ql"
+								},
+								"maxQl": {
+									"$ref": "#/definitions/ql"
+								},
+								"notes": {
+									"type": "string",
+									"minLength": 1,
+									"description": "AoXML"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"required": [
+								"type",
 								"mob"
 							],
 							"additionalProperties": false,

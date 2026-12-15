@@ -481,6 +481,7 @@ fields by type:
 | `type` | required | optional | shown as |
 |---|---|---|---|
 | `shop` | `name` (the shop) | `location`, `notes` | sold in *name* |
+| `vendor` | `npc` (who sells it) | `location`, `notes` | sold by *npc* |
 | `drop` | `mob` | `location`, `notes` | drops from *mob* |
 | `quest` | `name` (the quest) | `location`, `notes` | *name* quest |
 | `dungeon` | `name` (the dungeon) | `location`, `notes` | found in *name* |

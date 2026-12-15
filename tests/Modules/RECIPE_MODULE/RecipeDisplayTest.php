@@ -894,7 +894,8 @@ class RecipeDisplayTest extends TestCase {
 			self::step('lowrecoil', ['source' => self::use('tool', false), 'target' => self::use('pistol'), 'skills' => []]),
 		]), id: 2);
 		$this->assertStringContainsString(
-			'<li>1× ' . self::PISTOL . ' - drops from A, B or C, sold in Omni Store, obtained from Guarding the Source quest or The Last Stand quest,'
+			'<li>1× ' . self::PISTOL . ' - drops from A, B or C, sold in Omni Store,'
+			. ' sold by <waypoint x="3442" y="834" pf="6553">Antonio Stacklund</waypoint> in Arete, obtained from Guarding the Source quest or The Last Stand quest,'
 			. ' Ask Ergo, Win it, or made with [<cmd label="recipe 7">recipe 7</cmd>]</li>',
 			$result,
 		);
