@@ -285,7 +285,7 @@ final class RecipeRenderer {
 			$limits = $this->limits($way, $side);
 			if (isset($limits) && $limits->relative) {
 				$lines[] = $this->limitLine($way, $side, $limits->text);
-			} elseif (isset($limits) && $this->limitsFromMinimum($way, $side)) {
+			} elseif (isset($limits) && $this->limitsFromLooseSide($way, $side)) {
 				$lines[] = $this->limitLine($way, $side, $this->ruleLimits($way, $side));
 			}
 		}
@@ -539,7 +539,7 @@ final class RecipeRenderer {
 		if (count($rows) < 2) {
 			return B::text($this->link($ref, $low), $range);
 		}
-		$parts = [$this->lookup->groupName($entry->lowid) ?? $entry->name, $range];
+		$parts = [$this->link($ref, $low, $this->lookup->groupName($entry->lowid) ?? $entry->name), $range];
 		foreach (ItemFamily::linkQls($rows, $low, $high) as $ql) {
 			$parts[] = ' [';
 			$parts[] = $this->link($ref, $ql, (string)$ql);
@@ -594,6 +594,10 @@ final class RecipeRenderer {
 		$max = isset($use->maxQl) ? $this->limit($use->maxQl, $way, atLeast: false) : null;
 		$ref = $this->recipe->items[$use->item];
 		$top = ($ref instanceof ItemRef) ? $this->topQl($ref) : null;
+		// F16.1: a computed limit is cut to the QL range of the item
+		if (is_int($min) && ($ref instanceof ItemRef) && ($use->minQl instanceof QlRule)) {
+			$min = max($min, $ref->lowestQl());
+		}
 		if (is_int($max) && isset($top) && $max >= $top) {
 			$max = null;
 		}
@@ -617,6 +621,11 @@ final class RecipeRenderer {
 		$of = $this->known->side($way, $ql->of);
 		if (isset($of)) {
 			return $atLeast ? QlResolver::atLeast($ql->factor * $of) : QlResolver::atMost($ql->factor * $of);
+		}
+		// F16.7: the lowest QL that is enough for the lowest QL of the side, the highest for its highest
+		$range = $this->rangeOf($way, $ql->of);
+		if (isset($range)) {
+			return $atLeast ? QlResolver::atLeast($ql->factor * $range[0]) : QlResolver::atMost($ql->factor * $range[1]);
 		}
 		return self::percentRule($ql->factor, "the QL of the {$ql->of->value}");
 	}
@@ -675,15 +684,27 @@ final class RecipeRenderer {
 		if (isset($of)) {
 			return (string)QlResolver::atLeast($req->factor * $of);
 		}
-		return self::rule($req->factor, $way->isUse() ? 'the QL of the used item' : "the QL of the {$req->of->value}");
+		// F17.7: the values for the lowest and the highest QL of the side
+		$range = $this->rangeOf($way, $req->of);
+		if (isset($range)) {
+			$low = QlResolver::atLeast($req->factor * $range[0]);
+			$high = QlResolver::atLeast($req->factor * $range[1]);
+			return ($low === $high) ? (string)$low : "{$low}-{$high}";
+		}
+		return self::rule($req->factor, self::sideQl($way, $req->of));
 	}
 
-	/** F17.6: "({factor} × the QL of the {side})" for a value computed from a QL that is only the lowest that is enough */
+	/** F17.4: "the QL of the {source|target}", or "the QL of the used item" in a way without a target */
+	private static function sideQl(Way $way, Side $side): string {
+		return $way->isUse() ? 'the QL of the used item' : "the QL of the {$side->value}";
+	}
+
+	/** F17.6 F17.7: "({factor} × the QL of the {side})" for a value computed from a QL that is only the lowest that is enough, or from a QL range */
 	private function skillNote(SkillRequirement $req, Way $way): ?string {
-		if (!isset($req->factor, $req->of) || !$this->isMinimumSide($way, $req->of)) {
+		if (!isset($req->factor, $req->of) || !$this->isLooseSide($way, $req->of)) {
 			return null;
 		}
-		return '(' . self::rule($req->factor, "the QL of the {$req->of->value}") . ')';
+		return '(' . self::rule($req->factor, self::sideQl($way, $req->of)) . ')';
 	}
 
 	/** Whether the known QL of a side of the way is only the lowest that is enough */
@@ -692,11 +713,40 @@ final class RecipeRenderer {
 		return isset($use) && ($this->given?->isMinimum($use->item) ?? false);
 	}
 
-	/** F1.3: whether a limit of the side is computed from a side whose QL is only the lowest that is enough */
-	private function limitsFromMinimum(Way $way, Side $side): bool {
+	/**
+	 * Whether what is computed from the QL of a side is not the exact requirement: the
+	 * QL is only the lowest that is enough (F17.6), or a QL range (F16.7, F17.7)
+	 */
+	private function isLooseSide(Way $way, Side $side): bool {
+		return $this->isMinimumSide($way, $side)
+			|| ($this->known->side($way, $side) === null && $this->rangeOf($way, $side) !== null);
+	}
+
+	/**
+	 * F16.7 F17.7: without a given QL, the QL range of a side: the QL range of its item
+	 * (F11.3 included), cut to its limits that are numbers
+	 *
+	 * @return ?array{int,int}
+	 */
+	private function rangeOf(Way $way, Side $side): ?array {
+		if (isset($this->given)) {
+			return null;
+		}
+		$use = $way->use($side);
+		$ref = isset($use) ? $this->recipe->items[$use->item] : null;
+		if (!isset($use) || !($ref instanceof ItemRef)) {
+			return null;
+		}
+		$low = is_int($use->minQl) ? max($ref->lowestQl(), $use->minQl) : $ref->lowestQl();
+		$high = is_int($use->maxQl) ? min($ref->highestQl(), $use->maxQl) : $ref->highestQl();
+		return ($low <= $high) ? [$low, $high] : null;
+	}
+
+	/** F1.3: whether a limit of the side is computed from a QL that is only the lowest that is enough, or from a QL range */
+	private function limitsFromLooseSide(Way $way, Side $side): bool {
 		$use = $way->use($side);
 		foreach ([$use?->minQl, $use?->maxQl] as $ql) {
-			if (($ql instanceof QlRule) && $this->isMinimumSide($way, $ql->of)) {
+			if (($ql instanceof QlRule) && $this->isLooseSide($way, $ql->of)) {
 				return true;
 			}
 		}
@@ -870,7 +920,7 @@ final class RecipeRenderer {
 	}
 
 	/**
-	 * F6.3: the limits all uses of an item share, if they are numbers and read the same
+	 * F6.3: the limits all uses of an item share, if they are numbers (also computed ones, F16.1, F16.7) and read the same
 	 *
 	 * @return array{?string,?int,?int} The limits, their lowest and their highest QL
 	 */
@@ -883,11 +933,8 @@ final class RecipeRenderer {
 					if (!isset($use) || $use->item !== $alias) {
 						continue;
 					}
-					if (!is_int($use->minQl ?? 0) || !is_int($use->maxQl ?? 0)) {
-						return [null, null, null];
-					}
 					$limits = $this->limits($way, $side);
-					if (!isset($limits) || (isset($shared) && $shared->text !== $limits->text)) {
+					if (!isset($limits) || $limits->relative || (isset($shared) && $shared->text !== $limits->text)) {
 						return [null, null, null];
 					}
 					$shared = $limits;

@@ -286,7 +286,7 @@ class RecipeDisplayTest extends TestCase {
 			]),
 		]));
 		$this->assertMatchesRegularExpression(
-			'#<section title="Step 1">\s*<item id="136622/136623" ql="1">Notum Chip</item><strong> \+ </strong>[^\n]*\n'
+			'#<section title="Step 1">\s*<item id="136622/136623" ql="1">Notum Chip</item>[^\n]*\n'
 			. '\s*<i>Source: QL at least 80% of the QL of the target</i>\n'
 			. '\s*<i>Target: QL at least the QL of the source</i>\n'
 			. '\s*Skill: Agility <strong>375</strong>\n\s*\n\s*Way notes\.\s*</section>#',
@@ -622,7 +622,7 @@ class RecipeDisplayTest extends TestCase {
 	#[TestDox('F10.4 A use with relative limits is linked in its lowest QL, without a QL')]
 	public function f10Dot4RelativeLimits(): void {
 		$result = self::render(self::recipe([
-			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.8, 'of' => 'target']]), 'target' => self::use('liquid'), 'skills' => []]),
+			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.8, 'of' => 'target']]), 'target' => self::use('tower', false), 'skills' => []]),
 		]));
 		$this->assertMatchesRegularExpression('#<section title="Step 1">\s*<item id="136622/136623" ql="1">Notum Chip</item>' . preg_quote(self::PLUS, '#') . '#', $result);
 	}
@@ -694,7 +694,7 @@ class RecipeDisplayTest extends TestCase {
 	#[Test]
 	#[TestDox('F11.1 A final result is an overview item')]
 	public function f11Dot1FinalResult(): void {
-		$this->assertStringContainsString(self::EQUALS . 'Grey Glyph of Shere @ QL 1-200 [', self::render(self::glyphFromChip()));
+		$this->assertStringContainsString(self::EQUALS . '<item id="152027/152028" ql="1">Grey Glyph of Shere</item> @ QL 1-200 [', self::render(self::glyphFromChip()));
 	}
 
 	#[Test]
@@ -715,7 +715,7 @@ class RecipeDisplayTest extends TestCase {
 			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]),
 		]));
 		$this->assertStringContainsString(self::EQUALS . '<item id="136622/136623" ql="120">Notum Chip</item> @ QL 120+' . "\n", $result);
-		$this->assertStringContainsString(self::PLUS . '<item id="136622/136623" ql="120">Notum Chip</item> @ QL 120+' . self::EQUALS . 'Grey Glyph of Shere @ QL 120-200 [', $result);
+		$this->assertStringContainsString(self::PLUS . '<item id="136622/136623" ql="120">Notum Chip</item> @ QL 120+' . self::EQUALS . '<item id="152027/152028" ql="120">Grey Glyph of Shere</item> @ QL 120-200 [', $result);
 	}
 
 	#[Test]
@@ -757,13 +757,13 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
-	#[TestDox('F12.3-F12.6 An overview item over several id-pairs is the family name, its range and links to the ends of each pair')]
+	#[TestDox('F12.3-F12.6 An overview item over several id-pairs is the family name linked in its lowest QL, its range and links to the ends of each pair')]
 	public function f12Dot3Family(): void {
 		$result = self::render(self::recipe([
 			self::step('blaster', ['source' => self::use('tool', false), 'target' => self::use('pistol'), 'skills' => []], resultQl: null),
 		]));
 		$this->assertStringContainsString(
-			self::EQUALS . 'Microblaster @ QL 100+'
+			self::EQUALS . '<item id="214187/214188" ql="100">Microblaster</item> @ QL 100+'
 			. ' [<item id="214187/214188" ql="100">100</item>] [<item id="214187/214188" ql="199">199</item>]'
 			. ' [<item id="214189/214190" ql="200">200</item>] [<item id="214189/214190" ql="299">299</item>]'
 			. ' [<item id="214191" ql="300">300</item>]',
@@ -772,9 +772,18 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
+	#[TestDox('F12.3 F6.3 With shared limits, the family name is linked in their lowest QL')]
+	public function f12Dot3FamilyWithSharedLimits(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('blaster', true, ['minQl' => 150]), 'skills' => []]),
+		]));
+		$this->assertStringContainsString('<li>1× <item id="214187/214188" ql="150">Microblaster</item> @ QL 150+ [<item id="214187/214188" ql="150">150</item>]', $result);
+	}
+
+	#[Test]
 	#[TestDox('F12.4 A family without a group name has the name of the lowId pair')]
 	public function f12Dot4FamilyWithoutName(): void {
-		$this->assertStringContainsString(self::EQUALS . 'Grey Glyph of Shere @ QL 1-200 [<item id="152027/152028" ql="1">1</item>]', self::render(self::glyphFromChip()));
+		$this->assertStringContainsString(self::EQUALS . '<item id="152027/152028" ql="1">Grey Glyph of Shere</item> @ QL 1-200 [<item id="152027/152028" ql="1">1</item>]', self::render(self::glyphFromChip()));
 	}
 
 	#[Test]
@@ -784,7 +793,7 @@ class RecipeDisplayTest extends TestCase {
 			self::step('blaster', ['source' => self::use('tool', false), 'target' => self::use('pistol'), 'skills' => []], resultQl: null),
 		], items: ['blaster' => ['lowId' => 214_187, 'highId' => 214_188, 'minQl' => 150, 'maxQl' => 250]]));
 		$this->assertStringContainsString(
-			'Microblaster @ QL 150-250 [<item id="214187/214188" ql="150">150</item>] [<item id="214187/214188" ql="199">199</item>]'
+			'<item id="214187/214188" ql="150">Microblaster</item> @ QL 150-250 [<item id="214187/214188" ql="150">150</item>] [<item id="214187/214188" ql="199">199</item>]'
 			. ' [<item id="214189/214190" ql="200">200</item>] [<item id="214189/214190" ql="250">250</item>]' . "\n",
 			$result,
 		);
@@ -930,27 +939,97 @@ class RecipeDisplayTest extends TestCase {
 	#[TestDox('F17.4 A skill relative to a QL that is not known is "{factor} × the QL of the {side}"')]
 	public function f17Dot4Relative(): void {
 		$result = self::render(self::recipe([
-			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => [['skillId' => 125, 'factor' => 4.5, 'of' => 'target']]]),
+			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('tower', false), 'skills' => [['skillId' => 125, 'factor' => 4.5, 'of' => 'target']]]),
 		]));
-		$this->assertStringContainsString('Skill: Mechanical Engineering <strong>4.5 × the QL of the target</strong>', $result);
+		$this->assertStringContainsString('Skill: Mechanical Engineering <strong>4.5 × the QL of the target</strong>' . "\n", $result);
 	}
 
 	#[Test]
 	#[TestDox('F17.4 With the factor 1 it is "the QL of the {side}"')]
 	public function f17Dot4FactorOne(): void {
 		$result = self::render(self::recipe([
-			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => [['skillId' => 125, 'factor' => 1, 'of' => 'target']]]),
+			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('tower', false), 'skills' => [['skillId' => 125, 'factor' => 1, 'of' => 'target']]]),
 		]));
 		$this->assertStringContainsString('Skill: Mechanical Engineering <strong>the QL of the target</strong>', $result);
 	}
 
 	#[Test]
-	#[TestDox('F17.4 In a way without a target it is "{factor} × the QL of the used item"')]
+	#[TestDox('F17.4 F17.7 In a way without a target the rule is "{factor} × the QL of the used item"')]
 	public function f17Dot4UsedItem(): void {
 		$result = self::render(self::recipe([
 			self::step('freed', ['use' => self::use('bound'), 'skills' => [['skillId' => 161, 'factor' => 2, 'of' => 'use']]], resultQl: 'use'),
 		]));
-		$this->assertStringContainsString('Skill: Computer Literacy <strong>2 × the QL of the used item</strong>', $result);
+		$this->assertStringContainsString('Skill: Computer Literacy <strong>2-600</strong> <i>(2 × the QL of the used item)</i>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F17.7 Without a given QL, a skill relative to a side with a QL range is the range of values, with the rule as note')]
+	public function f17Dot7Range(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => [['skillId' => 125, 'factor' => 2.5, 'of' => 'target']]]),
+		]));
+		$this->assertStringContainsString('Skill: Mechanical Engineering <strong>103-150</strong> <i>(2.5 × the QL of the target)</i>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F17.7 In a list of skills, the range has the rule as note')]
+	public function f17Dot7RangeInList(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => [
+				['skillId' => 125, 'factor' => 2.5, 'of' => 'target'],
+				['skillId' => 161, 'factor' => 1, 'of' => 'source'],
+			]]),
+		]));
+		$this->assertStringContainsString('<dt>Mechanical Engineering</dt><dd note="(2.5 × the QL of the target)">103-150</dd>', $result);
+		$this->assertStringContainsString('<dt>Computer Literacy</dt><dd>10</dd>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F16.7 Without a given QL, a relative lowest QL is computed for the lowest QL of the side, and keeps its rule as a limit line')]
+	public function f16Dot7LowestQl(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.9, 'of' => 'target']]), 'target' => self::use('liquid', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => []]),
+		]));
+		$this->assertMatchesRegularExpression('#<item id="136622/136623" ql="37">Notum Chip</item> @ QL 37\+' . preg_quote(self::PLUS, '#') . '[^\n]*\n\s*<i>Source: QL at least 90% of the QL of the target</i>#', $result);
+	}
+
+	#[Test]
+	#[TestDox('F6.3 F16.7 Limits computed from the QL range of the other side count as numbers in the ingredients')]
+	public function f6Dot3ComputedLimits(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.9, 'of' => 'target']]), 'target' => self::use('liquid', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => []]),
+		]));
+		$this->assertStringContainsString('<li>1× <item id="136622/136623" ql="37">Notum Chip</item> @ QL 37+ - made with', $result);
+	}
+
+	#[Test]
+	#[TestDox('F6.3 Computed limits that differ between the uses are not shown in the ingredients')]
+	public function f6Dot3DifferentComputedLimits(): void {
+		$result = self::render(self::recipe([
+			self::step('freed', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.9, 'of' => 'target']]), 'target' => self::use('liquid', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => []]),
+			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.5, 'of' => 'target']]), 'target' => self::use('freed'), 'skills' => []]),
+		]));
+		$this->assertStringContainsString('<li>2× <item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+ - made with', $result);
+	}
+
+	#[Test]
+	#[TestDox('F16.1 A computed lowest QL below the QL range of the item is raised to the lowest QL of that range')]
+	public function f16Dot1CutToRange(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.8, 'of' => 'target']]), 'target' => self::use('liquid', true, ['minQl' => 100, 'maxQl' => 150]), 'skills' => []]),
+		], items: ['chip' => ['lowId' => 136_622, 'highId' => 136_623, 'minQl' => 100, 'maxQl' => 200]]));
+		$this->assertStringContainsString('<item id="136622/136623" ql="100">Notum Chip</item> @ QL 100+' . self::PLUS, $result);
+		$this->assertStringContainsString('<li>1× <item id="136622/136623" ql="100">Notum Chip</item> @ QL 100+', $result);
+	}
+
+	#[Test]
+	#[TestDox('F16.7 A relative highest QL is computed for the highest QL of the side')]
+	public function f16Dot7HighestQl(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('chip', true, ['maxQl' => ['factor' => 0.5, 'of' => 'target']]), 'target' => self::use('liquid', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => []]),
+		]));
+		$this->assertStringContainsString('<item id="136622/136623" ql="30">Notum Chip</item> @ QL up to 30' . self::PLUS, $result);
+		$this->assertStringContainsString('<i>Source: QL up to 50% of the QL of the target</i>', $result);
 	}
 
 	#[Test]

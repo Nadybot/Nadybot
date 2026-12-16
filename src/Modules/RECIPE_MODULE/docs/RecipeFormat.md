@@ -433,7 +433,7 @@ belongs to it, and the QLs are within the item's QL range, or within its family'
 - `!recipe <id> <ql>` shows a recipe for that QL of its final product, with the QLs and
   skill values that follow from it. They are worked out back from the last step: a result
   with `sameAs` passes its QL on to that source or target, a use whose `minQl` is relative to
-  the other side needs the lowest QL that is enough, and items with a fixed `ql` keep it.
+  the other side needs the lowest QL that is enough (never below the item's QL range), and items with a fixed `ql` keep it.
   A recipe whose final products exist in one single QL is always shown for that QL, also
   without `<ql>`, but without the QL in the title.
   Requirements (`factor` × QL for skills and `minQl`) are rounded up, `maxQl` limits down;

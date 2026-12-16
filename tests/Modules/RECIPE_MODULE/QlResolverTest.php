@@ -226,6 +226,14 @@ class QlResolverTest extends TestCase {
 	}
 
 	#[Test]
+	public function aMinimumIsNeverBelowTheQlRangeOfTheItem(): void {
+		$json = str_replace('"chip": { "lowId": 136622, "highId": 136623, "minQl": 1,', '"chip": { "lowId": 136622, "highId": 136623, "minQl": 100,', self::CHAIN);
+		$qls = QlResolver::resolve(self::recipe($json), 121);
+		$this->assertSame(100, $qls->of('chip'));
+		$this->assertTrue($qls->isMinimum('chip'));
+	}
+
+	#[Test]
 	public function aFixedQlStays(): void {
 		$this->assertSame(10, QlResolver::resolve(self::recipe(), 121)->of('tool'));
 	}

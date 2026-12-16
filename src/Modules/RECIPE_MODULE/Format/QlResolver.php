@@ -55,7 +55,10 @@ final class QlResolver {
 					}
 					$otherQl = $qls[$way->use($use->minQl->of)->item ?? ''] ?? null;
 					if (isset($otherQl) && !isset($qls[$use->item])) {
-						$qls[$use->item] = self::atLeast($use->minQl->factor * $otherQl);
+						// Never below the QL range the recipe gives the item
+						$ref = $recipe->items[$use->item] ?? null;
+						$lowest = ($ref instanceof ItemRef) ? $ref->lowestQl() : 1;
+						$qls[$use->item] = max($lowest, self::atLeast($use->minQl->factor * $otherQl));
 						$minimums[$use->item] = true;
 					}
 				}

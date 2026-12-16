@@ -280,7 +280,16 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       is gone), 559 the meta recipe of Antonio Stacklund's weapon upgrades (1686–1701,
       after AO-Universe; the gadgets stay under 586); 780 and 781 (real-life cooking)
       deleted. No txt recipes are left. Duplicates removed: 106 (= 769), 120 (= 615).
-      Arul Saba and the construction-kit manuals (126–539) are out of scope for now.
+      Arul Saba is out of scope for now; the construction-kit manuals (126–539) are converted.
+      Skills and QL rules filled from the AO-Universe guides (2026-12-15). `!filigree`
+      renders its rings with `RecipeRenderer::renderSteps()` (RecipeDisplay.md section 6).
+      `!discrecipe` (2026-12-16) builds recipe 45 with the items of a disc and its nano
+      school (`discs.csv`: `school`, `compiled_id`, `programmed_id`); `!disc` links it,
+      `!recipe <disc>` answers like `!disc`. QLs (2026-12-16): a lowest QL passes on through
+      `sameAs`, results get the QL range of their side without a given QL (`QlRanges`,
+      F11.3), values computed from a lowest QL show their rule (F1.3, F17.6, `<dd note>`).
+      Open: 41 discs without known intermediates (40 of them have QL-matching
+      "Shattered Instruction Disc" items at disc ID ±1500, Spirit Siphon none).
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.

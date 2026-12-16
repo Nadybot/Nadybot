@@ -191,7 +191,7 @@ groups:
       - command: recipe 1479
         name: An item spanning its family links each part
         expect:
-          - Outrider/Lookout Microblaster @ QL 100\+
+          - '>Outrider/Lookout Microblaster</item> @ QL 100\+'
           - <item id="214189/214190" ql="299">
           - <item id="214191" ql="300">
       - command: recipe 1479 300
@@ -211,7 +211,7 @@ groups:
         name: Inside a step a family item links its lowest QL, the final result all its parts
         expect:
           - Sancrosanct Rifle</item> @ QL 100\+<strong> = </strong>
-          - Rebellion/Revolution Rifle @ QL 100\+ \[
+          - '>Rebellion/Revolution Rifle</item> @ QL 100\+ \['
           - 1× <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+
           - <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+<strong> \+ </strong>
           - 1× <item [^>]*>Turn Spirit of Retrogression</item> @ QL 100\+
@@ -228,7 +228,7 @@ groups:
         expect:
           - <item id="214941/229945" ql="125">Provoked Bond of Novictum</item> @ QL 125\+<strong> = </strong>
           - <item id="229603/229604" ql="125">Crystal Filled by the Source</item> @ QL 125\+<strong> \+ </strong>
-          - Novictum @ QL 125\+ \[
+          - 'Novictum</item> @ QL 125\+ \['
         unexpected: QL 125-300
       - command: recipe 1672
         name: A combine on an object, with an item source that links nanos
@@ -258,12 +258,12 @@ groups:
           - <skill
           - to get the requirements for one QL
       - command: filigree almandine
-        name: A Filigree Ring without a QL shows the factors
+        name: A Filigree Ring without a QL shows the ranges and the factors
         expect:
           - Recipe for Filigree Ring set with a Perfectly Cut Almandine<
           - Use <syntax>filigree Almandine &lt;ql&gt;</syntax> to get the requirements for one QL of the ring \(\[<cmd label="show">filigree Almandine 250</cmd>\] for QL 250\)\.
-          - <dd>5 × the QL of the target</dd>
-          - <dd>4.65 × the QL of the source</dd>
+          - '<dd note="\(5 × the QL of the target\)">5-2000</dd>'
+          - '<dd note="\(4.65 × the QL of the source\)">5-1163</dd>'
           - '<i>Source: QL at least 30% of the QL of the target</i>'
           - '<i>Target: QL at least 80% of the QL of the source</i>'
       - command: filigree opal
@@ -280,6 +280,13 @@ groups:
       - command: filigree nothing
         name: No gem matches
         expect: There is no Filigree Ring with a gem matching
+      - command: recipe 126
+        name: Without a given QL, limits and skills are computed from the QL range of the side
+        expect:
+          - Nano Pylon</item> @ QL 37\+<strong> \+ </strong>
+          - '<li>2× <item [^>]*>Nano Pylon</item> @ QL 37\+'
+          - '<i>Source: QL at least 90% of the QL of the target</i>'
+          - 'Skill: Mechanical Engineering <strong>103-150</strong> <i>\(2.5 × the QL of the target\)</i>'
       - command: discrecipe maker touch
         name: The nano of a disc is built like recipe 45, with the library of its school
         expect:

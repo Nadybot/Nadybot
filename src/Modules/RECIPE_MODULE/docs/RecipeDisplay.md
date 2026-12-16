@@ -155,8 +155,9 @@ the formats the content of the blocks is written in.
 - **F1.1** A WAY MUST start with one paragraph whose lines are separated by `<br/>`.
 - **F1.2** Its first line MUST be in the format COMBINE (F4).
 - **F1.3** For each side whose limits stay relative (F16.6), or whose limits are computed
-  from a side whose QL is only the lowest that is enough, a line in the format
-  LIMIT-LINE (F8) MUST follow, with the rule as text: the source first, then the target.
+  from a side whose QL is only the lowest that is enough or from a QL range (F16.7), a
+  line in the format LIMIT-LINE (F8) MUST follow, with the rule as text: the source first,
+  then the target.
 - **F1.4** Then MUST follow the skills of the way in the format SKILLS (F9), if F9 gives
   any.
 - **F1.5** If the way has `notes`, they MUST come last, as the AoXML they are.
@@ -240,7 +241,8 @@ a plain `or` only joins sources (F18).
   - with a given QL in the format ITEM-AT-QL (F14), with its known QL,
   - with the check on and the QL left open in the format UNKNOWN-QL (F15),
   - else in the format OVERVIEW-ITEM (F12).
-- **F6.3** If every use of the item has limits that are all numbers (F16), and all of
+- **F6.3** If every use of the item has limits that are all numbers (F16, computed ones
+  included: F16.1, F16.7), and all of
   them read the same, OVERVIEW-ITEM MUST show these limits instead of the QL range of
   the item (F12.2).
 - **F6.4** An item that is not used up MUST then be followed by ` (not used up)`.
@@ -352,7 +354,8 @@ An item with all the QLs it may have: among the ingredients and as a final resul
 - **F12.2** The QL range MUST be ` @ QL {min}-{max}`, or ` @ QL {min}+` if `{max}` is the
   top QL of the item. An item with a fixed `ql` MUST NOT be followed by a QL.
 - **F12.3** If the QL range spans more than one id-pair of the family, it MUST be the
-  name of the family as plain text, its QL range (F12.2), then one link per QL to link.
+  name of the family linked (F21) in the lowest QL of the range (or of the shared limits,
+  F6.3), its QL range (F12.2), then one link per QL to link.
 - **F12.4** The name of the family MUST be its group name (`item_group_names`), or the
   name of the id-pair of the item's `lowId` if the family has no group name.
 - **F12.5** The QLs to link MUST be the lowest and the highest QL of each id-pair, cut to
@@ -363,7 +366,7 @@ An item with all the QLs it may have: among the ingredients and as a final resul
 ```xml
 <item id="150922" ql="10">Screwdriver</item>
 <item id="119172/119173" ql="1">Notum Chip</item> @ QL 1-100
-Sancrosanct Rifle @ QL 100+ [<item id="214286" ql="100">100</item>] [<item id="214286/214287" ql="199">199</item>] […]
+<item id="214286" ql="100">Sancrosanct Rifle</item> @ QL 100+ [<item id="214286" ql="100">100</item>] [<item id="214286/214287" ql="199">199</item>] […]
 ```
 
 #### F13 – ITEM
@@ -401,7 +404,8 @@ An item in the QL it is needed in, with a given QL.
 #### F16 – LIMITS
 
 - **F16.1** A relative limit MUST be computed if the QL of the side it refers to is known:
-  a lowest QL rounded up, a highest QL rounded down.
+  a lowest QL rounded up, a highest QL rounded down. A computed lowest QL below the QL
+  range of the item MUST be raised to the lowest QL of that range.
 - **F16.2** A highest QL that is at least the top QL of the item MUST be left out.
 - **F16.3** LIMITS MUST be `{min}-{max}` if both are numbers, and `{min}+` if the lowest
   QL is a number and the highest is a rule or left out (F16.2).
@@ -411,6 +415,11 @@ An item in the QL it is needed in, with a given QL.
   `{percent}` the factor × 100 without trailing zeros, and `the QL of the {source|target}`
   if the factor is 1.
 - **F16.6** Limits with a rule that is not computed stay relative.
+- **F16.7** Without a given QL, a relative limit MUST be computed from the QL range of
+  the side it refers to, if that range is numbers (the item's QL range in the recipe, its
+  limits, or the one F11.3 gives it): a lowest QL for the lowest QL of the range, as
+  `{min}+`, a highest QL for the highest QL of the range, as `up to {max}`. Its rule stays
+  as a LIMIT-LINE (F1.3).
 
 ```
 125+   20-50   up to 50   20+, up to 80% of the QL of the target   at least 80% of the QL of the target   at least the QL of the source
@@ -439,6 +448,15 @@ emphasises the value there.
 	<dt>Mechanical Engineering</dt><dd note="(4.25 × the QL of the target)">719</dd>
 	<dt>Quantum Physics</dt><dd note="(4.25 × the QL of the target)">719</dd>
 </dl></indent>
+```
+- **F17.7** Without a given QL, a value relative to the QL of a side with such a QL
+  range MUST be `{low}-{high}`, computed for the lowest and the highest QL of the range,
+  with the rule as its note (F17.6).
+
+```xml
+<item …>Nano Pylon</item> @ QL 37+<strong> + </strong><item …>Rifle Weapons Construction Kit</item> @ QL 41-60<strong> = </strong>…<br/>
+<i>Source: QL at least 90% of the QL of the target</i><br/>
+Skill: Mechanical Engineering <strong>103-150</strong> <i>(2.5 × the QL of the target)</i>
 ```
 
 #### F18 – SOURCES
@@ -693,15 +711,15 @@ Without a given QL:
 	<section title="Cut the gem">
 		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Almandine</item> @ QL …<strong> = </strong><item …>Perfectly Cut Almandine</item> @ QL …<br/>Skills:</p>
 		<indent><dl>
-			<dt>Mechanical Engineering</dt><dd>5 × the QL of the target</dd>
-			<dt>Agility</dt><dd>1.9 × the QL of the target</dd>
+			<dt>Mechanical Engineering</dt><dd note="(5 × the QL of the target)">5-2000</dd>
+			<dt>Agility</dt><dd note="(1.9 × the QL of the target)">2-760</dd>
 		</dl></indent>
 	</section>
 	<pagebreak/>
 	<section title="Silver">
 		<ol>
 			<li>
-				<p><item …>Wire Drawing Machine</item><strong> + </strong><item …>Liquid Silver</item> @ QL 1+<strong> = </strong><item …>Silver Filigree Wire</item> @ QL 1+<br/><i>Source: QL at least 30% of the QL of the target</i><br/>Skill: Mechanical Engineering <strong>4.5 × the QL of the target</strong></p>
+				<p><item …>Wire Drawing Machine</item><strong> + </strong><item …>Liquid Silver</item> @ QL 1+<strong> = </strong><item …>Silver Filigree Wire</item> @ QL 1+<br/><i>Source: QL at least 30% of the QL of the target</i><br/>Skill: Mechanical Engineering <strong>5-1125</strong> <i>(4.5 × the QL of the target)</i></p>
 			</li>
 			…
 		</ol>
