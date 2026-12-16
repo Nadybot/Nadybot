@@ -1,6 +1,6 @@
 # Recipe display per player
 
-Status: in progress (step 2)
+Status: in progress (step 3: waiting for AOMarkup)
 
 ## Goal
 
@@ -146,6 +146,16 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ### What AOMarkup needs (request to its own project)
 
+- **2026-12-16** Implemented in AOMarkup (staged there, commit pending), as Mark decided:
+  `<item icon="N" show="both|icon|text">`, in the builder
+  `B::item(…, icon: 41157, show: ItemShow::Icon)` with the enum `AO\Markup\Node\ItemShow`
+  (no strings); a new element `<icon id="N"/>` / `B::icon(N)`, an item icon of 48×48, not a
+  link, nothing outside the game; every `rdb:` image counts as 48 px in the game renderer;
+  `LinkResolver::iconUrl(int $icon): ?string` (a new interface method:
+  `PlaceholderLinkResolver` must implement it as soon as vendor has it) and a third
+  parameter `?string $iconTemplate` of `TemplateLinkResolver`; the BBML importer reads an
+  rdb image at the start of an item link as its icon.
+
 - **2026-12-16** `<item>` gets `icon="41157"` (the rdb id, as in the item database) and
   `show="icon|text|both"`. The name is always the content, so targets without images show
   it. With `icon` and without `show`, `both` applies (icon left of the name, one link);
@@ -156,14 +166,16 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ## Open questions
 
-- None at the moment.
+- The icon above an item (F4.13 row of icons, F21.8 in lists): `<icon id>` (not
+  clickable, nothing outside the game) or `<item … icon show="icon">` (clickable, but
+  Discord shows the name twice)? The spec still says `<img src="rdb:…"/>`.
 
 ## Steps
 
 - [x] 1. Core: `NCA\Preference`, moving per-player values to the main, the setting as
   default; the migration renaming the old keys to kebab-case; unit tests; NOTES moved over; full module test battery (Core is touched).
-- [ ] 2. Specs: `RecipeDisplay.md` gets the layouts, item displays, marks and `!recipecfg`
+- [x] 2. Specs: `RecipeDisplay.md` gets the layouts, item displays, marks and `!recipecfg`
   (agreed with Mark first).
-- [ ] 3. Request to the aomarkup session (via Herdr).
+- [ ] 3. Request to the aomarkup session (via Herdr): sent 2026-12-16, waiting for the commit.
 - [ ] 4. `!recipecfg` and the `RecipeRenderer` changes.
 - [ ] 5. `!arulsaba` with the new layouts.
