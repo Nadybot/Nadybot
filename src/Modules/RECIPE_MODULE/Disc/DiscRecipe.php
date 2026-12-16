@@ -17,11 +17,12 @@ final class DiscRecipe {
 	public const int TEMPLATE = 45;
 
 	/** The aliases of the template that are replaced for each disc */
-	public const array ALIASES = ['disc', 'library', 'algorithm', 'programmed-emitter', 'pattern', 'nano-crystal'];
+	public const array ALIASES = ['disc', 'library', 'algorithm', 'programmed-emitter', 'pattern', 'prepared-crystal', 'nano-crystal'];
 
 	/**
 	 * @param non-empty-array<string,ItemRef> $items The items of the disc by alias of the template: disc,
-	 *                                               library, algorithm, programmed-emitter, pattern and nano-crystal
+	 *                                               library, algorithm, programmed-emitter, pattern, prepared-crystal
+	 *                                               and nano-crystal
 	 * @param ?string                         $notes AoXML, replacing the notes of the template
 	 *
 	 * @throws InvalidArgumentException if the template does not have one of the aliases, or an item is missing

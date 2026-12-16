@@ -17,6 +17,7 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
 	NeededItem,
 	NeededItems,
 	NpcRef,
+	QlRanges,
 	QlResolver,
 	QlRule,
 	RecipeCompleteness,
@@ -148,6 +149,10 @@ final class RecipeRenderer {
 		if (!isset($qls) && isset($single)) {
 			$qls = QlResolver::resolve($recipe, $single);
 		}
+		// F11.3: without a given QL, results get the QL range of the side they are made in the QL of
+		if (!isset($qls)) {
+			$recipe = QlRanges::narrow($recipe);
+		}
 		$r = clone $this;
 		$r->recipe = $recipe;
 		$r->id = $id;
@@ -274,6 +279,8 @@ final class RecipeRenderer {
 			$limits = $this->limits($way, $side);
 			if (isset($limits) && $limits->relative) {
 				$lines[] = $this->limitLine($way, $side, $limits->text);
+			} elseif (isset($limits) && $this->limitsFromMinimum($way, $side)) {
+				$lines[] = $this->limitLine($way, $side, $this->ruleLimits($way, $side));
 			}
 		}
 		[$line, $list] = $this->skills($way);
@@ -423,12 +430,20 @@ final class RecipeRenderer {
 			return [B::text('Skills: none'), null];
 		}
 		if (count($way->skills) === 1) {
-			$value = $this->skillValue($way->skills[0], $way);
-			return [B::text('Skill: ', $way->skills[0]->skill->fullName(), ' ', is_string($value) ? B::strong($value) : $value), null];
+			$req = $way->skills[0];
+			$value = $this->skillValue($req, $way);
+			$note = $this->skillNote($req, $way);
+			return [B::text(
+				'Skill: ',
+				$req->skill->fullName(),
+				' ',
+				is_string($value) ? B::strong($value) : $value,
+				isset($note) ? B::text(' ', B::i($note)) : null,
+			), null];
 		}
 		$list = B::dl();
 		foreach ($way->skills as $req) {
-			$list->addField($req->skill->fullName(), $this->skillValue($req, $way));
+			$list->addField($req->skill->fullName(), B::dd($this->skillValue($req, $way), note: $this->skillNote($req, $way)));
 		}
 		return [B::text('Skills:'), $list];
 	}
@@ -482,7 +497,7 @@ final class RecipeRenderer {
 		$ql = $this->given?->of($result->item);
 		$final = ($this->recipe->itemRoles()[$result->item] ?? null) === RecipeItemRole::Result;
 		$item = match (true) {
-			isset($ql) => $this->itemAtQl($ref, $ql, false),
+			isset($ql) => $this->itemAtQl($ref, $ql, $this->given?->isMinimum($result->item) ?? false),
 			$final => $this->overviewItem($ref),
 			default => $this->item($ref),
 		};
@@ -655,6 +670,41 @@ final class RecipeRenderer {
 			return (string)QlResolver::atLeast($req->factor * $of);
 		}
 		return self::rule($req->factor, $way->isUse() ? 'the QL of the used item' : "the QL of the {$req->of->value}");
+	}
+
+	/** F17.6: "({factor} × the QL of the {side})" for a value computed from a QL that is only the lowest that is enough */
+	private function skillNote(SkillRequirement $req, Way $way): ?string {
+		if (!isset($req->factor, $req->of) || !$this->isMinimumSide($way, $req->of)) {
+			return null;
+		}
+		return '(' . self::rule($req->factor, "the QL of the {$req->of->value}") . ')';
+	}
+
+	/** Whether the known QL of a side of the way is only the lowest that is enough */
+	private function isMinimumSide(Way $way, Side $side): bool {
+		$use = $way->use($side);
+		return isset($use) && ($this->given?->isMinimum($use->item) ?? false);
+	}
+
+	/** F1.3: whether a limit of the side is computed from a side whose QL is only the lowest that is enough */
+	private function limitsFromMinimum(Way $way, Side $side): bool {
+		$use = $way->use($side);
+		foreach ([$use?->minQl, $use?->maxQl] as $ql) {
+			if (($ql instanceof QlRule) && $this->isMinimumSide($way, $ql->of)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** F1.3: the limits of the side with their rules as text (F16.4, F16.5) */
+	private function ruleLimits(Way $way, Side $side): string {
+		$use = $way->use($side);
+		assert(isset($use));
+		$text = static fn (null|int|QlRule $ql): null|int|string => ($ql instanceof QlRule)
+			? self::percentRule($ql->factor, "the QL of the {$ql->of->value}")
+			: $ql;
+		return self::limitsText($text($use->minQl), $text($use->maxQl)) ?? '';
 	}
 
 	/** F18 SOURCES: the item sources and the other recipes making the item, grouped by type */

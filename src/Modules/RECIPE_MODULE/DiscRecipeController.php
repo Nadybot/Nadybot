@@ -104,7 +104,8 @@ class DiscRecipeController extends ModuleInstance {
 		}
 		$library = $this->family("Symbol Library - {$disc->school}");
 		$pattern = $this->family("Crystal Reflection Pattern - {$disc->school}");
-		if (!isset($library, $pattern)) {
+		$prepared = $this->family("Prepared Program Crystal - {$disc->school}");
+		if (!isset($library, $pattern, $prepared)) {
 			return B::formatError('There are no items for the nano school <strong>{school}</strong>.', school: $disc->school);
 		}
 		try {
@@ -117,6 +118,7 @@ class DiscRecipeController extends ModuleInstance {
 					'algorithm' => $this->single($disc->compiled_id, $disc->disc_ql),
 					'programmed-emitter' => $this->single($disc->programmed_id, $disc->disc_ql),
 					'pattern' => $pattern,
+					'prepared-crystal' => $prepared,
 					'nano-crystal' => new ItemRef($disc->crystal_id, $disc->crystal_id, ql: $disc->crystal_ql),
 				],
 				notes: isset($disc->comment) && $disc->comment !== '' ? htmlspecialchars($disc->comment) : null,

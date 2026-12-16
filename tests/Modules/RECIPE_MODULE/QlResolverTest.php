@@ -90,6 +90,86 @@ class QlResolverTest extends TestCase {
 		}
 		JSON;
 
+	/**
+	 * The end of building a nano (recipe 45): rock + extractor = ore, ore + separator = carbon,
+	 * carbon + displacer = program, pattern + program = prepared, disc + library = emitter,
+	 * prepared (at least the emitter's QL) + emitter = nano, all in the QL of their target
+	 */
+	public const DISC = <<<'JSON'
+		{
+			"name": "Nano Crystal",
+			"items": {
+				"tool": { "lowId": 150281, "highId": 150276, "minQl": 1, "maxQl": 255 },
+				"rock": { "lowId": 150274, "highId": 150273, "minQl": 1, "maxQl": 255 },
+				"ore": { "lowId": 144770, "highId": 144767, "minQl": 1, "maxQl": 255 },
+				"carbon": { "lowId": 144800, "highId": 144799, "minQl": 1, "maxQl": 255 },
+				"program": { "lowId": 144801, "highId": 144802, "minQl": 1, "maxQl": 255 },
+				"pattern": { "lowId": 144778, "highId": 149883, "minQl": 1, "maxQl": 255 },
+				"prepared": { "lowId": 144809, "highId": 149831, "minQl": 1, "maxQl": 255 },
+				"disc": { "lowId": 147348, "highId": 147348, "ql": 179 },
+				"library": { "lowId": 144796, "highId": 149853, "minQl": 1, "maxQl": 255 },
+				"emitter": { "lowId": 148848, "highId": 148848, "ql": 179 },
+				"nano": { "lowId": 116804, "highId": 116804, "ql": 179 }
+			},
+			"steps": [
+				{
+					"result": { "item": "emitter", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "library", "consumed": false, "minQl": { "factor": 0.25, "of": "target" } },
+							"target": { "item": "disc", "consumed": true }
+						}
+					]
+				},
+				{
+					"result": { "item": "ore", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "tool", "consumed": false, "minQl": { "factor": 0.25, "of": "target" } },
+							"target": { "item": "rock", "consumed": true }
+						}
+					]
+				},
+				{
+					"result": { "item": "carbon", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "tool", "consumed": false },
+							"target": { "item": "ore", "consumed": true }
+						}
+					]
+				},
+				{
+					"result": { "item": "program", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "tool", "consumed": false },
+							"target": { "item": "carbon", "consumed": true }
+						}
+					]
+				},
+				{
+					"result": { "item": "prepared", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "pattern", "consumed": true, "minQl": { "factor": 0.25, "of": "target" } },
+							"target": { "item": "program", "consumed": true }
+						}
+					]
+				},
+				{
+					"result": { "item": "nano", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "prepared", "consumed": true, "minQl": { "factor": 1, "of": "target" } },
+							"target": { "item": "emitter", "consumed": true }
+						}
+					]
+				}
+			]
+		}
+		JSON;
+
 	#[Test]
 	public function aTextResultPassesTheQlOn(): void {
 		$qls = QlResolver::resolve(self::recipe(self::TEXT_RESULT), 200);
@@ -126,6 +206,23 @@ class QlResolverTest extends TestCase {
 		$this->assertTrue($qls->isMinimum('chip'));
 		$this->assertFalse($qls->isMinimum('liquid'));
 		$this->assertFalse($qls->isMinimum('tool'));
+	}
+
+	#[Test]
+	public function aMinimumIsPassedOnBySameAs(): void {
+		$qls = QlResolver::resolve(self::recipe(self::DISC), 179);
+		foreach (['prepared', 'program', 'carbon', 'ore', 'rock'] as $alias) {
+			$this->assertSame(179, $qls->of($alias), $alias);
+			$this->assertTrue($qls->isMinimum($alias), $alias);
+		}
+	}
+
+	#[Test]
+	public function anExactQlStaysExactThroughSameAs(): void {
+		$qls = QlResolver::resolve(self::recipe(self::DISC), 179);
+		$this->assertFalse($qls->isMinimum('nano'));
+		$this->assertFalse($qls->isMinimum('emitter'));
+		$this->assertFalse($qls->isMinimum('disc'));
 	}
 
 	#[Test]

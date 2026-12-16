@@ -438,6 +438,15 @@ belongs to it, and the QLs are within the item's QL range, or within its family'
   without `<ql>`, but without the QL in the title.
   Requirements (`factor` × QL for skills and `minQl`) are rounded up, `maxQl` limits down;
   a QL that is only the lowest that is enough is shown as "QL 24+".
+- A result with `sameAs` is made in the QL of that source or target, so that side is
+  needed in the QL the result is needed in. If the result is only needed in a lowest QL
+  ("QL 179+"), because a later step takes it in that QL or higher, the side is only needed
+  in that lowest QL, too: a higher side makes a higher result, and that is enough as well.
+
+  Example, recipe 45: the Prepared Program Crystal needs at least the QL of the Programmed
+  Photon Particle Emitter, "QL 179+". It is made in the QL of the Program Crystal, so the
+  Program Crystal is needed in "QL 179+", and the same goes back along the chain for the
+  Pure Carbon Crystal, the Carbonrich Ore and the Mineral Rock.
   A step with a skill or QL limit relative to an item whose QL follows from nothing shows a
   warning that its QLs cannot be computed, and keeps the relative values; an item needed in
   a QL outside its range is a warning, too. A QL the final product does not exist in is

@@ -67,6 +67,7 @@ class DiscRecipeTest extends TestCase {
 			'algorithm' => new ItemRef(1, 1, ql: 169),
 			'programmed-emitter' => new ItemRef(2, 2, ql: 169),
 			'pattern' => new ItemRef(144_779, 149_888, minQl: 1, maxQl: 255),
+			'prepared-crystal' => new ItemRef(144_806, 144_805, minQl: 1, maxQl: 255),
 			'nano-crystal' => new ItemRef(3, 3, ql: 169),
 		];
 	}

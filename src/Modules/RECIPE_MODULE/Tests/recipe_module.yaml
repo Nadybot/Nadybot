@@ -248,9 +248,9 @@ groups:
         name: A Filigree Ring for a QL
         expect:
           - Recipe for Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
-          - Perfectly Cut Black opal</item> @ QL 200 for Silver and Gold
-          - Perfectly Cut Black opal</item> @ QL 213 for Platinum
-          - <dt>Mechanical Engineering</dt><dd>1000</dd>
+          - Perfectly Cut Black opal</item> @ QL 200\+ for Silver and Gold
+          - Perfectly Cut Black opal</item> @ QL 213\+ for Platinum
+          - '<dt>Mechanical Engineering</dt><dd note="\(5 × the QL of the target\)">1000</dd>'
           - Wire Drawing Machine</item> @ QL 75\+
           - Platinum Filigree Ring set with a Perfectly Cut Black opal</item> @ QL 250
           - <dt>Mechanical Engineering</dt><dd>1163</dd>
@@ -292,7 +292,13 @@ groups:
         name: A dragged disc shows the recipe of the nano it turns into
         expect:
           - Recipe for Nano Crystal \(Steady Nerves\)
-          - Symbol Library - 
+          - Symbol Library - PSI
+          - Prepared Program Crystal - PSI
+          - Carbonrich Ore</item> @ QL 169\+
+          - '<i>Source: QL at least 25% of the QL of the target</i>'
+          - 'Skill: Mechanical Engineering <strong>507</strong> <i>\(3 × the QL of the target\)</i>'
+          - '<dd note="\(4.25 × the QL of the target\)">719</dd>'
+        unexpected: Prepared Program Crystal - Medical
       - command: recipe <a href='itemref://160855/160855/169'>Instruction Disc (Gnat's Wing)</a>
         name: A dragged Instruction Disc gives the answer of !disc
         expect:
@@ -385,7 +391,8 @@ groups:
           - '@ QL 90\+'
           - <dt>Nano Programming</dt><dd>716</dd>
         unexpected:
-          - × the QL of
+          - '<dd>[0-9.]+ × the QL of'
+          - '<strong>[0-9.]+ × the QL of'
           - \(QL 179\)
       - command: recipe 1005 120
         name: A step whose QLs cannot be computed says so

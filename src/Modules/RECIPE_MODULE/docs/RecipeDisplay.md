@@ -152,8 +152,9 @@ the formats the content of the blocks is written in.
 
 - **F1.1** A WAY MUST start with one paragraph whose lines are separated by `<br/>`.
 - **F1.2** Its first line MUST be in the format COMBINE (F4).
-- **F1.3** For each side whose limits stay relative (F16.6), a line in the format
-  LIMIT-LINE (F8) MUST follow: the source first, then the target.
+- **F1.3** For each side whose limits stay relative (F16.6), or whose limits are computed
+  from a side whose QL is only the lowest that is enough, a line in the format
+  LIMIT-LINE (F8) MUST follow, with the rule as text: the source first, then the target.
 - **F1.4** Then MUST follow the skills of the way in the format SKILLS (F9), if F9 gives
   any.
 - **F1.5** If the way has `notes`, they MUST come last, as the AoXML they are.
@@ -329,6 +330,15 @@ then the line only says `Skills:` and a `<dl>` follows the paragraph.
   (F13).
 - **F11.2** A result that is a text MUST be that text, as inline AoXML, followed by
   ` @ QL {ql}` if its QL is the one of a side whose QL is known.
+- **F11.3** Without a given QL, a result with `sameAs` MUST have the QL range of the side
+  it is made in the QL of, cut to its own QL range: the QL range of that item in the
+  recipe, or the one this rule gave it in an earlier step, cut to the absolute limits of
+  the use; with several ways, from the lowest to the highest of them. A use of the item
+  in a later step without limits of its own MUST show this QL range, too (F10.5, F13).
+
+```xml
+<item …>Lock Pick</item><strong> + </strong><item …>32 - 63 NCU Memory</item> @ QL 120+<strong> = </strong><item …>Disconnected NCU Memory</item> @ QL 120+
+```
 
 #### F12 – OVERVIEW-ITEM
 
@@ -417,6 +427,17 @@ emphasises the value there.
   `{factor} × the QL of the {source|target}`, and `{factor} × the QL of the used item`
   in a way without a target; without `{factor} × ` if the factor is 1.
 - **F17.5** A skill without a value MUST have the value `<red>???</red>`.
+- **F17.6** A value relative to a QL that is only the lowest that is enough MUST be
+  computed (F17.3) and carry the rule `({factor} × the QL of the {source|target})` as its
+  note: in a `<dd>` as `note`, in the one-line form of F9.4 after the value as ` <i>…</i>`.
+
+```xml
+<p>…<br/><i>Source: QL at least 25% of the QL of the target</i><br/>Skill: Mechanical Engineering <strong>507</strong> <i>(3 × the QL of the target)</i></p>
+<indent><dl>
+	<dt>Mechanical Engineering</dt><dd note="(4.25 × the QL of the target)">719</dd>
+	<dt>Quantum Physics</dt><dd note="(4.25 × the QL of the target)">719</dd>
+</dl></indent>
+```
 
 #### F18 – SOURCES
 
@@ -694,10 +715,10 @@ With a given QL:
 	<p>The ring has the QL of the liquid metal. …</p>
 	<pagebreak/>
 	<section title="Cut the gem">
-		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 200<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 200 for Silver and Gold<br/>Skills:</p>
+		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 200+<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 200+ for Silver and Gold<br/>Skills:</p>
 		<indent><dl>…</dl></indent>
 		<warning><item …>Perfectly Cut Black opal</item> is needed in QL 213, but only exists in QL 1-200.</warning>
-		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 213<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 213 for Platinum<br/>Skills:</p>
+		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 213+<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 213+ for Platinum<br/>Skills:</p>
 		<indent><dl>…</dl></indent>
 	</section>
 	…

@@ -638,9 +638,61 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
+	#[TestDox('F11.1 A result that is only needed in its lowest QL is an item at that QL with a +')]
+	public function f11Dot1MinimumResult(): void {
+		$result = self::render(self::recipe([
+			self::step('chip', ['source' => self::use('tool', false), 'target' => self::use('fragment'), 'skills' => []]),
+			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 1, 'of' => 'target']]), 'target' => self::use('liquid'), 'skills' => []]),
+		]), 150);
+		$this->assertStringContainsString(self::PLUS . '<item id="136624/136625" ql="150">Notum Fragment</item> @ QL 150+' . self::EQUALS . '<item id="136622/136623" ql="150">Notum Chip</item> @ QL 150+' . "\n", $result);
+	}
+
+	#[Test]
+	#[TestDox('F1.3 A limit computed from a side whose QL is only the lowest that is enough also has its rule as a limit line')]
+	public function f1Dot3LimitFromMinimum(): void {
+		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'target']]), 150);
+		$this->assertStringContainsString('<item id="150922" ql="10">Screwdriver</item> @ QL 38+' . self::PLUS, $result);
+		$this->assertMatchesRegularExpression("#@ QL 150\\+\\n\\s*<i>Source: QL at least 25% of the QL of the target</i>\\n#", $result);
+	}
+
+	#[Test]
+	#[TestDox('F1.3 A limit computed from an exact QL has no limit line')]
+	public function f1Dot3LimitFromExactQl(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('tool', false, ['minQl' => ['factor' => 0.25, 'of' => 'target']]), 'target' => self::use('chip'), 'skills' => []]),
+		]), 150);
+		$this->assertStringNotContainsString('<i>Source:', $result);
+	}
+
+	#[Test]
+	#[TestDox('F17.6 A skill computed from a QL that is only the lowest that is enough has its rule in italics after it')]
+	public function f17Dot6OneSkill(): void {
+		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'target']]), 150);
+		$this->assertStringContainsString('Skill: Mechanical Engineering <strong>450</strong> <i>(3 × the QL of the target)</i>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F17.6 In a list of skills, the rule is the note of the value')]
+	public function f17Dot6SeveralSkills(): void {
+		$result = self::render(self::fromMinimum([
+			['skillId' => 125, 'factor' => 4.25, 'of' => 'target'],
+			['skillId' => 161, 'value' => 300],
+		]), 150);
+		$this->assertStringContainsString('<dt>Mechanical Engineering</dt><dd note="(4.25 × the QL of the target)">638</dd>', $result);
+		$this->assertStringContainsString('<dt>Computer Literacy</dt><dd>300</dd>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F17.6 A skill computed from an exact QL has no note')]
+	public function f17Dot6ExactQl(): void {
+		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'source']]), 150);
+		$this->assertStringContainsString('Skill: Mechanical Engineering <strong>30</strong>' . "\n", $result);
+	}
+
+	#[Test]
 	#[TestDox('F11.1 A final result is an overview item')]
 	public function f11Dot1FinalResult(): void {
-		$this->assertStringContainsString(self::EQUALS . 'Grey Glyph of Shere @ QL 1+ [', self::render(self::glyphFromChip()));
+		$this->assertStringContainsString(self::EQUALS . 'Grey Glyph of Shere @ QL 1-200 [', self::render(self::glyphFromChip()));
 	}
 
 	#[Test]
@@ -649,6 +701,27 @@ class RecipeDisplayTest extends TestCase {
 		$result = self::render(self::recipe([
 			self::step('chip', ['source' => self::use('tool', false), 'target' => self::use('fragment'), 'skills' => []]),
 			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]),
+		]));
+		$this->assertStringContainsString(self::EQUALS . '<item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+' . "\n", $result);
+	}
+
+	#[Test]
+	#[TestDox('F11.3 Without a given QL, a result has the QL range of the side it is made in the QL of, also where a later step uses it')]
+	public function f11Dot3RangeFromSameAs(): void {
+		$result = self::render(self::recipe([
+			self::step('chip', ['source' => self::use('tool', false), 'target' => self::use('fragment', true, ['minQl' => 120]), 'skills' => []]),
+			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]),
+		]));
+		$this->assertStringContainsString(self::EQUALS . '<item id="136622/136623" ql="120">Notum Chip</item> @ QL 120+' . "\n", $result);
+		$this->assertStringContainsString(self::PLUS . '<item id="136622/136623" ql="120">Notum Chip</item> @ QL 120+' . self::EQUALS . 'Grey Glyph of Shere @ QL 120-200 [', $result);
+	}
+
+	#[Test]
+	#[TestDox('F11.3 Without sameAs, a result keeps its own QL range')]
+	public function f11Dot3NoSameAs(): void {
+		$result = self::render(self::recipe([
+			self::step('chip', ['source' => self::use('tool', false), 'target' => self::use('fragment', true, ['minQl' => 120]), 'skills' => []], resultQl: null),
+			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []], resultQl: null),
 		]));
 		$this->assertStringContainsString(self::EQUALS . '<item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+' . "\n", $result);
 	}
@@ -699,7 +772,7 @@ class RecipeDisplayTest extends TestCase {
 	#[Test]
 	#[TestDox('F12.4 A family without a group name has the name of the lowId pair')]
 	public function f12Dot4FamilyWithoutName(): void {
-		$this->assertStringContainsString(self::EQUALS . 'Grey Glyph of Shere @ QL 1+ [<item id="152027/152028" ql="1">1</item>]', self::render(self::glyphFromChip()));
+		$this->assertStringContainsString(self::EQUALS . 'Grey Glyph of Shere @ QL 1-200 [<item id="152027/152028" ql="1">1</item>]', self::render(self::glyphFromChip()));
 	}
 
 	#[Test]
@@ -1080,6 +1153,19 @@ class RecipeDisplayTest extends TestCase {
 	private static function glyphFromChip(): string {
 		return self::recipe([
 			self::step('glyph', ['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]),
+		]);
+	}
+
+	/**
+	 * tool (at least 25% of the fragment) + fragment = chip, in the QL of the fragment, with $skills;
+	 * chip (at least the QL of the liquid) + liquid = glyph: the chip and the fragment are only needed in their lowest QL
+	 *
+	 * @param list<array<string,mixed>> $skills
+	 */
+	private static function fromMinimum(array $skills): string {
+		return self::recipe([
+			self::step('chip', ['source' => self::use('tool', false, ['minQl' => ['factor' => 0.25, 'of' => 'target']]), 'target' => self::use('fragment'), 'skills' => $skills]),
+			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 1, 'of' => 'target']]), 'target' => self::use('liquid'), 'skills' => []]),
 		]);
 	}
 
