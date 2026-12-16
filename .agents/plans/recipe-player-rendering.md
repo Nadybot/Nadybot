@@ -138,10 +138,9 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ### Icons outside the game
 
-- **2026-12-16** Deferred: nothing calls `Markup::html()` yet (the web UI does not use the
-  HTML exporter) and Discord shows no inline images, so a setting for icon URLs would have
-  no effect. `PlaceholderLinkResolver` already takes an icon template; the setting comes
-  with the first sink that shows icons.
+- **2026-12-16** One setting `icon_website` in `Markup` (options auno and aogalaxy, default
+  auno), used by `Markup::html()`; nothing calls it yet (the web UI does not use the HTML
+  exporter), but the HTML is tested. Discord shows no inline images, so it needs none.
 
 - **2026-12-16** For Discord and the web UI, a template setting for icon URLs, built like
   the item website settings (the console shows no images):
