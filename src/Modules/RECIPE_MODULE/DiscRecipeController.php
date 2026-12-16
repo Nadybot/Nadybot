@@ -44,6 +44,9 @@ class DiscRecipeController extends ModuleInstance {
 	#[NCA\Inject]
 	private Markup $markup;
 
+	#[NCA\Inject]
+	private RecipeConfigController $recipeConfigController;
+
 	/** Show how to build the nano of a dragged Instruction Disc */
 	#[NCA\HandlesCommand('discrecipe')]
 	#[NCA\Help\Example("discrecipe <a href=itemref://147348/147348/179>Instruction Disc (A Maker's Touch)</a>")]
@@ -78,10 +81,10 @@ class DiscRecipeController extends ModuleInstance {
 		$this->show($context, $discs[0]);
 	}
 
-	/** The window with the recipe of a disc, null if there is none or it cannot be built */
-	public function window(Disc $disc): ?WindowBuilder {
+	/** The window with the recipe of a disc as $character wants it, null if there is none or it cannot be built */
+	public function window(Disc $disc, string $character): ?WindowBuilder {
 		$recipe = $this->recipe($disc);
-		return ($recipe instanceof RecipeDefinition) ? $this->renderer()->renderWindow(DiscRecipe::TEMPLATE, $recipe, header: false) : null;
+		return ($recipe instanceof RecipeDefinition) ? $this->renderer($character)->renderWindow(DiscRecipe::TEMPLATE, $recipe, header: false) : null;
 	}
 
 	private function show(CmdContext $context, Disc $disc): void {
@@ -90,7 +93,7 @@ class DiscRecipeController extends ModuleInstance {
 			$context->reply($recipe);
 			return;
 		}
-		$context->reply($this->renderer()->render(DiscRecipe::TEMPLATE, $recipe, header: false));
+		$context->reply($this->renderer($context->char->name)->render(DiscRecipe::TEMPLATE, $recipe, header: false));
 	}
 
 	/** The recipe of a disc, or why there is none */
@@ -128,11 +131,13 @@ class DiscRecipeController extends ModuleInstance {
 		}
 	}
 
-	private function renderer(): RecipeRenderer {
+	/** The renderer for recipes as $character wants them */
+	private function renderer(string $character): RecipeRenderer {
 		return new RecipeRenderer(
 			lookup: new DbRecipeLookup($this->db, $this->itemsController),
 			parseNotes: $this->markup->parse(...),
 			parseInline: $this->markup->inlineAoXml(...),
+			display: $this->recipeConfigController->display($character),
 		);
 	}
 

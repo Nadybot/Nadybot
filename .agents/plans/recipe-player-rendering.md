@@ -1,6 +1,6 @@
 # Recipe display per player
 
-Status: in progress (step 3: waiting for AOMarkup)
+Status: in progress (step 4)
 
 ## Goal
 
@@ -138,6 +138,11 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ### Icons outside the game
 
+- **2026-12-16** Deferred: nothing calls `Markup::html()` yet (the web UI does not use the
+  HTML exporter) and Discord shows no inline images, so a setting for icon URLs would have
+  no effect. `PlaceholderLinkResolver` already takes an icon template; the setting comes
+  with the first sink that shows icons.
+
 - **2026-12-16** For Discord and the web UI, a template setting for icon URLs, built like
   the item website settings (the console shows no images):
   `auno` (default, like the item links) `https://u2.auno.org/res/aoicons/{icon}.gif`,
@@ -155,6 +160,8 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   `PlaceholderLinkResolver` must implement it as soon as vendor has it) and a third
   parameter `?string $iconTemplate` of `TemplateLinkResolver`; the BBML importer reads an
   rdb image at the start of an item link as its icon.
+- **2026-12-16** An icon above an item (the row of icons in F4.13, `icon-above` in lists,
+  F21.8) is always `<icon id="N"/>`, never a link: the item below it is the link.
 
 - **2026-12-16** `<item>` gets `icon="41157"` (the rdb id, as in the item database) and
   `show="icon|text|both"`. The name is always the content, so targets without images show
@@ -166,9 +173,7 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ## Open questions
 
-- The icon above an item (F4.13 row of icons, F21.8 in lists): `<icon id>` (not
-  clickable, nothing outside the game) or `<item … icon show="icon">` (clickable, but
-  Discord shows the name twice)? The spec still says `<img src="rdb:…"/>`.
+- None at the moment.
 
 ## Steps
 
@@ -176,6 +181,7 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   default; the migration renaming the old keys to kebab-case; unit tests; NOTES moved over; full module test battery (Core is touched).
 - [x] 2. Specs: `RecipeDisplay.md` gets the layouts, item displays, marks and `!recipecfg`
   (agreed with Mark first).
-- [ ] 3. Request to the aomarkup session (via Herdr): sent 2026-12-16, waiting for the commit.
-- [ ] 4. `!recipecfg` and the `RecipeRenderer` changes.
+- [x] 3. Request to the aomarkup session (via Herdr): AOMarkup aa07094, vendor updated.
+- [ ] 4. `!recipecfg` and the `RecipeRenderer` changes: implemented (`RecipeConfigController`,
+  `Display/`), waiting for review.
 - [ ] 5. `!arulsaba` with the new layouts.

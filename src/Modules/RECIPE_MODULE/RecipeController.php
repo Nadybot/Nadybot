@@ -78,6 +78,9 @@ class RecipeController extends ModuleInstance {
 	#[NCA\Inject]
 	private Markup $markup;
 
+	#[NCA\Inject]
+	private RecipeConfigController $recipeConfigController;
+
 	#[NCA\Logger]
 	private LoggerInterface $logger;
 
@@ -110,7 +113,7 @@ class RecipeController extends ModuleInstance {
 			$context->reply(B::format('Could not find recipe with id <strong>{id}</strong>.', id: $id));
 			return;
 		}
-		$window = $this->window($row);
+		$window = $this->window($row, $context->char->name);
 		$context->reply($window?->asDocument() ?? self::unreadable($id));
 	}
 
@@ -132,7 +135,7 @@ class RecipeController extends ModuleInstance {
 			return;
 		}
 		$qls = QlResolver::resolve($recipe, $ql);
-		$context->reply($this->renderer()->render($row->id, $recipe, $this->parentOf($row), $qls));
+		$context->reply($this->renderer($context->char->name)->render($row->id, $recipe, $this->parentOf($row), $qls));
 	}
 
 	/** Search for a recipe; an Instruction Disc, dragged or by its full name, shows what it turns into, like !disc */
@@ -165,7 +168,7 @@ class RecipeController extends ModuleInstance {
 		}
 		if ($count === 1) {
 			$hit = $data[0];
-			$window = $this->window($hit);
+			$window = $this->window($hit, $context->char->name);
 			$note = $notes[$hit->id] ?? null;
 			$context->reply(isset($window) ? B::document($window->link(), $note) : self::unreadable($hit->id));
 			return;
@@ -390,11 +393,11 @@ class RecipeController extends ModuleInstance {
 		return $this->db->table(Recipe::getTable())->where('id', $id)->firstObj(Recipe::class);
 	}
 
-	/** The window of a recipe or meta recipe, null if its file cannot be read */
-	private function window(Recipe $row): ?WindowBuilder {
+	/** The window of a recipe or meta recipe as $character wants it, null if its file cannot be read */
+	private function window(Recipe $row, string $character): ?WindowBuilder {
 		$recipe = $this->definition($row->id);
 		if ($recipe instanceof RecipeDefinition) {
-			return $this->renderer()->renderWindow($row->id, $recipe, $this->parentOf($row));
+			return $this->renderer($character)->renderWindow($row->id, $recipe, $this->parentOf($row));
 		}
 		if ($recipe === null) {
 			return null;
@@ -468,12 +471,14 @@ class RecipeController extends ModuleInstance {
 		}
 	}
 
-	private function renderer(): RecipeRenderer {
+	/** The renderer for recipes as $character wants them, or as the bot's defaults say */
+	private function renderer(?string $character=null): RecipeRenderer {
 		return new RecipeRenderer(
 			lookup: $this->lookup(),
 			parseNotes: $this->markup->parse(...),
 			parseInline: $this->markup->inlineAoXml(...),
 			check: $this->alwaysCheckRecipes,
+			display: $this->recipeConfigController->display($character ?? ''),
 		);
 	}
 

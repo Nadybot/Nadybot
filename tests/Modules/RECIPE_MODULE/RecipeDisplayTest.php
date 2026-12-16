@@ -2,18 +2,19 @@
 
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
+use function Safe\{preg_match_all, preg_replace};
 use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Markup\Builder\WindowBuilder;
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
+use Nadybot\Modules\RECIPE_MODULE\Display\{ConsumedMark, ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout};
 use Nadybot\Modules\RECIPE_MODULE\Format\{MetaRecipeDefinition, QlResolver, RecipeParser};
 use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeRenderer};
 use PHPUnit\Framework\Attributes\{CoversClass, Test, TestDox};
-use PHPUnit\Framework\TestCase;
 
-use function Safe\{preg_match_all, preg_replace};
+use PHPUnit\Framework\TestCase;
 
 /**
  * The rules of src/Modules/RECIPE_MODULE/docs/RecipeDisplay.md, one test per rule,
@@ -96,7 +97,7 @@ class RecipeDisplayTest extends TestCase {
 		$this->assertMatchesRegularExpression(
 			'#<window[^>]*>\s*<dl>.*?</dl>\s*<section title="Ingredients">.*?</section>\s*<section title="You also need">.*?</section>'
 			. '\s*<pagebreak/>\s*<section title="Step 1">.*?</section>\s*<pagebreak/>\s*<section title="Step 2">.*?</section>'
-			. '\s*<pagebreak/>\s*<section title="Step 3">.*?</section>\s*<pagebreak/>\s*<section title="Notes">.*?</section>\s*</window>#s',
+			. '\s*<pagebreak/>\s*<section title="Step 3">.*?</section>\s*<pagebreak/>\s*<section title="Notes">.*?</section>\s*<footer>.*?</footer>\s*</window>#s',
 			$result,
 		);
 	}
@@ -654,7 +655,7 @@ class RecipeDisplayTest extends TestCase {
 	public function f1Dot3LimitFromMinimum(): void {
 		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'target']]), 150);
 		$this->assertStringContainsString('<item id="150922" ql="10">Screwdriver</item> @ QL 38+' . self::PLUS, $result);
-		$this->assertMatchesRegularExpression("#@ QL 150\\+\\n\\s*<i>Source: QL at least 25% of the QL of the target</i>\\n#", $result);
+		$this->assertMatchesRegularExpression('#@ QL 150\\+\\n\\s*<i>Source: QL at least 25% of the QL of the target</i>\\n#', $result);
 	}
 
 	#[Test]
@@ -1213,6 +1214,216 @@ class RecipeDisplayTest extends TestCase {
 		$this->assertMatchesRegularExpression('#<warning>.*is needed in QL 250.*</warning>.*' . preg_quote(self::TOOL, '#') . '#s', self::export(B::document(...$steps[0])));
 	}
 
+
+	// ------------------------------------------------------------------
+	// Preferences
+	// ------------------------------------------------------------------
+
+	#[Test]
+	#[TestDox('W6 The window ends with a footer that points to !recipecfg')]
+	public function w6Footer(): void {
+		$this->assertMatchesRegularExpression(
+			'#<footer>Use <cmd>recipecfg</cmd> to tailor the display of recipes to your needs\.</footer>\s*</window>$#',
+			self::render(self::basic()),
+		);
+	}
+
+	#[Test]
+	#[TestDox('F1.6 With recipe-limits hide, a way has no limit lines')]
+	public function f1Dot6HiddenLimits(): void {
+		$skills = [['skillId' => 125, 'factor' => 3, 'of' => 'target']];
+		$this->assertStringContainsString('<i>Source: QL at least 25% of the QL of the target</i>', self::render(self::fromMinimum($skills)));
+		$result = self::render(self::fromMinimum($skills), display: new RecipeDisplay(limits: false));
+		$this->assertStringNotContainsString('<i>Source:', $result);
+		$this->assertStringContainsString(self::TOOL . ' @ QL 10+', $result);
+	}
+
+	#[Test]
+	#[TestDox('F1.7 F4.7 F4.10 Vertical: one line per use and result, the limits after the use')]
+	public function f4Dot7Vertical(): void {
+		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'target']]), display: self::vertical());
+		$this->assertStringContainsString(
+			self::TOOL . " @ QL 10+ <i>(QL at least 25% of the QL of the target)</i>\n"
+			. "\t\t<strong>+</strong>\n"
+			. "\t\t<item id=\"136624/136625\" ql=\"1\">Notum Fragment</item> @ QL 1+\n"
+			. "\t\t<strong>=</strong>\n"
+			. "\t\t<item id=\"136622/136623\" ql=\"1\">Notum Chip</item> @ QL 1+\n",
+			$result,
+		);
+		$this->assertStringNotContainsString('<i>Source:', $result);
+	}
+
+	#[Test]
+	#[TestDox('F4.10 Vertical with recipe-limits hide: no limits after the use')]
+	public function f4Dot10VerticalWithoutLimits(): void {
+		$display = new RecipeDisplay(layout: StepLayout::Vertical, limits: false);
+		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'target']]), display: $display);
+		$this->assertStringContainsString(self::TOOL . " @ QL 10+\n", $result);
+		$this->assertStringNotContainsString('(QL at least', $result);
+	}
+
+	#[Test]
+	#[TestDox('F4.8 Vertical: several results each on a line, with a + line between them')]
+	public function f4Dot8VerticalResults(): void {
+		$result = self::render(self::recipe([[
+			'results' => [['item' => 'lowrecoil'], ['item' => 'crystal']],
+			'ways' => [['source' => self::use('tool', false), 'target' => self::use('pistol'), 'skills' => []]],
+		]]), display: self::vertical());
+		$this->assertStringContainsString(
+			"<strong>=</strong>\n\t\t" . self::LOWRECOIL . "\n\t\t<strong>+</strong>\n\t\t<item id=\"116804\" ql=\"179\">Nano Crystal (A Maker's Touch)</item>",
+			$result,
+		);
+	}
+
+	#[Test]
+	#[TestDox('F4.9 Vertical: a way without a target starts with "Use (right-click) "')]
+	public function f4Dot9VerticalUse(): void {
+		$result = self::render(self::recipe([[
+			'result' => ['item' => 'lowrecoil'],
+			'ways' => [['use' => self::use('pistol'), 'skills' => []]],
+		]]), display: self::vertical());
+		$this->assertStringContainsString('Use (right-click) ' . self::PISTOL . "\n\t\t<strong>=</strong>\n\t\t" . self::LOWRECOIL, $result);
+	}
+
+	#[Test]
+	#[TestDox('F4.11 Vertical: NODROP follows the line of its result')]
+	public function f4Dot11VerticalNodrop(): void {
+		$result = self::render(self::recipe([
+			self::step('augmented', ['source' => self::use('tool', false), 'target' => self::use('cannon'), 'skills' => []]),
+		]), display: self::vertical());
+		$this->assertStringContainsString("<strong>=</strong>\n\t\t<item id=\"202278\" ql=\"80\">Augmented Hellfury Assault Cannon</item> <red>NODROP</red>", $result);
+	}
+
+	#[Test]
+	#[TestDox('F4.12 F9.6 Vertical, one line: the skills follow the last result after " - "')]
+	public function f4Dot12VerticalSkills(): void {
+		$skills = [['skillId' => 125, 'factor' => 3, 'of' => 'target'], ['skillId' => 126, 'value' => 5]];
+		$result = self::render(self::fromMinimum($skills), display: self::vertical(SkillsDisplay::OneLine));
+		$this->assertStringContainsString('Notum Chip</item> @ QL 1+ - Skills: ME <strong>3-600</strong> | EE <strong>5</strong>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F4.12 Vertical, detailed: the skills stay below the results')]
+	public function f4Dot12VerticalDetailedSkills(): void {
+		$result = self::render(self::fromMinimum([['skillId' => 125, 'value' => 5]]), display: self::vertical());
+		$this->assertStringContainsString("Notum Chip</item> @ QL 1+\n\t\tSkill: Mechanical Engineering <strong>5</strong>", $result);
+	}
+
+	#[Test]
+	#[TestDox('F1.8 F4.13 Horizontal with icons above: the combine is a table, icons above the items')]
+	public function f4Dot13IconTable(): void {
+		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(steps: ItemDisplay::IconAbove));
+		$this->assertStringContainsString(
+			"<table>\n"
+			. "\t\t\t<tr><td><icon id=\"41157\"/></td><td></td><td><icon id=\"1001\"/></td><td></td><td><icon id=\"2001\"/></td></tr>\n"
+			. "\t\t\t<tr><td>" . self::TOOL . '</td><td><strong>+</strong></td><td><item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+</td><td><strong>=</strong></td><td><item id="152027/152028" ql="1">Grey Glyph of Shere</item> @ QL 1-200',
+			$result,
+		);
+		$this->assertMatchesRegularExpression('#</table>\s*Skills: none#', $result);
+	}
+
+	#[Test]
+	#[TestDox('F4.13 An item without an icon gets an empty cell above it')]
+	public function f4Dot13NoIcon(): void {
+		$result = self::render(self::basic(['notes' => null], [], ['source' => self::use('iapu')]), display: new RecipeDisplay(steps: ItemDisplay::IconAbove));
+		$this->assertStringContainsString('<tr><td></td><td></td><td><icon id="11713"/></td><td></td><td><icon id="22906"/></td></tr>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F6.4 F6.7 With the defaults, only items that are not used up are marked, with " (not used up)"')]
+	public function f6Dot7DefaultMark(): void {
+		$result = self::render(self::glyphFromChip());
+		$this->assertStringContainsString('1× ' . self::TOOL . ' (not used up) - ', $result);
+		$this->assertStringContainsString('1× <item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+ - made', $result);
+	}
+
+	#[Test]
+	#[TestDox('F6.7 recipe-consumed-mark consumed only marks items that are used up')]
+	public function f6Dot7ConsumedMark(): void {
+		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(consumedMark: ConsumedMark::Consumed));
+		$this->assertStringContainsString('1× ' . self::TOOL . ' - ', $result);
+		$this->assertStringContainsString('Notum Chip</item> @ QL 1+ (used up) - made', $result);
+	}
+
+	#[Test]
+	#[TestDox('F6.8 F6.9 The four styles of a mark, always before the sources')]
+	public function f6Dot8Styles(): void {
+		$both = static fn (MarkStyle $consumed, MarkStyle $not): string => self::render(
+			self::glyphFromChip(),
+			display: new RecipeDisplay(consumedMark: ConsumedMark::Both, consumedStyle: $consumed, notConsumedStyle: $not),
+		);
+		$result = $both(MarkStyle::SuffixSymbol, MarkStyle::Parentheses);
+		$this->assertStringContainsString('1× (' . self::TOOL . ') - sold', $result);
+		$this->assertStringContainsString('Notum Chip</item> @ QL 1+ <red>✗</red> - made', $result);
+		$result = $both(MarkStyle::PrefixSymbol, MarkStyle::PrefixSymbol);
+		$this->assertStringContainsString('1× <green>✓</green> ' . self::TOOL . ' - sold', $result);
+		$this->assertStringContainsString('1× <red>✗</red> <item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+ - made', $result);
+		$result = $both(MarkStyle::Parentheses, MarkStyle::SuffixSymbol);
+		$this->assertStringContainsString('1× ' . self::TOOL . ' <green>✓</green> - sold', $result);
+		$this->assertStringContainsString('1× (<item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+) - made', $result);
+	}
+
+	#[Test]
+	#[TestDox('F9.6 F9.7 One line: "Skill: " and the abbreviation, as a line of the way')]
+	public function f9Dot6OneSkill(): void {
+		$result = self::render(self::fromMinimum([['skillId' => 125, 'value' => 5]]), display: new RecipeDisplay(skills: SkillsDisplay::OneLine));
+		$this->assertStringContainsString("\n\t\tSkill: ME <strong>5</strong>\n", $result);
+	}
+
+	#[Test]
+	#[TestDox('F9.6 One line: several skills joined with " | ", without notes and without a list')]
+	public function f9Dot6SeveralSkills(): void {
+		$skills = [['skillId' => 125, 'factor' => 3, 'of' => 'target'], ['skillId' => 126, 'value' => 5]];
+		$result = self::render(self::fromMinimum($skills), display: new RecipeDisplay(skills: SkillsDisplay::OneLine));
+		$this->assertStringContainsString('Skills: ME <strong>3-600</strong> | EE <strong>5</strong>', $result);
+		$this->assertStringNotContainsString('<dl>', substr($result, (int)strpos($result, 'Step 1')));
+		$this->assertStringNotContainsString('× the QL of', $result);
+	}
+
+	#[Test]
+	#[TestDox('F9.6 One line keeps "Skills: none"')]
+	public function f9Dot6NoSkills(): void {
+		$this->assertStringContainsString('Skills: none', self::render(self::basic(), display: new RecipeDisplay(skills: SkillsDisplay::OneLine)));
+	}
+
+	#[Test]
+	#[TestDox('F21.4 recipe-steps applies to the Steps, recipe-ingredients to the Ingredients')]
+	public function f21Dot4Areas(): void {
+		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(ingredients: ItemDisplay::IconLeft));
+		$this->assertStringContainsString('1× <item id="150922" ql="10" icon="41157">Screwdriver</item> (not used up)', $result);
+		$this->assertStringContainsString('<section title="Step 1">' . "\n\t\t" . self::TOOL, $result);
+	}
+
+	#[Test]
+	#[TestDox('F21.5 An item without an icon and the links to single QLs of a family stay text')]
+	public function f21Dot5Text(): void {
+		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(steps: ItemDisplay::IconLeft));
+		$this->assertStringContainsString('<item id="152027/152028" ql="1" icon="2001">Grey Glyph of Shere</item> @ QL 1-200 [<item id="152027/152028" ql="1">1</item>]', $result);
+		$result = self::render(self::basic([], [], ['source' => self::use('iapu')]), display: new RecipeDisplay(steps: ItemDisplay::IconLeft));
+		$this->assertStringContainsString('<item id="257959" ql="250">Inertial Adjustment Processing Unit</item><strong> + </strong>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F21.6 icon-left: the item has its icon')]
+	public function f21Dot6IconLeft(): void {
+		$result = self::render(self::basic(), display: new RecipeDisplay(steps: ItemDisplay::IconLeft));
+		$this->assertStringContainsString('<item id="150922" ql="10" icon="41157">Screwdriver</item><strong> + </strong>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F21.7 F21.9 icon-only: the item shows only its icon, its QL stays behind it')]
+	public function f21Dot7IconOnly(): void {
+		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(steps: ItemDisplay::IconOnly));
+		$this->assertStringContainsString('<item id="136622/136623" ql="1" icon="1001" show="icon">Notum Chip</item> @ QL 1+<strong> = </strong>', $result);
+	}
+
+	#[Test]
+	#[TestDox('F21.8 icon-above outside a table: the icon and a line break before the link')]
+	public function f21Dot8IconAbove(): void {
+		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(ingredients: ItemDisplay::IconAbove));
+		$this->assertStringContainsString("1× <icon id=\"41157\"/>\n\t\t\t\t" . self::TOOL . ' (not used up)', $result);
+	}
+
 	// ------------------------------------------------------------------
 	// Recipes
 	// ------------------------------------------------------------------
@@ -1333,10 +1544,15 @@ class RecipeDisplayTest extends TestCase {
 	// ------------------------------------------------------------------
 
 	/** The AoXML of a recipe, trimmed, without the popup link to its window */
-	private static function render(string $json, ?int $ql=null, bool $check=false, ?Recipe $parent=null, int $id=1): string {
+	/** The vertical layout, with $skills */
+	private static function vertical(SkillsDisplay $skills=SkillsDisplay::Detailed): RecipeDisplay {
+		return new RecipeDisplay(layout: StepLayout::Vertical, skills: $skills);
+	}
+
+	private static function render(string $json, ?int $ql=null, bool $check=false, ?Recipe $parent=null, int $id=1, ?RecipeDisplay $display=null): string {
 		$recipe = (new RecipeParser())->parseRecipe($json);
 		$qls = isset($ql) ? QlResolver::resolve($recipe, $ql) : null;
-		return self::export(self::renderer($check)->render($id, $recipe, $parent, $qls));
+		return self::export(self::renderer($check, $display)->render($id, $recipe, $parent, $qls));
 	}
 
 	/**
@@ -1359,12 +1575,13 @@ class RecipeDisplayTest extends TestCase {
 		return trim(preg_replace('#^<popup window="window1">[^<]*</popup>\s*#', '', $aoxml));
 	}
 
-	private static function renderer(bool $check=false): RecipeRenderer {
+	private static function renderer(bool $check=false, ?RecipeDisplay $display=null): RecipeRenderer {
 		return new RecipeRenderer(
 			lookup: new FakeRecipeLookup(),
 			parseNotes: static fn (string $aoxml): Document => (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse($aoxml),
 			parseInline: static fn (string $aoxml): InlineContent => B::text(strip_tags($aoxml)),
 			check: $check,
+			display: $display ?? new RecipeDisplay(),
 		);
 	}
 }

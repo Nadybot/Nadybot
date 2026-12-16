@@ -4,10 +4,13 @@ namespace Nadybot\Modules\RECIPE_MODULE;
 
 use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Markup\Builder\{LiBuilder, SectionBuilder, WindowBuilder};
+use AO\Markup\Node\ItemShow;
+use ArrayObject;
 use Closure;
 use Nadybot\Core\Markup\Widgets\Warning;
 use Nadybot\Core\Types\ItemFlag;
 use Nadybot\Modules\ITEMS_MODULE\AODBEntry;
+use Nadybot\Modules\RECIPE_MODULE\Display\{ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout};
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	ItemFamily,
 	ItemRef,
@@ -54,16 +57,29 @@ final class RecipeRenderer {
 	/** What the recipe leaves open, null unless the check is on */
 	private ?RecipeCompleteness $open = null;
 
+	/** How items are shown where the renderer is: in the Steps or in the Ingredients (F21.4) */
+	private ItemDisplay $items = ItemDisplay::TextOnly;
+
+	/**
+	 * Where F4.13 collects the icons of a cell of the table, instead of putting them
+	 * above the links; null outside such a table
+	 *
+	 * @var ?ArrayObject<int,int>
+	 */
+	private ?ArrayObject $icons = null;
+
 	/**
 	 * @param Closure(string):Document       $parseNotes  Parses AoXML notes
 	 * @param Closure(string):?InlineContent $parseInline Parses AoXML that stays on one line
 	 * @param bool                           $check       Flag what a recipe leaves open: unknown QLs, skills and skill values
+	 * @param RecipeDisplay                  $display     How the player who asked wants recipes to be shown (P1)
 	 */
 	public function __construct(
 		private RecipeLookup $lookup,
 		private Closure $parseNotes,
 		private Closure $parseInline,
 		private bool $check=false,
+		private RecipeDisplay $display=new RecipeDisplay(),
 	) {
 	}
 
@@ -132,12 +148,17 @@ final class RecipeRenderer {
 	 * @return list<list<Content>> The blocks of each step
 	 */
 	public function renderSteps(RecipeDefinition $recipe, ?ResolvedQls $qls, array $after=[]): array {
-		$r = $this->for(0, $recipe, $qls);
+		$r = $this->for(0, $recipe, $qls)->showing($this->display->steps);
 		$steps = [];
 		foreach ($recipe->steps as $i => $step) {
 			$steps[] = $r->stepBlocks($step, $after[$i] ?? null);
 		}
 		return $steps;
+	}
+
+	/** W6: the footer that points to !recipecfg */
+	public static function footer(): Content {
+		return B::footer('Use ', B::cmd('recipecfg'), ' to tailor the display of recipes to your needs.');
 	}
 
 	/** " (incomplete)" after a link to a recipe that leaves something open (M6) */
@@ -167,6 +188,13 @@ final class RecipeRenderer {
 		return $r;
 	}
 
+	/** A copy of the renderer that shows items as $items (F21.4) */
+	private function showing(ItemDisplay $items): self {
+		$r = clone $this;
+		$r->items = $items;
+		return $r;
+	}
+
 	// ------------------------------------------------------------------
 	// 1 Window and 2 Blocks
 	// ------------------------------------------------------------------
@@ -181,16 +209,19 @@ final class RecipeRenderer {
 		if ($header) {
 			$window->add(self::header($this->id, $this->recipe->author, $parent));
 		}
-		$window->add($this->ingredients($needed));
+		$ingredients = $this->showing($this->display->ingredients);
+		$window->add($ingredients->ingredients($needed));
 		if (count($needed->world)) {
-			$window->add($this->alsoNeeded($needed->world));
+			$window->add($ingredients->alsoNeeded($needed->world));
 		}
+		$steps = $this->showing($this->display->steps);
 		foreach ($this->recipe->steps as $i => $step) {
-			$window->add(B::pagebreak(), $this->step($i + 1, $step));
+			$window->add(B::pagebreak(), $steps->step($i + 1, $step));
 		}
 		if (isset($this->recipe->notes)) {
 			$window->add(B::pagebreak(), B::section('Notes')->add(($this->parseNotes)($this->recipe->notes)));
 		}
+		$window->add(self::footer());
 		return $window;
 	}
 
@@ -280,20 +311,36 @@ final class RecipeRenderer {
 	 * @return list<Content>
 	 */
 	private function way(Way $way, array $results, ?string $after=null): array {
-		$lines = [B::text($this->combine($way, $results), $after)];
-		foreach ([Side::Source, Side::Target] as $side) {
-			$limits = $this->limits($way, $side);
-			if (isset($limits) && $limits->relative) {
-				$lines[] = $this->limitLine($way, $side, $limits->text);
-			} elseif (isset($limits) && $this->limitsFromLooseSide($way, $side)) {
-				$lines[] = $this->limitLine($way, $side, $this->ruleLimits($way, $side));
+		[$line, $list] = $this->skills($way);
+		$blocks = [];
+		if ($this->display->layout === StepLayout::Vertical) {
+			// F4.7-F4.12, F1.7: one line per use and result, the limits after the uses
+			$oneLine = $this->display->skills === SkillsDisplay::OneLine;
+			$lines = $this->verticalCombine($way, $results, $after, $oneLine ? $line : null);
+			if (!$oneLine && isset($line)) {
+				$lines[] = $line;
+			}
+		} else {
+			$lines = [];
+			if ($this->items === ItemDisplay::IconAbove) {
+				// F1.8 F4.13: the combine is a table with the icons above the items
+				$blocks[] = $this->combineTable($way, $results, $after);
+			} else {
+				$lines[] = B::text($this->combine($way, $results), $after);
+			}
+			foreach ([Side::Source, Side::Target] as $side) {
+				$limits = $this->display->limits ? $this->limitLineText($way, $side) : null;
+				if (isset($limits)) {
+					$lines[] = $this->limitLine($way, $side, $limits);
+				}
+			}
+			if (isset($line)) {
+				$lines[] = $line;
 			}
 		}
-		[$line, $list] = $this->skills($way);
-		if (isset($line)) {
-			$lines[] = $line;
+		if (count($lines)) {
+			$blocks[] = B::p(B::join($lines, B::br()));
 		}
-		$blocks = [B::p(B::join($lines, B::br()))];
 		if (isset($list)) {
 			$blocks[] = B::indent($list);
 		}
@@ -364,6 +411,94 @@ final class RecipeRenderer {
 	}
 
 	/**
+	 * F4.7-F4.12 COMBINE with `recipe-layout` `vertical`: one line per use and result
+	 *
+	 * @param non-empty-list<StepResult> $results
+	 * @param ?string                    $after   Text after the last result
+	 * @param ?InlineContent             $skills  The skills on one line, after the last result (F4.12)
+	 *
+	 * @return non-empty-list<InlineContent>
+	 */
+	private function verticalCombine(Way $way, array $results, ?string $after, ?InlineContent $skills): array {
+		$source = B::text($this->use($way, Side::Source), $this->limitsAfterUse($way, Side::Source));
+		if (!isset($way->target)) {
+			$lines = [B::text('Use (right-click) ', $source)];
+		} else {
+			$lines = [$source, B::strong('+'), B::text($this->use($way, Side::Target), $this->limitsAfterUse($way, Side::Target))];
+		}
+		$lines[] = B::strong('=');
+		foreach ($results as $i => $result) {
+			if ($i > 0) {
+				$lines[] = B::strong('+');
+			}
+			$lines[] = $this->result($way, $result);
+		}
+		$last = array_pop($lines);
+		$lines[] = B::text($last, $after, isset($skills) ? B::text(' - ', $skills) : null);
+		return $lines;
+	}
+
+	/** F4.10: " <i>(QL {limits})</i>" after a use whose side would have a LIMIT-LINE */
+	private function limitsAfterUse(Way $way, Side $side): ?InlineContent {
+		$limits = $this->display->limits ? $this->limitLineText($way, $side) : null;
+		return isset($limits) ? B::text(' ', B::i("(QL {$limits})")) : null;
+	}
+
+	/**
+	 * F4.13 COMBINE as a table: the icons in the first row, above the items in the second
+	 *
+	 * @param non-empty-list<StepResult> $results
+	 * @param ?string                    $after   Text after the last result
+	 */
+	private function combineTable(Way $way, array $results, ?string $after): Content {
+		/** @var list<array{InlineContent,?int}> $cells */
+		$cells = [];
+		$source = $this->collectingIcons(static fn (self $r): InlineContent => $r->use($way, Side::Source));
+		if (!isset($way->target)) {
+			$cells[] = [B::text('Use (right-click) ', $source[0]), $source[1]];
+		} else {
+			$cells[] = $source;
+			$cells[] = [B::strong('+'), null];
+			$cells[] = $this->collectingIcons(static fn (self $r): InlineContent => $r->use($way, Side::Target));
+		}
+		$cells[] = [B::strong('='), null];
+		foreach ($results as $i => $result) {
+			if ($i > 0) {
+				$cells[] = [B::strong('+'), null];
+			}
+			$cells[] = $this->collectingIcons(static fn (self $r): InlineContent => $r->result($way, $result));
+		}
+		if (isset($after)) {
+			$last = array_pop($cells);
+			$cells[] = [B::text($last[0], $after), $last[1]];
+		}
+		$icons = B::tr();
+		$items = B::tr();
+		foreach ($cells as [$content, $icon]) {
+			$icons->add(B::td(isset($icon) ? B::icon($icon) : null));
+			$items->add(B::td($content));
+		}
+		return B::table()->add($icons, $items);
+	}
+
+	/**
+	 * Render something with the icons of its items collected instead of shown (F4.13)
+	 *
+	 * @param Closure(self):InlineContent $render
+	 *
+	 * @return array{InlineContent,?int} What was rendered, and the icon of its first item
+	 */
+	private function collectingIcons(Closure $render): array {
+		$r = clone $this;
+
+		/** @var ArrayObject<int,int> */
+		$icons = new ArrayObject();
+		$r->icons = $icons;
+		$content = $render($r);
+		return [$content, $icons[0] ?? null];
+	}
+
+	/**
 	 * F5 ALTERNATIVES: what each way needs on top of the required items, joined with OR
 	 *
 	 * @param list<list<NeededItem>> $ways
@@ -397,10 +532,20 @@ final class RecipeRenderer {
 		$sources = $this->sources($ref);
 		return B::text(
 			"{$needed->amount}× ",
-			$item,
-			$needed->consumed ? null : ' (not used up)',
+			$this->display->consumedMark->marks($needed->consumed) ? $this->mark($item, $needed->consumed) : $item,
 			isset($sources) ? B::text(' - ', $sources) : null,
 		);
+	}
+
+	/** F6.7 F6.8: an ingredient with the mark of the style for used up or not */
+	private function mark(InlineContent $item, bool $consumed): InlineContent {
+		$symbol = $consumed ? B::red('✗') : B::green('✓');
+		return match ($this->display->style($consumed)) {
+			MarkStyle::SuffixText => B::text($item, $consumed ? ' (used up)' : ' (not used up)'),
+			MarkStyle::Parentheses => B::text('(', $item, ')'),
+			MarkStyle::PrefixSymbol => B::text($symbol, ' ', $item),
+			MarkStyle::SuffixSymbol => B::text($item, ' ', $symbol),
+		};
 	}
 
 	/** F7 WORLD-ITEM: the object or NPC, then its notes */
@@ -434,6 +579,15 @@ final class RecipeRenderer {
 		}
 		if (!count($way->skills)) {
 			return [B::text('Skills: none'), null];
+		}
+		if ($this->display->skills === SkillsDisplay::OneLine) {
+			// F9.6: abbreviations on one line, without the notes of the rules
+			$skills = [];
+			foreach ($way->skills as $req) {
+				$value = $this->skillValue($req, $way);
+				$skills[] = B::text($req->skill->abbreviation(), ' ', is_string($value) ? B::strong($value) : $value);
+			}
+			return [B::text((count($skills) === 1) ? 'Skill: ' : 'Skills: ', B::join($skills, ' | ')), null];
 		}
 		if (count($way->skills) === 1) {
 			$req = $way->skills[0];
@@ -542,7 +696,7 @@ final class RecipeRenderer {
 		$parts = [$this->link($ref, $low, $this->lookup->groupName($entry->lowid) ?? $entry->name), $range];
 		foreach (ItemFamily::linkQls($rows, $low, $high) as $ql) {
 			$parts[] = ' [';
-			$parts[] = $this->link($ref, $ql, (string)$ql);
+			$parts[] = $this->link($ref, $ql, (string)$ql, plain: true);
 			$parts[] = ']';
 		}
 		return B::text(...$parts);
@@ -742,6 +896,17 @@ final class RecipeRenderer {
 		return ($low <= $high) ? [$low, $high] : null;
 	}
 
+	/** F1.3: the limits of a side for its LIMIT-LINE, null if it has none */
+	private function limitLineText(Way $way, Side $side): ?string {
+		$limits = $this->limits($way, $side);
+		return match (true) {
+			!isset($limits) => null,
+			$limits->relative => $limits->text,
+			$this->limitsFromLooseSide($way, $side) => $this->ruleLimits($way, $side),
+			default => null,
+		};
+	}
+
 	/** F1.3: whether a limit of the side is computed from a QL that is only the lowest that is enough, or from a QL range */
 	private function limitsFromLooseSide(Way $way, Side $side): bool {
 		$use = $way->use($side);
@@ -836,13 +1001,38 @@ final class RecipeRenderer {
 		);
 	}
 
-	/** F21 Item link: the item in a QL, linked with the id-pair of its family that QL falls in */
-	private function link(ItemRef $ref, int $ql, ?string $label=null): InlineContent {
+	/**
+	 * F21 Item link: the item in a QL, linked with the id-pair of its family that QL
+	 * falls in, with its icon as the display says (F21.4-F21.8)
+	 *
+	 * @param bool $plain Never with an icon: the links to single QLs of a family (F21.5)
+	 */
+	private function link(ItemRef $ref, int $ql, ?string $label=null, bool $plain=false): InlineContent {
 		$entry = $this->lookup->item($ref->lowId, $ref->highId);
 		if ($entry === null) {
 			return self::notInGame($ref);
 		}
-		return ItemFamily::at($this->rows($ref, $entry), $ql)->itemLink($ql, $label);
+		$row = ItemFamily::at($this->rows($ref, $entry), $ql);
+		$icon = $row->icon;
+		if ($plain || $icon <= 0 || $this->items === ItemDisplay::TextOnly) {
+			return $row->itemLink($ql, $label);
+		}
+		$name = $label ?? $row->getNameAtQL($ql);
+		if ($this->items === ItemDisplay::IconAbove) {
+			if (isset($this->icons)) {
+				$this->icons->append($icon);
+				return $row->itemLink($ql, $label);
+			}
+			return B::text(B::icon($icon), B::br(), $row->itemLink($ql, $label));
+		}
+		return B::item(
+			$row->lowid,
+			$row->highid,
+			$ql,
+			$name,
+			icon: $icon,
+			show: ($this->items === ItemDisplay::IconOnly) ? ItemShow::Icon : ItemShow::Both,
+		);
 	}
 
 	/** F21.3 */

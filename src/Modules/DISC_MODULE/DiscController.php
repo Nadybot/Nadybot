@@ -106,7 +106,7 @@ class DiscController extends ModuleInstance {
 			));
 			return;
 		}
-		$window = $this->discRecipeController->window($disc);
+		$window = $this->discRecipeController->window($disc, $context->char->name);
 		$format = '{disc} will turn into {crystal} ({profs}, {nanoline}, <strong>{location}</strong>)'
 			. (isset($window) ? ' [{recipe}]' : '.');
 		$args = [

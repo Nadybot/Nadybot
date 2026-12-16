@@ -31,7 +31,7 @@ final class FakeRecipeLookup implements RecipeLookup {
 	public function __construct() {
 		/**
 		 * @var array{
-		 *   items: list<array{lowId:int,highId:int,lowQl:int,highQl:int,name:string,nodrop?:bool}>,
+		 *   items: list<array{lowId:int,highId:int,lowQl:int,highQl:int,name:string,nodrop?:bool,icon?:int}>,
 		 *   families: list<array{name:?string,items:list<int>}>,
 		 *   makers: array<string,list<int>>
 		 * }
@@ -45,7 +45,7 @@ final class FakeRecipeLookup implements RecipeLookup {
 				lowql: $row['lowQl'],
 				highql: $row['highQl'],
 				name: $row['name'],
-				icon: 0,
+				icon: $row['icon'] ?? 0,
 				slot: 0,
 				flags: ($row['nodrop'] ?? false) ? ItemFlag::NO_DROP->value : 0,
 				in_game: true,

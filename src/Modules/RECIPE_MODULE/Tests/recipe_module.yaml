@@ -418,6 +418,45 @@ groups:
           - Part of
           - Infantry Crepuscule Armor
 
+
+  - name: Recipe display
+    tests:
+      - command: recipe 779
+        name: Every recipe window points to !recipecfg
+        expect: <footer>Use <cmd>recipecfg</cmd> to tailor the display of recipes to your needs\.</footer>
+      - command: recipecfg
+        name: Without arguments, show the preferences with the bot's defaults
+        expect:
+          - title="Recipe display"
+          - <section title="recipe-layout">
+          - <strong>\[horizontal\]</strong> \[<cmd label="vertical">recipecfg recipe-layout vertical</cmd>\] \(bot default\)
+          - <section title="recipe-not-consumed-style">
+          - \[<cmd label="Reset to bot default">recipecfg reset</cmd>\]
+      - command: recipecfg recipe-colour red
+        name: An unknown preference is refused
+        expect: There is no recipe display preference <kbd>recipe-colour</kbd>\.
+      - command: recipecfg recipe-layout diagonal
+        name: An invalid value is refused with the valid ones
+        expect: Valid values for <strong>recipe-layout</strong> are <strong>horizontal</strong> and <strong>vertical</strong>\.
+      - command: recipecfg recipe-consumed-mark both
+        name: Marking both kinds in the same style is refused
+        expect: Marking both kinds needs two different styles\.
+      - command: recipecfg recipe-layout vertical
+        name: A valid value is stored
+        expect: Your recipe display now uses <strong>vertical</strong> for <strong>recipe-layout</strong>\.
+      - command: recipecfg
+        name: The stored value is marked as the player's choice
+        expect: \[<cmd label="horizontal">recipecfg recipe-layout horizontal</cmd>\] <strong>\[vertical\]</strong> \(your choice\)
+      - command: recipe 779
+        name: The recipe follows the preference of the player
+        expect: \n\s*<strong>=</strong>\n
+        unexpected: <strong> = </strong>
+      - command: recipecfg reset
+        name: Reset deletes the player's preferences
+        expect: Your recipe display uses the bot's defaults again\.
+      - command: recipe 779
+        name: After the reset, the recipe has the bot's defaults again
+        expect: <strong> = </strong>
   - name: Arulsaba command
     tests:
       - command: arulsaba

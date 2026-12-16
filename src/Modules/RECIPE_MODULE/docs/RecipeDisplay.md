@@ -283,12 +283,12 @@ Use (right-click) <item …/><strong> = </strong><item …/>
   MUST be a `<table>` without border instead, with two rows: in the second row one cell
   per use, per result and per `<strong>+</strong>` or `<strong>=</strong>` between them,
   in the order of F4.1 to F4.3; in the first row, above the cell of each item, a cell with
-  its icon `<img src="rdb:{icon}"/>`, and an empty cell above every other cell. The items
+  its icon `<icon id="{icon}"/>`, and an empty cell above every other cell. The items
   in the second row MUST be linked without icon (F21.1).
 
 ```xml
 <table>
-	<tr><td><img src="rdb:11713"/></td><td/><td><img src="rdb:41157"/></td><td/><td><img src="rdb:22906"/></td></tr>
+	<tr><td><icon id="11713"/></td><td/><td><icon id="41157"/></td><td/><td><icon id="22906"/></td></tr>
 	<tr><td><item …>Robot Junk</item> @ QL 107+</td><td><strong>+</strong></td><td><item …>Screwdriver</item> @ QL 10</td><td><strong>=</strong></td><td><item …>Nano Sensor</item> @ QL 200</td></tr>
 </table>
 ```
@@ -649,8 +649,9 @@ obtained from Guarding the Source quest or The Last Stand quest
 - **F21.6** With the display `icon-left`, the `<item>` MUST have `icon="{icon}"`.
 - **F21.7** With the display `icon-only`, the `<item>` MUST have `icon="{icon}"` and
   `show="icon"`; its text stays the name, for targets without images.
-- **F21.8** With the display `icon-above`, the link MUST follow `<img src="rdb:{icon}"/>`
-  and a `<br/>`, unless F4.13 puts the icon into a table.
+- **F21.8** With the display `icon-above`, the link MUST follow `<icon id="{icon}"/>`
+  and a `<br/>`, unless F4.13 puts the icon into a table. An icon above an item is never a
+  link: the item below it is.
 - **F21.9** Whatever F21.6 to F21.8 add, the text after the link (its QL, its mark)
   MUST stay where it is.
 
@@ -659,7 +660,7 @@ obtained from Guarding the Source quest or The Last Stand quest
 Item 100001 <error>(Item not in game!)</error>
 <item id="150922" ql="10" icon="41157">Screwdriver</item> @ QL 10
 <item id="150922" ql="10" icon="41157" show="icon">Screwdriver</item> @ QL 10
-<img src="rdb:41157"/><br/><item id="150922" ql="10">Screwdriver</item> @ QL 10
+<icon id="41157"/><br/><item id="150922" ql="10">Screwdriver</item> @ QL 10
 ```
 
 #### F22 – LOCATION
@@ -827,6 +828,7 @@ as if they were the ways of a recipe; this section only adds what `!recipe` does
 - **G3.10** The section of a metal MUST be a `<section title="{metal}">` holding an
   `<ol>` with one `<li>` per way wire, ring and set, in this order, each in the format
   WAY (F1).
+- **G3.11** The window MUST end with the footer of W6.
 
 Without a given QL:
 

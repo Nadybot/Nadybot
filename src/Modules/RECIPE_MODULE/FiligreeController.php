@@ -41,6 +41,9 @@ class FiligreeController extends ModuleInstance {
 	#[NCA\Inject]
 	private Markup $markup;
 
+	#[NCA\Inject]
+	private RecipeConfigController $recipeConfigController;
+
 	/** List the gems a Filigree Ring can be set with */
 	#[NCA\HandlesCommand('filigree')]
 	public function filigreeListCommand(CmdContext $context): void {
@@ -101,7 +104,7 @@ class FiligreeController extends ModuleInstance {
 			$context->reply(B::window('Filigree Rings - choose the gem')->add($list)->asDocument());
 			return;
 		}
-		$context->reply($this->recipe($matches[0], $ql)->asDocument());
+		$context->reply($this->recipe($matches[0], $ql, $context->char->name)->asDocument());
 	}
 
 	/**
@@ -173,7 +176,7 @@ class FiligreeController extends ModuleInstance {
 	}
 
 	/** G3: the window of a gem, with a given QL or without one */
-	private function recipe(string $gem, ?int $ql): WindowBuilder {
+	private function recipe(string $gem, ?int $ql, string $character): WindowBuilder {
 		$stone = $this->ref($this->rows($gem));
 		$cut = $this->ref($this->rows("Perfectly Cut {$gem}"));
 
@@ -202,6 +205,7 @@ class FiligreeController extends ModuleInstance {
 			lookup: new DbRecipeLookup($this->db, $this->itemsController),
 			parseNotes: $this->markup->parse(...),
 			parseInline: $this->markup->inlineAoXml(...),
+			display: $this->recipeConfigController->display($character),
 		);
 
 		/** @var array<string,list<list<Content>>> the blocks of the steps of each recipe, by metal */
@@ -234,7 +238,7 @@ class FiligreeController extends ModuleInstance {
 			' for Platinum.',
 		));
 		if (!count($steps)) {
-			return $window;
+			return $window->add(RecipeRenderer::footer());
 		}
 		$cutSection = B::section('Cut the gem');
 		foreach ($byGemQl as $metals) {
@@ -248,7 +252,7 @@ class FiligreeController extends ModuleInstance {
 			}
 			$window->add(B::pagebreak(), B::section($metal)->add($list));
 		}
-		return $window;
+		return $window->add(RecipeRenderer::footer());
 	}
 
 	/**
