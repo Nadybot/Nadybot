@@ -24,6 +24,8 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	Modules\BAN\BanController,
 	Modules\LIMITS\LimitsController,
+	Modules\PREFERENCES\PreferenceDefinition,
+	Modules\PREFERENCES\Preferences,
 	Routing\Character,
 	Routing\RoutableMessage,
 	Routing\Source,
@@ -194,6 +196,9 @@ class Nadybot {
 
 	#[NCA\Inject]
 	private SettingManager $settingManager;
+
+	#[NCA\Inject]
+	private Preferences $preferences;
 
 	#[NCA\Inject]
 	private BanController $banController;
@@ -1677,6 +1682,7 @@ class Nadybot {
 
 		[$commands, $subcommands] = $this->parseInstanceCommands($moduleName, $obj);
 		$this->parseInstanceSettings($moduleName, $obj);
+		$this->parseInstancePreferences($obj);
 
 		foreach ($reflection->getMethods() as $method) {
 			if (count($method->getAttributes(NCA\Setup::class))) {
@@ -2223,6 +2229,47 @@ class Nadybot {
 					$this->updateTypedProperty($obj, $property, $e->newValue->value);
 				}
 			);
+		}
+	}
+
+	/**
+	 * Register the preferences that a given instance defines
+	 *
+	 * On the class, a preference has no default. On a property, the property
+	 * must be a setting, and the setting is the preference's default.
+	 *
+	 * @throws Exception if a preference is on a property that is no setting
+	 */
+	private function parseInstancePreferences(object $obj): void {
+		$reflection = new ReflectionClass($obj);
+		foreach ($reflection->getAttributes(NCA\Preference::class) as $attr) {
+			$preference = $attr->newInstance();
+			$this->preferences->register(new PreferenceDefinition(
+				name: $preference->name,
+				perCharacter: $preference->perCharacter,
+			));
+		}
+		foreach ($reflection->getProperties() as $property) {
+			$attrs = $property->getAttributes(NCA\Preference::class);
+			if (!count($attrs)) {
+				continue;
+			}
+			$settings = $property->getAttributes(NCA\DefineSetting::class, ReflectionAttribute::IS_INSTANCEOF);
+			if (!count($settings)) {
+				throw new Exception(
+					'The preference on ' . $property->getDeclaringClass()->getName().
+					'::$' . $property->getName() . ' needs a setting as its default.'
+				);
+			}
+			$setting = $settings[0]->newInstance();
+			foreach ($attrs as $attr) {
+				$preference = $attr->newInstance();
+				$this->preferences->register(new PreferenceDefinition(
+					name: $preference->name,
+					perCharacter: $preference->perCharacter,
+					setting: $setting->name ?? Text::toSnakeCase($property->getName()),
+				));
+			}
 		}
 	}
 

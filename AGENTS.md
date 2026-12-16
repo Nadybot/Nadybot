@@ -58,6 +58,8 @@ load it (`@module-tests`) before running any bot tests.
 
 ## Conventions
 - Code, comments, docs and commit messages in English.
+- A module's `README.txt` is what players see with `!config <MODULE>`: write it for
+  players, never put developer notes there. Those go into docblocks or docs.
 - No commits, all commits are done by a real person
 - If you write a method that can be tested with unit tests: write unit tests
 - If you modify a method that can be tested with unit tests, but doesn't have any: write unit tests

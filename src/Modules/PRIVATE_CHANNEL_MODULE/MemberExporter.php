@@ -123,8 +123,8 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 		foreach ($result as &$datum) {
 			assert(isset($datum->character->name), 'Every member of the bot must have a name');
 			$datum->rank = $this->accessManager->getSingleAccessLevel($datum->character->name)->value;
-			$logonMessage = $this->preferences->get($datum->character->name, 'logon_msg');
-			$logoffMessage = $this->preferences->get($datum->character->name, 'logoff_msg');
+			$logonMessage = $this->preferences->get($datum->character->name, 'logon-msg');
+			$logoffMessage = $this->preferences->get($datum->character->name, 'logoff-msg');
 			$massMessages = $this->preferences->get($datum->character->name, MassMsgController::PREF_MSGS);
 			$massInvites = $this->preferences->get($datum->character->name, MassMsgController::PREF_INVITES);
 			if (isset($logonMessage) && strlen($logonMessage)) {
@@ -198,10 +198,10 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 					));
 				}
 				if (isset($member->logonMessage)) {
-					$this->preferences->save($name, 'logon_msg', $member->logonMessage);
+					$this->preferences->save($name, 'logon-msg', $member->logonMessage);
 				}
 				if (isset($member->logoffMessage)) {
-					$this->preferences->save($name, 'logoff_msg', $member->logoffMessage);
+					$this->preferences->save($name, 'logoff-msg', $member->logoffMessage);
 				}
 				if (isset($member->receiveMassInvites)) {
 					$this->preferences->save($name, MassMsgController::PREF_INVITES, $member->receiveMassInvites ? 'on' : 'off');

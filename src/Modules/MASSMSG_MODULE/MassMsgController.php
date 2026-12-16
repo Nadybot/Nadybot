@@ -29,6 +29,8 @@ use Safe\DateTimeImmutable;
  */
 #[
 	NCA\Instance,
+	NCA\Preference(name: MassMsgController::PREF_MSGS, perCharacter: true),
+	NCA\Preference(name: MassMsgController::PREF_INVITES, perCharacter: true),
 	NCA\HasMigrations,
 	NCA\HasTests,
 	NCA\DefineCommand(

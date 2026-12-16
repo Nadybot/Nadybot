@@ -57,6 +57,8 @@ use Throwable;
  */
 #[
 	NCA\Instance,
+	NCA\Preference(name: 'logon-msg', perCharacter: true),
+	NCA\Preference(name: 'logoff-msg', perCharacter: true),
 	NCA\HasTests,
 	NCA\HasMigrations('Migrations/Base'),
 	NCA\DefineCommand(
@@ -205,7 +207,7 @@ class GuildController extends ModuleInstance {
 	/** See your current logon message */
 	#[NCA\HandlesCommand('logon')]
 	public function logonMessageShowCommand(CmdContext $context): void {
-		$logonMessage = $this->preferences->get($context->char->name, 'logon_msg');
+		$logonMessage = $this->preferences->get($context->char->name, 'logon-msg');
 
 		$message = $this->userMessage($logonMessage);
 		if ($message === null) {
@@ -219,10 +221,10 @@ class GuildController extends ModuleInstance {
 	#[NCA\HandlesCommand('logon')]
 	public function logonMessageSetCommand(CmdContext $context, string $logonMessage): void {
 		if ($logonMessage === 'clear') {
-			$this->preferences->save($context->char->name, 'logon_msg', '');
+			$this->preferences->save($context->char->name, 'logon-msg', '');
 			$msg = B::success('Your logon message has been cleared.');
 		} elseif (strlen($logonMessage) <= $this->maxLogonMsgSize) {
-			$this->preferences->save($context->char->name, 'logon_msg', $logonMessage);
+			$this->preferences->save($context->char->name, 'logon-msg', $logonMessage);
 			$msg = B::success('Your logon message has been set.');
 		} else {
 			$msg = B::formatError(
@@ -236,7 +238,7 @@ class GuildController extends ModuleInstance {
 	/** See your current logon message */
 	#[NCA\HandlesCommand('logoff')]
 	public function logoffMessageShowCommand(CmdContext $context): void {
-		$logoffMessage = $this->preferences->get($context->char->name, 'logoff_msg');
+		$logoffMessage = $this->preferences->get($context->char->name, 'logoff-msg');
 
 		$message = $this->userMessage($logoffMessage);
 		if ($message === null) {
@@ -250,10 +252,10 @@ class GuildController extends ModuleInstance {
 	#[NCA\HandlesCommand('logoff')]
 	public function logoffMessageSetCommand(CmdContext $context, string $logoffMessage): void {
 		if ($logoffMessage === 'clear') {
-			$this->preferences->save($context->char->name, 'logoff_msg', '');
+			$this->preferences->save($context->char->name, 'logoff-msg', '');
 			$msg = B::success('Your logoff message has been cleared.');
 		} elseif (strlen($logoffMessage) <= $this->maxLogoffMsgSize) {
-			$this->preferences->save($context->char->name, 'logoff_msg', $logoffMessage);
+			$this->preferences->save($context->char->name, 'logoff-msg', $logoffMessage);
 			$msg = B::success('Your logoff message has been set.');
 		} else {
 			$msg = B::formatError(
@@ -791,8 +793,8 @@ class GuildController extends ModuleInstance {
 		$tokens['c-main'] = null;
 		$tokens['alt-of'] = null;
 		$tokens['alt-list'] = null;
-		$tokens['logon-msg'] = $this->userMessage($this->preferences->get($player, 'logon_msg'));
-		$tokens['logoff-msg'] = $this->userMessage($this->preferences->get($player, 'logoff_msg'));
+		$tokens['logon-msg'] = $this->userMessage($this->preferences->get($player, 'logon-msg'));
+		$tokens['logoff-msg'] = $this->userMessage($this->preferences->get($player, 'logoff-msg'));
 		$tokens = array_merge($tokens, $this->getRankTokens($player));
 
 		if ($altInfo->main !== $player) {

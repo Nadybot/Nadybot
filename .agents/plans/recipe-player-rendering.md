@@ -1,6 +1,6 @@
 # Recipe display per player
 
-Status: planning
+Status: in progress (step 1)
 
 ## Goal
 
@@ -32,9 +32,10 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 - **2026-12-16** Names: settings in snake_case (`recipe_layout`), preferences in
   kebab-case (`recipe-layout`).
 - **2026-12-16** The existing snake_case keys are renamed to kebab-case with a migration,
-  for consistency: `reminder_format`, `logon_msg`, `logoff_msg`, `help_legend`, and
-  `massmsgs`/`massinvites` (to `mass-msgs`/`mass-invites`, or better names when the step is
-  done).
+  for consistency: `reminder_format`, `logon_msg`, `logoff_msg` and `help_legend`
+  (migration `RenameToKebabCase`). `massmsgs`, `massinvites` and `gauntlet` are already
+  kebab-case and stay. Every existing key is registered now: `reminder-format` per player,
+  all others per character.
 - **2026-12-16** Unregistered keys count as per character and are never moved.
 - **2026-12-16** Per-player preferences (`perCharacter: false`) are read and written for
   the main (`getMainOf()`). `Preferences::get()` gives the player's value, else the
