@@ -57,8 +57,44 @@ class DiscRecipeTest extends TestCase {
 		$this->assertSame(169, DiscRecipe::of(self::template(), 'Test', self::items())->singleResultQl());
 	}
 
-	private static function template(): RecipeDefinition {
-		return (new RecipeParser())->parseRecipe(read(__DIR__ . '/../../../src/Modules/RECIPE_MODULE/recipes/' . DiscRecipe::TEMPLATE . '.json'));
+	#[Test]
+	public function theAlternativeTemplateNeedsOnlyTheDiscThePreparedCrystalAndTheNano(): void {
+		$template = self::template(DiscRecipe::ALTERNATIVE_TEMPLATE);
+		$items = [
+			'disc' => new ItemRef(297_362, 297_362, ql: 5),
+			'prepared-crystal' => new ItemRef(297_358, 297_359, minQl: 1, maxQl: 255),
+			'nano-crystal' => new ItemRef(297_333, 297_333, ql: 1),
+		];
+		$recipe = DiscRecipe::of($template, 'Nano Crystal (Spirit Siphon)', $items, aliases: DiscRecipe::ALTERNATIVE_ALIASES);
+		foreach ($items as $alias => $ref) {
+			$this->assertEquals($ref, $recipe->items[$alias]);
+		}
+		$this->assertArrayNotHasKey('library', $recipe->items);
+		$this->assertArrayNotHasKey('pattern', $recipe->items);
+		$this->assertSame($template->steps, $recipe->steps);
+	}
+
+	#[Test]
+	public function theAlternativeTemplateHasAllItsAliases(): void {
+		$template = self::template(DiscRecipe::ALTERNATIVE_TEMPLATE);
+		foreach (DiscRecipe::ALTERNATIVE_ALIASES as $alias) {
+			$this->assertArrayHasKey($alias, $template->items);
+		}
+	}
+
+	#[Test]
+	public function theAlternativeAliasesAreCheckedToo(): void {
+		$this->expectException(InvalidArgumentException::class);
+		DiscRecipe::of(
+			self::template(DiscRecipe::ALTERNATIVE_TEMPLATE),
+			'Test',
+			['disc' => new ItemRef(297_362, 297_362, ql: 5), 'nano-crystal' => new ItemRef(297_333, 297_333, ql: 1)],
+			aliases: DiscRecipe::ALTERNATIVE_ALIASES,
+		);
+	}
+
+	private static function template(int $id=DiscRecipe::TEMPLATE): RecipeDefinition {
+		return (new RecipeParser())->parseRecipe(read(__DIR__ . '/../../../src/Modules/RECIPE_MODULE/recipes/' . $id . '.json'));
 	}
 
 	/** @return non-empty-array<string,ItemRef> */

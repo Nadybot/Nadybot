@@ -15,9 +15,10 @@ groups:
           - '\(Steady Nerves\)</item> \(.*\) \[<popup window="[^"]+">recipe</popup>\]'
           - '<window [^>]*title="Recipe for Nano Crystal \(Steady Nerves\)"'
       - command: disc cut red tape
-        name: A disc without a recipe has no recipe link
-        expect: Cut Red Tape\)</item> \(.*\)\.
-        unexpected: '>recipe</popup>'
+        name: A disc of the alternative process links its recipe too
+        expect:
+          - 'Cut Red Tape\)</item> \(.*\) \[<popup window="[^"]+">recipe</popup>\]'
+          - '<item [^>]*>Prepared Program Crystal</item>'
       - command: disc errornotfound
         name: Invalid disc name must give error
         expect: cannot be turned into a nano

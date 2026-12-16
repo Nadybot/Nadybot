@@ -288,8 +288,9 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       `!recipe <disc>` answers like `!disc`. QLs (2026-12-16): a lowest QL passes on through
       `sameAs`, results get the QL range of their side without a given QL (`QlRanges`,
       F11.3), values computed from a lowest QL show their rule (F1.3, F17.6, `<dd note>`).
-      Open: 41 discs without known intermediates (40 of them have QL-matching
-      "Shattered Instruction Disc" items at disc ID ±1500, Spirit Siphon none).
+      The 41 discs without Compiled Algorithm are built in the alternative process
+      (2026-12-16, AO-Universe "Nanocrystal Creation"): template recipe 1702, with the
+      Prepared Program Crystal of no school (297358).
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.

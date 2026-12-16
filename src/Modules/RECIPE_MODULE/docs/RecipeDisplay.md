@@ -112,7 +112,7 @@ display described by the rules without a condition; a rule that starts with
   with a `<cmd>` to `recipe {id}` of the meta recipe, labelled with its name.
 - **B1.5** If the recipe is part of no meta recipe, there MUST NOT be a `Part of` field.
 - **B1.6** A recipe that a command builds from a template recipe (`!discrecipe`, from
-  recipe 45) has no ID of its own: its window MUST NOT have a Header.
+  recipe 45, or recipe 1702 for a disc of the alternative process) has no ID of its own: its window MUST NOT have a Header.
 
 ```xml
 <dl>

@@ -319,9 +319,26 @@ groups:
       - command: recipe instruction disc
         name: Only words of a disc name still search the recipes
         unexpected: will turn into
-      - command: discrecipe Cut Red Tape
-        name: A disc without a Compiled Algorithm has no recipe
-        expect: There is no known way to build
+      - command: discrecipe Nano Repulsor
+        name: A disc without a Compiled Algorithm is built in the alternative process of recipe 1702
+        expect:
+          - Recipe for Nano Crystal \(Nano Repulsor\)
+          - '<item [^>]*>Prepared Program Crystal</item>'
+          - <dt>Computer Literacy</dt><dd>396</dd>
+        unexpected:
+          - Symbol Library
+          - Crystal Reflection Pattern
+          - There is no known way to build
+      - command: discrecipe Spirit Siphon
+        name: In the alternative process the nano keeps its own QL
+        expect:
+          - Recipe for Nano Crystal \(Spirit Siphon\)
+          - Instruction Disc \(Spirit Siphon\)</item>
+      - command: recipe 1702
+        name: The alternative process is a recipe of its own
+        expect:
+          - Building Nanoprograms, alternative process
+          - Use <syntax>discrecipe &lt;disc&gt;</syntax>
       - command: discrecipe freedom
         name: Several discs matching present a choice of discrecipe commands
         expect: '>discrecipe Instruction Disc'

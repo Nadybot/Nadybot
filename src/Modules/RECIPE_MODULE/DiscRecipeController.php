@@ -98,33 +98,44 @@ class DiscRecipeController extends ModuleInstance {
 
 	/** The recipe of a disc, or why there is none */
 	private function recipe(Disc $disc): RecipeDefinition|Content {
-		if (!isset($disc->school, $disc->compiled_id, $disc->programmed_id)) {
-			return B::format('There is no known way to build {disc}.', disc: $disc->itemLink());
-		}
-		$template = $this->recipeController->definition(DiscRecipe::TEMPLATE);
+		$alternative = !isset($disc->compiled_id, $disc->programmed_id);
+		$id = $alternative ? DiscRecipe::ALTERNATIVE_TEMPLATE : DiscRecipe::TEMPLATE;
+		$template = $this->recipeController->definition($id);
 		if (!($template instanceof RecipeDefinition)) {
-			return B::formatError('The template recipe <strong>{id}</strong> cannot be read.', id: DiscRecipe::TEMPLATE);
+			return B::formatError('The template recipe <strong>{id}</strong> cannot be read.', id: $id);
 		}
-		$library = $this->family("Symbol Library - {$disc->school}");
-		$pattern = $this->family("Crystal Reflection Pattern - {$disc->school}");
-		$prepared = $this->family("Prepared Program Crystal - {$disc->school}");
-		if (!isset($library, $pattern, $prepared)) {
-			return B::formatError('There are no items for the nano school <strong>{school}</strong>.', school: $disc->school);
+		$items = [
+			'disc' => new ItemRef($disc->disc_id, $disc->disc_id, ql: $disc->disc_ql),
+			'nano-crystal' => new ItemRef($disc->crystal_id, $disc->crystal_id, ql: $disc->crystal_ql),
+		];
+		if (!isset($disc->compiled_id, $disc->programmed_id)) {
+			$prepared = $this->family('Prepared Program Crystal');
+			if (!isset($prepared)) {
+				return B::formatError('There is no <strong>Prepared Program Crystal</strong> in the item database.');
+			}
+			$items['prepared-crystal'] = $prepared;
+		} else {
+			$library = isset($disc->school) ? $this->family("Symbol Library - {$disc->school}") : null;
+			$pattern = isset($disc->school) ? $this->family("Crystal Reflection Pattern - {$disc->school}") : null;
+			$prepared = isset($disc->school) ? $this->family("Prepared Program Crystal - {$disc->school}") : null;
+			if (!isset($library, $pattern, $prepared)) {
+				return B::formatError('There are no items for the nano school <strong>{school}</strong>.', school: $disc->school ?? 'none');
+			}
+			$items += [
+				'library' => $library,
+				'algorithm' => $this->single($disc->compiled_id, $disc->disc_ql),
+				'programmed-emitter' => $this->single($disc->programmed_id, $disc->disc_ql),
+				'pattern' => $pattern,
+				'prepared-crystal' => $prepared,
+			];
 		}
 		try {
 			return DiscRecipe::of(
 				template: $template,
 				name: $disc->crystal_name,
-				items: [
-					'disc' => new ItemRef($disc->disc_id, $disc->disc_id, ql: $disc->disc_ql),
-					'library' => $library,
-					'algorithm' => $this->single($disc->compiled_id, $disc->disc_ql),
-					'programmed-emitter' => $this->single($disc->programmed_id, $disc->disc_ql),
-					'pattern' => $pattern,
-					'prepared-crystal' => $prepared,
-					'nano-crystal' => new ItemRef($disc->crystal_id, $disc->crystal_id, ql: $disc->crystal_ql),
-				],
+				items: $items,
 				notes: isset($disc->comment) && $disc->comment !== '' ? htmlspecialchars($disc->comment) : null,
+				aliases: $alternative ? DiscRecipe::ALTERNATIVE_ALIASES : DiscRecipe::ALIASES,
 			);
 		} catch (InvalidArgumentException $e) {
 			return B::formatError('The template recipe does not fit: {error}', error: $e->getMessage());
