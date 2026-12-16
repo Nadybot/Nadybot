@@ -95,6 +95,14 @@ instead.
 - Old markup is preserved, new markup isn't invented: `<highlight>` → `B::strong`, a
   plain string stays plain unless it is a confirmation/refusal.
 
+## Strings in replies
+
+- `reply()` keeps accepting strings next to `Content`. Today a string is imported as BBML;
+  one day strings will be read as AoXML instead (decided 2026-12-16).
+- So a string in converted code must mean the same in both: plain text without BBML tags
+  (`<highlight>`, `<end>`, `<tab>`, …). Anything with markup, or with `<`, `>` or `&` in
+  the text, is built with the builders (`B::text()`, `B::p()`, …), never as a string.
+
 ## Persisted strings (DB)
 
 - Strings users typed (wishlist items, search terms) may be plain text or pasted game

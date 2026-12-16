@@ -31,13 +31,17 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   `#[NCA\Preference(name: 'reminder-format', perCharacter: false)] class NotesController …`
 - **2026-12-16** Names: settings in snake_case (`recipe_layout`), preferences in
   kebab-case (`recipe-layout`).
+- **2026-12-16** The existing snake_case keys are renamed to kebab-case with a migration,
+  for consistency: `reminder_format`, `logon_msg`, `logoff_msg`, `help_legend`, and
+  `massmsgs`/`massinvites` (to `mass-msgs`/`mass-invites`, or better names when the step is
+  done).
 - **2026-12-16** Unregistered keys count as per character and are never moved.
 - **2026-12-16** Per-player preferences (`perCharacter: false`) are read and written for
   the main (`getMainOf()`). `Preferences::get()` gives the player's value, else the
   setting's value, else `null`. No in-memory cache: they are read on every call.
 - **2026-12-16** When an alt is added or the main changes (`!altsetmain`), every
   per-player entry of the alt moves to the main if the main has none for that key; the
-  alt's entry is then deleted. NOTES (`reminder_format`) moves to this mechanism and loses
+  alt's entry is then deleted. NOTES (`reminder-format`) moves to this mechanism and loses
   its own event handler.
 - **2026-12-16** Changing `perCharacter` of an existing key later needs a one-off migration.
 
@@ -143,13 +147,12 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ## Open questions
 
-- Rename the existing snake_case preference keys (`reminder_format`, `logon_msg`, …) to
-  kebab-case with a migration, or only use kebab-case for new keys?
+- None at the moment.
 
 ## Steps
 
 - [ ] 1. Core: `NCA\Preference`, moving per-player values to the main, the setting as
-  default; unit tests; NOTES moved over; full module test battery (Core is touched).
+  default; the migration renaming the old keys to kebab-case; unit tests; NOTES moved over; full module test battery (Core is touched).
 - [ ] 2. Specs: `RecipeDisplay.md` gets the layouts, item displays, marks and `!recipecfg`
   (agreed with Mark first).
 - [ ] 3. Request to the aomarkup session (via Herdr).

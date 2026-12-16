@@ -316,6 +316,14 @@ them for modules listed as done above, which are not repeated here._
 
 _Seed entries as: module — reason — what would unblock it._
 
+- Core: routing pipeline (`MessageHub`: character link and tag colour,
+  `Channels/DiscordRouting`, `EventModifier`/`Debug`) — still BBML on purpose, depends on
+  decisions about the sinks not made yet — the sink phases (3–5).
+- Core: old converters (`Text`, `Blob`, `Console`/`SocketCommandReply`, the regexes in
+  `DiscordController`) — not converted, they go away with the sinks — the sink phases (3–5).
+- Core: news tile `example:` texts — not command help, to be done separately — a round of
+  their own.
+
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
