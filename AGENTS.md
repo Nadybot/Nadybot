@@ -49,6 +49,13 @@ The exact workflow (test discovery, `--test-file` selection, command shape, deri
 with the temp database) is in the `module-tests` skill at `.agents/skills/module-tests/` —
 load it (`@module-tests`) before running any bot tests.
 
+## Plans and decisions
+- Plans, design decisions and open questions of ongoing work live in `.agents/plans/`,
+  one file per topic, never in an agent's local memory. How a plan file is laid out is in
+  `.agents/plans/README.md`.
+- Before working on a topic, read its plan; update it whenever a decision is made or a
+  step is done. Finished plans move their lasting content into the specs and are deleted.
+
 ## Conventions
 - Code, comments, docs and commit messages in English.
 - No commits, all commits are done by a real person
