@@ -1,6 +1,6 @@
 # Recipe display per player
 
-Status: in progress (step 1)
+Status: in progress (step 2)
 
 ## Goal
 
@@ -55,6 +55,11 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ### `!recipecfg`
 
+- **2026-12-16** The preferences apply to `!recipe`, `!discrecipe` and `!filigree`, and
+  later to `!arulsaba`; all of their windows link `!recipecfg` in the footer.
+- **2026-12-16** There is no `recipe-overview`: a recipe window has items only in the
+  Steps (`recipe-steps`) and in the Ingredients and You also need (`recipe-ingredients`).
+
 - **2026-12-16** Without arguments: a popup with every `recipe-*` key, each option a
   clickable link, the current value marked, and whether it is the player's value or the
   bot's default. `!recipecfg <key> <value>` sets a value (checked against the setting's
@@ -71,7 +76,6 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   | `recipe-layout` | `horizontal` \| `vertical` | `horizontal` |
   | `recipe-steps` | `text-only` \| `icon-left` \| `icon-above` \| `icon-only` | `text-only` |
   | `recipe-ingredients` | as `recipe-steps` | `text-only` |
-  | `recipe-overview` | as `recipe-steps` | `text-only` |
   | `recipe-limits` | `show` \| `hide` | `show` |
   | `recipe-skills` | `detailed` \| `one-line` | `detailed` |
   | `recipe-consumed-mark` | `not-consumed` \| `consumed` \| `both` | `not-consumed` |
@@ -94,7 +98,9 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   | Notes | last | last |
 
 - **2026-12-16** The sign between ingredients and result is `=`.
-- **2026-12-16** `one-line` separates skills with ` | `.
+- **2026-12-16** `one-line` shows the skills with their abbreviations, separated with
+  ` | `: `Skills: ME 103-150 | EE 80`, `Skill: ME 507` for one skill. In `vertical`
+  the line follows the result after ` - `.
 - **2026-12-16** `recipe-limits: hide` hides the text of the rule; computed QLs stay at
   the item (`@ QL 37+`).
 
@@ -114,6 +120,8 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   display with icons is chosen.
 
 ### Used-up marks
+
+- **2026-12-16** Marks are only shown in the Ingredients, as today.
 
 - **2026-12-16** `recipe-consumed-mark` says which items are marked; the form is chosen per
   kind:
@@ -152,7 +160,7 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 ## Steps
 
-- [ ] 1. Core: `NCA\Preference`, moving per-player values to the main, the setting as
+- [x] 1. Core: `NCA\Preference`, moving per-player values to the main, the setting as
   default; the migration renaming the old keys to kebab-case; unit tests; NOTES moved over; full module test battery (Core is touched).
 - [ ] 2. Specs: `RecipeDisplay.md` gets the layouts, item displays, marks and `!recipecfg`
   (agreed with Mark first).

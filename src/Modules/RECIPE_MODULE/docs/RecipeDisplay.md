@@ -1,7 +1,8 @@
 # Recipe display
 
 How the bot shows a recipe: the rules `!recipe` follows when it renders recipes, and
-`!filigree` for the Filigree Rings (section 6). The data
+`!filigree` for the Filigree Rings (section 6). Every player can tailor parts of the
+display with `!recipecfg` (section 7). The data
 the rules work on is described in [RecipeFormat.md](RecipeFormat.md).
 
 The document goes from the coarse to the fine: the window, then the blocks in it, then
@@ -36,6 +37,29 @@ the formats the content of the blocks is written in.
 | family | The id-pairs that are the same item in different QL ranges, see `ItemFamily`; a family is a group of `item_groups` and may have a name in `item_group_names` |
 | top QL | The highest QL an item exists in, over its whole family |
 
+## Preferences
+
+The display depends on these preferences (see `Preferences`). Their defaults give the
+display described by the rules without a condition; a rule that starts with
+"With `{preference}` `{value}`" only applies then.
+
+| Preference | Values | Default | Applies to |
+|---|---|---|---|
+| `recipe-layout` | `horizontal`, `vertical` | `horizontal` | the ways of a step |
+| `recipe-steps` | `text-only`, `icon-left`, `icon-above`, `icon-only` | `text-only` | the items in the Steps |
+| `recipe-ingredients` | as `recipe-steps` | `text-only` | the items in the Ingredients and in You also need |
+| `recipe-limits` | `show`, `hide` | `show` | the rules of relative limits |
+| `recipe-skills` | `detailed`, `one-line` | `detailed` | the skills of a way |
+| `recipe-consumed-mark` | `not-consumed`, `consumed`, `both` | `not-consumed` | which ingredients are marked |
+| `recipe-consumed-style` | `suffix-text`, `parentheses`, `prefix-symbol`, `suffix-symbol` | `suffix-text` | the mark of an ingredient that is used up |
+| `recipe-not-consumed-style` | as `recipe-consumed-style` | `suffix-text` | the mark of an ingredient that is not used up |
+
+- **P1** The display MUST follow the preferences of the character who called the command,
+  in every channel. A preference the player has not set MUST have the value of the
+  setting of the same name in snake_case (`recipe_layout`), the bot's default.
+- **P2** The preferences MUST apply to `!recipe`, `!discrecipe` and the ways of
+  `!filigree`.
+
 ## 1 Window
 
 - **W1** Without a given QL, and if the final results have one single QL, the title of
@@ -54,6 +78,9 @@ the formats the content of the blocks is written in.
   followed by ` only exists in QL {range}.`, with `{range}` `{ql}` for a fixed QL, else
   `{min}-{max}`.
 
+- **W6** The window MUST end with
+  `<footer>Use <cmd>recipecfg</cmd> to tailor the display of recipes to your needs.</footer>`.
+
 ```xml
 <p><item id="116804" ql="179">Nano Crystal (A Maker's Touch)</item> only exists in QL 179.</p>
 ```
@@ -69,6 +96,7 @@ the formats the content of the blocks is written in.
 	<section title="Step 2">…</section>
 	<pagebreak/>
 	<section title="Notes">…</section>
+	<footer>Use <cmd>recipecfg</cmd> to tailor the display of recipes to your needs.</footer>
 </window>
 ```
 
@@ -161,6 +189,12 @@ the formats the content of the blocks is written in.
 - **F1.4** Then MUST follow the skills of the way in the format SKILLS (F9), if F9 gives
   any.
 - **F1.5** If the way has `notes`, they MUST come last, as the AoXML they are.
+- **F1.6** With `recipe-limits` `hide`, a WAY MUST NOT have LIMIT-LINEs (F1.3).
+- **F1.7** With `recipe-layout` `vertical`, a WAY MUST NOT have LIMIT-LINEs either: the
+  limits follow the uses in COMBINE (F4.10).
+- **F1.8** With `recipe-steps` `icon-above` and `recipe-layout` `horizontal`, COMBINE is
+  a table (F4.13): the WAY MUST start with that table, and the paragraph of F1.1 MUST
+  follow it with the other lines, if there are any.
 
 ```xml
 <p>
@@ -220,6 +254,45 @@ Use (right-click) <item …/><strong> = </strong><item …/>
 <item …/><strong> + </strong><item …/><strong> = </strong><item …/> @ QL 200 <green>YESDROP</green>
 ```
 
+- **F4.7** With `recipe-layout` `vertical`, COMBINE MUST have one line per use and per
+  result instead, joined with `<br/>`: the source, a line `<strong>+</strong>`, the
+  target, a line `<strong>=</strong>`, then the results.
+- **F4.8** With `recipe-layout` `vertical`, several results MUST each be on a line of
+  their own, with a line `<strong>+</strong>` between two of them.
+- **F4.9** With `recipe-layout` `vertical`, the line of the source of a way without a
+  target MUST start with `Use (right-click) `, and the line `<strong>=</strong>` MUST
+  follow it.
+- **F4.10** With `recipe-layout` `vertical`, a use whose side would have a LIMIT-LINE
+  (F1.3) MUST be followed on its line by ` <i>(QL {limits})</i>`, with `{limits}` as in
+  F8.1, unless `recipe-limits` is `hide`.
+- **F4.11** With `recipe-layout` `vertical`, NODROP and YESDROP (F4.4, F4.5) MUST follow
+  the line of their result.
+- **F4.12** With `recipe-layout` `vertical` and `recipe-skills` `one-line`, the last
+  line of the results MUST be followed by ` - ` and the skills in the format SKILLS
+  (F9.6).
+
+```xml
+<item …>Robot Junk</item> @ QL 107+ <i>(QL at least 53% of the QL of the target)</i><br/>
+<strong>+</strong><br/>
+<item …>Screwdriver</item> @ QL 10<br/>
+<strong>=</strong><br/>
+<item …>Nano Sensor</item> @ QL 200 - Skills: ME <strong>600</strong> | EE <strong>640</strong>
+```
+
+- **F4.13** With `recipe-steps` `icon-above` and `recipe-layout` `horizontal`, COMBINE
+  MUST be a `<table>` without border instead, with two rows: in the second row one cell
+  per use, per result and per `<strong>+</strong>` or `<strong>=</strong>` between them,
+  in the order of F4.1 to F4.3; in the first row, above the cell of each item, a cell with
+  its icon `<img src="rdb:{icon}"/>`, and an empty cell above every other cell. The items
+  in the second row MUST be linked without icon (F21.1).
+
+```xml
+<table>
+	<tr><td><img src="rdb:11713"/></td><td/><td><img src="rdb:41157"/></td><td/><td><img src="rdb:22906"/></td></tr>
+	<tr><td><item …>Robot Junk</item> @ QL 107+</td><td><strong>+</strong></td><td><item …>Screwdriver</item> @ QL 10</td><td><strong>=</strong></td><td><item …>Nano Sensor</item> @ QL 200</td></tr>
+</table>
+```
+
 #### F5 – ALTERNATIVES
 
 - **F5.1** ALTERNATIVES MUST hold one entry per way of the step that needs items the
@@ -245,7 +318,8 @@ a plain `or` only joins sources (F18).
   included: F16.1, F16.7), and all of
   them read the same, OVERVIEW-ITEM MUST show these limits instead of the QL range of
   the item (F12.2).
-- **F6.4** An item that is not used up MUST then be followed by ` (not used up)`.
+- **F6.4** An item that is marked (F6.7) MUST then carry its mark (F6.8): with the
+  defaults, an item that is not used up is followed by ` (not used up)`.
 - **F6.5** If the item has sources, they MUST then follow after ` - `, in the format
   SOURCES (F18).
 - **F6.6** The INGREDIENT of an object MUST be in the format OBJECT (F19), the one of an
@@ -254,6 +328,29 @@ a plain `or` only joins sources (F18).
 ```xml
 1× <item …>Screwdriver</item> @ QL 10 (not used up) - sold in Basic Tradeskill Store @ QL 1-200, or made with [<cmd label="recipe 12">recipe 12</cmd>]
 1× <item …>Notum Chip</item> @ QL 1-100 - made with [<cmd label="recipe 104">recipe 104</cmd>] or [<cmd label="recipe 119">recipe 119</cmd>]
+```
+
+- **F6.7** An item MUST be marked if `recipe-consumed-mark` is `both`, if it is
+  `not-consumed` and the item is not used up, or if it is `consumed` and the item is used
+  up.
+- **F6.8** The mark of an item that is not used up MUST be the one of
+  `recipe-not-consumed-style`, the one of an item that is used up the one of
+  `recipe-consumed-style`:
+
+| Style | Not used up | Used up |
+|---|---|---|
+| `suffix-text` | ` (not used up)` after the item and its QL | ` (used up)` after the item and its QL |
+| `parentheses` | the item and its QL in `(` and `)` | the same |
+| `prefix-symbol` | `<green>✓</green> ` before the item | `<red>✗</red> ` before the item |
+| `suffix-symbol` | ` <green>✓</green>` after the item and its QL | ` <red>✗</red>` after the item and its QL |
+
+- **F6.9** A mark MUST stand after `{amount}× ` and before the sources (F6.5).
+
+```xml
+1× <item …>Screwdriver</item> @ QL 10 (not used up) - sold in …
+1× (<item …>Screwdriver</item> @ QL 10) - sold in …
+1× <green>✓</green> <item …>Screwdriver</item> @ QL 10 - sold in …
+2× <item …>Robot Junk</item> @ QL 107+ <red>✗</red>
 ```
 
 #### F7 – WORLD-ITEM
@@ -304,6 +401,19 @@ then the line only says `Skills:` and a `<dl>` follows the paragraph.
 	<dt>Weapon Smithing</dt><dd>1530</dd>
 	<dt>Electrical Engineering</dt><dd>4 × the QL of the target</dd>
 </dl></indent>
+```
+
+- **F9.6** With `recipe-skills` `one-line`, the skills of a way that needs at least one
+  MUST be one line and never a `<dl>`: `Skill: ` for one skill, `Skills: ` for several,
+  then each skill as its abbreviation (F17.8), a space and its value (F17), in `<strong>`
+  unless it is `<red>???</red>`, the skills joined with ` | `. The notes of F17.6 and
+  F17.7 MUST NOT be shown. F9.1 to F9.3 stay as they are.
+- **F9.7** With `recipe-skills` `one-line`, the line MUST be a line of the WAY
+  (F1.4), unless F4.12 puts it after the last result.
+
+```xml
+<p>…<br/>Skills: ME <strong>103-150</strong> | EE <strong>80</strong></p>
+<p>…<br/>Skill: ME <strong>507</strong></p>
 ```
 
 ### Inline formats
@@ -452,6 +562,7 @@ emphasises the value there.
 - **F17.7** Without a given QL, a value relative to the QL of a side with such a QL
   range MUST be `{low}-{high}`, computed for the lowest and the highest QL of the range,
   with the rule as its note (F17.6).
+- **F17.8** The abbreviation of a skill MUST be `Skill::abbreviation()`, as plain text.
 
 ```xml
 <item …>Nano Pylon</item> @ QL 37+<strong> + </strong><item …>Rifle Weapons Construction Kit</item> @ QL 41-60<strong> = </strong>…<br/>
@@ -530,9 +641,25 @@ obtained from Guarding the Source quest or The Last Stand quest
 - **F21.3** An item whose id-pair is not in the item database MUST instead be
   `Item {lowId} <error>(Item not in game!)</error>`, without a link, in every format.
 
+- **F21.4** The display of an item linked in a QL is the value of `recipe-steps` for an
+  item in a Step, and the one of `recipe-ingredients` for an item in the Ingredients or
+  in You also need. `{icon}` is the icon of the id-pair (`icon` in the item database).
+- **F21.5** An item without an icon, the links to single QLs of a family (F12.6), and
+  every item with the display `text-only`, MUST be linked as F21.1 and F21.2 say.
+- **F21.6** With the display `icon-left`, the `<item>` MUST have `icon="{icon}"`.
+- **F21.7** With the display `icon-only`, the `<item>` MUST have `icon="{icon}"` and
+  `show="icon"`; its text stays the name, for targets without images.
+- **F21.8** With the display `icon-above`, the link MUST follow `<img src="rdb:{icon}"/>`
+  and a `<br/>`, unless F4.13 puts the icon into a table.
+- **F21.9** Whatever F21.6 to F21.8 add, the text after the link (its QL, its mark)
+  MUST stay where it is.
+
 ```xml
 <item id="152027/152028" ql="100">Grey Glyph of Shere</item>
 Item 100001 <error>(Item not in game!)</error>
+<item id="150922" ql="10" icon="41157">Screwdriver</item> @ QL 10
+<item id="150922" ql="10" icon="41157" show="icon">Screwdriver</item> @ QL 10
+<img src="rdb:41157"/><br/><item id="150922" ql="10">Screwdriver</item> @ QL 10
 ```
 
 #### F22 – LOCATION
@@ -761,8 +888,49 @@ With a given QL:
   `Filigree Rings - choose the gem`, holding a `<ul>` with one `<li>` per gem: a `<cmd>`
   to `filigree {gem}`, or `filigree {gem} {ql}` with a given QL, labelled with the gem.
 
+## 7 !recipecfg
+
+`!recipecfg` shows and sets the preferences of the recipe display (see Preferences).
+
+- **C1** `!recipecfg` without arguments MUST reply with a window `Recipe display`.
+- **C2** The window MUST hold one `<section>` per preference, titled with its name, in
+  the order of the table in Preferences.
+- **C3** A section MUST hold one paragraph with one entry per value of the preference,
+  in the order of the table, joined with ` `: `[`, a `<cmd>` to
+  `recipecfg {preference} {value}` labelled with the value, and `]`. The current value
+  MUST instead be `<strong>[{value}]</strong>`, without a link.
+- **C4** The paragraph MUST end with ` (your choice)` if the player has set the
+  preference, else with ` (bot default)`.
+- **C5** After the sections, the window MUST hold the paragraph
+  `[<cmd label="reset all">recipecfg reset</cmd>]`.
+- **C6** `!recipecfg {preference} {value}` with a valid value MUST store it for the
+  player and reply `B::formatSuccess()` with
+  `Your recipe display now uses <strong>{value}</strong> for <strong>{preference}</strong>.`
+- **C7** An unknown preference MUST be refused with `B::formatError()`:
+  `There is no recipe display preference <kbd>{preference}</kbd>.`
+- **C8** An invalid value MUST be refused with `B::formatError()`:
+  `Valid values for <strong>{preference}</strong> are {values}.`, the values in
+  `<strong>`, joined with `, ` and the last with ` and `.
+- **C9** A value that would leave `recipe-consumed-mark` at `both` with the same style for
+  both kinds MUST be refused with `B::formatError()`:
+  `Marking both kinds needs two different styles.`
+- **C10** `!recipecfg reset` MUST delete every preference of the recipe display the player
+  has set and reply `B::formatSuccess()` with
+  `Your recipe display uses the bot's defaults again.`
+
+```xml
+<window title="Recipe display">
+	<section title="recipe-layout">
+		<p><strong>[horizontal]</strong> [<cmd label="vertical">recipecfg recipe-layout vertical</cmd>] (bot default)</p>
+	</section>
+	…
+	<p>[<cmd label="reset all">recipecfg reset</cmd>]</p>
+</window>
+```
+
 ## Open questions
 
-**O8 – User settings** (TODO.md): icons, steps below each other, skills under
-"Ingredients". Part of these rules, or later? Also to try: the NODROP change (F4.4, F4.5)
-as a line of its own after COMBINE, `The result becomes <red>NODROP</red>.`
+**O8 – User settings** (TODO.md): icons and steps below each other are covered by the
+preferences (section 7). Still open: skills under "Ingredients". Also to try: the NODROP
+change (F4.4, F4.5) as a line of its own after COMBINE,
+`The result becomes <red>NODROP</red>.`
