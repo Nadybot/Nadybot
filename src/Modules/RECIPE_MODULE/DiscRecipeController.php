@@ -81,7 +81,7 @@ class DiscRecipeController extends ModuleInstance {
 	/** The window with the recipe of a disc, null if there is none or it cannot be built */
 	public function window(Disc $disc): ?WindowBuilder {
 		$recipe = $this->recipe($disc);
-		return ($recipe instanceof RecipeDefinition) ? $this->renderer()->renderWindow(DiscRecipe::TEMPLATE, $recipe) : null;
+		return ($recipe instanceof RecipeDefinition) ? $this->renderer()->renderWindow(DiscRecipe::TEMPLATE, $recipe, header: false) : null;
 	}
 
 	private function show(CmdContext $context, Disc $disc): void {
@@ -90,7 +90,7 @@ class DiscRecipeController extends ModuleInstance {
 			$context->reply($recipe);
 			return;
 		}
-		$context->reply($this->renderer()->render(DiscRecipe::TEMPLATE, $recipe));
+		$context->reply($this->renderer()->render(DiscRecipe::TEMPLATE, $recipe, header: false));
 	}
 
 	/** The recipe of a disc, or why there is none */

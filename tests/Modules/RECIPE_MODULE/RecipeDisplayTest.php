@@ -13,6 +13,8 @@ use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeRenderer};
 use PHPUnit\Framework\Attributes\{CoversClass, Test, TestDox};
 use PHPUnit\Framework\TestCase;
 
+use function Safe\{preg_match_all, preg_replace};
+
 /**
  * The rules of src/Modules/RECIPE_MODULE/docs/RecipeDisplay.md, one test per rule,
  * named after its ID
@@ -1275,7 +1277,7 @@ class RecipeDisplayTest extends TestCase {
 			default => B::document($content),
 		};
 		$aoxml = (new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])));
-		return trim(preg_replace('#^<popup window="window1">[^<]*</popup>\s*#', '', $aoxml) ?? $aoxml);
+		return trim(preg_replace('#^<popup window="window1">[^<]*</popup>\s*#', '', $aoxml));
 	}
 
 	private static function renderer(bool $check=false): RecipeRenderer {

@@ -2,10 +2,12 @@
 
 namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
+use function Amp\File\read;
 use InvalidArgumentException;
 use Nadybot\Modules\RECIPE_MODULE\Disc\DiscRecipe;
 use Nadybot\Modules\RECIPE_MODULE\Format\{ItemRef, RecipeDefinition, RecipeParser};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
+
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DiscRecipe::class)]
@@ -35,6 +37,7 @@ class DiscRecipeTest extends TestCase {
 	public function aMissingItemOfTheDiscIsAnError(): void {
 		$items = self::items();
 		unset($items['pattern']);
+		assert($items !== []);
 		$this->expectException(InvalidArgumentException::class);
 		DiscRecipe::of(self::template(), 'Test', $items);
 	}
@@ -44,6 +47,7 @@ class DiscRecipeTest extends TestCase {
 		$template = self::template();
 		$items = $template->items;
 		unset($items['library']);
+		assert($items !== []);
 		$this->expectException(InvalidArgumentException::class);
 		DiscRecipe::of(new RecipeDefinition($template->name, $items, $template->steps), 'Test', self::items());
 	}
@@ -54,9 +58,7 @@ class DiscRecipeTest extends TestCase {
 	}
 
 	private static function template(): RecipeDefinition {
-		$json = file_get_contents(__DIR__ . '/../../../src/Modules/RECIPE_MODULE/recipes/' . DiscRecipe::TEMPLATE . '.json');
-		self::assertIsString($json);
-		return (new RecipeParser())->parseRecipe($json);
+		return (new RecipeParser())->parseRecipe(read(__DIR__ . '/../../../src/Modules/RECIPE_MODULE/recipes/' . DiscRecipe::TEMPLATE . '.json'));
 	}
 
 	/** @return non-empty-array<string,ItemRef> */

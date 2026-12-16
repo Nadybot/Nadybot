@@ -108,5 +108,5 @@
 			]
 		}
 	],
-	"notes": "This is an example with the Instruction Disc (A Maker's Touch); every Nanoprogram is built the same way. Which Symbol Library and which Crystal Reflection Pattern you need is in the description of the Instruction Disc, here the Medical ones.<br/>Once you have all the tools (and the reqs...), it's very profitable to build Nanoprograms, especially since the cost of all the parts has been greatly reduced since patch 14.4. Moreover some Nanoprograms are only available by making them from the Instruction Disc..."
+	"notes": "Use <syntax>discrecipe &lt;disc&gt;</syntax> to see how to build the nano of an Instruction Disc."
 }

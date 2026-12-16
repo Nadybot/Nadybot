@@ -83,6 +83,8 @@ the formats the content of the blocks is written in.
 - **B1.4** If the recipe is part of a meta recipe, its third field MUST be `Part of`
   with a `<cmd>` to `recipe {id}` of the meta recipe, labelled with its name.
 - **B1.5** If the recipe is part of no meta recipe, there MUST NOT be a `Part of` field.
+- **B1.6** A recipe that a command builds from a template recipe (`!discrecipe`, from
+  recipe 45) has no ID of its own: its window MUST NOT have a Header.
 
 ```xml
 <dl>

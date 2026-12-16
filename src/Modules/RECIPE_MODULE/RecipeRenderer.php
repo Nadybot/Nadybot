@@ -70,9 +70,10 @@ final class RecipeRenderer {
 	/**
 	 * The window of a recipe, or the answer that the given QL does not exist (W5)
 	 *
-	 * @param ?ResolvedQls $qls The QLs of the items for the given QL of the result, see QlResolver
+	 * @param ?ResolvedQls $qls    The QLs of the items for the given QL of the result, see QlResolver
+	 * @param bool         $header Whether the window has the Header (B1); not for a recipe built from a template (B1.6)
 	 */
-	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null): Content {
+	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null, bool $header=true): Content {
 		$r = $this->for($id, $recipe, $qls);
 		if (isset($qls)) {
 			foreach ($recipe->resultQlItems() as $ref) {
@@ -81,12 +82,16 @@ final class RecipeRenderer {
 				}
 			}
 		}
-		return $r->window($parent)->asDocument();
+		return $r->window($parent, $header)->asDocument();
 	}
 
-	/** The window of a recipe without a given QL (W1-W4), for a message that has its link (S5) */
-	public function renderWindow(int $id, RecipeDefinition $recipe, ?Recipe $parent=null): WindowBuilder {
-		return $this->for($id, $recipe, null)->window($parent);
+	/**
+	 * The window of a recipe without a given QL (W1-W4), for a message that has its link (S5)
+	 *
+	 * @param bool $header Whether the window has the Header (B1); not for a recipe built from a template (B1.6)
+	 */
+	public function renderWindow(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, bool $header=true): WindowBuilder {
+		return $this->for($id, $recipe, null)->window($parent, $header);
 	}
 
 	/**
@@ -167,15 +172,16 @@ final class RecipeRenderer {
 	// ------------------------------------------------------------------
 
 	/** W1-W4 */
-	private function window(?Recipe $parent): WindowBuilder {
+	private function window(?Recipe $parent, bool $header=true): WindowBuilder {
 		$needed = NeededItems::of($this->recipe);
 		$title = (isset($this->given) && $this->recipe->singleResultQl() === null)
 			? "Recipe for {$this->recipe->name} (QL {$this->given->ql})"
 			: "Recipe for {$this->recipe->name}";
-		$window = B::window($title)->add(
-			self::header($this->id, $this->recipe->author, $parent),
-			$this->ingredients($needed),
-		);
+		$window = B::window($title);
+		if ($header) {
+			$window->add(self::header($this->id, $this->recipe->author, $parent));
+		}
+		$window->add($this->ingredients($needed));
 		if (count($needed->world)) {
 			$window->add($this->alsoNeeded($needed->world));
 		}

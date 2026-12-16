@@ -287,7 +287,9 @@ groups:
           - Symbol Library - Medical
           - Crystal Reflection Pattern - Medical
           - Compiled Algorithm \(A Maker's Touch\)
-        unexpected: This is an example
+        unexpected:
+          - 'Use <syntax>discrecipe'
+          - Recipe Id
       - command: discrecipe <a href='itemref://160855/160855/169'>Instruction Disc (Gnat's Wing)</a>
         name: A dragged disc shows the recipe of the nano it turns into
         expect:
@@ -390,6 +392,8 @@ groups:
           - '@ QL 45\+'
           - '@ QL 90\+'
           - <dt>Nano Programming</dt><dd>716</dd>
+          - Use <syntax>discrecipe &lt;disc&gt;</syntax> to see how to build the nano of an Instruction Disc\.
+          - <dt>Recipe Id</dt>
         unexpected:
           - '<dd>[0-9.]+ × the QL of'
           - '<strong>[0-9.]+ × the QL of'
