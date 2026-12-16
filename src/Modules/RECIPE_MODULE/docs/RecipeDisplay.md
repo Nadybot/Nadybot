@@ -902,7 +902,7 @@ With a given QL:
 - **C4** The paragraph MUST end with ` (your choice)` if the player has set the
   preference, else with ` (bot default)`.
 - **C5** After the sections, the window MUST hold the paragraph
-  `[<cmd label="reset all">recipecfg reset</cmd>]`.
+  `[<cmd label="Reset to bot default">recipecfg reset</cmd>]`.
 - **C6** `!recipecfg {preference} {value}` with a valid value MUST store it for the
   player and reply `B::formatSuccess()` with
   `Your recipe display now uses <strong>{value}</strong> for <strong>{preference}</strong>.`
@@ -924,7 +924,7 @@ With a given QL:
 		<p><strong>[horizontal]</strong> [<cmd label="vertical">recipecfg recipe-layout vertical</cmd>] (bot default)</p>
 	</section>
 	…
-	<p>[<cmd label="reset all">recipecfg reset</cmd>]</p>
+	<p>[<cmd label="Reset to bot default">recipecfg reset</cmd>]</p>
 </window>
 ```
 
