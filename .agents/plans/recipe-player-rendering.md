@@ -78,8 +78,7 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   | `recipe-ingredients` | as `recipe-steps` | `text-only` |
   | `recipe-limits` | `show` \| `hide` | `show` |
   | `recipe-skills` | `detailed` \| `one-line` | `detailed` |
-  | `recipe-consumed-mark` | `not-consumed` \| `consumed` \| `both` | `not-consumed` |
-  | `recipe-consumed-style` | `suffix-text` \| `parentheses` \| `prefix-symbol` \| `suffix-symbol` | `suffix-text` |
+  | `recipe-consumed-style` | `none` \| `suffix-text` \| `parentheses` \| `prefix-symbol` \| `suffix-symbol` | `none` |
   | `recipe-not-consumed-style` | as `recipe-consumed-style` | `suffix-text` |
 
   With the defaults, recipes look exactly as today.
@@ -132,6 +131,12 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   | `parentheses` | `(Screwdriver)` | `(Robot Junk)` |
   | `prefix-symbol` | green `✓ Screwdriver` | red `✗ Robot Junk` |
   | `suffix-symbol` | green `Screwdriver ✓` | red `Robot Junk ✗` |
+
+- **2026-12-17** Replaced (after testing in the game): three preferences for one mark are too
+  many. `recipe-consumed-mark` is gone; each style has the value `none` for no mark
+  (`recipe-consumed-style` defaults to `none`), and the refusal of two equal styles (C9)
+  is dropped: equal styles only mix up the two kinds with `parentheses`, the player's
+  own choice.
 
   No graphics (they look bad in the layout). `both` with the same form for both kinds is
   refused by `!recipecfg`, as nobody could tell them apart.

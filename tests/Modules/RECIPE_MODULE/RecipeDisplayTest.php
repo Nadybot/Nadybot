@@ -9,7 +9,7 @@ use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
-use Nadybot\Modules\RECIPE_MODULE\Display\{ConsumedMark, ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout};
+use Nadybot\Modules\RECIPE_MODULE\Display\{ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout};
 use Nadybot\Modules\RECIPE_MODULE\Format\{MetaRecipeDefinition, QlResolver, RecipeParser};
 use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeRenderer};
 use PHPUnit\Framework\Attributes\{CoversClass, Test, TestDox};
@@ -1338,9 +1338,9 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
-	#[TestDox('F6.7 recipe-consumed-mark consumed only marks items that are used up')]
-	public function f6Dot7ConsumedMark(): void {
-		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(consumedMark: ConsumedMark::Consumed));
+	#[TestDox('F6.7 The style none leaves the items of its kind without a mark')]
+	public function f6Dot7NoneStyle(): void {
+		$result = self::render(self::glyphFromChip(), display: new RecipeDisplay(consumedStyle: MarkStyle::SuffixText, notConsumedStyle: MarkStyle::None));
 		$this->assertStringContainsString('1× ' . self::TOOL . ' - ', $result);
 		$this->assertStringContainsString('Notum Chip</item> @ QL 1+ (used up) - made', $result);
 	}
@@ -1350,7 +1350,7 @@ class RecipeDisplayTest extends TestCase {
 	public function f6Dot8Styles(): void {
 		$both = static fn (MarkStyle $consumed, MarkStyle $not): string => self::render(
 			self::glyphFromChip(),
-			display: new RecipeDisplay(consumedMark: ConsumedMark::Both, consumedStyle: $consumed, notConsumedStyle: $not),
+			display: new RecipeDisplay(consumedStyle: $consumed, notConsumedStyle: $not),
 		);
 		$result = $both(MarkStyle::SuffixSymbol, MarkStyle::Parentheses);
 		$this->assertStringContainsString('1× (' . self::TOOL . ') - sold', $result);

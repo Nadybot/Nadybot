@@ -12,7 +12,7 @@ use Nadybot\Core\{
 	Modules\PREFERENCES\Preferences,
 	Types\AccessLevel,
 };
-use Nadybot\Modules\RECIPE_MODULE\Display\{ConsumedMark, ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout};
+use Nadybot\Modules\RECIPE_MODULE\Display\{ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout};
 
 /**
  * How each player wants recipes to be shown: the recipe-* preferences, whose
@@ -63,23 +63,16 @@ class RecipeConfigController extends ModuleInstance {
 	]
 	public string $recipeSkills = 'detailed';
 
-	/** Which ingredients are marked: those not used up, those used up, or both */
+	/** How an ingredient that is used up is marked, if at all */
 	#[
-		NCA\Setting\Options(options: ['not-consumed', 'consumed', 'both']),
-		NCA\Preference(name: RecipeDisplay::CONSUMED_MARK, perCharacter: false),
-	]
-	public string $recipeConsumedMark = 'not-consumed';
-
-	/** How an ingredient that is used up is marked */
-	#[
-		NCA\Setting\Options(options: ['suffix-text', 'parentheses', 'prefix-symbol', 'suffix-symbol']),
+		NCA\Setting\Options(options: ['none', 'suffix-text', 'parentheses', 'prefix-symbol', 'suffix-symbol']),
 		NCA\Preference(name: RecipeDisplay::CONSUMED_STYLE, perCharacter: false),
 	]
-	public string $recipeConsumedStyle = 'suffix-text';
+	public string $recipeConsumedStyle = 'none';
 
-	/** How an ingredient that is not used up is marked */
+	/** How an ingredient that is not used up is marked, if at all */
 	#[
-		NCA\Setting\Options(options: ['suffix-text', 'parentheses', 'prefix-symbol', 'suffix-symbol']),
+		NCA\Setting\Options(options: ['none', 'suffix-text', 'parentheses', 'prefix-symbol', 'suffix-symbol']),
 		NCA\Preference(name: RecipeDisplay::NOT_CONSUMED_STYLE, perCharacter: false),
 	]
 	public string $recipeNotConsumedStyle = 'suffix-text';
@@ -145,11 +138,6 @@ class RecipeConfigController extends ModuleInstance {
 			));
 			return;
 		}
-		$next = RecipeDisplay::from(fn (string $name): ?string => ($name === $preference) ? $value : $this->preferences->get($context->char->name, $name));
-		if ($next->marksAmbiguously()) {
-			$context->reply(B::formatError('Marking both kinds needs two different styles.'));
-			return;
-		}
 		$this->preferences->save($context->char->name, $preference, $value);
 		$context->reply(B::formatSuccess(
 			'Your recipe display now uses <strong>{value}</strong> for <strong>{preference}</strong>.',
@@ -169,12 +157,11 @@ class RecipeConfigController extends ModuleInstance {
 			RecipeDisplay::STEPS, RecipeDisplay::INGREDIENTS => ItemDisplay::cases(),
 			RecipeDisplay::LIMITS => null,
 			RecipeDisplay::SKILLS => SkillsDisplay::cases(),
-			RecipeDisplay::CONSUMED_MARK => ConsumedMark::cases(),
 			default => MarkStyle::cases(),
 		};
 		if ($cases === null) {
 			return [RecipeDisplay::SHOW, RecipeDisplay::HIDE];
 		}
-		return array_map(static fn (StepLayout|ItemDisplay|SkillsDisplay|ConsumedMark|MarkStyle $case): string => $case->value, $cases);
+		return array_map(static fn (StepLayout|ItemDisplay|SkillsDisplay|MarkStyle $case): string => $case->value, $cases);
 	}
 }

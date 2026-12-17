@@ -532,15 +532,16 @@ final class RecipeRenderer {
 		$sources = $this->sources($ref);
 		return B::text(
 			"{$needed->amount}× ",
-			$this->display->consumedMark->marks($needed->consumed) ? $this->mark($item, $needed->consumed) : $item,
+			$this->mark($item, $needed->consumed),
 			isset($sources) ? B::text(' - ', $sources) : null,
 		);
 	}
 
-	/** F6.7 F6.8: an ingredient with the mark of the style for used up or not */
+	/** F6.8: an ingredient with the mark of the style for used up or not */
 	private function mark(InlineContent $item, bool $consumed): InlineContent {
 		$symbol = $consumed ? B::red('✗') : B::green('✓');
 		return match ($this->display->style($consumed)) {
+			MarkStyle::None => $item,
 			MarkStyle::SuffixText => B::text($item, $consumed ? ' (used up)' : ' (not used up)'),
 			MarkStyle::Parentheses => B::text('(', $item, ')'),
 			MarkStyle::PrefixSymbol => B::text($symbol, ' ', $item),

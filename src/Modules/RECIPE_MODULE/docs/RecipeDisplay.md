@@ -50,8 +50,7 @@ display described by the rules without a condition; a rule that starts with
 | `recipe-ingredients` | as `recipe-steps` | `text-only` | the items in the Ingredients and in You also need |
 | `recipe-limits` | `show`, `hide` | `show` | the rules of relative limits |
 | `recipe-skills` | `detailed`, `one-line` | `detailed` | the skills of a way |
-| `recipe-consumed-mark` | `not-consumed`, `consumed`, `both` | `not-consumed` | which ingredients are marked |
-| `recipe-consumed-style` | `suffix-text`, `parentheses`, `prefix-symbol`, `suffix-symbol` | `suffix-text` | the mark of an ingredient that is used up |
+| `recipe-consumed-style` | `none`, `suffix-text`, `parentheses`, `prefix-symbol`, `suffix-symbol` | `none` | the mark of an ingredient that is used up |
 | `recipe-not-consumed-style` | as `recipe-consumed-style` | `suffix-text` | the mark of an ingredient that is not used up |
 
 - **P1** The display MUST follow the preferences of the character who called the command,
@@ -330,15 +329,14 @@ a plain `or` only joins sources (F18).
 1× <item …>Notum Chip</item> @ QL 1-100 - made with [<cmd label="recipe 104">recipe 104</cmd>] or [<cmd label="recipe 119">recipe 119</cmd>]
 ```
 
-- **F6.7** An item MUST be marked if `recipe-consumed-mark` is `both`, if it is
-  `not-consumed` and the item is not used up, or if it is `consumed` and the item is used
-  up.
+- **F6.7** An item MUST be marked unless the style of its kind (F6.8) is `none`.
 - **F6.8** The mark of an item that is not used up MUST be the one of
   `recipe-not-consumed-style`, the one of an item that is used up the one of
   `recipe-consumed-style`:
 
 | Style | Not used up | Used up |
 |---|---|---|
+| `none` | no mark | no mark |
 | `suffix-text` | ` (not used up)` after the item and its QL | ` (used up)` after the item and its QL |
 | `parentheses` | the item and its QL in `(` and `)` | the same |
 | `prefix-symbol` | `<green>✓</green> ` before the item | `<red>✗</red> ` before the item |
@@ -913,10 +911,7 @@ With a given QL:
 - **C8** An invalid value MUST be refused with `B::formatError()`:
   `Valid values for <strong>{preference}</strong> are {values}.`, the values in
   `<strong>`, joined with `, ` and the last with ` and `.
-- **C9** A value that would leave `recipe-consumed-mark` at `both` with the same style for
-  both kinds MUST be refused with `B::formatError()`:
-  `Marking both kinds needs two different styles.`
-- **C10** `!recipecfg reset` MUST delete every preference of the recipe display the player
+- **C9** `!recipecfg reset` MUST delete every preference of the recipe display the player
   has set and reply `B::formatSuccess()` with
   `Your recipe display uses the bot's defaults again.`
 
