@@ -65,6 +65,25 @@ groups:
           - Kyr'Ozch Sword - Type 112 \(Brawl, Dimach, Fast Attack\)
           - Kyr'Ozch Sword - Type 880 \(Dimach, Fast Attack, Parry, Riposte\)
         unexpected: Energy Sword
+      - command: recipe 1272 150
+        name: A Memory NCU is made in the QL of its base, the cells in 80% of it
+        expect:
+          - Base NCU - Type 00 \(0/6\)</item> @ QL 150
+          - Memory Cell.{0,80} @ QL 120\+
+          - Memory NCU \(6/6\)</item>
+        unexpected: ql="300"
+      - command: recipe 108
+        name: Every glyph on every Inamorata and Sacrosanct weapon is a part
+        expect:
+          - Inamorata Bhotaar Assault Rifle \(Burst\)
+          - Sancrosanct Ocra-Xum Assault Rifle \(Burst, Full Auto\)
+          - Sacrosanct Xum Nunchaku \(Dimach\)
+      - command: recipe 1743 150
+        name: A glyphed weapon is made in the QL of the weapon, with a glyph of any QL
+        expect:
+          - '<item id="212298/212299" ql="150">Inamorata Assault Rifle</item>'
+          - '<item id="212293/212294" ql="150">Inamorata Ocra-Xum Assault Rifle</item>'
+          - Grey Glyph of Ocra-Xum</item> @ QL 100\+
       - command: recipe 1704 300
         name: The Nunchacko takes the type 48
         expect:

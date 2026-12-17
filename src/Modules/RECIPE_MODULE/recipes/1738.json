@@ -1,0 +1,26 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Inamorata Ocra Pistol (Fling Shot)",
+	"partOf": 108,
+	"items": {
+		"glyph": { "lowId": 218361, "highId": 218362, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212213, "highId": 212214, "minQl": 100, "maxQl": 300 },
+		"improved": { "lowId": 212208, "highId": 212209, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "improved", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		}
+	]
+}

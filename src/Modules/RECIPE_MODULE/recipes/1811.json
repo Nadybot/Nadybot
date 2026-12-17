@@ -1,0 +1,26 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sancrosanct Thar Stiletto (Fast Attack)",
+	"partOf": 108,
+	"items": {
+		"glyph": { "lowId": 218373, "highId": 218374, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212796, "highId": 212797, "minQl": 100, "maxQl": 300 },
+		"improved": { "lowId": 212813, "highId": 212814, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "improved", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		}
+	]
+}

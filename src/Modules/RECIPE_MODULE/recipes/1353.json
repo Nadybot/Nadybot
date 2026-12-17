@@ -3,18 +3,18 @@
 	"name": "Bow Skill NCU (6/6)",
 	"partOf": 1347,
 	"items": {
-		"base": { "lowId": 277436, "highId": 277436, "ql": 300 },
+		"base": { "lowId": 277432, "highId": 277433, "minQl": 1, "maxQl": 300 },
 		"cell": { "lowId": 277919, "highId": 277920, "minQl": 1, "maxQl": 300 },
-		"ncu-1": { "lowId": 278164, "highId": 278164, "ql": 300 },
-		"ncu-2": { "lowId": 278169, "highId": 278169, "ql": 300 },
-		"ncu-3": { "lowId": 278174, "highId": 278174, "ql": 300 },
-		"ncu-4": { "lowId": 278179, "highId": 278179, "ql": 300 },
-		"ncu-5": { "lowId": 278184, "highId": 278184, "ql": 300 },
-		"ncu-6": { "lowId": 278189, "highId": 278189, "ql": 300 }
+		"ncu-1": { "lowId": 278160, "highId": 278161, "minQl": 1, "maxQl": 300 },
+		"ncu-2": { "lowId": 278165, "highId": 278166, "minQl": 1, "maxQl": 300 },
+		"ncu-3": { "lowId": 278170, "highId": 278171, "minQl": 1, "maxQl": 300 },
+		"ncu-4": { "lowId": 278175, "highId": 278176, "minQl": 1, "maxQl": 300 },
+		"ncu-5": { "lowId": 278180, "highId": 278181, "minQl": 1, "maxQl": 300 },
+		"ncu-6": { "lowId": 278185, "highId": 278186, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "ncu-1" },
+			"result": { "item": "ncu-1", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -28,7 +28,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-2" },
+			"result": { "item": "ncu-2", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -42,7 +42,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-3" },
+			"result": { "item": "ncu-3", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -56,7 +56,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-4" },
+			"result": { "item": "ncu-4", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -70,7 +70,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-5" },
+			"result": { "item": "ncu-5", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -84,7 +84,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-6" },
+			"result": { "item": "ncu-6", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },

@@ -3,18 +3,18 @@
 	"name": "Martial Arts Skill NCU (6/6)",
 	"partOf": 1347,
 	"items": {
-		"base": { "lowId": 277436, "highId": 277436, "ql": 300 },
+		"base": { "lowId": 277432, "highId": 277433, "minQl": 1, "maxQl": 300 },
 		"cell": { "lowId": 277901, "highId": 277902, "minQl": 1, "maxQl": 300 },
-		"ncu-1": { "lowId": 278374, "highId": 278374, "ql": 300 },
-		"ncu-2": { "lowId": 278379, "highId": 278379, "ql": 300 },
-		"ncu-3": { "lowId": 278384, "highId": 278384, "ql": 300 },
-		"ncu-4": { "lowId": 278389, "highId": 278389, "ql": 300 },
-		"ncu-5": { "lowId": 278394, "highId": 278394, "ql": 300 },
-		"ncu-6": { "lowId": 278399, "highId": 278399, "ql": 300 }
+		"ncu-1": { "lowId": 278370, "highId": 278371, "minQl": 1, "maxQl": 300 },
+		"ncu-2": { "lowId": 278375, "highId": 278376, "minQl": 1, "maxQl": 300 },
+		"ncu-3": { "lowId": 278380, "highId": 278381, "minQl": 1, "maxQl": 300 },
+		"ncu-4": { "lowId": 278385, "highId": 278386, "minQl": 1, "maxQl": 300 },
+		"ncu-5": { "lowId": 278390, "highId": 278391, "minQl": 1, "maxQl": 300 },
+		"ncu-6": { "lowId": 278395, "highId": 278396, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "ncu-1" },
+			"result": { "item": "ncu-1", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -28,7 +28,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-2" },
+			"result": { "item": "ncu-2", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -42,7 +42,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-3" },
+			"result": { "item": "ncu-3", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -56,7 +56,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-4" },
+			"result": { "item": "ncu-4", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -70,7 +70,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-5" },
+			"result": { "item": "ncu-5", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -84,7 +84,7 @@
 			]
 		},
 		{
-			"result": { "item": "ncu-6" },
+			"result": { "item": "ncu-6", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },

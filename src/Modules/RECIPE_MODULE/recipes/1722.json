@@ -1,0 +1,26 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Inamorata Enel Rapier (Brawl)",
+	"partOf": 108,
+	"items": {
+		"glyph": { "lowId": 218369, "highId": 218370, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212887, "highId": 212888, "minQl": 100, "maxQl": 300 },
+		"improved": { "lowId": 212867, "highId": 212868, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "improved", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Sancrosanct Ocra-Xum Assault Rifle (Burst, Full Auto)",
+	"partOf": 108,
+	"items": {
+		"glyph": { "lowId": 218383, "highId": 218384, "minQl": 100, "maxQl": 300 },
+		"weapon": { "lowId": 212303, "highId": 212304, "minQl": 100, "maxQl": 300 },
+		"improved": { "lowId": 212328, "highId": 212329, "minQl": 100, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "improved", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "glyph", "consumed": true },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 158, "factor": 6, "of": "target" },
+						{ "skillId": 126, "factor": 5, "of": "target" },
+						{ "skillId": 157, "factor": 4, "of": "target" }
+					]
+				}
+			]
+		}
+	]
+}
