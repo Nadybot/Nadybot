@@ -474,7 +474,7 @@ class RecipeController extends ModuleInstance {
 	/** The renderer for recipes as $character wants them, or as the bot's defaults say */
 	private function renderer(?string $character=null): RecipeRenderer {
 		return new RecipeRenderer(
-			lookup: $this->lookup(),
+			lookup: new CachingRecipeLookup($this->lookup()),
 			parseNotes: $this->markup->parse(...),
 			parseInline: $this->markup->inlineAoXml(...),
 			check: $this->alwaysCheckRecipes,

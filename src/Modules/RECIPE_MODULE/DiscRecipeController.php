@@ -145,7 +145,7 @@ class DiscRecipeController extends ModuleInstance {
 	/** The renderer for recipes as $character wants them */
 	private function renderer(string $character): RecipeRenderer {
 		return new RecipeRenderer(
-			lookup: new DbRecipeLookup($this->db, $this->itemsController),
+			lookup: new CachingRecipeLookup(new DbRecipeLookup($this->db, $this->itemsController)),
 			parseNotes: $this->markup->parse(...),
 			parseInline: $this->markup->inlineAoXml(...),
 			display: $this->recipeConfigController->display($character),

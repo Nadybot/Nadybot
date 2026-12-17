@@ -139,7 +139,7 @@ class ArulSabaController extends ModuleInstance {
 			return;
 		}
 		$renderer = new RecipeRenderer(
-			lookup: new DbRecipeLookup($this->db, $this->itemsController),
+			lookup: new CachingRecipeLookup(new DbRecipeLookup($this->db, $this->itemsController)),
 			parseNotes: $this->markup->parse(...),
 			parseInline: $this->markup->inlineAoXml(...),
 			display: $this->recipeConfigController->display($context->char->name),
