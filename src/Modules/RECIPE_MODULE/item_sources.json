@@ -2770,5 +2770,2669 @@
 		"sources": [
 			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
 		]
+	},
+	{
+		"item": { "lowId": 242687, "highId": 242687 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, Highlands NW Incarnator N", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242781, "highId": 242781 },
+		"sources": [
+			{ "type": "drop", "mob": "Ithaki & Spetses", "location": "Inferno Frontier, Incarnator QL 255", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242770, "highId": 242770 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites East from Hebiel & Ahomac", "location": "Inferno Frontier, Near 225 Incarnator (Eremites)", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 242735, "highId": 242735 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 242724, "highId": 242724 },
+		"sources": [
+			{ "type": "drop", "mob": "Savvy Spinetooth Bosses: Maywakaham, Waqamawi", "location": "Penumbra Valley, SW from Spirit Palace - N from Ruins", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 242737, "highId": 242737 },
+		"sources": [
+			{ "type": "drop", "mob": "Alonissos / Levkada", "location": "Penumbra Forest, West Brink / South from Icarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 242710, "highId": 242710 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242695, "highId": 242695 },
+		"sources": [
+			{ "type": "drop", "mob": "Arcorash and Named", "location": "Scheol Upper, The Plundge", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242784, "highId": 242784 },
+		"sources": [
+			{ "type": "drop", "mob": "Isham, Spinetooths, Marsh Lizards", "location": "Inferno, Oasis - Inferno Frontier", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242689, "highId": 242689 },
+		"sources": [
+			{ "type": "drop", "mob": "Spiders around", "location": "Scheol Lower, Tree of Memories", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242690, "highId": 242690 },
+		"sources": [
+			{ "type": "drop", "mob": "Green named Spiders", "location": "Scheol Lower, Tree of Memories (W)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242730, "highId": 242730 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 242692, "highId": 242692 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242709, "highId": 242709 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Chimeras", "location": "Scheol Upper, North from East Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242702, "highId": 242702 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeran Canine, Ercorash and Named(4)", "location": "Scheol Lower, Through Earth & Stone Pyramid", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242675, "highId": 242675 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Predators (4): Limping, Howling, Pained, Wounded", "location": "Central Elysium, Shattered Heartlands (SE from Nero)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 242698, "highId": 242698 },
+		"sources": [
+			{ "type": "drop", "mob": "Mephitic Mynx", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242691, "highId": 242691 },
+		"sources": [
+			{ "type": "drop", "mob": "Weavers/Spiders", "location": "Scheol Upper, The Eastern Passageway/Crystal River", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242731, "highId": 242731 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Steed: Shadowmane", "location": "Penumbra Forest, North from West Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 242729, "highId": 242729 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 242679, "highId": 242679 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 85" }
+		]
+	},
+	{
+		"item": { "lowId": 242801, "highId": 242801 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Cripplers", "location": "Nascence Wilds, Steppe of Dispair", "notes": "level 40" }
+		]
+	},
+	{
+		"item": { "lowId": 242789, "highId": 242789 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters/Ashen Viper", "location": "Inferno, Burning Marshes NW", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242803, "highId": 242803 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 242804, "highId": 242804 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 242753, "highId": 242753 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 242678, "highId": 242678 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads", "location": "Elysium, Southmire", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 242674, "highId": 242674 },
+		"sources": [
+			{ "type": "drop", "mob": "Brutish Dryad", "location": "Elysium, Southmire (SW Swamps)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 242701, "highId": 242701 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242720, "highId": 242720 },
+		"sources": [
+			{ "type": "drop", "mob": "Greek Named Brink Mobs", "location": "Scheol Lower, Halls of Scheol - Eastern", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242812, "highId": 242812 },
+		"sources": [
+			{ "type": "drop", "mob": "Exiguous&Maeger Spirit", "location": "Penumbra Forest, Corpse Sucker Cave NW", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 242817, "highId": 242817 },
+		"sources": [
+			{ "type": "drop", "mob": "Bigot Helozabasael", "location": "Inferno, North from Sorrow", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242705, "highId": 242705 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242813, "highId": 242813 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeras: Sleet/Floe, Rafters: Snappy/Hefty/River/Frosty", "location": "Penumbra Forest, Blue Mist - SW Lake in Forest", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 242684, "highId": 242684 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 242707, "highId": 242707 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters (4)", "location": "Scheol Upper, Temple Bog (swamp under bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242738, "highId": 242738 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Brink Mobs: Follegandros...", "location": "Penumbra Valley, SE from East Incarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 242699, "highId": 242699 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named Croakers: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, Croaker Pass & Facet Canyon (NE)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242693, "highId": 242693 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Demons", "location": "Scheol Lower, Rock Bottom", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242688, "highId": 242688 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker of Night", "location": "Scheol Lower, Eastern Micro Islands", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 242740, "highId": 242740 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warriors (8)", "location": "Penumbra Hollows, Middle/South and Sup Level", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 242741, "highId": 242741 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warrior Boss (8)", "location": "Penumbra Hollows, In Corridors and on the South 2nd Floor", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 242714, "highId": 242714 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, North from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242700, "highId": 242700 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, NorthEast from Temple Bog", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 242696, "highId": 242696 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242711, "highId": 242711 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242815, "highId": 242815 },
+		"sources": [
+			{ "type": "drop", "mob": "5 Named Hiathlin", "location": "Scheol Lower, Hall of Scheol, The Approach", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242747, "highId": 242747 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242694, "highId": 242694 },
+		"sources": [
+			{ "type": "drop", "mob": "Birds/Imps", "location": "Scheol Lower, Eastern Side", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242703, "highId": 242703 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator & NW", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242697, "highId": 242697 },
+		"sources": [
+			{ "type": "drop", "mob": "Noxious Minx", "location": "Scheol Lower, Necropolis NE", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242749, "highId": 242749 },
+		"sources": [
+			{ "type": "drop", "mob": "Moochy&Named Dryads", "location": "Adonis North, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242727, "highId": 242727 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 242742, "highId": 242742 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242712, "highId": 242712 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Girders: Dirty, Sloughy, ...", "location": "Scheol Upper, The Temple Bog (Swamp under Bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242752, "highId": 242752 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 242726, "highId": 242726 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 242785, "highId": 242785 },
+		"sources": [
+			{ "type": "drop", "mob": "Tiunissik Spot", "location": "Inferno, North from Sorrow", "notes": "level 235" }
+		]
+	},
+	{
+		"item": { "lowId": 242802, "highId": 242802 },
+		"sources": [
+			{ "type": "drop", "mob": "Sabretooths", "location": "Nascense Swamps, Wetlands", "notes": "level 35" }
+		]
+	},
+	{
+		"item": { "lowId": 242723, "highId": 242723 },
+		"sources": [
+			{ "type": "drop", "mob": "Slender Rafter (Dyna)", "location": "Penumbra Valley, North from Frozen Plateau", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 242775, "highId": 242775 },
+		"sources": [
+			{ "type": "drop", "mob": "Anansi's Disciple", "location": "Inferno Frontier, Dark Hills - SE from 255 incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242814, "highId": 242814 },
+		"sources": [
+			{ "type": "drop", "mob": "Asatix Caal Coal Benacen Snaahemiel", "location": "Scheol Lower, Halls of Scheol - Bottom Level", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242676, "highId": 242676 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), West of Yuttos, NE of Boneyard", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 242677, "highId": 242677 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), NE from Boneyard, W from Yuttos", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 242750, "highId": 242750 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 242762, "highId": 242762 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 242761, "highId": 242761 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 242792, "highId": 242792 },
+		"sources": [
+			{ "type": "drop", "mob": "Tinos, Astypalia, Phatmos", "location": "Inferno Frontier, Clan Sanctuary Exit: Razor's Lair", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 242673, "highId": 242673 },
+		"sources": [
+			{ "type": "drop", "mob": "4 Predator Cat Boss", "location": "Central Elysium, SE from Nero", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 242748, "highId": 242748 },
+		"sources": [
+			{ "type": "drop", "mob": "Skulking Dryad", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242746, "highId": 242746 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242743, "highId": 242743 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242685, "highId": 242685 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 242733, "highId": 242733 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Hiathlins", "location": "Penumbra Hollows, South Shadow Camps", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 242819, "highId": 242819 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 242796, "highId": 242796 },
+		"sources": [
+			{ "type": "drop", "mob": "TripTrapTrub Named Spiders", "location": "Adonis Abyss, The Depression or 1100x1500", "notes": "level 160" }
+		]
+	},
+	{
+		"item": { "lowId": 242760, "highId": 242760 },
+		"sources": [
+			{ "type": "drop", "mob": "TinyTripTrapTrup Named Spiders", "location": "Adonis Abyss, Abyss SW", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242818, "highId": 242818 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242755, "highId": 242755 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis Ark 1, Dead Ends Ancient Device Ark 1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242758, "highId": 242758 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls/Dredges", "location": "Adonis North, Sacellum & Sea of Adonis & Ark1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242715, "highId": 242715 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242810, "highId": 242810 },
+		"sources": [
+			{ "type": "drop", "mob": "Resolute Dryad", "location": "Penumbra Forest, East of Blue Mist", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 242757, "highId": 242757 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242779, "highId": 242779 },
+		"sources": [
+			{ "type": "drop", "mob": "Apprentice Beasthandler/Scrupulous Hiathlin/Punctilious Hiathlin/Tyro Beasthandler", "location": "Inferno Frontier, East from QL 255 Incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242732, "highId": 242732 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, Blue Mist - from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 242680, "highId": 242680 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Others (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 242683, "highId": 242683 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 242718, "highId": 242718 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, SW Elysium", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242797, "highId": 242797 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Spirits", "location": "Inferno, ???", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242725, "highId": 242725 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites", "location": "Penumbra Forest, N of Blue Mist - South of The Pipe", "notes": "level 205" }
+		]
+	},
+	{
+		"item": { "lowId": 242717, "highId": 242717 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, Elysium (SW ?)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242728, "highId": 242728 },
+		"sources": [
+			{ "type": "drop", "mob": "Vamoosing/Skedaddling Spirit", "location": "Penumbra Valley, Spirit Ruins", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242745, "highId": 242745 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 242744, "highId": 242744 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 242759, "highId": 242759 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242713, "highId": 242713 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242811, "highId": 242811 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, East Frozen Lakes from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 242681, "highId": 242681 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Named (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 242756, "highId": 242756 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls", "location": "Adonis North, Sacellum & Sea of Adonis", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242736, "highId": 242736 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing & Named Slithers", "location": "Penumbra Forest, Muktuk Area SW from NW Red Temple", "notes": "level 202" }
+		]
+	},
+	{
+		"item": { "lowId": 242708, "highId": 242708 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimera", "location": "Scheol Upper, Marble Orchards, East Passage", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242751, "highId": 242751 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 242704, "highId": 242704 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242682, "highId": 242682 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiathlin", "location": "East Elysium, Fission Fissure", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 242820, "highId": 242820 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 242754, "highId": 242754 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits", "location": "Adonis SW, The Suburbs", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 242706, "highId": 242706 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites: Coiling, Sparkling, Bending...", "location": "Scheol Upper, NW from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 242765, "highId": 242765 },
+		"sources": [
+			{ "type": "drop", "mob": "Natsmaahpt, Sanatsimk", "location": "Inferno Yuttos Marshes, South of Xark's Lair - North from Yuttos", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 242716, "highId": 242716 },
+		"sources": [
+			{ "type": "drop", "mob": "Chill Spider & 2 Named Bosses", "location": "Elysium South, White Pass (The Scoop)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242790, "highId": 242790 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing, Slithers, Maar...", "location": "Penumbra Forest, South from Purity", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 242734, "highId": 242734 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 231523, "highId": 231523 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, Highlands NW Incarnator N", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234253, "highId": 234253 },
+		"sources": [
+			{ "type": "drop", "mob": "Ithaki & Spetses", "location": "Inferno Frontier, Incarnator QL 255", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 234154, "highId": 234154 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites East from Hebiel & Ahomac", "location": "Inferno Frontier, Near 225 Incarnator (Eremites)", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231964, "highId": 231964 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 231856, "highId": 231856 },
+		"sources": [
+			{ "type": "drop", "mob": "Savvy Spinetooth Bosses: Maywakaham, Waqamawi", "location": "Penumbra Valley, SW from Spirit Palace - N from Ruins", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231982, "highId": 231982 },
+		"sources": [
+			{ "type": "drop", "mob": "Alonissos / Levkada", "location": "Penumbra Forest, West Brink / South from Icarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 231730, "highId": 231730 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231595, "highId": 231595 },
+		"sources": [
+			{ "type": "drop", "mob": "Arcorash and Named", "location": "Scheol Upper, The Plundge", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234282, "highId": 234282 },
+		"sources": [
+			{ "type": "drop", "mob": "Isham, Spinetooths, Marsh Lizards", "location": "Inferno, Oasis - Inferno Frontier", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231541, "highId": 231541 },
+		"sources": [
+			{ "type": "drop", "mob": "Spiders around", "location": "Scheol Lower, Tree of Memories", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231550, "highId": 231550 },
+		"sources": [
+			{ "type": "drop", "mob": "Green named Spiders", "location": "Scheol Lower, Tree of Memories (W)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231910, "highId": 231910 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231568, "highId": 231568 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231721, "highId": 231721 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Chimeras", "location": "Scheol Upper, North from East Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231658, "highId": 231658 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeran Canine, Ercorash and Named(4)", "location": "Scheol Lower, Through Earth & Stone Pyramid", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231415, "highId": 231415 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Predators (4): Limping, Howling, Pained, Wounded", "location": "Central Elysium, Shattered Heartlands (SE from Nero)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231622, "highId": 231622 },
+		"sources": [
+			{ "type": "drop", "mob": "Mephitic Mynx", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231559, "highId": 231559 },
+		"sources": [
+			{ "type": "drop", "mob": "Weavers/Spiders", "location": "Scheol Upper, The Eastern Passageway/Crystal River", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231928, "highId": 231928 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Steed: Shadowmane", "location": "Penumbra Forest, North from West Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 231901, "highId": 231901 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 231451, "highId": 231451 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 85" }
+		]
+	},
+	{
+		"item": { "lowId": 239536, "highId": 239536 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Cripplers", "location": "Nascence Wilds, Steppe of Dispair", "notes": "level 40" }
+		]
+	},
+	{
+		"item": { "lowId": 234329, "highId": 234329 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters/Ashen Viper", "location": "Inferno, Burning Marshes NW", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239554, "highId": 239554 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 239563, "highId": 239563 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 232126, "highId": 232126 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231442, "highId": 231442 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads", "location": "Elysium, Southmire", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231406, "highId": 231406 },
+		"sources": [
+			{ "type": "drop", "mob": "Brutish Dryad", "location": "Elysium, Southmire (SW Swamps)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231649, "highId": 231649 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231820, "highId": 231820 },
+		"sources": [
+			{ "type": "drop", "mob": "Greek Named Brink Mobs", "location": "Scheol Lower, Halls of Scheol - Eastern", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239635, "highId": 239635 },
+		"sources": [
+			{ "type": "drop", "mob": "Exiguous&Maeger Spirit", "location": "Penumbra Forest, Corpse Sucker Cave NW", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 239681, "highId": 239681 },
+		"sources": [
+			{ "type": "drop", "mob": "Bigot Helozabasael", "location": "Inferno, North from Sorrow", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231685, "highId": 231685 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239644, "highId": 239644 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeras: Sleet/Floe, Rafters: Snappy/Hefty/River/Frosty", "location": "Penumbra Forest, Blue Mist - SW Lake in Forest", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 231496, "highId": 231496 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 231703, "highId": 231703 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters (4)", "location": "Scheol Upper, Temple Bog (swamp under bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231991, "highId": 231991 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Brink Mobs: Follegandros...", "location": "Penumbra Valley, SE from East Incarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 231631, "highId": 231631 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named Croakers: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, Croaker Pass & Facet Canyon (NE)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231577, "highId": 231577 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Demons", "location": "Scheol Lower, Rock Bottom", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231532, "highId": 231532 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker of Night", "location": "Scheol Lower, Eastern Micro Islands", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 232009, "highId": 232009 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warriors (8)", "location": "Penumbra Hollows, Middle/South and Sup Level", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 232018, "highId": 232018 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warrior Boss (8)", "location": "Penumbra Hollows, In Corridors and on the South 2nd Floor", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 231766, "highId": 231766 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, North from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231640, "highId": 231640 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, NorthEast from Temple Bog", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 231604, "highId": 231604 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231739, "highId": 231739 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239662, "highId": 239662 },
+		"sources": [
+			{ "type": "drop", "mob": "5 Named Hiathlin", "location": "Scheol Lower, Hall of Scheol, The Approach", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232072, "highId": 232072 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231586, "highId": 231586 },
+		"sources": [
+			{ "type": "drop", "mob": "Birds/Imps", "location": "Scheol Lower, Eastern Side", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231667, "highId": 231667 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator & NW", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231613, "highId": 231613 },
+		"sources": [
+			{ "type": "drop", "mob": "Noxious Minx", "location": "Scheol Lower, Necropolis NE", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232090, "highId": 232090 },
+		"sources": [
+			{ "type": "drop", "mob": "Moochy&Named Dryads", "location": "Adonis North, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231883, "highId": 231883 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 232027, "highId": 232027 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231748, "highId": 231748 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Girders: Dirty, Sloughy, ...", "location": "Scheol Upper, The Temple Bog (Swamp under Bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232117, "highId": 232117 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231874, "highId": 231874 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 234293, "highId": 234293 },
+		"sources": [
+			{ "type": "drop", "mob": "Tiunissik Spot", "location": "Inferno, North from Sorrow", "notes": "level 235" }
+		]
+	},
+	{
+		"item": { "lowId": 239545, "highId": 239545 },
+		"sources": [
+			{ "type": "drop", "mob": "Sabretooths", "location": "Nascense Swamps, Wetlands", "notes": "level 35" }
+		]
+	},
+	{
+		"item": { "lowId": 231847, "highId": 231847 },
+		"sources": [
+			{ "type": "drop", "mob": "Slender Rafter (Dyna)", "location": "Penumbra Valley, North from Frozen Plateau", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 234199, "highId": 234199 },
+		"sources": [
+			{ "type": "drop", "mob": "Anansi's Disciple", "location": "Inferno Frontier, Dark Hills - SE from 255 incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239653, "highId": 239653 },
+		"sources": [
+			{ "type": "drop", "mob": "Asatix Caal Coal Benacen Snaahemiel", "location": "Scheol Lower, Halls of Scheol - Bottom Level", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231424, "highId": 231424 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), West of Yuttos, NE of Boneyard", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231433, "highId": 231433 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), NE from Boneyard, W from Yuttos", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 232099, "highId": 232099 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 232207, "highId": 232207 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 232198, "highId": 232198 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 234356, "highId": 234356 },
+		"sources": [
+			{ "type": "drop", "mob": "Tinos, Astypalia, Phatmos", "location": "Inferno Frontier, Clan Sanctuary Exit: Razor's Lair", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231397, "highId": 231397 },
+		"sources": [
+			{ "type": "drop", "mob": "4 Predator Cat Boss", "location": "Central Elysium, SE from Nero", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 232081, "highId": 232081 },
+		"sources": [
+			{ "type": "drop", "mob": "Skulking Dryad", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232063, "highId": 232063 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232036, "highId": 232036 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231505, "highId": 231505 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 231946, "highId": 231946 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Hiathlins", "location": "Penumbra Hollows, South Shadow Camps", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 239699, "highId": 239699 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 239491, "highId": 239491 },
+		"sources": [
+			{ "type": "drop", "mob": "TripTrapTrub Named Spiders", "location": "Adonis Abyss, The Depression or 1100x1500", "notes": "level 160" }
+		]
+	},
+	{
+		"item": { "lowId": 232189, "highId": 232189 },
+		"sources": [
+			{ "type": "drop", "mob": "TinyTripTrapTrup Named Spiders", "location": "Adonis Abyss, Abyss SW", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 239690, "highId": 239690 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 232144, "highId": 232144 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis Ark 1, Dead Ends Ancient Device Ark 1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232171, "highId": 232171 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls/Dredges", "location": "Adonis North, Sacellum & Sea of Adonis & Ark1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231775, "highId": 231775 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 239617, "highId": 239617 },
+		"sources": [
+			{ "type": "drop", "mob": "Resolute Dryad", "location": "Penumbra Forest, East of Blue Mist", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 232162, "highId": 232162 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 234235, "highId": 234235 },
+		"sources": [
+			{ "type": "drop", "mob": "Apprentice Beasthandler/Scrupulous Hiathlin/Punctilious Hiathlin/Tyro Beasthandler", "location": "Inferno Frontier, East from QL 255 Incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231937, "highId": 231937 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, Blue Mist - from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231460, "highId": 231460 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Others (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 231487, "highId": 231487 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 231802, "highId": 231802 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, SW Elysium", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242451, "highId": 242451 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Spirits", "location": "Inferno, ???", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231865, "highId": 231865 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites", "location": "Penumbra Forest, N of Blue Mist - South of The Pipe", "notes": "level 205" }
+		]
+	},
+	{
+		"item": { "lowId": 231793, "highId": 231793 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, Elysium (SW ?)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 231892, "highId": 231892 },
+		"sources": [
+			{ "type": "drop", "mob": "Vamoosing/Skedaddling Spirit", "location": "Penumbra Valley, Spirit Ruins", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232054, "highId": 232054 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 232045, "highId": 232045 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 232180, "highId": 232180 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231757, "highId": 231757 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239626, "highId": 239626 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, East Frozen Lakes from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231469, "highId": 231469 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Named (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 232153, "highId": 232153 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls", "location": "Adonis North, Sacellum & Sea of Adonis", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231973, "highId": 231973 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing & Named Slithers", "location": "Penumbra Forest, Muktuk Area SW from NW Red Temple", "notes": "level 202" }
+		]
+	},
+	{
+		"item": { "lowId": 231712, "highId": 231712 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimera", "location": "Scheol Upper, Marble Orchards, East Passage", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232108, "highId": 232108 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231676, "highId": 231676 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231478, "highId": 231478 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiathlin", "location": "East Elysium, Fission Fissure", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 239708, "highId": 239708 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 232135, "highId": 232135 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits", "location": "Adonis SW, The Suburbs", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231694, "highId": 231694 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites: Coiling, Sparkling, Bending...", "location": "Scheol Upper, NW from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234109, "highId": 234109 },
+		"sources": [
+			{ "type": "drop", "mob": "Natsmaahpt, Sanatsimk", "location": "Inferno Yuttos Marshes, South of Xark's Lair - North from Yuttos", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231784, "highId": 231784 },
+		"sources": [
+			{ "type": "drop", "mob": "Chill Spider & 2 Named Bosses", "location": "Elysium South, White Pass (The Scoop)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 234338, "highId": 234338 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing, Slithers, Maar...", "location": "Penumbra Forest, South from Purity", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231955, "highId": 231955 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 231524, "highId": 231524 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, Highlands NW Incarnator N", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234254, "highId": 234254 },
+		"sources": [
+			{ "type": "drop", "mob": "Ithaki & Spetses", "location": "Inferno Frontier, Incarnator QL 255", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 234155, "highId": 234155 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites East from Hebiel & Ahomac", "location": "Inferno Frontier, Near 225 Incarnator (Eremites)", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231965, "highId": 231965 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 231857, "highId": 231857 },
+		"sources": [
+			{ "type": "drop", "mob": "Savvy Spinetooth Bosses: Maywakaham, Waqamawi", "location": "Penumbra Valley, SW from Spirit Palace - N from Ruins", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231983, "highId": 231983 },
+		"sources": [
+			{ "type": "drop", "mob": "Alonissos / Levkada", "location": "Penumbra Forest, West Brink / South from Icarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 231731, "highId": 231731 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231596, "highId": 231596 },
+		"sources": [
+			{ "type": "drop", "mob": "Arcorash and Named", "location": "Scheol Upper, The Plundge", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234283, "highId": 234283 },
+		"sources": [
+			{ "type": "drop", "mob": "Isham, Spinetooths, Marsh Lizards", "location": "Inferno, Oasis - Inferno Frontier", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231542, "highId": 231542 },
+		"sources": [
+			{ "type": "drop", "mob": "Spiders around", "location": "Scheol Lower, Tree of Memories", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231551, "highId": 231551 },
+		"sources": [
+			{ "type": "drop", "mob": "Green named Spiders", "location": "Scheol Lower, Tree of Memories (W)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231911, "highId": 231911 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231569, "highId": 231569 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231722, "highId": 231722 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Chimeras", "location": "Scheol Upper, North from East Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231659, "highId": 231659 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeran Canine, Ercorash and Named(4)", "location": "Scheol Lower, Through Earth & Stone Pyramid", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231416, "highId": 231416 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Predators (4): Limping, Howling, Pained, Wounded", "location": "Central Elysium, Shattered Heartlands (SE from Nero)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231623, "highId": 231623 },
+		"sources": [
+			{ "type": "drop", "mob": "Mephitic Mynx", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231560, "highId": 231560 },
+		"sources": [
+			{ "type": "drop", "mob": "Weavers/Spiders", "location": "Scheol Upper, The Eastern Passageway/Crystal River", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231929, "highId": 231929 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Steed: Shadowmane", "location": "Penumbra Forest, North from West Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 231902, "highId": 231902 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 231452, "highId": 231452 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 85" }
+		]
+	},
+	{
+		"item": { "lowId": 239537, "highId": 239537 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Cripplers", "location": "Nascence Wilds, Steppe of Dispair", "notes": "level 40" }
+		]
+	},
+	{
+		"item": { "lowId": 234330, "highId": 234330 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters/Ashen Viper", "location": "Inferno, Burning Marshes NW", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239555, "highId": 239555 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 239564, "highId": 239564 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 232127, "highId": 232127 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231443, "highId": 231443 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads", "location": "Elysium, Southmire", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231407, "highId": 231407 },
+		"sources": [
+			{ "type": "drop", "mob": "Brutish Dryad", "location": "Elysium, Southmire (SW Swamps)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231650, "highId": 231650 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231821, "highId": 231821 },
+		"sources": [
+			{ "type": "drop", "mob": "Greek Named Brink Mobs", "location": "Scheol Lower, Halls of Scheol - Eastern", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239636, "highId": 239636 },
+		"sources": [
+			{ "type": "drop", "mob": "Exiguous&Maeger Spirit", "location": "Penumbra Forest, Corpse Sucker Cave NW", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 239682, "highId": 239682 },
+		"sources": [
+			{ "type": "drop", "mob": "Bigot Helozabasael", "location": "Inferno, North from Sorrow", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231686, "highId": 231686 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239645, "highId": 239645 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeras: Sleet/Floe, Rafters: Snappy/Hefty/River/Frosty", "location": "Penumbra Forest, Blue Mist - SW Lake in Forest", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 231497, "highId": 231497 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 231704, "highId": 231704 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters (4)", "location": "Scheol Upper, Temple Bog (swamp under bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231992, "highId": 231992 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Brink Mobs: Follegandros...", "location": "Penumbra Valley, SE from East Incarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 231632, "highId": 231632 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named Croakers: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, Croaker Pass & Facet Canyon (NE)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231578, "highId": 231578 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Demons", "location": "Scheol Lower, Rock Bottom", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231533, "highId": 231533 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker of Night", "location": "Scheol Lower, Eastern Micro Islands", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 232010, "highId": 232010 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warriors (8)", "location": "Penumbra Hollows, Middle/South and Sup Level", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 232019, "highId": 232019 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warrior Boss (8)", "location": "Penumbra Hollows, In Corridors and on the South 2nd Floor", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 231767, "highId": 231767 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, North from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231641, "highId": 231641 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, NorthEast from Temple Bog", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 231605, "highId": 231605 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231740, "highId": 231740 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239663, "highId": 239663 },
+		"sources": [
+			{ "type": "drop", "mob": "5 Named Hiathlin", "location": "Scheol Lower, Hall of Scheol, The Approach", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232073, "highId": 232073 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231587, "highId": 231587 },
+		"sources": [
+			{ "type": "drop", "mob": "Birds/Imps", "location": "Scheol Lower, Eastern Side", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231668, "highId": 231668 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator & NW", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231614, "highId": 231614 },
+		"sources": [
+			{ "type": "drop", "mob": "Noxious Minx", "location": "Scheol Lower, Necropolis NE", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232091, "highId": 232091 },
+		"sources": [
+			{ "type": "drop", "mob": "Moochy&Named Dryads", "location": "Adonis North, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231884, "highId": 231884 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 232028, "highId": 232028 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231749, "highId": 231749 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Girders: Dirty, Sloughy, ...", "location": "Scheol Upper, The Temple Bog (Swamp under Bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232118, "highId": 232118 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231875, "highId": 231875 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 234294, "highId": 234294 },
+		"sources": [
+			{ "type": "drop", "mob": "Tiunissik Spot", "location": "Inferno, North from Sorrow", "notes": "level 235" }
+		]
+	},
+	{
+		"item": { "lowId": 239546, "highId": 239546 },
+		"sources": [
+			{ "type": "drop", "mob": "Sabretooths", "location": "Nascense Swamps, Wetlands", "notes": "level 35" }
+		]
+	},
+	{
+		"item": { "lowId": 231848, "highId": 231848 },
+		"sources": [
+			{ "type": "drop", "mob": "Slender Rafter (Dyna)", "location": "Penumbra Valley, North from Frozen Plateau", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 234200, "highId": 234200 },
+		"sources": [
+			{ "type": "drop", "mob": "Anansi's Disciple", "location": "Inferno Frontier, Dark Hills - SE from 255 incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239654, "highId": 239654 },
+		"sources": [
+			{ "type": "drop", "mob": "Asatix Caal Coal Benacen Snaahemiel", "location": "Scheol Lower, Halls of Scheol - Bottom Level", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231425, "highId": 231425 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), West of Yuttos, NE of Boneyard", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231434, "highId": 231434 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), NE from Boneyard, W from Yuttos", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 232100, "highId": 232100 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 232208, "highId": 232208 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 232199, "highId": 232199 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 234357, "highId": 234357 },
+		"sources": [
+			{ "type": "drop", "mob": "Tinos, Astypalia, Phatmos", "location": "Inferno Frontier, Clan Sanctuary Exit: Razor's Lair", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231398, "highId": 231398 },
+		"sources": [
+			{ "type": "drop", "mob": "4 Predator Cat Boss", "location": "Central Elysium, SE from Nero", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 232082, "highId": 232082 },
+		"sources": [
+			{ "type": "drop", "mob": "Skulking Dryad", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232064, "highId": 232064 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232037, "highId": 232037 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231506, "highId": 231506 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 231947, "highId": 231947 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Hiathlins", "location": "Penumbra Hollows, South Shadow Camps", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 239700, "highId": 239700 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 239492, "highId": 239492 },
+		"sources": [
+			{ "type": "drop", "mob": "TripTrapTrub Named Spiders", "location": "Adonis Abyss, The Depression or 1100x1500", "notes": "level 160" }
+		]
+	},
+	{
+		"item": { "lowId": 232190, "highId": 232190 },
+		"sources": [
+			{ "type": "drop", "mob": "TinyTripTrapTrup Named Spiders", "location": "Adonis Abyss, Abyss SW", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 239691, "highId": 239691 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 232145, "highId": 232145 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis Ark 1, Dead Ends Ancient Device Ark 1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232172, "highId": 232172 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls/Dredges", "location": "Adonis North, Sacellum & Sea of Adonis & Ark1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231776, "highId": 231776 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 239618, "highId": 239618 },
+		"sources": [
+			{ "type": "drop", "mob": "Resolute Dryad", "location": "Penumbra Forest, East of Blue Mist", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 232163, "highId": 232163 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 234236, "highId": 234236 },
+		"sources": [
+			{ "type": "drop", "mob": "Apprentice Beasthandler/Scrupulous Hiathlin/Punctilious Hiathlin/Tyro Beasthandler", "location": "Inferno Frontier, East from QL 255 Incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231938, "highId": 231938 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, Blue Mist - from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231461, "highId": 231461 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Others (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 231488, "highId": 231488 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 231803, "highId": 231803 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, SW Elysium", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242452, "highId": 242452 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Spirits", "location": "Inferno, ???", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231866, "highId": 231866 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites", "location": "Penumbra Forest, N of Blue Mist - South of The Pipe", "notes": "level 205" }
+		]
+	},
+	{
+		"item": { "lowId": 231794, "highId": 231794 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, Elysium (SW ?)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 231893, "highId": 231893 },
+		"sources": [
+			{ "type": "drop", "mob": "Vamoosing/Skedaddling Spirit", "location": "Penumbra Valley, Spirit Ruins", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232055, "highId": 232055 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 232046, "highId": 232046 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 232181, "highId": 232181 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231758, "highId": 231758 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239627, "highId": 239627 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, East Frozen Lakes from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231470, "highId": 231470 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Named (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 232154, "highId": 232154 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls", "location": "Adonis North, Sacellum & Sea of Adonis", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231974, "highId": 231974 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing & Named Slithers", "location": "Penumbra Forest, Muktuk Area SW from NW Red Temple", "notes": "level 202" }
+		]
+	},
+	{
+		"item": { "lowId": 231713, "highId": 231713 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimera", "location": "Scheol Upper, Marble Orchards, East Passage", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232109, "highId": 232109 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231677, "highId": 231677 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231479, "highId": 231479 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiathlin", "location": "East Elysium, Fission Fissure", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 239709, "highId": 239709 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 232136, "highId": 232136 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits", "location": "Adonis SW, The Suburbs", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231695, "highId": 231695 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites: Coiling, Sparkling, Bending...", "location": "Scheol Upper, NW from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234110, "highId": 234110 },
+		"sources": [
+			{ "type": "drop", "mob": "Natsmaahpt, Sanatsimk", "location": "Inferno Yuttos Marshes, South of Xark's Lair - North from Yuttos", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231785, "highId": 231785 },
+		"sources": [
+			{ "type": "drop", "mob": "Chill Spider & 2 Named Bosses", "location": "Elysium South, White Pass (The Scoop)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 234339, "highId": 234339 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing, Slithers, Maar...", "location": "Penumbra Forest, South from Purity", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231956, "highId": 231956 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 231525, "highId": 231525 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, Highlands NW Incarnator N", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234255, "highId": 234255 },
+		"sources": [
+			{ "type": "drop", "mob": "Ithaki & Spetses", "location": "Inferno Frontier, Incarnator QL 255", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 234156, "highId": 234156 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites East from Hebiel & Ahomac", "location": "Inferno Frontier, Near 225 Incarnator (Eremites)", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231966, "highId": 231966 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 231858, "highId": 231858 },
+		"sources": [
+			{ "type": "drop", "mob": "Savvy Spinetooth Bosses: Maywakaham, Waqamawi", "location": "Penumbra Valley, SW from Spirit Palace - N from Ruins", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231984, "highId": 231984 },
+		"sources": [
+			{ "type": "drop", "mob": "Alonissos / Levkada", "location": "Penumbra Forest, West Brink / South from Icarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 231732, "highId": 231732 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231597, "highId": 231597 },
+		"sources": [
+			{ "type": "drop", "mob": "Arcorash and Named", "location": "Scheol Upper, The Plundge", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234284, "highId": 234284 },
+		"sources": [
+			{ "type": "drop", "mob": "Isham, Spinetooths, Marsh Lizards", "location": "Inferno, Oasis - Inferno Frontier", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231543, "highId": 231543 },
+		"sources": [
+			{ "type": "drop", "mob": "Spiders around", "location": "Scheol Lower, Tree of Memories", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231552, "highId": 231552 },
+		"sources": [
+			{ "type": "drop", "mob": "Green named Spiders", "location": "Scheol Lower, Tree of Memories (W)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231912, "highId": 231912 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231570, "highId": 231570 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231723, "highId": 231723 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Chimeras", "location": "Scheol Upper, North from East Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231660, "highId": 231660 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeran Canine, Ercorash and Named(4)", "location": "Scheol Lower, Through Earth & Stone Pyramid", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231417, "highId": 231417 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Predators (4): Limping, Howling, Pained, Wounded", "location": "Central Elysium, Shattered Heartlands (SE from Nero)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231624, "highId": 231624 },
+		"sources": [
+			{ "type": "drop", "mob": "Mephitic Mynx", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231561, "highId": 231561 },
+		"sources": [
+			{ "type": "drop", "mob": "Weavers/Spiders", "location": "Scheol Upper, The Eastern Passageway/Crystal River", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231930, "highId": 231930 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Steed: Shadowmane", "location": "Penumbra Forest, North from West Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 231903, "highId": 231903 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafter/Cat/Vadleany", "location": "Penumbra Valley, NW from Incarnator", "notes": "level 175" }
+		]
+	},
+	{
+		"item": { "lowId": 231453, "highId": 231453 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 85" }
+		]
+	},
+	{
+		"item": { "lowId": 239538, "highId": 239538 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Cripplers", "location": "Nascence Wilds, Steppe of Dispair", "notes": "level 40" }
+		]
+	},
+	{
+		"item": { "lowId": 234331, "highId": 234331 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Hunters/Ashen Viper", "location": "Inferno, Burning Marshes NW", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239556, "highId": 239556 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 239565, "highId": 239565 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Weaver Boss", "location": "Nascense, North of Brawl", "notes": "level 45" }
+		]
+	},
+	{
+		"item": { "lowId": 232128, "highId": 232128 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231444, "highId": 231444 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads", "location": "Elysium, Southmire", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231408, "highId": 231408 },
+		"sources": [
+			{ "type": "drop", "mob": "Brutish Dryad", "location": "Elysium, Southmire (SW Swamps)", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231651, "highId": 231651 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231822, "highId": 231822 },
+		"sources": [
+			{ "type": "drop", "mob": "Greek Named Brink Mobs", "location": "Scheol Lower, Halls of Scheol - Eastern", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239637, "highId": 239637 },
+		"sources": [
+			{ "type": "drop", "mob": "Exiguous&Maeger Spirit", "location": "Penumbra Forest, Corpse Sucker Cave NW", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 239683, "highId": 239683 },
+		"sources": [
+			{ "type": "drop", "mob": "Bigot Helozabasael", "location": "Inferno, North from Sorrow", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231687, "highId": 231687 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239646, "highId": 239646 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimeras: Sleet/Floe, Rafters: Snappy/Hefty/River/Frosty", "location": "Penumbra Forest, Blue Mist - SW Lake in Forest", "notes": "level 188" }
+		]
+	},
+	{
+		"item": { "lowId": 231498, "highId": 231498 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 231705, "highId": 231705 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters (4)", "location": "Scheol Upper, Temple Bog (swamp under bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231993, "highId": 231993 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Brink Mobs: Follegandros...", "location": "Penumbra Valley, SE from East Incarnator", "notes": "level 210" }
+		]
+	},
+	{
+		"item": { "lowId": 231633, "highId": 231633 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named Croakers: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, Croaker Pass & Facet Canyon (NE)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231579, "highId": 231579 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Demons", "location": "Scheol Lower, Rock Bottom", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231534, "highId": 231534 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker of Night", "location": "Scheol Lower, Eastern Micro Islands", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 232011, "highId": 232011 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warriors (8)", "location": "Penumbra Hollows, Middle/South and Sup Level", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 232020, "highId": 232020 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiisi Warrior Boss (8)", "location": "Penumbra Hollows, In Corridors and on the South 2nd Floor", "notes": "level 182" }
+		]
+	},
+	{
+		"item": { "lowId": 231768, "highId": 231768 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, North from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231642, "highId": 231642 },
+		"sources": [
+			{ "type": "drop", "mob": "6 Named: Thapt, Kheferu, Nabur...", "location": "Scheol Upper, NorthEast from Temple Bog", "notes": "level 110" }
+		]
+	},
+	{
+		"item": { "lowId": 231606, "highId": 231606 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231741, "highId": 231741 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239664, "highId": 239664 },
+		"sources": [
+			{ "type": "drop", "mob": "5 Named Hiathlin", "location": "Scheol Lower, Hall of Scheol, The Approach", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232074, "highId": 232074 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231588, "highId": 231588 },
+		"sources": [
+			{ "type": "drop", "mob": "Birds/Imps", "location": "Scheol Lower, Eastern Side", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231669, "highId": 231669 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites", "location": "Scheol Upper, West Incarnator & NW", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231615, "highId": 231615 },
+		"sources": [
+			{ "type": "drop", "mob": "Noxious Minx", "location": "Scheol Lower, Necropolis NE", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232092, "highId": 232092 },
+		"sources": [
+			{ "type": "drop", "mob": "Moochy&Named Dryads", "location": "Adonis North, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231885, "highId": 231885 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 232029, "highId": 232029 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231750, "highId": 231750 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Girders: Dirty, Sloughy, ...", "location": "Scheol Upper, The Temple Bog (Swamp under Bridge)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232119, "highId": 232119 },
+		"sources": [
+			{ "type": "drop", "mob": "Whirling Rocks and Named Golems", "location": "Adonis SE, In the Sand", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231876, "highId": 231876 },
+		"sources": [
+			{ "type": "drop", "mob": "Every mobs on the Isle", "location": "Penumbra Valley, Frozen Plateau Island", "notes": "level 215" }
+		]
+	},
+	{
+		"item": { "lowId": 234295, "highId": 234295 },
+		"sources": [
+			{ "type": "drop", "mob": "Tiunissik Spot", "location": "Inferno, North from Sorrow", "notes": "level 235" }
+		]
+	},
+	{
+		"item": { "lowId": 239547, "highId": 239547 },
+		"sources": [
+			{ "type": "drop", "mob": "Sabretooths", "location": "Nascense Swamps, Wetlands", "notes": "level 35" }
+		]
+	},
+	{
+		"item": { "lowId": 231849, "highId": 231849 },
+		"sources": [
+			{ "type": "drop", "mob": "Slender Rafter (Dyna)", "location": "Penumbra Valley, North from Frozen Plateau", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 234201, "highId": 234201 },
+		"sources": [
+			{ "type": "drop", "mob": "Anansi's Disciple", "location": "Inferno Frontier, Dark Hills - SE from 255 incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 239655, "highId": 239655 },
+		"sources": [
+			{ "type": "drop", "mob": "Asatix Caal Coal Benacen Snaahemiel", "location": "Scheol Lower, Halls of Scheol - Bottom Level", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231426, "highId": 231426 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), West of Yuttos, NE of Boneyard", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 231435, "highId": 231435 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Rafters", "location": "Central Elysium (W), NE from Boneyard, W from Yuttos", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 232101, "highId": 232101 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 232209, "highId": 232209 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 232200, "highId": 232200 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Slithers", "location": "Adonis Abyss NW, Icicle Keep (NW White Cave)", "notes": "level 192" }
+		]
+	},
+	{
+		"item": { "lowId": 234358, "highId": 234358 },
+		"sources": [
+			{ "type": "drop", "mob": "Tinos, Astypalia, Phatmos", "location": "Inferno Frontier, Clan Sanctuary Exit: Razor's Lair", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231399, "highId": 231399 },
+		"sources": [
+			{ "type": "drop", "mob": "4 Predator Cat Boss", "location": "Central Elysium, SE from Nero", "notes": "level 80" }
+		]
+	},
+	{
+		"item": { "lowId": 232083, "highId": 232083 },
+		"sources": [
+			{ "type": "drop", "mob": "Skulking Dryad", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232065, "highId": 232065 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (5)", "location": "Adonis NW, The Jaws", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232038, "highId": 232038 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads (6)", "location": "Adonis Abyss, West / North", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231507, "highId": 231507 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Scheol Lower, Necropolis", "notes": "level 115" }
+		]
+	},
+	{
+		"item": { "lowId": 231948, "highId": 231948 },
+		"sources": [
+			{ "type": "drop", "mob": "Shadows and Hiathlins", "location": "Penumbra Hollows, South Shadow Camps", "notes": "level 180" }
+		]
+	},
+	{
+		"item": { "lowId": 239701, "highId": 239701 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 239493, "highId": 239493 },
+		"sources": [
+			{ "type": "drop", "mob": "TripTrapTrub Named Spiders", "location": "Adonis Abyss, The Depression or 1100x1500", "notes": "level 160" }
+		]
+	},
+	{
+		"item": { "lowId": 232191, "highId": 232191 },
+		"sources": [
+			{ "type": "drop", "mob": "TinyTripTrapTrup Named Spiders", "location": "Adonis Abyss, Abyss SW", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 239692, "highId": 239692 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 232146, "highId": 232146 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis Ark 1, Dead Ends Ancient Device Ark 1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232173, "highId": 232173 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls/Dredges", "location": "Adonis North, Sacellum & Sea of Adonis & Ark1", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231777, "highId": 231777 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker & Minx", "location": "Elysium, Just South from Ergo", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 239619, "highId": 239619 },
+		"sources": [
+			{ "type": "drop", "mob": "Resolute Dryad", "location": "Penumbra Forest, East of Blue Mist", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 232164, "highId": 232164 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 234237, "highId": 234237 },
+		"sources": [
+			{ "type": "drop", "mob": "Apprentice Beasthandler/Scrupulous Hiathlin/Punctilious Hiathlin/Tyro Beasthandler", "location": "Inferno Frontier, East from QL 255 Incarnator", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231939, "highId": 231939 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, Blue Mist - from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231462, "highId": 231462 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Others (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 231489, "highId": 231489 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirit Soul Dredge", "location": "East Elysium, Linger Echo", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 231804, "highId": 231804 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, SW Elysium", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 242453, "highId": 242453 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Spirits", "location": "Inferno, ???", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231867, "highId": 231867 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites", "location": "Penumbra Forest, N of Blue Mist - South of The Pipe", "notes": "level 205" }
+		]
+	},
+	{
+		"item": { "lowId": 231795, "highId": 231795 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiig bosses", "location": "Elysium, Elysium (SW ?)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 231894, "highId": 231894 },
+		"sources": [
+			{ "type": "drop", "mob": "Vamoosing/Skedaddling Spirit", "location": "Penumbra Valley, Spirit Ruins", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 232056, "highId": 232056 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 232047, "highId": 232047 },
+		"sources": [
+			{ "type": "drop", "mob": "Eremites and Named", "location": "Adonis Abyss, Worlmhole", "notes": "level 172" }
+		]
+	},
+	{
+		"item": { "lowId": 232182, "highId": 232182 },
+		"sources": [
+			{ "type": "drop", "mob": "Soul Dredges", "location": "Adonis City, The Suburbs/The Dig", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231759, "highId": 231759 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Spirit Hunters", "location": "Scheol Lower, Necropolis (Ergo)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 239628, "highId": 239628 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Dryads & Hollows", "location": "Penumbra Forest, East Frozen Lakes from S to N", "notes": "level 185" }
+		]
+	},
+	{
+		"item": { "lowId": 231471, "highId": 231471 },
+		"sources": [
+			{ "type": "drop", "mob": "Coiling Eremite and Named (310x1260)", "location": "Elysium Northwest, The Brink - Tinker Tower - Shell Beach", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 232155, "highId": 232155 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits/Souls", "location": "Adonis North, Sacellum & Sea of Adonis", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231975, "highId": 231975 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing & Named Slithers", "location": "Penumbra Forest, Muktuk Area SW from NW Red Temple", "notes": "level 202" }
+		]
+	},
+	{
+		"item": { "lowId": 231714, "highId": 231714 },
+		"sources": [
+			{ "type": "drop", "mob": "Chimera", "location": "Scheol Upper, Marble Orchards, East Passage", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 232110, "highId": 232110 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Golems", "location": "Adonis West Brink, Hollow Maze", "notes": "level 195" }
+		]
+	},
+	{
+		"item": { "lowId": 231678, "highId": 231678 },
+		"sources": [
+			{ "type": "drop", "mob": "Rigid Solid Robust Girders", "location": "Scheol Lower, The Approach (South of Necropolis)", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 231480, "highId": 231480 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Hiathlin", "location": "East Elysium, Fission Fissure", "notes": "level 90" }
+		]
+	},
+	{
+		"item": { "lowId": 239710, "highId": 239710 },
+		"sources": [
+			{ "type": "drop", "mob": "Croaker Boss all around", "location": "Nascense, Around Two Mountains", "notes": "level 48" }
+		]
+	},
+	{
+		"item": { "lowId": 232137, "highId": 232137 },
+		"sources": [
+			{ "type": "drop", "mob": "Spirits", "location": "Adonis SW, The Suburbs", "notes": "level 165" }
+		]
+	},
+	{
+		"item": { "lowId": 231696, "highId": 231696 },
+		"sources": [
+			{ "type": "drop", "mob": "Named Eremites: Coiling, Sparkling, Bending...", "location": "Scheol Upper, NW from West Incarnator", "notes": "level 125" }
+		]
+	},
+	{
+		"item": { "lowId": 234111, "highId": 234111 },
+		"sources": [
+			{ "type": "drop", "mob": "Natsmaahpt, Sanatsimk", "location": "Inferno Yuttos Marshes, South of Xark's Lair - North from Yuttos", "notes": "level 220" }
+		]
+	},
+	{
+		"item": { "lowId": 231786, "highId": 231786 },
+		"sources": [
+			{ "type": "drop", "mob": "Chill Spider & 2 Named Bosses", "location": "Elysium South, White Pass (The Scoop)", "notes": "level 120" }
+		]
+	},
+	{
+		"item": { "lowId": 234340, "highId": 234340 },
+		"sources": [
+			{ "type": "drop", "mob": "Death Wing, Slithers, Maar...", "location": "Penumbra Forest, South from Purity", "notes": "level 255" }
+		]
+	},
+	{
+		"item": { "lowId": 231957, "highId": 231957 },
+		"sources": [
+			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 180" }
+		]
 	}
 ]

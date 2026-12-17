@@ -86,6 +86,9 @@ groups:
           - Grey Glyph of Ocra-Xum</item> @ QL 100\+
           - Inamorata Assault Rifle</item> @ QL 150 - drops from Unredeemed mobs in the Shadowlands \(higher QLs further up in the Shadowlands\)
           - Grey Glyph of Ocra-Xum</item> @ QL 100\+ - drops from mobs, particularly bosses in the Shadowlands
+      - command: recipe 1543
+        name: The patterns of a pocket boss drop where !pocketboss says
+        expect: Abhan Pattern 'Adobe Suzerain'</item>[^\n]* - drops from Eremites in Scheol Upper, Highlands NW Incarnator N \(level 125\)
       - command: recipe 1704 300
         name: The Nunchacko takes the type 48
         expect:
