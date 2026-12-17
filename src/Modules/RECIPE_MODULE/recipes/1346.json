@@ -22,7 +22,7 @@
 			"result": { "item": "ncu-1" },
 			"ways": [
 				{
-					"source": { "item": "biological-metamorphosis-memory-cell", "consumed": true },
+					"source": { "item": "biological-metamorphosis-memory-cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "base", "consumed": true },
 					"skills": [
 						{ "skillId": 126, "factor": 1.5, "of": "source" },
@@ -36,7 +36,7 @@
 			"result": { "item": "ncu-2" },
 			"ways": [
 				{
-					"source": { "item": "matter-creations-memory-cell", "consumed": true },
+					"source": { "item": "matter-creations-memory-cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "ncu-1", "consumed": true },
 					"skills": [
 						{ "skillId": 126, "factor": 1.5, "of": "source" },
@@ -50,7 +50,7 @@
 			"result": { "item": "ncu-3" },
 			"ways": [
 				{
-					"source": { "item": "matter-metamorphosis-memory-cell", "consumed": true },
+					"source": { "item": "matter-metamorphosis-memory-cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "ncu-2", "consumed": true },
 					"skills": [
 						{ "skillId": 126, "factor": 1.5, "of": "source" },
@@ -64,7 +64,7 @@
 			"result": { "item": "ncu-4" },
 			"ways": [
 				{
-					"source": { "item": "psychological-modifications-memory-cell", "consumed": true },
+					"source": { "item": "psychological-modifications-memory-cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "ncu-3", "consumed": true },
 					"skills": [
 						{ "skillId": 126, "factor": 1.5, "of": "source" },
@@ -78,7 +78,7 @@
 			"result": { "item": "ncu-5" },
 			"ways": [
 				{
-					"source": { "item": "sensory-improvement-memory-cell", "consumed": true },
+					"source": { "item": "sensory-improvement-memory-cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "ncu-4", "consumed": true },
 					"skills": [
 						{ "skillId": 126, "factor": 1.5, "of": "source" },
@@ -92,7 +92,7 @@
 			"result": { "item": "ncu-6" },
 			"ways": [
 				{
-					"source": { "item": "time-space-memory-cell", "consumed": true },
+					"source": { "item": "time-space-memory-cell", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "ncu-5", "consumed": true },
 					"skills": [
 						{ "skillId": 126, "factor": 1.5, "of": "source" },
