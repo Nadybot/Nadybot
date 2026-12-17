@@ -191,6 +191,5 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 - [x] 2. Specs: `RecipeDisplay.md` gets the layouts, item displays, marks and `!recipecfg`
   (agreed with Mark first).
 - [x] 3. Request to the aomarkup session (via Herdr): AOMarkup aa07094, vendor updated.
-- [ ] 4. `!recipecfg` and the `RecipeRenderer` changes: implemented (`RecipeConfigController`,
-  `Display/`), waiting for review.
-- [ ] 5. `!arulsaba` with the new layouts.
+- [x] 4. `!recipecfg` and the `RecipeRenderer` changes (`RecipeConfigController`, `Display/`).
+- [ ] 5. `!arulsaba` with the new layouts: own plan, `arulsaba.md`.

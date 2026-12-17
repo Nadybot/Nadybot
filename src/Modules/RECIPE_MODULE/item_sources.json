@@ -1053,5 +1053,438 @@
 		"sources": [
 			{ "type": "vendor", "npc": "Antonio Stacklund", "location": { "pfId": 6553, "x": 3442, "y": 834 } }
 		]
+	},
+	{
+		"item": { "lowId": 150910, "highId": 150910 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" }
+		]
+	},
+	{
+		"item": { "lowId": 150911, "highId": 150911 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" }
+		]
+	},
+	{
+		"item": { "lowId": 150914, "highId": 150912 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 150930, "highId": 150930 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" },
+			{ "type": "shop", "name": "the tradeskill terminals" }
+		]
+	},
+	{
+		"item": { "lowId": 42620, "highId": 42619 },
+		"sources": [
+			{ "type": "drop", "mob": "robotic mobs", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 150918, "highId": 150919 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" }
+		]
+	},
+	{
+		"item": { "lowId": 150916, "highId": 150917 },
+		"sources": [
+			{ "type": "shop", "name": "the tradeskill terminals" }
+		]
+	},
+	{
+		"item": { "lowId": 150922, "highId": 150922 },
+		"sources": [
+			{ "type": "shop", "name": "the tradeskill terminals" }
+		]
+	},
+	{
+		"item": { "lowId": 150871, "highId": 150870 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" }
+		]
+	},
+	{
+		"item": { "lowId": 150870, "highId": 150869 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" }
+		]
+	},
+	{
+		"item": { "lowId": 150869, "highId": 150867 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" }
+		]
+	},
+	{
+		"item": { "lowId": 150867, "highId": 150868 },
+		"sources": [
+			{ "type": "vendor", "npc": "Arul Saba" }
+		]
+	},
+	{
+		"item": { "lowId": 229980, "highId": 229980 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230041, "highId": 230041 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230047, "highId": 230047 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230088, "highId": 230088 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230132, "highId": 230132 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230172, "highId": 230172 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230212, "highId": 230212 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230252, "highId": 230252 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230292, "highId": 230292 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 230332, "highId": 230332 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Nascence" }
+		]
+	},
+	{
+		"item": { "lowId": 165385, "highId": 165385 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168428, "highId": 168428 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168469, "highId": 168469 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168509, "highId": 168509 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168549, "highId": 168549 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168616, "highId": 168616 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168713, "highId": 168713 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168753, "highId": 168753 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168793, "highId": 168793 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 168839, "highId": 168839 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Scheol" }
+		]
+	},
+	{
+		"item": { "lowId": 165386, "highId": 165386 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168429, "highId": 168429 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168470, "highId": 168470 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168510, "highId": 168510 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168550, "highId": 168550 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168617, "highId": 168617 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168714, "highId": 168714 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168754, "highId": 168754 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168794, "highId": 168794 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 168840, "highId": 168840 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Adonis" }
+		]
+	},
+	{
+		"item": { "lowId": 165387, "highId": 165387 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168430, "highId": 168430 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168471, "highId": 168471 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168511, "highId": 168511 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168551, "highId": 168551 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168618, "highId": 168618 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168715, "highId": 168715 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168755, "highId": 168755 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168795, "highId": 168795 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 168841, "highId": 168841 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Penumbra" }
+		]
+	},
+	{
+		"item": { "lowId": 165388, "highId": 165388 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168431, "highId": 168431 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168472, "highId": 168472 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168512, "highId": 168512 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168552, "highId": 168552 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168619, "highId": 168619 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168716, "highId": 168716 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168756, "highId": 168756 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168796, "highId": 168796 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 168842, "highId": 168842 },
+		"sources": [
+			{ "type": "dungeon", "name": "the static dungeons of Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 165389, "highId": 165389 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168432, "highId": 168432 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168473, "highId": 168473 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168513, "highId": 168513 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168553, "highId": 168553 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168620, "highId": 168620 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168717, "highId": 168717 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168757, "highId": 168757 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168797, "highId": 168797 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 168843, "highId": 168843 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
 	}
 ]

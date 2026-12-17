@@ -477,41 +477,50 @@ groups:
     tests:
       - command: arulsaba
         name: Without any arguments, show an overview of the types
-        expect: Choose the type
+        expect:
+          - <window [^>]*title="Arul Saba - Choose type"
+          - <section title="Choose the type of bracer">
+          - '<li>\[<cmd label="Choose QL">arulsaba Glory</cmd>\] Decayed/Corroded Glory: <strong>Chemical Damage</strong></li>'
       - command: arulsaba glory
         name: Show the different QLs for the "Arul Saba Glory bracelet"
-        expect: Types of a Arul Saba Glory bracelet
+        expect:
+          - title="Types of a Arul Saba Glory bracelet"
+          - 'Min level: <strong>60</strong>'
+          - 'Recipe: \[<cmd label="Left">arulsaba Glory 0 left</cmd>\] \[<cmd label="Right">arulsaba Glory 0 right</cmd>\]'
+      - command: arulsaba nonsense
+        name: An unknown kind of bracelet
+        expect: No Bracelet of Arul Saba \(<kbd>nonsense</kbd>\) found\.
       - command: arulsaba glory 0
         name: Not specifying if making left or right will give help
         expect: Help \(arulsaba\)
       - command: arulsaba glory 0 left
-        name: Getting the recipe for a "Decayed Glory" Arul Saba bracelet for left
+        name: The lesser bracelet is a recipe with one gem of the lesser prefix
         expect:
-          - Decayed Glory
-          - 1/1
-          - Arbiter Gem of Decayed Glory
-          - Balance Adjuster - Left
-          - Balancing the blueprint
-      - command: arulsaba glory 1 left
-        name: Getting the recipe for a "Corroded Glory" Arul Saba bracelet for left
-        expect:
-          - Corroded Glory
-          - 1/1
-          - Arbiter Gem of Corroded Glory
-          - Balance Adjuster - Left
+          - title="Recipe for Bracelet of Arul Saba \(Decayed Glory - 1/1 - Left\)"
+          - '1× <item [^>]*>Arbiter Gem of Decayed Glory</item> - found in the static dungeons of Nascence'
+          - '1× <item [^>]*>Balance Adjuster - Left</item> - sold by Arul Saba'
+          - '2× <item [^>]*>Small Silver Ingot</item> @ QL 56\+'
+          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 28\+'
+          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 21\+'
+          - <footer>Use <cmd>recipecfg</cmd>
+        unexpected:
+          - Recipe Id
           - Balancing the blueprint
       - command: arulsaba glory 5 right
-        name: Getting the recipe for a "Corroded Glory" 6/6 Arul Saba bracelet for right
+        name: The bracelet with five gems needs five circuitries and every gem
         expect:
-          - Corroded Glory
-          - 5/5
+          - title="Recipe for Bracelet of Arul Saba \(Corroded Glory - 5/5 - Right\)"
+          - '6× <item [^>]*>Small Silver Ingot</item> @ QL 140\+'
+          - '5× <item [^>]*>Nano Circuitry Wire</item> @ QL 70\+'
+          - '5× <item [^>]*>Nano Circuitry Wire</item> @ QL 53\+'
+          - '5× <item [^>]*>Robot Junk</item>'
           - Arbiter Gem of Corroded Glory
           - Monarch Gem of Corroded Glory
           - Emperor Gem of Corroded Glory
           - Stellar Jewel of Corroded Glory
           - Galactic Jewel of Corroded Glory
           - Balance Adjuster - Right
-          - Balancing the blueprint
+          - <dt>Electrical Engineering</dt><dd>2270</dd>
       - command: arulsaba glory 6 right
         name: There is no 6/6
-        expect: No Bracelet.*found
+        expect: No Bracelet of Arul Saba \(<kbd>Glory</kbd> - <strong>6/6</strong>\) found\.

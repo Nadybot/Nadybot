@@ -56,8 +56,8 @@ display described by the rules without a condition; a rule that starts with
 - **P1** The display MUST follow the preferences of the character who called the command,
   in every channel. A preference the player has not set MUST have the value of the
   setting of the same name in snake_case (`recipe_layout`), the bot's default.
-- **P2** The preferences MUST apply to `!recipe`, `!discrecipe` and the ways of
-  `!filigree`.
+- **P2** The preferences MUST apply to `!recipe`, `!discrecipe`, the ways of
+  `!filigree` and the recipes of `!arulsaba`.
 
 ## 1 Window
 
@@ -928,6 +928,68 @@ With a given QL:
 	<p>[<cmd label="Reset to bot default">recipecfg reset</cmd>]</p>
 </window>
 ```
+
+## 8 !arulsaba
+
+`!arulsaba` shows the Bracelets of Arul Saba (`arulsaba.csv`, `arulsaba_buffs.csv`). The
+bracelet of a kind, a number of gems and a wrist is a recipe the bot builds
+(`ArulSabaRecipe`); it follows sections 1 to 3 like recipe 25, without a Header (B1.6).
+
+### A1 – The kinds
+
+- **A1.1** `!arulsaba` without arguments MUST reply with a window
+  `Arul Saba - Choose type`, holding `<section title="Choose the type of bracer">` with a
+  `<ul>` with one `<li>` per kind: `[`, a `<cmd>` to `arulsaba {name}` labelled
+  `Choose QL`, `] {lesser prefix}/{regular prefix} {name}: ` and the buffs in `<strong>`.
+- **A1.2** `!arulsaba {name}` MUST reply with a window
+  `Types of a Arul Saba {name} bracelet`, holding one `<section>` per bracelet of the kind,
+  lowest minimum level first, titled with the part of the name of its left bracelet in
+  parentheses without ` - Left`, and holding one paragraph of the lines
+  `Min level: <strong>{level}</strong>`, one `{skill}: <strong>+{amount}{unit}</strong>` per
+  buff of the left bracelet, and `Recipe: [Left] [Right]`, the links being `<cmd>`s to
+  `arulsaba {name} {gems} left` and `… right`, `{gems}` counting the sections from 0.
+- **A1.3** An unknown kind MUST be answered with `B::formatError()`:
+  `No Bracelet of Arul Saba (<kbd>{name}</kbd>) found.`
+
+### A2 – The recipe of a bracelet
+
+- **A2.1** `!arulsaba {name} {gems} {left|right}` MUST reply with the window of the
+  recipe (W1-W4, W6) named `Bracelet of Arul Saba ({prefix} {name} - {n}/{n} - {Side})`,
+  `{n}` being the number of gems, at least 1; 0 gems is the bracelet of the lesser prefix
+  with one gem, every other number the one of the regular prefix.
+- **A2.2** The steps MUST be, in this order: balance the blueprints, the six steps of the
+  Bracelet Circuitry, one step per gem that adds a circuitry, the silver coating, one step
+  per gem that adds it:
+
+| Step | Source | Target | Result | Skills |
+|---|---|---|---|---|
+| balance | Balance Adjuster of the wrist, used up | Unbalanced Bracelet Blueprints | Balanced Bracelet Blueprints | ME 3 ×, EE 3.2 × the target |
+| liquid | Small Silver Ingot | Personal Furnace, not used up | Liquid Silver, QL of the source | ME 3 × the source |
+| filigree | Wire Drawing Machine, not used up, at least 30% | Liquid Silver | Silver Filigree Wire, QL of the target | ME 4.5 × the target |
+| circuitry wire | Nano Circuitry Wire, at least 50% | Silver Filigree Wire | Silver Nano Circuitry Filigree Wire, QL of the target | ME 4 ×, AGI 1.7 × the target |
+| sensor | Screwdriver, not used up | Robot Junk | Nano Sensor, QL of the target | none |
+| interfaced | Nano Circuitry Wire, at least 50% | Nano Sensor | Interfaced Nano Sensor, QL of the target | ME 3.5 ×, EE 4.25 × the target |
+| circuitry | Interfaced Nano Sensor, at least 75% | Silver Nano Circuitry Filigree Wire | Bracelet Circuitry, QL of the target | ME 4.25 ×, EE 4.8 ×, AGI 1.8 × the target |
+| socket | Bracelet Circuitry, at least 70% | the blueprints or the last Unfinished Bracelet | the next Unfinished Bracelet | ME 4 ×, EE 4.2 × the target |
+| coating | Liquid Silver, at least 70% | the last Unfinished Bracelet | Bracelet of Arul Saba | none |
+| gem | the gem of the grade | the bracelet so far | the bracelet with that gem | the ME and EE of the grade |
+
+- **A2.3** Every item is used up unless the table says otherwise; "at least" is a share of
+  the QL of the target. The two uses of Nano Circuitry Wire MUST be two items of the
+  recipe, so the Ingredients show each with its lowest QL.
+- **A2.4** The blueprints, the Unfinished Bracelets and the bracelet before its gems MUST
+  have the QL of the blueprints for the number of gems: 80, 80, 110, 150, 180, 200 for 0 to
+  5 gems; their IDs are the ones of `ArulSabaRecipe` for the wrist.
+- **A2.5** The gems MUST be Arbiter Gem, Monarch Gem, Emperor Gem, Stellar Jewel and
+  Galactic Jewel, in this order, with the skills ME/EE 288/306, 528/563, 937/1035,
+  1665/1775 and 2100/2270; gem and bracelet after each gem are read from the item
+  database by name.
+- **A2.6** A kind that does not exist, or a number of gems outside 0-5, MUST be answered
+  with `B::formatError()`:
+  `No Bracelet of Arul Saba (<kbd>{name}</kbd> - <strong>{gems}/{gems}</strong>) found.`
+- **A2.7** A gem or a bracelet missing in the item database MUST be answered with
+  `B::formatError()`: `Your bot's item database is missing the gems or bracelets of this
+  bracelet.`
 
 ## Open questions
 
