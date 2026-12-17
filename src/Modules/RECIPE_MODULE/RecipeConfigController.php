@@ -91,17 +91,11 @@ class RecipeConfigController extends ModuleInstance {
 		$window = B::window('Recipe display');
 		foreach (RecipeDisplay::PREFERENCES as $name) {
 			$current = $this->preferences->get($context->char->name, $name);
-			$entries = [];
+			$choice = B::choice("recipecfg {$name}", inline: true);
 			foreach (self::values($name) as $value) {
-				$entries[] = ($value === $current)
-					? B::strong("[{$value}]")
-					: B::text('[', B::cmd("recipecfg {$name} {$value}", $value), ']');
+				$choice->addOption($value, $value, selected: $value === $current);
 			}
-			$own = $this->preferences->getStored($context->char->name, $name) !== null;
-			$window->add(B::section($name)->add(B::p(
-				B::join($entries, ' '),
-				$own ? ' (your choice)' : ' (bot default)',
-			)));
+			$window->add(B::section($name)->add($choice));
 		}
 		$window->add(B::p('[', B::cmd('recipecfg reset', 'Reset to bot default'), ']'));
 		$context->reply($window->asDocument());

@@ -446,9 +446,10 @@ groups:
         expect:
           - title="Recipe display"
           - <section title="recipe-layout">
-          - <strong>\[horizontal\]</strong> \[<cmd label="vertical">recipecfg recipe-layout vertical</cmd>\] \(bot default\)
-          - <section title="recipe-consumed-style">\s*<strong>\[none\]</strong> \[<cmd label="suffix-text">recipecfg recipe-consumed-style suffix-text</cmd>\]
-          - \[<cmd label="none">recipecfg recipe-not-consumed-style none</cmd>\] <strong>\[suffix-text\]</strong>
+          - <choice command="recipecfg recipe-layout" inline[^>]*>\s*<option value="horizontal" selected[^>]*>horizontal</option>\s*<option value="vertical">vertical</option>
+          - <choice command="recipecfg recipe-consumed-style" inline[^>]*>\s*<option value="none" selected
+          - <choice command="recipecfg recipe-not-consumed-style" inline[^>]*>\s*<option value="none">none</option>\s*<option value="suffix-text" selected
+        unexpected: \((your choice|bot default)\)
           - \[<cmd label="Reset to bot default">recipecfg reset</cmd>\]
       - command: recipecfg recipe-colour red
         name: An unknown preference is refused
@@ -460,8 +461,8 @@ groups:
         name: A valid value is stored
         expect: Your recipe display now uses <strong>vertical</strong> for <strong>recipe-layout</strong>\.
       - command: recipecfg
-        name: The stored value is marked as the player's choice
-        expect: \[<cmd label="horizontal">recipecfg recipe-layout horizontal</cmd>\] <strong>\[vertical\]</strong> \(your choice\)
+        name: The stored value is the selected option
+        expect: <option value="horizontal">horizontal</option>\s*<option value="vertical" selected[^>]*>vertical</option>
       - command: recipe 779
         name: The recipe follows the preference of the player
         expect: \n\s*<strong>=</strong>\n

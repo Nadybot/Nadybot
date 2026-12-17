@@ -134,11 +134,14 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
 
 - **2026-12-17** Replaced (after testing in the game): three preferences for one mark are too
   many. `recipe-consumed-mark` is gone; each style has the value `none` for no mark
-  (`recipe-consumed-style` defaults to `none`), and the refusal of two equal styles (C9)
+  (`recipe-consumed-style` defaults to `none`), and the refusal of two equal styles (then C9)
   is dropped: equal styles only mix up the two kinds with `parentheses`, the player's
   own choice.
 - **2026-12-17** The old AO client cannot show `✓` and `✗`: the symbols are `<emoji>` with
   `√` and `×` as alternative text, like the success and error formats (F6.10).
+- **2026-12-17** The values in `!recipecfg` are a `<choice inline>` (dropdowns in the web UI
+  and Discord); the marks ` (your choice)` / ` (bot default)` are dropped, they told little
+  (C3).
 
   No graphics (they look bad in the layout). `both` with the same form for both kinds is
   refused by `!recipecfg`, as nobody could tell them apart.

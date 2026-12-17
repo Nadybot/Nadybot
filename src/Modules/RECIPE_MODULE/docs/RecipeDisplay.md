@@ -898,30 +898,31 @@ With a given QL:
 - **C1** `!recipecfg` without arguments MUST reply with a window `Recipe display`.
 - **C2** The window MUST hold one `<section>` per preference, titled with its name, in
   the order of the table in Preferences.
-- **C3** A section MUST hold one paragraph with one entry per value of the preference,
-  in the order of the table, joined with ` `: `[`, a `<cmd>` to
-  `recipecfg {preference} {value}` labelled with the value, and `]`. The current value
-  MUST instead be `<strong>[{value}]</strong>`, without a link.
-- **C4** The paragraph MUST end with ` (your choice)` if the player has set the
-  preference, else with ` (bot default)`.
-- **C5** After the sections, the window MUST hold the paragraph
+- **C3** A section MUST hold a `<choice inline>` with the command
+  `recipecfg {preference}` and one `<option>` per value of the preference, in the order of
+  the table, labelled with the value; the current value MUST be `selected`. Targets with
+  dropdowns show one, the game the values next to each other, the current one without a link.
+- **C4** After the sections, the window MUST hold the paragraph
   `[<cmd label="Reset to bot default">recipecfg reset</cmd>]`.
-- **C6** `!recipecfg {preference} {value}` with a valid value MUST store it for the
+- **C5** `!recipecfg {preference} {value}` with a valid value MUST store it for the
   player and reply `B::formatSuccess()` with
   `Your recipe display now uses <strong>{value}</strong> for <strong>{preference}</strong>.`
-- **C7** An unknown preference MUST be refused with `B::formatError()`:
+- **C6** An unknown preference MUST be refused with `B::formatError()`:
   `There is no recipe display preference <kbd>{preference}</kbd>.`
-- **C8** An invalid value MUST be refused with `B::formatError()`:
+- **C7** An invalid value MUST be refused with `B::formatError()`:
   `Valid values for <strong>{preference}</strong> are {values}.`, the values in
   `<strong>`, joined with `, ` and the last with ` and `.
-- **C9** `!recipecfg reset` MUST delete every preference of the recipe display the player
+- **C8** `!recipecfg reset` MUST delete every preference of the recipe display the player
   has set and reply `B::formatSuccess()` with
   `Your recipe display uses the bot's defaults again.`
 
 ```xml
 <window title="Recipe display">
 	<section title="recipe-layout">
-		<p><strong>[horizontal]</strong> [<cmd label="vertical">recipecfg recipe-layout vertical</cmd>] (bot default)</p>
+		<choice command="recipecfg recipe-layout" inline>
+			<option value="horizontal" selected>horizontal</option>
+			<option value="vertical">vertical</option>
+		</choice>
 	</section>
 	…
 	<p>[<cmd label="Reset to bot default">recipecfg reset</cmd>]</p>
