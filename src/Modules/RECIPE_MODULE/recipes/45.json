@@ -63,7 +63,8 @@
 					"source": { "item": "separator", "minQl": { "factor": 0.5, "of": "target" }, "consumed": false },
 					"target": { "item": "ore", "consumed": true },
 					"skills": [
-						{ "skillId": 125, "factor": 3.75, "of": "target" }
+						{ "skillId": 125, "factor": 3.75, "of": "target" },
+						{ "skillId": 126, "factor": 3.75, "of": "target" }
 					]
 				}
 			]
@@ -88,8 +89,8 @@
 					"source": { "item": "pattern", "minQl": { "factor": 0.25, "of": "target" }, "consumed": true },
 					"target": { "item": "program-crystal", "consumed": true },
 					"skills": [
-						{ "skillId": 126, "factor": 4.25, "of": "target" },
-						{ "skillId": 157, "factor": 4.25, "of": "target" }
+						{ "skillId": 126, "factor": 4.5, "of": "target" },
+						{ "skillId": 157, "factor": 4.5, "of": "target" }
 					]
 				}
 			]
