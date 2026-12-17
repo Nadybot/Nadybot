@@ -100,7 +100,7 @@ groups:
         name: Cache someone's user data
         expect: Detailed Info for Rikoltanto
         unexpected: "<highlight>999<end>"
-      - command: executesql UPDATE players SET level=999, last_update=4102444800 WHERE name='Rikoltanto'
+      - command: executesql UPDATE players SET level=999, last_update=2000000000 WHERE name='Rikoltanto'
         name: Change the dummy's level to 999, in data that stays cached
         expect: Query run successfully
       - command: whois Rikoltanto
