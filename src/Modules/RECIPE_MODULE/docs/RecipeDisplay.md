@@ -52,12 +52,14 @@ display described by the rules without a condition; a rule that starts with
 | `recipe-skills` | `detailed`, `one-line` | `detailed` | the skills of a way |
 | `recipe-consumed-style` | `none`, `suffix-text`, `parentheses`, `prefix-symbol`, `suffix-symbol` | `none` | the mark of an ingredient that is used up |
 | `recipe-not-consumed-style` | as `recipe-consumed-style` | `suffix-text` | the mark of an ingredient that is not used up |
+| `recipe-search-results` | `hide`, `show` | `hide` | a link to the result of each hit of a search |
 
 - **P1** The display MUST follow the preferences of the character who called the command,
   in every channel. A preference the player has not set MUST have the value of the
   setting of the same name in snake_case (`recipe_layout`), the bot's default.
 - **P2** The preferences MUST apply to `!recipe`, `!discrecipe`, the ways of
-  `!filigree` and the recipes of `!arulsaba`.
+  `!filigree` and the recipes of `!arulsaba`; `recipe-search-results` to the hits of
+  `!recipe {search}` (S6).
 
 ## 1 Window
 
@@ -733,7 +735,7 @@ Basic Tradeskill Store
 - **S1** A search with an item MUST find every recipe that has an item of the item's
   family (the item itself included), in any role.
 - **S2** A hit MUST be one line: the recipe's name as a command link to `recipe {id}`,
-  then its QL-NOTE (S3).
+  then its QL-NOTE (S3), then its RESULT-LINKS (S6).
 - **S3** QL-NOTE: only in a search with an item. The rows of the hit that the family
   matched, without those with the role `result`, give the QL ranges. If there are none,
   or the item's QL lies within one of them, there MUST NOT be a QL-NOTE; otherwise it
@@ -743,13 +745,19 @@ Basic Tradeskill Store
   doubles. Two ranges MUST be joined with ` or `; more MUST be joined with `, `, and the
   last one with `, or `.
 - **S5** With exactly one hit, the reply MUST be the link of the recipe's window followed
-  by its QL-NOTE, in one message.
+  by its QL-NOTE and its RESULT-LINKS, in one message.
+- **S6** RESULT-LINKS: only with `recipe-search-results` `show`. For every item of the
+  recipe with the role `result` that is in the game, in the order of the items, the hit
+  MUST get ` [{link}]`: a link to the item at the highest QL the recipe allows for it,
+  with the id-pair of its family that QL falls in (F21), and the text `result`, or
+  `result {n}` counting from 1 if the recipe has more than one. A meta recipe has none.
 
 ```
 Accelerated NCU Memory (needs QL 120+)
 Accelerated NCU Memory (needs QL 1-19 or 200)
 Accelerated NCU Memory (needs QL 1-19, 50-60, or 200)
 Some Recipe (needs QL 17)
+Kyr'Ozch Sword - Type 112 (Brawl, Dimach, Fast Attack) [result]
 ```
 
 ## 6 !filigree

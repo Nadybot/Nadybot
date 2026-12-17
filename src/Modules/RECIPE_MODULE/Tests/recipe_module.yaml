@@ -486,6 +486,20 @@ groups:
         name: The recipe follows the preference of the player
         expect: \n\s*<strong>=</strong>\n
         unexpected: <strong> = </strong>
+      - command: recipe sword dimach
+        name: Without the preference, the hits of a search link no result
+        unexpected: \[<item[^>]*>result</item>\]
+      - command: recipecfg recipe-search-results show
+        name: The hits of a search can link their results
+        expect: Your recipe display now uses <strong>show</strong> for <strong>recipe-search-results</strong>\.
+      - command: recipe sword dimach
+        name: Every hit links its result at the highest QL of the recipe
+        expect:
+          - '>recipe 854</cmd> \[<item id="254765" ql="300">result</item>\]</li>'
+          - '>recipe 874</cmd> \[<item id="254772" ql="300">result</item>\]</li>'
+      - command: recipe nunchacko
+        name: A single hit links its result after the link of its window
+        expect: </popup> \[<item id="288671" ql="300">result</item>\]
       - command: recipecfg reset
         name: Reset deletes the player's preferences
         expect: Your recipe display uses the bot's defaults again\.

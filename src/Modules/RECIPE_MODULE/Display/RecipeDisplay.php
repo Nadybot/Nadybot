@@ -18,6 +18,7 @@ final readonly class RecipeDisplay {
 	public const string SKILLS = 'recipe-skills';
 	public const string CONSUMED_STYLE = 'recipe-consumed-style';
 	public const string NOT_CONSUMED_STYLE = 'recipe-not-consumed-style';
+	public const string SEARCH_RESULTS = 'recipe-search-results';
 
 	/** The names of the preferences, in the order of the spec */
 	public const array PREFERENCES = [
@@ -28,9 +29,10 @@ final readonly class RecipeDisplay {
 		self::SKILLS,
 		self::CONSUMED_STYLE,
 		self::NOT_CONSUMED_STYLE,
+		self::SEARCH_RESULTS,
 	];
 
-	/** The values of recipe-limits */
+	/** The values of recipe-limits and recipe-search-results */
 	public const string SHOW = 'show';
 	public const string HIDE = 'hide';
 
@@ -42,6 +44,7 @@ final readonly class RecipeDisplay {
 		public SkillsDisplay $skills=SkillsDisplay::Detailed,
 		public MarkStyle $consumedStyle=MarkStyle::None,
 		public MarkStyle $notConsumedStyle=MarkStyle::SuffixText,
+		public bool $searchResults=false,
 	) {
 	}
 
@@ -61,6 +64,7 @@ final readonly class RecipeDisplay {
 			skills: SkillsDisplay::tryFrom($value(self::SKILLS) ?? '') ?? $default->skills,
 			consumedStyle: MarkStyle::tryFrom($value(self::CONSUMED_STYLE) ?? '') ?? $default->consumedStyle,
 			notConsumedStyle: MarkStyle::tryFrom($value(self::NOT_CONSUMED_STYLE) ?? '') ?? $default->notConsumedStyle,
+			searchResults: ($value(self::SEARCH_RESULTS) ?? self::HIDE) === self::SHOW,
 		);
 	}
 

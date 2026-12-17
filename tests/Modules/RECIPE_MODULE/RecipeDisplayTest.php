@@ -1431,6 +1431,46 @@ class RecipeDisplayTest extends TestCase {
 		$this->assertStringContainsString("1× <icon id=\"41157\"/>\n\t\t\t\t" . self::TOOL . ' (not used up)', $result);
 	}
 
+	#[Test]
+	#[TestDox('S6 A result is linked at the highest QL the recipe allows')]
+	public function s6ResultLink(): void {
+		$this->assertSame(
+			' [<item id="257109" ql="300">result</item>]',
+			self::resultLinks(self::basic()),
+		);
+	}
+
+	#[Test]
+	#[TestDox('S6 The result is linked with the part of its family that QL falls in')]
+	public function s6ResultLinkInFamily(): void {
+		$this->assertSame(
+			' [<item id="214191" ql="300">result</item>]',
+			self::resultLinks(self::recipe([
+				self::step('blaster', ['source' => self::use('glyph'), 'target' => self::use('pistol'), 'skills' => []]),
+			])),
+		);
+	}
+
+	#[Test]
+	#[TestDox('S6 Several results are counted')]
+	public function s6SeveralResults(): void {
+		$this->assertSame(
+			' [<item id="257109" ql="300">result 1</item>] [<item id="116804" ql="179">result 2</item>]',
+			self::resultLinks(self::recipe([[
+				'results' => [['item' => 'lowrecoil'], ['item' => 'crystal']],
+				'ways' => [['source' => self::use('tool', false), 'target' => self::use('pistol'), 'skills' => []]],
+			]])),
+		);
+	}
+
+	#[Test]
+	#[TestDox('S6 A result that is not in the game gets no link')]
+	public function s6NoLinkWithoutItem(): void {
+		$this->assertSame('', self::resultLinks(self::recipe([
+			self::step('missing', ['source' => self::use('tool', false), 'target' => self::use('pistol'), 'skills' => []]),
+		])));
+	}
+
 	// ------------------------------------------------------------------
 	// Recipes
 	// ------------------------------------------------------------------
@@ -1580,6 +1620,16 @@ class RecipeDisplayTest extends TestCase {
 		};
 		$aoxml = (new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])));
 		return trim(preg_replace('#^<popup window="window1">[^<]*</popup>\s*#', '', $aoxml));
+	}
+
+	/** The AoXML of the RESULT-LINKS of a recipe, empty if it has none */
+	private static function resultLinks(string $json): string {
+		$links = self::renderer()->resultLinks((new RecipeParser())->parseRecipe($json));
+		if ($links === null) {
+			return '';
+		}
+		$aoxml = (new AoXmlSerializer())->export(B::document(B::p($links)), new RenderContext(new ArrayPlaceholderProvider([])));
+		return rtrim($aoxml, "\n");
 	}
 
 	private static function renderer(bool $check=false, ?RecipeDisplay $display=null): RecipeRenderer {

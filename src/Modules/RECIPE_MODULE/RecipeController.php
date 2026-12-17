@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\RECIPE_MODULE;
 
 use Amp\File\FilesystemException;
-use AO\Markup\{Build as B, Content};
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Builder\WindowBuilder;
 use Exception;
 use Illuminate\Database\QueryException;
@@ -166,11 +166,12 @@ class RecipeController extends ModuleInstance {
 			$context->reply(B::text('Could not find any recipes matching your search criteria.'));
 			return;
 		}
+		$results = $this->resultLinks($data, $context->char->name);
 		if ($count === 1) {
 			$hit = $data[0];
 			$window = $this->window($hit, $context->char->name);
 			$note = $notes[$hit->id] ?? null;
-			$context->reply(isset($window) ? B::document($window->link(), $note) : self::unreadable($hit->id));
+			$context->reply(isset($window) ? B::document($window->link(), $note, $results[$hit->id] ?? null) : self::unreadable($hit->id));
 			return;
 		}
 		$list = B::ul();
@@ -178,6 +179,7 @@ class RecipeController extends ModuleInstance {
 			$list->addItem(B::text(
 				B::cmd("recipe {$row->id}", $row->name),
 				$notes[$row->id] ?? null,
+				$results[$row->id] ?? null,
 				$this->isIncomplete($row) ? RecipeRenderer::incomplete() : null,
 			));
 		}
@@ -387,6 +389,29 @@ class RecipeController extends ModuleInstance {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The RESULT-LINKS of the hits of a search (S6), if $character wants them
+	 *
+	 * @param list<Recipe> $hits
+	 *
+	 * @return array<int,InlineContent> by recipe ID
+	 */
+	private function resultLinks(array $hits, string $character): array {
+		if (!$this->recipeConfigController->display($character)->searchResults) {
+			return [];
+		}
+		$renderer = $this->renderer($character);
+		$links = [];
+		foreach ($hits as $hit) {
+			$recipe = $hit->meta ? null : $this->definition($hit->id);
+			$link = ($recipe instanceof RecipeDefinition) ? $renderer->resultLinks($recipe) : null;
+			if (isset($link)) {
+				$links[$hit->id] = $link;
+			}
+		}
+		return $links;
 	}
 
 	private function find(int $id): ?Recipe {

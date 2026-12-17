@@ -23,6 +23,7 @@ class RecipeDisplayPreferencesTest extends TestCase {
 		$this->assertSame(SkillsDisplay::Detailed, $display->skills);
 		$this->assertSame(MarkStyle::None, $display->consumedStyle);
 		$this->assertSame(MarkStyle::SuffixText, $display->notConsumedStyle);
+		$this->assertFalse($display->searchResults);
 	}
 
 	#[Test]
@@ -35,6 +36,7 @@ class RecipeDisplayPreferencesTest extends TestCase {
 			RecipeDisplay::SKILLS => 'one-line',
 			RecipeDisplay::CONSUMED_STYLE => 'prefix-symbol',
 			RecipeDisplay::NOT_CONSUMED_STYLE => 'parentheses',
+			RecipeDisplay::SEARCH_RESULTS => 'show',
 		];
 		$this->assertSame(RecipeDisplay::PREFERENCES, array_keys($values));
 		$this->assertEquals(
@@ -46,6 +48,7 @@ class RecipeDisplayPreferencesTest extends TestCase {
 				skills: SkillsDisplay::OneLine,
 				consumedStyle: MarkStyle::PrefixSymbol,
 				notConsumedStyle: MarkStyle::Parentheses,
+				searchResults: true,
 			),
 			RecipeDisplay::from(static fn (string $name): ?string => $values[$name] ?? null),
 		);

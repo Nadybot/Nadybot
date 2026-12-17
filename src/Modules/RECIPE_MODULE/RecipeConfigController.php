@@ -77,6 +77,13 @@ class RecipeConfigController extends ModuleInstance {
 	]
 	public string $recipeNotConsumedStyle = 'suffix-text';
 
+	/** Whether the hits of a recipe search link the result of each recipe */
+	#[
+		NCA\Setting\Options(options: ['hide', 'show']),
+		NCA\Preference(name: RecipeDisplay::SEARCH_RESULTS, perCharacter: false),
+	]
+	public string $recipeSearchResults = 'hide';
+
 	#[NCA\Inject]
 	private Preferences $preferences;
 
@@ -147,15 +154,13 @@ class RecipeConfigController extends ModuleInstance {
 	 */
 	private static function values(string $preference): array {
 		$cases = match ($preference) {
+			RecipeDisplay::LIMITS => [RecipeDisplay::SHOW, RecipeDisplay::HIDE],
+			RecipeDisplay::SEARCH_RESULTS => [RecipeDisplay::HIDE, RecipeDisplay::SHOW],
 			RecipeDisplay::LAYOUT => StepLayout::cases(),
 			RecipeDisplay::STEPS, RecipeDisplay::INGREDIENTS => ItemDisplay::cases(),
-			RecipeDisplay::LIMITS => null,
 			RecipeDisplay::SKILLS => SkillsDisplay::cases(),
 			default => MarkStyle::cases(),
 		};
-		if ($cases === null) {
-			return [RecipeDisplay::SHOW, RecipeDisplay::HIDE];
-		}
-		return array_map(static fn (StepLayout|ItemDisplay|SkillsDisplay|MarkStyle $case): string => $case->value, $cases);
+		return array_map(static fn (string|StepLayout|ItemDisplay|SkillsDisplay|MarkStyle $case): string => is_string($case) ? $case : $case->value, $cases);
 	}
 }

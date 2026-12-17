@@ -162,6 +162,28 @@ final class RecipeRenderer {
 		return B::footer('Use ', B::cmd('recipecfg'), ' to tailor the display of recipes to your needs.');
 	}
 
+	/** S6 RESULT-LINKS: " [result]" per result of the recipe in the game, at its highest QL */
+	public function resultLinks(RecipeDefinition $recipe): ?InlineContent {
+		$results = [];
+		foreach ($recipe->itemRoles() as $alias => $role) {
+			$ref = $recipe->items[$alias];
+			if ($role === RecipeItemRole::Result && ($ref instanceof ItemRef)) {
+				$results[] = $ref;
+			}
+		}
+		$links = [];
+		foreach ($results as $i => $ref) {
+			$entry = $this->lookup->item($ref->lowId, $ref->highId);
+			if ($entry === null) {
+				continue;
+			}
+			$ql = $ref->highestQl();
+			$label = (count($results) > 1) ? 'result ' . ($i + 1) : 'result';
+			$links[] = B::text(' [', ItemFamily::at($this->rows($ref, $entry), $ql)->itemLink($ql, $label), ']');
+		}
+		return count($links) ? B::text(...$links) : null;
+	}
+
 	/** " (incomplete)" after a link to a recipe that leaves something open (M6) */
 	public static function incomplete(): InlineContent {
 		return B::text(' (', B::red('incomplete'), ')');
