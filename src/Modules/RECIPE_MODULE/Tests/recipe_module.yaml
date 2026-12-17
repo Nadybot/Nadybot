@@ -86,6 +86,12 @@ groups:
           - Grey Glyph of Ocra-Xum</item> @ QL 100\+
           - Inamorata Assault Rifle</item> @ QL 150 - drops from Unredeemed mobs in the Shadowlands \(higher QLs further up in the Shadowlands\)
           - Grey Glyph of Ocra-Xum</item> @ QL 100\+ - drops from mobs, particularly bosses in the Shadowlands
+      - command: recipe 1088
+        name: The Shadowlands gems drop from mobs and chests
+        expect: Diamond</item>[^\n]* - drops from mobs and chests in the Shadowlands
+      - command: recipe 1103
+        name: The Rubi-Ka gems are loot of bosses and chests
+        expect: Ruby</item>[^\n]* - drops from bosses and chests in Rubi-Ka
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:

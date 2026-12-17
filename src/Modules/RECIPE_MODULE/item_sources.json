@@ -5966,5 +5966,179 @@
 		"sources": [
 			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
 		]
+	},
+	{
+		"item": { "lowId": 232766, "highId": 232767 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232832, "highId": 232833 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232754, "highId": 232755 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232778, "highId": 232779 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232796, "highId": 232797 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232814, "highId": 232815 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232837, "highId": 232838 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232772, "highId": 232773 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232730, "highId": 232731 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232736, "highId": 232737 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232808, "highId": 232809 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232842, "highId": 232843 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232826, "highId": 232827 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232760, "highId": 232761 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232820, "highId": 232821 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232748, "highId": 232749 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232742, "highId": 232743 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232784, "highId": 232785 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232802, "highId": 232803 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 232790, "highId": 232791 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs and chests", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 136648, "highId": 136649 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136644, "highId": 136645 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136628, "highId": 136629 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136650, "highId": 136651 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136640, "highId": 136641 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136638, "highId": 136639 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136646, "highId": 136647 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136626, "highId": 136627 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 136632, "highId": 136633 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
 	}
 ]
