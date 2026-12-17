@@ -5434,5 +5434,537 @@
 		"sources": [
 			{ "type": "drop", "mob": "Stubby Stalker and Named", "location": "Penumbra Forest, SW Glacier Hill - SW Statue", "notes": "level 180" }
 		]
+	},
+	{
+		"item": { "lowId": 265329, "highId": 265330 },
+		"sources": [
+			{ "type": "drop", "mob": "the bosses of the Lost Eden alien missions", "location": "Unicorn Outpost", "notes": "missions from the Unicorn Recruiter, for teams" },
+			{ "type": "drop", "mob": "the bosses of the Dreadloch camps", "notes": "Clan camps on Omni quests, Omni camps on Clan quests" }
+		]
+	},
+	{
+		"item": { "lowId": 265331, "highId": 265332 },
+		"sources": [
+			{ "type": "drop", "mob": "the bosses of the Lost Eden alien missions", "location": "Unicorn Outpost", "notes": "missions from the Unicorn Recruiter, for teams" },
+			{ "type": "drop", "mob": "the bosses of the Dreadloch camps", "notes": "Clan camps on Omni quests, Omni camps on Clan quests" }
+		]
+	},
+	{
+		"item": { "lowId": 265333, "highId": 265334 },
+		"sources": [
+			{ "type": "drop", "mob": "the bosses of the Lost Eden alien missions", "location": "Unicorn Outpost", "notes": "missions from the Unicorn Recruiter, for teams" },
+			{ "type": "drop", "mob": "the bosses of the Dreadloch camps", "notes": "Clan camps on Omni quests, Omni camps on Clan quests" }
+		]
+	},
+	{
+		"item": { "lowId": 265335, "highId": 265336 },
+		"sources": [
+			{ "type": "drop", "mob": "the bosses of the Lost Eden alien missions", "location": "Unicorn Outpost", "notes": "missions from the Unicorn Recruiter, for teams" },
+			{ "type": "drop", "mob": "the bosses of the Dreadloch camps", "notes": "Clan camps on Omni quests, Omni camps on Clan quests" }
+		]
+	},
+	{
+		"item": { "lowId": 264202, "highId": 264203 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264200, "highId": 264201 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264206, "highId": 264207 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264208, "highId": 264209 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264198, "highId": 264199 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264204, "highId": 264205 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264305, "highId": 264306 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264311, "highId": 264312 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264293, "highId": 264294 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264287, "highId": 264288 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264317, "highId": 264318 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264299, "highId": 264300 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264527, "highId": 264528 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264509, "highId": 264510 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264503, "highId": 264504 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264533, "highId": 264534 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264515, "highId": 264516 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264521, "highId": 264522 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264668, "highId": 264669 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264674, "highId": 264675 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264656, "highId": 264657 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264650, "highId": 264651 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264680, "highId": 264681 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264662, "highId": 264663 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264217, "highId": 264218 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264223, "highId": 264224 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264235, "highId": 264236 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264241, "highId": 264242 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264211, "highId": 264212 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264229, "highId": 264230 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264596, "highId": 264597 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264602, "highId": 264603 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264581, "highId": 264582 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264575, "highId": 264576 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264608, "highId": 264609 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264590, "highId": 264591 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264485, "highId": 264486 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264491, "highId": 264492 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264473, "highId": 264474 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264467, "highId": 264468 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264497, "highId": 264498 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264479, "highId": 264480 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264632, "highId": 264633 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264638, "highId": 264639 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264620, "highId": 264621 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264614, "highId": 264615 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264644, "highId": 264645 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264626, "highId": 264627 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264341, "highId": 264342 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264347, "highId": 264348 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264329, "highId": 264330 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264323, "highId": 264324 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264353, "highId": 264354 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264335, "highId": 264336 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264377, "highId": 264378 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264383, "highId": 264384 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264365, "highId": 264366 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264359, "highId": 264360 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264389, "highId": 264390 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264371, "highId": 264372 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264413, "highId": 264414 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264419, "highId": 264420 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264401, "highId": 264402 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264395, "highId": 264396 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264425, "highId": 264426 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264407, "highId": 264408 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264557, "highId": 264558 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264563, "highId": 264564 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264545, "highId": 264546 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264539, "highId": 264540 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264569, "highId": 264570 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264551, "highId": 264552 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264449, "highId": 264450 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264455, "highId": 264456 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264437, "highId": 264438 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264431, "highId": 264432 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264461, "highId": 264462 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264443, "highId": 264444 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264269, "highId": 264270 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264281, "highId": 264282 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264257, "highId": 264258 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264251, "highId": 264252 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264275, "highId": 264276 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 264263, "highId": 264264 },
+		"sources": [
+			{ "type": "shop", "name": "the Ofab shop terminals", "location": "Unicorn Defence Hub", "notes": "for Victory Points, see <cmd>ofabarmor</cmd>" }
+		]
 	}
 ]

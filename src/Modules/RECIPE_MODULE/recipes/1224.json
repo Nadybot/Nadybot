@@ -13,7 +13,7 @@
 			"result": { "item": "improved" },
 			"ways": [
 				{
-					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "piece", "consumed": true },
 					"skills": []
 				}
@@ -23,7 +23,7 @@
 			"result": { "item": "penultimate" },
 			"ways": [
 				{
-					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.85, "of": "target" } },
+					"source": { "item": "bio", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
 					"target": { "item": "improved", "consumed": true },
 					"skills": []
 				}
