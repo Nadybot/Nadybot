@@ -84,6 +84,8 @@ groups:
           - '<item id="212298/212299" ql="150">Inamorata Assault Rifle</item>'
           - '<item id="212293/212294" ql="150">Inamorata Ocra-Xum Assault Rifle</item>'
           - Grey Glyph of Ocra-Xum</item> @ QL 100\+
+          - Inamorata Assault Rifle</item> @ QL 150 - drops from Unredeemed mobs in the Shadowlands \(higher QLs further up in the Shadowlands\)
+          - Grey Glyph of Ocra-Xum</item> @ QL 100\+ - drops from mobs, particularly bosses in the Shadowlands
       - command: recipe 1704 300
         name: The Nunchacko takes the type 48
         expect:
@@ -159,7 +161,7 @@ groups:
         name: The Sauna is made from dungeon parts and a right-click
         expect:
           - Recipe for Sauna
-          - found in Vortexx
+          - found in Ground Chief Vortexx
           - "Hacker Tool</item> \\(not used up\\) - sold in RK Store"
           - Use \(right-click\)
           - Unaligned Building Structure

@@ -2,21 +2,21 @@
 	{
 		"item": { "lowId": 281095, "highId": 281095 },
 		"sources": [
-			{ "type": "drop", "mob": "the 12-man encounters" }
+			{ "type": "drop", "mob": "12-man" }
 		]
 	},
 	{
 		"item": { "lowId": 281098, "highId": 281098 },
 		"sources": [
-			{ "type": "drop", "mob": "the 12-man encounters" }
+			{ "type": "drop", "mob": "12-man" }
 		]
 	},
 	{
 		"item": { "lowId": 280785, "highId": 281157 },
 		"sources": [
 			{ "type": "drop", "mob": "Ground Chief Vortexx" },
-			{ "type": "drop", "mob": "Mitaar Hero" },
-			{ "type": "drop", "mob": "the 12-man encounters" }
+			{ "type": "drop", "mob": "Mitaar" },
+			{ "type": "drop", "mob": "12-man" }
 		]
 	},
 	{
@@ -333,7 +333,7 @@
 	{
 		"item": { "lowId": 287131, "highId": 287131 },
 		"sources": [
-			{ "type": "dungeon", "name": "Vortexx" }
+			{ "type": "dungeon", "name": "Ground Chief Vortexx" }
 		]
 	},
 	{
@@ -2055,6 +2055,720 @@
 		"item": { "lowId": 162233, "highId": 162234 },
 		"sources": [
 			{ "type": "drop", "mob": "Brontosaurs" }
+		]
+	},
+	{
+		"item": { "lowId": 277432, "highId": 277433 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and the Deranged Xan" }
+		]
+	},
+	{
+		"item": { "lowId": 277179, "highId": 277182 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277167, "highId": 277168 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277169, "highId": 277170 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277171, "highId": 277172 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277173, "highId": 277174 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277175, "highId": 277176 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277177, "highId": 277178 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277830, "highId": 277831 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277832, "highId": 277833 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277834, "highId": 277835 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277836, "highId": 277837 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277838, "highId": 277839 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277840, "highId": 277841 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277903, "highId": 277904 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277907, "highId": 277908 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277905, "highId": 277906 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277909, "highId": 277910 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277923, "highId": 277924 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277919, "highId": 277920 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277915, "highId": 277916 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277917, "highId": 277918 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277925, "highId": 277926 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277901, "highId": 277902 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277913, "highId": 277914 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277911, "highId": 277912 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277921, "highId": 277922 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277931, "highId": 277932 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277929, "highId": 277930 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 277927, "highId": 277928 },
+		"sources": [
+			{ "type": "drop", "mob": "Technomaster Sinuh, Ground Chief Vortexx and regular Dust Brigade mobs", "location": "Neretva Canyon" }
+		]
+	},
+	{
+		"item": { "lowId": 253166, "highId": 253167 },
+		"sources": [
+			{ "type": "drop", "mob": "Alien generals" }
+		]
+	},
+	{
+		"item": { "lowId": 253154, "highId": 253155 },
+		"sources": [
+			{ "type": "drop", "mob": "Alien bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 253156, "highId": 253157 },
+		"sources": [
+			{ "type": "drop", "mob": "Alien bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 253158, "highId": 253159 },
+		"sources": [
+			{ "type": "drop", "mob": "Alien bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 245171, "highId": 245171 },
+		"sources": [
+			{ "type": "drop", "mob": "Pit Demons", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 245888, "highId": 245888 },
+		"sources": [
+			{ "type": "drop", "mob": "Natsmaahpt", "location": "Inferno" }
+		]
+	},
+	{
+		"item": { "lowId": 248516, "highId": 248517 },
+		"sources": [
+			{ "type": "drop", "mob": "regular aliens", "notes": "city raid ground waves, alien ships and the Alien Playfields" }
+		]
+	},
+	{
+		"item": { "lowId": 288672, "highId": 288673 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247683, "highId": 247684 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247675, "highId": 247676 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247691, "highId": 247692 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247695, "highId": 247696 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247685, "highId": 247686 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247677, "highId": 247678 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247693, "highId": 247694 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247687, "highId": 247688 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247689, "highId": 247690 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247673, "highId": 247674 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247679, "highId": 247680 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 247681, "highId": 247682 },
+		"sources": [
+			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+		]
+	},
+	{
+		"item": { "lowId": 154942, "highId": 154943 },
+		"sources": [
+			{ "type": "drop", "mob": "Borgs" }
+		]
+	},
+	{
+		"item": { "lowId": 154893, "highId": 154893 },
+		"sources": [
+			{ "type": "drop", "mob": "Commander Jocasta", "location": "the Cyborg Barracks" }
+		]
+	},
+	{
+		"item": { "lowId": 280786, "highId": 280786 },
+		"sources": [
+			{ "type": "drop", "mob": "Mitaar, Ground Chief Vortexx and 12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 244742, "highId": 244742 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244743, "highId": 244743 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244843, "highId": 244843 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244842, "highId": 244842 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244785, "highId": 244785 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244784, "highId": 244784 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244914, "highId": 244914 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244913, "highId": 244913 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244821, "highId": 244821 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244802, "highId": 244802 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244801, "highId": 244801 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244820, "highId": 244820 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244910, "highId": 244910 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244909, "highId": 244909 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244779, "highId": 244779 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244778, "highId": 244778 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244862, "highId": 244862 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244859, "highId": 244859 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244762, "highId": 244762 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244761, "highId": 244761 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244783, "highId": 244783 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244782, "highId": 244782 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244912, "highId": 244912 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244911, "highId": 244911 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 218371, "highId": 218372 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218391, "highId": 218392 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218389, "highId": 218390 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218363, "highId": 218364 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218369, "highId": 218370 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218387, "highId": 218388 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218385, "highId": 218386 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218361, "highId": 218362 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218379, "highId": 218380 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218381, "highId": 218382 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218377, "highId": 218378 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218383, "highId": 218384 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218365, "highId": 218366 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218367, "highId": 218368 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218373, "highId": 218374 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 218375, "highId": 218376 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, particularly bosses", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212298, "highId": 212299 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212238, "highId": 212239 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212378, "highId": 212379 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212509, "highId": 212510 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212660, "highId": 212661 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212213, "highId": 212214 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212665, "highId": 212666 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212887, "highId": 212888 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212333, "highId": 212335 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212258, "highId": 212259 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212383, "highId": 212384 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212514, "highId": 212515 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212791, "highId": 212792 },
+		"sources": [
+			{ "type": "drop", "mob": "Unredeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212248, "highId": 212249 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212559, "highId": 212560 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212404, "highId": 212405 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212228, "highId": 212229 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212424, "highId": 212425 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212268, "highId": 212269 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212605, "highId": 212606 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212303, "highId": 212304 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212363, "highId": 212364 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212720, "highId": 212721 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212348, "highId": 212349 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212725, "highId": 212726 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 212796, "highId": 212797 },
+		"sources": [
+			{ "type": "drop", "mob": "Redeemed mobs", "location": "the Shadowlands", "notes": "higher QLs further up in the Shadowlands" }
 		]
 	}
 ]
