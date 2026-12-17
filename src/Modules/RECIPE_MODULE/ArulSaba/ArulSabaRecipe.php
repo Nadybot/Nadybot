@@ -9,7 +9,6 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
 	ItemUse,
 	QlRule,
 	RecipeDefinition,
-	ResultQl,
 	Side,
 	SkillRequirement,
 	Step,
@@ -21,11 +20,12 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
  * The recipe of a Bracelet of Arul Saba with a number of gems, for one wrist,
  * as docs/RecipeDisplay.md, section 8, says
  *
- * The bracelet is balanced, gets one Bracelet Circuitry per gem, its silver
- * coating, and then its gems, one after another. The steps that make the
- * circuitry run once per gem, Liquid Silver once more for the coating. The
- * Nano Circuitry Wire of the two steps that use it has two aliases: each step
- * needs its own lowest QL, which the Ingredients show apart.
+ * The bracelet is balanced, gets one Bracelet Circuitry per gem (the first into
+ * the blueprints, the others in one step done once per further gem, so only the
+ * first and the last Unfinished Bracelet show), its silver coating, and then its
+ * gems, one after another. The Bracelet Circuitry and the
+ * Liquid Silver of the coating are ingredients made with recipes of their own
+ * (CIRCUITRY_RECIPE and recipe 1337), which the Ingredients link.
  */
 final class ArulSabaRecipe {
 	/** The most gems a bracelet can get */
@@ -46,14 +46,20 @@ final class ArulSabaRecipe {
 		[150_867, 150_868, 200],
 	];
 
-	/** The Balanced Bracelet Blueprints for a number of gems, by side */
+	/** The Balanced Bracelet Blueprints for a number of gems, by side, as their descriptions in the game say */
 	/** @var array<string,list<int>> */
 	public const array BALANCED = [
 		'left' => [150_860, 150_860, 150_866, 150_865, 150_863, 150_864],
 		'right' => [150_862, 150_862, 150_861, 150_859, 150_858, 150_857],
 	];
 
-	/** The Unfinished Bracelets of Arul Saba for a number of gems, by side: one per Bracelet Circuitry added */
+	/**
+	 * The Unfinished Bracelets of Arul Saba for a number of gems, by side: one per Bracelet
+	 * Circuitry added; the recipe shows the first and the last. The last of each list has
+	 * all its circuitry and fits one wrist only
+	 * (slot 4096 left, 1024 right, like the finished bracelets); the ones before are the same
+	 * for both wrists in the game, two of each, and follow the bot's old mapping.
+	 */
 	/** @var array<string,list<list<int>>> */
 	public const array UNFINISHED = [
 		'left' => [
@@ -83,8 +89,9 @@ final class ArulSabaRecipe {
 
 	/** @var array<string,int> */
 	public const array BALANCE_ADJUSTER = ['left' => 150_910, 'right' => 150_911];
-	public const int FURNACE = 150_930;
-	public const int SCREWDRIVER = 150_922;
+
+	/** The recipe that makes one Bracelet Circuitry */
+	public const int CIRCUITRY_RECIPE = 1_703;
 
 	/** The share of the QL of the bracelet that circuitry and Liquid Silver need at least */
 	public const float BRACELET_SHARE = 0.7;
@@ -115,55 +122,29 @@ final class ArulSabaRecipe {
 			'adjuster' => $single(self::BALANCE_ADJUSTER[$side->value], 10),
 			'blueprints' => new ItemRef($lowId, $highId, ql: $ql),
 			'balanced' => $single(self::BALANCED[$side->value][$gems], $ql),
-			'ingot' => $all(150_914, 150_912),
-			'furnace' => $single(self::FURNACE, 10),
-			'liquid' => $all(150_913, 150_915),
-			'machine' => $all(150_916, 150_917, 200),
-			'filigree-wire' => $all(150_933, 150_932),
-			'wire' => $all(150_918, 150_919),
-			'sensor-wire' => $all(150_918, 150_919),
-			'circuitry-wire' => $all(150_921, 150_920),
-			'screwdriver' => $single(self::SCREWDRIVER, 10),
-			'junk' => $all(42_620, 42_619, 400),
-			'sensor' => $all(150_923, 150_924),
-			'interfaced' => $all(150_926, 150_925),
 			'circuitry' => $all(150_928, 150_927),
+			'liquid' => $all(150_913, 150_915),
 		];
 		$steps = [
 			self::step(new ItemUse('adjuster', true), new ItemUse('blueprints', true), new StepResult('balanced'), [
 				$target(Skill::MechEngi, 3),
 				$target(Skill::ElecEngi, 3.2),
 			]),
-			self::step(new ItemUse('ingot', true), new ItemUse('furnace', false), new StepResult('liquid', new ResultQl(Side::Source)), [
-				new SkillRequirement(Skill::MechEngi, factor: 3, of: Side::Source),
-			]),
-			self::step(new ItemUse('machine', false, minQl: $share(0.3)), new ItemUse('liquid', true), new StepResult('filigree-wire', new ResultQl(Side::Target)), [
-				$target(Skill::MechEngi, 4.5),
-			]),
-			self::step(new ItemUse('wire', true, minQl: $share(0.5)), new ItemUse('filigree-wire', true), new StepResult('circuitry-wire', new ResultQl(Side::Target)), [
-				$target(Skill::MechEngi, 4),
-				$target(Skill::Agility, 1.7),
-			]),
-			self::step(new ItemUse('screwdriver', false), new ItemUse('junk', true), new StepResult('sensor', new ResultQl(Side::Target)), []),
-			self::step(new ItemUse('sensor-wire', true, minQl: $share(0.5)), new ItemUse('sensor', true), new StepResult('interfaced', new ResultQl(Side::Target)), [
-				$target(Skill::MechEngi, 3.5),
-				$target(Skill::ElecEngi, 4.25),
-			]),
-			self::step(new ItemUse('interfaced', true, minQl: $share(0.75)), new ItemUse('circuitry-wire', true), new StepResult('circuitry', new ResultQl(Side::Target)), [
-				$target(Skill::MechEngi, 4.25),
-				$target(Skill::ElecEngi, 4.8),
-				$target(Skill::Agility, 1.8),
-			]),
 		];
-		$bracelet = 'balanced';
-		foreach (self::UNFINISHED[$side->value][$gems] as $i => $id) {
-			$alias = 'unfinished-' . ($i + 1);
-			$items[$alias] = $single($id, $ql);
-			$steps[] = self::step(new ItemUse('circuitry', true, minQl: $share(self::BRACELET_SHARE)), new ItemUse($bracelet, true), new StepResult($alias), [
+		$unfinished = self::UNFINISHED[$side->value][$gems];
+		$items['unfinished-1'] = $single($unfinished[0], $ql);
+		$steps[] = self::step(new ItemUse('circuitry', true, minQl: $share(self::BRACELET_SHARE)), new ItemUse('balanced', true), new StepResult('unfinished-1'), [
+			$target(Skill::MechEngi, 4),
+			$target(Skill::ElecEngi, 4.2),
+		]);
+		$bracelet = 'unfinished-1';
+		if ($count > 1) {
+			$items['unfinished'] = $single(end($unfinished), $ql);
+			$steps[] = self::step(new ItemUse('circuitry', true, minQl: $share(self::BRACELET_SHARE)), new ItemUse('unfinished-1', true), new StepResult('unfinished'), [
 				$target(Skill::MechEngi, 4),
 				$target(Skill::ElecEngi, 4.2),
-			]);
-			$bracelet = $alias;
+			], $count - 1);
+			$bracelet = 'unfinished';
 		}
 		$items['coated'] = $single(self::COATED[$side->value][$gems], $ql);
 		$steps[] = self::step(new ItemUse('liquid', true, minQl: $share(self::BRACELET_SHARE)), new ItemUse($bracelet, true), new StepResult('coated'), []);
@@ -180,8 +161,11 @@ final class ArulSabaRecipe {
 		return new RecipeDefinition(name: $name, items: $items, steps: $steps);
 	}
 
-	/** @param list<SkillRequirement> $skills */
-	private static function step(ItemUse $source, ItemUse $target, StepResult $result, array $skills): Step {
-		return new Step(results: [$result], ways: [new Way($source, $target, $skills)]);
+	/**
+	 * @param list<SkillRequirement> $skills
+	 * @param positive-int           $times  How often the step is done, a new source on the same target each time
+	 */
+	private static function step(ItemUse $source, ItemUse $target, StepResult $result, array $skills, int $times=1): Step {
+		return new Step(results: [$result], ways: [new Way($source, $target, $skills)], times: $times);
 	}
 }

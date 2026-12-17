@@ -17,7 +17,9 @@ class Preference {
 	 * @param string $name         The name of the preference, in kebab-case
 	 * @param bool   $perCharacter true if every character has their own value,
 	 *                             false if the value belongs to the player: it is
-	 *                             stored for the main and shared by all their alts
+	 *                             stored for the main and shared by all their alts;
+	 *                             changing it for an existing preference needs a
+	 *                             migration that moves the stored values
 	 */
 	public function __construct(
 		public string $name,

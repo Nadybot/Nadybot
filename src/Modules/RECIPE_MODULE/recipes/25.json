@@ -1,7 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Bracelet of Arul Saba",
-	"notes": "A Bracelet of Arul Saba is built from blueprints, circuitry and liquid silver and then gets up to five gems, one of each kind in a fixed order: Arbiter Gem, Monarch Gem, Emperor Gem, Stellar Jewel and Galactic Jewel. The kind of the gems decides what the bracelet buffs, and a left or right Balance Adjuster which wrist it is for. <cmd>arulsaba</cmd> lists the kinds of bracelets and shows every step for the kind, number of gems and side you choose, e.g. <cmd>arulsaba desert 5 left</cmd>.",
+	"notes": "A Bracelet of Arul Saba is built from blueprints, one Bracelet Circuitry per gem and liquid silver and then gets up to five gems, one of each kind in a fixed order: Arbiter Gem, Monarch Gem, Emperor Gem, Stellar Jewel and Galactic Jewel. The kind of the gems decides what the bracelet buffs, and a left or right Balance Adjuster which wrist it is for. <cmd>arulsaba</cmd> lists the kinds of bracelets and shows every step for the kind, number of gems and side you choose, e.g. <cmd>arulsaba desert 5 left</cmd>.",
 	"items": {
 		"bracelet-circuitry": { "lowId": 150928, "highId": 150927, "minQl": 1, "maxQl": 250 },
 		"balance-adjuster-left": { "lowId": 150910, "highId": 150910, "ql": 10 },

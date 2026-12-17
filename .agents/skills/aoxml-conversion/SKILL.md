@@ -116,28 +116,12 @@ instead.
 
 ## Widgets
 
-- A widget is one class implementing `AO\Markup\Widget\Widget` with `#[AsWidget('name',
-  void: false, block: true?, only?: [...])]`; constructor parameters are the attributes;
-  `fallback(ExpansionContext $ctx, Node ...$children): Node` returns core nodes only.
-  Native renderers per exporter are optional (`addNativeRenderer()`).
-- **Registration is automatic**: `Markup::setup()` registers every declared class that
-  implements `Widget` and carries `#[AsWidget]`. Core and modules (also foreign modules
-  in `modules/`) only define the class — a name collision warns and the later class wins.
-- Decoration has widgets of its own, so targets without colours (Discord) can drop
-  it: rule lines around announcements are `<frame>` (`color` is a raw colour name,
-  `#RRGGBB` or `rainbow`; `title` gives one `---[ TITLE ]---` line instead of two rules),
-  text in changing colours is `<gradient style="rainbow">` or
-  `<gradient from="#…" to="#…">` (`chunk` characters per colour; a style adds its emoji
-  on both sides for targets that show emojis). Never build colour
-  runs or dash lines by hand.
-- Widget nodes can flow inline (`block: false`, like the `<frame>` widget: its fallback
-  returns an inline `Fragment` of rule/line break/content lines) or stand as blocks
-  (`block: true`). An inline fallback flattens without warnings; a nested `Paragraph`
-  in inline position warns per render.
-- **Library builder plumbing is `@internal` to AO.** Never call
-  `ContentConverter`, `BuildContext` or `->node($context)` from Nadybot code. Convert
-  content for a widget's children through the public API instead:
-  `...B::p(...$content)->build()->children` (with an `assert($paragraph instanceof Paragraph)`).
+When a reply needs something the core elements only imitate (a meaning of their own,
+decoration, a look per target), build a widget: when and how is in the `aoxml-widgets`
+skill. Existing ones: `<warning>`, `<frame>` (rule lines around announcements; `color` is a
+raw colour name, `#RRGGBB` or `rainbow`; `title` gives one `---[ TITLE ]---` line),
+`<gradient style="rainbow">` / `<gradient from="#…" to="#…">` for text in changing
+colours. Never build colour runs or dash lines by hand.
 
 ## Tests
 

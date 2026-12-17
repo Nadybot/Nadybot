@@ -1,0 +1,97 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Bracelet Circuitry",
+	"partOf": 25,
+	"items": {
+		"ingot": { "lowId": 150914, "highId": 150912, "minQl": 1, "maxQl": 250 },
+		"furnace": { "lowId": 150930, "highId": 150930, "ql": 10 },
+		"liquid": { "lowId": 150913, "highId": 150915, "minQl": 1, "maxQl": 250 },
+		"machine": { "lowId": 150916, "highId": 150917, "minQl": 1, "maxQl": 200 },
+		"filigree-wire": { "lowId": 150933, "highId": 150932, "minQl": 1, "maxQl": 250 },
+		"wire": { "lowId": 150918, "highId": 150919, "minQl": 1, "maxQl": 250 },
+		"sensor-wire": { "lowId": 150918, "highId": 150919, "minQl": 1, "maxQl": 250 },
+		"circuitry-wire": { "lowId": 150921, "highId": 150920, "minQl": 1, "maxQl": 250 },
+		"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+		"junk": { "lowId": 42620, "highId": 42619, "minQl": 1, "maxQl": 400 },
+		"sensor": { "lowId": 150923, "highId": 150924, "minQl": 1, "maxQl": 250 },
+		"interfaced": { "lowId": 150926, "highId": 150925, "minQl": 1, "maxQl": 250 },
+		"circuitry": { "lowId": 150928, "highId": 150927, "minQl": 1, "maxQl": 250 }
+	},
+	"steps": [
+		{
+			"result": { "item": "liquid", "ql": { "sameAs": "source" } },
+			"ways": [
+				{
+					"source": { "item": "ingot", "consumed": true },
+					"target": { "item": "furnace", "consumed": false },
+					"skills": [
+						{ "skillId": 125, "factor": 3, "of": "source" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "filigree-wire", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "machine", "consumed": false, "minQl": { "factor": 0.3, "of": "target" } },
+					"target": { "item": "liquid", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "circuitry-wire", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "wire", "consumed": true, "minQl": { "factor": 0.5, "of": "target" } },
+					"target": { "item": "filigree-wire", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 4, "of": "target" },
+						{ "skillId": 17, "factor": 1.7, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "sensor", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "screwdriver", "consumed": false },
+					"target": { "item": "junk", "consumed": true },
+					"skills": []
+				}
+			]
+		},
+		{
+			"result": { "item": "interfaced", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "sensor-wire", "consumed": true, "minQl": { "factor": 0.5, "of": "target" } },
+					"target": { "item": "sensor", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 3.5, "of": "target" },
+						{ "skillId": 126, "factor": 4.25, "of": "target" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "circuitry", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "interfaced", "consumed": true, "minQl": { "factor": 0.75, "of": "target" } },
+					"target": { "item": "circuitry-wire", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 4.25, "of": "target" },
+						{ "skillId": 126, "factor": 4.8, "of": "target" },
+						{ "skillId": 17, "factor": 1.8, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "A Bracelet of Arul Saba needs one Bracelet Circuitry per gem, in at least 70% of the QL of the bracelet, see <cmd>arulsaba</cmd>."
+}

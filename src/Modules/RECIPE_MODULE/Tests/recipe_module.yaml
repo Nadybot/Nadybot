@@ -499,21 +499,24 @@ groups:
           - title="Recipe for Bracelet of Arul Saba \(Decayed Glory - 1/1 - Left\)"
           - '1× <item [^>]*>Arbiter Gem of Decayed Glory</item> - found in the static dungeons of Nascence'
           - '1× <item [^>]*>Balance Adjuster - Left</item> - sold by Arul Saba'
-          - '2× <item [^>]*>Small Silver Ingot</item> @ QL 56\+'
-          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 28\+'
-          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 21\+'
+          - '1× <item [^>]*>Bracelet Circuitry</item> @ QL 56\+ - made with \[<cmd label="recipe 1703">recipe 1703</cmd>\]'
+          - '1× <item [^>]*>Liquid Silver</item> @ QL 56\+ - made with \[<cmd label="recipe 1337">recipe 1337</cmd>\]'
+          - '<item id="150860" ql="80">Balanced Bracelet Blueprints</item>'
+          - '<item id="150846" ql="80">Unfinished Bracelet of Arul Saba</item>'
+          - '<item id="150855" ql="80">Bracelet of Arul Saba</item>'
           - <footer>Use <cmd>recipecfg</cmd>
         unexpected:
           - Recipe Id
           - Balancing the blueprint
+          - Item not in game
+          - Small Silver Ingot
+          - Nano Circuitry Wire
       - command: arulsaba glory 5 right
         name: The bracelet with five gems needs five circuitries and every gem
         expect:
           - title="Recipe for Bracelet of Arul Saba \(Corroded Glory - 5/5 - Right\)"
-          - '6× <item [^>]*>Small Silver Ingot</item> @ QL 140\+'
-          - '5× <item [^>]*>Nano Circuitry Wire</item> @ QL 70\+'
-          - '5× <item [^>]*>Nano Circuitry Wire</item> @ QL 53\+'
-          - '5× <item [^>]*>Robot Junk</item>'
+          - '5× <item [^>]*>Bracelet Circuitry</item> @ QL 140\+ - made with \[<cmd label="recipe 1703">recipe 1703</cmd>\]'
+          - '1× <item [^>]*>Liquid Silver</item> @ QL 140\+ - made with \[<cmd label="recipe 1337">recipe 1337</cmd>\]'
           - Arbiter Gem of Corroded Glory
           - Monarch Gem of Corroded Glory
           - Emperor Gem of Corroded Glory
@@ -521,6 +524,23 @@ groups:
           - Galactic Jewel of Corroded Glory
           - Balance Adjuster - Right
           - <dt>Electrical Engineering</dt><dd>2270</dd>
+          - '<item id="150857" ql="200">Balanced Bracelet Blueprints</item>'
+          - '<item id="150857" ql="200">Balanced Bracelet Blueprints</item><strong> = </strong><item id="150817" ql="200">Unfinished Bracelet of Arul Saba</item>'
+          - '<step-repeat times="4" item="Bracelet Circuitry">\s*<section title="Step 3">\s*<item id="150928/150927"[^>]*>Bracelet Circuitry</item> @ QL 140\+<strong> \+ </strong><item id="150817" ql="200">Unfinished Bracelet of Arul Saba</item><strong> = </strong><item id="150838" ql="200">Unfinished Bracelet of Arul Saba</item>'
+          - '<item id="150838" ql="200">Unfinished Bracelet of Arul Saba</item><strong> = </strong><item id="150850" ql="200">Bracelet of Arul Saba</item>'
+        unexpected:
+          - Item not in game
+          - id="150819"
+      - command: recipe 1703 140
+        name: The Bracelet Circuitry is a recipe of its own, part of the bracelet
+        expect:
+          - Recipe for Bracelet Circuitry
+          - Part of
+          - Bracelet of Arul Saba
+          - '1× <item [^>]*>Small Silver Ingot</item> @ QL 140 - '
+          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 70\+'
+          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 53\+'
+          - '1× <item [^>]*>Robot Junk</item> @ QL 105\+'
       - command: arulsaba glory 6 right
         name: There is no 6/6
         expect: No Bracelet of Arul Saba \(<kbd>Glory</kbd> - <strong>6/6</strong>\) found\.

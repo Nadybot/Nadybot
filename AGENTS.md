@@ -16,6 +16,9 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
 - Modules build documents with the builder (`use AO\Markup\Build as B;`), or `B::format()`
   for one-liners. BBML strings still work and are imported at the sink. Modules do not
   paginate; they give `<pagebreak/>` hints, the sink splits by its own limits.
+- Something the core elements only imitate (a meaning of its own, decoration, a look per
+  target) becomes a widget of our own: when and how is in the `aoxml-widgets` skill
+  (`.agents/skills/aoxml-widgets/`).
 - Migration status (converted, in progress, deferred — the canonical list, replacing any
   hand-written module lists) is tracked in `.agents/skills/aoxml-conversion/PROGRESS.md`.
   Use a module from "Done" there as conversion reference, and update the file whenever a

@@ -10,7 +10,7 @@ use Closure;
 use Nadybot\Core\Markup\Widgets\Warning;
 use Nadybot\Core\Types\ItemFlag;
 use Nadybot\Modules\ITEMS_MODULE\AODBEntry;
-use Nadybot\Modules\RECIPE_MODULE\Display\{ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout};
+use Nadybot\Modules\RECIPE_MODULE\Display\{ItemDisplay, MarkStyle, RecipeDisplay, SkillsDisplay, StepLayout, StepRepeat};
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	ItemFamily,
 	ItemRef,
@@ -151,7 +151,8 @@ final class RecipeRenderer {
 		$r = $this->for(0, $recipe, $qls)->showing($this->display->steps);
 		$steps = [];
 		foreach ($recipe->steps as $i => $step) {
-			$steps[] = $r->stepBlocks($step, $after[$i] ?? null);
+			$blocks = $r->stepBlocks($step, $after[$i] ?? null);
+			$steps[] = ($step->times > 1) ? [$r->repeat($step, ...$blocks)] : $blocks;
 		}
 		return $steps;
 	}
@@ -264,9 +265,10 @@ final class RecipeRenderer {
 		return B::section('You also need')->add($list);
 	}
 
-	/** B4 */
-	private function step(int $number, Step $step): SectionBuilder {
-		return B::section("Step {$number}")->add(...$this->stepBlocks($step));
+	/** B4: the section of a step, in a REPEAT (F2) if the step is done more than once */
+	private function step(int $number, Step $step): Content {
+		$section = B::section("Step {$number}")->add(...$this->stepBlocks($step));
+		return ($step->times > 1) ? $this->repeat($step, $section) : $section;
 	}
 
 	/**
@@ -278,9 +280,6 @@ final class RecipeRenderer {
 	 */
 	private function stepBlocks(Step $step, ?string $after=null): array {
 		$blocks = [];
-		if ($step->times > 1) {
-			$blocks[] = B::p($this->repeat($step));
-		}
 		if (isset($this->given)) {
 			foreach ($this->warnings($step->ways, $this->given) as $warning) {
 				$blocks[] = B::p($warning);
@@ -350,15 +349,18 @@ final class RecipeRenderer {
 		return $blocks;
 	}
 
-	/** F2 REPEAT */
-	private function repeat(Step $step): InlineContent {
-		return B::text(
-			'Do this ',
-			B::strong("{$step->times} times"),
-			($step->repeats === Side::Source)
-				? ', each time with a new source on the same target:'
-				: ', each time with the same source on a new target:',
-		);
+	/** F2 REPEAT: $content in a step-repeat with the name of the item that is new each time */
+	private function repeat(Step $step, Content ...$content): Content {
+		$names = [];
+		foreach ($step->ways as $way) {
+			$use = $way->use($step->repeats);
+			$ref = isset($use) ? $this->recipe->items[$use->item] : null;
+			if ($ref instanceof ItemRef) {
+				$entry = $this->lookup->item($ref->lowId, $ref->highId);
+				$names[] = isset($entry) ? ($this->lookup->groupName($entry->lowid) ?? $entry->name) : "Item {$ref->lowId}";
+			}
+		}
+		return StepRepeat::of($step->times, implode(' or ', array_values(array_unique($names))), ...$content);
 	}
 
 	/**

@@ -148,8 +148,8 @@ display described by the rules without a condition; a rule that starts with
 ### B4 – Step
 
 - **B4.1** The nth Step MUST be a `<section title="Step {n}">`, counting from 1.
-- **B4.2** A step done more than once MUST start with a paragraph in the format REPEAT
-  (F2).
+- **B4.2** A step done more than once MUST be in the format REPEAT (F2) around its
+  section.
 - **B4.3** With a given QL, the warnings of the step MUST follow, each a paragraph in the
   format WARNING (F3).
 - **B4.4** Then MUST come the ways of the step, each in the format WAY (F1), in the
@@ -159,7 +159,6 @@ display described by the rules without a condition; a rule that starts with
 
 ```xml
 <section title="Step 2">
-	<p>…</p>                        <!-- REPEAT -->
 	<p>…</p>                        <!-- WARNING -->
 	<p>…</p>                        <!-- WAY -->
 	<p><strong>OR</strong></p>
@@ -207,12 +206,19 @@ display described by the rules without a condition; a rule that starts with
 
 #### F2 – REPEAT
 
-- **F2.1** A REPEAT MUST be
-  `Do this <strong>{n} times</strong>, each time with a new source on the same target:`
-  if the source changes on every repeat.
-- **F2.2** It MUST be
-  `Do this <strong>{n} times</strong>, each time with the same source on a new target:`
-  if the target changes on every repeat.
+- **F2.1** A REPEAT MUST be a `<step-repeat times="{n}" item="{name}">` around the step,
+  `{n}` being its `times` and `{name}` the name of the item it `repeats`, as plain text:
+  the name of its family if it has one, else its name in the item database, else
+  `Item {lowId}`; several ways that repeat different items join their names with ` or `.
+- **F2.2** `<step-repeat>` is a widget of the module (`Display\StepRepeat`). Its fallback
+  MUST be the paragraph `Do this <strong>{n} times</strong>, each time with a new {name}:`
+  and the step in a `<quote>`, both in a `<keep>`.
+
+```xml
+<step-repeat times="4" item="Bracelet Circuitry">
+	<section title="Step 3">…</section>
+</step-repeat>
+```
 
 #### F3 – WARNING
 
@@ -957,29 +963,27 @@ bracelet of a kind, a number of gems and a wrist is a recipe the bot builds
   recipe (W1-W4, W6) named `Bracelet of Arul Saba ({prefix} {name} - {n}/{n} - {Side})`,
   `{n}` being the number of gems, at least 1; 0 gems is the bracelet of the lesser prefix
   with one gem, every other number the one of the regular prefix.
-- **A2.2** The steps MUST be, in this order: balance the blueprints, the six steps of the
-  Bracelet Circuitry, one step per gem that adds a circuitry, the silver coating, one step
-  per gem that adds it:
+- **A2.2** The steps MUST be, in this order: balance the blueprints, the first Bracelet
+  Circuitry into the blueprints, with two gems or more one step for the others done once per
+  further gem (F2), the silver coating, one step per gem that adds it:
 
 | Step | Source | Target | Result | Skills |
 |---|---|---|---|---|
 | balance | Balance Adjuster of the wrist, used up | Unbalanced Bracelet Blueprints | Balanced Bracelet Blueprints | ME 3 ×, EE 3.2 × the target |
-| liquid | Small Silver Ingot | Personal Furnace, not used up | Liquid Silver, QL of the source | ME 3 × the source |
-| filigree | Wire Drawing Machine, not used up, at least 30% | Liquid Silver | Silver Filigree Wire, QL of the target | ME 4.5 × the target |
-| circuitry wire | Nano Circuitry Wire, at least 50% | Silver Filigree Wire | Silver Nano Circuitry Filigree Wire, QL of the target | ME 4 ×, AGI 1.7 × the target |
-| sensor | Screwdriver, not used up | Robot Junk | Nano Sensor, QL of the target | none |
-| interfaced | Nano Circuitry Wire, at least 50% | Nano Sensor | Interfaced Nano Sensor, QL of the target | ME 3.5 ×, EE 4.25 × the target |
-| circuitry | Interfaced Nano Sensor, at least 75% | Silver Nano Circuitry Filigree Wire | Bracelet Circuitry, QL of the target | ME 4.25 ×, EE 4.8 ×, AGI 1.8 × the target |
-| socket | Bracelet Circuitry, at least 70% | the blueprints or the last Unfinished Bracelet | the next Unfinished Bracelet | ME 4 ×, EE 4.2 × the target |
+| socket | Bracelet Circuitry, at least 70% | the blueprints | the first Unfinished Bracelet | ME 4 ×, EE 4.2 × the target |
+| sockets | Bracelet Circuitry, at least 70%, `times` one less than the gems | the first Unfinished Bracelet | the last Unfinished Bracelet, with all its circuitry | ME 4 ×, EE 4.2 × the target |
 | coating | Liquid Silver, at least 70% | the last Unfinished Bracelet | Bracelet of Arul Saba | none |
 | gem | the gem of the grade | the bracelet so far | the bracelet with that gem | the ME and EE of the grade |
 
-- **A2.3** Every item is used up unless the table says otherwise; "at least" is a share of
-  the QL of the target. The two uses of Nano Circuitry Wire MUST be two items of the
-  recipe, so the Ingredients show each with its lowest QL.
+- **A2.3** Every item is used up; "at least" is a share of the QL of the target. The
+  Bracelet Circuitry and the Liquid Silver are ingredients: recipe 1703 makes one Bracelet
+  Circuitry (part of recipe 25, its two uses of Nano Circuitry Wire are two items, so its
+  Ingredients show each with its lowest QL), recipe 1337 the Liquid Silver; the
+  Ingredients link both (F18).
 - **A2.4** The blueprints, the Unfinished Bracelets and the bracelet before its gems MUST
   have the QL of the blueprints for the number of gems: 80, 80, 110, 150, 180, 200 for 0 to
-  5 gems; their IDs are the ones of `ArulSabaRecipe` for the wrist.
+  5 gems; their IDs are the ones of `ArulSabaRecipe` for the wrist. They come from the
+  item data like every item; the bot has no list of its own for items missing there.
 - **A2.5** The gems MUST be Arbiter Gem, Monarch Gem, Emperor Gem, Stellar Jewel and
   Galactic Jewel, in this order, with the skills ME/EE 288/306, 528/563, 937/1035,
   1665/1775 and 2100/2270; gem and bracelet after each gem are read from the item

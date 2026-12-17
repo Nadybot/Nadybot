@@ -282,7 +282,7 @@ _Extents from the 2026-12-06 scan (files whose output still emits BBML markers).
       deleted. No txt recipes are left. Duplicates removed: 106 (= 769), 120 (= 615).
       The construction-kit manuals (126–539) are converted. `!arulsaba` (2026-12-17) builds
       the recipe of a bracelet (`ArulSabaRecipe`, RecipeDisplay.md section 8); its
-      intermediate items wait for an update of the item data (items.aobots.org).
+      intermediate items are in the item data and checked by the module tests.
       Skills and QL rules filled from the AO-Universe guides (2026-12-15). `!filigree`
       renders its rings with `RecipeRenderer::renderSteps()` (RecipeDisplay.md section 6).
       `!discrecipe` (2026-12-16) builds recipe 45 with the items of a disc and its nano

@@ -4,7 +4,7 @@ namespace Nadybot\Tests\Modules\RECIPE_MODULE;
 
 use InvalidArgumentException;
 use Nadybot\Modules\RECIPE_MODULE\ArulSaba\{ArulSabaRecipe, BraceletSide};
-use Nadybot\Modules\RECIPE_MODULE\Format\{ItemRef, NeededItems, QlRule, RecipeDefinition, Side, SkillRequirement};
+use Nadybot\Modules\RECIPE_MODULE\Format\{ItemRef, NeededItems, QlRule, RecipeDefinition, RecipeParser, Side, SkillRequirement};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -25,21 +25,16 @@ class ArulSabaRecipeTest extends TestCase {
 	public function everyBraceletGetsOneCircuitryAndOneGemPerGem(int $gems, BraceletSide $side): void {
 		$recipe = self::recipe($gems, $side);
 		$count = max(1, $gems);
-		$this->assertCount(7 + $count + 1 + $count, $recipe->steps);
+		$this->assertCount(1 + min(2, $count) + 1 + $count, $recipe->steps);
 		$needed = self::amounts($recipe);
 		$this->assertSame(1, $needed['adjuster']);
 		$this->assertSame(1, $needed['blueprints']);
-		$this->assertSame($count + 1, $needed['ingot']);
-		$this->assertSame($count, $needed['wire']);
-		$this->assertSame($count, $needed['sensor-wire']);
-		$this->assertSame($count, $needed['junk']);
-		$this->assertSame(1, $needed['furnace']);
-		$this->assertSame(1, $needed['machine']);
-		$this->assertSame(1, $needed['screwdriver']);
+		$this->assertSame($count, $needed['circuitry']);
+		$this->assertSame(1, $needed['liquid']);
 		for ($i = 1; $i <= $count; $i++) {
 			$this->assertSame(1, $needed["gem-{$i}"]);
 		}
-		$this->assertCount(9 + $count, $needed);
+		$this->assertCount(4 + $count, $needed);
 	}
 
 	#[Test]
@@ -57,20 +52,33 @@ class ArulSabaRecipeTest extends TestCase {
 	}
 
 	#[Test]
-	public function theStepsRunOncePerGemAndLiquidSilverOnceMore(): void {
-		$runs = NeededItems::runs(self::recipe(5, BraceletSide::Left));
-		$this->assertSame(1, $runs[0]);
-		$this->assertSame(6, $runs[1]);
-		for ($i = 2; $i < 7; $i++) {
-			$this->assertSame(5, $runs[$i]);
-		}
+	public function everyStepRunsOnce(): void {
+		$this->assertSame(array_fill(0, 9, 1), NeededItems::runs(self::recipe(5, BraceletSide::Left)));
+	}
+
+	/** @return iterable<string,array{int,string,int}> */
+	public static function ingredientRecipes(): iterable {
+		yield 'Bracelet Circuitry' => [ArulSabaRecipe::CIRCUITRY_RECIPE, 'circuitry', 150_928];
+		yield 'Liquid Silver' => [1_337, 'liquid', 150_913];
+	}
+
+	#[Test]
+	#[DataProvider('ingredientRecipes')]
+	public function theRecipeOfAnIngredientMakesIt(int $id, string $alias, int $lowId): void {
+		$recipe = (new RecipeParser())->parseRecipe(file_get_contents(__DIR__ . "/../../../src/Modules/RECIPE_MODULE/recipes/{$id}.json"));
+		$made = $recipe->items[$recipe->steps[count($recipe->steps) - 1]->results[0]->item] ?? null;
+		$this->assertInstanceOf(ItemRef::class, $made);
+		$this->assertSame($lowId, $made->lowId);
+		$needed = self::recipe(1, BraceletSide::Left)->items[$alias];
+		$this->assertInstanceOf(ItemRef::class, $needed);
+		$this->assertSame([$made->lowId, $made->highId], [$needed->lowId, $needed->highId]);
 	}
 
 	#[Test]
 	public function eachSideHasItsOwnItems(): void {
 		$left = self::recipe(5, BraceletSide::Left)->items;
 		$right = self::recipe(5, BraceletSide::Right)->items;
-		foreach (['adjuster', 'balanced', 'unfinished-5', 'coated'] as $alias) {
+		foreach (['adjuster', 'balanced', 'unfinished', 'coated'] as $alias) {
 			$this->assertInstanceOf(ItemRef::class, $left[$alias]);
 			$this->assertInstanceOf(ItemRef::class, $right[$alias]);
 			$this->assertNotSame($left[$alias]->lowId, $right[$alias]->lowId, $alias);
@@ -81,26 +89,49 @@ class ArulSabaRecipeTest extends TestCase {
 	public function theItemIdsAreTheOnesOfTheirWrist(): void {
 		$this->assertEquals(new ItemRef(150_860, 150_860, ql: 80), self::recipe(1, BraceletSide::Left)->items['balanced']);
 		$this->assertEquals(new ItemRef(150_862, 150_862, ql: 80), self::recipe(0, BraceletSide::Right)->items['balanced']);
-		$this->assertEquals(new ItemRef(150_845, 150_845, ql: 200), self::recipe(5, BraceletSide::Left)->items['unfinished-5']);
+		$this->assertEquals(new ItemRef(150_845, 150_845, ql: 200), self::recipe(5, BraceletSide::Left)->items['unfinished']);
 		$this->assertEquals(new ItemRef(150_850, 150_850, ql: 200), self::recipe(5, BraceletSide::Right)->items['coated']);
 	}
 
 	#[Test]
 	public function circuitryAndLiquidSilverNeed70PercentOfTheBracelet(): void {
 		$recipe = self::recipe(3, BraceletSide::Left);
-		$this->assertEquals(new QlRule(0.7, Side::Target), $recipe->steps[7]->ways[0]->source->minQl);
-		$this->assertSame('circuitry', $recipe->steps[7]->ways[0]->source->item);
-		$this->assertEquals(new QlRule(0.7, Side::Target), $recipe->steps[10]->ways[0]->source->minQl);
-		$this->assertSame('liquid', $recipe->steps[10]->ways[0]->source->item);
+		$this->assertEquals(new QlRule(0.7, Side::Target), $recipe->steps[1]->ways[0]->source->minQl);
+		$this->assertSame('circuitry', $recipe->steps[1]->ways[0]->source->item);
+		$this->assertEquals(new QlRule(0.7, Side::Target), $recipe->steps[3]->ways[0]->source->minQl);
+		$this->assertSame('liquid', $recipe->steps[3]->ways[0]->source->item);
 	}
 
 	#[Test]
 	public function theGemsNeedTheSkillsOfTheirGrade(): void {
 		$recipe = self::recipe(5, BraceletSide::Left);
 		foreach (ArulSabaRecipe::GEM_SKILLS as $i => [$me, $ee]) {
-			$skills = $recipe->steps[13 + $i]->ways[0]->skills ?? [];
+			$skills = $recipe->steps[4 + $i]->ways[0]->skills ?? [];
 			$this->assertSame([$me, $ee], array_map(static fn (SkillRequirement $skill): ?int => $skill->value, $skills));
 		}
+	}
+
+	#[Test]
+	#[DataProvider('bracelets')]
+	public function theFurtherCircuitriesAreOneStepDoneOncePerFurtherGem(int $gems, BraceletSide $side): void {
+		$recipe = self::recipe($gems, $side);
+		$count = max(1, $gems);
+		$unfinished = ArulSabaRecipe::UNFINISHED[$side->value][$gems];
+		$this->assertEquals(new ItemRef($unfinished[0], $unfinished[0], ql: ArulSabaRecipe::BLUEPRINTS[$gems][2]), $recipe->items['unfinished-1']);
+		$this->assertSame('balanced', $recipe->steps[1]->ways[0]->target->item);
+		if ($count === 1) {
+			$this->assertArrayNotHasKey('unfinished', $recipe->items);
+			return;
+		}
+		$step = $recipe->steps[2];
+		$this->assertSame($count - 1, $step->times);
+		$this->assertSame(Side::Source, $step->repeats);
+		$this->assertSame('circuitry', $step->ways[0]->source->item);
+		$this->assertSame('unfinished-1', $step->ways[0]->target->item);
+		$this->assertSame('unfinished', $step->results[0]->item);
+		$last = $recipe->items['unfinished'];
+		$this->assertInstanceOf(ItemRef::class, $last);
+		$this->assertSame($unfinished[$count - 1], $last->lowId);
 	}
 
 	#[Test]

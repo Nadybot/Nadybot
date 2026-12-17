@@ -229,10 +229,17 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
-	#[TestDox('B4.2 A step done more than once starts with the repeat')]
-	public function b4Dot2RepeatFirst(): void {
+	#[TestDox('B4.2 A step done more than once is its section in a repeat')]
+	public function b4Dot2RepeatAround(): void {
 		$result = self::render(self::basic(step: ['times' => 3]));
-		$this->assertMatchesRegularExpression('#<section title="Step 1">\s*Do this <strong>3 times</strong>#', $result);
+		$this->assertMatchesRegularExpression('#<step-repeat [^>]*>\s*<section title="Step 1">.*</section>\s*</step-repeat>#s', $result);
+		$this->assertStringNotContainsString('Do this', $result);
+	}
+
+	#[Test]
+	#[TestDox('B4.2 A step done once is no repeat')]
+	public function b4Dot2NoRepeatOnce(): void {
+		$this->assertStringNotContainsString('<step-repeat', self::render(self::basic()));
 	}
 
 	#[Test]
@@ -296,19 +303,19 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
-	#[TestDox('F2.1 A step that repeats the source says so')]
+	#[TestDox('F2.1 A step that repeats the source names the source')]
 	public function f2Dot1RepeatSource(): void {
 		$this->assertStringContainsString(
-			'Do this <strong>3 times</strong>, each time with a new source on the same target:',
+			'<step-repeat times="3" item="Screwdriver">',
 			self::render(self::basic(step: ['times' => 3])),
 		);
 	}
 
 	#[Test]
-	#[TestDox('F2.2 A step that repeats the target says so')]
-	public function f2Dot2RepeatTarget(): void {
+	#[TestDox('F2.1 A step that repeats the target names the target')]
+	public function f2Dot1RepeatTarget(): void {
 		$this->assertStringContainsString(
-			'Do this <strong>3 times</strong>, each time with the same source on a new target:',
+			'<step-repeat times="3" item="Diamondine Kick Pistol">',
 			self::render(self::basic(step: ['times' => 3, 'repeats' => 'target'])),
 		);
 	}
