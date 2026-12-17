@@ -1076,7 +1076,7 @@
 		"item": { "lowId": 150930, "highId": 150930 },
 		"sources": [
 			{ "type": "vendor", "npc": "Arul Saba" },
-			{ "type": "shop", "name": "the tradeskill terminals" }
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
 		]
 	},
 	{
@@ -1094,13 +1094,13 @@
 	{
 		"item": { "lowId": 150916, "highId": 150917 },
 		"sources": [
-			{ "type": "shop", "name": "the tradeskill terminals" }
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
 		]
 	},
 	{
 		"item": { "lowId": 150922, "highId": 150922 },
 		"sources": [
-			{ "type": "shop", "name": "the tradeskill terminals" }
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
 		]
 	},
 	{
@@ -1485,6 +1485,576 @@
 		"item": { "lowId": 168843, "highId": 168843 },
 		"sources": [
 			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 137201, "highId": 137202 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137203, "highId": 137204 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137205, "highId": 137206 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137207, "highId": 137208 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137209, "highId": 137210 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137211, "highId": 137212 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137215, "highId": 137216 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137219, "highId": 137220 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137221, "highId": 137222 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137225, "highId": 137226 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137227, "highId": 137228 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137231, "highId": 137232 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137233, "highId": 137234 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137235, "highId": 137236 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137237, "highId": 137238 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137239, "highId": 137240 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137241, "highId": 137242 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137243, "highId": 137244 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137245, "highId": 137246 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137247, "highId": 137248 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137249, "highId": 137250 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137251, "highId": 137252 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137253, "highId": 137254 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137255, "highId": 137256 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137257, "highId": 137258 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137259, "highId": 137260 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137261, "highId": 137262 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137263, "highId": 137264 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137265, "highId": 137266 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137267, "highId": 137268 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137269, "highId": 137270 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137275, "highId": 137276 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137277, "highId": 137278 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137279, "highId": 137280 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137281, "highId": 137282 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137283, "highId": 137284 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137285, "highId": 137286 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137287, "highId": 137288 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137291, "highId": 137292 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137293, "highId": 137294 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137295, "highId": 137296 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137297, "highId": 137298 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137299, "highId": 137300 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137303, "highId": 137304 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137305, "highId": 137306 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137307, "highId": 137308 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137311, "highId": 137312 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 137313, "highId": 137314 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142884, "highId": 142885 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142886, "highId": 142887 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142888, "highId": 142889 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142906, "highId": 142907 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142918, "highId": 142919 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142920, "highId": 142921 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142924, "highId": 142925 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142926, "highId": 142927 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142928, "highId": 142929 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142930, "highId": 142931 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142932, "highId": 142933 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 87814, "highId": 87814 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 161699, "highId": 161699 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 95577, "highId": 95577 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 95576, "highId": 95576 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 151366, "highId": 151366 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 150929, "highId": 150929 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 151365, "highId": 151365 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 150281, "highId": 150276 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 144784, "highId": 149818 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 144785, "highId": 149814 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 162289, "highId": 162289 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 162290, "highId": 162290 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 162291, "highId": 162291 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 162292, "highId": 162292 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 162293, "highId": 162293 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 162294, "highId": 162294 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154912, "highId": 154938 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154938, "highId": 263824 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 156016, "highId": 156017 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 156020, "highId": 156021 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 43551, "highId": 43551 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 247234, "highId": 247235 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 156058, "highId": 156058 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 156024, "highId": 156025 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 156032, "highId": 156033 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 156029, "highId": 156029 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 55683, "highId": 55682 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tech" }
+		]
+	},
+	{
+		"item": { "lowId": 55694, "highId": 55693 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tech" }
+		]
+	},
+	{
+		"item": { "lowId": 95518, "highId": 95519 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Accessories" }
+		]
+	},
+	{
+		"item": { "lowId": 95520, "highId": 95520 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Accessories" }
+		]
+	},
+	{
+		"item": { "lowId": 162223, "highId": 162224 },
+		"sources": [
+			{ "type": "drop", "mob": "Brontosaurs" }
+		]
+	},
+	{
+		"item": { "lowId": 162225, "highId": 162226 },
+		"sources": [
+			{ "type": "drop", "mob": "Brontosaurs" }
+		]
+	},
+	{
+		"item": { "lowId": 162227, "highId": 162228 },
+		"sources": [
+			{ "type": "drop", "mob": "Brontosaurs" }
+		]
+	},
+	{
+		"item": { "lowId": 162229, "highId": 162230 },
+		"sources": [
+			{ "type": "drop", "mob": "Brontosaurs" }
+		]
+	},
+	{
+		"item": { "lowId": 162231, "highId": 162232 },
+		"sources": [
+			{ "type": "drop", "mob": "Brontosaurs" }
+		]
+	},
+	{
+		"item": { "lowId": 162233, "highId": 162234 },
+		"sources": [
+			{ "type": "drop", "mob": "Brontosaurs" }
 		]
 	}
 ]

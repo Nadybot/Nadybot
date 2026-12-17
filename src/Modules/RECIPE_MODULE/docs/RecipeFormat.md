@@ -496,6 +496,10 @@ fields by type:
 | `dungeon` | `name` (the dungeon) | `location`, `notes` | found in *name* |
 | `other` | `text` (AoXML) | | the text |
 
+The shops of Rubi-Ka are named after their terminal: "RK Store" when the terminal is not
+known, "RK Store - Tradeskill", "RK Store - Tech", "RK Store - Accessories" or with the
+section of the terminal ("RK Store - Tradeskill/Engineering") when it is.
+
 `location` is the same as for objects and NPCs: free text, or `{"pfId": …}` with optional
 `x` and `y`. `notes` are AoXML and are shown in parentheses after the source. An item is in
 the file once.
