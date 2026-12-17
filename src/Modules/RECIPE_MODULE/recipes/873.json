@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Sledgehammer - Type 76",
+	"name": "Kyr'Ozch Sledgehammer - Type 76 (Brawl, Fast Attack)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247673, "highId": 247674, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254730, "highId": 254730, "ql": 300 },
-		"upgraded": { "lowId": 254737, "highId": 254737, "ql": 300 }
+		"weapon": { "lowId": 254724, "highId": 254725, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254731, "highId": 254732, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

@@ -52,6 +52,25 @@ groups:
         expect:
           - a random Kyr'Ozch Bio-Material @ QL 200
           - <dt>Electrical Engineering</dt><dd>900</dd>
+      - command: recipe 855 150
+        name: An alien weapon is typed in any QL, its type in the same QL
+        expect:
+          - '<item id="254488/254489" ql="150">Kyr''Ozch Carbine</item>'
+          - '<item id="254502/254503" ql="150">Kyr''Ozch Carbine - Type 12</item>'
+          - Kyr'Ozch Bio-Material.{0,80} @ QL 135\+
+        unexpected: shows QL 300
+      - command: recipe sword dimach
+        name: The specials of an alien weapon type are in its name and found by a search
+        expect:
+          - Kyr'Ozch Sword - Type 112 \(Brawl, Dimach, Fast Attack\)
+          - Kyr'Ozch Sword - Type 880 \(Dimach, Fast Attack, Parry, Riposte\)
+        unexpected: Energy Sword
+      - command: recipe 1704 300
+        name: The Nunchacko takes the type 48
+        expect:
+          - '<item id="288664" ql="300">Kyr''Ozch Nunchacko</item>'
+          - '<item id="288671" ql="300">Kyr''Ozch Nunchacko - Type 48</item>'
+          - Kyr'Ozch Bio-Material - Type 48.{0,80} @ QL 270\+
       - command: recipe <a href='itemref://36779/36778/10'>2 - 3 NCU Memory</a>
         name: Every member of a family finds the recipe, with the QLs the recipe needs
         expect: Accelerated NCU Memory.{0,40}\(needs QL 120\+\)

@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Rifle - Type 2",
+	"name": "Kyr'Ozch Rifle - Type 2 (Aimed Shot)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247685, "highId": 247686, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254471, "highId": 254471, "ql": 300 },
-		"upgraded": { "lowId": 254478, "highId": 254478, "ql": 300 }
+		"weapon": { "lowId": 254465, "highId": 254466, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254472, "highId": 254473, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

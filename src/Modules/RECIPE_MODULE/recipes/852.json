@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Hammer - Type 112",
+	"name": "Kyr'Ozch Hammer - Type 112 (Brawl, Dimach, Fast Attack)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247675, "highId": 247676, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254674, "highId": 254674, "ql": 300 },
-		"upgraded": { "lowId": 254681, "highId": 254681, "ql": 300 }
+		"weapon": { "lowId": 254668, "highId": 254669, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254675, "highId": 254676, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

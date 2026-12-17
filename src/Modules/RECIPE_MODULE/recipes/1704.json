@@ -1,0 +1,25 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Kyr'Ozch Nunchacko - Type 48 (Brawl, Dimach)",
+	"partOf": 6,
+	"items": {
+		"bio-material": { "lowId": 288672, "highId": 288673, "minQl": 1, "maxQl": 300 },
+		"weapon": { "lowId": 288658, "highId": 288659, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 288665, "highId": 288666, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
+					"target": { "item": "weapon", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 6, "of": "target" },
+						{ "skillId": 158, "factor": 6, "of": "target" }
+					]
+				}
+			]
+		}
+	]
+}

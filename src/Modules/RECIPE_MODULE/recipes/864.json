@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Machine Pistol - Type 4",
+	"name": "Kyr'Ozch Machine Pistol - Type 4 (Burst)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247687, "highId": 247688, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254653, "highId": 254653, "ql": 300 },
-		"upgraded": { "lowId": 254660, "highId": 254660, "ql": 300 }
+		"weapon": { "lowId": 254647, "highId": 254648, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254654, "highId": 254655, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

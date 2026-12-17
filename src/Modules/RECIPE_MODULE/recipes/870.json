@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Machine Pistol - Type 5",
+	"name": "Kyr'Ozch Machine Pistol - Type 5 (Burst, Fling Shot)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247689, "highId": 247690, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254653, "highId": 254653, "ql": 300 },
-		"upgraded": { "lowId": 254667, "highId": 254667, "ql": 300 }
+		"weapon": { "lowId": 254647, "highId": 254648, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254661, "highId": 254662, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

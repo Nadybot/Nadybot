@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Sword - Type 880",
+	"name": "Kyr'Ozch Sword - Type 880 (Dimach, Fast Attack, Parry, Riposte)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247679, "highId": 247680, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254758, "highId": 254758, "ql": 300 },
-		"upgraded": { "lowId": 254772, "highId": 254772, "ql": 300 }
+		"weapon": { "lowId": 254752, "highId": 254753, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254766, "highId": 254767, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

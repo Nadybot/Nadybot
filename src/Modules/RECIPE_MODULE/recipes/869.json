@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Energy Pistol - Type 5",
+	"name": "Kyr'Ozch Energy Pistol - Type 5 (Burst, Fling Shot)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247689, "highId": 247690, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254639, "highId": 254639, "ql": 300 },
-		"upgraded": { "lowId": 254646, "highId": 254646, "ql": 300 }
+		"weapon": { "lowId": 254633, "highId": 254634, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254640, "highId": 254641, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

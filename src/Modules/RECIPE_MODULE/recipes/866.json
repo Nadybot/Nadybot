@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Submachine Gun - Type 4",
+	"name": "Kyr'Ozch Submachine Gun - Type 4 (Burst)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247687, "highId": 247688, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254520, "highId": 254520, "ql": 300 },
-		"upgraded": { "lowId": 254527, "highId": 254527, "ql": 300 }
+		"weapon": { "lowId": 254514, "highId": 254515, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254521, "highId": 254522, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Rifle - Type 3",
+	"name": "Kyr'Ozch Rifle - Type 3 (Aimed Shot, Fling Shot)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247693, "highId": 247694, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254471, "highId": 254471, "ql": 300 },
-		"upgraded": { "lowId": 254485, "highId": 254485, "ql": 300 }
+		"weapon": { "lowId": 254465, "highId": 254466, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254479, "highId": 254480, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }

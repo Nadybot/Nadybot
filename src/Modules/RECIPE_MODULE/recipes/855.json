@@ -1,15 +1,15 @@
 {
 	"$schema": "../recipe.schema.json",
-	"name": "Kyr'Ozch Carbine - Type 12",
+	"name": "Kyr'Ozch Carbine - Type 12 (Burst, Full Auto)",
 	"partOf": 6,
 	"items": {
 		"bio-material": { "lowId": 247691, "highId": 247692, "minQl": 1, "maxQl": 300 },
-		"weapon": { "lowId": 254492, "highId": 254492, "ql": 300 },
-		"upgraded": { "lowId": 254506, "highId": 254506, "ql": 300 }
+		"weapon": { "lowId": 254486, "highId": 254487, "minQl": 1, "maxQl": 300 },
+		"upgraded": { "lowId": 254500, "highId": 254501, "minQl": 1, "maxQl": 300 }
 	},
 	"steps": [
 		{
-			"result": { "item": "upgraded" },
+			"result": { "item": "upgraded", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "bio-material", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
@@ -21,6 +21,5 @@
 				}
 			]
 		}
-	],
-	"notes": "The weapons come in several QL ranges, each with its own item; this shows QL 300."
+	]
 }
