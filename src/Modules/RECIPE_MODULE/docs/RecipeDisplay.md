@@ -339,16 +339,19 @@ a plain `or` only joins sources (F18).
 | `none` | no mark | no mark |
 | `suffix-text` | ` (not used up)` after the item and its QL | ` (used up)` after the item and its QL |
 | `parentheses` | the item and its QL in `(` and `)` | the same |
-| `prefix-symbol` | `<green>✓</green> ` before the item | `<red>✗</red> ` before the item |
-| `suffix-symbol` | ` <green>✓</green>` after the item and its QL | ` <red>✗</red>` after the item and its QL |
+| `prefix-symbol` | `<green><emoji alt="√">✓</emoji></green> ` before the item | `<red><emoji alt="×">✗</emoji></red> ` before the item |
+| `suffix-symbol` | ` <green><emoji alt="√">✓</emoji></green>` after the item and its QL | ` <red><emoji alt="×">✗</emoji></red>` after the item and its QL |
 
 - **F6.9** A mark MUST stand after `{amount}× ` and before the sources (F6.5).
+- **F6.10** The symbols MUST be `<emoji>` with the alternative texts of the table: the client
+  of the classic servers cannot show `✓` and `✗`, and shows `√` and `×` instead, like the
+  formats of success and error messages.
 
 ```xml
 1× <item …>Screwdriver</item> @ QL 10 (not used up) - sold in …
 1× (<item …>Screwdriver</item> @ QL 10) - sold in …
-1× <green>✓</green> <item …>Screwdriver</item> @ QL 10 - sold in …
-2× <item …>Robot Junk</item> @ QL 107+ <red>✗</red>
+1× <green><emoji alt="√">✓</emoji></green> <item …>Screwdriver</item> @ QL 10 - sold in …
+2× <item …>Robot Junk</item> @ QL 107+ <red><emoji alt="×">✗</emoji></red>
 ```
 
 #### F7 – WORLD-ITEM

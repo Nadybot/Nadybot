@@ -1346,7 +1346,7 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
-	#[TestDox('F6.8 F6.9 The four styles of a mark, always before the sources')]
+	#[TestDox('F6.8 F6.9 F6.10 The styles of a mark, always before the sources, symbols as emojis')]
 	public function f6Dot8Styles(): void {
 		$both = static fn (MarkStyle $consumed, MarkStyle $not): string => self::render(
 			self::glyphFromChip(),
@@ -1354,12 +1354,12 @@ class RecipeDisplayTest extends TestCase {
 		);
 		$result = $both(MarkStyle::SuffixSymbol, MarkStyle::Parentheses);
 		$this->assertStringContainsString('1× (' . self::TOOL . ') - sold', $result);
-		$this->assertStringContainsString('Notum Chip</item> @ QL 1+ <red>✗</red> - made', $result);
+		$this->assertStringContainsString('Notum Chip</item> @ QL 1+ <red><emoji alt="×">✗</emoji></red> - made', $result);
 		$result = $both(MarkStyle::PrefixSymbol, MarkStyle::PrefixSymbol);
-		$this->assertStringContainsString('1× <green>✓</green> ' . self::TOOL . ' - sold', $result);
-		$this->assertStringContainsString('1× <red>✗</red> <item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+ - made', $result);
+		$this->assertStringContainsString('1× <green><emoji alt="√">✓</emoji></green> ' . self::TOOL . ' - sold', $result);
+		$this->assertStringContainsString('1× <red><emoji alt="×">✗</emoji></red> <item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+ - made', $result);
 		$result = $both(MarkStyle::Parentheses, MarkStyle::SuffixSymbol);
-		$this->assertStringContainsString('1× ' . self::TOOL . ' <green>✓</green> - sold', $result);
+		$this->assertStringContainsString('1× ' . self::TOOL . ' <green><emoji alt="√">✓</emoji></green> - sold', $result);
 		$this->assertStringContainsString('1× (<item id="136622/136623" ql="1">Notum Chip</item> @ QL 1+) - made', $result);
 	}
 

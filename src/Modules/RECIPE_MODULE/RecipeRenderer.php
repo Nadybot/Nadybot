@@ -539,7 +539,7 @@ final class RecipeRenderer {
 
 	/** F6.8: an ingredient with the mark of the style for used up or not */
 	private function mark(InlineContent $item, bool $consumed): InlineContent {
-		$symbol = $consumed ? B::red('✗') : B::green('✓');
+		$symbol = $consumed ? B::red(B::emoji('✗', '×')) : B::green(B::emoji('✓', '√'));
 		return match ($this->display->style($consumed)) {
 			MarkStyle::None => $item,
 			MarkStyle::SuffixText => B::text($item, $consumed ? ' (used up)' : ' (not used up)'),

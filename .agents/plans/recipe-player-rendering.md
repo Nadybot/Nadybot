@@ -137,6 +137,8 @@ today. This comes before converting `!arulsaba`, which then uses the new layouts
   (`recipe-consumed-style` defaults to `none`), and the refusal of two equal styles (C9)
   is dropped: equal styles only mix up the two kinds with `parentheses`, the player's
   own choice.
+- **2026-12-17** The old AO client cannot show `✓` and `✗`: the symbols are `<emoji>` with
+  `√` and `×` as alternative text, like the success and error formats (F6.10).
 
   No graphics (they look bad in the layout). `both` with the same form for both kinds is
   refused by `!recipecfg`, as nobody could tell them apart.
