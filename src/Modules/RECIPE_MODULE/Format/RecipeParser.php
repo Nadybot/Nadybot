@@ -752,8 +752,9 @@ final class RecipeParser {
 	private function notes(mixed $data, string $path): string {
 		$notes = $this->string($data, $path);
 		$logger = new class () extends AbstractLogger {
-			/** @var list<string> */
-			public array $messages = [];
+			/** @param list<string> $messages */
+			public function __construct(public array $messages=[]) {
+			}
 
 			/** @param array<mixed> $context */
 			public function log(mixed $level, string|Stringable $message, array $context=[]): void {
