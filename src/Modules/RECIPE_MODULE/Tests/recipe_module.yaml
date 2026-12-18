@@ -93,7 +93,7 @@ groups:
         name: The Rubi-Ka gems are loot of bosses and chests
         expect: Ruby</item>[^\n]* - drops from bosses and chests in Rubi-Ka
       - command: recipe 1302
-        name: The alien playfield parts drop where the loot lists say
+        name: The APF parts drop where the loot lists say
         expect: Dynamic Gas Redistribution Valves</item>[^\n]* - found in Sector 13 or Sector 42
       - command: recipe 1340
         name: The parts of the Bastion armor are found in the Gauntlet
@@ -106,6 +106,20 @@ groups:
         expect:
           - Lava Protection Boots and Skin Galvanizer</item>[^\n]* - obtained from Inferno Boots quest
           - Given by Ergo from level 160 on
+      - command: recipe 1459
+        name: Sources taken from the notes of the recipes
+        expect:
+          - Pattern of Indomitable Life</item>[^\n]* - drops from Urqhart the Absorber in the Biodomes
+          - Kenneth's Polishing Gel</item>[^\n]* - sold in Uncle Bazzit's shop
+      - command: recipe 837
+        name: Deflection shields are sold in the Devices terminals
+        expect: Superior Deflection Shield</item>[^\n]* - sold in the Devices terminals of the Omni and Clan stores, or A mission reward
+      - command: recipe 211
+        name: Clusters are sold in the sided stores and the Neutral Implant Store
+        expect: Stamina Cluster - Faded \(Waist\)</item>[^\n]* - sold in the Omni and Clan stores \(in random QLs\) or the Neutral Implant Store \(in all important QLs up to 300\)
+      - command: recipe 855 150
+        name: Untyped alien weapons drop from any alien
+        expect: Kyr'Ozch Carbine</item>[^\n]* - drops from any alien of the city raids and the APFs
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:

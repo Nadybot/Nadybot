@@ -2276,85 +2276,85 @@
 	{
 		"item": { "lowId": 248516, "highId": 248517 },
 		"sources": [
-			{ "type": "drop", "mob": "regular aliens", "notes": "city raid ground waves, alien ships and the Alien Playfields" }
+			{ "type": "drop", "mob": "regular aliens", "notes": "city raids and APFs" }
 		]
 	},
 	{
 		"item": { "lowId": 288672, "highId": 288673 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247683, "highId": 247684 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247675, "highId": 247676 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247691, "highId": 247692 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247695, "highId": 247696 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247685, "highId": 247686 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247677, "highId": 247678 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247693, "highId": 247694 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247687, "highId": 247688 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247689, "highId": 247690 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247673, "highId": 247674 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247679, "highId": 247680 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
 		"item": { "lowId": 247681, "highId": 247682 },
 		"sources": [
-			{ "type": "other", "text": "Identified from a Solid Clump of Kyr'Ozch Bio-Material, which drops from the bosses of city raids and alien ships, see <cmd>recipe 111</cmd>." }
+			{ "type": "other", "text": "From identified Solid Clumps of Kyr'Ozch Bio-Material, dropping from Alien Generals and Admirals, see <cmd>recipe 111</cmd>" }
 		]
 	},
 	{
@@ -7290,6 +7290,578 @@
 		"item": { "lowId": 227633, "highId": 227633 },
 		"sources": [
 			{ "type": "other", "text": "Given by Ergo from level 130 on, before that through the Scheol progression quest" }
+		]
+	},
+	{
+		"item": { "lowId": 216381, "highId": 216381 },
+		"sources": [
+			{ "type": "dungeon", "name": "Hollow Island" }
+		]
+	},
+	{
+		"item": { "lowId": 216341, "highId": 216341 },
+		"sources": [
+			{ "type": "drop", "mob": "First Brood Champions", "location": "Hollow Island" }
+		]
+	},
+	{
+		"item": { "lowId": 164951, "highId": 164952 },
+		"sources": [
+			{ "type": "shop", "name": "the armor and clothing components terminals" }
+		]
+	},
+	{
+		"item": { "lowId": 274975, "highId": 274975 },
+		"sources": [
+			{ "type": "drop", "mob": "Escaped Prisoners" }
+		]
+	},
+	{
+		"item": { "lowId": 248929, "highId": 248930 },
+		"sources": [
+			{ "type": "drop", "mob": "Anun mobs", "notes": "higher QLs in PW or in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 157998, "highId": 157998 },
+		"sources": [
+			{ "type": "quest", "name": "Shoulderpads", "notes": "Omni-Tek and neutrals" }
+		]
+	},
+	{
+		"item": { "lowId": 201234, "highId": 201235 },
+		"sources": [
+			{ "type": "drop", "mob": "dyna and mission bosses", "notes": "up to QL 200" }
+		]
+	},
+	{
+		"item": { "lowId": 151364, "highId": 151363 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and chests" }
+		]
+	},
+	{
+		"item": { "lowId": 96094, "highId": 96095 },
+		"sources": [
+			{ "type": "drop", "mob": "mission chests and the Collector" }
+		]
+	},
+	{
+		"item": { "lowId": 275056, "highId": 275056 },
+		"sources": [
+			{ "type": "drop", "mob": "team mission bosses and dynas on Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 269841, "highId": 269841 },
+		"sources": [
+			{ "type": "dungeon", "name": "Alappaa" }
+		]
+	},
+	{
+		"item": { "lowId": 163354, "highId": 163355 },
+		"sources": [
+			{ "type": "drop", "mob": "Digglets, Moles, Scooplets and Shovelets", "notes": "seldom" }
+		]
+	},
+	{
+		"item": { "lowId": 255542, "highId": 255542 },
+		"sources": [
+			{ "type": "drop", "mob": "team mission bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 255555, "highId": 255555 },
+		"sources": [
+			{ "type": "shop", "name": "Uncle Bazzit's shop" }
+		]
+	},
+	{
+		"item": { "lowId": 255549, "highId": 255549 },
+		"sources": [
+			{ "type": "drop", "mob": "Urqhart the Absorber", "location": "the Biodomes" }
+		]
+	},
+	{
+		"item": { "lowId": 151896, "highId": 151896 },
+		"sources": [
+			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933 } }
+		]
+	},
+	{
+		"item": { "lowId": 152026, "highId": 152026 },
+		"sources": [
+			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933 } }
+		]
+	},
+	{
+		"item": { "lowId": 151895, "highId": 151895 },
+		"sources": [
+			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933 } }
+		]
+	},
+	{
+		"item": { "lowId": 70558, "highId": 85640 },
+		"sources": [
+			{ "type": "shop", "name": "the armor shops" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 253178, "highId": 253179 },
+		"sources": [
+			{ "type": "drop", "mob": "the generals of city raids" }
+		]
+	},
+	{
+		"item": { "lowId": 233102, "highId": 233102 },
+		"sources": [
+			{ "type": "vendor", "npc": "the Yuttos Tools vendors" }
+		]
+	},
+	{
+		"item": { "lowId": 233103, "highId": 233103 },
+		"sources": [
+			{ "type": "vendor", "npc": "the Yuttos Tools vendors" }
+		]
+	},
+	{
+		"item": { "lowId": 229870, "highId": 229870 },
+		"sources": [
+			{ "type": "other", "text": "In a Yuttos' Reinforced Container from the Yuttos Tools vendors" },
+			{ "type": "quest", "name": "Scheol Jobe Scientists" }
+		]
+	},
+	{
+		"item": { "lowId": 101351, "highId": 101352 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101783, "highId": 101784 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 130003, "highId": 130004 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101785, "highId": 101786 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101357, "highId": 101358 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101341, "highId": 101342 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101359, "highId": 101360 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101811, "highId": 101812 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101343, "highId": 101344 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101339, "highId": 101340 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101355, "highId": 101356 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101361, "highId": 101362 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101633, "highId": 101634 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101809, "highId": 101810 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101635, "highId": 101636 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101637, "highId": 101638 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101353, "highId": 101354 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 101659, "highId": 101660 },
+		"sources": [
+			{ "type": "shop", "name": "the Omni and Clan stores", "notes": "in random QLs" },
+			{ "type": "shop", "name": "the Neutral Implant Store", "notes": "in all important QLs up to 300" }
+		]
+	},
+	{
+		"item": { "lowId": 70253, "highId": 70253 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 70252, "highId": 70252 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158019, "highId": 158019 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158020, "highId": 158020 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158037, "highId": 158037 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158036, "highId": 158036 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158038, "highId": 158038 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158039, "highId": 158039 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158033, "highId": 158033 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158021, "highId": 158021 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158035, "highId": 158035 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 158034, "highId": 158034 },
+		"sources": [
+			{ "type": "shop", "name": "the Devices terminals of the Omni and Clan stores" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 136604, "highId": 136605 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136608, "highId": 136609 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136634, "highId": 136635 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 84142, "highId": 84141 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 84144, "highId": 84143 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 84158, "highId": 84157 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136616, "highId": 136617 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136600, "highId": 136601 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136610, "highId": 136611 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136656, "highId": 136657 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136642, "highId": 136643 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136598, "highId": 136599 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136606, "highId": 136607 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 84164, "highId": 84163 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136618, "highId": 136619 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136620, "highId": 136621 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136630, "highId": 136631 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 136614, "highId": 136615 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs, dyna and mission bosses and small brown boxes in missions" }
+		]
+	},
+	{
+		"item": { "lowId": 254563, "highId": 254564 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254612, "highId": 254613 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254577, "highId": 254578 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254696, "highId": 254697 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254668, "highId": 254669 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254773, "highId": 254774 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254752, "highId": 254753 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254486, "highId": 254487 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254514, "highId": 254515 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254591, "highId": 254592 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254465, "highId": 254466 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254682, "highId": 254683 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254542, "highId": 254543 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254647, "highId": 254648 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254633, "highId": 254634 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254738, "highId": 254739 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254724, "highId": 254725 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 254710, "highId": 254711 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
+		]
+	},
+	{
+		"item": { "lowId": 288658, "highId": 288659 },
+		"sources": [
+			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
 		]
 	}
 ]
