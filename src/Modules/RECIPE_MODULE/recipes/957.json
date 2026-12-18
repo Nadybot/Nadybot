@@ -11,6 +11,7 @@
 		"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
 		"chip": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
 		"graft": { "lowId": 120583, "highId": 142687, "minQl": 1, "maxQl": 200 },
+		"organic": { "lowId": 120589, "highId": 142688, "minQl": 1, "maxQl": 200 },
 		"cas": { "lowId": 164997, "highId": 164998, "minQl": 1, "maxQl": 200 }
 	},
 	"steps": [
@@ -75,6 +76,14 @@
 				{
 					"source": { "item": "super-stabilized", "consumed": true },
 					"target": { "item": "graft", "consumed": true },
+					"skills": [
+						{ "skillId": 163, "factor": 4.5, "of": "target" },
+						{ "skillId": 160, "factor": 1, "of": "target" }
+					]
+				},
+				{
+					"source": { "item": "super-stabilized", "consumed": true },
+					"target": { "item": "organic", "consumed": true },
 					"skills": [
 						{ "skillId": 163, "factor": 4.5, "of": "target" },
 						{ "skillId": 160, "factor": 1, "of": "target" }

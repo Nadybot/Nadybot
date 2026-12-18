@@ -7863,5 +7863,305 @@
 		"sources": [
 			{ "type": "drop", "mob": "any alien of the city raids and the APFs" }
 		]
+	},
+	{
+		"item": { "lowId": 85645, "highId": 85644 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85602, "highId": 85601 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85562, "highId": 85561 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85521, "highId": 85520 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85750, "highId": 85749 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85697, "highId": 85696 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120582, "highId": 142685 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120588, "highId": 142686 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120581, "highId": 142683 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120587, "highId": 142684 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120565, "highId": 142681 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120586, "highId": 142682 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120579, "highId": 142679 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120585, "highId": 142680 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120584, "highId": 142689 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120590, "highId": 142690 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120583, "highId": 142687 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 120589, "highId": 142688 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 245213, "highId": 245213 },
+		"sources": [
+			{ "type": "drop", "mob": "Skincrawlers", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 245214, "highId": 245214 },
+		"sources": [
+			{ "type": "drop", "mob": "Skincrawlers", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 245211, "highId": 245211 },
+		"sources": [
+			{ "type": "drop", "mob": "Skincrawlers", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 245212, "highId": 245212 },
+		"sources": [
+			{ "type": "drop", "mob": "Skincrawlers", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 245210, "highId": 245210 },
+		"sources": [
+			{ "type": "drop", "mob": "Skincrawlers", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 245209, "highId": 245209 },
+		"sources": [
+			{ "type": "drop", "mob": "Skincrawlers", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 245116, "highId": 245116 },
+		"sources": [
+			{ "type": "drop", "mob": "Skincrawlers", "location": "the Crypt of Home in Broken Shores" }
+		]
+	},
+	{
+		"item": { "lowId": 158892, "highId": 158892 },
+		"sources": [
+			{ "type": "drop", "mob": "Tarasque", "location": "Camelot Castle, Avalon (2092x3822 AV)" }
+		]
+	},
+	{
+		"item": { "lowId": 158895, "highId": 158895 },
+		"sources": [
+			{ "type": "drop", "mob": "Tarasque", "location": "Camelot Castle, Avalon (2092x3822 AV)" }
+		]
+	},
+	{
+		"item": { "lowId": 158893, "highId": 158893 },
+		"sources": [
+			{ "type": "drop", "mob": "Tarasque", "location": "Camelot Castle, Avalon (2092x3822 AV)" }
+		]
+	},
+	{
+		"item": { "lowId": 158894, "highId": 158894 },
+		"sources": [
+			{ "type": "drop", "mob": "Tarasque", "location": "Camelot Castle, Avalon (2092x3822 AV)" }
+		]
+	},
+	{
+		"item": { "lowId": 158896, "highId": 158896 },
+		"sources": [
+			{ "type": "drop", "mob": "Tarasque", "location": "Camelot Castle, Avalon (2092x3822 AV)" }
+		]
+	},
+	{
+		"item": { "lowId": 164271, "highId": 164272 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis mobs", "location": { "pfId": 125 } }
+		]
+	},
+	{
+		"item": { "lowId": 164273, "highId": 164274 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis mobs", "location": { "pfId": 125 } }
+		]
+	},
+	{
+		"item": { "lowId": 164279, "highId": 164280 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis mobs", "location": { "pfId": 125 } }
+		]
+	},
+	{
+		"item": { "lowId": 164277, "highId": 164278 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis mobs", "location": { "pfId": 125 } }
+		]
+	},
+	{
+		"item": { "lowId": 164281, "highId": 164282 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis mobs", "location": { "pfId": 125 } }
+		]
+	},
+	{
+		"item": { "lowId": 164275, "highId": 164276 },
+		"sources": [
+			{ "type": "drop", "mob": "Mantis mobs", "location": { "pfId": 125 } }
+		]
+	},
+	{
+		"item": { "lowId": 85620, "highId": 22158 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85580, "highId": 22212 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85541, "highId": 22262 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85494, "highId": 22347 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85724, "highId": 21971 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85668, "highId": 22080 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85486, "highId": 28735 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85485, "highId": 41402 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85484, "highId": 28736 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85483, "highId": 41390 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85482, "highId": 28734 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85478, "highId": 41395 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85480, "highId": 28738 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 85479, "highId": 41398 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
 	}
 ]

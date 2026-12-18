@@ -120,6 +120,11 @@ groups:
       - command: recipe 855 150
         name: Untyped alien weapons drop from any alien
         expect: Kyr'Ozch Carbine</item>[^\n]* - drops from any alien of the city raids and the APFs
+      - command: recipe 952
+        name: CAS is made from Graft or Organic Armor, both drop on Rubi-Ka
+        expect:
+          - Inferior Graft Armor Boots</item>[^\n]* - drops from any mob in Rubi-Ka
+          - Inferior Organic Armor Boots</item>[^\n]* - drops from any mob in Rubi-Ka
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:
