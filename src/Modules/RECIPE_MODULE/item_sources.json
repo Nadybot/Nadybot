@@ -301,7 +301,7 @@
 	{
 		"item": { "lowId": 287148, "highId": 287148 },
 		"sources": [
-			{ "type": "dungeon", "name": "the Dust Brigade Outpost (DB1)" }
+			{ "type": "dungeon", "name": "DB1" }
 		]
 	},
 	{
@@ -6139,6 +6139,867 @@
 		"item": { "lowId": 136632, "highId": 136633 },
 		"sources": [
 			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 274558, "highId": 274558 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB2" }
+		]
+	},
+	{
+		"item": { "lowId": 275914, "highId": 275914 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 28" }
+		]
+	},
+	{
+		"item": { "lowId": 275906, "highId": 275906 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 35" }
+		]
+	},
+	{
+		"item": { "lowId": 275907, "highId": 275907 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 35" }
+		]
+	},
+	{
+		"item": { "lowId": 275909, "highId": 275909 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 13" }
+		]
+	},
+	{
+		"item": { "lowId": 275912, "highId": 275912 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 28" }
+		]
+	},
+	{
+		"item": { "lowId": 275916, "highId": 275916 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 13" }
+		]
+	},
+	{
+		"item": { "lowId": 275918, "highId": 275918 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 35" }
+		]
+	},
+	{
+		"item": { "lowId": 275919, "highId": 275919 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 35" }
+		]
+	},
+	{
+		"item": { "lowId": 267704, "highId": 267704 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267697, "highId": 267697 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267677, "highId": 267677 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267679, "highId": 267679 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267737, "highId": 267737 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267746, "highId": 267746 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267711, "highId": 267711 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267743, "highId": 267743 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267725, "highId": 267725 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267741, "highId": 267741 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267742, "highId": 267742 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267744, "highId": 267744 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267745, "highId": 267745 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 272458, "highId": 272458 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB2" }
+		]
+	},
+	{
+		"item": { "lowId": 272459, "highId": 272459 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB2" }
+		]
+	},
+	{
+		"item": { "lowId": 269960, "highId": 269960 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB1" }
+		]
+	},
+	{
+		"item": { "lowId": 269959, "highId": 269959 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB1" }
+		]
+	},
+	{
+		"item": { "lowId": 269961, "highId": 269961 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB1" }
+		]
+	},
+	{
+		"item": { "lowId": 281209, "highId": 281209 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281210, "highId": 281210 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281211, "highId": 281211 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281212, "highId": 281212 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281213, "highId": 281213 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281214, "highId": 281214 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281215, "highId": 281215 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281216, "highId": 281216 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281217, "highId": 281217 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281218, "highId": 281218 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281219, "highId": 281219 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281220, "highId": 281220 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281221, "highId": 281221 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 281222, "highId": 281222 },
+		"sources": [
+			{ "type": "drop", "mob": "12-man" }
+		]
+	},
+	{
+		"item": { "lowId": 257962, "highId": 257962 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 13" },
+			{ "type": "dungeon", "name": "Sector 42" }
+		]
+	},
+	{
+		"item": { "lowId": 257960, "highId": 257960 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 13" },
+			{ "type": "dungeon", "name": "Sector 42" }
+		]
+	},
+	{
+		"item": { "lowId": 257963, "highId": 257963 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 28" },
+			{ "type": "dungeon", "name": "Sector 42" }
+		]
+	},
+	{
+		"item": { "lowId": 293997, "highId": 293997 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 294000, "highId": 294000 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 246817, "highId": 246817 },
+		"sources": [
+			{ "type": "drop", "mob": "The Night Heart", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 246814, "highId": 246814 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 246818, "highId": 246818 },
+		"sources": [
+			{ "type": "drop", "mob": "The Night Heart", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 246813, "highId": 246813 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292507, "highId": 292507 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292509, "highId": 292509 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292514, "highId": 292514 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292517, "highId": 292517 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292508, "highId": 292508 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292515, "highId": 292515 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292510, "highId": 292510 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292516, "highId": 292516 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292532, "highId": 292532 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292533, "highId": 292533 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292529, "highId": 292529 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292530, "highId": 292530 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292524, "highId": 292524 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292538, "highId": 292538 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292525, "highId": 292525 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292526, "highId": 292526 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 292528, "highId": 292528 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 293638, "highId": 293638 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 293643, "highId": 293643 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 293653, "highId": 293653 },
+		"sources": [
+			{ "type": "dungeon", "name": "Gauntlet", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 257959, "highId": 257959 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 28" },
+			{ "type": "dungeon", "name": "Sector 42" }
+		]
+	},
+	{
+		"item": { "lowId": 257968, "highId": 257968 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 13" },
+			{ "type": "dungeon", "name": "Sector 28" },
+			{ "type": "dungeon", "name": "Sector 35" },
+			{ "type": "dungeon", "name": "Sector 42" }
+		]
+	},
+	{
+		"item": { "lowId": 267749, "highId": 267749 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267748, "highId": 267748 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267714, "highId": 267714 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267726, "highId": 267726 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267728, "highId": 267728 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267698, "highId": 267698 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267701, "highId": 267701 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267735, "highId": 267735 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 257961, "highId": 257961 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 35" },
+			{ "type": "dungeon", "name": "Sector 42" }
+		]
+	},
+	{
+		"item": { "lowId": 257964, "highId": 257964 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 35" },
+			{ "type": "dungeon", "name": "Sector 42" }
+		]
+	},
+	{
+		"item": { "lowId": 267709, "highId": 267709 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267713, "highId": 267713 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 274552, "highId": 274552 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB2" }
+		]
+	},
+	{
+		"item": { "lowId": 274541, "highId": 274541 },
+		"sources": [
+			{ "type": "dungeon", "name": "DB2" }
+		]
+	},
+	{
+		"item": { "lowId": 267626, "highId": 267626 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267625, "highId": 267625 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267794, "highId": 267794 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267708, "highId": 267708 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 267710, "highId": 267710 },
+		"sources": [
+			{ "type": "dungeon", "name": "Albtraum" }
+		]
+	},
+	{
+		"item": { "lowId": 288130, "highId": 288130 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 288131, "highId": 288131 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 288133, "highId": 288133 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 288135, "highId": 288135 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 288137, "highId": 288137 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 287976, "highId": 287976 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 287975, "highId": 287975 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 287974, "highId": 287974 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 288138, "highId": 288138 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 7" }
+		]
+	},
+	{
+		"item": { "lowId": 244376, "highId": 244376 },
+		"sources": [
+			{ "type": "drop", "mob": "Aquarius", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 302932, "highId": 302932 },
+		"sources": [
+			{ "type": "dungeon", "name": "Pyramid of Home" }
+		]
+	},
+	{
+		"item": { "lowId": 302926, "highId": 302926 },
+		"sources": [
+			{ "type": "dungeon", "name": "Pyramid of Home" }
+		]
+	},
+	{
+		"item": { "lowId": 244714, "highId": 244714 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244704, "highId": 244704 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244715, "highId": 244715 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244705, "highId": 244705 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 302928, "highId": 302928 },
+		"sources": [
+			{ "type": "dungeon", "name": "Pyramid of Home" }
+		]
+	},
+	{
+		"item": { "lowId": 244718, "highId": 244718 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244717, "highId": 244717 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244716, "highId": 244716 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244713, "highId": 244713 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 244712, "highId": 244712 },
+		"sources": [
+			{ "type": "drop", "mob": "The Beast", "location": "Pandemonium" }
+		]
+	},
+	{
+		"item": { "lowId": 284280, "highId": 284280 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284284, "highId": 284284 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284285, "highId": 284285 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284295, "highId": 284295 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284296, "highId": 284296 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284298, "highId": 284298 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284310, "highId": 284310 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284311, "highId": 284311 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284313, "highId": 284313 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284305, "highId": 284305 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284306, "highId": 284306 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284308, "highId": 284308 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284304, "highId": 284304 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284303, "highId": 284303 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 284301, "highId": 284301 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268496, "highId": 268496 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268499, "highId": 268499 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268494, "highId": 268494 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268508, "highId": 268508 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268507, "highId": 268507 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268477, "highId": 268477 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268493, "highId": 268493 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268479, "highId": 268479 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268480, "highId": 268480 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268481, "highId": 268481 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268482, "highId": 268482 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268483, "highId": 268483 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268484, "highId": 268484 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
+		]
+	},
+	{
+		"item": { "lowId": 268485, "highId": 268485 },
+		"sources": [
+			{ "type": "dungeon", "name": "Sector 10" }
 		]
 	}
 ]

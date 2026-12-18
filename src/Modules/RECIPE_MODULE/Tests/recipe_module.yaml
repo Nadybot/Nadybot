@@ -92,6 +92,12 @@ groups:
       - command: recipe 1103
         name: The Rubi-Ka gems are loot of bosses and chests
         expect: Ruby</item>[^\n]* - drops from bosses and chests in Rubi-Ka
+      - command: recipe 1302
+        name: The alien playfield parts drop where the loot lists say
+        expect: Dynamic Gas Redistribution Valves</item>[^\n]* - found in Sector 13 or Sector 42
+      - command: recipe 1340
+        name: The parts of the Bastion armor are found in the Gauntlet
+        expect: Inert Bacteriophage</item>[^\n]* - found in Gauntlet in Pandemonium
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:
