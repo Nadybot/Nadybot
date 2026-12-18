@@ -7249,5 +7249,47 @@
 			{ "type": "shop", "name": "the terminals of the neutral shops" },
 			{ "type": "drop", "mob": "dyna bosses" }
 		]
+	},
+	{
+		"item": { "lowId": 251224, "highId": 251225 },
+		"sources": [
+			{ "type": "drop", "mob": "the generals of city raids" }
+		]
+	},
+	{
+		"item": { "lowId": 251220, "highId": 251221 },
+		"sources": [
+			{ "type": "drop", "mob": "the generals of city raids" }
+		]
+	},
+	{
+		"item": { "lowId": 253152, "highId": 253153 },
+		"sources": [
+			{ "type": "drop", "mob": "the generals of city raids" }
+		]
+	},
+	{
+		"item": { "lowId": 231235, "highId": 231235 },
+		"sources": [
+			{ "type": "quest", "name": "Inferno Boots", "notes": "Nhohor the Techno Shaman makes them at the end" }
+		]
+	},
+	{
+		"item": { "lowId": 231234, "highId": 231234 },
+		"sources": [
+			{ "type": "quest", "name": "Hold Hell at Bay", "notes": "Nhohor the Techno Shaman of the Inferno Boots quest makes it" }
+		]
+	},
+	{
+		"item": { "lowId": 231236, "highId": 231236 },
+		"sources": [
+			{ "type": "other", "text": "Given by Ergo from level 160 on, before that through the Adonis to Penumbra progression quest" }
+		]
+	},
+	{
+		"item": { "lowId": 227633, "highId": 227633 },
+		"sources": [
+			{ "type": "other", "text": "Given by Ergo from level 130 on, before that through the Scheol progression quest" }
+		]
 	}
 ]
