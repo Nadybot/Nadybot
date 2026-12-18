@@ -184,6 +184,7 @@ class RecipeParserTest extends TestCase {
 		$this->assertEquals(new ItemSource(SourceType::Quest, 'Guarding the Source', location: 'Inferno', notes: 'Ask <strong>Ergo</strong>.'), $sources[2]);
 		$this->assertEquals(new Location(Playfield::GreaterTirCounty, 1_200, 3_000), $sources[3]->location);
 		$this->assertEquals(new ItemSource(SourceType::Other, 'Get them from <cmd>recipe 102</cmd>.'), $sources[4]);
+		$this->assertEquals(new ItemSource(SourceType::Location, 'CAV', location: new Location(Playfield::CentralArteryValley, 1_220, 1_000), notes: 'QL 1-250'), $sources[5]);
 		$this->assertEquals($entries[1], (new RecipeParser())->parseItemSourcesEntry((string)json_encode(json_decode($json)[1])));
 	}
 
@@ -196,6 +197,8 @@ class RecipeParserTest extends TestCase {
 		yield 'vendor with a name' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "vendor", "name": "X"}]}]', '[0].sources[0]: npc is missing'];
 		yield 'old playfield' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "shop", "name": "X", "playfield": "ICC"}]}]', '[0].sources[0]: unknown field playfield'];
 		yield 'location on other' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "other", "text": "X", "location": "ICC"}]}]', '[0].sources[0]: unknown field location'];
+		yield 'place without location' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "location", "name": "CAV"}]}]', '[0].sources[0]: location is missing'];
+		yield 'place with a QL' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "location", "name": "CAV", "location": "CAV", "minQl": 1}]}]', '[0].sources[0]: unknown field minQl'];
 		yield 'bad notes' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "quest", "name": "X", "notes": "<foo>"}]}]', '[0].sources[0].notes: invalid AoXML'];
 		yield 'QL range upside down' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "shop", "name": "X", "minQl": 9, "maxQl": 1}]}]', '[0].sources[0]: minQl 9 is higher than maxQl 1'];
 		yield 'item twice' => ['[{"item": {"lowId": 1, "highId": 1}, "sources": [{"type": "shop", "name": "X"}]}, {"item": {"lowId": 1, "highId": 2}, "sources": [{"type": "shop", "name": "Y"}]}]', '[1].item.lowId: 1 is already in [0]'];

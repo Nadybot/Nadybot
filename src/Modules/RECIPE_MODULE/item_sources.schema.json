@@ -195,6 +195,33 @@
 							"type": "object",
 							"required": [
 								"type",
+								"name",
+								"location"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"type": {
+									"const": "location"
+								},
+								"name": {
+									"type": "string",
+									"minLength": 1,
+									"description": "The place, e.g. the short name of its zone; the label of the waypoint"
+								},
+								"location": {
+									"$ref": "#/definitions/location"
+								},
+								"notes": {
+									"type": "string",
+									"minLength": 1,
+									"description": "AoXML"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"required": [
+								"type",
 								"text"
 							],
 							"additionalProperties": false,

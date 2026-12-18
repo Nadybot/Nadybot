@@ -995,6 +995,7 @@ final class RecipeRenderer {
 			SourceType::Vendor => 'sold by ',
 			SourceType::Drop => 'drops from ',
 			SourceType::Dungeon => 'found in ',
+			SourceType::Location => 'found at ',
 			SourceType::Quest => 'obtained from ',
 			SourceType::Other => '',
 		};
@@ -1008,7 +1009,7 @@ final class RecipeRenderer {
 		}
 		return B::text(
 			($source->type === SourceType::Quest) ? "{$source->name} quest" : self::placeName($source->name, $source->location),
-			self::location($source->location),
+			($source->type === SourceType::Location) ? null : self::location($source->location),
 			$range,
 			isset($source->notes) ? B::text(' (', $this->inline($source->notes), ')') : null,
 		);

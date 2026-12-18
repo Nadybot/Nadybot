@@ -162,6 +162,15 @@ groups:
         name: The combined alien armors are parts of the alien armor
         expect:
           - Combined Paramedic's Armor
+      - command: recipe 965
+        name: The parts of the coffee machines come from stores, bars, chests and Smuggler's Den
+        expect:
+          - Sealing Cell Kit</item>[^\n]* - sold in RK Store - Books
+          - Small Titan Message Container</item>[^\n]* - drops from bosses and chests in Rubi-Ka or Pilots in Smuggler's Den
+      - command: recipe 45
+        name: Carbonrich Rocks are picked up at the rock fields
+        expect:
+          - Carbonrich Rock</item>[^\n]* - found at <waypoint x="1700" y="750" pf="505">AV</waypoint>, [^\n]* or <waypoint x="840" y="1580" pf="760">4HO</waypoint>, or found in Condemned Subways
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:

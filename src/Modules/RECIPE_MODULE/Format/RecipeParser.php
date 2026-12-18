@@ -199,18 +199,20 @@ final class RecipeParser {
 		$obj = $this->object($data, $path, required: ['type']);
 		$type = is_string($obj['type']) ? SourceType::tryFrom($obj['type']) : null;
 		if ($type === null) {
-			throw InvalidRecipeException::at("{$path}.type", 'must be one of shop, vendor, drop, quest, dungeon, other');
+			throw InvalidRecipeException::at("{$path}.type", 'must be one of shop, vendor, drop, quest, dungeon, location, other');
 		}
 		$key = match ($type) {
 			SourceType::Vendor => 'npc',
 			SourceType::Drop => 'mob',
 			SourceType::Other => 'text',
-			SourceType::Shop, SourceType::Quest, SourceType::Dungeon => 'name',
+			SourceType::Shop, SourceType::Quest, SourceType::Dungeon, SourceType::Location => 'name',
 		};
-		$optional = ($type === SourceType::Other)
-			? ['type', 'minQl', 'maxQl']
-			: ['type', 'minQl', 'maxQl', 'location', 'notes'];
-		$obj = $this->object($data, $path, required: [$key], optional: $optional);
+		[$required, $optional] = match ($type) {
+			SourceType::Other => [[$key], ['type', 'minQl', 'maxQl']],
+			SourceType::Location => [[$key, 'location'], ['type', 'notes']],
+			SourceType::Shop, SourceType::Vendor, SourceType::Drop, SourceType::Quest, SourceType::Dungeon => [[$key], ['type', 'minQl', 'maxQl', 'location', 'notes']],
+		};
+		$obj = $this->object($data, $path, required: $required, optional: $optional);
 		$minQl = isset($obj['minQl']) ? $this->ql($obj['minQl'], "{$path}.minQl") : null;
 		$maxQl = isset($obj['maxQl']) ? $this->ql($obj['maxQl'], "{$path}.maxQl") : null;
 		if (isset($minQl, $maxQl) && $minQl > $maxQl) {

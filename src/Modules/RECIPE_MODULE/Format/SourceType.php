@@ -9,5 +9,6 @@ enum SourceType: string {
 	case Drop = 'drop';
 	case Quest = 'quest';
 	case Dungeon = 'dungeon';
+	case Location = 'location';
 	case Other = 'other';
 }

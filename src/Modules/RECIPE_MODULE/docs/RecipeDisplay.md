@@ -593,6 +593,7 @@ Skill: Mechanical Engineering <strong>103-150</strong> <i>(2.5 × the QL of the 
   | vendor | `sold by ` | `{npc}` as PLACE-NAME (F24) |
   | drop | `drops from ` | `{name}` as PLACE-NAME (F24) |
   | dungeon | `found in ` | `{name}` as PLACE-NAME (F24) |
+  | location | `found at ` | `{name}` as PLACE-NAME (F24) |
   | quest | `obtained from ` | `{name} quest` |
   | recipe | `made with ` | `[<cmd label="recipe {id}">recipe {id}</cmd>]` |
   | other | none | its text, as inline AoXML |
@@ -604,6 +605,8 @@ Skill: Mechanical Engineering <strong>103-150</strong> <i>(2.5 × the QL of the 
 - **F18.7** A source with a QL range MUST then be followed by it in the format RANGE
   (F23). It is the range of the source, not of the item.
 - **F18.8** A source with `notes` MUST then be followed by them in parentheses.
+- **F18.9** A source of the type location MUST NOT be followed by its location (F18.6): its
+  name already says where it is.
 
 ```xml
 sold in Basic Tradeskill Store @ QL 1-200
@@ -612,6 +615,7 @@ drops from The Iron Golem in Nascence Wilds or The Pest, or found in Inner Sanct
 drops from <waypoint pf="1833" x="113" y="179">Augmented Cyborg Hellfury</waypoint> in Cyborg Barracks
 drops from A, B or C, sold in Omni Store, or made with [<cmd label="recipe 7">recipe 7</cmd>]
 obtained from Guarding the Source quest or The Last Stand quest
+found at <waypoint pf="590" x="1220" y="1000">CAV</waypoint> or <waypoint pf="595" x="1635" y="2940">DAV</waypoint> (QL 70-250)
 ```
 
 #### F19 – OBJECT

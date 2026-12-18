@@ -8972,5 +8972,286 @@
 		"sources": [
 			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>" }
 		]
+	},
+	{
+		"item": { "lowId": 160580, "highId": 160580 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests and bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 160600, "highId": 160600 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests and bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 160601, "highId": 160601 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests and bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 160602, "highId": 160602 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests and bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 160603, "highId": 160603 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests and bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 160604, "highId": 160604 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests and bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 202532, "highId": 202532 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops" }
+		]
+	},
+	{
+		"item": { "lowId": 202570, "highId": 202570 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops" }
+		]
+	},
+	{
+		"item": { "lowId": 202575, "highId": 202575 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops" }
+		]
+	},
+	{
+		"item": { "lowId": 202577, "highId": 202577 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops" }
+		]
+	},
+	{
+		"item": { "lowId": 202579, "highId": 202579 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops" }
+		]
+	},
+	{
+		"item": { "lowId": 202580, "highId": 202581 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops" }
+		]
+	},
+	{
+		"item": { "lowId": 202536, "highId": 202537 },
+		"sources": [
+			{ "type": "drop", "mob": "Omni mobs in Avalon and Clan mobs in Wailing Wastes" }
+		]
+	},
+	{
+		"item": { "lowId": 202565, "highId": 202566 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops", "notes": "in random QLs" },
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 202571, "highId": 202572 },
+		"sources": [
+			{ "type": "shop", "name": "Tower Shops", "maxQl": 250, "notes": "in random QLs" },
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 157222, "highId": 157222 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" },
+			{ "type": "drop", "mob": "Pilots", "location": { "pfId": 125 } }
+		]
+	},
+	{
+		"item": { "lowId": 157275, "highId": 157275 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Books" }
+		]
+	},
+	{
+		"item": { "lowId": 157281, "highId": 157281 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Toys and Curiosities" },
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 130589, "highId": 130589 },
+		"sources": [
+			{ "type": "vendor", "npc": "Bartender" }
+		]
+	},
+	{
+		"item": { "lowId": 149834, "highId": 144790 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 149859, "highId": 144812 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 155592, "highId": 155592 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 144778, "highId": 149883 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 144788, "highId": 149863 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 144796, "highId": 149853 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154265, "highId": 154266 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154267, "highId": 154268 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154666, "highId": 154667 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154269, "highId": 154270 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154386, "highId": 154385 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154330, "highId": 154330 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154339, "highId": 154340 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154343, "highId": 154344 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 207477, "highId": 207478 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 207501, "highId": 207503 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 207504, "highId": 207505 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 206733, "highId": 206734 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 206737, "highId": 206738 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 142910, "highId": 142911 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 154908, "highId": 154909 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 165120, "highId": 165121 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 165122, "highId": 165123 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 162247, "highId": 162247 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 205874, "highId": 205874 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 150274, "highId": 150273 },
+		"sources": [
+			{ "type": "location", "name": "AV", "location": { "pfId": 505, "x": 1700, "y": 750 } },
+			{ "type": "location", "name": "AV", "location": { "pfId": 505, "x": 2450, "y": 1300 } },
+			{ "type": "location", "name": "BS", "location": { "pfId": 665, "x": 2350, "y": 3300 } },
+			{ "type": "location", "name": "CAV", "location": { "pfId": 590, "x": 1220, "y": 1000 } },
+			{ "type": "location", "name": "DAV", "location": { "pfId": 595, "x": 1635, "y": 2940 } },
+			{ "type": "location", "name": "SAV", "location": { "pfId": 610, "x": 2600, "y": 2900 } },
+			{ "type": "location", "name": "4HO", "location": { "pfId": 760, "x": 840, "y": 1580 } },
+			{ "type": "dungeon", "name": "Condemned Subways" }
+		]
 	}
 ]

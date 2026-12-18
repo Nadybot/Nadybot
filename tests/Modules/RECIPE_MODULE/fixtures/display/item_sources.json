@@ -34,6 +34,15 @@
 		]
 	},
 	{
+		"item": { "lowId": 202280, "highId": 202280 },
+		"sources": [
+			{ "type": "location", "name": "CAV", "location": { "pfId": 590, "x": 1220, "y": 1000 } },
+			{ "type": "location", "name": "DAV", "location": { "pfId": 595, "x": 1635, "y": 2940 }, "notes": "QL 70-250" },
+			{ "type": "location", "name": "Notum Tree", "location": "Avalon" },
+			{ "type": "dungeon", "name": "Condemned Subways" }
+		]
+	},
+	{
 		"item": { "lowId": 257959, "highId": 257959 },
 		"sources": [
 			{ "type": "shop", "name": "General Store", "location": { "pfId": 4005 } },

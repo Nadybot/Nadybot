@@ -494,11 +494,16 @@ fields by type:
 | `drop` | `mob` | `location`, `notes` | drops from *mob* |
 | `quest` | `name` (the quest) | `location`, `notes` | *name* quest |
 | `dungeon` | `name` (the dungeon) | `location`, `notes` | found in *name* |
+| `location` | `name` (the place), `location` | `notes` | found at *name* |
 | `other` | `text` (AoXML) | | the text |
 
 The shops of Rubi-Ka are named after their terminal: "RK Store" when the terminal is not
 known, "RK Store - Tradeskill", "RK Store - Tech", "RK Store - Accessories" or with the
 section of the terminal ("RK Store - Tradeskill/Engineering") when it is.
+
+A `location` is a place in the open where one picks the item up, like a field of rocks:
+`name` is what the link says, usually the short name of the zone ("DAV"), and `location`
+is where the place is, with coordinates for a waypoint. It has no `minQl` or `maxQl`.
 
 `location` is the same as for objects and NPCs: free text, or `{"pfId": …}` with optional
 `x` and `y`. `notes` are AoXML and are shown in parentheses after the source. An item is in

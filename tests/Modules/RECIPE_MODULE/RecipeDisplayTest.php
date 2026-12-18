@@ -1078,6 +1078,19 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
+	#[TestDox('F18.3 F18.9 A place is its name as PLACE-NAME, without its location, followed by its notes')]
+	public function f18Dot9Location(): void {
+		$result = self::render(self::recipe([
+			self::step('augmented', ['source' => self::use('disruptor'), 'target' => self::use('cannon'), 'skills' => []]),
+		]));
+		$this->assertStringContainsString(
+			'Hellfury Disruptor</item> - found at <waypoint x="1220" y="1000" pf="590">CAV</waypoint>,'
+			. ' <waypoint x="1635" y="2940" pf="595">DAV</waypoint> (QL 70-250) or Notum Tree, or found in Condemned Subways</li>',
+			$result,
+		);
+	}
+
+	#[Test]
 	#[TestDox('F24.1 A mob with a complete location is a waypoint, F22.2 without coordinates as text')]
 	public function f24Dot1Waypoint(): void {
 		$result = self::render(self::recipe([
