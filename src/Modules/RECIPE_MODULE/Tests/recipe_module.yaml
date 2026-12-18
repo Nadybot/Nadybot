@@ -170,7 +170,11 @@ groups:
       - command: recipe 45
         name: Carbonrich Rocks are picked up at the rock fields
         expect:
-          - Carbonrich Rock</item>[^\n]* - found at <waypoint x="1700" y="750" pf="505">AV</waypoint>, [^\n]* or <waypoint x="840" y="1580" pf="760">4HO</waypoint>, or found in Condemned Subways
+          - Carbonrich Rock</item>[^\n]* - found at <waypoint x="1700" y="750" pf="505">AV</waypoint> \(QL 1-100\), [^\n]* or <waypoint x="840" y="1580" pf="760">4HO</waypoint> \(QL 1-60\), or found in Condemned Subways \(QL 20-60\)
+      - command: recipe 1290
+        name: Neleb's loot drops from Neleb, who is a waypoint in Steps of Madness
+        expect:
+          - drops from <waypoint x="257" y="125" pf="1933">Neleb the Deranged</waypoint> in Steps of Madness
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:

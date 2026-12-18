@@ -7385,19 +7385,19 @@
 	{
 		"item": { "lowId": 151896, "highId": 151896 },
 		"sources": [
-			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933 } }
+			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933, "x": 257, "y": 125 } }
 		]
 	},
 	{
 		"item": { "lowId": 152026, "highId": 152026 },
 		"sources": [
-			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933 } }
+			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933, "x": 257, "y": 125 } }
 		]
 	},
 	{
 		"item": { "lowId": 151895, "highId": 151895 },
 		"sources": [
-			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933 } }
+			{ "type": "drop", "mob": "Neleb the Deranged", "location": { "pfId": 1933, "x": 257, "y": 125 } }
 		]
 	},
 	{
@@ -9244,14 +9244,14 @@
 	{
 		"item": { "lowId": 150274, "highId": 150273 },
 		"sources": [
-			{ "type": "location", "name": "AV", "location": { "pfId": 505, "x": 1700, "y": 750 } },
-			{ "type": "location", "name": "AV", "location": { "pfId": 505, "x": 2450, "y": 1300 } },
-			{ "type": "location", "name": "BS", "location": { "pfId": 665, "x": 2350, "y": 3300 } },
-			{ "type": "location", "name": "CAV", "location": { "pfId": 590, "x": 1220, "y": 1000 } },
-			{ "type": "location", "name": "DAV", "location": { "pfId": 595, "x": 1635, "y": 2940 } },
-			{ "type": "location", "name": "SAV", "location": { "pfId": 610, "x": 2600, "y": 2900 } },
-			{ "type": "location", "name": "4HO", "location": { "pfId": 760, "x": 840, "y": 1580 } },
-			{ "type": "dungeon", "name": "Condemned Subways" }
+			{ "type": "location", "name": "AV", "location": { "pfId": 505, "x": 1700, "y": 750 }, "notes": "QL 1-100" },
+			{ "type": "location", "name": "AV", "location": { "pfId": 505, "x": 2450, "y": 1300 }, "notes": "QL 50-100" },
+			{ "type": "location", "name": "BS", "location": { "pfId": 665, "x": 2350, "y": 3300 }, "notes": "QL 1-125" },
+			{ "type": "location", "name": "CAV", "location": { "pfId": 590, "x": 1220, "y": 1000 }, "notes": "QL 1-250" },
+			{ "type": "location", "name": "DAV", "location": { "pfId": 595, "x": 1635, "y": 2940 }, "notes": "QL 70-250" },
+			{ "type": "location", "name": "SAV", "location": { "pfId": 610, "x": 2600, "y": 2900 }, "notes": "QL 15-60" },
+			{ "type": "location", "name": "4HO", "location": { "pfId": 760, "x": 840, "y": 1580 }, "notes": "QL 1-60" },
+			{ "type": "dungeon", "name": "Condemned Subways", "notes": "QL 20-60" }
 		]
 	}
 ]
