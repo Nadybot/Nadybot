@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Mercenary's Legwear",
+	"partOf": 1821,
+	"items": {
+		"strong": { "lowId": 246609, "highId": 246610, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246573, "highId": 246574, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246643, "highId": 246644, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Paramedic's Jacket",
+	"partOf": 1835,
+	"items": {
+		"spiritual": { "lowId": 246599, "highId": 246600, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246579, "highId": 246580, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246647, "highId": 246648, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spiritual", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

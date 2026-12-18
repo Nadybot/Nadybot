@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Scout's Armor",
+	"partOf": 705
+}

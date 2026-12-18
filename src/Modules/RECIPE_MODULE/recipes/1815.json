@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Commando's Jacket",
+	"partOf": 1814,
+	"items": {
+		"strong": { "lowId": 246615, "highId": 246616, "minQl": 1, "maxQl": 300 },
+		"supple": { "lowId": 246621, "highId": 246622, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246659, "highId": 246660, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "supple", "consumed": true }
+				}
+			]
+		}
+	]
+}

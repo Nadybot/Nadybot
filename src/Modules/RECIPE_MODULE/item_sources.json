@@ -8366,5 +8366,611 @@
 		"sources": [
 			{ "type": "drop", "mob": "a level 59 Nano Breed mob in a mission", "notes": "very rare" }
 		]
+	},
+	{
+		"item": { "lowId": 246387, "highId": 246388 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiigs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 246404, "highId": 246405 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiigs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 246389, "highId": 246390 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiigs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 226018, "highId": 226019 },
+		"sources": [
+			{ "type": "drop", "mob": "Hecklers", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 226020, "highId": 226021 },
+		"sources": [
+			{ "type": "drop", "mob": "Hecklers", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 123228, "highId": 123228 },
+		"sources": [
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 123247, "highId": 123247 },
+		"sources": [
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 157649, "highId": 157650 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 157449, "highId": 157450 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 162935, "highId": 162934 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 157647, "highId": 157648 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 157653, "highId": 157654 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 157671, "highId": 157672 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 157669, "highId": 157670 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 162904, "highId": 162905 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests" }
+		]
+	},
+	{
+		"item": { "lowId": 227178, "highId": 227179 },
+		"sources": [
+			{ "type": "drop", "mob": "Pond Dryads", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 227180, "highId": 227181 },
+		"sources": [
+			{ "type": "drop", "mob": "Lurking Chimeras", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 227182, "highId": 227183 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiigs in the Shadowlands backyards", "notes": "no longer in the game" }
+		]
+	},
+	{
+		"item": { "lowId": 227184, "highId": 227185 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiigs in the Shadowlands backyards", "notes": "no longer in the game" }
+		]
+	},
+	{
+		"item": { "lowId": 227186, "highId": 227187 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiigs in the Shadowlands backyards", "notes": "no longer in the game" }
+		]
+	},
+	{
+		"item": { "lowId": 227188, "highId": 227189 },
+		"sources": [
+			{ "type": "drop", "mob": "Mortiigs in the Shadowlands backyards", "notes": "no longer in the game" }
+		]
+	},
+	{
+		"item": { "lowId": 158575, "highId": 158575 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store" }
+		]
+	},
+	{
+		"item": { "lowId": 158576, "highId": 158577 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store" }
+		]
+	},
+	{
+		"item": { "lowId": 158578, "highId": 158579 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store" }
+		]
+	},
+	{
+		"item": { "lowId": 158580, "highId": 158581 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store" }
+		]
+	},
+	{
+		"item": { "lowId": 158582, "highId": 158583 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store" }
+		]
+	},
+	{
+		"item": { "lowId": 158584, "highId": 158585 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store" }
+		]
+	},
+	{
+		"item": { "lowId": 269513, "highId": 269513 },
+		"sources": [
+			{ "type": "quest", "name": "Xan Civilization", "notes": "Keepers only" }
+		]
+	},
+	{
+		"item": { "lowId": 274654, "highId": 274654 },
+		"sources": [
+			{ "type": "drop", "mob": "Escaped Prisoners", "location": { "pfId": 625 } }
+		]
+	},
+	{
+		"item": { "lowId": 274655, "highId": 274655 },
+		"sources": [
+			{ "type": "drop", "mob": "Escaped Prisoners", "location": { "pfId": 625 } }
+		]
+	},
+	{
+		"item": { "lowId": 274656, "highId": 274656 },
+		"sources": [
+			{ "type": "drop", "mob": "Escaped Prisoners", "location": { "pfId": 625 } }
+		]
+	},
+	{
+		"item": { "lowId": 274651, "highId": 274651 },
+		"sources": [
+			{ "type": "drop", "mob": "Escaped Prisoners", "location": { "pfId": 625 } }
+		]
+	},
+	{
+		"item": { "lowId": 274652, "highId": 274652 },
+		"sources": [
+			{ "type": "drop", "mob": "Escaped Prisoners", "location": { "pfId": 625 } }
+		]
+	},
+	{
+		"item": { "lowId": 274653, "highId": 274653 },
+		"sources": [
+			{ "type": "drop", "mob": "Escaped Prisoners", "location": { "pfId": 625 } }
+		]
+	},
+	{
+		"item": { "lowId": 123666, "highId": 123667 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Weapons" }
+		]
+	},
+	{
+		"item": { "lowId": 164528, "highId": 164529 },
+		"sources": [
+			{ "type": "drop", "mob": "robotic monsters in missions or in the neutral junkyards and backyards" }
+		]
+	},
+	{
+		"item": { "lowId": 136622, "highId": 136623 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 164552, "highId": 164552 },
+		"sources": [
+			{ "type": "drop", "mob": "R-2000 Vermin Disposal Unit", "location": { "pfId": 647, "x": 800, "y": 1800 } }
+		]
+	},
+	{
+		"item": { "lowId": 164568, "highId": 164568 },
+		"sources": [
+			{ "type": "drop", "mob": "Slayerdroids in RK missions", "notes": "mission level 180+" }
+		]
+	},
+	{
+		"item": { "lowId": 164565, "highId": 164566 },
+		"sources": [
+			{ "type": "drop", "mob": "RK mission chests", "minQl": 90 }
+		]
+	},
+	{
+		"item": { "lowId": 164598, "highId": 164598 },
+		"sources": [
+			{ "type": "drop", "mob": "Brood Champions", "location": "Hollow Island" }
+		]
+	},
+	{
+		"item": { "lowId": 203645, "highId": 203646 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 203471, "highId": 203472 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 203649, "highId": 203828 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 203637, "highId": 203638 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 203635, "highId": 203636 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 203479, "highId": 203480 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 203817, "highId": 203817 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
+		"item": { "lowId": 124262, "highId": 124262 },
+		"sources": [
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 125456, "highId": 125457 },
+		"sources": [
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 160162, "highId": 160162 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 225514, "highId": 225514 },
+		"sources": [
+			{ "type": "drop", "mob": "Lord Galahad", "location": { "pfId": 4605 } }
+		]
+	},
+	{
+		"item": { "lowId": 225541, "highId": 225541 },
+		"sources": [
+			{ "type": "drop", "mob": "Patriarch Prophet Man Mord", "location": { "pfId": 4605 } }
+		]
+	},
+	{
+		"item": { "lowId": 251240, "highId": 251241 },
+		"sources": [
+			{ "type": "drop", "mob": "Alien Generals and Admirals" }
+		]
+	},
+	{
+		"item": { "lowId": 252005, "highId": 252005 },
+		"sources": [
+			{ "type": "dungeon", "name": "Clan Biodomes" }
+		]
+	},
+	{
+		"item": { "lowId": 252017, "highId": 252017 },
+		"sources": [
+			{ "type": "dungeon", "name": "Omni Biodomes" }
+		]
+	},
+	{
+		"item": { "lowId": 247099, "highId": 247099 },
+		"sources": [
+			{ "type": "drop", "mob": "Alien Hackers" }
+		]
+	},
+	{
+		"item": { "lowId": 25822, "highId": 25831 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 25827, "highId": 25827 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 25828, "highId": 25828 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 25829, "highId": 25829 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 25830, "highId": 25830 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 25832, "highId": 25832 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 25833, "highId": 25833 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 282138, "highId": 282138 },
+		"sources": [
+			{ "type": "drop", "mob": "bosses and chests", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 246615, "highId": 246616 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor strong</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246617, "highId": 246618 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor strong</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246613, "highId": 246614 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor strong</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246609, "highId": 246610 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor strong</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246611, "highId": 246612 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor strong</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246607, "highId": 246608 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor strong</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246621, "highId": 246622 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor supple</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246619, "highId": 246620 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor supple</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246623, "highId": 246624 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor supple</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246629, "highId": 246630 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor supple</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246625, "highId": 246626 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor supple</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246627, "highId": 246628 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor supple</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246579, "highId": 246580 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246581, "highId": 246582 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246577, "highId": 246578 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246573, "highId": 246574 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246575, "highId": 246576 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246571, "highId": 246572 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246591, "highId": 246592 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor observant</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246593, "highId": 246594 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor observant</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246589, "highId": 246590 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor observant</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246585, "highId": 246586 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor observant</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246587, "highId": 246588 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor observant</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246583, "highId": 246584 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor observant</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246559, "highId": 246560 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor arithmetic</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246561, "highId": 246562 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor arithmetic</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246563, "highId": 246564 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor arithmetic</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246567, "highId": 246568 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor arithmetic</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246565, "highId": 246566 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor arithmetic</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246569, "highId": 246570 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor arithmetic</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246599, "highId": 246600 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246597, "highId": 246598 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246601, "highId": 246602 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246605, "highId": 246606 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246603, "highId": 246604 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>" }
+		]
+	},
+	{
+		"item": { "lowId": 246595, "highId": 246596 },
+		"sources": [
+			{ "type": "other", "text": "Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>" }
+		]
 	}
 ]

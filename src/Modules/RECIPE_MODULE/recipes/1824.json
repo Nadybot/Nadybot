@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Mercenary's Sleeves",
+	"partOf": 1821,
+	"items": {
+		"strong": { "lowId": 246613, "highId": 246614, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246577, "highId": 246578, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246639, "highId": 246640, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

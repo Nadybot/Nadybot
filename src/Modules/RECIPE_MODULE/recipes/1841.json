@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Paramedic's Footwear",
+	"partOf": 1835,
+	"items": {
+		"spiritual": { "lowId": 246595, "highId": 246596, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246571, "highId": 246572, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246655, "highId": 246656, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spiritual", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

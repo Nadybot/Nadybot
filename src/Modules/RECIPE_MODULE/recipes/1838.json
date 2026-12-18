@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Paramedic's Sleeves",
+	"partOf": 1835,
+	"items": {
+		"spiritual": { "lowId": 246601, "highId": 246602, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246577, "highId": 246578, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246649, "highId": 246650, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spiritual", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

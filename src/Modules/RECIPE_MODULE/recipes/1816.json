@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Commando's Headwear",
+	"partOf": 1814,
+	"items": {
+		"strong": { "lowId": 246617, "highId": 246618, "minQl": 1, "maxQl": 300 },
+		"supple": { "lowId": 246619, "highId": 246620, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246657, "highId": 246658, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "supple", "consumed": true }
+				}
+			]
+		}
+	]
+}

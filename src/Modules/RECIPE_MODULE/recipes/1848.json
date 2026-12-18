@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Scout's Footwear",
+	"partOf": 1842,
+	"items": {
+		"observant": { "lowId": 246583, "highId": 246584, "minQl": 1, "maxQl": 300 },
+		"arithmetic": { "lowId": 246569, "highId": 246570, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246691, "highId": 246692, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "observant", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "arithmetic", "consumed": true }
+				}
+			]
+		}
+	]
+}

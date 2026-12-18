@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Mercenary's Headwear",
+	"partOf": 1821,
+	"items": {
+		"strong": { "lowId": 246617, "highId": 246618, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246581, "highId": 246582, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246635, "highId": 246636, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

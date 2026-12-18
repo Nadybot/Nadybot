@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Paramedic's Gloves",
+	"partOf": 1835,
+	"items": {
+		"spiritual": { "lowId": 246603, "highId": 246604, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246575, "highId": 246576, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246651, "highId": 246652, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spiritual", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

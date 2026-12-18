@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Sharpshooter's Jacket",
+	"partOf": 1849,
+	"items": {
+		"observant": { "lowId": 246591, "highId": 246592, "minQl": 1, "maxQl": 300 },
+		"supple": { "lowId": 246621, "highId": 246622, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246695, "highId": 246696, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "observant", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "supple", "consumed": true }
+				}
+			]
+		}
+	]
+}

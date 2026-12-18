@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Scout's Sleeves",
+	"partOf": 1842,
+	"items": {
+		"observant": { "lowId": 246589, "highId": 246590, "minQl": 1, "maxQl": 300 },
+		"arithmetic": { "lowId": 246563, "highId": 246564, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246685, "highId": 246686, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "observant", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "arithmetic", "consumed": true }
+				}
+			]
+		}
+	]
+}

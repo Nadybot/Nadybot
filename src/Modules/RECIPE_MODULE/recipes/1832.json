@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Officer's Legwear",
+	"partOf": 1828,
+	"items": {
+		"spiritual": { "lowId": 246605, "highId": 246606, "minQl": 1, "maxQl": 300 },
+		"arithmetic": { "lowId": 246567, "highId": 246568, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246677, "highId": 246678, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spiritual", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "arithmetic", "consumed": true }
+				}
+			]
+		}
+	]
+}

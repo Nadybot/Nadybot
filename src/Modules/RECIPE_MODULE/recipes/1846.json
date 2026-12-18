@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Scout's Legwear",
+	"partOf": 1842,
+	"items": {
+		"observant": { "lowId": 246585, "highId": 246586, "minQl": 1, "maxQl": 300 },
+		"arithmetic": { "lowId": 246567, "highId": 246568, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246689, "highId": 246690, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "observant", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "arithmetic", "consumed": true }
+				}
+			]
+		}
+	]
+}

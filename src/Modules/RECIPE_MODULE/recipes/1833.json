@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Officer's Gloves",
+	"partOf": 1828,
+	"items": {
+		"spiritual": { "lowId": 246603, "highId": 246604, "minQl": 1, "maxQl": 300 },
+		"arithmetic": { "lowId": 246565, "highId": 246566, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246675, "highId": 246676, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "spiritual", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "arithmetic", "consumed": true }
+				}
+			]
+		}
+	]
+}

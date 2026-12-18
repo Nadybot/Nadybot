@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Mercenary's Jacket",
+	"partOf": 1821,
+	"items": {
+		"strong": { "lowId": 246615, "highId": 246616, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246579, "highId": 246580, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246637, "highId": 246638, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}

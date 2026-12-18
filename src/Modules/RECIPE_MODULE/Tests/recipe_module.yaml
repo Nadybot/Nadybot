@@ -130,6 +130,38 @@ groups:
         expect:
           - Eyemutant Sinews</item>[^\n]* - drops from Eyemutants in Rubi-Ka
           - XXX-Plumbo Beer Can</item>[^\n]* - sold by Bartender
+      - command: recipe 1041
+        name: The parts of the Perennium weapons drop in the Shadowlands or are mission rewards
+        expect:
+          - "Spirit Tech Apparatus: Short Muzzle</item>[^\\n]* - drops from Mortiigs in the Shadowlands"
+          - Sheet of Perennium</item>[^\n]* - drops from Hecklers in the Shadowlands
+          - Premium Nano-Charged Assault Rifle</item>[^\n]* - A mission reward
+      - command: recipe 963
+        name: The parts of the Chimera weapons drop in the Shadowlands
+        expect:
+          - Energy Accumulator</item>[^\n]* - drops from Pond Dryads in the Shadowlands
+          - Chimera Metal Bone Pipe</item>[^\n]* - drops from Lurking Chimeras in the Shadowlands
+          - Singing Soul Stone</item>[^\n]* - drops from Mortiigs in the Shadowlands backyards \(no longer in the game\)
+      - command: recipe 112
+        name: The parts of the Solar-Powered Engineer Pistol come from all over Rubi-Ka
+        expect:
+          - Irreparable River MV</item>[^\n]* - sold in RK Store - Weapons
+          - Disposal Unit Electrical Toolset</item>[^\n]* - drops from <waypoint x="800" y="1800" pf="647">R-2000 Vermin Disposal Unit</waypoint> in Greater Tir County
+          - Mist-Filled Jar</item>[^\n]* - drops from RK mission chests
+          - Crystalized Medusa Queen Hippocampus</item>[^\n]* - drops from Brood Champions in Hollow Island
+      - command: recipe 726
+        name: The knight helmets drop from the Inferno bosses
+        expect:
+          - Sworn Knight's Helmet</item>[^\n]* - drops from Lord Galahad in Inferno
+      - command: recipe 1837
+        name: A combined alien armor is made of two normal ones, which aiarmor shows
+        expect:
+          - Spiritual Armor Headwear</item>[^\n]* - Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>
+          - Enduring Armor Headwear</item>[^\n]* - Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>
+      - command: recipe 705
+        name: The combined alien armors are parts of the alien armor
+        expect:
+          - Combined Paramedic's Armor
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:

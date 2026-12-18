@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Commando's Footwear",
+	"partOf": 1814,
+	"items": {
+		"strong": { "lowId": 246607, "highId": 246608, "minQl": 1, "maxQl": 300 },
+		"supple": { "lowId": 246627, "highId": 246628, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246667, "highId": 246668, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "supple", "consumed": true }
+				}
+			]
+		}
+	]
+}

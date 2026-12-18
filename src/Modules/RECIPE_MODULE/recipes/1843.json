@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Scout's Jacket",
+	"partOf": 1842,
+	"items": {
+		"observant": { "lowId": 246591, "highId": 246592, "minQl": 1, "maxQl": 300 },
+		"arithmetic": { "lowId": 246559, "highId": 246560, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246683, "highId": 246684, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "observant", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "arithmetic", "consumed": true }
+				}
+			]
+		}
+	]
+}

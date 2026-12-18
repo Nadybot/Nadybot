@@ -1,0 +1,21 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Combined Mercenary's Footwear",
+	"partOf": 1821,
+	"items": {
+		"strong": { "lowId": 246607, "highId": 246608, "minQl": 1, "maxQl": 300 },
+		"enduring": { "lowId": 246571, "highId": 246572, "minQl": 1, "maxQl": 300 },
+		"combined": { "lowId": 246645, "highId": 246646, "minQl": 1, "maxQl": 300 }
+	},
+	"steps": [
+		{
+			"result": { "item": "combined", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "strong", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
+					"target": { "item": "enduring", "consumed": true }
+				}
+			]
+		}
+	]
+}
