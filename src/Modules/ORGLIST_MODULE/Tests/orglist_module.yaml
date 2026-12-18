@@ -63,9 +63,9 @@ groups:
       - command: whoisorg Avue 5
         name: Get the org info for Mjolnir in RK5
         expect: Org Info for Mjolnir
-      - command: whoisorg Avue 6
-        name: Get the org info for Mjolnir in RK19
-        expect: Org Info for Mjolnir
+      - command: whoisorg Wobble 6
+        name: Get the org info for Make AO great again in RK19
+        expect: Org Info for Make AO great again
       - command: whoisorg -1
         name: Negative org IDs don't work
         expect: Help \(whoisorg\)
