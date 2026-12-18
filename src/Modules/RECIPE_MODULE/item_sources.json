@@ -7001,5 +7001,253 @@
 		"sources": [
 			{ "type": "dungeon", "name": "Sector 10" }
 		]
+	},
+	{
+		"item": { "lowId": 215068, "highId": 215069 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215070, "highId": 215071 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215064, "highId": 215065 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215066, "highId": 215067 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215092, "highId": 215093 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215094, "highId": 215095 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215096, "highId": 215097 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215098, "highId": 215099 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215100, "highId": 215101 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215102, "highId": 215103 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215108, "highId": 215109 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215110, "highId": 215111 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215062, "highId": 215063 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215060, "highId": 215061 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215084, "highId": 215085 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215086, "highId": 215087 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215072, "highId": 215073 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215074, "highId": 215075 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215118, "highId": 215119 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215116, "highId": 215117 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215080, "highId": 215081 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215082, "highId": 215083 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215114, "highId": 215115 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215112, "highId": 215113 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215106, "highId": 215107 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215056, "highId": 215057 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215058, "highId": 215059 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215076, "highId": 215077 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215078, "highId": 215079 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215090, "highId": 215091 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
+	},
+	{
+		"item": { "lowId": 215088, "highId": 215089 },
+		"sources": [
+			{ "type": "other", "text": "Random from a <item id=\"246233/246234\" ql=\"100\">Turn Spirit Flesh Pouch</item>, sold by the Yuttos \"Books and Manuals\" in the Shadowlands" },
+			{ "type": "shop", "name": "the terminals of the neutral shops" },
+			{ "type": "drop", "mob": "dyna bosses" }
+		]
 	}
 ]

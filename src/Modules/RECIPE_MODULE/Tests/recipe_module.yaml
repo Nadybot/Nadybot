@@ -98,6 +98,9 @@ groups:
       - command: recipe 1340
         name: The parts of the Bastion armor are found in the Gauntlet
         expect: Inert Bacteriophage</item>[^\n]* - found in Gauntlet in Pandemonium
+      - command: recipe 1480
+        name: Turn Spirits come from pouches, neutral shops and dyna bosses
+        expect: Turn Spirit of the Masked Adjutant</item>[^\n]* - Random from a <item id="246233/246234" ql="100">Turn Spirit Flesh Pouch</item>, sold by the Yuttos "Books and Manuals" in the Shadowlands, sold in the terminals of the neutral shops, or drops from dyna bosses
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:
