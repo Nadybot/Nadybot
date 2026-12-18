@@ -125,6 +125,11 @@ groups:
         expect:
           - Inferior Graft Armor Boots</item>[^\n]* - drops from any mob in Rubi-Ka
           - Inferior Organic Armor Boots</item>[^\n]* - drops from any mob in Rubi-Ka
+      - command: recipe 977
+        name: Eyemutants drop the sinews, the bartenders sell the beer
+        expect:
+          - Eyemutant Sinews</item>[^\n]* - drops from Eyemutants in Rubi-Ka
+          - XXX-Plumbo Beer Can</item>[^\n]* - sold by Bartender
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:

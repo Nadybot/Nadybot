@@ -8163,5 +8163,208 @@
 		"sources": [
 			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" }
 		]
+	},
+	{
+		"item": { "lowId": 223434, "highId": 223435 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 223421, "highId": 223422 },
+		"sources": [
+			{ "type": "drop", "mob": "non-sided mobs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 223423, "highId": 223424 },
+		"sources": [
+			{ "type": "drop", "mob": "non-sided mobs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 223436, "highId": 223437 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 223438, "highId": 223439 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 223440, "highId": 223441 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 223442, "highId": 223443 },
+		"sources": [
+			{ "type": "drop", "mob": "mobs", "location": "the Shadowlands" }
+		]
+	},
+	{
+		"item": { "lowId": 85634, "highId": 21805 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 85594, "highId": 21809 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 85508, "highId": 21817 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 85738, "highId": 21793 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 85682, "highId": 21801 },
+		"sources": [
+			{ "type": "drop", "mob": "any mob", "location": "Rubi-Ka" },
+			{ "type": "other", "text": "A mission reward" }
+		]
+	},
+	{
+		"item": { "lowId": 130607, "highId": 130607 },
+		"sources": [
+			{ "type": "vendor", "npc": "Bartender" }
+		]
+	},
+	{
+		"item": { "lowId": 204769, "highId": 204769 },
+		"sources": [
+			{ "type": "drop", "mob": "Eyemutants", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 204768, "highId": 204768 },
+		"sources": [
+			{ "type": "drop", "mob": "Eyemutants", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 204767, "highId": 204767 },
+		"sources": [
+			{ "type": "drop", "mob": "Eyemutants", "location": "Rubi-Ka" }
+		]
+	},
+	{
+		"item": { "lowId": 158749, "highId": 158750 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Armor" }
+		]
+	},
+	{
+		"item": { "lowId": 158751, "highId": 158752 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Armor" }
+		]
+	},
+	{
+		"item": { "lowId": 158743, "highId": 158744 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Armor" }
+		]
+	},
+	{
+		"item": { "lowId": 158745, "highId": 158746 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Armor" }
+		]
+	},
+	{
+		"item": { "lowId": 158747, "highId": 158748 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Armor" }
+		]
+	},
+	{
+		"item": { "lowId": 158753, "highId": 158754 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Armor" }
+		]
+	},
+	{
+		"item": { "lowId": 206196, "highId": 206196 },
+		"sources": [
+			{ "type": "dungeon", "name": "Inner Sanctum", "notes": "2nd floor" }
+		]
+	},
+	{
+		"item": { "lowId": 205956, "highId": 205956 },
+		"sources": [
+			{ "type": "dungeon", "name": "Inner Sanctum", "notes": "2nd floor" }
+		]
+	},
+	{
+		"item": { "lowId": 205957, "highId": 205957 },
+		"sources": [
+			{ "type": "dungeon", "name": "Inner Sanctum", "notes": "2nd floor" }
+		]
+	},
+	{
+		"item": { "lowId": 205958, "highId": 205958 },
+		"sources": [
+			{ "type": "dungeon", "name": "Inner Sanctum", "notes": "2nd floor" }
+		]
+	},
+	{
+		"item": { "lowId": 205959, "highId": 205959 },
+		"sources": [
+			{ "type": "dungeon", "name": "Inner Sanctum", "notes": "2nd floor" }
+		]
+	},
+	{
+		"item": { "lowId": 205960, "highId": 205960 },
+		"sources": [
+			{ "type": "dungeon", "name": "Inner Sanctum", "notes": "2nd floor" }
+		]
+	},
+	{
+		"item": { "lowId": 205961, "highId": 205961 },
+		"sources": [
+			{ "type": "dungeon", "name": "Inner Sanctum", "notes": "2nd floor" }
+		]
+	},
+	{
+		"item": { "lowId": 206609, "highId": 206609 },
+		"sources": [
+			{ "type": "drop", "mob": "a level 59 Nano Breed mob in a mission", "notes": "very rare" }
+		]
+	},
+	{
+		"item": { "lowId": 206610, "highId": 206610 },
+		"sources": [
+			{ "type": "drop", "mob": "a level 59 Nano Breed mob in a mission", "notes": "very rare" }
+		]
+	},
+	{
+		"item": { "lowId": 206611, "highId": 206611 },
+		"sources": [
+			{ "type": "drop", "mob": "a level 59 Nano Breed mob in a mission", "notes": "very rare" }
+		]
+	},
+	{
+		"item": { "lowId": 206608, "highId": 206608 },
+		"sources": [
+			{ "type": "drop", "mob": "a level 59 Nano Breed mob in a mission", "notes": "very rare" }
+		]
 	}
 ]
