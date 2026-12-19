@@ -11,7 +11,7 @@
 		"superior-bioplate": { "lowId": 247767, "highId": 254806, "minQl": 1, "maxQl": 300 },
 		"blueprint": { "lowId": 247768, "highId": 247768, "ql": 100 },
 		"structure": { "lowId": 247772, "highId": 254807, "minQl": 1, "maxQl": 300 },
-		"hacker-tool": { "lowId": 87810, "highId": 87810, "ql": 1 },
+		"hacker-tool": { "lowId": 87810, "highId": 87814, "ql": 1 },
 		"pool-floorplan": { "lowId": 254795, "highId": 254795, "ql": 100 },
 		"hacked": { "lowId": 287176, "highId": 287176, "ql": 100 },
 		"box": { "lowId": 287177, "highId": 287177, "ql": 100 },

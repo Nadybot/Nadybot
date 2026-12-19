@@ -3,7 +3,7 @@
 	"name": "Perennium Beamer",
 	"partOf": 84,
 	"items": {
-		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"hacker-tool": { "lowId": 87810, "highId": 87814, "ql": 200 },
 		"rifle": { "lowId": 123228, "highId": 123228, "ql": 200 },
 		"hacked": { "lowId": 246398, "highId": 246399, "minQl": 50, "maxQl": 200 },
 		"sheet": { "lowId": 226018, "highId": 226019, "minQl": 1, "maxQl": 300 },

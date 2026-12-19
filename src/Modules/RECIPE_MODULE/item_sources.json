@@ -375,9 +375,9 @@
 		]
 	},
 	{
-		"item": { "lowId": 87810, "highId": 87810 },
+		"item": { "lowId": 87810, "highId": 87814 },
 		"sources": [
-			{ "type": "shop", "name": "RK Store" }
+			{ "type": "shop", "name": "RK Store - Tech" }
 		]
 	},
 	{
@@ -1842,12 +1842,6 @@
 		]
 	},
 	{
-		"item": { "lowId": 87814, "highId": 87814 },
-		"sources": [
-			{ "type": "shop", "name": "RK Store - Tradeskill" }
-		]
-	},
-	{
 		"item": { "lowId": 161699, "highId": 161699 },
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }
@@ -1957,12 +1951,6 @@
 	},
 	{
 		"item": { "lowId": 156020, "highId": 156021 },
-		"sources": [
-			{ "type": "shop", "name": "RK Store - Tradeskill" }
-		]
-	},
-	{
-		"item": { "lowId": 43551, "highId": 43551 },
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }
 		]
@@ -9252,6 +9240,12 @@
 			{ "type": "location", "name": "SAV", "location": { "pfId": 610, "x": 2600, "y": 2900 }, "notes": "QL 15-60" },
 			{ "type": "location", "name": "4HO", "location": { "pfId": 760, "x": 840, "y": 1580 }, "notes": "QL 1-60" },
 			{ "type": "dungeon", "name": "Condemned Subways", "notes": "QL 20-60" }
+		]
+	},
+	{
+		"item": { "lowId": 43552, "highId": 43551 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Pharmacy" }
 		]
 	}
 ]

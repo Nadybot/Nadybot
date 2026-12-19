@@ -175,6 +175,12 @@ groups:
         name: Neleb's loot drops from Neleb, who is a waypoint in Steps of Madness
         expect:
           - drops from <waypoint x="257" y="125" pf="1933">Neleb the Deranged</waypoint> in Steps of Madness
+      - command: recipe 51
+        name: The hacker tool for the surgery clinic needs 90% of the clinic's QL
+        expect:
+          - Hacker Tool</item> @ QL 1\+ \(not used up\) - sold in RK Store - Tech
+          - "Source: QL at least 90% of the QL of the target"
+          - Portable Surgery Clinic</item> @ QL 1\+ - sold in RK Store - Pharmacy
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:
@@ -260,7 +266,7 @@ groups:
         expect:
           - Recipe for Sauna
           - found in Ground Chief Vortexx
-          - "Hacker Tool</item> \\(not used up\\) - sold in RK Store"
+          - "Hacker Tool</item>[^\\n]* \\(not used up\\) - sold in RK Store - Tech"
           - Use \(right-click\)
           - Unaligned Building Structure
       - command: recipe 1386

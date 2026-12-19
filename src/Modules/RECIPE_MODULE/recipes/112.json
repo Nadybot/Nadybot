@@ -21,7 +21,7 @@
 		"mechanical-analyzer": { "lowId": 164548, "highId": 164548, "ql": 40 },
 		"mender-pistol": { "lowId": 164497, "highId": 164498, "minQl": 40, "maxQl": 99 },
 		"tutoring-device": { "lowId": 55694, "highId": 55693, "minQl": 1, "maxQl": 200 },
-		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"hacker-tool": { "lowId": 87810, "highId": 87814, "ql": 200 },
 		"disposal-toolset": { "lowId": 164552, "highId": 164552, "ql": 100 },
 		"hacked-tutoring-device": { "lowId": 164549, "highId": 164550, "minQl": 1, "maxQl": 200 },
 		"modified-toolset": { "lowId": 164553, "highId": 164553, "ql": 100 },

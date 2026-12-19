@@ -3,7 +3,7 @@
 	"name": "Summer Fling SMP",
 	"partOf": 105,
 	"items": {
-		"hacker-tool": { "lowId": 87814, "highId": 87814, "ql": 200 },
+		"hacker-tool": { "lowId": 87810, "highId": 87814, "ql": 200 },
 		"receptacle": { "lowId": 157449, "highId": 157450, "minQl": 1, "maxQl": 200 },
 		"unfinished": { "lowId": 157451, "highId": 157452, "minQl": 1, "maxQl": 200 },
 		"part": { "lowId": 137313, "highId": 137314, "minQl": 1, "maxQl": 200 },
