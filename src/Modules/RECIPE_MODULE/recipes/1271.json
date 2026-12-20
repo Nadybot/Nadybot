@@ -4,11 +4,7 @@
 	"partOf": 620,
 	"items": {
 		"pppe": { "lowId": 162222, "highId": 162222, "ql": 60 },
-<<<<<<< Updated upstream
-		"ultimate": { "lowId": 155591, "highId": 155592, "minQl": 1, "maxQl": 205 },
-=======
 		"base": { "lowId": 155545, "highId": 155546, "minQl": 1, "maxQl": 205 },
->>>>>>> Stashed changes
 		"robot": { "lowId": 162219, "highId": 162220, "minQl": 1, "maxQl": 250 }
 	},
 	"steps": [

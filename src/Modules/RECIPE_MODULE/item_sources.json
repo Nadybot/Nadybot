@@ -9086,7 +9086,6 @@
 		]
 	},
 	{
-<<<<<<< Updated upstream
 		"item": { "lowId": 149859, "highId": 144812 },
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }
@@ -9094,9 +9093,6 @@
 	},
 	{
 		"item": { "lowId": 155591, "highId": 155592 },
-=======
-		"item": { "lowId": 155545, "highId": 155546 },
->>>>>>> Stashed changes
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }
 		]
