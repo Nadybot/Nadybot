@@ -59,6 +59,9 @@ use Throwable;
 	)
 ]
 class RecipeController extends ModuleInstance {
+	/** The file with where to get the items, in this module's directory */
+	private const string ITEM_SOURCES_FILE = 'item_sources.json';
+
 	/** Always report and flag incomplete/missing data for recipes */
 	#[NCA\Setting\Boolean]
 	public bool $alwaysCheckRecipes = false;
@@ -524,12 +527,13 @@ class RecipeController extends ModuleInstance {
 	 * logged as a warning and stored anyway.
 	 */
 	private function loadItemSources(): void {
-		$file = __DIR__ . '/item_sources.json';
+		$file = __DIR__ . '/' . self::ITEM_SOURCES_FILE;
 		try {
 			$json = $this->fs->read($file);
 			$entries = (new RecipeParser())->parseItemSources($json);
 		} catch (FilesystemException | InvalidRecipeException $e) {
-			$this->logger->error('The item sources could not be loaded: {error}', [
+			$this->logger->error('{file} could not be loaded: {error}', [
+				'file' => self::ITEM_SOURCES_FILE,
 				'error' => $e->getMessage(),
 				'exception' => $e,
 			]);
@@ -546,7 +550,7 @@ class RecipeController extends ModuleInstance {
 		$rows = [];
 		foreach ($entries as $i => $entry) {
 			foreach ($checker->sourceProblems($entry) as $problem) {
-				$this->logger->warning('Item sources [{index}]: {problem}', ['index' => $i, 'problem' => $problem]);
+				$this->logger->warning('{file} [{index}]: {problem}', ['file' => self::ITEM_SOURCES_FILE, 'index' => $i, 'problem' => $problem]);
 			}
 			$rows[] = [
 				'low_id' => $entry->lowId,

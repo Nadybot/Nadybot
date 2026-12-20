@@ -8,8 +8,8 @@
 		"algorithm": { "lowId": 155903, "highId": 155903, "ql": 10 },
 		"emitter": { "lowId": 149859, "highId": 144812, "minQl": 125, "maxQl": 255 },
 		"pppe": { "lowId": 155905, "highId": 155905, "ql": 10 },
-		"ultimate": { "lowId": 155592, "highId": 155592, "ql": 205 },
-		"robot": { "lowId": 155924, "highId": 155924, "ql": 250 }
+		"ultimate": { "lowId": 155591, "highId": 155592, "minQl": 1, "maxQl": 205 },
+		"robot": { "lowId": 155909, "highId": 155924, "minQl": 1, "maxQl": 250 }
 	},
 	"steps": [
 		{
@@ -38,7 +38,7 @@
 			]
 		},
 		{
-			"result": { "item": "robot" },
+			"result": { "item": "robot", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "pppe", "consumed": true },

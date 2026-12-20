@@ -1,0 +1,56 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Mass Relocating Robot (Improve Thrusting Weapons)",
+	"partOf": 620,
+	"items": {
+		"disc": { "lowId": 155907, "highId": 155907, "ql": 20 },
+		"library": { "lowId": 149834, "highId": 144790, "minQl": 125, "maxQl": 255 },
+		"algorithm": { "lowId": 155904, "highId": 155904, "ql": 20 },
+		"emitter": { "lowId": 149859, "highId": 144812, "minQl": 125, "maxQl": 255 },
+		"programmed-emitter": { "lowId": 155908, "highId": 155908, "ql": 20 },
+		"robot": { "lowId": 155591, "highId": 155592, "minQl": 1, "maxQl": 205 },
+		"improve-robot": { "lowId": 155925, "highId": 155923, "minQl": 1, "maxQl": 250 }
+	},
+	"steps": [
+		{
+			"result": { "item": "algorithm", "ql": { "sameAs": "source" } },
+			"ways": [
+				{
+					"source": { "item": "disc", "consumed": true },
+					"target": { "item": "library", "consumed": true, "minQl": { "factor": 0.25, "of": "source" } },
+					"skills": [
+						{ "skillId": 160, "factor": 4, "of": "source" },
+						{ "skillId": 161, "factor": 4, "of": "source" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "programmed-emitter" },
+			"ways": [
+				{
+					"source": { "item": "algorithm", "consumed": true },
+					"target": { "item": "emitter", "consumed": true, "minQl": { "factor": 0.5, "of": "source" } },
+					"skills": [
+						{ "skillId": 160, "factor": 4.25, "of": "source" }
+					]
+				}
+			]
+		},
+		{
+			"result": { "item": "improve-robot", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "programmed-emitter", "consumed": true },
+					"target": { "item": "robot", "consumed": true },
+					"skills": [
+						{ "skillId": 160, "factor": 2.5, "of": "target" },
+						{ "skillId": 125, "factor": 2.5, "of": "target" },
+						{ "skillId": 126, "factor": 2.5, "of": "target" }
+					]
+				}
+			]
+		}
+	],
+	"notes": "The Mass Relocating Robot (Improve Thrusting Weapons) improves these weapons:<ul><li>Slank Chop</li><li>Gofleprod</li><li>Click Stabber</li><li>Tango Dirk</li></ul>"
+}

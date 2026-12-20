@@ -4,12 +4,12 @@
 	"partOf": 620,
 	"items": {
 		"pppe": { "lowId": 162221, "highId": 162221, "ql": 60 },
-		"ultimate": { "lowId": 155592, "highId": 155592, "ql": 205 },
+		"ultimate": { "lowId": 155591, "highId": 155592, "minQl": 1, "maxQl": 205 },
 		"robot": { "lowId": 162217, "highId": 162218, "minQl": 1, "maxQl": 250 }
 	},
 	"steps": [
 		{
-			"result": { "item": "robot" },
+			"result": { "item": "robot", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "pppe", "consumed": true },
