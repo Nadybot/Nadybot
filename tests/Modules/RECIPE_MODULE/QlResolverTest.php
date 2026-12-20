@@ -54,6 +54,84 @@ class QlResolverTest extends TestCase {
 		JSON;
 
 	/**
+	 * screwdriver + brain = library (same QL as the brain),
+	 * library (any QL) + computer (any QL) = analyzer (always QL 40)
+	 */
+	public const ANALYZER = <<<'JSON'
+		{
+			"name": "Mechanical Analyzer",
+			"items": {
+				"screwdriver": { "lowId": 150922, "highId": 150922, "ql": 10 },
+				"brain": { "lowId": 164537, "highId": 164538, "minQl": 1, "maxQl": 200 },
+				"library": { "lowId": 164540, "highId": 164541, "minQl": 1, "maxQl": 200 },
+				"computer": { "lowId": 156020, "highId": 156021, "minQl": 5, "maxQl": 200 },
+				"analyzer": { "lowId": 164548, "highId": 164548, "ql": 40 }
+			},
+			"steps": [
+				{
+					"result": { "item": "library", "ql": { "sameAs": "target" } },
+					"ways": [
+						{
+							"source": { "item": "screwdriver", "consumed": false },
+							"target": { "item": "brain", "consumed": true },
+							"skills": [
+								{ "skillId": 126, "factor": 3.5, "of": "target" }
+							]
+						}
+					]
+				},
+				{
+					"result": { "item": "analyzer" },
+					"ways": [
+						{
+							"source": { "item": "library", "consumed": true, "ql": "any" },
+							"target": { "item": "computer", "consumed": true, "ql": "any" },
+							"skills": [
+								{ "skillId": 126, "factor": 3.5, "of": "target" }
+							]
+						}
+					]
+				}
+			]
+		}
+		JSON;
+
+	/** fragment + crystal = gem (same QL as the crystal), gem + fragment (a tool) = jewel (same QL as the gem) */
+	public const ANY_TWICE = <<<'JSON'
+		{
+			"name": "Jewel",
+			"items": {
+				"fragment": { "lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200 },
+				"crystal": { "lowId": 136622, "highId": 136623, "minQl": 1, "maxQl": 200 },
+				"gem": { "lowId": 164953, "highId": 164954, "minQl": 1, "maxQl": 200 },
+				"jewel": { "lowId": 164955, "highId": 164956, "minQl": 1, "maxQl": 200 }
+			},
+			"steps": [
+				{
+					"result": { "item": "gem", "ql": { "sameAs": "source" } },
+					"ways": [
+						{
+							"source": { "item": "fragment", "consumed": true },
+							"target": { "item": "crystal", "consumed": true, "ql": "any" },
+							"skills": []
+						}
+					]
+				},
+				{
+					"result": { "item": "jewel", "ql": { "sameAs": "source" } },
+					"ways": [
+						{
+							"source": { "item": "gem", "consumed": true },
+							"target": { "item": "fragment", "consumed": false },
+							"skills": []
+						}
+					]
+				}
+			]
+		}
+		JSON;
+
+	/**
 	 * comminutor (at least 65% of the head's QL) + head = sanctified (same QL as the head),
 	 * use sanctified = a random implant (same QL as the sanctified head)
 	 */
@@ -231,6 +309,40 @@ class QlResolverTest extends TestCase {
 		$qls = QlResolver::resolve(self::recipe($json), 121);
 		$this->assertSame(100, $qls->of('chip'));
 		$this->assertTrue($qls->isMinimum('chip'));
+	}
+
+	#[Test]
+	public function aUseOfAnyQlNeedsTheLowestQlOfTheItem(): void {
+		$qls = QlResolver::resolve(self::recipe(self::ANALYZER), 40);
+		$this->assertSame(5, $qls->of('computer'));
+		$this->assertTrue($qls->isMinimum('computer'));
+		$this->assertTrue($qls->isAny('computer'));
+		$this->assertFalse($qls->isAny('screwdriver'));
+	}
+
+	#[Test]
+	public function theLowestQlOfAnyQlIsPassedOnBySameAs(): void {
+		$qls = QlResolver::resolve(self::recipe(self::ANALYZER), 40);
+		foreach (['library', 'brain'] as $alias) {
+			$this->assertSame(1, $qls->of($alias), $alias);
+			$this->assertTrue($qls->isMinimum($alias), $alias);
+			$this->assertTrue($qls->isAny($alias), $alias);
+		}
+	}
+
+	#[Test]
+	public function aRuleRelativeToAnyQlStartsFromItsLowestQl(): void {
+		$json = str_replace('"source": { "item": "library", "consumed": true, "ql": "any" }', '"source": { "item": "library", "consumed": true, "minQl": { "factor": 2, "of": "target" } }', self::ANALYZER);
+		$this->assertSame(10, QlResolver::resolve(self::recipe($json), 40)->of('library'));
+	}
+
+	#[Test]
+	public function anyQlDoesNotReplaceAKnownQl(): void {
+		$json = str_replace('"target": { "item": "fragment", "consumed": false }', '"target": { "item": "fragment", "consumed": false, "ql": "any" }', self::ANY_TWICE);
+		$qls = QlResolver::resolve(self::recipe($json), 150);
+		$this->assertSame(150, $qls->of('fragment'));
+		$this->assertFalse($qls->isMinimum('fragment'));
+		$this->assertFalse($qls->isAny('fragment'));
 	}
 
 	#[Test]

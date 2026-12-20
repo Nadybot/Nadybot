@@ -1,6 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "MTI SL70 RX Razorback Gargantua",
+	"partOf": 1859,
 	"items": {
 		"upgrade": { "lowId": 248516, "highId": 248517, "minQl": 1, "maxQl": 200 },
 		"base": { "lowId": 124182, "highId": 124182, "ql": 200 },

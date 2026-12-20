@@ -437,9 +437,17 @@ final class RecipeParser {
 	 * @throws InvalidRecipeException
 	 */
 	private function readUse(mixed $data, string $path, ?Side $side, array $items): ItemUse {
-		$obj = $this->object($data, $path, required: ['item', 'consumed'], optional: ['minQl', 'maxQl']);
+		$obj = $this->object($data, $path, required: ['item', 'consumed'], optional: ['ql', 'minQl', 'maxQl']);
 		if (!is_bool($obj['consumed'])) {
 			throw InvalidRecipeException::at("{$path}.consumed", 'must be true or false');
+		}
+		if (array_key_exists('ql', $obj)) {
+			if ($obj['ql'] !== 'any') {
+				throw InvalidRecipeException::at("{$path}.ql", 'must be "any"');
+			}
+			if (isset($obj['minQl']) || isset($obj['maxQl'])) {
+				throw InvalidRecipeException::at($path, 'give either ql, or minQl and maxQl, not both');
+			}
 		}
 		$minQl = isset($obj['minQl']) ? $this->useQl($obj['minQl'], "{$path}.minQl", $side) : null;
 		$maxQl = isset($obj['maxQl']) ? $this->useQl($obj['maxQl'], "{$path}.maxQl", $side) : null;
@@ -451,6 +459,7 @@ final class RecipeParser {
 			consumed: $obj['consumed'],
 			minQl: $minQl,
 			maxQl: $maxQl,
+			anyQl: array_key_exists('ql', $obj),
 		);
 	}
 
@@ -585,13 +594,16 @@ final class RecipeParser {
 					if (isset($result->ql) && $isNpc($way->use($result->ql->sameAs)?->item)) {
 						throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.ql.sameAs", "the {$result->ql->sameAs->value} of {$path} is an NPC, it has no QL");
 					}
+					if (isset($result->ql) && ($way->use($result->ql->sameAs)->anyQl ?? false)) {
+						throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.ql.sameAs", "the {$result->ql->sameAs->value} of {$path} has any QL, so it cannot give the result its QL");
+					}
 				}
 				foreach (Side::cases() as $side) {
 					$use = $way->use($side);
 					if ($use === null) {
 						continue;
 					}
-					if ($isNpc($use->item) && (isset($use->minQl) || isset($use->maxQl))) {
+					if ($isNpc($use->item) && (isset($use->minQl) || isset($use->maxQl) || $use->anyQl)) {
 						throw InvalidRecipeException::at("{$path}.{$side->value}", "'{$use->item}' is an NPC, it has no QL");
 					}
 					foreach ([$use->minQl, $use->maxQl] as $rule) {

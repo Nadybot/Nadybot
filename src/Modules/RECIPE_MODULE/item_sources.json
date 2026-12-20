@@ -1568,7 +1568,7 @@
 	{
 		"item": { "lowId": 137235, "highId": 137236 },
 		"sources": [
-			{ "type": "shop", "name": "RK Store - Tradeskill" }
+			{ "type": "shop", "name": "RK Store - Ranged Weapons Components" }
 		]
 	},
 	{
@@ -1604,7 +1604,7 @@
 	{
 		"item": { "lowId": 137247, "highId": 137248 },
 		"sources": [
-			{ "type": "shop", "name": "RK Store - Tradeskill" }
+			{ "type": "shop", "name": "RK Store - Ranged Weapons Components" }
 		]
 	},
 	{
@@ -1946,7 +1946,7 @@
 	{
 		"item": { "lowId": 156016, "highId": 156017 },
 		"sources": [
-			{ "type": "shop", "name": "RK Store - Tradeskill" }
+			{ "type": "shop", "name": "RK Store - Tradeskill/Smithing" }
 		]
 	},
 	{
@@ -9080,12 +9080,13 @@
 		]
 	},
 	{
-		"item": { "lowId": 149834, "highId": 144790 },
+		"item": { "lowId": 144789, "highId": 149838 },
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }
 		]
 	},
 	{
+<<<<<<< Updated upstream
 		"item": { "lowId": 149859, "highId": 144812 },
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }
@@ -9093,6 +9094,9 @@
 	},
 	{
 		"item": { "lowId": 155591, "highId": 155592 },
+=======
+		"item": { "lowId": 155545, "highId": 155546 },
+>>>>>>> Stashed changes
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }
 		]
@@ -9246,6 +9250,20 @@
 		"item": { "lowId": 43552, "highId": 43551 },
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Pharmacy" }
+		]
+	},
+	{
+		"item": { "lowId": 122425, "highId": 122426 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Weapons" }
+		]
+	},
+	{
+		"item": { "lowId": 164537, "highId": 164538 },
+		"sources": [
+			{ "type": "drop", "mob": "tech-scavengers", "location": { "pfId": 550, "x": 1600, "y": 1000 }, "notes": "in the junkyard of the Trash King; stay on its north side" },
+			{ "type": "drop", "mob": "tech-scavengers", "location": { "pfId": 647, "x": 1650, "y": 2200 } },
+			{ "type": "drop", "mob": "robots", "location": { "pfId": 567, "x": 900, "y": 860 }, "notes": "around Master Divenchy" }
 		]
 	}
 ]

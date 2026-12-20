@@ -57,6 +57,17 @@ class RecipeParserTest extends TestCase {
 	}
 
 	#[Test]
+	public function readsAnyQl(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['target']['ql'] = 'any';
+		})));
+		$way = $recipe->steps[0]->ways[0];
+		$this->assertTrue($way->target?->anyQl);
+		$this->assertNull($way->target?->minQl);
+		$this->assertFalse($way->source->anyQl);
+	}
+
+	#[Test]
 	public function anEmptySkillListMeansNoSkillIsNeeded(): void {
 		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
 			$r['steps'][0]['ways'][0]['skills'] = [];
@@ -343,6 +354,25 @@ class RecipeParserTest extends TestCase {
 			$r['items']['base'] = ['npc' => 'Mob'];
 			$r['steps'][0]['ways'][0]['target']['minQl'] = 10;
 		}, "steps[0].ways[0].target: 'base' is an NPC, it has no QL"];
+		yield 'any QL of an NPC' => [static function (array &$r): void {
+			$r['items']['base'] = ['npc' => 'Mob'];
+			$r['steps'][0]['ways'][0]['target']['ql'] = 'any';
+		}, "steps[0].ways[0].target: 'base' is an NPC, it has no QL"];
+		yield 'a QL of a use that is not any' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['target']['ql'] = 100;
+		}, 'steps[0].ways[0].target.ql: must be "any"'];
+		yield 'any QL with a minimum QL' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['target']['ql'] = 'any';
+			$r['steps'][0]['ways'][0]['target']['minQl'] = 10;
+		}, 'steps[0].ways[0].target: give either ql, or minQl and maxQl, not both'];
+		yield 'any QL with a maximum QL' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['target']['ql'] = 'any';
+			$r['steps'][0]['ways'][0]['target']['maxQl'] = ['factor' => 2, 'of' => 'source'];
+		}, 'steps[0].ways[0].target: give either ql, or minQl and maxQl, not both'];
+		yield 'the result takes the QL of a side of any QL' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['target']['ql'] = 'any';
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target'];
+		}, 'steps[0].result.ql.sameAs: the target of steps[0].ways[0] has any QL, so it cannot give the result its QL'];
 		yield 'QL rule of an NPC' => [static function (array &$r): void {
 			$r['items']['base'] = ['npc' => 'Mob'];
 			$r['steps'][0]['ways'][0]['source']['minQl'] = ['factor' => 0.5, 'of' => 'target'];

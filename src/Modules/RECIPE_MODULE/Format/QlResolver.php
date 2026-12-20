@@ -10,14 +10,17 @@ use Nadybot\Modules\RECIPE_MODULE\RecipeItemRole;
  * It goes back from the last step: a result with `sameAs` passes its QL on to
  * the source or target it is the same as, as the lowest QL that is enough if it
  * is one for the result, and a use whose `minQl` is relative
- * to the other side gets the lowest QL that is enough. An item with a fixed QL
- * keeps it. Items whose QL follows from nothing stay unknown.
+ * to the other side gets the lowest QL that is enough. A use of any QL
+ * (`"ql": "any"`) whose QL follows from nothing of that gets the lowest QL of
+ * its item, as the lowest that is enough, and the chain goes on from there. An item with a fixed QL keeps it. Items
+ * whose QL follows from nothing stay unknown.
  */
 final class QlResolver {
 	/** The QLs of the recipe's items when its result is made in $ql */
 	public static function resolve(RecipeDefinition $recipe, int $ql): ResolvedQls {
 		$qls = [];
 		$minimums = [];
+		$anyQls = [];
 		foreach ($recipe->items as $alias => $ref) {
 			if (($ref instanceof ItemRef) && isset($ref->ql)) {
 				$qls[$alias] = $ref->ql;
@@ -28,6 +31,48 @@ final class QlResolver {
 				$qls[$alias] = $ql;
 			}
 		}
+		self::pass($recipe, $ql, $qls, $minimums, $anyQls);
+		// Any QL works for these, so the lowest the item exists in is enough, unless the chain needs more
+		$anyQl = false;
+		foreach ($recipe->steps as $step) {
+			foreach ($step->ways as $way) {
+				foreach ([$way->source, $way->target] as $use) {
+					$ref = isset($use) ? ($recipe->items[$use->item] ?? null) : null;
+					if (!isset($use) || !$use->anyQl || isset($qls[$use->item]) || !($ref instanceof ItemRef)) {
+						continue;
+					}
+					$qls[$use->item] = $ref->lowestQl();
+					$minimums[$use->item] = true;
+					$anyQls[$use->item] = true;
+					$anyQl = true;
+				}
+			}
+		}
+		if ($anyQl) {
+			self::pass($recipe, $ql, $qls, $minimums, $anyQls);
+		}
+		return new ResolvedQls($ql, $qls, $minimums, $anyQls);
+	}
+
+	/** A requirement of factor × QL, rounded up, so it is never too low */
+	public static function atLeast(float $value): int {
+		return (int)ceil(round($value, 6));
+	}
+
+	/** A limit of factor × QL, rounded down, so it is never too high */
+	public static function atMost(float $value): int {
+		return (int)floor(round($value, 6));
+	}
+
+	/**
+	 * Go back from the last step once and fill in the QLs that follow from
+	 * `sameAs` and QL rules; QLs that are already known stay
+	 *
+	 * @param array<string,int>  $qls
+	 * @param array<string,true> $minimums
+	 * @param array<string,true> $anyQls
+	 */
+	private static function pass(RecipeDefinition $recipe, int $ql, array &$qls, array &$minimums, array &$anyQls): void {
 		foreach (array_reverse($recipe->steps) as $step) {
 			foreach ($step->results as $result) {
 				// A text result is the end of a chain, so it is made in the QL one asked for
@@ -44,6 +89,10 @@ final class QlResolver {
 					// A result that is only needed in its lowest QL needs its side only in that QL or higher
 					if (isset($result->item, $minimums[$result->item])) {
 						$minimums[$use->item] = true;
+					}
+					// A result of which any QL works can be made from any QL of its side
+					if (isset($result->item, $anyQls[$result->item])) {
+						$anyQls[$use->item] = true;
 					}
 				}
 			}
@@ -64,16 +113,5 @@ final class QlResolver {
 				}
 			}
 		}
-		return new ResolvedQls($ql, $qls, $minimums);
-	}
-
-	/** A requirement of factor × QL, rounded up, so it is never too low */
-	public static function atLeast(float $value): int {
-		return (int)ceil(round($value, 6));
-	}
-
-	/** A limit of factor × QL, rounded down, so it is never too high */
-	public static function atMost(float $value): int {
-		return (int)floor(round($value, 6));
 	}
 }

@@ -578,12 +578,33 @@
 						"consumed"
 					],
 					"additionalProperties": false,
+					"not": {
+						"required": [
+							"ql"
+						],
+						"anyOf": [
+							{
+								"required": [
+									"minQl"
+								]
+							},
+							{
+								"required": [
+									"maxQl"
+								]
+							}
+						]
+					},
 					"properties": {
 						"item": {
 							"$ref": "#/definitions/alias"
 						},
 						"consumed": {
 							"type": "boolean"
+						},
+						"ql": {
+							"const": "any",
+							"description": "Any QL of the item works, so its lowest is enough"
 						},
 						"minQl": {
 							"$ref": "#/definitions/ql"
@@ -645,12 +666,33 @@
 				"consumed"
 			],
 			"additionalProperties": false,
+			"not": {
+				"required": [
+					"ql"
+				],
+				"anyOf": [
+					{
+						"required": [
+							"minQl"
+						]
+					},
+					{
+						"required": [
+							"maxQl"
+						]
+					}
+				]
+			},
 			"properties": {
 				"item": {
 					"$ref": "#/definitions/alias"
 				},
 				"consumed": {
 					"type": "boolean"
+				},
+				"ql": {
+					"const": "any",
+					"description": "Any QL of the item works, so its lowest is enough"
 				},
 				"minQl": {
 					"oneOf": [

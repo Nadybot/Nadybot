@@ -1,40 +1,5 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Improved Immortal Katana",
-	"items": {
-		"packs": { "lowId": 154942, "highId": 154943, "minQl": 1, "maxQl": 200 },
-		"faded": { "lowId": 154893, "highId": 154893, "ql": 200 },
-		"broken": { "lowId": 154907, "highId": 154907, "ql": 200 },
-		"katana": { "lowId": 154505, "highId": 154505, "ql": 200 },
-		"improved": { "lowId": 155863, "highId": 155863, "ql": 200 }
-	},
-	"steps": [
-		{
-			"result": { "item": "improved" },
-			"ways": [
-				{
-					"source": { "item": "packs", "consumed": true, "minQl": { "factor": 0.9, "of": "target" } },
-					"target": { "item": "faded", "consumed": true },
-					"skills": [
-						{ "skillId": 126, "factor": 4.5, "of": "target" }
-					]
-				},
-				{
-					"source": { "item": "packs", "consumed": true },
-					"target": { "item": "broken", "consumed": true },
-					"skills": [
-						{ "skillId": 126 }
-					]
-				},
-				{
-					"source": { "item": "packs", "consumed": true },
-					"target": { "item": "katana", "consumed": true },
-					"skills": [
-						{ "skillId": 126 }
-					]
-				}
-			]
-		}
-	],
-	"notes": "Only the faded version of the Immortal Katana seems to be worth upgrading."
+	"notes": "Only the Faded Immortal Katana can be upgraded with Energy-Packs, the Broken Immortal Katana only with a Mass Relocating Robot (Improve Slashing Weapons), see <cmd>recipe 54</cmd>. The Immortal Katana itself cannot be upgraded."
 }

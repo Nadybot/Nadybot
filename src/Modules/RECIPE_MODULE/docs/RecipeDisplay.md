@@ -506,13 +506,17 @@ An item in the QL it is needed in, with a given QL.
 
 - **F14.1** An ITEM-AT-QL MUST be linked (F21) in its known QL, cut to its QL range.
 - **F14.2** It MUST be followed by ` @ QL {ql}`, or ` @ QL {ql}+` if the QL is only the
-  lowest that is enough.
+  lowest that is enough, or ` @ any QL` if any QL of the item works: a use of
+  `"ql": "any"`, a result such a use takes, and back along `sameAs` the side it is made in
+  the QL of. It is linked in the lowest QL of its range (F14.1). Without a given QL, a use
+  of `"ql": "any"`, and an ingredient all of whose uses are, MUST be shown this way, too.
 - **F14.3** An item whose QL range lies within one id-pair whose `lowId` and `highId`
   are the same MUST NOT be followed by a QL.
 
 ```xml
 <item id="214289/214290" ql="255">Rebellion Rifle</item> @ QL 255
 <item id="152027/152028" ql="204">Grey Glyph of Shere</item> @ QL 204+
+<item id="156020/156021" ql="1">Bio Analyzing Computer</item> @ any QL
 ```
 
 #### F15 – UNKNOWN-QL

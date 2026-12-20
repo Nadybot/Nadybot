@@ -1,6 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Premium Survival Axe of Genevra",
+	"partOf": 1859,
 	"items": {
 		"upgrade": { "lowId": 248516, "highId": 248517, "minQl": 1, "maxQl": 200 },
 		"weapon": { "lowId": 144081, "highId": 144081, "ql": 200 },
@@ -19,6 +20,5 @@
 				}
 			]
 		}
-	],
-	"notes": "Another Viral upgrade."
+	]
 }

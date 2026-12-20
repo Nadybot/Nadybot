@@ -1,6 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Premium Xnemth Plasmaprojector",
+	"partOf": 1859,
 	"items": {
 		"upgrade": { "lowId": 248516, "highId": 248517, "minQl": 1, "maxQl": 200 },
 		"weapon": { "lowId": 121892, "highId": 121892, "ql": 200 },
@@ -19,6 +20,5 @@
 				}
 			]
 		}
-	],
-	"notes": "More Viral weapon upgrades."
+	]
 }

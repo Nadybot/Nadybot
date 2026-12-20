@@ -299,6 +299,7 @@ shows it as "Use (right-click) Sealed Profession Nanodeck = Shade Nanodeck".
 |---|---|---|
 | `item` | required | An alias from `items` |
 | `consumed` | required | `true` if the item is gone after the combine, `false` if it is kept (a tool) |
+| `ql` | optional | `"any"`: any QL of the item works, so its lowest is enough; not with `minQl` or `maxQl` |
 | `minQl` | optional | The lowest QL that works |
 | `maxQl` | optional | The highest QL that works |
 
@@ -314,10 +315,20 @@ combine:
 The serum has to be at least 0.6 × the QL of the target. A rule of the source refers to the
 target and the other way round.
 
-A use of an item with a QL range needs a QL: a `minQl` or `maxQl`, or one that follows from
-the chain (see "In the bot"). If any QL works, say so with `"minQl": 1`; without it, the QL
-counts as unknown. Items whose low and high ID are the same exist in one QL only and need
-none.
+A use of an item with a QL range needs a QL: a `minQl` or `maxQl`, `"ql": "any"`, or one
+that follows from the chain (see "In the bot"); without one, the QL counts as unknown. Items
+whose low and high ID are the same exist in one QL only and need none.
+
+`"ql": "any"` says that the QL of the item does not matter for the combine, e.g. a Bio
+Analyzing Computer of any QL makes a Mechanical Analyzer of QL 40:
+
+```json
+"target": {"item": "computer", "consumed": true, "ql": "any"}
+```
+
+Only the item's QL range in `items` limits it. An absolute `minQl` is no such statement: it
+is the lowest QL that works, while a higher result may need a higher QL. A side whose QL a
+result takes (`sameAs`) cannot be `"any"`, as its QL matters for the result.
 
 ### Skills
 
@@ -379,6 +390,7 @@ On top of the schema, the parser checks:
 - a text result is the single result of its step,
 - a result comes from one step only and is not used by that step or an earlier one,
 - `minQl` ≤ `maxQl` where both are absolute,
+- no `sameAs` refers to a side of `"ql": "any"`, and an NPC has no `ql`,
 - a QL rule of a use refers to the other item of the combine,
 - the skill IDs are known,
 - the notes are valid AoXML,
@@ -433,11 +445,14 @@ belongs to it, and the QLs are within the item's QL range, or within its family'
 - `!recipe <id> <ql>` shows a recipe for that QL of its final product, with the QLs and
   skill values that follow from it. They are worked out back from the last step: a result
   with `sameAs` passes its QL on to that source or target, a use whose `minQl` is relative to
-  the other side needs the lowest QL that is enough (never below the item's QL range), and items with a fixed `ql` keep it.
+  the other side needs the lowest QL that is enough (never below the item's QL range), a use
+  of `"ql": "any"` whose QL follows from nothing else needs the lowest QL of the item's range,
+  as the lowest that is enough, and items with a fixed `ql` keep it.
   A recipe whose final products exist in one single QL is always shown for that QL, also
   without `<ql>`, but without the QL in the title.
   Requirements (`factor` × QL for skills and `minQl`) are rounded up, `maxQl` limits down;
-  a QL that is only the lowest that is enough is shown as "QL 24+".
+  a QL that is only the lowest that is enough is shown as "QL 24+", one of an item of which
+  any QL works as "any QL".
 - A result with `sameAs` is made in the QL of that source or target, so that side is
   needed in the QL the result is needed in. If the result is only needed in a lowest QL
   ("QL 179+"), because a later step takes it in that QL or higher, the side is only needed

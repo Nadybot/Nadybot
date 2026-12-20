@@ -14,7 +14,11 @@
 	},
 	"steps": [
 		{
+<<<<<<< Updated upstream
 			"result": { "item": "oil-jar", "ql": { "sameAs": "target"} },
+=======
+			"result": { "item": "oil-jar", "ql": { "sameAs": "target" } },
+>>>>>>> Stashed changes
 			"ways": [
 				{
 					"source": { "item": "oil", "consumed": true, "minQl": { "factor": 0.8, "of": "target" } },
@@ -47,7 +51,12 @@
 						{ "skillId": 159, "factor": 4, "of": "target" }
 					]
 				}
+<<<<<<< Updated upstream
 			]
+=======
+			],
+			"notes": "The Blood Plasma is made with <cmd>recipe 20</cmd>; its Monster Parts have to be at least 80% of the QL of the Bot-Injector."
+>>>>>>> Stashed changes
 		},
 		{
 			"result": { "item": "lab", "ql": { "sameAs": "target" } },
@@ -60,8 +69,8 @@
 					],
 					"notes": "The amount of Treatment Laboratories you end up with is 1,88 × QL + 124 (rounded down)"
 				}
-			]
+			],
+			"notes": "The number of laboratories you get depends on your Pharma Tech."
 		}
-	],
-	"notes": "These Emergency Treatment Laboratories are extremely efficient and can be sold very high. Sadly, the cost of the ingredients involved to make them is really high too..."
+	]
 }

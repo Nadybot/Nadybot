@@ -4,7 +4,11 @@
 	"partOf": 620,
 	"items": {
 		"pppe": { "lowId": 162221, "highId": 162221, "ql": 60 },
+<<<<<<< Updated upstream
 		"ultimate": { "lowId": 155591, "highId": 155592, "minQl": 1, "maxQl": 205 },
+=======
+		"base": { "lowId": 155545, "highId": 155546, "minQl": 1, "maxQl": 205 },
+>>>>>>> Stashed changes
 		"robot": { "lowId": 162217, "highId": 162218, "minQl": 1, "maxQl": 250 }
 	},
 	"steps": [
@@ -13,7 +17,7 @@
 			"ways": [
 				{
 					"source": { "item": "pppe", "consumed": true },
-					"target": { "item": "ultimate", "consumed": true },
+					"target": { "item": "base", "consumed": true },
 					"skills": [
 						{ "skillId": 160, "factor": 2.5, "of": "target" },
 						{ "skillId": 126, "factor": 2.5, "of": "target" },

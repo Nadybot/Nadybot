@@ -549,7 +549,8 @@ final class RecipeRenderer {
 		$ql = $this->given?->of($needed->alias);
 		$minimum = $this->given?->isMinimum($needed->alias) ?? false;
 		$item = match (true) {
-			isset($ql) => $this->itemAtQl($ref, $ql, $minimum),
+			isset($ql) => $this->itemAtQl($ref, $ql, $minimum, $this->given?->isAny($needed->alias) ?? false),
+			$this->onlyAnyQl($needed->alias) => $this->itemAtQl($ref, $ref->lowestQl(), true, true),
 			$this->open?->itemQlMissing($needed->alias) ?? false => $this->unknownQl($ref),
 			default => $this->overviewItem($ref, ...$this->sharedLimits($needed->alias)),
 		};
@@ -651,6 +652,9 @@ final class RecipeRenderer {
 		if ($this->open?->qlMissing($use) ?? false) {
 			return $this->unknownQl($ref);
 		}
+		if ($use->anyQl && !isset($this->given)) {
+			return $this->itemAtQl($ref, $ref->lowestQl(), true, true);
+		}
 		$limits = $this->limits($way, $side);
 		if (isset($limits) && !$limits->relative) {
 			$ql = $this->known->of($use->item) ?? $limits->min ?? $limits->max ?? $ref->lowestQl();
@@ -659,7 +663,7 @@ final class RecipeRenderer {
 		$ql = $this->given?->of($use->item);
 		$minimum = $this->given?->isMinimum($use->item) ?? false;
 		if (isset($ql)) {
-			return $this->itemAtQl($ref, $ql, $minimum);
+			return $this->itemAtQl($ref, $ql, $minimum, $this->given?->isAny($use->item) ?? false);
 		}
 		if (isset($limits)) {
 			return $this->link($ref, $ref->lowestQl());
@@ -682,7 +686,7 @@ final class RecipeRenderer {
 		$ql = $this->given?->of($result->item);
 		$final = ($this->recipe->itemRoles()[$result->item] ?? null) === RecipeItemRole::Result;
 		$item = match (true) {
-			isset($ql) => $this->itemAtQl($ref, $ql, $this->given?->isMinimum($result->item) ?? false),
+			isset($ql) => $this->itemAtQl($ref, $ql, $this->given?->isMinimum($result->item) ?? false, $this->given?->isAny($result->item) ?? false),
 			$final => $this->overviewItem($ref),
 			default => $this->item($ref),
 		};
@@ -745,12 +749,16 @@ final class RecipeRenderer {
 	 *
 	 * @param bool $minimum Whether the QL is only the lowest that is enough
 	 */
-	private function itemAtQl(ItemRef $ref, int $ql, bool $minimum): InlineContent {
+	private function itemAtQl(ItemRef $ref, int $ql, bool $minimum, bool $any=false): InlineContent {
 		$entry = $this->lookup->item($ref->lowId, $ref->highId);
 		$single = isset($entry) && $ref->lowId === $ref->highId && count($this->rows($ref, $entry)) === 1;
 		return B::text(
 			$this->link($ref, max($ref->lowestQl(), min($ref->highestQl(), $ql))),
-			$single ? null : ' @ QL ' . $ql . ($minimum ? '+' : ''),
+			match (true) {
+				$single => null,
+				$any => ' @ any QL',
+				default => ' @ QL ' . $ql . ($minimum ? '+' : ''),
+			},
 		);
 	}
 
@@ -1133,6 +1141,28 @@ final class RecipeRenderer {
 			return $ref->highestQl();
 		}
 		return max([$entry->highql, ...array_map(static fn (AODBEntry $row): int => $row->highql, $this->lookup->family($entry->lowid))]);
+	}
+
+	/** F14.2: without a given QL, whether every use of an item is of any QL */
+	private function onlyAnyQl(string $alias): bool {
+		if (isset($this->given)) {
+			return false;
+		}
+		$found = false;
+		foreach ($this->recipe->steps as $step) {
+			foreach ($step->ways as $way) {
+				foreach ([$way->source, $way->target] as $use) {
+					if (!isset($use) || $use->item !== $alias) {
+						continue;
+					}
+					if (!$use->anyQl) {
+						return false;
+					}
+					$found = true;
+				}
+			}
+		}
+		return $found;
 	}
 
 	/**

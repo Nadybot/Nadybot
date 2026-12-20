@@ -181,6 +181,72 @@ groups:
           - Hacker Tool</item> @ QL 1\+ \(not used up\) - sold in RK Store - Tech
           - "Source: QL at least 90% of the QL of the target"
           - Portable Surgery Clinic</item> @ QL 1\+ - sold in RK Store - Pharmacy
+      - command: recipe 52
+        name: The faded and the broken katana are upgraded in recipes of their own
+        expect:
+          - Improved Immortal Katana from a Faded Immortal Katana
+          - Improved Immortal Katana from a Broken Immortal Katana
+      - command: recipe 1857
+        name: The broken katana is upgraded with a robot that is not used up
+        expect:
+          - Mass Relocating Robot \(Improve Slashing Weapons\)</item>[^\n]* \(not used up\)
+          - Weapon Smithing
+      - command: recipe 54 200
+        name: The slashing robot needs a library of 25% and an emitter of 50% of the disc's QL
+        expect:
+          - Symbol Library - Space</item> @ QL 8\+
+          - Photon Particle Emitter</item> @ QL 15\+
+          - Nano Programming
+          - Mass Relocating Robot</item> @ QL 200
+        unexpected: missing dependencies
+      - command: recipe 1858
+        name: The thrusting robot is made from any base robot of QL 1-205
+        expect:
+          - Robot Instruction Disc \(Improve Thrusting Weapons\)
+          - Mass Relocating Robot</item> @ QL 1\+ [^\n]*205</item>\] - sold in RK Store - Tradeskill
+      - command: recipe 1859
+        name: The viral weapon upgrades are grouped
+        expect:
+          - Premium Kaetans Supernova
+          - Premium Sharky's Kevlar Bow
+          - Premium Xnemth Plasmaprojector
+      - command: recipe 567
+        name: The viral upgrade is the source, the bow the target
+        expect:
+          - Viral Weapon Upgrade</item>[^\n]*<strong> \+ </strong><item[^>]*>Premium Kevlar Bow</item>
+      - command: recipe 774
+        name: The duplicate of the Xnemth Plasmaprojector is gone
+        expect: Could not find recipe with id
+      - command: recipe 60
+        name: The jar's QL runs through the Emergency Treatment Laboratory
+        expect:
+          - "Source: QL at least 80% of the QL of the target"
+          - at least 80% of the QL of the Bot-Injector
+      - command: recipe 60 150
+        name: An Emergency Treatment Laboratory can be made in any QL
+        expect: Treatment Laboratory Bot-Injector</item> @ QL 150 - sold in RK Store - Tradeskill
+      - command: recipe 66 150
+        name: The Mausser Chemical Streamer can be built in any QL
+        expect:
+          - Mausser Particle Streamer</item> @ QL 150 - sold in RK Store - Weapons, or made with
+          - Hacker Tool</item> @ QL 120\+ \(not used up\) - sold in RK Store - Tech
+          - Sheet of Curved Carbonum Plating</item> @ QL 143\+ - sold in RK Store - Tradeskill/Smithing
+        unexpected: missing dependencies
+      - command: recipe 67
+        name: The Mechanical Analyzer needs Electrical and Mechanical Engineering, its brain drops from tech-scavengers
+        expect:
+          - Technoscavenger Brain</item>[^\n]* - drops from <waypoint x="1600" y="1000" pf="550">tech-scavengers</waypoint> in Athen Shire
+          - Bio Analyzing Computer</item> @ any QL - sold in RK Store - Tradeskill
+          - Electrical Engineering</dt><dd note="\(3.5 × the QL of the target\)">4</dd>
+          - Technoscavenger Brain</item> @ any QL<strong> = </strong>
+        unexpected:
+          - Weapon Smithing
+          - missing dependencies
+          - QL \?\?\?
+      - command: recipe 1263
+        name: Any QL of the Yalmaha XL makes an Obsidian Yalmaha
+        expect: Yalmaha XL - 29478</item> @ any QL</li>
+        unexpected: QL \?\?\?
       - command: recipe 1133
         name: Ofab armor is bought, its bio-material drops in Lost Eden
         expect:

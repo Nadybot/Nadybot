@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Viral Weapon Upgrades",
+	"notes": "A Viral Weapon Upgrade, dropping from the aliens of the city raids and the APFs, turns one of these weapons into its viral version; it takes 5 × the QL of the weapon in Weapon Smithing."
+}

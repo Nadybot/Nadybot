@@ -13,7 +13,7 @@
 			"ways": [
 				{
 					"source": { "item": "kit", "consumed": true },
-					"target": { "item": "xl", "consumed": true, "minQl": 1 },
+					"target": { "item": "xl", "consumed": true, "ql": "any" },
 					"skills": [
 						{ "skillId": 161 }
 					]

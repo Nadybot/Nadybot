@@ -6,8 +6,8 @@ namespace Nadybot\Modules\RECIPE_MODULE\Format;
  * What a recipe leaves open: QLs, skills and skill values
  *
  * A use of an item with a QL range (low ID ≠ high ID, no fixed `ql`) needs a
- * QL: a `minQl` or `maxQl` of its own ("any QL" is `"minQl": 1`), or one that
- * follows from the chain of `sameAs` and QL rules. A way needs `skills`
+ * QL: a `minQl` or `maxQl` of its own, `"ql": "any"`, or one that follows
+ * from the chain of `sameAs` and QL rules. A way needs `skills`
  * (`[]` for none), and every skill a `value` or a `factor`.
  */
 final class RecipeCompleteness {
@@ -32,6 +32,7 @@ final class RecipeCompleteness {
 						|| isset($ref->ql)
 						|| isset($use->minQl)
 						|| isset($use->maxQl)
+						|| $use->anyQl
 						|| $qls->of($use->item) !== null
 					) {
 						continue;
@@ -45,7 +46,7 @@ final class RecipeCompleteness {
 
 	/** Whether the QL of this use is not known */
 	public function qlMissing(ItemUse $use): bool {
-		return isset($this->missingQls[$use->item]) && !isset($use->minQl) && !isset($use->maxQl);
+		return isset($this->missingQls[$use->item]) && !isset($use->minQl) && !isset($use->maxQl) && !$use->anyQl;
 	}
 
 	/** Whether an item has a use whose QL is not known */

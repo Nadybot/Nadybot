@@ -26,13 +26,31 @@ class RecipeCompletenessTest extends TestCase {
 	}
 
 	#[Test]
-	public function aMinimumQlOfOneMeansAnyQl(): void {
+	public function anAbsoluteMinimumQlIsAQl(): void {
 		$json = str_replace(
 			['"result": { "item": "stable", "ql": { "sameAs": "target" } }', '"result": { "item": "liquid", "ql": { "sameAs": "source" } }', '"target": { "item": "liquid", "consumed": true }', '"source": { "item": "fragment", "consumed": true }'],
 			['"result": { "item": "stable" }', '"result": { "item": "liquid" }', '"target": { "item": "liquid", "consumed": true, "minQl": 1 }', '"source": { "item": "fragment", "consumed": true, "minQl": 1 }'],
 			QlResolverTest::CHAIN,
 		);
 		$this->assertTrue(RecipeCompleteness::of(self::recipe($json))->isComplete());
+	}
+
+	#[Test]
+	public function anyQlIsAQl(): void {
+		$recipe = self::recipe(QlResolverTest::ANALYZER);
+		$open = RecipeCompleteness::of($recipe);
+		$this->assertTrue($open->isComplete());
+		$this->assertFalse($open->qlMissing($recipe->steps[1]->ways[0]->source ?? throw new \LogicException()));
+	}
+
+	#[Test]
+	public function withoutAnyQlTheQlsBeforeAreMissing(): void {
+		$recipe = self::recipe(str_replace('"source": { "item": "library", "consumed": true, "ql": "any" }', '"source": { "item": "library", "consumed": true }', QlResolverTest::ANALYZER));
+		$open = RecipeCompleteness::of($recipe);
+		$this->assertFalse($open->isComplete());
+		$this->assertTrue($open->itemQlMissing('library'));
+		$this->assertTrue($open->itemQlMissing('brain'));
+		$this->assertFalse($open->itemQlMissing('computer'));
 	}
 
 	#[Test]

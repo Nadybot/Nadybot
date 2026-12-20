@@ -1,6 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Premium Arctic Metaplast Mace",
+	"partOf": 1859,
 	"items": {
 		"upgrade": { "lowId": 248516, "highId": 248517, "minQl": 1, "maxQl": 200 },
 		"weapon": { "lowId": 142854, "highId": 142854, "ql": 200 },
@@ -19,6 +20,5 @@
 				}
 			]
 		}
-	],
-	"notes": "Weapon with HP buff."
+	]
 }

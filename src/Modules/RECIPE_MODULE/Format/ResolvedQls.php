@@ -8,12 +8,19 @@ final class ResolvedQls {
 	 * @param int                $ql       The QL of the result
 	 * @param array<string,int>  $qls      The QL of every item whose QL is known, by alias
 	 * @param array<string,true> $minimums The items whose QL is the lowest that is enough, by alias
+	 * @param array<string,true> $anyQls   The items of which any QL works, by alias
 	 */
 	public function __construct(
 		public readonly int $ql,
 		public readonly array $qls,
 		public readonly array $minimums=[],
+		public readonly array $anyQls=[],
 	) {
+	}
+
+	/** Whether any QL of an item works, so its QL is only the lowest it exists in */
+	public function isAny(string $alias): bool {
+		return isset($this->anyQls[$alias]);
 	}
 
 	/** Whether the QL of an item is the lowest that is enough, so any higher QL works, too */

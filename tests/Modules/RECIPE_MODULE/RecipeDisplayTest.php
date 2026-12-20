@@ -658,6 +658,28 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
+	#[TestDox('F14.2 An item of which any QL works is linked in its lowest QL with "any QL", also the side its result is made from')]
+	public function f14Dot2AnyQl(): void {
+		$result = self::render(self::recipe([
+			self::step('chip', ['source' => self::use('tool', false), 'target' => self::use('fragment'), 'skills' => []]),
+			self::step('glyph', ['source' => self::use('chip', true, ['ql' => 'any']), 'target' => self::use('liquid'), 'skills' => []]),
+		]), 150);
+		$this->assertStringContainsString(self::PLUS . '<item id="136624/136625" ql="1">Notum Fragment</item> @ any QL' . self::EQUALS . '<item id="136622/136623" ql="1">Notum Chip</item> @ any QL' . "\n", $result);
+		$this->assertStringContainsString('<item id="136622/136623" ql="1">Notum Chip</item> @ any QL' . self::PLUS, $result);
+		$this->assertStringContainsString('<item id="164953/164954" ql="150">Activated OT Metamorphing Liquid Nanobots</item> @ QL 150', $result);
+	}
+
+	#[Test]
+	#[TestDox('F14.2 Without a given QL, a use of any QL is linked in its lowest QL with "any QL", in the step and the ingredients')]
+	public function f14Dot2AnyQlWithoutQl(): void {
+		$result = self::render(self::recipe([
+			self::step('glyph', ['source' => self::use('chip', true, ['ql' => 'any']), 'target' => self::use('liquid'), 'skills' => []]),
+		]));
+		$this->assertStringContainsString('<li>1× <item id="136622/136623" ql="1">Notum Chip</item> @ any QL', $result);
+		$this->assertStringContainsString('<item id="136622/136623" ql="1">Notum Chip</item> @ any QL' . self::PLUS, $result);
+	}
+
+	#[Test]
 	#[TestDox('F1.3 A limit computed from a side whose QL is only the lowest that is enough also has its rule as a limit line')]
 	public function f1Dot3LimitFromMinimum(): void {
 		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'target']]), 150);

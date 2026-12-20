@@ -1,6 +1,7 @@
 {
 	"$schema": "../recipe.schema.json",
 	"name": "Premium Adapting Notum Lever",
+	"partOf": 1859,
 	"items": {
 		"upgrade": { "lowId": 248516, "highId": 248517, "minQl": 1, "maxQl": 200 },
 		"base": { "lowId": 130124, "highId": 130124, "ql": 200 },

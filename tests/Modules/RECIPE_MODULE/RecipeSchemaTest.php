@@ -36,6 +36,19 @@ class RecipeSchemaTest extends TestCase {
 	}
 
 	#[Test]
+	public function theSchemaRefusesAnyQlWithQlLimits(): void {
+		$recipe = json_decode(QlResolverTest::ANALYZER, false, 512, \JSON_THROW_ON_ERROR);
+		$schema = (object)['$ref' => 'file://' . realpath(self::MODULE . '/recipe.schema.json')];
+		$validator = new Validator();
+		$validator->validate($recipe, $schema);
+		$this->assertTrue($validator->isValid(), json_encode($validator->getErrors(), \JSON_THROW_ON_ERROR));
+		$recipe->steps[1]->ways[0]->target->minQl = 10;
+		$validator = new Validator();
+		$validator->validate($recipe, $schema);
+		$this->assertFalse($validator->isValid());
+	}
+
+	#[Test]
 	public function theSchemaKnowsExactlyTheSkillIds(): void {
 		$schema = json_decode((string)file_get_contents(self::MODULE . '/recipe.schema.json'), true, 512, \JSON_THROW_ON_ERROR);
 		$this->assertIsArray($schema);
