@@ -1,5 +1,5 @@
 {
-	"$schema": "../../../../src/Modules/RECIPE_MODULE/recipe.schema.json",
+	"$schema": "../../../../../../Recipes/recipe.schema.json",
 	"name": "Repairman's Hat",
 	"items": {
 		"fragment": {"lowId": 136624, "highId": 136625, "minQl": 1, "maxQl": 200},

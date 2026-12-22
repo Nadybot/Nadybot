@@ -94,7 +94,8 @@ class DiscRecipeTest extends TestCase {
 	}
 
 	private static function template(int $id=DiscRecipe::TEMPLATE): RecipeDefinition {
-		return (new RecipeParser())->parseRecipe(read(__DIR__ . '/../../../src/Modules/RECIPE_MODULE/recipes/' . $id . '.json'));
+		RecipeFiles::require();
+		return (new RecipeParser())->parseRecipe(read(RecipeFiles::recipe($id)));
 	}
 
 	/** @return non-empty-array<string,ItemRef> */

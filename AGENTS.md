@@ -36,8 +36,12 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
 
 ## Checks
 - `composer test` (`src/Scripts/tests.sh`): PHPUnit, Psalm, PHPStan, phpcs, php-cs-fixer,
-  mago, the layout of the recipe files (`.agents/skills/recipe-json`), and codespell/vale/spectral
+  mago, and codespell/vale/spectral
   if installed. phpcs, php-cs-fixer and codespell only check staged files (`git diff --cached`).
+- The recipe data is not part of the bot, but in `Nadybot/Recipes`, checked out next to it
+  as `../Recipes` (`RECIPE_MODULE/docs/RecipeData.md`). PHPUnit tests that need recipe
+  content read it from there and are skipped without it; bot tests take it from the export
+  named by `NADYBOT_RECIPE_DATA` (see the `module-tests` skill).
 - Style: `vendor/bin/php-cs-fixer.phar fix` (`.php-cs-fixer.dist.php`, nadystyle); tabs.
 
 ## Module tests (bot test mode)

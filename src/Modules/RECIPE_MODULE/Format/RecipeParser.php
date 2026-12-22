@@ -11,7 +11,8 @@ use Psr\Log\AbstractLogger;
 use Stringable;
 
 /**
- * Reads a recipe in the presentation-neutral JSON format (docs/RecipeFormat.md)
+ * Reads a recipe in the presentation-neutral JSON format (docs/RecipeFormat.md of
+ * Nadybot/Recipes, the repository the recipe data comes from)
  *
  * Everything that can be checked without the item database is checked here;
  * the items themselves are checked by RecipeItemChecker.

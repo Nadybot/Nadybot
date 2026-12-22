@@ -496,16 +496,21 @@ class RecipeParserTest extends TestCase {
 		(new RecipeParser())->parseRecipe(self::encode(self::minimal($break)));
 	}
 
-	/** @return iterable<string,array{string}> */
+	/** @return iterable<string,array{?string}> A recipe file, or null to skip the test without the data */
 	public static function moduleRecipes(): iterable {
-		foreach (glob(__DIR__ . '/../../../src/Modules/RECIPE_MODULE/recipes/*.json') ?: [] as $file) {
-			yield basename($file) => [$file];
+		foreach (RecipeFiles::recipes() as $name => $file) {
+			yield $name => [$file];
+		}
+		if (RecipeFiles::dir() === null) {
+			yield 'no recipe data' => [null];
 		}
 	}
 
 	#[Test]
 	#[DataProvider('moduleRecipes')]
-	public function theModulesRecipesParse(string $file): void {
+	public function theRecipesOfTheDataParse(?string $file): void {
+		RecipeFiles::require();
+		$this->assertIsString($file);
 		$json = file_get_contents($file);
 		$this->assertIsString($json);
 		$this->assertNotSame('', (new RecipeParser())->parse($json)->name);

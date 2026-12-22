@@ -235,7 +235,7 @@ three are true.
 _Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
 
 - [ ] RECIPE_MODULE — rewrite instead of conversion: recipes move to a presentation-neutral
-      JSON format (`docs/RecipeFormat.md`, `Format\RecipeParser`, steps with alternative
+      JSON format (`docs/RecipeFormat.md` of Nadybot/Recipes, `Format\RecipeParser`, steps with alternative
       ways, derived ingredients, AoXML notes) that is rendered at display time. Round 1
       (2026-12-08): spec, schemas, parser, item checker, derived ingredients, unit tests.
       Round 2 (2026-12-08): storage (`format`/`search` columns, `recipe_items` index with

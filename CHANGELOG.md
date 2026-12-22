@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The item database is no longer part of the bot, but imported from a JSON export for the bot's dimension (`item_data_url`). The bot imports it on the first start, checks for a new version once a day, and `!itemsupdate [force]` updates it on request. Which items are not in the game comes from a separate list (`item_not_in_game_url`) — Lost Eden bots fetch it from rubi-ka.org, existing setups migrate there automatically.
 - Downloads of the item data are verified against the `SHA256SUMS` file served next to it in the format of `sha256sum(1)`. A checksum mismatch aborts the import with an error; hosts not serving a sums file, like the Lost Eden export, are logged as a warning.
 - `!makeitem <low id> <high id> <ql>` takes the name from the item database when no name is given
+- The recipes are no longer part of the bot, but live in their own repository ([Nadybot/Recipes](https://github.com/Nadybot/Recipes)) with the item sources. One complete export per server is published on GitHub Pages, and the bot imports the one of its dimension (`recipe_data_url`): on the first start, once a day, and with the new `!recipeupdate [force]` (admins). A server whose recipes differ gets its own export, so deviations of a server need no change of the bot.
 - New `!npreq <grade> <ql> [jobe]`-command (alias `!clusterreq`) to show how much Nanoprogramming every cluster needs to be implanted into an implant of that QL, or with `jobe`, which tradeskill the Jobe clusters need instead
 
 ### Changed

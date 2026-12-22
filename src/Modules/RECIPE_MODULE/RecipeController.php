@@ -2,17 +2,13 @@
 
 namespace Nadybot\Modules\RECIPE_MODULE;
 
-use Amp\File\FilesystemException;
 use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Builder\WindowBuilder;
-use Exception;
-use Illuminate\Database\QueryException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	Events\ConnectEvent,
-	Filesystem,
 	Markup,
 	ModuleInstance,
 	ParamClass\PItem,
@@ -35,14 +31,11 @@ use Nadybot\Modules\RECIPE_MODULE\Format\{
 	MetaRecipeDefinition,
 	NpcRef,
 	QlResolver,
-	RecipeCompleteness,
 	RecipeDefinition,
-	RecipeItemChecker,
 	RecipeParser,
 	WorldObjectRef,
 };
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * @author Tyrence
@@ -59,9 +52,6 @@ use Throwable;
 	)
 ]
 class RecipeController extends ModuleInstance {
-	/** The file with where to get the items, in this module's directory */
-	private const string ITEM_SOURCES_FILE = 'item_sources.json';
-
 	/** Always report and flag incomplete/missing data for recipes */
 	#[NCA\Setting\Boolean]
 	public bool $alwaysCheckRecipes = false;
@@ -70,10 +60,10 @@ class RecipeController extends ModuleInstance {
 	private DB $db;
 
 	#[NCA\Inject]
-	private Filesystem $fs;
+	private ItemsController $itemsController;
 
 	#[NCA\Inject]
-	private ItemsController $itemsController;
+	private RecipeDataController $recipeDataController;
 
 	#[NCA\Inject]
 	private DiscController $discController;
@@ -88,10 +78,11 @@ class RecipeController extends ModuleInstance {
 	private LoggerInterface $logger;
 
 	/**
-	 * Initializes the recipe database
+	 * Imports the recipes when the bot connects
 	 *
-	 * Recipes link their items, so they only load once the item data is
-	 * imported: without it, the item import loads them when it is done.
+	 * The import warns about items it does not know, so the recipe data is
+	 * only imported once the item data is there: without it, the item import
+	 * imports the recipes when it is done.
 	 */
 	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
 	public function connectEvent(ConnectEvent $event): void {
@@ -99,13 +90,13 @@ class RecipeController extends ModuleInstance {
 			$this->logger->notice('No item data yet, the recipes load after the item import');
 			return;
 		}
-		$this->loadRecipes();
+		$this->recipeDataController->importIfEmpty();
 	}
 
-	/** Loads the recipes once the item data is imported */
+	/** Imports the recipes once the item data is imported */
 	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
 	public function itemsImportedEvent(ItemsImportedEvent $event): void {
-		$this->loadRecipes();
+		$this->recipeDataController->importIfEmpty();
 	}
 
 	/** Show a specific recipe */
@@ -279,9 +270,13 @@ class RecipeController extends ModuleInstance {
 
 	/** The recipe as it is in its file now, null if the file cannot be read or parsed */
 	public function definition(int $id): null|RecipeDefinition|MetaRecipeDefinition {
+		$row = $this->find($id);
+		if ($row === null) {
+			return null;
+		}
 		try {
-			return (new RecipeParser())->parse($this->fs->read(self::path() . "{$id}.json"));
-		} catch (FilesystemException | InvalidRecipeException $e) {
+			return (new RecipeParser())->parse($row->definition);
+		} catch (InvalidRecipeException $e) {
 			$this->logger->error('Recipe {id} could not be read: {error}', [
 				'id' => $id,
 				'error' => $e->getMessage(),
@@ -447,56 +442,11 @@ class RecipeController extends ModuleInstance {
 		return B::format('Recipe <strong>{id}</strong> cannot be read.', id: $id);
 	}
 
-	private static function path(): string {
-		return __DIR__ . '/recipes/';
-	}
-
 	private function parentOf(Recipe $row): ?Recipe {
 		if ($row->part_of === null) {
 			return null;
 		}
 		return $this->find($row->part_of);
-	}
-
-	/**
-	 * Log every meta recipe reference that does not work: a part of a missing
-	 * recipe or of one that is no meta recipe, a meta recipe without parts and items, and loops
-	 */
-	private function checkParts(): void {
-		/** @var array<int,Recipe> */
-		$recipes = $this->db->table(Recipe::getTable())->asObj(Recipe::class)->keyByInt('id')->toArray();
-		$hasParts = [];
-
-		$hasItems = [];
-		foreach ($this->db->table(RecipeItemIndex::getTable())->select('recipe_id')->distinct()->pluckInts('recipe_id') as $id) {
-			$hasItems[$id] = true;
-		}
-		foreach ($recipes as $id => $recipe) {
-			if ($recipe->part_of === null) {
-				continue;
-			}
-			$parent = $recipes[$recipe->part_of] ?? null;
-			if ($parent === null || !$parent->meta) {
-				$this->logger->error('Recipe {id} is part of {parent}, which is no meta recipe', ['id' => $id, 'parent' => $recipe->part_of]);
-				continue;
-			}
-			$hasParts[$parent->id] = true;
-			$seen = [$id => true];
-			$up = $parent;
-			while (isset($up)) {
-				if (isset($seen[$up->id])) {
-					$this->logger->error('Recipe {id} is part of itself', ['id' => $id]);
-					break;
-				}
-				$seen[$up->id] = true;
-				$up = isset($up->part_of) ? ($recipes[$up->part_of] ?? null) : null;
-			}
-		}
-		foreach ($recipes as $id => $recipe) {
-			if ($recipe->meta && !isset($hasParts[$id]) && !isset($hasItems[$id])) {
-				$this->logger->error('Meta recipe {id} has no parts', ['id' => $id]);
-			}
-		}
 	}
 
 	/** The renderer for recipes as $character wants them, or as the bot's defaults say */
@@ -517,227 +467,5 @@ class RecipeController extends ModuleInstance {
 	/** Whether to flag a recipe as leaving something open: only with the alwaysCheckRecipes setting */
 	private function isIncomplete(Recipe $row): bool {
 		return $this->alwaysCheckRecipes && !$row->complete;
-	}
-
-	/**
-	 * Load item_sources.json into its table, replacing what was there
-	 *
-	 * A file that does not follow the format is logged as an error and the
-	 * table is kept as it is; items that are not in the item database are
-	 * logged as a warning and stored anyway.
-	 */
-	private function loadItemSources(): void {
-		$file = __DIR__ . '/' . self::ITEM_SOURCES_FILE;
-		try {
-			$json = $this->fs->read($file);
-			$entries = (new RecipeParser())->parseItemSources($json);
-		} catch (FilesystemException | InvalidRecipeException $e) {
-			$this->logger->error('{file} could not be loaded: {error}', [
-				'file' => self::ITEM_SOURCES_FILE,
-				'error' => $e->getMessage(),
-				'exception' => $e,
-			]);
-			return;
-		}
-
-		/** @var list<mixed> the entries as they are in the file, parsed above */
-		$raw = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
-		$checker = new RecipeItemChecker(
-			$this->itemsController->findByPair(...),
-			$this->itemsController->findById(...),
-			$this->lookup()->family(...),
-		);
-		$rows = [];
-		foreach ($entries as $i => $entry) {
-			foreach ($checker->sourceProblems($entry) as $problem) {
-				$this->logger->warning('{file} [{index}]: {problem}', ['file' => self::ITEM_SOURCES_FILE, 'index' => $i, 'problem' => $problem]);
-			}
-			$rows[] = [
-				'low_id' => $entry->lowId,
-				'high_id' => $entry->highId,
-				'sources' => json_encode($raw[$i], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
-			];
-		}
-		$this->db->awaitBeginTransaction();
-		try {
-			$this->db->table(RecipeItemSources::getTable())->truncate();
-			$this->db->table(RecipeItemSources::getTable())->chunkInsert($rows);
-		} catch (Throwable $e) {
-			$this->db->rollback();
-			throw $e;
-		}
-		$this->db->commit();
-	}
-
-	/**
-	 * Load the recipe files that are new or changed since they were loaded
-	 *
-	 * The files are read and checked first, then everything is stored in one
-	 * transaction. A recipe that does not follow the format is skipped and
-	 * logged, a recipe whose items are not in the item database is stored with
-	 * a warning. If storing fails, nothing is stored and it is logged. Recipes
-	 * whose file is gone are removed. Only *.json files are recipes.
-	 */
-	private function loadRecipes(): void {
-		$this->loadItemSources();
-		try {
-			$fileNames = $this->fs->listFiles(self::path());
-		} catch (FilesystemException $e) {
-			throw new Exception("Could not open '" . self::path() . "' for loading recipes: " . $e->getMessage(), 0, $e);
-		}
-
-		/** @var array<int,int> the date of every stored recipe, by ID */
-		$dates = $this->db->table(Recipe::getTable())->asObj(Recipe::class)
-			->keyByInt('id')
-			->map(static fn (Recipe $recipe): int => $recipe->date)
-			->toArray();
-
-		/** @var array<int,array{string,int}> file name and date of the new and changed recipes, by ID */
-		$changed = [];
-		$files = [];
-		foreach ($fileNames as $fileName) {
-			if (!count($args = Safe::pregMatch('/^(\d+)\.json$/', $fileName))) {
-				continue;
-			}
-			$id = (int)$args[1];
-			$files[$id] = true;
-			$date = $this->fs->getModificationTime(self::path() . $fileName);
-			if (($dates[$id] ?? null) !== $date) {
-				$changed[$id] = [$fileName, $date];
-			}
-		}
-		$removed = array_keys(array_diff_key($dates, $files));
-		if (!count($changed) && !count($removed)) {
-			return;
-		}
-
-		$start = microtime(true);
-		$this->logger->notice('Importing {count} new or changed recipes...', ['count' => count($changed)]);
-
-		/** @var array<int,RecipeDefinition|MetaRecipeDefinition> the new and changed recipes that follow the format, by ID */
-		$definitions = [];
-		foreach ($changed as $id => [$fileName]) {
-			try {
-				$definitions[$id] = (new RecipeParser())->parse($this->fs->read(self::path() . $fileName));
-			} catch (FilesystemException | InvalidRecipeException $e) {
-				$this->logger->error('Recipe {file} could not be loaded: {error}', [
-					'file' => $fileName,
-					'error' => $e->getMessage(),
-					'exception' => $e,
-				]);
-			}
-		}
-		$read = microtime(true);
-
-		$items = $this->snapshot($definitions);
-		$checker = new RecipeItemChecker($items->findByPair(...), $items->findById(...), $items->family(...));
-		$recipes = [];
-		$index = [];
-		$terms = [];
-		foreach ($definitions as $id => $definition) {
-			[$fileName, $date] = $changed[$id];
-			foreach ($checker->problems($definition) as $problem) {
-				$this->logger->warning('Recipe {file}: {problem}', [
-					'file' => $fileName,
-					'problem' => $problem,
-				]);
-			}
-			$recipes[] = [
-				'id' => $id,
-				'name' => $definition->name,
-				'author' => $definition->author ?? '',
-				'date' => $date,
-				'meta' => !($definition instanceof RecipeDefinition),
-				'complete' => !($definition instanceof RecipeDefinition) || RecipeCompleteness::of($definition)->isComplete(),
-				'part_of' => $definition->partOf,
-			];
-			foreach (self::indexRows($id, $definition) as $row) {
-				$index[] = [
-					'recipe_id' => $row->recipe_id,
-					'item_id' => $row->item_id,
-					'role' => $row->role->value,
-					'min_ql' => $row->min_ql,
-					'max_ql' => $row->max_ql,
-				];
-			}
-			foreach (self::terms($id, $definition) as $term) {
-				$terms[] = ['recipe_id' => $term->recipe_id, 'term' => $term->term];
-			}
-		}
-		$checked = microtime(true);
-
-		$this->db->awaitBeginTransaction();
-		try {
-			foreach (array_chunk([...array_keys($definitions), ...$removed], 1_000) as $ids) {
-				$this->db->table(Recipe::getTable())->whereIn('id', $ids)->delete();
-				$this->db->table(RecipeItemIndex::getTable())->whereIn('recipe_id', $ids)->delete();
-				$this->db->table(RecipeTerm::getTable())->whereIn('recipe_id', $ids)->delete();
-			}
-			$this->db->table(Recipe::getTable())->chunkInsert($recipes);
-			$this->db->table(RecipeItemIndex::getTable())->chunkInsert($index);
-			$this->db->table(RecipeTerm::getTable())->chunkInsert($terms);
-		} catch (QueryException $e) {
-			$this->db->rollback();
-			$this->logger->error('The recipes could not be stored, keeping the ones stored before: {error}', [
-				'error' => $e->getMessage(),
-				'exception' => $e,
-			]);
-			return;
-		} catch (Throwable $e) {
-			$this->db->rollback();
-			throw $e;
-		}
-		$this->db->commit();
-		$end = microtime(true);
-		$this->logger->notice(
-			'Imported {imported} of {count} new or changed recipes in {duration}s '.
-			'(reading {reading}s, checking {checking}s, storing {storing}s), removed {removed} whose files are gone',
-			[
-				'imported' => count($definitions),
-				'count' => count($changed),
-				'duration' => number_format($end - $start, 1),
-				'reading' => number_format($read - $start, 1),
-				'checking' => number_format($checked - $read, 1),
-				'storing' => number_format($end - $checked, 1),
-				'removed' => count($removed),
-			]
-		);
-		$this->checkParts();
-	}
-
-	/**
-	 * The items of some recipes with all members of their families, in a few queries
-	 *
-	 * @param array<int,RecipeDefinition|MetaRecipeDefinition> $definitions
-	 */
-	private function snapshot(array $definitions): ItemSnapshot {
-		$lowIds = [];
-		foreach ($definitions as $definition) {
-			foreach ($definition->items as $ref) {
-				if ($ref instanceof ItemRef) {
-					$lowIds[$ref->lowId] = $ref->lowId;
-				}
-			}
-		}
-
-		$groups = [];
-		foreach (array_chunk(array_values($lowIds), 1_000) as $ids) {
-			foreach ($this->db->table(ItemGroup::getTable())->whereIn('item_id', $ids)->asObjArr(ItemGroup::class) as $row) {
-				$groups[$row->item_id][] = $row->group_id;
-			}
-		}
-		$members = [];
-		$groupIds = array_values(array_unique(array_merge(...array_values($groups))));
-		foreach (array_chunk($groupIds, 1_000) as $ids) {
-			foreach ($this->db->table(ItemGroup::getTable())->whereIn('group_id', $ids)->asObjArr(ItemGroup::class) as $row) {
-				$members[$row->group_id][] = $row->item_id;
-				$lowIds[$row->item_id] = $row->item_id;
-			}
-		}
-		$items = [];
-		foreach (array_chunk(array_values($lowIds), 1_000) as $ids) {
-			array_push($items, ...$this->db->table(AODBEntry::getTable())->whereIn('lowid', $ids)->asObjArr(AODBEntry::class));
-		}
-		return new ItemSnapshot($items, $groups, $members, $this->itemsController->findById(...));
 	}
 }

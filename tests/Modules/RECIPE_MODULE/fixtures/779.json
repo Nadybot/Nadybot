@@ -1,5 +1,5 @@
 {
-	"$schema": "../../../../src/Modules/RECIPE_MODULE/recipe.schema.json",
+	"$schema": "../../../../../../Recipes/recipe.schema.json",
 	"name": "Perfected Diamondine Kick Pistol",
 	"author": "Illork",
 	"items": {

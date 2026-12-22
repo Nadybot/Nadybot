@@ -65,7 +65,8 @@ class ArulSabaRecipeTest extends TestCase {
 	#[Test]
 	#[DataProvider('ingredientRecipes')]
 	public function theRecipeOfAnIngredientMakesIt(int $id, string $alias, int $lowId): void {
-		$recipe = (new RecipeParser())->parseRecipe(file_get_contents(__DIR__ . "/../../../src/Modules/RECIPE_MODULE/recipes/{$id}.json"));
+		RecipeFiles::require();
+		$recipe = (new RecipeParser())->parseRecipe(file_get_contents(RecipeFiles::recipe($id)));
 		$made = $recipe->items[$recipe->steps[count($recipe->steps) - 1]->results[0]->item] ?? null;
 		$this->assertInstanceOf(ItemRef::class, $made);
 		$this->assertSame($lowId, $made->lowId);

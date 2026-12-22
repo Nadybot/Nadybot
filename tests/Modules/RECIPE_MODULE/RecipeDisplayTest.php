@@ -1618,7 +1618,7 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	private static function row(int $id, string $name, bool $meta=false): Recipe {
-		return new Recipe(id: $id, name: $name, author: 'Nadyita', date: 0, meta: $meta, complete: true);
+		return new Recipe(id: $id, name: $name, author: 'Nadyita', meta: $meta, complete: true, definition: '{}');
 	}
 
 	// ------------------------------------------------------------------

@@ -4,7 +4,7 @@ namespace Nadybot\Modules\RECIPE_MODULE\Format;
 
 use Nadybot\Modules\RECIPE_MODULE\RecipeItemRole;
 
-/** A recipe in the presentation-neutral format, see docs/RecipeFormat.md */
+/** A recipe in the presentation-neutral format, see docs/RecipeFormat.md of Nadybot/Recipes */
 final class RecipeDefinition {
 	/**
 	 * @param non-empty-array<string,ItemRef|WorldObjectRef|NpcRef> $items  The recipe's items by alias

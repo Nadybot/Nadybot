@@ -767,3 +767,13 @@ groups:
       - command: arulsaba glory 6 right
         name: There is no 6/6
         expect: No Bracelet of Arul Saba \(<kbd>Glory</kbd> - <strong>6/6</strong>\) found\.
+  - name: Recipe data
+    tests:
+      - command: recipeupdate
+        name: Check for new recipe data
+        expect: The recipe data is up to date \(version [^)]+\)|Imported recipe data
+        unexpected: Unable to update the recipe data
+      - command: recipeupdate force
+        name: Import the recipe data again
+        expect: 'Imported recipe data [^:]+: \d+ recipes \(\d+ meta\), \d+ items with sources'
+        unexpected: Unable to update the recipe data

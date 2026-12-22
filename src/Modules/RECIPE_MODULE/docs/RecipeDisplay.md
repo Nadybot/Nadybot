@@ -3,7 +3,9 @@
 How the bot shows a recipe: the rules `!recipe` follows when it renders recipes, and
 `!filigree` for the Filigree Rings (section 6). Every player can tailor parts of the
 display with `!recipecfg` (section 7). The data
-the rules work on is described in [RecipeFormat.md](RecipeFormat.md).
+the rules work on is described in the recipe format
+([RecipeFormat.md](https://github.com/Nadybot/Recipes/blob/main/docs/RecipeFormat.md) of Nadybot/Recipes) and how the bot gets it in
+[RecipeData.md](RecipeData.md).
 
 The document goes from the coarse to the fine: the window, then the blocks in it, then
 the formats the content of the blocks is written in.
@@ -24,13 +26,13 @@ the formats the content of the blocks is written in.
 
 | Term | Meaning |
 |---|---|
-| recipe | A recipe file with `steps`, see RecipeFormat.md |
+| recipe | A recipe file with `steps`, see the recipe format |
 | meta recipe | A recipe file without `steps` that lists other recipes |
-| step, way | As in RecipeFormat.md: a step has one or more ways that make the same results |
+| step, way | As in the recipe format: a step has one or more ways that make the same results |
 | use | The source or the target of a way: an item of the recipe, with the QL limits it may have |
 | side | Source or target |
 | given QL | The QL of the result the user asked for: `!recipe 1484 255`; without one, the QL of the final results if they all have the same single QL (`ql`, or `minQl` equal to `maxQl`) |
-| known QL | With a given QL, the QL an item or a side needs, computed back from the result (see RecipeFormat.md, "In the bot"); with or without a given QL, the `ql` of an item with a fixed QL |
+| known QL | With a given QL, the QL an item or a side needs, computed back from the result (see RecipeData.md, "In the bot"); with or without a given QL, the `ql` of an item with a fixed QL |
 | final result | An item that is a result of a step and no use of a later step |
 | QL range | The QLs an item may have in the recipe: its `ql`, or `minQl` to `maxQl` |
 | id-pair | One row of the item database: a lowId, a highId and the QL range between them |
