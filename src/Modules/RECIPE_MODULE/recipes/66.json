@@ -38,7 +38,7 @@
 			]
 		},
 		{
-			"result": { "item": "step2", "ql": { "sameAs": "target"} },
+			"result": { "item": "step2", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "barrel", "consumed": true, "minQl": { "factor": 0.95, "of": "target" } },
@@ -51,7 +51,7 @@
 			]
 		},
 		{
-			"result": { "item": "chemical", "ql": { "sameAs": "target"} },
+			"result": { "item": "chemical", "ql": { "sameAs": "target" } },
 			"ways": [
 				{
 					"source": { "item": "plating", "consumed": true, "minQl": { "factor": 0.95, "of": "target" } },

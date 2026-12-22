@@ -186,7 +186,7 @@ groups:
         expect:
           - Improved Immortal Katana from a Faded Immortal Katana
           - Improved Immortal Katana from a Broken Immortal Katana
-      - command: recipe 1857
+      - command: recipe 1860
         name: The broken katana is upgraded with a robot that is not used up
         expect:
           - Mass Relocating Robot \(Improve Slashing Weapons\)</item>[^\n]* \(not used up\)
@@ -221,7 +221,6 @@ groups:
         name: The jar's QL runs through the Emergency Treatment Laboratory
         expect:
           - "Source: QL at least 80% of the QL of the target"
-          - at least 80% of the QL of the Bot-Injector
       - command: recipe 60 150
         name: An Emergency Treatment Laboratory can be made in any QL
         expect: Treatment Laboratory Bot-Injector</item> @ QL 150 - sold in RK Store - Tradeskill

@@ -9092,6 +9092,12 @@
 		]
 	},
 	{
+		"item": { "lowId": 155545, "highId": 155546 },
+		"sources": [
+			{ "type": "shop", "name": "RK Store - Tradeskill" }
+		]
+	},
+	{
 		"item": { "lowId": 155591, "highId": 155592 },
 		"sources": [
 			{ "type": "shop", "name": "RK Store - Tradeskill" }

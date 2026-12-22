@@ -1,0 +1,25 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Improved Immortal Katana from a Broken Immortal Katana",
+	"partOf": 52,
+	"items": {
+		"robot": { "lowId": 155593, "highId": 155594, "minQl": 1, "maxQl": 250 },
+		"broken": { "lowId": 154907, "highId": 154907, "minQl": 1, "maxQl": 200 },
+		"improved": { "lowId": 155863, "highId": 155863, "minQl": 1, "maxQl": 200 }
+	},
+	"steps": [
+		{
+			"result": { "item": "improved", "ql": { "sameAs": "target" } },
+			"ways": [
+				{
+					"source": { "item": "robot", "consumed": false },
+					"target": { "item": "broken", "consumed": true },
+					"skills": [
+						{ "skillId": 125, "factor": 3.5, "of": "target" },
+						{ "skillId": 158, "factor": 4.5, "of": "target" }
+					]
+				}
+			]
+		}
+	]
+}
