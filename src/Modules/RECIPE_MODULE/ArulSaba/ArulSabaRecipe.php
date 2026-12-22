@@ -139,7 +139,7 @@ final class ArulSabaRecipe {
 		]);
 		$bracelet = 'unfinished-1';
 		if ($count > 1) {
-			$items['unfinished'] = $single(end($unfinished), $ql);
+			$items['unfinished'] = $single($unfinished[count($unfinished) - 1], $ql);
 			$steps[] = self::step(new ItemUse('circuitry', true, minQl: $share(self::BRACELET_SHARE)), new ItemUse('unfinished-1', true), new StepResult('unfinished'), [
 				$target(Skill::MechEngi, 4),
 				$target(Skill::ElecEngi, 4.2),

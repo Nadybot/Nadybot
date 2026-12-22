@@ -87,11 +87,12 @@ final class QlResolver {
 					}
 					$qls[$use->item] = $resultQl;
 					// A result that is only needed in its lowest QL needs its side only in that QL or higher
-					if (isset($result->item, $minimums[$result->item])) {
+					$resultItem = $result->item ?? '';
+					if (isset($minimums[$resultItem])) {
 						$minimums[$use->item] = true;
 					}
 					// A result of which any QL works can be made from any QL of its side
-					if (isset($result->item, $anyQls[$result->item])) {
+					if (isset($anyQls[$resultItem])) {
 						$anyQls[$use->item] = true;
 					}
 				}

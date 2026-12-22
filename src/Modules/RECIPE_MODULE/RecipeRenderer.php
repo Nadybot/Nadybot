@@ -548,8 +548,9 @@ final class RecipeRenderer {
 		}
 		$ql = $this->given?->of($needed->alias);
 		$minimum = $this->given?->isMinimum($needed->alias) ?? false;
+		$any = $this->given?->isAny($needed->alias) ?? false;
 		$item = match (true) {
-			isset($ql) => $this->itemAtQl($ref, $ql, $minimum, $this->given?->isAny($needed->alias) ?? false),
+			isset($ql) => $this->itemAtQl($ref, $ql, $minimum, $any),
 			$this->onlyAnyQl($needed->alias) => $this->itemAtQl($ref, $ref->lowestQl(), true, true),
 			$this->open?->itemQlMissing($needed->alias) ?? false => $this->unknownQl($ref),
 			default => $this->overviewItem($ref, ...$this->sharedLimits($needed->alias)),
@@ -662,8 +663,9 @@ final class RecipeRenderer {
 		}
 		$ql = $this->given?->of($use->item);
 		$minimum = $this->given?->isMinimum($use->item) ?? false;
+		$any = $this->given?->isAny($use->item) ?? false;
 		if (isset($ql)) {
-			return $this->itemAtQl($ref, $ql, $minimum, $this->given?->isAny($use->item) ?? false);
+			return $this->itemAtQl($ref, $ql, $minimum, $any);
 		}
 		if (isset($limits)) {
 			return $this->link($ref, $ref->lowestQl());
@@ -684,9 +686,11 @@ final class RecipeRenderer {
 			return self::notInGame($ref);
 		}
 		$ql = $this->given?->of($result->item);
+		$minimum = $this->given?->isMinimum($result->item) ?? false;
+		$any = $this->given?->isAny($result->item) ?? false;
 		$final = ($this->recipe->itemRoles()[$result->item] ?? null) === RecipeItemRole::Result;
 		$item = match (true) {
-			isset($ql) => $this->itemAtQl($ref, $ql, $this->given?->isMinimum($result->item) ?? false, $this->given?->isAny($result->item) ?? false),
+			isset($ql) => $this->itemAtQl($ref, $ql, $minimum, $any),
 			$final => $this->overviewItem($ref),
 			default => $this->item($ref),
 		};
