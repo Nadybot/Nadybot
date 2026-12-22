@@ -36,8 +36,8 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
 
 ## Checks
 - `composer test` (`src/Scripts/tests.sh`): PHPUnit, Psalm, PHPStan, phpcs, php-cs-fixer,
-  mago, and codespell/vale/spectral if installed. phpcs, php-cs-fixer and codespell only
-  check staged files (`git diff --cached`).
+  mago, the layout of the recipe files (`.agents/skills/recipe-json`), and codespell/vale/spectral
+  if installed. phpcs, php-cs-fixer and codespell only check staged files (`git diff --cached`).
 - Style: `vendor/bin/php-cs-fixer.phar fix` (`.php-cs-fixer.dist.php`, nadystyle); tabs.
 
 ## Module tests (bot test mode)

@@ -75,6 +75,17 @@ magoCheck() {
   fi
 }
 
+# The recipe files and item_sources.json have to keep the layout of
+# .agents/skills/recipe-json/format.php, which also lays them out again.
+recipeLayoutCheck() {
+  OUTPUT=$("${PHP_BIN}" .agents/skills/recipe-json/format.php --check 2>&1)
+  if [ $? -ne 0 ]; then
+    echo "These recipe files are not laid out, lay them out with 'php .agents/skills/recipe-json/format.php':"
+    echo "$OUTPUT"
+    exit 1
+  fi
+}
+
 valeCheck() {
   if command -v vale &> /dev/null; then
     if [ -n "${CHANGED_FILES}" ]; then
@@ -158,6 +169,7 @@ tasks+=( phpCsCheck )
 tasks+=( codespellCheck )
 tasks+=( phpCsFixer )
 tasks+=( magoCheck )
+tasks+=( recipeLayoutCheck )
 tasks+=( spectralCheck )
 tasks+=( valeCheck )
 

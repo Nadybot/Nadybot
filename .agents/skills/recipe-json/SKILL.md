@@ -63,8 +63,10 @@ another formatter (`json.dump`, `jq`, editors): they produce a different layout.
 - A script that writes recipes: encode with `CompactJson::encode($data)` (objects as
   `stdClass`, as `json_decode($json, false)` gives them), or run `format.php` afterwards.
 
-`CompactJsonTest::everyRecipeFileAndTheItemSourcesAreLaidOut` fails for every recipe file,
-and for `item_sources.json`, that is not laid out, so `composer test` catches a forgotten run.
+`composer test` (`src/Scripts/tests.sh`) checks the layout of every recipe file and of
+`item_sources.json` with `format.php --check` and lists the files that are not laid out;
+`CompactJsonTest::everyRecipeFileAndTheItemSourcesAreLaidOut` fails for them, too, so a
+forgotten run is caught either way.
 
 `src/Modules/RECIPE_MODULE/item_sources.json` has the same layout: every entry has one key
 per line, its `item` is one line, and every source is one line of its own.
