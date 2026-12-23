@@ -118,6 +118,7 @@ jobs:
 
       - name: Build the recipe data the tests run against
         run: |
+          composer install -q --working-dir=Recipes
           php Recipes/bin/build.php --dimension 5
 
       - name: Fetch config
