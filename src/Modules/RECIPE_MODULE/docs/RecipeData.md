@@ -67,6 +67,13 @@ imports even when the version is the same. Both are for admins.
   the recipe is stored anyway and shows them as "Item not in game!".
 - Meta recipes are checked: a part of a recipe that is no meta recipe, a meta recipe
   without parts and items, and a recipe that is part of itself are logged as errors.
+- The import keeps its memory bounded by streaming: it splits the export without holding
+  it whole, writes every recipe's rows to the sink while it reads, and keeps of the raw
+  data only the split's map of recipes by ID (~5 MB, the source of the `definition`
+  column and of the item lookup). A fresh import of 1,628 recipes takes ~20 MB.
+
+The bot's recipe tests run in the CI of the bot, not in CI of Nadybot/Recipes: they need
+the bot's secret config, so a push to Nadybot/Recipes alone does not run them.
 
 ## In the bot
 

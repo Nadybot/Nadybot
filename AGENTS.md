@@ -39,12 +39,14 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
   mago, and codespell/vale/spectral
   if installed. phpcs, php-cs-fixer and codespell only check staged files (`git diff --cached`).
 - The recipe data is not part of the bot, but in its own repository, `Nadybot/Recipes`
-  (`RECIPE_MODULE/docs/RecipeData.md`; not published yet, so it is checked out next to the
-  bot for tests). PHPUnit tests that need recipe content read the directory named by
-  `NADYBOT_RECIPES_DIR` and are skipped without it; bot tests take it from the export named
-  by `NADYBOT_RECIPE_DATA` (see the `module-tests` skill). Never hardcode a path to the
-  recipe data anywhere in the code: it comes from an environment variable, and at runtime
-  from the `recipe_data_url` setting.
+  (`RECIPE_MODULE/docs/RecipeData.md`), which publishes one export per server on
+  <https://nadybot.github.io/Recipes/>; a bot reads its export from the default
+  `recipe_data_url`. Unit tests that need the raw data (recipe files, schemas) read the
+  checkout named by `NADYBOT_RECIPES_DIR` and are skipped without it; bot tests take an
+  export named by `NADYBOT_RECIPE_DATA`, and CI builds it from its own checkout of
+  Nadybot/Recipes (see the `module-tests` skill). Never hardcode a path to the recipe
+  data anywhere in the code: it comes from an environment variable, and at runtime from
+  the `recipe_data_url` setting.
 - Style: `vendor/bin/php-cs-fixer.phar fix` (`.php-cs-fixer.dist.php`, nadystyle); tabs.
 
 ## Tool output
