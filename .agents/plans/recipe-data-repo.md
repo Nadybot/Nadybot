@@ -12,6 +12,12 @@ the bot.
 
 ## Decisions
 
+- **2026-12-23** No path to the data repository is hardcoded in the bot code, not even a
+  fallback, never. Recipe content reaches the tests over `NADYBOT_RECIPES_DIR` (unit tests)
+  and `NADYBOT_RECIPE_DATA` (bot tests), the bot over the `recipe_data_url` setting; only
+  CI names its own checkout (`Recipes/` after `actions/checkout` of `Nadybot/Recipes`)
+  when it builds the export the tests run against. Without `NADYBOT_RECIPES_DIR` the
+  recipe-content unit tests are skipped.
 - **2026-12-23** The format gained `result.ql.bump` (commit `c038dad`), and consumers
   ignore unknown fields: an added optional field never raises `format`, only a change a
   consumer would read wrong does. The bot's parser copy is lenient because of it and takes
@@ -112,5 +118,10 @@ build.php                         dist/rk<n>-recipes.json, .version and SHA256SU
   (uncommitted, in `../Recipes`; the files of the bot are copies there, see 4)
 - [x] 2. Bot: `ExportDownloader`, `RecipeImporter`, migration, `RecipeDataController`
 - [x] 3. Bot: `RecipeController` reads from the table, tests, CI, docs
-- [ ] 4. Remove the recipe files, the schemas and the layout skill from the bot, publish
+- [x] 4. Remove the recipe files, the schemas, the stale RecipeFormat.md copy and the
+      layout skill from the bot (2026-12-23, 1,628 recipes, `item_sources.json`, both
+      `*.schema.json`, `docs/RecipeFormat.md`, `.agents/skills/recipe-json`); the layout
+      check had already left `tests.sh` with 3. The publishing of Nadybot/Recipes and
+      GitHub Pages remains below.
+- [ ] 5. Publish
       Nadybot/Recipes on GitHub with Pages as the source; the maintainer commits and pushes

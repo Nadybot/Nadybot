@@ -1,5 +1,0 @@
-{
-	"$schema": "../recipe.schema.json",
-	"name": "Improved Immortal Katana",
-	"notes": "Only the Faded Immortal Katana can be upgraded with Energy-Packs, the Broken Immortal Katana only with a Mass Relocating Robot (Improve Slashing Weapons), see <cmd>recipe 54</cmd>. The Immortal Katana itself cannot be upgraded."
-}

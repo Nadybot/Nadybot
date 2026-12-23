@@ -1,5 +1,0 @@
-{
-	"$schema": "../recipe.schema.json",
-	"name": "APF Loot Tradeskills",
-	"notes": "These processes use parts that drop in the APFs: the Energy Redistribution Unit, Visible Light Remodulation Device, Dynamic Gas Redistribution Valves, Action Probability Estimator, Notum Amplification Coil, Inertial Adjustment Processing Unit and the Hacker ICE-Breaker Source."
-}
