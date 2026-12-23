@@ -112,7 +112,23 @@ class RecipeImportTest extends TestCase {
 		yield 'no recipes' => ['{"format":1,"version":"v1"}', 'has no "recipes"'];
 		yield 'recipes as a list' => ['{"format":1,"version":"v1","recipes":[{"name":"A"}]}', 'has to be an object by recipe ID'];
 		yield 'a recipe twice' => ['{"format":1,"version":"v1","recipes":{"1":{"name":"A"},"1":{"name":"B"}}}', 'has recipe 1 twice'];
-		yield 'a section this bot does not know' => ['{"format":1,"version":"v1","recipes":{},"other":1}', 'has the section "other"'];
+	}
+
+	#[Test]
+	public function aSectionOfTheExportItDoesNotKnowIsIgnored(): void {
+		$body = '{"format":1,"version":"v1","recipes":{"52":{"name":"Immortal Katana"}},"item_sources":[],"other":{"a":1}}';
+		$sink = new CapturingSink();
+		$result = RecipeImport::read($body, self::checker(), $sink, new NullLogger());
+		$this->assertSame(1, $result->metaRecipes);
+		$this->assertSame('Immortal Katana', $sink->rows[Recipe::class][0]['name']);
+	}
+
+	#[Test]
+	public function aRecipeWithUnknownFieldsIsStored(): void {
+		$body = '{"format":1,"version":"v1","recipes":{"1":{"name":"A","items":{"a":{"lowId":1,"highId":1,"ql":1},"b":{"lowId":2,"highId":2,"ql":1},"r":{"lowId":3,"highId":3,"ql":1}},"steps":[{"result":{"item":"r","ql":{"sameAs":"target"}},"ways":[{"source":{"item":"a","consumed":false,"typo":true},"target":{"item":"b","consumed":true}}],"times2":4}]}}}';
+		$sink = new CapturingSink();
+		RecipeImport::read($body, self::checker(), $sink, new NullLogger());
+		$this->assertSame('A', $sink->rows[Recipe::class][0]['name']);
 	}
 
 	#[Test]

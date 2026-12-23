@@ -12,6 +12,18 @@ the bot.
 
 ## Decisions
 
+- **2026-12-23** The format gained `result.ql.bump` (commit `c038dad`), and consumers
+  ignore unknown fields: an added optional field never raises `format`, only a change a
+  consumer would read wrong does. The bot's parser copy is lenient because of it and takes
+  the bump; only the data repository's own parser stays strict (typo protection).
+- **2026-12-23** The bot shows the bump with the ID cap: a result of a combine always has
+  one fixed lowId/highId pair, so a bumped result can never leave the QL range of that
+  pair (pair QL 1-200, base 199 → at most QL 200). *Why:* how high the bump actually goes
+  depends on the player's skill, which the bot does not know; the caps it can compute are
+  the pair's row and `maxBump`.
+- **2026-12-23** `QlResolver` and `QlRanges::narrow` do not resolve the bump: the QL of
+  `!recipe <id> <ql>` stays the base QL of the combine, and the bump is shown as extra
+  information, never resolved backwards.
 - **2026-12-22** The recipes live in their own repository, `Nadybot/Recipes`.
 - **2026-12-22** A recipe that does not exist on the bot's server is not shown.
 - **2026-12-22** The server Lost Eden (dimension 7) has nothing to do with the Lost Eden

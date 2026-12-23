@@ -32,7 +32,7 @@ class RecipeSchemaTest extends TestCase {
 		RecipeFiles::require();
 		$schema = json_decode((string)file_get_contents(RecipeFiles::schema('recipe.schema.json')), true, 512, \JSON_THROW_ON_ERROR);
 		$this->assertIsArray($schema);
-		$ids = $schema['definitions']['skill']['properties']['skillId']['enum'] ?? null;
+		$ids = $schema['definitions']['skillId']['enum'] ?? null;
 		$this->assertIsArray($ids);
 		$expected = array_map(static fn (Skill $skill): int => $skill->value, Skill::cases());
 		sort($expected);

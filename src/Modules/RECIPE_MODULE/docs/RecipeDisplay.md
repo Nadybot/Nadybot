@@ -460,6 +460,20 @@ then the line only says `Skills:` and a `<dl>` follows the paragraph.
   recipe, or the one this rule gave it in an earlier step, cut to the absolute limits of
   the use; with several ways, from the lowest to the highest of them. A use of the item
   in a later step without limits of its own MUST show this QL range, too (F10.5, F13).
+- **F11.4** A result with a bump (`result.ql.bump`) MUST be followed by ` (bump: `, the
+  parts of F11.5 and F11.6 it has joined with `, `, and `)`; without parts it MUST NOT be
+  followed by anything.
+- **F11.5** A part MUST be `up to QL {y}` when the QL of the side the result is made in
+  the QL of (its base) is known and a cap is, whether the cap of `maxBump` at the base or
+  the pair of low and high ID of the result in the item database: the result of a combine
+  always has one pair of IDs, so it cannot exist beyond the highest QL of that pair,
+  however far the bump lets it climb. `{y}` is the lower of `base + cap` and that highest
+  QL.
+- **F11.6** A part MUST be `+{addQl} QL per {every} {skill}`, with `{skill}` the full name
+  of the skill (F17.1), when `every` and `addQl` are given.
+- **F11.7** The bump MUST NOT change the QLs the steps are shown in: how high a bump
+  climbs with a skill the player has is not known here, so the QLs stay the ones of the
+  combine (`sameAs`), and the bump is only extra information about what it can reach.
 
 ```xml
 <item …>Lock Pick</item><strong> + </strong><item …>32 - 63 NCU Memory</item> @ QL 120+<strong> = </strong><item …>Disconnected NCU Memory</item> @ QL 120+

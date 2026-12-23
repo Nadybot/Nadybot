@@ -201,7 +201,10 @@ final class RecipeImport {
 							$export['sources'][] = $raw;
 							break;
 						default:
-							throw new RecipeImportException("The export has the section \"{$section}\", which this bot does not know.");
+							// A consumer ignores sections it does not know ("Unknown fields"
+							// in docs/RecipeFormat.md of Nadybot/Recipes); "format" is the
+							// contract and refuses what this bot would read wrong.
+							break;
 					}
 				}
 			}

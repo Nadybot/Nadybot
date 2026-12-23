@@ -759,6 +759,86 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
+	#[TestDox('F11.5 The bump is shown up to the cap of maxBump at the base QL')]
+	public function f11Dot5BumpUpToTheCap(): void {
+		$result = self::render(self::recipe([[
+			'result' => ['item' => 'fragment', 'ql' => ['sameAs' => 'target', 'bump' => [
+				'skillId' => 160,
+				'maxBump' => [['minQl' => 150, 'maxQl' => 199, 'value' => 3]],
+			]]],
+			'ways' => [['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]],
+		]]), 150);
+		$this->assertStringContainsString(
+			'<item id="136624/136625" ql="150">Notum Fragment</item> @ QL 150 (bump: up to QL 153)',
+			$result,
+		);
+	}
+
+	#[Test]
+	#[TestDox('F11.5 The bump never leaves the QL range of the pair of IDs of the result')]
+	public function f11Dot5BumpIdCap(): void {
+		$result = self::render(self::recipe([[
+			'result' => ['item' => 'fragment', 'ql' => ['sameAs' => 'target', 'bump' => [
+				'skillId' => 160,
+				'maxBump' => [['minQl' => 150, 'maxQl' => 199, 'value' => 3]],
+			]]],
+			'ways' => [['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]],
+		]]), 199);
+		$this->assertStringContainsString(
+			'<item id="136624/136625" ql="199">Notum Fragment</item> @ QL 199 (bump: up to QL 200)',
+			$result,
+			'Notum Fragment is 136624/136625 up to QL 200, so the bump of 3 stops at QL 200, not 202',
+		);
+	}
+
+	#[Test]
+	#[TestDox('F11.6 The rate of the bump is shown, also for a text result that has no cap')]
+	public function f11Dot6BumpRate(): void {
+		$result = self::render(self::recipe([[
+			'result' => ['text' => 'a random implant', 'ql' => ['sameAs' => 'target', 'bump' => [
+				'skillId' => 160,
+				'every' => 100,
+				'addQl' => 1,
+			]]],
+			'ways' => [['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]],
+		]]), 150);
+		$this->assertStringContainsString(
+			'a random implant (bump: +1 QL per 100 Nano Programming) @ QL 150',
+			$result,
+		);
+	}
+
+	#[Test]
+	#[TestDox('F11.4 A bump without a cap and without a rate is not shown')]
+	public function f11Dot4BumpWithoutAnythingKnown(): void {
+		$result = self::render(self::recipe([[
+			'result' => ['text' => 'a random implant', 'ql' => ['sameAs' => 'target', 'bump' => ['skillId' => 160]]],
+			'ways' => [['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]],
+		]]), 150);
+		$this->assertStringContainsString(self::EQUALS . 'a random implant @ QL 150' . "\n", $result);
+		$this->assertStringNotContainsString('bump:', $result);
+	}
+
+	#[Test]
+	#[TestDox('F11.7 The bump does not change the QLs the steps are shown in')]
+	public function f11Dot7BumpDoesNotChangeTheQls(): void {
+		$result = self::render(self::recipe([[
+			'result' => ['item' => 'fragment', 'ql' => ['sameAs' => 'target', 'bump' => [
+				'skillId' => 160,
+				'every' => 100,
+				'addQl' => 1,
+				'maxBump' => [['minQl' => 150, 'maxQl' => 199, 'value' => 30]],
+			]]],
+			'ways' => [['source' => self::use('tool', false), 'target' => self::use('chip'), 'skills' => []]],
+		]]), 150);
+		$this->assertStringContainsString(
+			'<item id="136622/136623" ql="150">Notum Chip</item> @ QL 150' . self::EQUALS
+			. '<item id="136624/136625" ql="150">Notum Fragment</item> @ QL 150 (bump: up to QL 180, +1 QL per 100 Nano Programming)',
+			$result,
+		);
+	}
+
+	#[Test]
 	#[TestDox('F11.2 A text result is the text, with the QL of the side it has')]
 	public function f11Dot2TextResult(): void {
 		$result = self::render(self::recipe([[

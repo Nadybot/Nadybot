@@ -44,6 +44,15 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
   named by `NADYBOT_RECIPE_DATA` (see the `module-tests` skill).
 - Style: `vendor/bin/php-cs-fixer.phar fix` (`.php-cs-fixer.dist.php`, nadystyle); tabs.
 
+## Tool output
+Bash results are what fills the context of an agent: a session spent most of it on tool
+output. Keep them small:
+- Know how big a result will be before you run a command; pipe through `grep`, `head` or
+  `tail`, or narrow it with `sed -n` line ranges instead of printing whole files/diffs.
+- Prefer the Read tool over `cat` for files, and read large ones in parts (`offset`/`limit`).
+- The same goes for loops that repeat a command: run them once with `head -3` to see the
+  shape of the output, then narrow the real run.
+
 ## Module tests (bot test mode)
 Nadybot also has functional tests run by the bot itself, in modules' `Tests/` YAML files.
 - If your change touches files of a module, the tests of exactly that module must pass

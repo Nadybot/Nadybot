@@ -388,11 +388,14 @@ final class RecipeParser {
 			: $this->object($data, $path, required: ['item'], optional: ['ql']);
 		$ql = null;
 		if (isset($obj['ql'])) {
-			$qlObj = $this->object($obj['ql'], "{$path}.ql", required: ['sameAs']);
+			$qlObj = $this->object($obj['ql'], "{$path}.ql", required: ['sameAs'], optional: ['bump']);
 			if ($isUse === null) {
 				throw InvalidRecipeException::at("{$path}.ql", 'a step whose ways both combine and use items cannot take the QL of one of them');
 			}
-			$ql = new ResultQl($this->side($qlObj['sameAs'], "{$path}.ql.sameAs", $isUse));
+			$ql = new ResultQl(
+				sameAs: $this->side($qlObj['sameAs'], "{$path}.ql.sameAs", $isUse),
+				bump: isset($qlObj['bump']) ? $this->readBump($qlObj['bump'], "{$path}.ql.bump", $isUse) : null,
+			);
 		}
 		if ($isText) {
 			return new StepResult(item: null, ql: $ql, text: $this->notes($obj['text'], "{$path}.text"));
@@ -401,6 +404,93 @@ final class RecipeParser {
 			item: $this->alias($obj['item'], "{$path}.item", $items),
 			ql: $ql,
 		);
+	}
+
+	/**
+	 * How the result bumps above the QL of its base item
+	 *
+	 * @throws InvalidRecipeException
+	 */
+	private function readBump(mixed $data, string $path, bool $isUse): BumpRule {
+		$obj = $this->object($data, $path, required: ['skillId'], optional: ['threshold', 'every', 'addQl', 'maxBump']);
+		$skillId = $obj['skillId'];
+		if (!is_int($skillId)) {
+			throw InvalidRecipeException::at("{$path}.skillId", 'must be a skill ID');
+		}
+		$skill = Skill::tryFrom($skillId);
+		if ($skill === null) {
+			throw InvalidRecipeException::at("{$path}.skillId", "{$skillId} is not a known skill ID");
+		}
+		if (array_key_exists('every', $obj) !== array_key_exists('addQl', $obj)) {
+			throw InvalidRecipeException::at($path, 'every and addQl belong together');
+		}
+		$threshold = null;
+		if (array_key_exists('threshold', $obj)) {
+			if (is_object($obj['threshold'])) {
+				$tObj = $this->object($obj['threshold'], "{$path}.threshold", required: ['factor', 'of']);
+				$threshold = new QlRule(
+					factor: $this->factor($tObj['factor'], "{$path}.threshold.factor"),
+					of: $this->side($tObj['of'], "{$path}.threshold.of", $isUse),
+				);
+			} else {
+				$threshold = $this->bumpValue($obj['threshold'], "{$path}.threshold");
+			}
+		}
+		$every = null;
+		if (array_key_exists('every', $obj)) {
+			$every = $this->bumpStep($obj['every'], "{$path}.every");
+		}
+		$addQl = null;
+		if (array_key_exists('addQl', $obj)) {
+			$addQl = $this->bumpStep($obj['addQl'], "{$path}.addQl");
+		}
+		$maxBump = null;
+		if (array_key_exists('maxBump', $obj)) {
+			$maxBump = [];
+			$lastMax = 0;
+			foreach ($this->list($obj['maxBump'], "{$path}.maxBump") as $i => $range) {
+				$bumpRange = $this->readMaxBumpRange($range, "{$path}.maxBump[{$i}]");
+				if ($bumpRange->minQl <= $lastMax) {
+					throw InvalidRecipeException::at("{$path}.maxBump[{$i}]", "overlaps the maxQl {$lastMax} of the range before it");
+				}
+				$lastMax = $bumpRange->maxQl;
+				$maxBump []= $bumpRange;
+			}
+		}
+		return new BumpRule(
+			skill: $skill,
+			threshold: $threshold,
+			every: $every,
+			addQl: $addQl,
+			maxBump: $maxBump,
+		);
+	}
+
+	/** @throws InvalidRecipeException */
+	private function readMaxBumpRange(mixed $data, string $path): MaxBumpRange {
+		$obj = $this->object($data, $path, required: ['minQl', 'maxQl', 'value']);
+		$minQl = $this->ql($obj['minQl'], "{$path}.minQl");
+		$maxQl = $this->ql($obj['maxQl'], "{$path}.maxQl");
+		if ($minQl > $maxQl) {
+			throw InvalidRecipeException::at($path, "minQl {$minQl} is higher than maxQl {$maxQl}");
+		}
+		return new MaxBumpRange(minQl: $minQl, maxQl: $maxQl, value: $this->bumpValue($obj['value'], "{$path}.value"));
+	}
+
+	/** @throws InvalidRecipeException */
+	private function bumpValue(mixed $data, string $path): int {
+		if (!is_int($data) || $data < 0) {
+			throw InvalidRecipeException::at($path, 'must be a whole number of 0 or more');
+		}
+		return $data;
+	}
+
+	/** @throws InvalidRecipeException */
+	private function bumpStep(mixed $data, string $path): int {
+		if (!is_int($data) || $data < 1) {
+			throw InvalidRecipeException::at($path, 'must be a whole number of 1 or more');
+		}
+		return $data;
 	}
 
 	/**
@@ -598,6 +688,16 @@ final class RecipeParser {
 					if (isset($result->ql) && ($way->use($result->ql->sameAs)->anyQl ?? false)) {
 						throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.ql.sameAs", "the {$result->ql->sameAs->value} of {$path} has any QL, so it cannot give the result its QL");
 					}
+					$threshold = $result->ql?->bump?->threshold;
+					if ($threshold instanceof QlRule) {
+						$of = $threshold->of;
+						if ($isNpc($way->use($of)?->item)) {
+							throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.ql.bump.threshold.of", "the {$of->value} of {$path} is an NPC, it has no QL");
+						}
+						if ($way->use($of)->anyQl ?? false) {
+							throw InvalidRecipeException::at("steps[{$i}].{$step->resultPath($k)}.ql.bump.threshold.of", "the {$of->value} of {$path} has any QL, so it cannot give the bump its QL");
+						}
+					}
 				}
 				foreach (Side::cases() as $side) {
 					$use = $way->use($side);
@@ -623,6 +723,17 @@ final class RecipeParser {
 	}
 
 	/**
+	 * An object of the format by its required and, if any, optional fields
+	 *
+	 * This is the consumer's copy of the parser: a consumer of the export ignores
+	 * fields it does not know and goes on ("Unknown fields" in
+	 * docs/RecipeFormat.md of Nadybot/Recipes), so keys outside of $required and
+	 * $optional are taken out of $obj — they are not read, and a key of a kind of
+	 * object another kind has (a `location` on a use, say) cannot sneak into it.
+	 * Where $optional is null no fields are of a kind, so none are taken out.
+	 * The copy in Nadybot/Recipes rejects the unknown ones instead, so a typo
+	 * cannot sneak into the data.
+	 *
 	 * @param list<string>  $required
 	 * @param ?list<string> $optional
 	 *
@@ -643,10 +754,7 @@ final class RecipeParser {
 			}
 		}
 		if ($optional !== null) {
-			$unknown = array_diff(array_keys($obj), $required, $optional);
-			if (count($unknown) > 0) {
-				throw InvalidRecipeException::at($path, 'unknown field ' . implode(', ', $unknown));
-			}
+			return array_intersect_key($obj, array_flip(array_merge($required, $optional)));
 		}
 		return $obj;
 	}

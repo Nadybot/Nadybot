@@ -678,7 +678,11 @@ final class RecipeRenderer {
 		if (!isset($result->item)) {
 			assert(isset($result->text));
 			$ql = isset($result->ql) ? $this->known->side($way, $result->ql->sameAs) : null;
-			return B::text($this->inline($result->text), isset($ql) ? " @ QL {$ql}" : null);
+			return B::text(
+				$this->inline($result->text),
+				$this->bumpInfo($way, $result),
+				isset($ql) ? " @ QL {$ql}" : null,
+			);
 		}
 		$ref = $this->recipe->items[$result->item];
 		assert($ref instanceof ItemRef);
@@ -699,12 +703,54 @@ final class RecipeRenderer {
 		$target = $this->useIsNodrop($way, Side::Target);
 		return B::text(
 			$item,
+			$this->bumpInfo($way, $result),
 			match (true) {
 				$nodrop && !$source && !($target ?? false) => B::text(' ', B::red('NODROP')),
 				!$nodrop && ($target ?? false) => B::text(' ', B::green('YESDROP')),
 				default => null,
 			},
 		);
+	}
+
+	/**
+	 * F11.4 BUMP: what the recipe's `result.ql.bump` says, shown after a result
+	 * whose QL can bump above the one its combine gives
+	 *
+	 * The bump itself depends on the player's skill, which the bot does not know,
+	 * so it shows the caps of the bump: how high the result can go, and how fast
+	 * it climbs. The ceiling takes the pair of IDs of the result into account —
+	 * a result cannot leave the QL range of the low and high ID the combine gives,
+	 * however far the skill and `maxBump` let it climb. Nothing is shown when
+	 * neither a cap nor a rate is known, or the base QL is not.
+	 */
+	private function bumpInfo(Way $way, StepResult $result): ?InlineContent {
+		$ql = $result->ql;
+		if (!isset($ql->bump)) {
+			return null;
+		}
+		$bump = $ql->bump;
+		$parts = [];
+		$base = $this->known->side($way, $ql->sameAs);
+		if (isset($base)) {
+			$idMax = null;
+			if (isset($result->item)) {
+				$ref = $this->recipe->items[$result->item];
+				if ($ref instanceof ItemRef) {
+					$idMax = $this->lookup->item($ref->lowId, $ref->highId)?->highql;
+				}
+			}
+			$ceiling = $bump->ceiling($base, $idMax);
+			if (isset($ceiling)) {
+				$parts[] = "up to QL {$ceiling}";
+			}
+		}
+		if (isset($bump->every, $bump->addQl)) {
+			$parts[] = "+{$bump->addQl} QL per {$bump->every} {$bump->skill->fullName()}";
+		}
+		if (count($parts) === 0) {
+			return null;
+		}
+		return B::text(' (bump: ', implode(', ', $parts), ')');
 	}
 
 	/**
