@@ -8,10 +8,12 @@ use Generator;
 use Illuminate\Database\QueryException;
 use Nadybot\Core\{DB, ExportDownloader};
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, ItemGroup, ItemsController};
+use Nadybot\Modules\ITEMS_MODULE\Import\DBRowSink;
 use Nadybot\Modules\RECIPE_MODULE\Exceptions\RecipeImportException;
 use Nadybot\Modules\RECIPE_MODULE\Format\RecipeItemChecker;
 use Nadybot\Modules\RECIPE_MODULE\{ItemSnapshot, Recipe, RecipeItemIndex, RecipeItemSources, RecipeTerm};
 use Psr\Log\LoggerInterface;
+use stdClass;
 use Throwable;
 
 /** Replaces the recipe tables with an export of the recipe data */
@@ -27,12 +29,15 @@ final class RecipeImporter {
 	 * Replace the recipe tables with the export
 	 *
 	 * The export comes compressed, as it was transferred, and is decompressed
-	 * in chunks, so its uncompressed size never has to be in memory at once.
-	 * The items of the export are looked up first, outside of the transaction.
-	 * Storing runs in a single transaction without giving control back to the
-	 * event loop, so the old data stays intact if it fails. During the setup,
-	 * the bot already has a transaction open that must not be rolled back; the
-	 * tables are cleared again then, as they were empty before.
+	 * in chunks. Of the raw data, only what the split holds stays in memory as
+	 * a whole: the recipes by ID, the source of the `definition` column. The
+	 * rows are written to the database while they are read, in one transaction
+	 * without giving control back to the event loop, so the old data stays
+	 * intact if anything fails. The parsed definition of a recipe is used to
+	 * build its rows and is discarded after it; only what the checks of the
+	 * meta recipes need is kept. During the setup, the bot already has a
+	 * transaction open that must not be rolled back; the tables are cleared
+	 * again then, as they were empty before.
 	 *
 	 * @throws RecipeImportException if the export is no one this bot can read, or could not be stored
 	 */
@@ -54,24 +59,25 @@ final class RecipeImporter {
 				yield $chunk;
 			}
 		})();
-		$parseStart = microtime(true);
 		$export = RecipeImport::split($chunks);
-		$import = RecipeImport::readExport($export, $this->checker($export['recipes']), $this->logger);
-		$parseSeconds = microtime(true) - $parseStart - $deflateSeconds;
+		$checker = $this->checker($export['recipes']);
+
 		$ownTransaction = !$this->db->inTransaction();
 		if ($ownTransaction) {
 			$this->db->awaitBeginTransaction();
 		}
+		$readStart = microtime(true);
+		$insertSeconds = 0.0;
 		try {
+			$write = microtime(true);
 			$this->clear();
-
-			/** @var class-string<\Nadybot\Core\DBTable> $table */
-			foreach ($import->rows() as $table => $rows) {
-				$this->db->table($table::getTable())->chunkInsert($rows);
-			}
+			$insertSeconds += microtime(true) - $write;
+			$sink = new TimingSink(new DBRowSink($this->db));
+			$result = RecipeImport::readExport($export, $checker, $sink, $this->logger);
 			if ($ownTransaction) {
 				$this->db->commit();
 			}
+			$insertSeconds += $sink->seconds();
 		} catch (QueryException $e) {
 			$this->undo($ownTransaction);
 			throw new RecipeImportException('The recipe data could not be stored: ' . $e->getMessage(), 0, $e);
@@ -79,15 +85,8 @@ final class RecipeImporter {
 			$this->undo($ownTransaction);
 			throw $e;
 		}
-		$storeSeconds = microtime(true) - $parseStart - $parseSeconds - $deflateSeconds;
-		return new RecipeImportRun($import->result, $deflateSeconds, $parseSeconds, $storeSeconds, $bytes);
-	}
-
-	/** Delete all rows of the tables the import fills */
-	private function clear(): void {
-		foreach ([Recipe::class, RecipeItemIndex::class, RecipeTerm::class, RecipeItemSources::class] as $table) {
-			$this->db->table($table::getTable())->delete();
-		}
+		$parseSeconds = microtime(true) - $readStart - $insertSeconds;
+		return new RecipeImportRun($result, $deflateSeconds, $parseSeconds, $insertSeconds, $bytes);
 	}
 
 	/** Undo a failed import: roll the transaction back, or empty the tables in the bot's own */
@@ -96,6 +95,13 @@ final class RecipeImporter {
 			$this->db->rollback();
 		} else {
 			$this->clear();
+		}
+	}
+
+	/** Delete all rows of the tables the import fills */
+	private function clear(): void {
+		foreach ([Recipe::class, RecipeItemIndex::class, RecipeTerm::class, RecipeItemSources::class] as $table) {
+			$this->db->table($table::getTable())->delete();
 		}
 	}
 
@@ -109,10 +115,10 @@ final class RecipeImporter {
 		$lowIds = [];
 		foreach ($recipes as $json) {
 			$recipe = json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
-			$items = $recipe instanceof \stdClass ? ($recipe->items ?? null) : null;
-			if ($items instanceof \stdClass) {
+			$items = $recipe instanceof stdClass ? ($recipe->items ?? null) : null;
+			if ($items instanceof stdClass) {
 				foreach (get_object_vars($items) as $item) {
-					if ($item instanceof \stdClass && isset($item->lowId) && is_int($item->lowId)) {
+					if ($item instanceof stdClass && isset($item->lowId) && is_int($item->lowId)) {
 						$lowIds[$item->lowId] = $item->lowId;
 					}
 				}
@@ -125,15 +131,20 @@ final class RecipeImporter {
 			}
 		}
 		$members = [];
-		$groupIds = array_values(array_unique(array_merge(...array_values($groups))));
+		$groupIds = $groups === [] ? [] : array_values(array_unique(array_merge(...array_values($groups))));
 		foreach (array_chunk($groupIds, 1_000) as $ids) {
 			foreach ($this->db->table(ItemGroup::getTable())->whereIn('group_id', $ids)->asObjArr(ItemGroup::class) as $row) {
 				$members[$row->group_id][] = $row->item_id;
-				$lowIds[$row->item_id] = $row->item_id;
+			}
+		}
+		$known = $lowIds;
+		foreach ($members as $memberIds) {
+			foreach ($memberIds as $itemId) {
+				$known[$itemId] = $itemId;
 			}
 		}
 		$items = [];
-		foreach (array_chunk(array_values($lowIds), 1_000) as $ids) {
+		foreach (array_chunk(array_keys($known), 1_000) as $ids) {
 			array_push($items, ...$this->db->table(AODBEntry::getTable())->whereIn('lowid', $ids)->asObjArr(AODBEntry::class));
 		}
 		$snapshot = new ItemSnapshot($items, $groups, $members, $this->itemsController->findById(...));

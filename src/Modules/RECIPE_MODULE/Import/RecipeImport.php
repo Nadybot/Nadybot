@@ -6,11 +6,10 @@ use function Safe\json_decode;
 
 use JsonException;
 use Nadybot\Modules\ITEMS_MODULE\Exceptions\ItemImportException;
-use Nadybot\Modules\ITEMS_MODULE\Import\JsonElementSplitter;
+use Nadybot\Modules\ITEMS_MODULE\Import\{ItemRowSink, JsonElementSplitter};
 use Nadybot\Modules\RECIPE_MODULE\Exceptions\RecipeImportException;
 use Nadybot\Modules\RECIPE_MODULE\Format\{
 	InvalidRecipeException,
-	MetaRecipeDefinition,
 	RecipeCompleteness,
 	RecipeDefinition,
 	RecipeItemChecker,
@@ -20,16 +19,18 @@ use Nadybot\Modules\RECIPE_MODULE\{Recipe, RecipeController, RecipeItemIndex, Re
 use Psr\Log\LoggerInterface;
 
 /**
- * An export of the recipe data, read and checked: the rows that replace the recipe tables
+ * Reads an export of the recipe data and writes it to the sink, checked
  *
- * An export is complete, so its rows replace everything that was stored before. A
- * recipe that does not follow the format is left out and logged, the others are
- * stored. Items that are not in the item database are logged and stored anyway.
+ * An export is complete, so its rows replace everything that was stored
+ * before. A recipe that does not follow the format is left out and logged,
+ * the others are written to the sink, which the caller fills in during an
+ * open transaction. Items that are not in the item database are logged and
+ * written anyway. The parsed definition of a recipe is used to build its
+ * rows and is discarded after it; the rows it needed for are written to the
+ * sink right away.
  *
- * @phpstan-type Rows array<class-string<\Nadybot\Core\DBTable>, list<array<string,mixed>>>
  * @phpstan-type Export array{format: ?string, version: ?string, recipes: array<int,string>, sources: list<string>}
  *
- * @psalm-type Rows = array<class-string<\Nadybot\Core\DBTable>, list<array<string, mixed>>>
  * @psalm-type Export = array{format: ?string, version: ?string, recipes: array<int, string>, sources: list<string>}
  */
 final class RecipeImport {
@@ -39,26 +40,15 @@ final class RecipeImport {
 	/** Number of bytes of the export looked at at once */
 	public const int CHUNK_SIZE = 65_536;
 
-	/** @var Rows */
-	private array $rows;
-
-	/** @param Rows $rows By table */
-	private function __construct(
-		public readonly RecipeImportResult $result,
-		array $rows,
-	) {
-		$this->rows = $rows;
-	}
-
 	/**
-	 * Read an export and check it
+	 * Read an export and write it to the sink, checking it
 	 *
 	 * @param iterable<string>|string $chunks The export in chunks, or as one
 	 *
 	 * @throws RecipeImportException if the export is no one this bot can read
 	 */
-	public static function read(string|iterable $chunks, RecipeItemChecker $checker, LoggerInterface $logger): self {
-		return self::readExport(self::split($chunks), $checker, $logger);
+	public static function read(string|iterable $chunks, RecipeItemChecker $checker, ItemRowSink $sink, LoggerInterface $logger): RecipeImportResult {
+		return self::readExport(self::split($chunks), $checker, $sink, $logger);
 	}
 
 	/**
@@ -68,16 +58,18 @@ final class RecipeImport {
 	 *
 	 * @throws RecipeImportException if the export is no one this bot can read
 	 */
-	public static function readExport(array $export, RecipeItemChecker $checker, LoggerInterface $logger): self {
+	public static function readExport(array $export, RecipeItemChecker $checker, ItemRowSink $sink, LoggerInterface $logger): RecipeImportResult {
 		$version = self::version($export);
 		$unreadable = [];
 
-		/** @var array<int,RecipeDefinition|MetaRecipeDefinition> the recipes that follow the format, by ID */
-		$definitions = [];
-		$recipeRows = [];
-		$index = [];
-		$terms = [];
+		// what the checks of the meta recipes need: id -> partOf, whether it is
+		// a meta recipe, and whether it has rows of its own
+		$isPart = [];
+		$isMeta = [];
 		$hasItems = [];
+		$partOf = [];
+		$recipes = 0;
+		$metaRecipes = 0;
 		$parser = new RecipeParser();
 		foreach ($export['recipes'] as $id => $json) {
 			try {
@@ -91,40 +83,43 @@ final class RecipeImport {
 				]);
 				continue;
 			}
-			$definitions[$id] = $definition;
 			$isRecipe = $definition instanceof RecipeDefinition;
 			$complete = !($definition instanceof RecipeDefinition) || RecipeCompleteness::of($definition)->isComplete();
-			$recipeRows[] = [
+			$sink->add(Recipe::class, [
 				'id' => $id,
 				'name' => $definition->name,
 				'author' => $definition->author ?? '',
-				'meta' => !$isRecipe,
-				'complete' => $complete,
+				'meta' => (int)!$isRecipe,
+				'complete' => (int)$complete,
 				'part_of' => $definition->partOf,
 				'definition' => $json,
-			];
+			]);
+			$isRecipe ? $recipes++ : $metaRecipes++;
+			$isMeta[$id] = !$isRecipe;
+			$partOf[$id] = $definition->partOf;
+			if ($definition->partOf !== null) {
+				$isPart[$definition->partOf] = true;
+			}
 			foreach (RecipeController::indexRows($id, $definition) as $row) {
 				$hasItems[$id] = true;
-				$index[] = [
+				$sink->add(RecipeItemIndex::class, [
 					'recipe_id' => $row->recipe_id,
 					'item_id' => $row->item_id,
 					'role' => $row->role->value,
 					'min_ql' => $row->min_ql,
 					'max_ql' => $row->max_ql,
-				];
+				]);
 			}
 			foreach (RecipeController::terms($id, $definition) as $term) {
-				$terms[] = ['recipe_id' => $term->recipe_id, 'term' => $term->term];
+				$sink->add(RecipeTerm::class, ['recipe_id' => $term->recipe_id, 'term' => $term->term]);
 			}
-		}
-		foreach ($definitions as $id => $definition) {
 			foreach ($checker->problems($definition) as $problem) {
 				$logger->warning('Recipe {id} of the recipe data: {problem}', ['id' => $id, 'problem' => $problem]);
 			}
 		}
-		self::checkParts($definitions, $hasItems, $logger);
+		self::checkParts($partOf, $isMeta, $hasItems, $logger);
 
-		$sourceRows = [];
+		$itemSources = 0;
 		$known = [];
 		foreach ($export['sources'] as $i => $json) {
 			try {
@@ -151,41 +146,21 @@ final class RecipeImport {
 			foreach ($checker->sourceProblems($entry) as $problem) {
 				$logger->warning('Item source {index} of the recipe data: {problem}', ['index' => $i, 'problem' => $problem]);
 			}
-			$sourceRows[] = ['low_id' => $entry->lowId, 'high_id' => $entry->highId, 'sources' => $json];
+			$sink->add(RecipeItemSources::class, ['low_id' => $entry->lowId, 'high_id' => $entry->highId, 'sources' => $json]);
+			$itemSources++;
 		}
-		$recipes = array_filter($definitions, static fn (RecipeDefinition|MetaRecipeDefinition $definition): bool => $definition instanceof RecipeDefinition);
-		return new self(
-			new RecipeImportResult(
-				version: $version,
-				recipes: count($recipes),
-				metaRecipes: count($definitions) - count($recipes),
-				itemSources: count($sourceRows),
-				unreadable: $unreadable,
-			),
-			[
-				Recipe::class => $recipeRows,
-				RecipeItemIndex::class => $index,
-				RecipeTerm::class => $terms,
-				RecipeItemSources::class => $sourceRows,
-			],
+		$sink->flush();
+		return new RecipeImportResult(
+			version: $version,
+			recipes: $recipes,
+			metaRecipes: $metaRecipes,
+			itemSources: $itemSources,
+			unreadable: $unreadable,
 		);
 	}
 
 	/**
-	 * The rows of the export, by the table they replace
-	 *
-	 * @return array<class-string<\Nadybot\Core\DBTable>, list<array<string,mixed>>>
-	 */
-	public function rows(): array {
-		return $this->rows;
-	}
-
-	/**
 	 * Split the export into its sections without holding it as a whole
-	 *
-	 * The export comes in chunks, decompressed as it was transferred, so its
-	 * uncompressed size never has to be in memory at once; a string is one
-	 * chunk.
 	 *
 	 * @param iterable<string>|string $chunks
 	 *
@@ -207,9 +182,6 @@ final class RecipeImport {
 								throw new RecipeImportException("The \"{$section}\" of the export has to be one value.");
 							}
 							$export[$section] = $raw;
-							if ($section === 'format' && json_decode($raw) !== self::FORMAT) {
-								throw new RecipeImportException("The export has format {$raw}, this bot reads format " . self::FORMAT . '.');
-							}
 							break;
 						case 'recipes':
 							$id = is_string($key) ? filter_var($key, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
@@ -240,14 +212,24 @@ final class RecipeImport {
 		if ($export['format'] === null) {
 			throw new RecipeImportException('The export has format none, this bot reads format ' . self::FORMAT . '.');
 		}
+		$format = json_decode($export['format']);
+		if ($format !== self::FORMAT) {
+			$shown = is_scalar($format) ? (string)$format : 'none';
+			throw new RecipeImportException("The export has format {$shown}, this bot reads format " . self::FORMAT . '.');
+		}
 		if (!$hasRecipes) {
 			throw new RecipeImportException('The export has no "recipes".');
 		}
 		return $export;
 	}
 
-	/** @throws RecipeImportException if the export has no version this bot can read */
-	/** @param Export $export */
+	/**
+	 * The version of the export
+	 *
+	 * @param Export $export
+	 *
+	 * @throws RecipeImportException if the export has no version this bot can read
+	 */
 	private static function version(array $export): string {
 		$raw = $export['version'];
 		if ($raw === null) {
@@ -268,39 +250,34 @@ final class RecipeImport {
 	 * Log every meta recipe reference that does not work: a part of a missing recipe or
 	 * of one that is no meta recipe, a meta recipe without parts and items, and loops
 	 *
-	 * @param array<int,RecipeDefinition|MetaRecipeDefinition> $definitions
-	 * @param array<int,true>                                  $hasItems
+	 * @param array<int, ?int> $partOf   What each recipe is part of, by ID
+	 * @param array<int, bool> $isMeta   Whether a recipe is a meta recipe, by ID
+	 * @param array<int, true> $hasItems
 	 */
-	private static function checkParts(array $definitions, array $hasItems, LoggerInterface $logger): void {
+	private static function checkParts(array $partOf, array $isMeta, array $hasItems, LoggerInterface $logger): void {
 		$hasParts = [];
-		foreach ($definitions as $id => $definition) {
-			$partOf = $definition->partOf;
-			if ($partOf === null) {
+		foreach ($partOf as $id => $parent) {
+			if ($parent === null) {
 				continue;
 			}
-			$parent = $definitions[$partOf] ?? null;
-			if (!($parent instanceof MetaRecipeDefinition)) {
-				$logger->error('Recipe {id} of the recipe data is part of {parent}, which is no meta recipe', ['id' => $id, 'parent' => $partOf]);
+			if (!isset($isMeta[$parent])) {
+				$logger->error('Recipe {id} of the recipe data is part of {parent}, which is no meta recipe', ['id' => $id, 'parent' => $parent]);
 				continue;
 			}
-			$hasParts[$partOf] = true;
+			$hasParts[$parent] = true;
 			$seen = [$id => true];
-			$upId = $partOf;
-			while (isset($definitions[$upId])) {
+			$upId = $parent;
+			while (isset($upId, $partOf[$upId])) {
 				if (isset($seen[$upId])) {
 					$logger->error('Recipe {id} of the recipe data is part of itself', ['id' => $id]);
 					break;
 				}
 				$seen[$upId] = true;
-				$up = $definitions[$upId];
-				if ($up->partOf === null) {
-					break;
-				}
-				$upId = $up->partOf;
+				$upId = $partOf[$upId] ?? null;
 			}
 		}
-		foreach ($definitions as $id => $definition) {
-			if ($definition instanceof MetaRecipeDefinition && !isset($hasParts[$id]) && !isset($hasItems[$id])) {
+		foreach ($isMeta as $id => $meta) {
+			if ($meta && !isset($hasParts[$id]) && !isset($hasItems[$id])) {
 				$logger->error('Meta recipe {id} of the recipe data has no parts', ['id' => $id]);
 			}
 		}

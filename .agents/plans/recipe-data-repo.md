@@ -81,6 +81,15 @@ build.php                         dist/rk<n>-recipes.json, .version and SHA256SU
   organization has a pages site of its own that changes this is checked after the first
   publish. `recipe_data_url` defaults to that URL, so Pages has to be switched on in the
   settings of Nadybot/Recipes before bots find data there.
+- **2026-12-23** The import streams its rows into the database while it reads
+  (`RecipeImport::readExport(…, ItemRowSink $sink, …)`, the sink is the item data's
+  `DBRowSink` under a `TimingSink` for the insert phase of the log): of the raw data, only
+  the split's map of recipes by ID stays in memory as a whole (~5 MB, the source of the
+  `definition` column and of the item lookup). The parsed definition of a recipe is used to
+  build its rows and discarded after it; the checks of the meta recipes run on its
+  `id -> partOf` map. POC in `/tmp/recipe-streaming-poc/`: 26.0 MB -> 4.2 MB for the
+  import peak in the lab, `-84%`, same runtime (no JSONL, SHA256SUMS kept, both with no
+  memory effect). Measured in the bot: `memory 16.0 MB` (was 34.0), module tests. The rest is the split map and the item snapshot; the split-map could go with a generator split and two passes, held until the item lookups need it for later.
 - The bot's module tests run against the recipe data only in the CI of the bot (it checks
   Nadybot/Recipes out and builds an export). A push to Nadybot/Recipes alone does not run
   them, and the CI of Nadybot/Recipes cannot: the bot's tests need its secret config.
