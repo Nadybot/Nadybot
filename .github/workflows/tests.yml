@@ -118,7 +118,7 @@ jobs:
 
       - name: Build the recipe data the tests run against
         run: |
-          php Recipes/build.php --dimension 5
+          php Recipes/bin/build.php --dimension 5
 
       - name: Fetch config
         run: |
