@@ -59,6 +59,12 @@ counters. So derive one yourself, if in doubt on every run:
 - PHP with `ext-yaml`; without it testing mode aborts with "missing requirements".
 - On a fresh database the first start imports item data before testing (network and a few
   minutes, same as CI with a fresh config).
+- The recipe data is not part of the bot (see `RECIPE_MODULE/docs/RecipeData.md`): the
+  recipe tests need an export. Set `NADYBOT_RECIPE_DATA` to a local one built from the
+  data repository next to the bot, so no network and no published data is needed:
+  `php ../Recipes/bin/build.php --dimension 5`, then run the tests with
+  `NADYBOT_RECIPE_DATA=$PWD/../Recipes/dist/rk5-recipes.json` in the environment. Without
+  it, the bot imports the export of its `recipe_data_url`.
 - Never point the tests at a production config or the bot's own database.
 - A failing test prints its name, the unfound `expect` (or found `unexpected`) pattern and
   the output it failed on; fix the code, not the expectation, unless the behavior changed

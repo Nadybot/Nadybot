@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  */
 #[
 	NCA\Instance,
+	NCA\Preference(name: HelpController::LEGEND_PREF, perCharacter: true),
 	NCA\HasTests,
 	NCA\DefineCommand(
 		command: 'help',
@@ -47,7 +48,7 @@ use Psr\Log\LoggerInterface;
 	),
 ]
 class HelpController extends ModuleInstance {
-	public const string LEGEND_PREF = 'help_legend';
+	public const string LEGEND_PREF = 'help-legend';
 
 	/** Show mods the required access level for each command */
 	#[NCA\Setting\Boolean] public bool $helpShowAL = true;

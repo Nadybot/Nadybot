@@ -1,5 +1,6 @@
 ---
 name: Recipe Module
+format: aoxml
 groups:
 
   - name: Recipe command
@@ -13,59 +14,766 @@ groups:
       - command: recipe comp
         name: Searching for entries with multiple matches
         expect: Recipes matching
-      - command: recipe Biotech Rod Ring
+      - command: recipe Glowing Biotech Rod Ring
         name: If there is only 1 match, the recipe is shown
         expect:
-          - Recipe for Biotech Rod Ring
+          - Recipe for Glowing Biotech Rod Ring
           - Small Gold Ingot
-      - command: recipe 781
+      - command: recipe 779
         name: Recipes can be accessed by their ID
-        expect: Windguaerd's Peruvian Ceviche
+        expect: Perfected Diamondine Kick Pistol
+      - command: recipe 781
+        name: A recipe ID that does not exist
+        expect: Could not find recipe with id
+      - command: recipe 559
+        name: The upgrades of the starter weapons are one recipe each
+        expect:
+          - ICC Shuttleport Weapons
+          - Hand Staff of Naja
+          - Polished Eliminator
+      - command: recipe 1686
+        name: An upgrade comes from Antonio's Adaptation Factory and a drop
+        expect:
+          - Antonio's Adaptation Factory</item> - sold by <waypoint x="3442" y="834" pf="6553">Antonio Stacklund</waypoint> in Arete
+          - Venom Sample</item> - drops from Fleas in Arete \(junk yard\)
+          - Damaged Staff of Naja</item> - sold by <waypoint x="3442" y="834" pf="6553">Antonio Stacklund</waypoint> in Arete
+      - command: recipe 700
+        name: Every Frozen Crystal Compound gives its own Galactic Jewel
+        expect:
+          - Galactic Jewel of the Jagged Landscape
+          - Robe of City Lights
+      - command: recipe 589
+        name: An item given to an NPC
+        expect:
+          - Exarch Robe
+          - Blind Cultist
+      - command: recipe 111 200
+        name: A random result in the QL of the clump
+        expect:
+          - a random Kyr'Ozch Bio-Material @ QL 200
+          - <dt>Electrical Engineering</dt><dd>900</dd>
+      - command: recipe 855 150
+        name: An alien weapon is typed in any QL, its type in the same QL
+        expect:
+          - '<item id="254488/254489" ql="150">Kyr''Ozch Carbine</item>'
+          - '<item id="254502/254503" ql="150">Kyr''Ozch Carbine - Type 12</item>'
+          - Kyr'Ozch Bio-Material.{0,80} @ QL 135\+
+        unexpected: shows QL 300
+      - command: recipe sword dimach
+        name: The specials of an alien weapon type are in its name and found by a search
+        expect:
+          - Kyr'Ozch Sword - Type 112 \(Brawl, Dimach, Fast Attack\)
+          - Kyr'Ozch Sword - Type 880 \(Dimach, Fast Attack, Parry, Riposte\)
+        unexpected: Energy Sword
+      - command: recipe 1272 150
+        name: A Memory NCU is made in the QL of its base, the cells in 80% of it
+        expect:
+          - Base NCU - Type 00 \(0/6\)</item> @ QL 150
+          - Memory Cell.{0,80} @ QL 120\+
+          - Memory NCU \(6/6\)</item>
+        unexpected: ql="300"
+      - command: recipe 108
+        name: Every glyph on every Inamorata and Sacrosanct weapon is a part
+        expect:
+          - Inamorata Bhotaar Assault Rifle \(Burst\)
+          - Sancrosanct Ocra-Xum Assault Rifle \(Burst, Full Auto\)
+          - Sacrosanct Xum Nunchaku \(Dimach\)
+      - command: recipe 1743 150
+        name: A glyphed weapon is made in the QL of the weapon, with a glyph of any QL
+        expect:
+          - '<item id="212298/212299" ql="150">Inamorata Assault Rifle</item>'
+          - '<item id="212293/212294" ql="150">Inamorata Ocra-Xum Assault Rifle</item>'
+          - Grey Glyph of Ocra-Xum</item> @ QL 100\+
+          - Inamorata Assault Rifle</item> @ QL 150 - drops from Unredeemed mobs in the Shadowlands \(higher QLs further up in the Shadowlands\)
+          - Grey Glyph of Ocra-Xum</item> @ QL 100\+ - drops from mobs, particularly bosses in the Shadowlands
+      - command: recipe 1088
+        name: The Shadowlands gems drop from mobs and chests
+        expect: Diamond</item>[^\n]* - drops from mobs and chests in the Shadowlands
+      - command: recipe 1103
+        name: The Rubi-Ka gems are loot of bosses and chests
+        expect: Ruby</item>[^\n]* - drops from bosses and chests in Rubi-Ka
+      - command: recipe 1302
+        name: The APF parts drop where the loot lists say
+        expect: Dynamic Gas Redistribution Valves</item>[^\n]* - found in Sector 13 or Sector 42
+      - command: recipe 1340
+        name: The parts of the Bastion armor are found in the Gauntlet
+        expect: Inert Bacteriophage</item>[^\n]* - found in Gauntlet in Pandemonium
+      - command: recipe 1480
+        name: Turn Spirits come from pouches, neutral shops and dyna bosses
+        expect: Turn Spirit of the Masked Adjutant</item>[^\n]* - Random from a <item id="246233/246234" ql="100">Turn Spirit Flesh Pouch</item>, sold by the Yuttos "Books and Manuals" in the Shadowlands, sold in the terminals of the neutral shops, or drops from dyna bosses
+      - command: recipe 611
+        name: The protection items come from quests and from Ergo
+        expect:
+          - Lava Protection Boots and Skin Galvanizer</item>[^\n]* - obtained from Inferno Boots quest
+          - Given by Ergo from level 160 on
+      - command: recipe 1459
+        name: Sources taken from the notes of the recipes
+        expect:
+          - Pattern of Indomitable Life</item>[^\n]* - drops from Urqhart the Absorber in the Biodomes
+          - Kenneth's Polishing Gel</item>[^\n]* - sold in Uncle Bazzit's shop
+      - command: recipe 837
+        name: Deflection shields are sold in the Devices terminals
+        expect: Superior Deflection Shield</item>[^\n]* - sold in the Devices terminals of the Omni and Clan stores, or A mission reward
+      - command: recipe 211
+        name: Clusters are sold in the sided stores and the Neutral Implant Store
+        expect: Stamina Cluster - Faded \(Waist\)</item>[^\n]* - sold in the Omni and Clan stores \(in random QLs\) or the Neutral Implant Store \(in all important QLs up to 300\)
+      - command: recipe 855 150
+        name: Untyped alien weapons drop from any alien
+        expect: Kyr'Ozch Carbine</item>[^\n]* - drops from any alien of the city raids and the APFs
+      - command: recipe 952
+        name: CAS is made from Graft or Organic Armor, both drop on Rubi-Ka
+        expect:
+          - Inferior Graft Armor Boots</item>[^\n]* - drops from any mob in Rubi-Ka
+          - Inferior Organic Armor Boots</item>[^\n]* - drops from any mob in Rubi-Ka
+      - command: recipe 977
+        name: Eyemutants drop the sinews, the bartenders sell the beer
+        expect:
+          - Eyemutant Sinews</item>[^\n]* - drops from Eyemutants in Rubi-Ka
+          - XXX-Plumbo Beer Can</item>[^\n]* - sold by Bartender
+      - command: recipe 1041
+        name: The parts of the Perennium weapons drop in the Shadowlands or are mission rewards
+        expect:
+          - "Spirit Tech Apparatus: Short Muzzle</item>[^\\n]* - drops from Mortiigs in the Shadowlands"
+          - Sheet of Perennium</item>[^\n]* - drops from Hecklers in the Shadowlands
+          - Premium Nano-Charged Assault Rifle</item>[^\n]* - A mission reward
+      - command: recipe 963
+        name: The parts of the Chimera weapons drop in the Shadowlands
+        expect:
+          - Energy Accumulator</item>[^\n]* - drops from Pond Dryads in the Shadowlands
+          - Chimera Metal Bone Pipe</item>[^\n]* - drops from Lurking Chimeras in the Shadowlands
+          - Singing Soul Stone</item>[^\n]* - drops from Mortiigs in the Shadowlands backyards \(no longer in the game\)
+      - command: recipe 112
+        name: The parts of the Solar-Powered Engineer Pistol come from all over Rubi-Ka
+        expect:
+          - Irreparable River MV</item>[^\n]* - sold in RK Store - Weapons
+          - Disposal Unit Electrical Toolset</item>[^\n]* - drops from <waypoint x="800" y="1800" pf="647">R-2000 Vermin Disposal Unit</waypoint> in Greater Tir County
+          - Mist-Filled Jar</item>[^\n]* - drops from RK mission chests
+          - Crystalized Medusa Queen Hippocampus</item>[^\n]* - drops from Brood Champions in Hollow Island
+      - command: recipe 726
+        name: The knight helmets drop from the Inferno bosses
+        expect:
+          - Sworn Knight's Helmet</item>[^\n]* - drops from Lord Galahad in Inferno
+      - command: recipe 1837
+        name: A combined alien armor is made of two normal ones, which aiarmor shows
+        expect:
+          - Spiritual Armor Headwear</item>[^\n]* - Made by a tradeskill process, see <cmd>aiarmor spiritual</cmd>
+          - Enduring Armor Headwear</item>[^\n]* - Made by a tradeskill process, see <cmd>aiarmor enduring</cmd>
+      - command: recipe 705
+        name: The combined alien armors are parts of the alien armor
+        expect:
+          - Combined Paramedic's Armor
+      - command: recipe 965
+        name: The parts of the coffee machines come from stores, bars, chests and Smuggler's Den
+        expect:
+          - Sealing Cell Kit</item>[^\n]* - sold in RK Store - Books
+          - Small Titan Message Container</item>[^\n]* - drops from bosses and chests in Rubi-Ka or Pilots in Smuggler's Den
+      - command: recipe 45
+        name: Carbonrich Rocks are picked up at the rock fields
+        expect:
+          - Carbonrich Rock</item>[^\n]* - found at <waypoint x="1700" y="750" pf="505">AV</waypoint> \(QL 1-100\), [^\n]* or <waypoint x="840" y="1580" pf="760">4HO</waypoint> \(QL 1-60\), or found in Condemned Subways \(QL 20-60\)
+      - command: recipe 1290
+        name: Neleb's loot drops from Neleb, who is a waypoint in Steps of Madness
+        expect:
+          - drops from <waypoint x="257" y="125" pf="1933">Neleb the Deranged</waypoint> in Steps of Madness
+      - command: recipe 51
+        name: The hacker tool for the surgery clinic needs 90% of the clinic's QL
+        expect:
+          - Hacker Tool</item> @ QL 1\+ \(not used up\) - sold in RK Store - Tech
+          - "Source: QL at least 90% of the QL of the target"
+          - Portable Surgery Clinic</item> @ QL 1\+ - sold in RK Store - Pharmacy
+      - command: recipe 52
+        name: The faded and the broken katana are upgraded in recipes of their own
+        expect:
+          - Improved Immortal Katana from a Faded Immortal Katana
+          - Improved Immortal Katana from a Broken Immortal Katana
+      - command: recipe 1860
+        name: The broken katana is upgraded with a robot that is not used up
+        expect:
+          - Mass Relocating Robot \(Improve Slashing Weapons\)</item>[^\n]* \(not used up\)
+          - Weapon Smithing
+      - command: recipe 54 200
+        name: The slashing robot needs a library of 25% and an emitter of 50% of the disc's QL
+        expect:
+          - Symbol Library - Space</item> @ QL 8\+
+          - Photon Particle Emitter</item> @ QL 15\+
+          - Nano Programming
+          - Mass Relocating Robot</item> @ QL 200
+        unexpected: missing dependencies
+      - command: recipe 1858
+        name: The thrusting robot is made from any base robot of QL 1-205
+        expect:
+          - Robot Instruction Disc \(Improve Thrusting Weapons\)
+          - Mass Relocating Robot</item> @ QL 1\+ [^\n]*205</item>\] - sold in RK Store - Tradeskill
+      - command: recipe 1859
+        name: The viral weapon upgrades are grouped
+        expect:
+          - Premium Kaetans Supernova
+          - Premium Sharky's Kevlar Bow
+          - Premium Xnemth Plasmaprojector
+      - command: recipe 567
+        name: The viral upgrade is the source, the bow the target
+        expect:
+          - Viral Weapon Upgrade</item>[^\n]*<strong> \+ </strong><item[^>]*>Premium Kevlar Bow</item>
+      - command: recipe 774
+        name: The duplicate of the Xnemth Plasmaprojector is gone
+        expect: Could not find recipe with id
+      - command: recipe 60
+        name: The jar's QL runs through the Emergency Treatment Laboratory
+        expect:
+          - "Source: QL at least 80% of the QL of the target"
+      - command: recipe 60 150
+        name: An Emergency Treatment Laboratory can be made in any QL
+        expect: Treatment Laboratory Bot-Injector</item> @ QL 150 - sold in RK Store - Tradeskill
+      - command: recipe 66 150
+        name: The Mausser Chemical Streamer can be built in any QL
+        expect:
+          - Mausser Particle Streamer</item> @ QL 150 - sold in RK Store - Weapons, or made with
+          - Hacker Tool</item> @ QL 120\+ \(not used up\) - sold in RK Store - Tech
+          - Sheet of Curved Carbonum Plating</item> @ QL 143\+ - sold in RK Store - Tradeskill/Smithing
+        unexpected: missing dependencies
+      - command: recipe 67
+        name: The Mechanical Analyzer needs Electrical and Mechanical Engineering, its brain drops from tech-scavengers
+        expect:
+          - Technoscavenger Brain</item>[^\n]* - drops from <waypoint x="1600" y="1000" pf="550">tech-scavengers</waypoint> in Athen Shire
+          - Bio Analyzing Computer</item> @ any QL - sold in RK Store - Tradeskill
+          - Electrical Engineering</dt><dd note="\(3.5 × the QL of the target\)">4</dd>
+          - Technoscavenger Brain</item> @ any QL<strong> = </strong>
+        unexpected:
+          - Weapon Smithing
+          - missing dependencies
+          - QL \?\?\?
+      - command: recipe 1263
+        name: Any QL of the Yalmaha XL makes an Obsidian Yalmaha
+        expect: Yalmaha XL - 29478</item> @ any QL</li>
+        unexpected: QL \?\?\?
+      - command: recipe 1133
+        name: Ofab armor is bought, its bio-material drops in Lost Eden
+        expect:
+          - Ofab Doctor Body</item>[^\n]* - sold in the Ofab shop terminals in Unicorn Defence Hub
+          - drops from the bosses of the Lost Eden alien missions in Unicorn Outpost
+          - or the bosses of the Dreadloch camps
+      - command: recipe 1543
+        name: The patterns of a pocket boss drop where !pocketboss says
+        expect: Abhan Pattern 'Adobe Suzerain'</item>[^\n]* - drops from Eremites in Scheol Upper, Highlands NW Incarnator N \(level 125\)
+      - command: recipe 1704 300
+        name: The Nunchacko takes the type 48
+        expect:
+          - '<item id="288664" ql="300">Kyr''Ozch Nunchacko</item>'
+          - '<item id="288671" ql="300">Kyr''Ozch Nunchacko - Type 48</item>'
+          - Kyr'Ozch Bio-Material - Type 48.{0,80} @ QL 270\+
+      - command: recipe <a href='itemref://36779/36778/10'>2 - 3 NCU Memory</a>
+        name: Every member of a family finds the recipe, with the QLs the recipe needs
+        expect: Accelerated NCU Memory.{0,40}\(needs QL 120\+\)
+      - command: recipe <a href='itemref://36781/95520/150'>32 - 63 NCU Memory</a>
+        name: An item within the QLs of the recipe gets no note
+        expect: Accelerated NCU Memory
+        unexpected: Accelerated NCU Memory.{0,40}needs QL
+      - command: recipe 2 - 3 ncu accelerated
+        name: A word search finds recipes by the names of the families of their items
+        expect: Accelerated NCU Memory
       - command: recipe <a href='itemref://150930/150930/10'>Personal Furnace</a>
         name: We can also search by dropping items
         expect:
           - Recipes containing
-          - Jewels
+          - Sureshot Glasses
+      - command: recipe 779
+        name: JSON recipes show what one needs and their steps
+        expect:
+          - Recipe for Perfected Diamondine Kick Pistol
+          - Ingredients
+          - Screwdriver
+          - not used up
+          - Step 2
+      - command: recipe <a href='itemref://253214/253214/1'>Izgimmer Speed-modified Cyberdeck</a>
+        name: Dropped items find JSON recipes through the item index
+        expect: Recipe for Unchipping Cyberdecks
+      - command: recipe psychrometer
+        name: A word search finds JSON recipes by the names of their items
+        expect: Recipe for Sauna
+      - command: recipe 36
+        name: A meta recipe lists the recipes it groups
+        expect:
+          - Crepuscule Armor
+          - Choose a recipe
+          - Infantry Crepuscule Armor
+      - command: recipe <a href='itemref://265078/265079/150'>Ofab Shark Mk 3</a>
+        name: Dropped items find meta recipes through their items
+        expect: Improving Ofab Weapons
+      - command: recipe <a href='itemref://277203/277204/150'>Abilities NCU - Type 21 (2/6)</a>
+        name: A partly filled NCU finds the meta recipe of its sort
+        expect:
+          - Abilities NCU
+          - Abilities NCU - Type 3F \(6/6\)
+          - Type 21 has the cells 01 and 20
+      - command: recipe stellar shade nanodeck
+        name: Every profession has its own Stellar Nanodeck recipe
+        expect:
+          - Recipe for Stellar Shade Nanodeck
+          - Star of Enticement
+          - Guarding the Source quest, or drops from The Beast in Pandemonium
+          - Sealed Profession Nanodeck
+          - Dust Brigade quest
+          - Use \(right-click\)
+      - command: recipe 1246
+        name: A step can give several items
+        expect:
+          - Recipe for Cloak of the Reanimated Jester
+          - Use \(right-click\)
+          - Explosion of Light
+          - Soul of the Reanimator
+          - Grey Cloak
+      - command: recipe omni-tek sky bar
+        name: Faction buildings lead to the building guide
+        expect:
+          - Player City Building Guide
+      - command: recipe 783
+        name: The Sauna is made from dungeon parts and a right-click
+        expect:
+          - Recipe for Sauna
+          - found in Ground Chief Vortexx
+          - "Hacker Tool</item>[^\\n]* \\(not used up\\) - sold in RK Store - Tech"
+          - Use \(right-click\)
+          - Unaligned Building Structure
+      - command: recipe 1386
+        name: Advanced buildings need the Superior Building Structure
+        expect:
+          - Recipe for Neutral Guard House
+          - Superior Building Structure
+          - Uncle Bazzit's Shop</waypoint> in Newland Desert
+          - recipe 1388
+      - command: recipe sacrosanct xum mallet
+        name: Every Inamorata and Sacrosanct weapon leads to the glyph recipe
+        expect: Inamorata and Sacrosanct Weapons
+      - command: recipe 1406
+        name: Jobe armor has one recipe per profession and tier
+        expect:
+          - Recipe for First Tier Soldier Jobe Armor
+          - Porous Novictum Stone
+          - Glyph of the Three
+          - drops from Hiathlins in the Halls of Scheol
+      - command: recipe 705
+        name: A meta recipe with items points to the command, its items are only for finding it
+        expect:
+          - Alien Armor
+          - aiarmor strong 150
+        unexpected: Strong Lead Viralbots
+      - command: recipe 1331
+        name: An ingredient that another recipe makes points to that recipe
+        expect: made with \[<cmd label="recipe 1041">recipe 1041</cmd>\]
+      - command: recipe 1062 120
+        name: For a QL of the result, the QLs and skills are computed
+        expect:
+          - Recipe for Omni Carbonum Breastplate \(QL 120\)
+          - Chemistry.*480
+        unexpected: Cannot compute
+      - command: recipe 298 20
+        name: A construction kit goes through every step of its kit
+        expect:
+          - Recipe for Ill-Treated Grenade-Thrower \(QL 20\)
+          - Grenades Construction Kit.* @ QL 20
+          - Grenade Construction Kit \(Step 8\)
+          - Poison Chemical Combination Chamber.* @ QL 18\+
+          - Chemistry.*80
+        unexpected:
+          - Cannot compute
+          - Item not in game
+      - command: recipe 1450 250
+        name: A random implant at the end of a recipe takes the QL one asks for
+        expect:
+          - Recipe for Half Digested Human Head \(QL 250\)
+          - Bio-Comminutor.* @ QL 163\+
+          - Biological Metamorphosis.*1750
+          - Sanctified and Cleaned Human Head
+          - a random Brain, Eye or Ear implant @ QL 250
+        unexpected:
+          - Cannot compute
+          - Item not in game
+      - command: recipe 1450 301
+        name: A random implant only exists in the QLs of the item it comes from
+        expect: Sanctified and Cleaned Human Head</item> only exists in QL 1-300\.
+      - command: recipe 1452 400
+        name: A too high QL of a body part needs a Bio-Comminutor that does not exist
+        expect: Bio-Comminutor</item> is needed in QL 260, but only exists in QL 1-200
+      - command: recipe <a href='itemref://223569/223569/250'>Half Digested Human Head</a>
+        name: A body part finds its recipe
+        expect: Half Digested Human Head
+      - command: recipe 1479
+        name: An item spanning its family links each part
+        expect:
+          - '>Outrider/Lookout Microblaster</item> @ QL 100\+'
+          - <item id="214189/214190" ql="299">
+          - <item id="214191" ql="300">
+      - command: recipe 1479 300
+        name: One QL of a family links the part with that QL
+        expect: <item id="214191" ql="300">Lookout Microblaster
+      - command: recipe <a href='itemref://214191/214191/300'>Lookout Microblaster</a>
+        name: The QL 300 part of a family finds the recipe
+        expect: Outrider Microblaster
+      - command: recipe <a href='itemref://242673/242673/80'>Abhan Pattern 'Silver Fang'</a>
+        name: A pocket boss pattern finds its recipe
+        expect:
+          - Pocket Boss.*Silver Fang
+          - Novictalized Notum Crystal with 'Silver Fang'
+          - <item id="214940/229944" ql="89">
+          - <item id="214941/229945" ql="90">
+      - command: recipe 1484
+        name: Inside a step a family item links its lowest QL, the final result all its parts
+        expect:
+          - Sancrosanct Rifle</item> @ QL 100\+<strong> = </strong>
+          - '>Rebellion/Revolution Rifle</item> @ QL 100\+ \['
+          - 1× <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+
+          - <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+<strong> \+ </strong>
+          - 1× <item [^>]*>Turn Spirit of Retrogression</item> @ QL 100\+
+        unexpected: QL 100-300
+      - command: recipe 1484 255
+        name: Ingredients and steps show the same QL limits for one QL of the result
+        expect:
+          - 1× <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+
+          - <item id="218367/218368" ql="100">Grey Glyph of Shere</item> @ QL 100\+<strong> \+ </strong>
+          - Turn Spirit of Retrogression</item> @ QL 204\+
+        unexpected: QL 100-300
+      - command: recipe 1546
+        name: A use with a lowest QL links that QL instead of the range of its family
+        expect:
+          - <item id="214941/229945" ql="125">Provoked Bond of Novictum</item> @ QL 125\+<strong> = </strong>
+          - <item id="229603/229604" ql="125">Crystal Filled by the Source</item> @ QL 125\+<strong> \+ </strong>
+          - 'Novictum</item> @ QL 125\+ \['
+        unexpected: QL 125-300
+      - command: recipe 1672
+        name: A combine on an object, with an item source that links nanos
+        expect:
+          - Control Tower
+          - <item id="229943" ql="200">Enel-Xum
+      - command: filigree
+        name: The gems of the Filigree Rings
+        expect:
+          - Shadowlands
+          - Rubi-Ka
+          - <cmd label="Black opal">filigree Black opal</cmd> \(AAD\)
+          - <cmd label="Almandine">filigree Almandine</cmd> \(STR/AGI\)
+          - <cmd label="Star Ruby">filigree Star Ruby</cmd> \(MC/TS/Nano\)
+        unexpected: <cmd label="Ruby">filigree Ruby</cmd> \(
+      - command: filigree black opal 250
+        name: A Filigree Ring for a QL
+        expect:
+          - Recipe for Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
+          - Perfectly Cut Black opal</item> @ QL 200\+ for Silver and Gold
+          - Perfectly Cut Black opal</item> @ QL 213\+ for Platinum
+          - '<dt>Mechanical Engineering</dt><dd note="\(5 × the QL of the target\)">1000</dd>'
+          - Wire Drawing Machine</item> @ QL 75\+
+          - Platinum Filigree Ring set with a Perfectly Cut Black opal</item> @ QL 250
+          - <dt>Mechanical Engineering</dt><dd>1163</dd>
+        unexpected:
+          - <skill
+          - to get the requirements for one QL
+      - command: filigree almandine
+        name: A Filigree Ring without a QL shows the ranges and the factors
+        expect:
+          - Recipe for Filigree Ring set with a Perfectly Cut Almandine<
+          - Use <syntax>filigree Almandine &lt;ql&gt;</syntax> to get the requirements for one QL of the ring \(\[<cmd label="show">filigree Almandine 250</cmd>\] for QL 250\)\.
+          - '<dd note="\(5 × the QL of the target\)">5-2000</dd>'
+          - '<dd note="\(4.65 × the QL of the source\)">5-1163</dd>'
+          - '<i>Source: QL at least 30% of the QL of the target</i>'
+          - '<i>Target: QL at least 80% of the QL of the source</i>'
+      - command: filigree opal
+        name: Several gems match
+        expect:
+          - choose the gem
+          - <cmd label="White opal">filigree White opal</cmd>
+      - command: filigree <a href='itemref://244336/244342/250'>Gold Filigree Ring set with a Perfectly Cut Black opal</a>
+        name: A dragged ring shows its gem and QL
+        expect: Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
+      - command: filigree ruby 300
+        name: Rings exist only up to QL 250
+        expect: not in QL .*300
+      - command: filigree nothing
+        name: No gem matches
+        expect: There is no Filigree Ring with a gem matching
+      - command: recipe 126
+        name: Without a given QL, limits and skills are computed from the QL range of the side
+        expect:
+          - Nano Pylon</item> @ QL 37\+<strong> \+ </strong>
+          - '<li>2× <item [^>]*>Nano Pylon</item> @ QL 37\+'
+          - '<i>Source: QL at least 90% of the QL of the target</i>'
+          - 'Skill: Mechanical Engineering <strong>103-150</strong> <i>\(2.5 × the QL of the target\)</i>'
+      - command: discrecipe maker touch
+        name: The nano of a disc is built like recipe 45, with the library of its school
+        expect:
+          - Recipe for Nano Crystal \(A Maker's Touch\)
+          - Symbol Library - Medical
+          - Crystal Reflection Pattern - Medical
+          - Compiled Algorithm \(A Maker's Touch\)
+        unexpected:
+          - 'Use <syntax>discrecipe'
+          - Recipe Id
+      - command: discrecipe <a href='itemref://160855/160855/169'>Instruction Disc (Gnat's Wing)</a>
+        name: A dragged disc shows the recipe of the nano it turns into
+        expect:
+          - Recipe for Nano Crystal \(Steady Nerves\)
+          - Symbol Library - PSI
+          - Prepared Program Crystal - PSI
+          - Carbonrich Ore</item> @ QL 169\+
+          - '<i>Source: QL at least 25% of the QL of the target</i>'
+          - 'Skill: Mechanical Engineering <strong>507</strong> <i>\(3 × the QL of the target\)</i>'
+          - '<dd note="\(4.25 × the QL of the target\)">719</dd>'
+        unexpected: Prepared Program Crystal - Medical
+      - command: recipe <a href='itemref://160855/160855/169'>Instruction Disc (Gnat's Wing)</a>
+        name: A dragged Instruction Disc gives the answer of !disc
+        expect:
+          - will turn into
+          - '>recipe</popup>'
+      - command: recipe Instruction Disc (Gnat's Wing)
+        name: The full name of an Instruction Disc gives the answer of !disc
+        expect: Steady Nerves\)</item> \(
+      - command: recipe instruction disc
+        name: Only words of a disc name still search the recipes
+        unexpected: will turn into
+      - command: discrecipe Nano Repulsor
+        name: A disc without a Compiled Algorithm is built in the alternative process of recipe 1702
+        expect:
+          - Recipe for Nano Crystal \(Nano Repulsor\)
+          - '<item [^>]*>Prepared Program Crystal</item>'
+          - <dt>Computer Literacy</dt><dd>396</dd>
+        unexpected:
+          - Symbol Library
+          - Crystal Reflection Pattern
+          - There is no known way to build
+      - command: discrecipe Spirit Siphon
+        name: In the alternative process the nano keeps its own QL
+        expect:
+          - Recipe for Nano Crystal \(Spirit Siphon\)
+          - Instruction Disc \(Spirit Siphon\)</item>
+      - command: recipe 1702
+        name: The alternative process is a recipe of its own
+        expect:
+          - Building Nanoprograms, alternative process
+          - Use <syntax>discrecipe &lt;disc&gt;</syntax>
+      - command: discrecipe freedom
+        name: Several discs matching present a choice of discrecipe commands
+        expect: '>discrecipe Instruction Disc'
+      - command: discrecipe errornotfound
+        name: No disc matches
+        expect: was mistyped
+      - command: recipe 999
+        name: The meta recipe of the Filigree Rings points to the command
+        expect:
+          - filigree
+          - Silver Filigree Ring
+          - Platinum Filigree Ring
+      - command: settings save always_check_recipes 1
+        name: Turn on the recipe check
+        expect: has been saved
+      - command: recipe 1005
+        name: The check flags unknown QLs and skill values
+        expect:
+          - Recipe for Metallic Mantis Helmet
+          - '@ QL <red>\?\?\?'
+          - \?\?\?
+      - command: recipe 1450
+        name: A complete recipe has nothing to flag
+        unexpected: \?\?\?
+      - command: recipe 49
+        name: The parts of a meta recipe say if they are incomplete
+        expect:
+          - Half Digested Human Torso
+        unexpected: incomplete
+      - command: recipe metallic mantis
+        name: Search results say if a recipe is incomplete
+        expect: Metallic Mantis Helmet.*incomplete
+      - command: settings save always_check_recipes 0
+        name: Turn off the recipe check
+        expect: has been saved
+      - command: recipe 1005
+        name: Without the check nothing is flagged
+        expect: Recipe for Metallic Mantis Helmet
+        unexpected: \?\?\?
+      - command: recipe <a href='itemref://101117/101118/100'>Basic Head Implant</a>
+        name: A basic implant finds the recipe that points to the implant commands
+        expect:
+          - Making Implants
+          - implantdesigner
+          - npreq shiny 190
+      - command: recipe <a href='itemref://168510/168510/110'>Monarch Gem of Burning Plasma</a>
+        name: An Arul Saba gem finds the recipe that points to the arulsaba command
+        expect:
+          - Bracelet of Arul Saba
+          - arulsaba desert 5 left
+      - command: recipe 714
+        name: A meta recipe can group meta recipes
+        expect:
+          - Sector 10 Tradeskills
+          - Alien Augmentation Device
+          - Alien Tank Armor
+          - Alien Utilities
+      - command: recipe 61
+        name: The weapon construction kits are grouped under Standard Weapons
+        expect:
+          - Standard Weapons
+          - Worn Triplejolt
+          - Ill-Treated Grenade-Thrower
+      - command: recipe 946 200
+        name: The QLs go back through every step
+        expect:
+          - Mass Relocating Robot \(Shape Hard Armor\).* @ QL 40\+
+          - Sheet of Curved Carbonum Plating.* @ QL 200
+          - Mechanical Engineering.*900
+        unexpected: Cannot compute
+      - command: recipe 45
+        name: A result that exists in one QL only is computed for that QL, without it in the title
+        expect:
+          - Recipe for Building Nanoprograms. Nano Crystal \(A Maker's Touch\)["<]
+          - '@ QL 45\+'
+          - '@ QL 90\+'
+          - <dt>Nano Programming</dt><dd>716</dd>
+          - Use <syntax>discrecipe &lt;disc&gt;</syntax> to see how to build the nano of an Instruction Disc\.
+          - <dt>Recipe Id</dt>
+        unexpected:
+          - '<dd>[0-9.]+ × the QL of'
+          - '<strong>[0-9.]+ × the QL of'
+          - \(QL 179\)
+      - command: recipe 1005 120
+        name: A step whose QLs cannot be computed says so
+        expect: <warning>Cannot compute the required QLs of this step due to missing dependencies.</warning>
+      - command: recipe 1062 250
+        name: A QL the result does not exist in is refused
+        expect: Omni Carbonum Breastplate</item> only exists in QL 1-200\.
+      - command: recipe 798
+        name: A part names the meta recipe it belongs to
+        expect:
+          - Recipe for Infantry Crepuscule Leather Jacket
+          - Part of
+          - Infantry Crepuscule Armor
 
+
+  - name: Recipe display
+    tests:
+      - command: recipe 779
+        name: Every recipe window points to !recipecfg
+        expect: <footer>Use <cmd>recipecfg</cmd> to tailor the display of recipes to your needs\.</footer>
+      - command: recipecfg
+        name: Without arguments, show the preferences with the bot's defaults
+        expect:
+          - title="Recipe display"
+          - <section title="recipe-layout">
+          - <choice command="recipecfg recipe-layout" inline[^>]*>\s*<option value="horizontal" selected[^>]*>horizontal</option>\s*<option value="vertical">vertical</option>
+          - <choice command="recipecfg recipe-consumed-style" inline[^>]*>\s*<option value="none" selected
+          - <choice command="recipecfg recipe-not-consumed-style" inline[^>]*>\s*<option value="none">none</option>\s*<option value="suffix-text" selected
+        unexpected: \((your choice|bot default)\)
+          - \[<cmd label="Reset to bot default">recipecfg reset</cmd>\]
+      - command: recipecfg recipe-colour red
+        name: An unknown preference is refused
+        expect: There is no recipe display preference <kbd>recipe-colour</kbd>\.
+      - command: recipecfg recipe-layout diagonal
+        name: An invalid value is refused with the valid ones
+        expect: Valid values for <strong>recipe-layout</strong> are <strong>horizontal</strong> and <strong>vertical</strong>\.
+      - command: recipecfg recipe-layout vertical
+        name: A valid value is stored
+        expect: Your recipe display now uses <strong>vertical</strong> for <strong>recipe-layout</strong>\.
+      - command: recipecfg
+        name: The stored value is the selected option
+        expect: <option value="horizontal">horizontal</option>\s*<option value="vertical" selected[^>]*>vertical</option>
+      - command: recipe 779
+        name: The recipe follows the preference of the player
+        expect: \n\s*<strong>=</strong>\n
+        unexpected: <strong> = </strong>
+      - command: recipe sword dimach
+        name: Without the preference, the hits of a search link no result
+        unexpected: \[<item[^>]*>result</item>\]
+      - command: recipecfg recipe-search-results show
+        name: The hits of a search can link their results
+        expect: Your recipe display now uses <strong>show</strong> for <strong>recipe-search-results</strong>\.
+      - command: recipe sword dimach
+        name: Every hit links its result at the highest QL of the recipe
+        expect:
+          - '>recipe 854</cmd> \[<item id="254765" ql="300">result</item>\]</li>'
+          - '>recipe 874</cmd> \[<item id="254772" ql="300">result</item>\]</li>'
+      - command: recipe nunchacko
+        name: A single hit links its result after the link of its window
+        expect: </popup> \[<item id="288671" ql="300">result</item>\]
+      - command: recipecfg reset
+        name: Reset deletes the player's preferences
+        expect: Your recipe display uses the bot's defaults again\.
+      - command: recipe 779
+        name: After the reset, the recipe has the bot's defaults again
+        expect: <strong> = </strong>
   - name: Arulsaba command
     tests:
       - command: arulsaba
         name: Without any arguments, show an overview of the types
-        expect: Choose the type
+        expect:
+          - <window [^>]*title="Arul Saba - Choose type"
+          - <section title="Choose the type of bracer">
+          - '<li>\[<cmd label="Choose QL">arulsaba Glory</cmd>\] Decayed/Corroded Glory: <strong>Chemical Damage</strong></li>'
       - command: arulsaba glory
         name: Show the different QLs for the "Arul Saba Glory bracelet"
-        expect: Types of a Arul Saba Glory bracelet
+        expect:
+          - title="Types of a Arul Saba Glory bracelet"
+          - 'Min level: <strong>60</strong>'
+          - 'Recipe: \[<cmd label="Left">arulsaba Glory 0 left</cmd>\] \[<cmd label="Right">arulsaba Glory 0 right</cmd>\]'
+      - command: arulsaba nonsense
+        name: An unknown kind of bracelet
+        expect: No Bracelet of Arul Saba \(<kbd>nonsense</kbd>\) found\.
       - command: arulsaba glory 0
         name: Not specifying if making left or right will give help
         expect: Help \(arulsaba\)
       - command: arulsaba glory 0 left
-        name: Getting the recipe for a "Decayed Glory" Arul Saba bracelet for left
+        name: The lesser bracelet is a recipe with one gem of the lesser prefix
         expect:
-          - Decayed Glory
-          - 1/1
-          - Arbiter Gem of Decayed Glory
-          - Balance Adjuster - Left
+          - title="Recipe for Bracelet of Arul Saba \(Decayed Glory - 1/1 - Left\)"
+          - '1× <item [^>]*>Arbiter Gem of Decayed Glory</item> - found in the static dungeons of Nascence'
+          - '1× <item [^>]*>Balance Adjuster - Left</item> - sold by Arul Saba'
+          - '1× <item [^>]*>Bracelet Circuitry</item> @ QL 56\+ - made with \[<cmd label="recipe 1703">recipe 1703</cmd>\]'
+          - '1× <item [^>]*>Liquid Silver</item> @ QL 56\+ - made with \[<cmd label="recipe 1337">recipe 1337</cmd>\]'
+          - '<item id="150860" ql="80">Balanced Bracelet Blueprints</item>'
+          - '<item id="150846" ql="80">Unfinished Bracelet of Arul Saba</item>'
+          - '<item id="150855" ql="80">Bracelet of Arul Saba</item>'
+          - <footer>Use <cmd>recipecfg</cmd>
+        unexpected:
+          - Recipe Id
           - Balancing the blueprint
-      - command: arulsaba glory 1 left
-        name: Getting the recipe for a "Corroded Glory" Arul Saba bracelet for left
-        expect:
-          - Corroded Glory
-          - 1/1
-          - Arbiter Gem of Corroded Glory
-          - Balance Adjuster - Left
-          - Balancing the blueprint
+          - Item not in game
+          - Small Silver Ingot
+          - Nano Circuitry Wire
       - command: arulsaba glory 5 right
-        name: Getting the recipe for a "Corroded Glory" 6/6 Arul Saba bracelet for right
+        name: The bracelet with five gems needs five circuitries and every gem
         expect:
-          - Corroded Glory
-          - 5/5
+          - title="Recipe for Bracelet of Arul Saba \(Corroded Glory - 5/5 - Right\)"
+          - '5× <item [^>]*>Bracelet Circuitry</item> @ QL 140\+ - made with \[<cmd label="recipe 1703">recipe 1703</cmd>\]'
+          - '1× <item [^>]*>Liquid Silver</item> @ QL 140\+ - made with \[<cmd label="recipe 1337">recipe 1337</cmd>\]'
           - Arbiter Gem of Corroded Glory
           - Monarch Gem of Corroded Glory
           - Emperor Gem of Corroded Glory
           - Stellar Jewel of Corroded Glory
           - Galactic Jewel of Corroded Glory
           - Balance Adjuster - Right
-          - Balancing the blueprint
+          - <dt>Electrical Engineering</dt><dd>2270</dd>
+          - '<item id="150857" ql="200">Balanced Bracelet Blueprints</item>'
+          - '<item id="150857" ql="200">Balanced Bracelet Blueprints</item><strong> = </strong><item id="150817" ql="200">Unfinished Bracelet of Arul Saba</item>'
+          - '<step-repeat times="4" item="Bracelet Circuitry">\s*<section title="Step 3">\s*<item id="150928/150927"[^>]*>Bracelet Circuitry</item> @ QL 140\+<strong> \+ </strong><item id="150817" ql="200">Unfinished Bracelet of Arul Saba</item><strong> = </strong><item id="150838" ql="200">Unfinished Bracelet of Arul Saba</item>'
+          - '<item id="150838" ql="200">Unfinished Bracelet of Arul Saba</item><strong> = </strong><item id="150850" ql="200">Bracelet of Arul Saba</item>'
+        unexpected:
+          - Item not in game
+          - id="150819"
+      - command: recipe 1703 140
+        name: The Bracelet Circuitry is a recipe of its own, part of the bracelet
+        expect:
+          - Recipe for Bracelet Circuitry
+          - Part of
+          - Bracelet of Arul Saba
+          - '1× <item [^>]*>Small Silver Ingot</item> @ QL 140 - '
+          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 70\+'
+          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 53\+'
+          - '1× <item [^>]*>Robot Junk</item> @ QL 105\+'
       - command: arulsaba glory 6 right
         name: There is no 6/6
-        expect: No Bracelet.*found
+        expect: No Bracelet of Arul Saba \(<kbd>Glory</kbd> - <strong>6/6</strong>\) found\.
+  - name: Recipe data
+    tests:
+      - command: recipeupdate
+        name: Check for new recipe data
+        expect: The recipe data is up to date \(version [^)]+\)|Imported recipe data
+        unexpected: Unable to update the recipe data
+      - command: recipeupdate force
+        name: Import the recipe data again
+        expect: 'Imported recipe data [^:]+: \d+ recipes \(\d+ meta\), \d+ items with sources'
+        unexpected: Unable to update the recipe data

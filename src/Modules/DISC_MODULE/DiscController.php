@@ -12,6 +12,7 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 };
 use Nadybot\Modules\NANO_MODULE\Nano;
+use Nadybot\Modules\RECIPE_MODULE\DiscRecipeController;
 
 /**
  * @author Nadyita (RK5) <nadyita@hodorraid.org>
@@ -29,6 +30,9 @@ use Nadybot\Modules\NANO_MODULE\Nano;
 class DiscController extends ModuleInstance {
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private DiscRecipeController $discRecipeController;
 
 	#[NCA\Setup]
 	public function setup(): void {
@@ -102,7 +106,9 @@ class DiscController extends ModuleInstance {
 			));
 			return;
 		}
-		$format = '{disc} will turn into {crystal} ({profs}, {nanoline}, <strong>{location}</strong>).';
+		$window = $this->discRecipeController->window($disc, $context->char->name);
+		$format = '{disc} will turn into {crystal} ({profs}, {nanoline}, <strong>{location}</strong>)'
+			. (isset($window) ? ' [{recipe}]' : '.');
 		$args = [
 			'disc' => $disc->itemLink(),
 			'crystal' => $disc->crystalLink(),
@@ -110,6 +116,9 @@ class DiscController extends ModuleInstance {
 			'nanoline' => $nanoDetails->nanoline_name,
 			'location' => $nanoDetails->location,
 		];
+		if (isset($window)) {
+			$args['recipe'] = $window->link('recipe');
+		}
 		if (strlen($disc->comment ?? '')) {
 			$format .= ' <red>{comment}!</red>';
 			$args['comment'] = $disc->comment;
@@ -128,9 +137,10 @@ class DiscController extends ModuleInstance {
 	/**
 	 * Generate a choice dialogue if multiple discs match the search criteria
 	 *
-	 * @param iterable<Disc> $discs The discs that matched the search
+	 * @param iterable<Disc> $discs   The discs that matched the search
+	 * @param string         $command The command each choice runs with the name of the disc
 	 */
-	public function getDiscChoiceDialogue(iterable $discs): Document {
+	public function getDiscChoiceDialogue(iterable $discs, string $command='disc'): Document {
 		$window = B::window('Multiple matches, please choose one');
 		$first = true;
 		$count = 0;
@@ -138,7 +148,7 @@ class DiscController extends ModuleInstance {
 			if (!$first) {
 				$window->add(B::pagebreak());
 			}
-			$window->add(B::p(B::cmd('disc ' . $disc->disc_name, $disc->disc_name)));
+			$window->add(B::p(B::cmd("{$command} {$disc->disc_name}", $disc->disc_name)));
 			$first = false;
 			$count++;
 		}

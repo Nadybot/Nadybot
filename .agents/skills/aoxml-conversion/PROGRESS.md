@@ -234,7 +234,70 @@ three are true.
 
 _Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
 
-_Nothing at the moment._
+- [ ] RECIPE_MODULE — rewrite instead of conversion: recipes move to a presentation-neutral
+      JSON format (`docs/RecipeFormat.md` of Nadybot/Recipes, `Format\RecipeParser`, steps with alternative
+      ways, derived ingredients, AoXML notes) that is rendered at display time. Round 1
+      (2026-12-08): spec, schemas, parser, item checker, derived ingredients, unit tests.
+      Round 2 (2026-12-08): storage (`format`/`search` columns, `recipe_items` index with
+      `RecipeItemRole`), search by item index and item names, the 4 old JSON recipes
+      converted (782 split into one recipe per product: 782, 785–792), old JSON parser
+      removed, interim `RecipeRenderer` window. Round 3 (2026-12-08): meta recipes
+      (`partOf`, `format` = `meta`, nested), repeated steps (`times`) with step runs in
+      `NeededItems`; pilot of 10 txt recipes converted (36, 713 and 782 are meta recipes,
+      parts 793–835), source/target order kept as in the txt. Round 4 (2026-12-08): all
+      txt combine recipes converted (790 JSON files, 97 of them meta recipes; new parts
+      from 836 on); still txt: the free-text recipes (44, 61, 589, 705, 710, 714, 732,
+      780, 781), recipes with a random or unclear result (17, 18, 25, 49, 111, 700) and
+      the ones whose item mapping the txt does not give (56–58, 87, 559, 569). Templates whose
+      variants are not in the txt became one example recipe (e.g. 45, 54, 55, 591, 693).
+      Round 5 (2026-12-08): `repeats` (which side `times` repeats); meta recipes can list
+      `items` (role `related`, for search and dragged items) and then need no parts: 591
+      (Ofab weapons) and 705 (alien armor) point to `ofabweapons`/`aiarmor` that way, 6 and
+      590 point to `bioinfo`/`ofabarmor`. Items can be objects (`object`) and NPCs (`npc`)
+      with a `location`. 692 (NCU memories) is complete: Abilities/Nano NCU as meta recipes
+      with all 63 types and one recipe for the full NCU, 16 weapon skill NCUs (1343–1363). 693 (Stellar Nanodecks) is a meta recipe with one
+      recipe per profession (1364–1377), stars from LOOT_MODULE's `raid_loot.csv`. The item sources are loaded from
+      `item_sources.json` (table `recipe_item_sources`) and shown after each ingredient. A way can `use` one item on its own (right-click):
+      1364–1377, 107 and 1293–1296 use it. A step can give several items (`results`),
+      e.g. the Explosion of Light in 1246–1251.
+      695 (Player City Buildings): meta with all 36 floorplans and buildings, one recipe per
+      neutral building (1274, 1275, 1378–1387), the second Strong Regenerating Bioplate way as 1388; the Sauna (783)
+      belongs to it now and 28 only points to 695.
+      17 and 18 are metas with one recipe per product (1389–1392); 108 is a meta with all
+      Inamorata/Sacrosanct weapons and Grey Glyphs, the example is 1393.
+      56–58 (Jobe Armor Tier 1–3) are metas with one recipe per profession (1394–1421) and,
+      for Tier 3, per side (1422–1449); the IPS hand-ins are item sources of the glyphs.
+      Rendering (2026-12-14): `RecipeRenderer` follows `docs/RecipeDisplay.md`.
+      Format update (2026-12-23): the recipes gained `result.ql.bump` in Nadybot/Recipes and
+      consumers are to ignore unknown fields — the bot's parser copy does (the data
+      repository's stays strict), unknown export sections are skipped instead of refused,
+      and the bump shows as F11.4–F11.7 after the result, capped by the pair of IDs of the
+      result and by `maxBump`; `QlResolver` and `QlRanges` do not resolve it.
+      Schema (2026-12-15): `recipes` keeps no recipe text, `format` and `search` gave way
+      to `meta` and `complete`; `recipe_items` has one row per item (aodb lowid) and role
+      with its QL range, families are resolved at search time; `recipe_terms` for objects
+      and NPCs; loading in one transaction, items looked up at once, rows written with
+      `chunkInsert()` (1502 recipes in about 1s). The txt recipes (111, 559, 589, 700, 780, 781)
+      are not loaded anymore until they are converted.
+      Tests use `format: aoxml` (2026-12-15).
+      Last txt recipes converted (2026-12-15): 111 (random Bio-Material), 589 (an NPC),
+      700 is the meta recipe of the Galactic Jewels (1461–1471, formerly under 1460, which
+      is gone), 559 the meta recipe of Antonio Stacklund's weapon upgrades (1686–1701,
+      after AO-Universe; the gadgets stay under 586); 780 and 781 (real-life cooking)
+      deleted. No txt recipes are left. Duplicates removed: 106 (= 769), 120 (= 615).
+      The construction-kit manuals (126–539) are converted. `!arulsaba` (2026-12-17) builds
+      the recipe of a bracelet (`ArulSabaRecipe`, RecipeDisplay.md section 8); its
+      intermediate items are in the item data and checked by the module tests.
+      Skills and QL rules filled from the AO-Universe guides (2026-12-15). `!filigree`
+      renders its rings with `RecipeRenderer::renderSteps()` (RecipeDisplay.md section 6).
+      `!discrecipe` (2026-12-16) builds recipe 45 with the items of a disc and its nano
+      school (`discs.csv`: `school`, `compiled_id`, `programmed_id`); `!disc` links it,
+      `!recipe <disc>` answers like `!disc`. QLs (2026-12-16): a lowest QL passes on through
+      `sameAs`, results get the QL range of their side without a given QL (`QlRanges`,
+      F11.3), values computed from a lowest QL show their rule (F1.3, F17.6, `<dd note>`).
+      The 41 discs without Compiled Algorithm are built in the alternative process
+      (2026-12-16, AO-Universe "Nanocrystal Creation"): template recipe 1702, with the
+      Prepared Program Crystal of no school (297358).
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -249,7 +312,7 @@ them for modules listed as done above, which are not repeated here._
 - [ ] SKILLS_MODULE (165), IMPLANT_MODULE (154), RELAY_MODULE (115), TRACKER_MODULE (84),
       WORLDBOSS_MODULE (83; its Gauntlet timers already store AoXML),
       DISCORD_GATEWAY_MODULE (73), DEV_MODULE (55), MASSMSG_MODULE (55), NANO_MODULE (53),
-      ONLINE_MODULE (47), RECIPE_MODULE (47), HIGHNET_MODULE (38),
+      ONLINE_MODULE (47), HIGHNET_MODULE (38),
       ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33),
       GUIDE_MODULE (27)
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and the
@@ -260,6 +323,14 @@ them for modules listed as done above, which are not repeated here._
 ## Deferred
 
 _Seed entries as: module — reason — what would unblock it._
+
+- Core: routing pipeline (`MessageHub`: character link and tag colour,
+  `Channels/DiscordRouting`, `EventModifier`/`Debug`) — still BBML on purpose, depends on
+  decisions about the sinks not made yet — the sink phases (3–5).
+- Core: old converters (`Text`, `Blob`, `Console`/`SocketCommandReply`, the regexes in
+  `DiscordController`) — not converted, they go away with the sinks — the sink phases (3–5).
+- Core: news tile `example:` texts — not command help, to be done separately — a round of
+  their own.
 
 ## Decisions
 

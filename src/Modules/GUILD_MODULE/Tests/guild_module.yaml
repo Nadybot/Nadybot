@@ -192,4 +192,4 @@ groups:
         expect: You haven't defined any access level
       - command: maprank rem 11
         name: Deleting a non-existing tank gives an error
-        expect: "doesn't have a rank #11"
+        expect: "doesn't have a rank <kbd>#11</kbd>"

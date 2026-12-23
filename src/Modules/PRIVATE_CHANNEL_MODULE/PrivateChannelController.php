@@ -1432,8 +1432,8 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$tokens['c-main'] = null;
 		$tokens['alt-of'] = null;
 		$tokens['alt-list'] = null;
-		$tokens['logon-msg'] = $this->guildController->userMessage($this->preferences->get($player, 'logon_msg'));
-		$tokens['logoff-msg'] = $this->guildController->userMessage($this->preferences->get($player, 'logoff_msg'));
+		$tokens['logon-msg'] = $this->guildController->userMessage($this->preferences->get($player, 'logon-msg'));
+		$tokens['logoff-msg'] = $this->guildController->userMessage($this->preferences->get($player, 'logoff-msg'));
 		$tokens = array_merge($tokens, $this->getRankTokens($player));
 
 		if ($altInfo->main !== $player) {

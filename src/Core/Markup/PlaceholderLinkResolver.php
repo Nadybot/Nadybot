@@ -13,10 +13,16 @@ use Nadybot\Core\Text;
  */
 final class PlaceholderLinkResolver implements LinkResolver {
 	/**
-	 * @param string $template The URL template, like
-	 *                         `https://auno.org/ao/db.php?id={id}{?ql:&ql={ql}}`
+	 * @param string  $template     The URL template, like
+	 *                              `https://auno.org/ao/db.php?id={id}{?ql:&ql={ql}}`
+	 * @param ?string $iconTemplate The URL template of item icons, like
+	 *                              `https://u2.auno.org/res/aoicons/{icon}.gif`;
+	 *                              null if the target shows no icons
 	 */
-	public function __construct(private string $template) {
+	public function __construct(
+		private string $template,
+		private ?string $iconTemplate=null,
+	) {
 	}
 
 	public function itemUrl(int $lowId, int $highId, int $ql): ?string {
@@ -26,6 +32,14 @@ final class PlaceholderLinkResolver implements LinkResolver {
 
 	public function nanoUrl(int $id): ?string {
 		$url = Text::renderPlaceholders($this->template, ['id' => $id]);
+		return $url === '' ? null : $url;
+	}
+
+	public function iconUrl(int $icon): ?string {
+		if ($this->iconTemplate === null) {
+			return null;
+		}
+		$url = Text::renderPlaceholders($this->iconTemplate, ['icon' => $icon]);
 		return $url === '' ? null : $url;
 	}
 }

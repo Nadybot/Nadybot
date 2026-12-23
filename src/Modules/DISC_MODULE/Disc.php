@@ -6,10 +6,17 @@ use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\Attributes\DB\{PK, Shared, Table};
 use Nadybot\Core\{DBTable, Types\AOItem, Types\ItemLinkTrait};
 
+/** An Instruction Disc and the Nano Crystal it turns into */
 #[Table(name: 'discs', shared: Shared::Yes)]
 class Disc extends DBTable implements AOItem {
 	use ItemLinkTrait;
 
+	/**
+	 * @param ?string $school        The school of the nano, which says the Symbol Library and the Crystal Reflection Pattern to build it with: Combat, Medical, Protection, PSI or Space
+	 * @param ?int    $compiled_id   The Compiled Algorithm the disc gives with the Symbol Library; null for a
+	 *                               disc built in the alternative process, with a Prepared Program Crystal of no school
+	 * @param ?int    $programmed_id The Programmed Photon Particle Emitter the Compiled Algorithm gives; null like $compiled_id
+	 */
 	public function __construct(
 		#[PK] public int $disc_id,
 		public int $crystal_id,
@@ -18,6 +25,9 @@ class Disc extends DBTable implements AOItem {
 		public string $disc_name,
 		public string $crystal_name,
 		public ?string $comment=null,
+		public ?string $school=null,
+		public ?int $compiled_id=null,
+		public ?int $programmed_id=null,
 	) {
 	}
 

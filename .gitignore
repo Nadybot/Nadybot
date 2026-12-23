@@ -33,3 +33,4 @@
 /tags.temp
 /.claude/*
 !/.claude/skills
+/aoitems.db

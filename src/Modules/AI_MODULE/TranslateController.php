@@ -6,7 +6,6 @@ namespace Nadybot\Modules\AI_MODULE;
  * @author Nadyita (RK5) <nadyita@hodorraid.org>
  */
 
-use function Amp\delay;
 use Amp\Http\Client\{BufferedContent, HttpClientBuilder, Request};
 use AO\Markup\{Build as B, Content};
 use Error;
@@ -14,6 +13,7 @@ use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
+	BotRunner,
 	CmdContext,
 	Hydrator,
 	ModuleInstance,
@@ -27,6 +27,7 @@ use Nadybot\Core\Events\{ConnectEvent, RecvMsgEvent};
 use Nadybot\Core\Exceptions\StopExecutionException;
 use Nadybot\Core\Types\SettingMode;
 use Psr\Log\LoggerInterface;
+use Revolt\EventLoop;
 
 #[
 	NCA\Instance,
@@ -139,14 +140,16 @@ class TranslateController extends ModuleInstance {
 		);
 	}
 
-	/** Request a Translation-Api-Token */
+	/**
+	 * Request a Translation-Api-Token, at a random time within 5 minutes so the bots do
+	 * not all ask at once; not in test runs, which cannot test translations anyway
+	 */
 	#[NCA\HandlesEvent]
 	public function onConnect(ConnectEvent $event): void {
-		if ($this->translateApiToken !== '') {
+		if ($this->translateApiToken !== '' || BotRunner::getArguments()->testRun) {
 			return;
 		}
-		delay(rand(0, 300));
-		$this->requestNewApiToken();
+		EventLoop::delay(rand(0, 300), $this->requestNewApiToken(...));
 	}
 
 	/** React to tells that give us the Translate Api-key */

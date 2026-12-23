@@ -1,0 +1,53 @@
+[
+	{
+		"item": { "lowId": 150922, "highId": 150922 },
+		"sources": [
+			{ "type": "shop", "name": "Basic Tradeskill Store", "minQl": 1, "maxQl": 200 }
+		]
+	},
+	{
+		"item": { "lowId": 136624, "highId": 136625 },
+		"sources": [
+			{ "type": "drop", "mob": "The Iron Golem", "location": "Nascence Wilds" },
+			{ "type": "drop", "mob": "The Pest" },
+			{ "type": "dungeon", "name": "Inner Sanctum" }
+		]
+	},
+	{
+		"item": { "lowId": 165168, "highId": 165168 },
+		"sources": [
+			{ "type": "drop", "mob": "A" },
+			{ "type": "drop", "mob": "B" },
+			{ "type": "shop", "name": "Omni Store" },
+			{ "type": "vendor", "npc": "Antonio Stacklund", "location": { "pfId": 6553, "x": 3442, "y": 834 } },
+			{ "type": "drop", "mob": "C" },
+			{ "type": "quest", "name": "Guarding the Source" },
+			{ "type": "other", "text": "Ask <strong>Ergo</strong>" },
+			{ "type": "quest", "name": "The Last Stand" },
+			{ "type": "other", "text": "Win it" }
+		]
+	},
+	{
+		"item": { "lowId": 153977, "highId": 153977 },
+		"sources": [
+			{ "type": "drop", "mob": "Augmented Cyborg Hellfury", "location": { "pfId": 1833, "x": 113, "y": 179 } }
+		]
+	},
+	{
+		"item": { "lowId": 202280, "highId": 202280 },
+		"sources": [
+			{ "type": "location", "name": "CAV", "location": { "pfId": 590, "x": 1220, "y": 1000 } },
+			{ "type": "location", "name": "DAV", "location": { "pfId": 595, "x": 1635, "y": 2940 }, "notes": "QL 70-250" },
+			{ "type": "location", "name": "Notum Tree", "location": "Avalon" },
+			{ "type": "dungeon", "name": "Condemned Subways" }
+		]
+	},
+	{
+		"item": { "lowId": 257959, "highId": 257959 },
+		"sources": [
+			{ "type": "shop", "name": "General Store", "location": { "pfId": 4005 } },
+			{ "type": "shop", "name": "Tradeskill Store", "location": { "pfId": 4005, "x": 1200, "y": 3000 }, "minQl": 100, "notes": "Only at night" },
+			{ "type": "dungeon", "name": "Inner Sanctum", "location": { "pfId": 4005, "x": 10, "y": 20 } }
+		]
+	}
+]

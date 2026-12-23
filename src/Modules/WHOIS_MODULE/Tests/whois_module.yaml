@@ -17,8 +17,8 @@ groups:
         requires: whois-superadmin
         name: We can get information about chars on RK5
         expect: "220"
-      - command: whois Deylaw 6
-        id: whois-deylaw
+      - command: whois Wobble 6
+        id: whois-wobble
         requires: whois-superadmin
         name: Also on RK19
         expect:

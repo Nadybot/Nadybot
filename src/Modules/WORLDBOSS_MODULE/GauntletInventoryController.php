@@ -24,6 +24,7 @@ use Nadylib\Type;
  */
 #[
 	NCA\Instance,
+	NCA\Preference(name: 'gauntlet', perCharacter: true),
 	NCA\DefineCommand(
 		command: 'gaulist',
 		accessLevel: AccessLevel::Member,

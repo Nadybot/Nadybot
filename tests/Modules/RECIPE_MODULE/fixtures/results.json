@@ -1,0 +1,31 @@
+{
+	"name": "Cloak of the Reanimated Jester (1/5)",
+	"items": {
+		"cloak": {"lowId": 258472, "highId": 258473, "minQl": 100, "maxQl": 150},
+		"ripper": {"lowId": 274650, "highId": 274650, "ql": 1},
+		"explosion": {"lowId": 274728, "highId": 274728, "ql": 1},
+		"soul": {"lowId": 274649, "highId": 274649, "ql": 1},
+		"grey": {"lowId": 274647, "highId": 274647, "ql": 100},
+		"jester": {"lowId": 274653, "highId": 274653, "ql": 1},
+		"reanimated": {"lowId": 274660, "highId": 274660, "ql": 1},
+		"result": {"lowId": 274718, "highId": 274718, "ql": 100}
+	},
+	"steps": [
+		{
+			"result": {"item": "explosion"},
+			"ways": [{"source": {"item": "cloak", "consumed": true}, "target": {"item": "ripper", "consumed": true}}]
+		},
+		{
+			"results": [{"item": "soul"}, {"item": "grey", "ql": {"sameAs": "use"}}],
+			"ways": [{"use": {"item": "explosion", "consumed": true}}]
+		},
+		{
+			"result": {"item": "reanimated"},
+			"ways": [{"source": {"item": "soul", "consumed": true}, "target": {"item": "jester", "consumed": true}}]
+		},
+		{
+			"result": {"item": "result"},
+			"ways": [{"source": {"item": "grey", "consumed": true}, "target": {"item": "reanimated", "consumed": true}}]
+		}
+	]
+}

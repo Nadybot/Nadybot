@@ -24,8 +24,6 @@ use Nadybot\Core\{
 	ParamClass\PUuid,
 	Types\AccessLevel,
 };
-use Nadybot\Core\Modules\ALTS\AltNewMainEvent;
-use Psr\Log\LoggerInterface;
 
 /**
  * @author Tyrence (RK2)
@@ -35,6 +33,7 @@ use Psr\Log\LoggerInterface;
 	NCA\Instance,
 	NCA\HasTests,
 	NCA\HasMigrations('Migrations/Notes'),
+	NCA\Preference(name: NotesController::REMINDER_FORMAT, perCharacter: false),
 	NCA\DefineCommand(
 		command: 'notes',
 		accessLevel: AccessLevel::Guild,
@@ -63,6 +62,9 @@ class NotesController extends ModuleInstance {
 	/** @var string */
 	public const string FORMAT_INDIVIDUAL2 = 'individual2';
 
+	/** The preference with the reminder format of a player */
+	public const string REMINDER_FORMAT = 'reminder-format';
+
 	/** @var string */
 	public const string DEFAULT_REMINDER_FORMAT = self::FORMAT_INDIVIDUAL;
 
@@ -80,9 +82,6 @@ class NotesController extends ModuleInstance {
 		'verbose' => 2,
 	])]
 	public int $reminderFormat = 2;
-
-	#[NCA\Logger]
-	private LoggerInterface $logger;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -291,28 +290,11 @@ class NotesController extends ModuleInstance {
 	}
 
 	public function getReminderFormat(string $sender): string {
-		$altInfo = $this->altsController->getAltInfo($sender);
-		$main = $altInfo->getValidatedMain($sender);
-		$reminderFormat = $this->preferences->get($main, 'reminder_format');
+		$reminderFormat = $this->preferences->get($sender, self::REMINDER_FORMAT);
 		if ($reminderFormat === null || $reminderFormat === '') {
 			$reminderFormat = static::DEFAULT_REMINDER_FORMAT;
 		}
 		return $reminderFormat;
-	}
-
-	/** Move reminder format to new main */
-	#[NCA\HandlesEvent]
-	public function moveReminderFormat(AltNewMainEvent $event): void {
-		$reminderFormat = $this->preferences->get($event->alt, 'reminder_format');
-		if ($reminderFormat === null || $reminderFormat === '') {
-			return;
-		}
-		$this->preferences->delete($event->alt, 'reminder_format');
-		$this->preferences->save($event->main, 'reminder_format', $reminderFormat);
-		$this->logger->notice('Moved reminder format from {alt} to {main}.', [
-			'alt' => $event->alt,
-			'main' => $event->main,
-		]);
 	}
 
 	/**
@@ -403,9 +385,7 @@ class NotesController extends ModuleInstance {
 			));
 			return;
 		}
-		$altInfo = $this->altsController->getAltInfo($context->char->name);
-		$main = $altInfo->getValidatedMain($context->char->name);
-		$this->preferences->save($main, 'reminder_format', $format);
+		$this->preferences->save($context->char->name, self::REMINDER_FORMAT, $format);
 		$context->reply(B::formatSuccess('Your reminder format has been set to <strong>{choice}</strong>.', choice: $format));
 	}
 

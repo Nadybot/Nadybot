@@ -25,6 +25,7 @@ use Nadybot\Core\{
 	Markup\AsNativeRenderer,
 	Markup\MessageStyles,
 	Markup\NativeRendererFormat,
+	Markup\PlaceholderLinkResolver,
 	Markup\SettingTheme,
 	Modules\COLORS\ColorsController,
 	Routing\RoutableMessage,
@@ -47,6 +48,20 @@ use Throwable;
  */
 #[NCA\Instance]
 final class Markup {
+	/** Where items link to in HTML, like the web UI */
+	public const string HTML_ITEM_WEBSITE = 'https://auno.org/ao/db.php?id={id}{?ql:&ql={ql}}';
+
+	/** Where the icons of items come from on targets that show images from URLs, like the web UI */
+	#[NCA\Setting\Template(
+		format: TemplateFormat::Text,
+		exampleValues: ['icon' => 41_157],
+		options: [
+			'auno' => 'https://u2.auno.org/res/aoicons/{icon}.gif',
+			'aogalaxy' => 'https://icons.aogalaxy.com/{icon}.png',
+		]
+	)]
+	public string $iconWebsite = 'https://u2.auno.org/res/aoicons/{icon}.gif';
+
 	/** The widgets modules can extend with #[AsWidget] */
 	public WidgetRegistry $widgetRegistry;
 
@@ -291,7 +306,8 @@ final class Markup {
 
 	/** One message as HTML */
 	public function html(string|Content $message): string {
-		return $this->htmlExporter()->export($this->styled($message), $this->context());
+		$links = new PlaceholderLinkResolver(self::HTML_ITEM_WEBSITE, $this->iconWebsite);
+		return $this->htmlExporter()->export($this->styled($message), $this->context($links));
 	}
 
 	/**

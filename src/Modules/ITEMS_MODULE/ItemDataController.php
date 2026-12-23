@@ -3,13 +3,11 @@
 namespace Nadybot\Modules\ITEMS_MODULE;
 
 use function Amp\async;
-use function Safe\{inflate_add, inflate_init, json_decode};
+use function Safe\json_decode;
 
-use Amp\{CancelledException, TimeoutCancellation};
-use Amp\Http\Client\{HttpClientBuilder, HttpException, Request, Response};
+use Amp\Http\Client\HttpClientBuilder;
 use AO\Markup\Build as B;
 use Closure;
-use Generator;
 use JsonException;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -17,10 +15,11 @@ use Nadybot\Core\{
 	CmdContext,
 	DB,
 	EventManager,
+	Exceptions\ExportDownloadException,
+	ExportDownloader,
 	Filesystem,
 	ModuleInstance,
 	Nadybot,
-	Safe,
 	SettingManager,
 	Types\AccessLevel,
 	Types\Dimension,
@@ -49,9 +48,6 @@ use Throwable;
 	),
 ]
 class ItemDataController extends ModuleInstance {
-	/** Number of bytes passed to the importer at once */
-	public const int CHUNK_SIZE = 65_536;
-
 	/** Maximum size of the downloaded export */
 	public const int MAX_SIZE = 256 * 1_024 * 1_024;
 
@@ -113,8 +109,7 @@ class ItemDataController extends ModuleInstance {
 
 	private bool $updateRunning = false;
 
-	/** @var array<string,?array<string,string>> Cached SHA256SUMS contents per URL directory, null if not served */
-	private array $checksums = [];
+	private ?ExportDownloader $downloader = null;
 
 	/** Import the item data right away if there is none yet */
 	#[NCA\Setup]
@@ -222,7 +217,7 @@ class ItemDataController extends ModuleInstance {
 
 	/** @param ?Closure(string):mixed $progress */
 	private function runUpdate(bool $force, ?Closure $progress): string {
-		$this->checksums = [];
+		$this->downloader = null;
 		$url = $this->resolveUrl($this->itemDataUrl);
 		if ($url === null) {
 			throw new ItemImportException('No URL for the item data configured.');
@@ -258,8 +253,8 @@ class ItemDataController extends ModuleInstance {
 			);
 		}
 		$start = microtime(true);
-		[$body, $encoding] = $this->download($url);
-		$this->verifyDecodedChecksum($url, $body, $encoding);
+		[$body, $encoding] = $this->downloaded(fn (): array => $this->downloader()->read($url, self::MAX_SIZE));
+		$this->downloaded(fn () => $this->downloader()->verifyDecodedChecksum($url, $body, $encoding));
 		$downloadTime = microtime(true) - $start;
 		$nanoBuffs = $this->readCSV(__DIR__ . '/nano_buffs.csv');
 		$nanoTypes = $this->readCSV(__DIR__ . '/nano_types.csv');
@@ -316,7 +311,7 @@ class ItemDataController extends ModuleInstance {
 	 * @param list<array<string,?string>> $nanoTypes
 	 */
 	private function import(string $body, ?string $encoding, array $notInGame, array $nanoBuffs, array $nanoTypes): ItemImportResult {
-		$chunks = $this->decode($body, $encoding);
+		$chunks = ExportDownloader::decode($body, $encoding);
 		$ownTransaction = !$this->db->inTransaction();
 		if ($ownTransaction) {
 			$this->db->awaitBeginTransaction();
@@ -364,61 +359,9 @@ class ItemDataController extends ModuleInstance {
 		}
 	}
 
-	/**
-	 * Decompress the body in chunks
-	 *
-	 * @return Generator<int,string>
-	 */
-	private function decode(string $body, ?string $encoding): Generator {
-		$context = match ($encoding) {
-			null, '', 'identity' => null,
-			'gzip', 'x-gzip' => inflate_init(\ZLIB_ENCODING_GZIP),
-			'deflate' => inflate_init(\ZLIB_ENCODING_DEFLATE),
-			default => throw new ItemImportException("Unsupported content encoding '{$encoding}'."),
-		};
-		$length = strlen($body);
-		for ($offset = 0; $offset < $length; $offset += self::CHUNK_SIZE) {
-			$chunk = substr($body, $offset, self::CHUNK_SIZE);
-			yield isset($context) ? inflate_add($context, $chunk, \ZLIB_SYNC_FLUSH) : $chunk;
-		}
-		if (isset($context)) {
-			yield inflate_add($context, '', \ZLIB_FINISH);
-		}
-	}
-
-	/**
-	 * Download the export without decompressing it
-	 *
-	 * @return array{string,?string} The body and its content encoding
-	 *
-	 * @throws ItemImportException on error
-	 */
-	private function download(string $url): array {
-		$request = new Request($url);
-		$request->setHeader('Accept-Encoding', extension_loaded('zlib') ? 'gzip, deflate' : 'identity');
-		$request->setBodySizeLimit(self::MAX_SIZE);
-		$request->setTransferTimeout(300);
-		$request->setInactivityTimeout(30);
-		$response = $this->request($request, $this->builder->skipAutomaticCompression());
-		try {
-			$body = $response->getBody()->buffer(new TimeoutCancellation(300));
-		} catch (Throwable $e) {
-			throw new ItemImportException("Unable to download {$url}: " . $e->getMessage(), 0, $e);
-		}
-		$encoding = $response->getHeader('content-encoding');
-		return [$body, isset($encoding) ? strtolower(trim($encoding)) : null];
-	}
-
 	/** @throws ItemImportException on error */
 	private function fetchVersion(string $url): string {
-		$versionUrl = "{$url}.version";
-		$raw = $this->fetchSmall($versionUrl);
-		$this->verifyChecksum($versionUrl, $raw);
-		$version = trim($raw);
-		if ($version === '') {
-			throw new ItemImportException("{$versionUrl} is empty.");
-		}
-		return $version;
+		return $this->downloaded(fn (): string => $this->downloader()->version($url));
 	}
 
 	/**
@@ -432,9 +375,9 @@ class ItemDataController extends ModuleInstance {
 		if ($url === null) {
 			return [];
 		}
+		$body = $this->downloaded(fn (): string => $this->downloader()->readSidecar($url));
+		$this->downloaded(fn () => $this->downloader()->verifyChecksum($url, $body));
 		try {
-			$body = $this->fetchSmall($url);
-			$this->verifyChecksum($url, $body);
 			$ids = json_decode($body, true, 2);
 		} catch (JsonException $e) {
 			throw new ItemImportException("{$url} is not valid JSON.", 0, $e);
@@ -452,128 +395,27 @@ class ItemDataController extends ModuleInstance {
 		return $result;
 	}
 
-	/** @throws ItemImportException on error */
-	private function fetchSmall(string $url): string {
-		$request = new Request($url);
-		$request->setTransferTimeout(30);
-		$request->setBodySizeLimit(16 * 1_024 * 1_024);
-		$response = $this->request($request, $this->builder);
-		try {
-			return $response->getBody()->buffer(new TimeoutCancellation(30));
-		} catch (Throwable $e) {
-			throw new ItemImportException("Unable to download {$url}: " . $e->getMessage(), 0, $e);
-		}
-	}
-
 	/**
-	 * Verify $body against the SHA256SUMS file next to $url
+	 * Run a download and turn what it fails with into the exception of the import
 	 *
-	 * The sums file is expected in the format of `sha256sum(1)`, with one
-	 * entry per file, matched by file name. If the host doesn't serve
-	 * `SHA256SUMS` or has no entry for this file, the data cannot be
-	 * verified and a warning is logged instead.
+	 * @template T
 	 *
-	 * @throws ItemImportException on a checksum mismatch
+	 * @param Closure():T $download
+	 *
+	 * @return T
+	 *
+	 * @throws ItemImportException on error
 	 */
-	private function verifyChecksum(string $url, string $body): void {
-		$this->compareChecksum($url, hash('sha256', $body));
-	}
-
-	/**
-	 * Verify the decompressed data of a streamed download against the
-	 * SHA256SUMS file next to $url
-	 *
-	 * The hashes in `SHA256SUMS` are checksums of the uncompressed files,
-	 * while the export is transferred in whatever encoding the server
-	 * picks, so the body has to be decoded for hashing. The importer
-	 * iterates the decompressed data again, so it is calculated twice.
-	 *
-	 * @throws ItemImportException on a checksum mismatch
-	 */
-	private function verifyDecodedChecksum(string $url, string $body, ?string $encoding): void {
-		$hashContext = hash_init('sha256');
-		foreach ($this->decode($body, $encoding) as $chunk) {
-			hash_update($hashContext, $chunk);
-		}
-		$this->compareChecksum($url, hash_final($hashContext));
-	}
-
-	/** @throws ItemImportException on a checksum mismatch */
-	private function compareChecksum(string $url, string $hash): void {
-		$sums = $this->fetchChecksums($url);
-		if (!isset($sums)) {
-			return;
-		}
-		$fileName = substr($url, (int)\strrpos($url, '/') + 1);
-		$expected = $sums[$fileName] ?? null;
-		if ($expected === null) {
-			$this->logger->warning(
-				'"{url}" has no entry for {file}, cannot verify the download.',
-				['url' => substr($url, 0, (int)\strrpos($url, '/') + 1) . 'SHA256SUMS', 'file' => $fileName]
-			);
-			return;
-		}
-		if (!hash_equals($expected, $hash)) {
-			throw new ItemImportException(
-				"Checksum mismatch for {$url}: expected {$expected}, got {$hash}. ".
-				'Please retry later and/or check the item data source.'
-			);
-		}
-	}
-
-	/**
-	 * Read the SHA256SUMS file from the directory of $url
-	 *
-	 * @return null|array<string,string> hash per file name, null if not served
-	 */
-	private function fetchChecksums(string $url): ?array {
-		$slashPos = \strrpos($url, '/');
-		if ($slashPos === false) {
-			$this->logger->warning(
-				'Unable to verify {url}: the URL has no directory, so it cannot fetch a SHA256SUMS file.',
-				['url' => $url]
-			);
-			return null;
-		}
-		$base = substr($url, 0, $slashPos + 1);
-		if (\array_key_exists($base, $this->checksums)) {
-			return $this->checksums[$base];
-		}
-		$sumsUrl = $base . 'SHA256SUMS';
+	private function downloaded(Closure $download): mixed {
 		try {
-			$sumsBody = $this->fetchSmall($sumsUrl);
-		} catch (ItemImportException) {
-			$this->logger->warning(
-				'The host of {url} does not serve "{sumsUrl}", downloads cannot be verified.',
-				['url' => $url, 'sumsUrl' => $sumsUrl]
-			);
-			return $this->checksums[$base] = null;
+			return $download();
+		} catch (ExportDownloadException $e) {
+			throw new ItemImportException($e->getMessage(), 0, $e);
 		}
-		$sums = [];
-		foreach (explode("\n", trim($sumsBody)) as $line) {
-			$matches = Safe::pregMatch('/^([0-9a-f]{64})\s+\*?(.+)$/i', $line);
-			if (!isset($matches[1], $matches[2])) {
-				continue;
-			}
-			$sums[trim($matches[2])] = strtolower($matches[1]);
-		}
-		return $this->checksums[$base] = $sums === [] ? null : $sums;
 	}
 
-	/** @throws ItemImportException on error */
-	private function request(Request $request, HttpClientBuilder $builder): Response {
-		$url = (string)$request->getUri();
-		try {
-			$response = $builder->build()->request($request, new TimeoutCancellation(30));
-		} catch (CancelledException $e) {
-			throw new ItemImportException("Timeout downloading {$url}.", 0, $e);
-		} catch (HttpException $e) {
-			throw new ItemImportException("Unable to download {$url}: " . $e->getMessage(), 0, $e);
-		}
-		if ($response->getStatus() !== 200) {
-			throw new ItemImportException("Unable to download {$url}: HTTP status " . $response->getStatus() . '.');
-		}
-		return $response;
+	private function downloader(): ExportDownloader {
+		return $this->downloader ??= new ExportDownloader($this->builder, $this->fs, $this->logger);
 	}
 
 	/** @param array<int,true> $notInGame */

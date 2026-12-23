@@ -401,6 +401,32 @@ class MarkupTest extends TestCase {
 		$this->assertSame('The title', $document->getWindow('win1')?->title);
 	}
 
+	// ─── html() ─────────────────────────────────────────────────
+
+	#[Test]
+	public function htmlShowsItemIconsFromTheIconWebsite(): void {
+		$this->assertSame(
+			'<div class="aom-message"><a class="aom-item" href="https://auno.org/ao/db.php?id=150922&amp;ql=10">'
+			. '<img class="aom-icon" src="https://u2.auno.org/res/aoicons/41157.gif" alt=""> Screwdriver</a></div>',
+			$this->markup->html(B::item(150_922, 150_922, 10, 'Screwdriver', icon: 41_157)),
+		);
+	}
+
+	#[Test]
+	public function htmlTakesTheIconWebsiteFromTheSetting(): void {
+		$this->markup->iconWebsite = 'https://icons.aogalaxy.com/{icon}.png';
+		$html = $this->markup->html(B::icon(41_157));
+		$this->assertStringContainsString('src="https://icons.aogalaxy.com/41157.png"', $html);
+	}
+
+	#[Test]
+	public function htmlShowsNoIconWithoutAnIconWebsite(): void {
+		$this->markup->iconWebsite = '';
+		$html = $this->markup->html(B::item(150_922, 150_922, 10, 'Screwdriver', icon: 41_157));
+		$this->assertStringNotContainsString('<img', $html);
+		$this->assertStringContainsString('Screwdriver</a>', $html);
+	}
+
 	protected function setUp(): void {
 		$this->markup = $this->createMarkup(self::SETTINGS);
 	}
