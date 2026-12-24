@@ -33,4 +33,11 @@ class SettingThemeTest extends TestCase {
 		$this->assertSame('#123456', $theme->colorOf(StyleName::Code));
 		$this->assertSame($theme->colorOf(StyleName::Strong), $theme->colorOf(StyleName::Code));
 	}
+
+	#[Test]
+	public function theExpansionStylesUseTheLibraryDefaults(): void {
+		$theme = new SettingTheme(new ColorsController());
+		$this->assertSame('#00DE42', $theme->colorOf(StyleName::AiColor));
+		$this->assertSame('#FF6666', $theme->colorOf(StyleName::SlColor));
+	}
 }

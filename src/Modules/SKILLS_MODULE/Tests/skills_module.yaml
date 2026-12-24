@@ -1,5 +1,6 @@
 ---
 name: Skills Module
+format: aoxml
 groups:
 
   - name: Specials-commands
@@ -29,13 +30,22 @@ groups:
         expect: Help \(brawl\)
       - command: brawl 100
         name: Get stats for brawl 100
-        expect: .*15.*11.*-.*51.*52.*10.*%.*3.*s
+        expect:
+          - '<dd unit="seconds \(constant\)">15</dd>'
+          - <dd note="\(52\)">11-51</dd>
+          - <dd note="\(will become 20% above 1000 brawl skill\)">10%</dd>
+          - <dd note="\(will become 4s above 2001 brawl skill\)">3s</dd>
       - command: brawl 1100
         name: Get stats for brawl 1100
-        expect: .*15.*108.*-.*536.*511.*20.*%.*3.*s
+        expect:
+          - <dd note="\(511\)">108-536</dd>
+          - <dd>20%</dd>
+          - <dd note="\(will become 4s above 2001 brawl skill\)">3s</dd>
       - command: brawl 2100
         name: Get stats for brawl 2100
-        expect: .*15.*177.*-.*880.*613.*20.*%.*4.*s
+        expect:
+          - <dd note="\(613\)">177-880</dd>
+          - <dd>4s</dd>
 
       - command: burst
         name: Without arguments, !burst shows a help page
@@ -43,9 +53,9 @@ groups:
       - command: burst 2.2 2.4 2000 550
         name: Get burst recharge for 2.2s attack, 2.4s recharge, a burst delay of 2000 and 550 burst skill
         expect:
-          - <highlight>48<end>s
-          - <highlight>1481<end>
-          - <highlight>10<end>s
+          - '<dd unit="s">48</dd>'
+          - <strong>1481</strong>
+          - <strong>10</strong>s
 
       - command: dimach
         name: Without arguments, !dimach shows a help page
@@ -53,25 +63,21 @@ groups:
       - command: dimach 100
         name: Get stats at dimach 100
         expect:
-          - <highlight>199<end>
-          - <highlight>298<end>
-          - <highlight>92<end>
+          - <dd note="\(1\)">199</dd>
+          - <duration seconds="1800"/>
+          - <dd note="\(1\)">92</dd>
       - command: dimach 1100
         name: Get stats at dimach 1100
         expect:
-          - <highlight>2035<end>
-          - 18 mins 50 secs
-          - <highlight>3744<end>
-          - <highlight>1015<end>
-          - <highlight>2050<end>
+          - <dd note="\(1\)">2035</dd>
+          - <duration seconds="1130"/>
+          - <dd note="\(1\)">2050</dd>
       - command: dimach 2100
         name: Get stats at dimach 2100
         expect:
-          - <highlight>2362<end>
-          - 9 mins 30 secs
-          - <highlight>10947<end>
-          - <highlight>1960<end>
-          - <highlight>2536<end>
+          - <dd note="\(1\)">2362</dd>
+          - <duration seconds="570"/>
+          - <dd note="\(1\)">2536</dd>
 
       - command: fullauto
         name: Without arguments, !fullauto shows a help page
@@ -79,15 +85,15 @@ groups:
       - command: fullauto 2.2 2.4 2000 550
         name: Show fullauto stats for 2.2s attack, 2.4s recharge, 2000 FA recharge and 550 FA skill
         expect:
-          - <highlight>96<end>s
-          - <highlight>10<end> bullets
-          - <highlight>2631<end>
+          - '<dd unit="s">96</dd>'
+          - <strong>10</strong> bullets
+          - <strong>2631</strong>
       - command: fullauto 2.2 2.4 2000 2000
         name: Show fullauto stats for 2.2s attack, 2.4s recharge, 2000 FA recharge and 2000 FA skill
         expect:
-          - <highlight>38<end>s
-          - <highlight>25<end> bullets
-          - <highlight>2631<end>
+          - '<dd unit="s">38</dd>'
+          - <strong>25</strong> bullets
+          - <strong>2631</strong>
 
       - command: fastattack
         name: Without arguments, !fastattack shows a help page
@@ -95,9 +101,9 @@ groups:
       - command: fastattack 1.2 900
         name: Get fastattack stats for 1.2s attack time and fast attack skill of 900
         expect:
-          - <highlight>10<end>s
-          - <highlight>1221<end>
-          - <highlight>6<end>s
+          - '<dd unit="s">10</dd>'
+          - <strong>1221</strong>
+          - <strong>6</strong>s
 
       - command: fling
         name: Without arguments, !fling shows a help page
@@ -105,9 +111,9 @@ groups:
       - command: fling 1.2 900
         name: Get the fling recharge for 1.2s attack speed at 900 fling shot skill
         expect:
-          - <highlight>10<end>s
-          - <highlight>1221<end>
-          - <highlight>6<end>s
+          - '<dd unit="s">10</dd>'
+          - <strong>1221</strong>
+          - <strong>6</strong>s
 
       - command: mafist
         name: Without arguments, !mafist shows a help page
@@ -115,26 +121,26 @@ groups:
       - command: mafist 100
         name: Get the damage for MA attacks at a skill of 100
         expect:
-          - <highlight>1.17<end>s
-          - <highlight>24<end>-<highlight>41<end> \(<highlight>26<end>\)
-          - <highlight>1.25<end>s
-          - <highlight>14<end>-<highlight>32<end> \(<highlight>26<end>\)
+          - <dd>1.17s/1.17s</dd>
+          - <dd note="\(26\)">24-41</dd>
+          - <dd>1.25s/1.25s</dd>
+          - <dd note="\(26\)">14-32</dd>
       - command: mafist 1100
         name: Get the damage for MA attacks at a skill of 1100
         expect:
-          - <highlight>1.3<end>s
-          - <highlight>139<end>-<highlight>447<end> \(<highlight>507<end>\)
-          - <highlight>1.47<end>s
-          - <highlight>63<end>-<highlight>301<end> \(<highlight>253<end>\)
-          - <highlight>73<end>-<highlight>324<end> \(<highlight>511<end>\)
+          - <dd>1.3s/1.3s</dd>
+          - <dd note="\(507\)">139-447</dd>
+          - <dd>1.47s/1.47s</dd>
+          - <dd note="\(253\)">63-301</dd>
+          - <dd note="\(511\)">73-324</dd>
       - command: mafist 2100
         name: Get the damage for MA attacks at a skill of 2100
         expect:
-          - <highlight>1.45<end>s
-          - <highlight>247<end>-<highlight>877<end> \(<highlight>585<end>\)
-          - <highlight>1.67<end>s
-          - <highlight>146<end>-<highlight>704<end> \(<highlight>278<end>\)
-          - <highlight>214<end>-<highlight>847<end> \(<highlight>607<end>\)
+          - <dd>1.45s/1.45s</dd>
+          - <dd note="\(585\)">247-877</dd>
+          - <dd>1.67s/1.67s</dd>
+          - <dd note="\(278\)">146-704</dd>
+          - <dd note="\(607\)">214-847</dd>
 
       - command: nanoinit
         name: Without arguments, !nanoinit shows a help page
@@ -143,9 +149,9 @@ groups:
         name: Get the real casting time for a 1.2s nano at 1200 nano init
         expect:
           - 0%
-          - <highlight>40<end> inits
-          - <highlight>240<end> inits
-          - <highlight>440<end> inits
+          - '<dd unit="inits">40</dd>'
+          - '<dd unit="inits">240</dd>'
+          - '<dd unit="inits">440</dd>'
 
       - command: weapon
         name: Without arguments, !weapon shows a help page
@@ -153,8 +159,8 @@ groups:
       - command: weapon <a href="itemref://280727/280727/300">Sloth of the Xan</a>
         name: Get information a dropped item
         expect:
-          - <highlight>1221<end> Fling Shot.*<highlight>6<end>s
-          - AGG <highlight>1170<end>
+          - <strong>1221</strong> Fling Shot.*<strong>6</strong>s
+          - 'right="AGG 1170  \(0%\)"'
           - ^(?<content>.+)$
       - command: weapon 280727 300
         name: This also works giving high id and QL
@@ -195,5 +201,5 @@ groups:
         expect:
           - Acrobat 1
           - Acrobat 4
-          - Dodge Ranged Attacks <highlight>\+80<end>
-          - 'Add Action:.*Dance of Fools'
+          - <dt>Dodge Ranged Attacks</dt><dd>\+80</dd>
+          - '<dt>Add Action</dt><dd><item id="\d+"[^>]*>Dance of Fools'

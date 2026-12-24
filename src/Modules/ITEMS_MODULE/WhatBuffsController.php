@@ -631,7 +631,11 @@ class WhatBuffsController extends ModuleInstance {
 		foreach ($perks as $perk) {
 			$numPerks++;
 			$professions = explode(',', $perk->profs);
-			$color = $perk->expansion === 'ai' ? B::green(...) : B::strong(...);
+			$color = static fn (string $text): InlineContent => (
+				$perk->expansion === 'ai'
+				? B::aicolor($text)
+				: B::slcolor($text)
+			);
 			$profs = (count($professions) < 14)
 				? B::join(array_map(
 					static fn (string $long): InlineContent => $color(Profession::fromName($long)->short()),

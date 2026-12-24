@@ -5,6 +5,9 @@ namespace Nadybot\Modules\SKILLS_MODULE;
 use function Amp\async;
 use function Amp\ByteStream\splitLines;
 
+use AO\Markup\{Build as B, Document};
+use AO\Markup\Builder\{DtBuilder, SectionBuilder};
+use AO\Markup\Node\ItemShow;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -16,7 +19,6 @@ use Nadybot\Core\{
 	Nadybot,
 	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\Profession,
@@ -95,8 +97,7 @@ class BuffPerksController extends ModuleInstance {
 	public function buffPerksNoArgsCommand(CmdContext $context): void {
 		$whois = $this->playerManager->byName($context->char->name);
 		if (!isset($whois) || !isset($whois->profession) || !isset($whois->level)) {
-			$msg = 'Could not retrieve whois info for you.';
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not retrieve whois info for you.'));
 			return;
 		}
 		$this->showPerks($whois->profession, $whois->level, $whois->breed, null, $context);
@@ -143,64 +144,158 @@ class BuffPerksController extends ModuleInstance {
 			return strcasecmp($perk->name, $perkName) === 0;
 		});
 		if (!isset($perk)) {
-			$msg = "Could not find any perk '<highlight>{$perkName}<end>'.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Could not find any perk {perk}.',
+				perk: B::kbd($perkName),
+			));
 			return;
 		}
-		$blob = $this->renderPerk($perk);
-		$msg = Text::makeBlob("Details for the perk '{$perk->name}'", $blob);
-		$context->reply($msg);
+		$context->reply($this->renderPerk($perk));
 	}
 
-	/** Render a single perk into a blob */
-	public function renderPerk(Perk $perk): string {
-		$blob = '';
+	/** Render a single perk into a window */
+	public function renderPerk(Perk $perk): Document {
+		$blocks = [];
 		foreach ($perk->levels as $level) {
 			if (!isset($level->aoid)) {
 				continue;
 			}
-			$perkItem = Text::makeItem(
-				$level->aoid,
-				$level->aoid,
-				$level->perk_level,
-				'details'
+			$blocks []= $this->renderPerkLevel($perk, $level, $level->aoid ?? 0);
+			$blocks []= B::pagebreak();
+		}
+		array_pop($blocks);
+		return B::window("Details for the perk '{$perk->name}'")->add(...$blocks)->asDocument();
+	}
+
+	/** Render a single level of a perk as a section */
+	public function renderPerkLevel(Perk $perk, PerkLevel $level, int $aoid): SectionBuilder {
+		$perkItem = B::item($aoid, $aoid, $level->perk_level, 'details');
+		$section = B::section(B::text($perk->name, ' ', $level->perk_level, ' [', $perkItem, ']'));
+		if (count($level->professions) >= 14) {
+			$profName = 'Professions';
+			$profValue = 'All';
+		} elseif (count($level->professions) === 1) {
+			$profName = 'Profession';
+			$profValue = $level->professions[0];
+		} else {
+			$profName = 'Professions';
+			$profValue = B::join($level->professions, ', ');
+		}
+		$dl = B::dl()
+			->add(
+				B::dt($profName)->add(B::dd($profValue)),
+				B::dt('Level')->add(B::dd($level->required_level)),
 			);
-			$blob .= "\n<pagebreak><header2>{$perk->name} {$level->perk_level} [{$perkItem}]<end>\n";
-			if (count($level->professions) >= 14) {
-				$blob .= "<tab>Professions: <highlight>All<end>\n";
-			} elseif (count($level->professions) === 1) {
-				$blob .= "<tab>Profession: <highlight>{$level->professions[0]}<end>\n";
-			} else {
-				$blob .= '<tab>Professions: <highlight>'.
-					implode('<end>, <highlight>', $level->professions).
-					"<end>\n";
+		$buffs = $this->buffHashToCollection($level->buffs);
+		foreach ($buffs as $buff) {
+			$dl->add($this->renderBuffField($buff));
+		}
+		$resistances = $this->resistanceHashToCollection($level->resistances);
+		foreach ($resistances as $res) {
+			$dl->add(
+				B::dt('Resist ' . $res->nanoline->name)->add(B::dd($res->amount . '%'))
+			);
+		}
+		if (isset($level->action->aodb)) {
+			$aodb = $level->action->aodb;
+			$ql = $aodb->getLowQL();
+			$name = $aodb->getNameAtQL($ql);
+			$action = B::dd(B::item($aodb->lowid, $aodb->highid, $ql, $name));
+			if ($level->action->scaling) {
+				$action = B::dd(B::item($aodb->lowid, $aodb->highid, $ql, $name), note: '(scaling)');
 			}
-			$blob .= "<tab>Level: <highlight>{$level->required_level}<end>\n";
-			$buffs = $this->buffHashToCollection($level->buffs);
+			$dl->add(
+				B::dt('Add Action')->add(
+					$action,
+					B::dd(B::item($aodb->lowid, $aodb->highid, $ql, icon: $aodb->getIconID(), show: ItemShow::Icon)),
+				)
+			);
+		}
+		return $section->add($dl);
+	}
+
+	/** The title of the perk overview window */
+	public function getPerkListTitle(int $level, Profession $profession, ?Skill $skill, int $count): string {
+		$buffText = isset($skill) ? " buffing {$skill->fullName()}" : '';
+		return "Perks for a level {$level} {$profession->value}{$buffText} ({$count})";
+	}
+
+	/** Render a group of PerkAggregates as a section */
+	public function renderPerkAggGroup(string $name, PerkAggregate ...$perks): SectionBuilder {
+		$blocks = [];
+		foreach ($perks as $perk) {
+			if ($blocks !== []) {
+				$blocks []= B::pagebreak();
+			}
+			$blocks = array_merge($blocks, $this->renderPerkEntry($perk));
+		}
+		$section = B::section($name)->add(...$blocks);
+		return $section;
+	}
+
+	/**
+	 * Render one aggregated perk entry: its row, description and sub-lines
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	public function renderPerkEntry(PerkAggregate $perk): array {
+		$nameLevel = B::text($perk->name, ' ', $perk->max_level);
+		$colored = $perk->expansion === static::ALIEN_INVASION
+			? B::aicolor($nameLevel)
+			: B::slcolor($nameLevel);
+
+		$subBlocks = [];
+		$buffs = $this->buffHashToCollection($perk->buffs);
+		$resistances = $this->resistanceHashToCollection($perk->resistances);
+		$actions = array_values(array_filter(
+			$perk->actions,
+			static fn (PerkLevelAction $action): bool => isset($action->aodb),
+		));
+		if (isset($perk->description)) {
+			$subBlocks []= B::p(B::i(B::join(
+				explode("\n", $perk->description),
+				B::br(),
+			)));
+		}
+		if ($buffs->count() || $resistances->count() || count($actions)) {
+			$dl = B::dl();
 			foreach ($buffs as $buff) {
-				$blob .= sprintf(
-					"<tab>%s <highlight>%+d%s<end>\n",
-					$buff->skill->fullName(),
-					$buff->amount,
-					$buff->skill->unit(),
+				$dl->add($this->renderBuffField($buff));
+			}
+			foreach ($resistances as $resistance) {
+				$dl->add(
+					B::dt('Resist ' . $resistance->nanoline->name)->add(
+						B::dd($resistance->amount . '%')
+					)
 				);
 			}
-			$resistances = $this->resistanceHashToCollection($level->resistances);
-			foreach ($resistances as $res) {
-				$blob .= '<tab>'.
-					"Resist {$res->nanoline->name} <highlight>+{$res->amount}%<end>\n";
+			foreach ($actions as $action) {
+				$dl->add(
+					$this->renderPerkAction($action)
+				);
 			}
-			if (isset($level->action->aodb)) {
-				$aodb = $level->action->aodb;
-				$blob .= '<tab>Add Action: '.
-					$aodb->getLink(ql: $aodb->getLowQL()).
-					($level->action->scaling ? ' (<highlight>scaling<end>)' : '').
-					"\n<tab>".
-					$aodb->getLink(ql: $aodb->getLowQL(), text: $aodb->getIcon()).
-					"\n";
-			}
+			$subBlocks []= $dl;
 		}
-		return $blob;
+
+		if ($subBlocks === []) {
+			return [
+				B::p(
+					$colored,
+					' [',
+					B::cmd("perks show {$perk->name}", 'details'),
+					']',
+				),
+			];
+		}
+		return [
+			B::p(
+				$colored,
+				' [',
+				B::cmd("perks show {$perk->name}", 'details'),
+				']',
+			),
+			B::indent(...$subBlocks),
+		];
 	}
 
 	/**
@@ -278,24 +373,20 @@ class BuffPerksController extends ModuleInstance {
 				->sortUsing(static fn (Skill $s): string => $s->fullName());
 			$count = count($skills);
 			if ($count === 0) {
-				$sendto->reply("No skill <highlight>{$search}<end> found.");
+				$sendto->reply(B::formatError(
+					'No skill {search} found.',
+					search: B::kbd($search),
+				));
 				return;
 			}
 			if ($count > 1) {
-				$blob = "<header2>Choose a skill<end>\n";
-				foreach ($skills as $skill2) {
-					$blob .= '<tab>'.
-						Text::makeChatcmd(
-							$skill2->fullName(),
-							"/tell <myname> perks {$level} {$profession->value} {$skill2->fullName()}"
-						).
-						"\n";
-				}
-				$msg = Text::makeBlob(
-					"Matches for <highlight>{$search}<end> ({$count})",
-					$blob
+				$sendto->reply(
+					B::window("Matches for {$search} ({$count})")->add(
+						B::section('Choose a skill')->add(
+							B::ul()->add(...$this->getSkillChoices($level, $profession, ...$skills))
+						)
+					)->asDocument()
 				);
-				$sendto->reply($msg);
 				return;
 			}
 			$skill = $skills[0];
@@ -323,8 +414,11 @@ class BuffPerksController extends ModuleInstance {
 
 		$perks = array_map($this->aggregatePerk(...), $perks);
 		if (!count($perks)) {
-			$msg = "Could not find any perks for level {$level} {$profession->value}.";
-			$sendto->reply($msg);
+			$sendto->reply(B::formatError(
+				'Could not find any perks for level {level} {profession}.',
+				level: B::strong($level),
+				profession: B::strong($profession->value),
+			));
 			return;
 		}
 
@@ -344,7 +438,7 @@ class BuffPerksController extends ModuleInstance {
 				$perkGroups['Group Perks'] []= $perk;
 			}
 		}
-		$blobs = [];
+		$window = B::window($this->getPerkListTitle($level, $profession, $skill, count($perks)));
 		foreach ($perkGroups as $name => $perks2) {
 			usort(
 				$perks2,
@@ -353,76 +447,44 @@ class BuffPerksController extends ModuleInstance {
 				}
 			);
 			if (count($perks2)) {
-				$blobs []= $this->renderPerkAggGroup($name, ...$perks2);
+				$window->add($this->renderPerkAggGroup($name, ...$perks2));
 			}
 		}
-		$buffText = isset($skill) ? " buffing {$skill->fullName()}" : '';
-		$count = count($perks);
-		$msg = Text::makeBlob(
-			"Perks for a level {$level} {$profession->value}{$buffText} ({$count})",
-			implode("\n", $blobs)
-		);
-		$sendto->reply($msg);
+		$sendto->reply($window->asDocument());
 	}
 
-	/** Render a group of PerkAggregates */
-	protected function renderPerkAggGroup(string $name, PerkAggregate ...$perks): string {
-		$blobs = [];
-		foreach ($perks as $perk) {
-			$color = '<font color=#FF6666>';
-			if ($perk->expansion === static::ALIEN_INVASION) {
-				$color = '<green>';
-			}
-			$detailsLink = Text::makeChatcmd(
-				'details',
-				"/tell <myname> perks show {$perk->name}"
-			);
-			$blob = "<pagebreak><tab>{$color}{$perk->name} {$perk->max_level}<end> [{$detailsLink}]\n";
-			if (isset($perk->description)) {
-				$blob .= '<tab><tab><i>'.
-					implode(
-						"</i>\n<tab><tab><i>",
-						explode("\n", $perk->description)
-					).
-					"</i>\n";
-			}
-			$buffs = $this->buffHashToCollection($perk->buffs);
-			foreach ($buffs as $buff) {
-				$blob .= sprintf(
-					"<tab><tab>%s <highlight>%+d%s<end>\n",
-					$buff->skill->fullName(),
-					$buff->amount,
-					$buff->skill->unit(),
-				);
-			}
-			$resistances = $this->resistanceHashToCollection($perk->resistances);
-			foreach ($resistances as $resistance) {
-				$blob .= sprintf(
-					"<tab><tab>Resist %s <highlight>%d%%<end>\n",
-					$resistance->nanoline->name,
-					$resistance->amount,
-				);
-			}
-			$levels = array_column($perk->actions, 'perk_level');
-			$maxLevel = 0;
-			if (count($levels)) {
-				$maxLevel = max($levels);
-			}
-			foreach ($perk->actions as $action) {
-				if (!isset($action->aodb)) {
-					continue;
-				}
-				$blob .= sprintf(
-					"<tab><tab>Add Action at %s: %s%s\n",
-					Text::alignNumber($action->perk_level, strlen((string)$maxLevel)),
-					$action->aodb->getLink(),
-					$action->scaling ? ' (<highlight>scaling<end>)' : ''
-				);
-			}
-			$blobs []= $blob;
+	/**
+	 * One `[command]` list entry per matching skill
+	 *
+	 * @return list<\AO\Markup\Builder\LiBuilder>
+	 */
+	protected function getSkillChoices(int $level, Profession $profession, Skill ...$skills): array {
+		$choices = [];
+		foreach ($skills as $skill2) {
+			$choices []= B::li(B::cmd(
+				"perks {$level} {$profession->value} {$skill2->fullName()}",
+				$skill2->fullName(),
+			));
 		}
-		return "<header2>{$name}<end>\n\n".
-			implode("\n", $blobs);
+		return $choices;
+	}
+
+	/** The buff field of a skill: `Skill +NN` with the skill's unit, if it has one */
+	protected function renderBuffField(ExtBuff $buff): DtBuilder {
+		$amount = ($buff->amount >= 0 ? '+' : '') . $buff->amount;
+		$unit = $buff->skill->unit();
+		$value = $unit === '' ? B::dd($amount) : B::dd($amount, unit: $unit);
+		return B::dt($buff->skill->fullName())->add($value);
+	}
+
+	/** The Add Action field of an aggregated perk */
+	protected function renderPerkAction(PerkLevelAction $action): DtBuilder {
+		$aodb = $action->aodb;
+		$value = isset($aodb)
+			? B::item($aodb->lowid, $aodb->highid, $aodb->getLowQL(), $aodb->getNameAtQL($aodb->getLowQL()))
+			: null;
+		$dd = $action->scaling ? B::dd($value, note: '(scaling)') : B::dd($value);
+		return B::dt('Add Action at ' . $action->perk_level)->add($dd);
 	}
 
 	/**

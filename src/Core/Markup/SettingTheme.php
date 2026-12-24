@@ -46,7 +46,8 @@ final class SettingTheme implements Theme {
 			StyleName::Match, StyleName::Selected,
 			StyleName::Black, StyleName::White, StyleName::Yellow, StyleName::Blue,
 			StyleName::Green, StyleName::Red, StyleName::Orange, StyleName::Grey,
-			StyleName::Cyan, StyleName::Violet => $this->default->colorOf($style),
+			StyleName::Cyan, StyleName::Violet,
+			StyleName::AiColor, StyleName::SlColor => $this->default->colorOf($style),
 		};
 		return $color ?? $this->default->colorOf($style);
 	}

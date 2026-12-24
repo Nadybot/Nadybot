@@ -1,12 +1,13 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-08 (WEBSERVER_MODULE, MOB_MODULE, CITY_MODULE, QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished; NOTES_MODULE and COMMENT_MODULE with the
-raid comments earlier, and a new scan of the modules that still emit BBML, see "Not started")_
+_Last updated: 2026-12-23 (fresh scan of the modules that still emit BBML, "Not started";
+RECIPE_MODULE and SKILLS_MODULE finished — see "Done"; WEBSERVER_MODULE, MOB_MODULE,
+CITY_MODULE, QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE,
+TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE
+finished 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 13 entries marked done (reference modules per AGENTS/SKILL.md verified; FUN,
-DISC, ITEMS, WHOIS, PACKAGE, PRIVATE_CHANNEL converted in rounds). The "In progress"
-extents are grep-scan facts (BBML-marker files per module), not yet test-verified except
-where noted.
+**Stand:** 37 entries marked done. The "Not started" counts are BBML-marker counts of a
+grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
 `format: aoxml` **and** the module's tests pass. A module stays "In progress" until all
@@ -229,96 +230,56 @@ three are true.
       (`B::prepend()` for "Received message from Tradebot", `B::append()` for the comments
       link), so `TradebotMsgEvent::$message` no longer carries the comments link. Fixed:
       the colour list only showed the last tradebot. Tests `format: aoxml`, 13/13.
+- [x] RECIPE_MODULE — rewrite instead of conversion: recipes live as presentation-neutral
+      JSON (`docs/RecipeFormat.md` of Nadybot/Recipes) and are rendered at display time
+      (`RecipeRenderer` per `docs/RecipeDisplay.md`): meta recipes, derived ingredients,
+      item sources, QL rules, `!arulsaba`, `!discrecipe`, `!filigree`; the last txt
+      recipes were converted 2026-12-15 and the tests carry `format: aoxml`. Format
+      update 2026-12-23: `result.ql.bump` (unknown fields ignored by consumers, shown as
+      F11.4–F11.7); the data repository's parser stays strict.
 
-## In progress
-
-_Extents from the 2026-12-06 scan (files whose output still emits BBML markers)._
-
-- [ ] RECIPE_MODULE — rewrite instead of conversion: recipes move to a presentation-neutral
-      JSON format (`docs/RecipeFormat.md` of Nadybot/Recipes, `Format\RecipeParser`, steps with alternative
-      ways, derived ingredients, AoXML notes) that is rendered at display time. Round 1
-      (2026-12-08): spec, schemas, parser, item checker, derived ingredients, unit tests.
-      Round 2 (2026-12-08): storage (`format`/`search` columns, `recipe_items` index with
-      `RecipeItemRole`), search by item index and item names, the 4 old JSON recipes
-      converted (782 split into one recipe per product: 782, 785–792), old JSON parser
-      removed, interim `RecipeRenderer` window. Round 3 (2026-12-08): meta recipes
-      (`partOf`, `format` = `meta`, nested), repeated steps (`times`) with step runs in
-      `NeededItems`; pilot of 10 txt recipes converted (36, 713 and 782 are meta recipes,
-      parts 793–835), source/target order kept as in the txt. Round 4 (2026-12-08): all
-      txt combine recipes converted (790 JSON files, 97 of them meta recipes; new parts
-      from 836 on); still txt: the free-text recipes (44, 61, 589, 705, 710, 714, 732,
-      780, 781), recipes with a random or unclear result (17, 18, 25, 49, 111, 700) and
-      the ones whose item mapping the txt does not give (56–58, 87, 559, 569). Templates whose
-      variants are not in the txt became one example recipe (e.g. 45, 54, 55, 591, 693).
-      Round 5 (2026-12-08): `repeats` (which side `times` repeats); meta recipes can list
-      `items` (role `related`, for search and dragged items) and then need no parts: 591
-      (Ofab weapons) and 705 (alien armor) point to `ofabweapons`/`aiarmor` that way, 6 and
-      590 point to `bioinfo`/`ofabarmor`. Items can be objects (`object`) and NPCs (`npc`)
-      with a `location`. 692 (NCU memories) is complete: Abilities/Nano NCU as meta recipes
-      with all 63 types and one recipe for the full NCU, 16 weapon skill NCUs (1343–1363). 693 (Stellar Nanodecks) is a meta recipe with one
-      recipe per profession (1364–1377), stars from LOOT_MODULE's `raid_loot.csv`. The item sources are loaded from
-      `item_sources.json` (table `recipe_item_sources`) and shown after each ingredient. A way can `use` one item on its own (right-click):
-      1364–1377, 107 and 1293–1296 use it. A step can give several items (`results`),
-      e.g. the Explosion of Light in 1246–1251.
-      695 (Player City Buildings): meta with all 36 floorplans and buildings, one recipe per
-      neutral building (1274, 1275, 1378–1387), the second Strong Regenerating Bioplate way as 1388; the Sauna (783)
-      belongs to it now and 28 only points to 695.
-      17 and 18 are metas with one recipe per product (1389–1392); 108 is a meta with all
-      Inamorata/Sacrosanct weapons and Grey Glyphs, the example is 1393.
-      56–58 (Jobe Armor Tier 1–3) are metas with one recipe per profession (1394–1421) and,
-      for Tier 3, per side (1422–1449); the IPS hand-ins are item sources of the glyphs.
-      Rendering (2026-12-14): `RecipeRenderer` follows `docs/RecipeDisplay.md`.
-      Format update (2026-12-23): the recipes gained `result.ql.bump` in Nadybot/Recipes and
-      consumers are to ignore unknown fields — the bot's parser copy does (the data
-      repository's stays strict), unknown export sections are skipped instead of refused,
-      and the bump shows as F11.4–F11.7 after the result, capped by the pair of IDs of the
-      result and by `maxBump`; `QlResolver` and `QlRanges` do not resolve it.
-      Schema (2026-12-15): `recipes` keeps no recipe text, `format` and `search` gave way
-      to `meta` and `complete`; `recipe_items` has one row per item (aodb lowid) and role
-      with its QL range, families are resolved at search time; `recipe_terms` for objects
-      and NPCs; loading in one transaction, items looked up at once, rows written with
-      `chunkInsert()` (1502 recipes in about 1s). The txt recipes (111, 559, 589, 700, 780, 781)
-      are not loaded anymore until they are converted.
-      Tests use `format: aoxml` (2026-12-15).
-      Last txt recipes converted (2026-12-15): 111 (random Bio-Material), 589 (an NPC),
-      700 is the meta recipe of the Galactic Jewels (1461–1471, formerly under 1460, which
-      is gone), 559 the meta recipe of Antonio Stacklund's weapon upgrades (1686–1701,
-      after AO-Universe; the gadgets stay under 586); 780 and 781 (real-life cooking)
-      deleted. No txt recipes are left. Duplicates removed: 106 (= 769), 120 (= 615).
-      The construction-kit manuals (126–539) are converted. `!arulsaba` (2026-12-17) builds
-      the recipe of a bracelet (`ArulSabaRecipe`, RecipeDisplay.md section 8); its
-      intermediate items are in the item data and checked by the module tests.
-      Skills and QL rules filled from the AO-Universe guides (2026-12-15). `!filigree`
-      renders its rings with `RecipeRenderer::renderSteps()` (RecipeDisplay.md section 6).
-      `!discrecipe` (2026-12-16) builds recipe 45 with the items of a disc and its nano
-      school (`discs.csv`: `school`, `compiled_id`, `programmed_id`); `!disc` links it,
-      `!recipe <disc>` answers like `!disc`. QLs (2026-12-16): a lowest QL passes on through
-      `sameAs`, results get the QL range of their side without a given QL (`QlRanges`,
-      F11.3), values computed from a lowest QL show their rule (F1.3, F17.6, `<dd note>`).
-      The 41 discs without Compiled Algorithm are built in the alternative process
-      (2026-12-16, AO-Universe "Nanocrystal Creation"): template recipe 1702, with the
-      Prepared Program Crystal of no school (297358).
-
-`Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
-reply-infrastructure type hints, not conversion signals.
+- [x] SKILLS_MODULE — all calc commands (`aggdef`, `aimshot`, `brawl`, `burst`, `dimach`,
+      `fastattack`, `fling`, `fullauto`, `mafist`, `nanoinit`, `weapon`) are windows over
+      `<dl>` field cards (units via `unit:`), `aggdef`/`nanoinit` use the `<slider>` widget
+      (see decision) and their credits are `<footer>`; dimach is one `<section>` per
+      profession with `B::duration()` for the recharges; mafist's profession sections carry
+      the item in their rich title; `weapon` shows the special cap sentences as sections, the
+      Agg/Def positions as 11 `<slider>`s (see decision) and the search list as a window with
+      `[stats]` `<cmd>` links; item links are `B::item()` — the old `AODBEntry::getLink()`
+      strings escaped into dead links inside AoXML (see decision). `perks` (BuffPerks) lists
+      as a window of three sections with a `<p>` row + `<indent>` sub-lines per perk
+      (pagebreak-hinted), the detail window one `<section>` per perk level, the skill choice
+      a `<ul>` of `<cmd>`s, `AODBEntry` action links `B::item(icon:, show: ItemShow::Icon)`,
+      refusals `formatError` with `<kbd>` for the typed search. Help epilogues and README
+      stay BBML. Unit tests for both controllers (`tests/Modules/SKILLS_MODULE/`), tests
+      `format: aoxml`, 40/40 pass. Fixed on the way: `Agg/Def` percentages were computed as
+      before, no behaviour change.
 
 ## Not started
 
-_Scan of 2026-12-08: modules whose PHP still emits BBML (`makeBlob`, `makeChatcmd`,
-`<highlight>`, `<end>`, `<header2>`, `<tab>`, `makeItem(`), marker count in brackets.
-Migrations and the news tile `example:` texts (parked) are left out; the counts include
-them for modules listed as done above, which are not repeated here._
+_Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
+BBML (`makeBlob`, `makeChatcmd`, `<highlight>`, `<end>`, `<header2>`, `<tab>`,
+`makeItem(`). Parked things are excluded from the list, but counted: TRACKER's two
+parked hits (migration, parser), the news tile `example:` texts and the migrations are
+not conversion signals. The counts include them only where a module is named done
+above; those modules are not repeated here._
 
-- [ ] SKILLS_MODULE (165), IMPLANT_MODULE (154), RELAY_MODULE (115), TRACKER_MODULE (84),
-      WORLDBOSS_MODULE (83; its Gauntlet timers already store AoXML),
-      DISCORD_GATEWAY_MODULE (73), DEV_MODULE (55), MASSMSG_MODULE (55), NANO_MODULE (53),
-      ONLINE_MODULE (47), HIGHNET_MODULE (38),
-      ORGLIST_MODULE (37), EVENTS_MODULE (36), VOTE_MODULE (33),
-      GUIDE_MODULE (27)
-- [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and the
-      `<header2>` blob of `GasInfo`
-- [ ] Core: USAGE (`popular commands` tile), CONSOLE and DISCORD (the old BBML
-      converters, parked, see the core notes), news tile examples of ALTS and others
+- [ ] IMPLANT_MODULE (130, 7 files), RELAY_MODULE (87, 5 files), WORLDBOSS_MODULE (64, 4 files; its Gauntlet timers
+      already store AoXML), TRACKER_MODULE (60, 3 files — most in the controller),
+      DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (56, 7 files),
+      NANO_MODULE (41), EVENTS_MODULE (36), HIGHNET_MODULE (34),
+      ONLINE_MODULE (31), ORGLIST_MODULE (28), VOTE_MODULE (27),
+      MASSMSG_MODULE (26), GUIDE_MODULE (24)
+- [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
+      `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
+      commented out)
+- [ ] Core: USAGE — the `popular` tile is real code (`usageNewsTile()`), not an example
+      text; CONSOLE and DISCORD keep the old BBML converters, parked, see the core
+      notes; news tile `example:` texts of ALTS and others are parked with the other
+      examples
+
+`Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
+reply-infrastructure type hints, not conversion signals.
 
 ## Deferred
 
@@ -335,6 +296,26 @@ _Seed entries as: module — reason — what would unblock it._
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
+
+- 2026-12-24 (SKILLS/ITEMS) — Non-AI perks are light red everywhere (the old `#FF6666`,
+  exactly the theme's Light Red), decided with the owner: `<strong>` in `!whatbuffs`
+  did not fit. The colour rule was a temporary raw `B::color('#FF6666')` and is now the
+  semantic expansion styles `B::aicolor(…)`/`B::slcolor(…)` that AOMarkup shipped on
+  request: `BuffPerksController::renderPerkEntry()` and ITEMS'
+  `WhatBuffsController::formatPerkBuffs()` use them (unit tests `WhatBuffsPerkTest`,
+  the SKILLS colour test); `SettingTheme` falls them through to the library defaults
+  (`#00DE42`/`#FF6666`, no dedicated settings).
+- 2026-12-23 (SKILLS) — The agg/def and nano-init bars are the library's `<slider>` widget,
+  not hand-built green/red `l`-bars: `getAggdefBar()` is gone. `aggdef`/`nanoinit` pass
+  `left/ right/ marker` as plain text (`2910 DEF`, `AGG 570`, `You: 1000`).
+- 2026-12-23 (SKILLS) — The 11 Agg/Def position lines of `!weapon` are 11 `<slider>`s, one
+  per 10% step (decided with the owner, a table lost the bars): `left: 'DEF'`,
+  `right: "AGG {init}  ({percent}%)"`. The old `Text::alignNumber()` padding is dropped.
+- 2026-12-23 (SKILLS) — `AODBEntry::getLink()` and `ItemSearchResult::getLink()` return
+  BBML strings that escape into dead links inside an AoXML document
+  (`<dd>&lt;a href='itemref://…'&gt;`). Item links are `B::item(low, high, ql, name)`
+  everywhere in the module, the icon line `B::item(…, icon:, show: ItemShow::Icon)`.
+  These `getLink()` helpers stay for the not-yet-converted modules only.
 
 - 2026-12-08 (RAID) — Announcement layouts are widgets: `<frame>` got `color` (raw
   colour, `#RRGGBB` or `rainbow`) and `title` (one rule with the title, no bottom rule),
