@@ -2,19 +2,11 @@
 
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
-use Nadybot\Core\{
-	Attributes as NCA,
-	CmdContext,
-	DB,
-	ModuleInstance,
-	Text,
-	Types\Ability,
-	Types\AccessLevel,
-	Types\ImplantSlot,
-	Types\Skill,
-	Util,
-};
-use Nadybot\Core\Attributes\Parameter\{ClusterGradeStr,ImplantSlotStr,Str};
+use AO\Markup\{Build as B, Document, InlineContent};
+use AO\Markup\Builder\ElementBuilder;
+use Nadybot\Core\{Attributes as NCA, CmdContext, DB, ModuleInstance, Util};
+use Nadybot\Core\Attributes\Parameter\{ClusterGradeStr, ImplantSlotStr, Str};
+use Nadybot\Core\Types\{Ability, AccessLevel, ImplantSlot, Skill};
 use ValueError;
 
 /**
@@ -28,14 +20,14 @@ use ValueError;
 		command: 'implantdesigner',
 		accessLevel: AccessLevel::Guest,
 		description: 'Implant Designer',
-		alias: 'impdesign'
+		alias: 'impdesign',
 	),
 	NCA\DefineCommand(
 		command: 'implantshoppinglist',
 		accessLevel: AccessLevel::Guest,
 		description: 'Implant Designer Shopping List',
 		alias: ['impshop', 'implantshoplist', 'impshoplist'],
-	)
+	),
 ]
 class ImplantDesignerController extends ModuleInstance {
 	#[NCA\Inject]
@@ -65,7 +57,8 @@ class ImplantDesignerController extends ModuleInstance {
 		$list = new ShoppingList();
 
 		/** @var array<int,string> */
-		$lookup = $this->db->table(Cluster::getTable())
+		$lookup = $this->db
+			->table(Cluster::getTable())
 			->asObj(Cluster::class)
 			->reduce(
 				/**
@@ -79,7 +72,7 @@ class ImplantDesignerController extends ModuleInstance {
 					}
 					return $lookup;
 				},
-				[]
+				[],
 			);
 		foreach (ImplantSlot::cases() as $slot) {
 			$slotObj = $design->getSlot($slot);
@@ -118,32 +111,27 @@ class ImplantDesignerController extends ModuleInstance {
 			}
 			if ($addImp) {
 				if ($ql > 200) {
-					$list->implants []= "{$slot->longName()} Implant Refined Empty (QL {$ql})";
+					$list->implants[] = "{$slot->longName()} Implant Refined Empty (QL {$ql})";
 				} else {
-					$list->implants []= "Basic {$slot->longName()} Implant (QL {$ql})";
+					$list->implants[] = "Basic {$slot->longName()} Implant (QL {$ql})";
 				}
 			}
 		}
 		$blob = $this->renderShoppingList($list);
-		if ($blob === '') {
+		if ($blob === null) {
 			$context->reply('Nothing to buy.');
 			return;
 		}
-		$msg = Text::makeBlob('Implant Shopping List', $blob);
-		$context->reply($msg);
+		$context->reply(B::window('Implant Shopping List')->add(...$blob)->asDocument());
 	}
 
 	/** Look at your current implant design */
 	#[NCA\HandlesCommand('implantdesigner')]
 	#[NCA\Help\Group('implantdesigner')]
-	#[NCA\Help\Epilogue(
-		'<i>Slot can be any of head, eye, ear, rarm, chest, larm, rwrist, waist, '.
-		'lwrist, rhand, legs, lhand, and feet.</i>'
-	)]
+	#[NCA\Help\Epilogue('<i>Slot can be any of head, eye, ear, rarm, chest, larm, rwrist, waist, '
+	. 'lwrist, rhand, legs, lhand, and feet.</i>')]
 	public function implantdesignerCommand(CmdContext $context): void {
-		$blob = $this->getImplantDesignerBuild($context->char->name);
-		$msg = Text::makeBlob('Implant Designer', $blob);
-		$context->reply($msg);
+		$context->reply($this->designerWindow($context->char->name));
 	}
 
 	/** Remove all clusters from your current implant design */
@@ -151,36 +139,34 @@ class ImplantDesignerController extends ModuleInstance {
 	#[NCA\Help\Group('implantdesigner')]
 	public function implantdesignerClearCommand(CmdContext $context, #[Str('clear')] string $action): void {
 		$this->saveDesign($context->char->name, new ImplantConfig());
-		$msg = 'Implant Designer has been cleared.';
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Implant Designer has been cleared.'));
 
 		// send results
-		$blob = $this->getImplantDesignerBuild($context->char->name);
-		$msg = Text::makeBlob('Implant Designer', $blob);
-		$context->reply($msg);
+		$context->reply($this->designerWindow($context->char->name));
 	}
 
 	/** See a specific slot in your current implant design */
 	#[NCA\HandlesCommand('implantdesigner')]
 	#[NCA\Help\Group('implantdesigner')]
-	public function implantdesignerSlotCommand(
-		CmdContext $context,
-		ImplantSlot $slot
-	): void {
+	public function implantdesignerSlotCommand(CmdContext $context, ImplantSlot $slot): void {
 		$slotName = $slot->designSlotName();
 
-		$blob  = '[' . Text::makeChatcmd('See Build', '/tell <myname> implantdesigner');
-		$blob .= ']<tab>[';
-		$blob .= Text::makeChatcmd('Clear this slot', "/tell <myname> implantdesigner {$slotName} clear");
-		$blob .= ']<tab>[';
-		$blob .= Text::makeChatcmd('Require Ability', "/tell <myname> implantdesigner {$slotName} require");
-		$blob .= "]\n\n\n";
-		$blob .= "<header2>Implants<end>\n<tab>";
+		$window = B::window("Implant Designer ({$slot->longName()})")->add(
+			B::p(
+				B::cmd('implantdesigner', 'See Build'),
+				' ',
+				B::cmd("implantdesigner {$slotName} clear", 'Clear this slot'),
+				' ',
+				B::cmd("implantdesigner {$slotName} require", 'Require Ability'),
+			),
+			B::p('Implants'),
+		);
+		$qls = B::p();
 		foreach ([25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300] as $ql) {
-			$blob .= '[' . Text::makeChatcmd((string)$ql, "/tell <myname> implantdesigner {$slotName} {$ql}") . '] ';
+			$qls->add('[', B::cmd("implantdesigner {$slotName} {$ql}", (string)$ql), '] ');
 		}
-		$blob .= "\n\n" . $this->getSymbiantsLinks($slot);
-		$blob .= "\n\n";
+		$window->add($qls);
+		$window->add(B::section('Symbiants')->add(B::p(...$this->getSymbiantTypeLinks($slot))));
 
 		$design = $this->getDesign($context->char->name);
 
@@ -188,59 +174,57 @@ class ImplantDesignerController extends ModuleInstance {
 
 		if (isset($slotObj->symb)) {
 			$symb = $slotObj->symb;
-			$blob .= $symb->name ."\n\n";
-			$blob .= "<header2>Requirements<end>\n";
-			$blob .= "Treatment: {$symb->treatment}\n";
-			$blob .= "Level: {$symb->level}\n";
+			$reqs = B::dl()->addField('Treatment', $symb->treatment)->addField('Level', $symb->level);
 			foreach ($symb->reqs as $req) {
-				$blob .= "{$req->skill->fullName()}: {$req->amount}\n";
+				$reqs->addField($req->skill->fullName(), $req->amount);
 			}
-			$blob .= "\n<header2>Modifications<end>\n";
+			$mods = B::dl();
 			foreach ($symb->mods as $mod) {
-				$blob .= "{$mod->skill->fullName()}: {$mod->amount}{$mod->skill->unit()}\n";
+				$mods->addField(
+					$mod->skill->fullName(),
+					B::dd(B::format('{amount}{unit}', amount: $mod->amount, unit: $mod->skill->unit())),
+				);
 			}
-			$blob .= "\n";
+			$window->add(
+				B::p($symb->name),
+				B::section('Requirements')->add($reqs),
+				B::section('Modifications')->add($mods),
+			);
 		} else {
-			$ql = $slotObj->ql ?? 300;
-			$blob .= "<header2>Specs<end>\n<tab>QL: {$ql}\n";
-			$implant = $this->getImplantInfo($ql, $slotObj);
+			$specs = B::dl()->addField('QL', $slotObj->ql ?? 300);
+			$implant = $this->getImplantInfo($slotObj->ql ?? 300, $slotObj);
 			if ($implant !== null) {
-				$blob .= "<tab>Treatment: {$implant->treatment} {$implant->skill->fullName()}: {$implant->ability}\n";
+				$specs->addField('Treatment', $implant->treatment);
+				$specs->addField($implant->skill->fullName(), $implant->ability);
 			}
-			$blob .= "\n";
+			$window->add(B::section('Specs')->add($specs));
 
 			foreach (ClusterGrade::cases() as $grade) {
-				$blob .= "<header2>{$grade->name}<end>";
-				$blob .= $this->showClusterChoices($design, $slot, $grade, $ql);
+				$window->add(...$this->showClusterBlocks($design, $slot, $grade, $slotObj->ql ?? 300));
 			}
 		}
 
-		$msg = Text::makeBlob("Implant Designer ({$slot->longName()})", $blob);
-
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Add a cluster to a slot in your current implant design */
 	#[NCA\HandlesCommand('implantdesigner')]
 	#[NCA\Help\Group('implantdesigner')]
-	public function implantdesignerSlotAddClusterCommand(
-		CmdContext $context,
-		ImplantSlot $slot,
-		#[ClusterGradeStr] #[Str('symbiant', 'symb')] string $grade,
-		string $cluster
-	): void {
+	public function implantdesignerSlotAddClusterCommand(CmdContext $context, ImplantSlot $slot, #[ClusterGradeStr]
+		#[Str('symbiant', 'symb')] string $grade, string $cluster): void {
 		$grade = strtolower($grade);
 		$design = $this->getDesign($context->char->name);
 		$slotObj = $design->setSlotIfUnset($slot, new SlotConfig());
 
 		if (in_array($grade, ['symb', 'symbiant'], true)) {
-			$symbRow = $this->db->table(Symbiant::getTable())
+			$symbRow = $this->db
+				->table(Symbiant::getTable())
 				->where('slot_id', $slot->typeId())
 				->where('name', $cluster)
 				->firstObj(Symbiant::class);
 
 			if ($symbRow === null) {
-				$msg = "Could not find symbiant <highlight>{$cluster}<end>.";
+				$msg = B::formatError('Could not find symbiant <kbd>{cluster}</kbd>.', cluster: $cluster);
 			} else {
 				// convert slot to symb
 				$slotObj->shiny = null;
@@ -252,28 +236,42 @@ class ImplantDesignerController extends ModuleInstance {
 					name: $symbRow->name,
 					treatment: $symbRow->treatment_req,
 					level: $symbRow->level_req,
-					reqs: $this->db->table(SymbiantAbilityMatrix::getTable(), 's')
+					reqs: $this->db
+						->table(SymbiantAbilityMatrix::getTable(), 's')
 						->where('s.symbiant_id', $symbRow->id)
 						->select(['s.ability_id AS skill', 's.amount'])
 						->asObjArr(SkillAmount::class),
-					mods: $this->db->table(SymbiantClusterMatrix::getTable(), 's')
+					mods: $this->db
+						->table(SymbiantClusterMatrix::getTable(), 's')
 						->join(Cluster::getTable(as: 'c'), 's.cluster_id', 'c.cluster_id')
 						->where('s.symbiant_id', $symbRow->id)
 						->select(['c.skill_id AS skill', 's.amount'])
-						->asObjArr(SkillAmount::class)
+						->asObjArr(SkillAmount::class),
 				);
 
 				$slotObj->symb = $symb;
-				$msg = "<highlight>{$slot->longName()}(symb)<end> has been set to <highlight>{$symb->name}<end>.";
+				$msg = B::formatSuccess(
+					'{slot}(symb) has been set to <strong>{symb}</strong>.',
+					slot: $slot->longName(),
+					symb: $symb->name,
+				);
 			}
 		} else {
 			$grade = ClusterGrade::from($grade);
 			if (strtolower($cluster) === 'clear') {
 				if (!$slotObj->has($grade)) {
-					$msg = "There is no cluster in <highlight>{$slot->longName()} ({$grade->value})<end>.";
+					$msg = B::formatError(
+						'There is no cluster in {slot} ({grade}).',
+						slot: B::kbd($slot->longName()),
+						grade: $grade->value,
+					);
 				} else {
 					$slotObj->set($grade, null);
-					$msg = "<highlight>{$slot->longName()} ({$grade->value})<end> has been cleared.";
+					$msg = B::formatSuccess(
+						'{slot} ({grade}) has been cleared.',
+						slot: B::kbd($slot->longName()),
+						grade: $grade->value,
+					);
 				}
 			} else {
 				try {
@@ -282,14 +280,15 @@ class ImplantDesignerController extends ModuleInstance {
 						$skill = $skill[0];
 					}
 				} catch (ValueError) {
-					$context->reply("Unknown skill <highlight>{$cluster}<end>.");
+					$context->reply(B::formatError('Unknown skill <kbd>{cluster}</kbd>.', cluster: $cluster));
 					return;
 				}
-				$clusterObj = $this->db->table(Cluster::getTable())
+				$clusterObj = $this->db
+					->table(Cluster::getTable())
 					->where('skill_id', $skill->value)
 					->firstObj(Cluster::class);
 				if (!isset($clusterObj)) {
-					$context->reply("There is no cluster for <highlight>{$cluster}<end>.");
+					$context->reply(B::formatError('There is no cluster for <kbd>{cluster}</kbd>.', cluster: $cluster));
 					return;
 				}
 				$valid = $this->db
@@ -299,11 +298,21 @@ class ImplantDesignerController extends ModuleInstance {
 					->where('implant_type_id', $slot->typeId())
 					->exists();
 				if (!$valid) {
-					$context->reply("There is no {$grade->value} {$clusterObj->long_name} cluster for the {$slot->longName()}.");
+					$context->reply(B::formatError(
+						'There is no {grade} <strong>{cluster}</strong> cluster for the <kbd>{slot}</kbd>.',
+						grade: $grade->value,
+						cluster: $clusterObj->long_name,
+						slot: B::kbd($slot->longName()),
+					));
 					return;
 				}
 				$slotObj->set($grade, $skill);
-				$msg = "<highlight>{$slot->longName()}({$grade->value})<end> has been set to <highlight>{$clusterObj->long_name}<end>.";
+				$msg = B::formatSuccess(
+					'{slot}({grade}) has been set to <strong>{cluster}</strong>.',
+					slot: B::kbd($slot->longName()),
+					grade: $grade->value,
+					cluster: $clusterObj->long_name,
+				);
 			}
 		}
 
@@ -312,19 +321,14 @@ class ImplantDesignerController extends ModuleInstance {
 		$context->reply($msg);
 
 		// send results
-		$blob = $this->getImplantDesignerBuild($context->char->name);
-		$msg = Text::makeBlob('Implant Designer', $blob);
-		$context->reply($msg);
+		$context->reply($this->designerWindow($context->char->name));
 	}
 
 	/** Set the QL for a slot in your current implant design */
 	#[NCA\HandlesCommand('implantdesigner')]
 	#[NCA\Help\Group('implantdesigner')]
-	public function implantdesignerSlotQLCommand(
-		CmdContext $context,
-		#[ImplantSlotStr] #[Str('all')] string $slot,
-		int $ql
-	): void {
+	public function implantdesignerSlotQLCommand(CmdContext $context, #[ImplantSlotStr]
+		#[Str('all')] string $slot, int $ql): void {
 		if ($ql < 1 || $ql > 300) {
 			$context->reply('Invalid ql given. Allowed ranges are 1 to 300');
 			return;
@@ -333,10 +337,14 @@ class ImplantDesignerController extends ModuleInstance {
 
 		if ($slot === 'all') {
 			$slots = ImplantSlot::cases();
-			$msg = "<highlight>All slots<end> have been set to QL <highlight>{$ql}<end>.";
+			$msg = B::formatSuccess('<strong>All slots</strong> have been set to QL <strong>{ql}</strong>.', ql: $ql);
 		} else {
 			$slots = [ImplantSlot::fromName($slot)];
-			$msg = "<highlight>{$slots[0]->longName()}<end> has been set to QL <highlight>{$ql}<end>.";
+			$msg = B::formatSuccess(
+				'{slot} has been set to QL <strong>{ql}</strong>.',
+				slot: B::kbd($slots[0]->longName()),
+				ql: $ql,
+			);
 		}
 		foreach ($slots as $impSlot) {
 			$slotObj = $design->setSlotIfUnset($impSlot, new SlotConfig());
@@ -345,13 +353,10 @@ class ImplantDesignerController extends ModuleInstance {
 		}
 		$this->saveDesign($context->char->name, $design);
 
-
 		$context->reply($msg);
 
 		// send results
-		$blob = $this->getImplantDesignerBuild($context->char->name);
-		$msg = Text::makeBlob('Implant Designer', $blob);
-		$context->reply($msg);
+		$context->reply($this->designerWindow($context->char->name));
 	}
 
 	/** Clear all clusters from a slot in your current implant design */
@@ -360,20 +365,16 @@ class ImplantDesignerController extends ModuleInstance {
 	public function implantdesignerSlotClearCommand(
 		CmdContext $context,
 		ImplantSlot $slot,
-		#[Str('clear')] string $action
+		#[Str('clear')] string $action,
 	): void {
 		$design = $this->getDesign($context->char->name);
 		$design->setSlot($slot, null);
 		$this->saveDesign($context->char->name, $design);
 
-		$msg = "<highlight>{$slot->longName()}<end> has been cleared.";
-
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('{slot} has been cleared.', slot: B::kbd($slot->longName())));
 
 		// send results
-		$blob = $this->getImplantDesignerBuild($context->char->name);
-		$msg = Text::makeBlob('Implant Designer', $blob);
-		$context->reply($msg);
+		$context->reply($this->designerWindow($context->char->name));
 	}
 
 	/** Show how to make a slot require a certain attribute in your current implant design */
@@ -382,31 +383,36 @@ class ImplantDesignerController extends ModuleInstance {
 	public function implantdesignerSlotRequireCommand(
 		CmdContext $context,
 		ImplantSlot $slot,
-		#[Str('require')] string $action
+		#[Str('require')] string $action,
 	): void {
 		$design = $this->getDesign($context->char->name);
+		$slotName = $slot->designSlotName();
 
 		$slotObj = $design->getSlot($slot);
 		if (!isset($slotObj)) {
-			$msg = 'You must have at least one cluster filled to require an ability.';
+			$msg = B::formatError('You must have at least one cluster filled to require an ability.');
 		} elseif (isset($slotObj->symb)) {
-			$msg = 'You cannot require an ability for a symbiant.';
+			$msg = B::formatError('You cannot require an ability for a symbiant.');
 		} elseif ($slotObj->isEmpty()) {
-			$msg = 'You must have at least one cluster filled to require an ability.';
+			$msg = B::formatError('You must have at least one cluster filled to require an ability.');
 		} elseif (isset($slotObj->shiny, $slotObj->bright, $slotObj->faded)) {
-			$msg = 'You must have at least one empty cluster to require an ability.';
+			$msg = B::formatError('You must have at least one empty cluster to require an ability.');
 		} else {
-			$blob  = '[' . Text::makeChatcmd('See Build', '/tell <myname> implantdesigner');
-			$blob .= ']<tab>[';
-			$blob .= Text::makeChatcmd('Clear this slot', "/tell <myname> implantdesigner {$slot->designSlotName()} clear");
-			$blob .= "]\n\n\n";
-			$blob .= Text::makeChatcmd($slot->longName(), "/tell <myname> implantdesigner {$slot->designSlotName()}");
-			$blob .= $this->getImplantSummary($slotObj) . "\n";
-			$blob .= "Which ability do you want to require for {$slot->longName()}?\n\n";
+			$window = B::window("Implant Designer Require Ability ({$slot->longName()})")->add(
+				B::p(
+					B::cmd('implantdesigner', 'See Build'),
+					' ',
+					B::cmd("implantdesigner {$slotName} clear", 'Clear this slot'),
+				),
+				B::p(B::cmd("implantdesigner {$slotName}", $slot->longName()), $this->getImplantSummary($slotObj)),
+				B::p('Which ability do you want to require for ', $slot->longName(), '?'),
+			);
+			$abilities = B::ul();
 			foreach (Ability::cases() as $ability) {
-				$blob .= Text::makeChatcmd($ability->name, "/tell <myname> implantdesigner {$slot->designSlotName()} require {$ability->name}") . "\n";
+				$abilities->addItem(B::cmd("implantdesigner {$slotName} require {$ability->name}", $ability->name));
 			}
-			$msg = Text::makeBlob("Implant Designer Require Ability ({$slot->longName()})", $blob);
+			$window->add($abilities);
+			$msg = $window->asDocument();
 		}
 
 		$context->reply($msg);
@@ -419,27 +425,21 @@ class ImplantDesignerController extends ModuleInstance {
 		CmdContext $context,
 		ImplantSlot $slot,
 		#[Str('require')] string $action,
-		Ability $ability
+		Ability $ability,
 	): void {
 		$design = $this->getDesign($context->char->name);
+		$slotName = $slot->designSlotName();
 
 		$slotObj = $design->getSlot($slot);
 		if (!isset($slotObj)) {
-			$msg = 'You must have at least one cluster filled to require an ability.';
+			$msg = B::formatError('You must have at least one cluster filled to require an ability.');
 		} elseif (isset($slotObj->symb)) {
-			$msg = 'You cannot require an ability for a symbiant.';
+			$msg = B::formatError('You cannot require an ability for a symbiant.');
 		} elseif ($slotObj->isEmpty()) {
-			$msg = 'You must have at least one cluster filled to require an ability.';
+			$msg = B::formatError('You must have at least one cluster filled to require an ability.');
 		} elseif (isset($slotObj->shiny, $slotObj->bright, $slotObj->faded)) {
-			$msg = 'You must have at least one empty cluster to require an ability.';
+			$msg = B::formatError('You must have at least one empty cluster to require an ability.');
 		} else {
-			$blob  = '[' . Text::makeChatcmd('See Build', '/tell <myname> implantdesigner');
-			$blob .= ']<tab>[';
-			$blob .= Text::makeChatcmd('Clear this slot', "/tell <myname> implantdesigner {$slot->designSlotName()} clear");
-			$blob .= "]\n\n\n";
-			$blob .= Text::makeChatcmd($slot->longName(), "/tell <myname> implantdesigner {$slot->designSlotName()}");
-			$blob .= $this->getImplantSummary($slotObj) . "\n";
-			$blob .= "Combinations for <highlight>{$slot->longName()}<end> that will require {$ability->name}:\n";
 			$query = $this->db
 				->table(ImplantMatrix::getTable(), 'i')
 				->join(Cluster::getTable(as: 'c1'), 'i.shining_id', 'c1.cluster_id')
@@ -468,46 +468,69 @@ class ImplantDesignerController extends ModuleInstance {
 
 			$data = $query->asObj(ImplantLayout::class);
 			$primary = null;
+
+			/** @var ?\AO\Markup\Builder\ListBuilder $nest */
+			$nest = null;
+			$combinations = B::ul();
 			foreach ($data as $row) {
-				$results = [];
 				$grades = [];
 				$skills = [];
 				if (!isset($slotObj->shiny)) {
-					$grades []= ClusterGrade::Shiny;
-					$skills []= $row->shiny_effect;
+					$grades[] = ClusterGrade::Shiny;
+					$skills[] = $row->shiny_effect;
 				}
 				if (!isset($slotObj->bright)) {
-					$grades []= ClusterGrade::Bright;
-					$skills []= $row->bright_effect;
+					$grades[] = ClusterGrade::Bright;
+					$skills[] = $row->bright_effect;
 				}
 				if (!isset($slotObj->faded)) {
-					$grades []= ClusterGrade::Faded;
-					$skills []= $row->faded_effect;
+					$grades[] = ClusterGrade::Faded;
+					$skills[] = $row->faded_effect;
+				}
+				if (count($grades) === 0) {
+					continue;
 				}
 
 				$results = array_map(
-					static function (ClusterGrade $grade, ?Skill $skill) use ($slot): string {
+					static function (ClusterGrade $grade, ?Skill $skill) use ($slotName): string|ElementBuilder {
 						if (!isset($skill)) {
 							return $grade->name . ': -Empty-';
 						}
-						return Text::makeChatcmd(
+						return B::cmd(
+							"implantdesigner {$slotName} {$grade->value} {$skill->fullName()}",
 							$grade->name . ': ' . $skill->fullName(),
-							"/tell <myname> implantdesigner {$slot->designSlotName()} {$grade->value} {$skill->fullName()}"
 						);
 					},
 					$grades,
-					$skills
+					$skills,
 				);
-				if ($results[0] !== $primary) {
-					$blob .= "\n" . $results[0] . "\n";
-					$primary = $results[0];
+				$primaryKey = $grades[0]->name . '|' . ($skills[0]?->fullName() ?? '-Empty-');
+				if ($primaryKey !== $primary) {
+					$primary = $primaryKey;
+					$nest = B::ul();
+					$combinations->addItem($results[0], $nest);
 				}
-				if (isset($results[1])) {
-					$blob .= '<tab>' . $results[1] . "\n";
+				if (isset($results[1]) && $nest !== null) {
+					$nest->addItem($results[1]);
 				}
 			}
-			$count = count($data);
-			$msg = Text::makeBlob("Implant Designer Require {$ability->name} ({$slot->longName()}) ({$count})", $blob);
+			$window = B::window(
+				"Implant Designer Require {$ability->name} ({$slot->longName()}) (" . count($data) . ')',
+			)->add(
+				B::p(
+					B::cmd('implantdesigner', 'See Build'),
+					' ',
+					B::cmd("implantdesigner {$slotName} clear", 'Clear this slot'),
+				),
+				B::p(B::cmd("implantdesigner {$slotName}", $slot->longName()), $this->getImplantSummary($slotObj)),
+				B::format(
+					'Combinations for <strong>{slot}</strong> that will require {ability}:',
+					slot: $slot->longName(),
+					ability: $ability->name,
+				),
+			);
+			$window->add($combinations);
+			$msg = $window->asDocument();
 		}
 
 		$context->reply($msg);
@@ -516,23 +539,24 @@ class ImplantDesignerController extends ModuleInstance {
 	/** Show the result of your current implant design */
 	#[NCA\HandlesCommand('implantdesigner')]
 	#[NCA\Help\Group('implantdesigner')]
-	public function implantdesignerResultCommand(
-		CmdContext $context,
-		#[Str('result', 'results')] string $action
-	): void {
-		$blob = $this->getImplantDesignerResults($context->char->name);
-
-		$msg = Text::makeBlob('Implant Designer Results', $blob);
-
-		$context->reply($msg);
+	public function implantdesignerResultCommand(CmdContext $context, #[Str('result', 'results')] string $action): void {
+		$context->reply(
+			B::window(
+				'Implant Designer Results',
+			)->add(...$this->getImplantDesignerResults($context->char->name))->asDocument(),
+		);
 	}
 
-	public function getImplantDesignerResults(string $name): string {
+	/** The blocks of the "Implant Designer Results" window
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	public function getImplantDesignerResults(string $name): array {
 		$design = $this->getDesign($name);
 
 		/** @var array<string,int> */
 		$mods = [];
-		$reqs = ['Treatment' => 0, 'Level' => 1];  // force treatment and level to be shown first
+		$reqs = ['Treatment' => 0, 'Level' => 1]; // force treatment and level to be shown first
 
 		/**
 		 * @var ShoppingImplant[]
@@ -589,10 +613,7 @@ class ImplantDesignerController extends ModuleInstance {
 				}
 
 				// add implant
-				$implants []= new ShoppingImplant(
-					ql: $ql,
-					slot: $slot,
-				);
+				$implants[] = new ShoppingImplant(ql: $ql, slot: $slot);
 
 				// add mods
 				if (isset($implant)) {
@@ -605,7 +626,7 @@ class ImplantDesignerController extends ModuleInstance {
 						$mods[$slotSkill->fullName()] += $this->getClusterModAmount($ql, $grade, $effectId);
 
 						// add cluster
-						$clusters []= new ShoppingCluster(
+						$clusters[] = new ShoppingCluster(
 							ql: $this->implantController->getClusterMinQl($ql, $grade),
 							slot: $slot,
 							grade: $grade,
@@ -628,40 +649,41 @@ class ImplantDesignerController extends ModuleInstance {
 			return $cluster1->grade->cmp($cluster2->grade);
 		});
 
-		$blob  = '[' . Text::makeChatcmd('See Build', '/tell <myname> implantdesigner');
-		$blob .= "]\n\n\n";
-
-		$blob .= "<header2>Requirements to Equip<end>\n";
+		$reqsList = B::dl();
 		foreach ($reqs as $requirement => $amount) {
-			$blob .= "{$requirement}: <highlight>{$amount}<end>\n";
+			$reqsList->addField($requirement, $amount);
 		}
-		$blob .= "\n";
-
-		$blob .= "<header2>Skills Gained<end>\n";
+		$modsList = B::dl();
 		foreach ($mods as $skill => $amount) {
-			$blob .= "{$skill}: <highlight>{$amount}<end>\n";
+			$modsList->addField($skill, $amount);
 		}
-		$blob .= "\n";
-
-		$blob .= "<header2>Basic Implants Needed<end>\n";
+		$implantList = B::ul();
 		foreach ($implants as $implant) {
-			$blob .= "<highlight>{$implant->slot->longName()}<end> ({$implant->ql})\n";
+			$implantList->addItem(B::text(B::strong($implant->slot->longName()), " ({$implant->ql})"));
 		}
-		$blob .= "\n";
-
-		$blob .= "<header2>Clusters Needed<end>\n";
+		$clusterList = B::ul();
 		foreach ($clusters as $slotSkill) {
-			$blob .= "<highlight>{$slotSkill->skill->fullName()}<end>, {$slotSkill->grade->value} ({$slotSkill->ql}+)\n";
+			$clusterList->addItem(B::text(
+				B::strong($slotSkill->skill->fullName()),
+				", {$slotSkill->grade->value} ({$slotSkill->ql}+)",
+			));
 		}
 
-		return $blob;
+		return [
+			B::p(B::cmd('implantdesigner', 'See Build')),
+			B::section('Requirements to Equip')->add($reqsList),
+			B::section('Skills Gained')->add($modsList),
+			B::section('Basic Implants Needed')->add($implantList),
+			B::section('Clusters Needed')->add($clusterList),
+		];
 	}
 
 	public function getImplantInfo(int $ql, ?SlotConfig $slot): ?ImplantInfo {
 		if (!isset($slot)) {
 			return null;
 		}
-		$row = $this->db->table(ImplantMatrix::getTable(), 'i')
+		$row = $this->db
+			->table(ImplantMatrix::getTable(), 'i')
 			->join(Cluster::getTable(as: 'cs'), 'i.shining_id', 'cs.cluster_id')
 			->join(Cluster::getTable(as: 'cb'), 'i.bright_id', 'cb.cluster_id')
 			->join(Cluster::getTable(as: 'cf'), 'i.faded_id', 'cf.cluster_id')
@@ -702,7 +724,8 @@ class ImplantDesignerController extends ModuleInstance {
 	}
 
 	public function getDesign(string $sender, string $name='@'): ImplantConfig {
-		$design = $this->db->table(ImplantDesign::getTable())
+		$design = $this->db
+			->table(ImplantDesign::getTable())
 			->where('owner', $sender)
 			->where('name', $name)
 			->firstObj(ImplantDesign::class);
@@ -710,124 +733,139 @@ class ImplantDesignerController extends ModuleInstance {
 	}
 
 	public function saveDesign(string $sender, ImplantConfig $design, string $name='@'): void {
-		$this->db->upsert(new ImplantDesign(
-			name: $name,
-			owner: $sender,
-			design: $design,
-		));
+		$this->db->upsert(new ImplantDesign(name: $name, owner: $sender, design: $design));
 	}
 
-	private function renderShoppingList(ShoppingList $list): string {
-		/** @var list<string> */
-		$parts = [];
-		if (count($list->implants) > 0) {
-			$part = '<header2>Empty Implants<end>';
-			sort($list->implants);
-			foreach ($list->implants as $implant) {
-				$part .= "\n<tab>- {$implant}";
+	/**
+	 * The blocks of the shopping list window, or null when there is nothing to buy
+	 *
+	 * @return null|list<\AO\Markup\Content>
+	 */
+	private function renderShoppingList(ShoppingList $list): ?array {
+		/** @var list<\AO\Markup\Content> */
+		$blocks = [];
+		$sections = [
+			'Empty Implants' => $list->implants,
+			'Shiny Clusters' => $list->shinyClusters,
+			'Bright Clusters' => $list->brightClusters,
+			'Faded Clusters' => $list->fadedClusters,
+		];
+		foreach ($sections as $title => $items) {
+			if (count($items) === 0) {
+				continue;
 			}
-			$parts []= $part;
+			sort($items);
+			$items = B::ul()->add(...array_map(static fn (string $item): mixed => B::li($item), $items));
+			$blocks[] = B::section($title)->add($items);
 		}
-		if (count($list->shinyClusters) > 0) {
-			$part = '<header2>Shiny Clusters<end>';
-			sort($list->shinyClusters);
-			foreach ($list->shinyClusters as $cluster) {
-				$part .= "\n<tab>- {$cluster}";
-			}
-			$parts []= $part;
-		}
-		if (count($list->brightClusters) > 0) {
-			$part = '<header2>Bright Clusters<end>';
-			sort($list->brightClusters);
-			foreach ($list->brightClusters as $cluster) {
-				$part .= "\n<tab>- {$cluster}";
-			}
-			$parts []= $part;
-		}
-		if (count($list->fadedClusters) > 0) {
-			$part = '<header2>Faded Clusters<end>';
-			sort($list->fadedClusters);
-			foreach ($list->fadedClusters as $cluster) {
-				$part .= "\n<tab>- {$cluster}";
-			}
-			$parts []= $part;
-		}
-		return implode("\n\n", $parts);
+		return $blocks === [] ? null : $blocks;
 	}
 
-	private function getImplantDesignerBuild(string $sender): string {
+	/**
+	 * The blocks of the "Implant Designer" window
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	private function getImplantDesignerBuild(string $sender): array {
 		$design = $this->getDesign($sender);
 
-		$blob = '[' . Text::makeChatcmd('Results', '/tell <myname> implantdesigner results');
-		$blob .= ']<tab>[';
-		$blob .= Text::makeChatcmd('Clear All', '/tell <myname> implantdesigner clear');
-		$blob .= ']<tab>[';
-		$blob .= Text::makeChatcmd('Shopping List', '/tell <myname> implantshoppinglist');
-		$blob .= "]\n\n\n";
-
+		$content = [
+			B::p(
+				B::cmd('implantdesigner results', 'Results'),
+				' ',
+				B::cmd('implantdesigner clear', 'Clear All'),
+				' ',
+				B::cmd('implantshoppinglist', 'Shopping List'),
+			),
+			B::ul(),
+		];
+		$slots = $content[1];
 		foreach (ImplantSlot::cases() as $slot) {
-			$blob .= Text::makeChatcmd($slot->longName(), "/tell <myname> implantdesigner {$slot->designSlotName()}");
 			$slotConfig = $design->getSlot($slot);
 			if (null !== $slotConfig) {
-				$blob .= $this->getImplantSummary($slotConfig);
+				$slots->addItem(B::text(
+					B::cmd("implantdesigner {$slot->designSlotName()}", $slot->longName()),
+					$this->getImplantSummary($slotConfig),
+				));
 			} else {
-				$blob .= " -Empty-\n";
+				$slots->addItem(B::text(
+					B::cmd("implantdesigner {$slot->designSlotName()}", $slot->longName()),
+					' -Empty-',
+				));
 			}
-			$blob .= "\n";
 		}
 
-		return $blob;
+		return $content;
 	}
 
-	private function getSymbiantSlotSummary(SymbiantSlot $symb): string {
-		$msg = ' ' . $symb->name.
-			" - Treatment: {$symb->treatment}".
-			" Level: {$symb->level}";
+	/** The window that shows the current implant design */
+	private function designerWindow(string $sender): Document {
+		return B::window('Implant Designer')->add(...$this->getImplantDesignerBuild($sender))->asDocument();
+	}
+
+	private function getSymbiantSlotSummary(SymbiantSlot $symb): InlineContent {
+		$first = B::text(' ', $symb->name, " - Treatment: {$symb->treatment}", ' Level: ', (string)$symb->level);
 		foreach ($symb->reqs as $req) {
-			$msg .= " {$req->skill->fullName()}: {$req->amount}";
+			$first->add(' ', $req->skill->fullName(), ": {$req->amount}");
 		}
+		$lines = [$first];
 		foreach ($symb->mods as $mod) {
-			$msg .= "\n<tab><highlight>{$mod->skill->fullName()}<end> ({$mod->amount}{$mod->skill->unit()})";
+			$lines[] = B::text(
+				B::strong($mod->skill->fullName()),
+				sprintf(' (%d%s)', $mod->amount, $mod->skill->unit()),
+			);
 		}
-		return $msg . "\n";
+		return $this->linesToInline($lines);
 	}
 
-	private function getImplantSummary(SlotConfig $slotObj): string {
+	private function getImplantSummary(SlotConfig $slotObj): InlineContent {
 		if ($slotObj->symb !== null) {
 			return $this->getSymbiantSlotSummary($slotObj->symb);
 		}
 		$ql = $slotObj->ql ?? 300;
 		$implant = $this->getImplantInfo($ql, $slotObj);
-		$msg = ' QL' . $ql;
+		$first = B::text(' QL', $ql);
 		if ($implant !== null) {
-			$msg .= " - Treatment: {$implant->treatment} {$implant->skill->fullName()}: {$implant->ability}";
+			$first->add(" - Treatment: {$implant->treatment} {$implant->skill->fullName()}: {$implant->ability}");
 		}
-		$msg .= "\n";
 		if ($slotObj->isEmpty() || !isset($implant)) {
-			return $msg;
+			return $first;
 		}
 
+		$lines = [$first];
 		foreach (ClusterGrade::cases() as $grade) {
 			$skill = $slotObj->get($grade);
 			if (!isset($skill)) {
-				$msg .= "<tab><highlight>-Empty-<end>\n";
+				$lines[] = B::text(B::strong('-Empty-'));
 				continue;
 			}
 			$unit = $skill->unit();
 			$effectId = $implant->getEffectTypeId($grade);
 			$bonus = $this->getClusterModAmount($ql, $grade, $effectId);
-			$msg .= sprintf(
-				"<tab><highlight>%s<end> (%+d%s)\n",
-				$skill->fullName(),
-				$bonus,
-				$unit
-			);
+			$lines[] = B::text(B::strong($skill->fullName()), sprintf(' (%+d%s)', $bonus, $unit));
 		}
-		return $msg;
+		return $this->linesToInline($lines);
+	}
+
+	/**
+	 * Join lines into one inline content, separating them with a line break
+	 *
+	 * @param list<\AO\Markup\InlineContent> $lines
+	 */
+	private function linesToInline(array $lines): InlineContent {
+		$pieces = [];
+		foreach ($lines as $i => $line) {
+			if ($i > 0) {
+				$pieces[] = B::br();
+			}
+			$pieces[] = $line;
+		}
+		return B::text(...$pieces);
 	}
 
 	private function getClusterModAmount(int $ql, ClusterGrade $grade, int $effectId): int {
-		$etm = $this->db->table(EffectTypeMatrix::getTable())
+		$etm = $this->db
+			->table(EffectTypeMatrix::getTable())
 			->where('id', $effectId)
 			->asObj(EffectTypeMatrix::class)
 			->firstOrFail();
@@ -854,44 +892,66 @@ class ImplantDesignerController extends ModuleInstance {
 		return (int)$modAmount;
 	}
 
-	private function getSymbiantsLinks(ImplantSlot $slot): string {
-		$links = $this->db->table(Pocketboss::getTable())
+	/**
+	 * The inline pieces of the Symbiants line of a slot window, one link per type
+	 *
+	 * @return list<\AO\Markup\InlineContent|string>
+	 */
+	private function getSymbiantTypeLinks(ImplantSlot $slot): array {
+		$pieces = [];
+		$types = $this->db
+			->table(Pocketboss::getTable())
 			->where('slot', $slot->longName())
 			->select('type')
 			->distinct()
 			->orderBy('type')
-			->pluckStrings('type')
-			->map(static function (string $type) use ($slot): string {
-				return Text::makeChatcmd($type, "/tell <myname> symb {$slot->designSlotName()} " . strtolower($type));
-			});
-		return "<header2>Symbiants<end>\n<tab>[" . $links->join('] [') . ']';
+			->pluckStrings('type');
+		foreach ($types as $i => $type) {
+			if ($i > 0) {
+				$pieces[] = ' ';
+			}
+			$pieces[] = '[';
+			$pieces[] = B::cmd("symb {$slot->designSlotName()} " . strtolower($type), $type);
+			$pieces[] = ']';
+		}
+		return $pieces;
 	}
 
-	private function showClusterChoices(ImplantConfig $design, ImplantSlot $slot, ClusterGrade $grade, int $ql): string {
+	/**
+	 * The grade section with the cluster choices for a slot
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	private function showClusterBlocks(ImplantConfig $design, ImplantSlot $slot, ClusterGrade $grade, int $ql): array {
 		$oldCluster = $design->getSlot($slot)?->get($grade);
-		$msg = ' [' . Text::makeChatcmd('clear', "/tell <myname> implantdesigner {$slot->designSlotName()} {$grade->value} clear") . "]\n";
+		$items = B::ul();
 		$skills = $this->getClustersForSlot($slot, $grade);
 		foreach ($skills as $skill) {
-			$effectTypeID = $this->db->table(Cluster::getTable())
+			$effectTypeID = $this->db
+				->table(Cluster::getTable())
 				->where('skill_id', $skill->value)
 				->pluckInts('effect_type_id')
 				->first();
-			if (isset($oldCluster) && $oldCluster === $skill) {
-				$msg .= "<tab><highlight>{$skill->fullName()}<end>";
-			} else {
-				$msg .= "<tab>{$skill->fullName()}";
-			}
 			if (isset($effectTypeID)) {
-				$msg .= sprintf(
-					' %+d%s',
-					$this->getClusterModAmount($ql, $grade, $effectTypeID),
-					$skill->unit(),
-				);
+				$bonus = sprintf(' (%+d%s)', $this->getClusterModAmount($ql, $grade, $effectTypeID), $skill->unit());
+			} else {
+				$bonus = '';
 			}
-			$msg .= ' [' . Text::makeChatcmd('set', "/tell <myname> implantdesigner {$slot->designSlotName()} {$grade->value} {$skill->fullName()}");
-			$msg .= "]\n";
+			$items->addItem(B::text(
+				isset($oldCluster) && $oldCluster === $skill ? B::strong($skill->fullName()) : $skill->fullName(),
+				$bonus,
+				' [',
+				B::cmd("implantdesigner {$slot->designSlotName()} {$grade->value} {$skill->fullName()}", 'set'),
+				']',
+			));
 		}
-		$msg .= "\n";
-		return $msg;
+		return [
+			B::section(B::text(
+				$grade->name,
+				' [',
+				B::cmd("implantdesigner {$slot->designSlotName()} {$grade->value} clear", 'clear'),
+				']',
+			))->add($items),
+		];
 	}
 }

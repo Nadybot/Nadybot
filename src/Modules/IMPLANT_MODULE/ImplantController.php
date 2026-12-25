@@ -2,16 +2,12 @@
 
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
+use AO\Markup\Build as B;
+use AO\Markup\Builder\{DlBuilder, WindowBuilder};
+use AO\Markup\Node\StyleName;
 use Exception;
-use Nadybot\Core\{
-	Attributes as NCA,
-	CmdContext,
-	DB,
-	ModuleInstance,
-	Text,
-	Types\AccessLevel,
-	Types\MinMax,
-};
+use Nadybot\Core\{Attributes as NCA, CmdContext, DB, ModuleInstance};
+use Nadybot\Core\Types\{AccessLevel, MinMax};
 use UnexpectedValueException;
 
 /**
@@ -30,7 +26,7 @@ use UnexpectedValueException;
 		accessLevel: AccessLevel::Guest,
 		description: 'Show the Nanoprogramming needed to insert clusters into an implant',
 		alias: 'clusterreq',
-	)
+	),
 ]
 class ImplantController extends ModuleInstance {
 	#[NCA\Inject]
@@ -63,57 +59,67 @@ class ImplantController extends ModuleInstance {
 	/** Show the highest QL implant for a given ability and treatment */
 	#[NCA\HandlesCommand('implant')]
 	#[NCA\Help\Epilogue(
-		'<h2>Explanation</h2>'.
-		"If you had 404 agility and 951 treatment, you would do\n".
-		'<indent><syntax>implant 404 951</syntax></indent>'.
-		"And the bot would tell you the highest ql implant you could wear, but\n".
-		"also the requirements to reach the next breakpoint for each slot.\n\n".
-		"When you view more info on an implant ql, the range of numbers next to the modifier tells you the range of quality levels that will give you the same modifier.\n\n".
-		"For instance,\n\n".
-		'<indent><pre>Faded   22 (196 - 208)</pre></indent>'.
-		'means that you will get 22 points (of ability, in this case) from the faded cluster slot starting with ql 196 on up to ql 208.'
+		'<h2>Explanation</h2>'
+		. "If you had 404 agility and 951 treatment, you would do\n"
+		. '<indent><syntax>implant 404 951</syntax></indent>'
+		. "And the bot would tell you the highest ql implant you could wear, but\n"
+		. "also the requirements to reach the next breakpoint for each slot.\n\n"
+		. "When you view more info on an implant ql, the range of numbers next to the modifier tells you the range of quality levels that will give you the same modifier.\n\n"
+		. "For instance,\n\n"
+		. '<indent><pre>Faded   22 (196 - 208)</pre></indent>'
+		. 'means that you will get 22 points (of ability, in this case) from the faded cluster slot starting with ql 196 on up to ql 208.',
 	)]
 	public function impQlDetermineCommand(CmdContext $context, int $attrib, int $treatment): void {
 		$regularQL = $this->findHighestEquippableImplant($attrib, $treatment, false);
 		$jobeQL = $this->findHighestEquippableImplant($attrib, $treatment, true);
 
 		if ($regularQL === 0) {
-			$msg = "Your pathetic stats aren't even enough for a QL 1 implant.";
-			$context->reply($msg);
+			$context->reply('Your pathetic stats aren\'t even enough for a QL 1 implant.');
 			return;
 		}
 
-		$regularBlob = $this->renderBlob(false, $regularQL);
-
-		$msg = "With <highlight>{$attrib}<end> Ability ".
-			"and <highlight>{$treatment}<end> Treatment, ".
-			"the highest possible {$regularBlob} is QL <highlight>{$regularQL}<end>";
+		$regularWindow = $this->renderBlob(false, $regularQL);
+		$msg = B::text(
+			'With ',
+			B::strong($attrib),
+			' Ability and ',
+			B::strong($treatment),
+			' Treatment, the highest possible ',
+			$regularWindow->link($this->implantName(false, $regularQL)),
+			' is QL ',
+			B::strong($regularQL),
+		);
 		if ($jobeQL >= Implant::JOBE_MIN_QL) {
-			$jobeBlob = $this->renderBlob(true, $jobeQL);
-			$msg .= " and the highest possible {$jobeBlob} is QL <highlight>{$jobeQL}<end>";
+			$jobeWindow = $this->renderBlob(true, $jobeQL);
+			$msg->add(
+				' and the highest possible ',
+				$jobeWindow->link($this->implantName(true, $jobeQL)),
+				' is QL ',
+				B::strong($jobeQL),
+			);
 		}
+		$msg->add('.');
 
-		$context->reply($msg . '.');
+		$context->reply(B::document($msg));
 	}
 
 	/** Show the stats for implants at a given QL */
 	#[NCA\HandlesCommand('implant')]
 	public function impQlCommand(CmdContext $context, int $ql): void {
 		if ($ql < 1 || $ql > 300) {
-			$msg = 'Implants only exist in QLs between 1 and 300.';
-			$context->reply($msg);
+			$context->reply('Implants only exist in QLs between 1 and 300.');
 			return;
 		}
 
-		$regularBlob = $this->renderBlob(false, $ql);
-
-		$msg = "QL <highlight>{$ql}<end> {$regularBlob} details";
+		$regularWindow = $this->renderBlob(false, $ql);
+		$msg = B::text('QL ', B::strong($ql), ' ', $regularWindow->link($this->implantName(false, $ql)), ' details');
 		if ($ql >= Implant::JOBE_MIN_QL) {
-			$jobeBlob = $this->renderBlob(true, $ql);
-			$msg .= " and {$jobeBlob} details";
+			$jobeWindow = $this->renderBlob(true, $ql);
+			$msg->add(' and ', $jobeWindow->link($this->implantName(true, $ql)), ' details');
 		}
+		$msg->add('.');
 
-		$context->reply($msg . '.');
+		$context->reply(B::document($msg));
 	}
 
 	/** Show the skill needed to insert each type of RK or Jobe cluster into an implant */
@@ -121,15 +127,17 @@ class ImplantController extends ModuleInstance {
 	#[NCA\Help\Example('npreq shiny 190')]
 	#[NCA\Help\Example('npreq faded 120 jobe', 'Show the requirements of the Jobe clusters')]
 	#[NCA\Help\Epilogue(
-		"The Nanoprogramming requirement depends on the skill being implanted:\n".
-		"faded takes 1 x multiplier x QL, bright 1.5 x and shiny 2 x,\n".
-		"with the multiplier being a property of the cluster,\n".
-		"between 1.0 (e.g. Heavy Weapons) and 3.0 (Nano Pool).\n\n".
-		"Jobe clusters need a tradeskill depending on the cluster instead of\n".
-		"Nanoprogramming: faded takes 3.25 x QL, bright 4.75 x and shiny 6.25 x,\n".
-		"except for Nano Delta with 2.75 x, 4 x and 5.25 x.\n".
-		'They cannot be inserted into implants below QL '.Implant::JOBE_MIN_QL.".\n\n".
-		'The QL given is the QL of the implant, not the cluster.'
+		"The Nanoprogramming requirement depends on the skill being implanted:\n"
+		. "faded takes 1 x multiplier x QL, bright 1.5 x and shiny 2 x,\n"
+		. "with the multiplier being a property of the cluster,\n"
+		. "between 1.0 (e.g. Heavy Weapons) and 3.0 (Nano Pool).\n\n"
+		. "Jobe clusters need a tradeskill depending on the cluster instead of\n"
+		. "Nanoprogramming: faded takes 3.25 x QL, bright 4.75 x and shiny 6.25 x,\n"
+		. "except for Nano Delta with 2.75 x, 4 x and 5.25 x.\n"
+		. 'They cannot be inserted into implants below QL '
+		. Implant::JOBE_MIN_QL
+		. ".\n\n"
+		. 'The QL given is the QL of the implant, not the cluster.',
 	)]
 	public function npreqCommand(
 		CmdContext $context,
@@ -144,12 +152,13 @@ class ImplantController extends ModuleInstance {
 		}
 		$isJobe = isset($jobe);
 		if ($isJobe && $ql < Implant::JOBE_MIN_QL) {
-			$context->reply('Jobe clusters cannot be inserted into implants below QL '.Implant::JOBE_MIN_QL.'.');
+			$context->reply('Jobe clusters cannot be inserted into implants below QL ' . Implant::JOBE_MIN_QL . '.');
 			return;
 		}
 
 		// The empty cluster (for empty slots) has no tradeskill
-		$clusters = $this->db->table(Cluster::getTable())
+		$clusters = $this->db
+			->table(Cluster::getTable())
 			->where('jobe', $isJobe)
 			->whereNotNull('tradeskill_id')
 			->orderBy('long_name')
@@ -159,109 +168,107 @@ class ImplantController extends ModuleInstance {
 			return;
 		}
 
-		if ($isJobe) {
-			$blob = "<header2>Skill needed to insert a {$grade->value} Jobe cluster into a QL {$ql} implant:<end>\n".
-				"<tab><i>Jobe clusters need this tradeskill instead of Nanoprogramming.</i>\n";
-			foreach ($clusters as $cluster) {
-				$blob .= '<tab>'.Text::alignNumber(Implant::getRequiredSkill($cluster, $grade, $ql), 4, 'highlight').
-					" {$cluster->long_name} (".($cluster->tradeskill?->fullName() ?? '').")\n";
-			}
-		} else {
-			$blob = "<header2>NP needed to insert a {$grade->value} cluster into a QL {$ql} implant:<end>\n";
-			foreach ($clusters as $cluster) {
-				$blob .= '<tab>'.Text::alignNumber(Implant::getRequiredSkill($cluster, $grade, $ql), 4, 'highlight').
-					" {$cluster->long_name}\n";
-			}
-			if ($ql >= Implant::JOBE_MIN_QL) {
-				$blob .= "\n<tab>".
-					Text::makeChatcmd('Jobe clusters', "/tell <myname> npreq {$grade->value} {$ql} jobe").
-					" need a tradeskill instead of Nanoprogramming.\n";
+		$fields = B::dl();
+		foreach ($clusters as $cluster) {
+			$required = Implant::getRequiredSkill($cluster, $grade, $ql);
+			if ($isJobe) {
+				$fields->addField(
+					$cluster->long_name,
+					B::dd($required, unit: '(' . ($cluster->tradeskill?->fullName() ?? '') . ')'),
+				);
+			} else {
+				$fields->addField($cluster->long_name, $required);
 			}
 		}
-
-		$msg = Text::makeBlob(
-			($isJobe ? 'Tradeskill' : 'NP').
-				" requirement for each {$grade->value} ".($isJobe ? 'Jobe ' : '')."cluster (QL {$ql} implant)",
-			$blob
-		);
-		$context->reply($msg);
+		$window = B::window(
+			($isJobe ? 'Tradeskill' : 'NP')
+			. " requirement for each {$grade->value} "
+			. ($isJobe ? 'Jobe ' : '')
+			. "cluster (QL {$ql} implant)",
+		)->add(B::section(
+			title: $isJobe
+				? 'Skill needed to insert a ' . "{$grade->value} Jobe cluster into a QL {$ql} implant:"
+				: "NP needed to insert a {$grade->value} cluster into a QL {$ql} implant:",
+		)->add($isJobe ? B::i('Jobe clusters need this tradeskill instead of Nanoprogramming.') : null, $fields));
+		if (!$isJobe && $ql >= Implant::JOBE_MIN_QL) {
+			$window->add(B::p(
+				B::cmd("npreq {$grade->value} {$ql} jobe", 'Jobe clusters'),
+				' need a tradeskill instead of Nanoprogramming.',
+			));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/**
-	 * Render the popup-blob for a regular or jobe implant at a given QL
+	 * Render the popup-window for a regular or jobe implant at a given QL
+	 *
+	 * The window carries the title "QL {ql} {implant name} Details"; the popup link
+	 * inside the reply line uses {@see implantName()} as its label.
 	 *
 	 * @param int $ql The QL to render for
 	 *
 	 * @psalm-param int<1,300>    $ql   The QL to render for
 	 */
-	public function renderBlob(bool $jobe, int $ql): string {
+	public function renderBlob(bool $jobe, int $ql): WindowBuilder {
 		$specs = $this->getImplantQLSpecs($jobe, $ql);
-		$indent = '<tab>';
+		$impName = $this->implantName($jobe, $ql);
+		$window = B::window("QL {$ql} {$impName} Details");
 
-		$blob = "<header2>Requirements to wear:<end>\n".
-			$indent.Text::alignNumber($specs->requirements->abilities, 4, 'highlight').
-			" Ability\n".
-			$indent.Text::alignNumber($specs->requirements->treatment, 4, 'highlight').
-			" Treatment\n";
-
+		$wearList = B::dl()->addField('Ability', $specs->requirements->abilities)->addField(
+			'Treatment',
+			$specs->requirements->treatment,
+		);
 		if ($specs->requirements->titleLevel > 0) {
-			$blob .= $indent.Text::alignNumber($specs->requirements->titleLevel, 4, 'highlight').
-			" Title level\n";
+			$wearList->addField('Title level', $specs->requirements->titleLevel);
 		}
+		$window->add(
+			B::section('Requirements to wear')->add($wearList),
+			B::section('Ability Clusters')->add($this->renderBonusFields($specs->abilities, $jobe)),
+			B::section('Skill Clusters')->add($this->renderBonusFields($specs->skills, $jobe)),
+		);
 
-		$blob .= "\n<header2>Ability Clusters:<end>\n".
-			$indent.$this->renderBonusLine($specs->abilities->shiny, $jobe).
-			$indent.$this->renderBonusLine($specs->abilities->bright, $jobe).
-			$indent.$this->renderBonusLine($specs->abilities->faded, $jobe)."\n";
-
-		$blob .= "<header2>Skill Clusters:<end>\n".
-			$indent.$this->renderBonusLine($specs->skills->shiny, $jobe).
-			$indent.$this->renderBonusLine($specs->skills->bright, $jobe).
-			$indent.$this->renderBonusLine($specs->skills->faded, $jobe)."\n";
-
-		$blob .= "\n\n";
-
-		$blob .= "<header2>Requirements to build:<end>\n";
-		$blob .= $this->renderRequiredSkillRanges(false, $ql);
-		$blob .= $indent.'<i>The exact requirement depends on the implanted skill</i>'."\n";
+		$buildSection = B::section('Requirements to build')->add(
+			$this->renderRequiredSkillRanges(false, $ql),
+			B::i('The exact requirement depends on the implanted skill'),
+		);
 		if ($jobe) {
-			$blob .= "\n".
-				$this->renderRequiredSkillRanges(true, $ql).
-				$indent."<i>Jobe clusters need this tradeskill instead of NP, depending on the cluster</i>\n";
+			$buildSection->add(
+				$this->renderRequiredSkillRanges(true, $ql),
+				B::i('Jobe clusters need this tradeskill instead of NP, depending on the cluster'),
+			);
 		}
-		$blob .= "\n";
+		$window->add($buildSection);
 
-		$blob .= "<header2>Requirements to clean:<end>\n";
 		if ($jobe) {
-			$blob .= $indent . "Jobe Implants cannot be cleaned.\n\n";
+			$cleanContent = B::p('Jobe Implants cannot be cleaned.');
 		} elseif ($ql > 200) {
-			$blob .= $indent . "Refined Implants cannot be cleaned.\n\n";
+			$cleanContent = B::p('Refined Implants cannot be cleaned.');
 		} else {
-			$blob .= $indent.Text::alignNumber($ql, 4, 'highlight') . " NanoProgramming\n".
-				$indent.Text::alignNumber((int)floor(4.75*$ql), 4, 'highlight') . " Break&Entry\n\n";
+			$cleanContent = B::dl()->addField('NanoProgramming', $ql)->addField('Break&Entry', (int)floor(4.75 * $ql));
 		}
+		$window->add(B::section('Requirements to clean')->add($cleanContent));
 
-		$minQL = 1;
-		if ($ql >= 201) {
-			$minQL = 201;
-		}
-		$shinyQL = $this->getClusterMinQl($ql, ClusterGrade::Shiny);
-		$brightQL = $this->getClusterMinQl($ql, ClusterGrade::Bright);
-		$fadedQL = $this->getClusterMinQl($ql, ClusterGrade::Faded);
-		$blob .= "<header2>Minimum Cluster QL:<end>\n".
-			$indent.Text::alignNumber(max($minQL, $shinyQL), 3, 'highlight') . " Shiny\n".
-			$indent.Text::alignNumber(max($minQL, $brightQL), 3, 'highlight') . " Bright\n".
-			$indent.Text::alignNumber(max($minQL, $fadedQL), 3, 'highlight') . " Faded\n\n";
+		$minQL = $ql >= 201 ? 201 : 1;
+		$window->add(B::section('Minimum Cluster QL')->add(
+			B::dl()
+				->addField('Shiny', max($minQL, $this->getClusterMinQl($ql, ClusterGrade::Shiny)))
+				->addField('Bright', max($minQL, $this->getClusterMinQl($ql, ClusterGrade::Bright)))
+				->addField('Faded', max($minQL, $this->getClusterMinQl($ql, ClusterGrade::Faded))),
+		));
 
-		$impName = 'Implant';
-		if ($jobe) {
-			if ($ql >= 201) {
-				$impName = 'Implant with a shiny Jobe cluster and all other clusters filled';
-			} else {
-				$impName = 'Jobe Implant';
-			}
+		return $window;
+	}
+
+	/**
+	 * The name of the implant at this QL, used as the popup link's label
+	 *
+	 * @psalm-param int<1,300> $ql
+	 */
+	public function implantName(bool $jobe, int $ql): string {
+		if (!$jobe) {
+			return 'Implant';
 		}
-		return Text::makeBlob($impName, $blob, "QL {$ql} {$impName} Details");
+		return $ql >= 201 ? 'Implant with a shiny Jobe cluster and all other clusters filled' : 'Jobe Implant';
 	}
 
 	/**
@@ -294,9 +301,7 @@ class ImplantController extends ModuleInstance {
 		$ranges = [];
 		foreach (ClusterGrade::cases() as $grade) {
 			$column = "req_{$grade->value}";
-			$query = $this->db->table(Cluster::getTable())
-				->where('jobe', $jobe)
-				->whereNotNull('tradeskill_id');
+			$query = $this->db->table(Cluster::getTable())->where('jobe', $jobe)->whereNotNull('tradeskill_id');
 			$ranges[$grade->value] = new MinMax(
 				min: Implant::getRequiredSkillForFactor(self::toFactor((clone $query)->min($column)), $ql),
 				max: Implant::getRequiredSkillForFactor(self::toFactor((clone $query)->max($column)), $ql),
@@ -358,33 +363,38 @@ class ImplantController extends ModuleInstance {
 				faded: $this->getBonusStatsForType(ImplantBuff::Ability, ClusterGrade::Faded, $ql),
 				bright: $this->getBonusStatsForType(ImplantBuff::Ability, ClusterGrade::Bright, $ql),
 				shiny: $this->getBonusStatsForType(ImplantBuff::Ability, ClusterGrade::Shiny, $ql),
-			)
+			),
 		);
 	}
 
 	/**
-	 * Render a single bonus stat for a cluster type
-	 * Roughly looks like this:
-	 * 42 (QL 147 - QL 150) Shiny -> 306 / 720
+	 * Render one field per cluster grade of a bonus type
 	 *
-	 * @param ImplantBonusStats $stats The stats to render
+	 * Every field reads like `Shiny:  44  (QL 147 - QL 150) -> 306 / 720`; the
+	 * arrow-remainder is only there when a higher QL changes the requirements.
 	 *
-	 * @return string the rendered line including newline
+	 * @param ImplantBonusTypes $types The per-grade stats to render
 	 */
-	protected function renderBonusLine(ImplantBonusStats $stats, bool $jobe): string {
-		$fromQL = Text::alignNumber($stats->range->min, 3, 'highlight');
-		$toQL   = Text::alignNumber($stats->range->max, 3, 'highlight');
-
-		$line = Text::alignNumber($stats->buff, 3, 'highlight').
-			" (QL {$fromQL} - QL {$toQL}) {$stats->slot->name}";
-		if ($stats->range->max < 300) {
-			$nextBest = $this->getImplantQLSpecs($jobe, $stats->range->max+1);
-			$line .= ' <header>-><end> '.
-				'<highlight>' . $nextBest->requirements->abilities . '<end>'.
-				' / '.
-				'<highlight>' . $nextBest->requirements->treatment . '<end>';
+	protected function renderBonusFields(ImplantBonusTypes $types, bool $jobe): DlBuilder {
+		$list = B::dl();
+		foreach ([$types->shiny, $types->bright, $types->faded] as $stats) {
+			$noteArgs = [
+				'min' => B::strong(B::number($stats->range->min, width: 3)),
+				'max' => B::strong(B::number($stats->range->max, width: 3)),
+			];
+			if ($stats->range->max < 300) {
+				$nextBest = $this->getImplantQLSpecs($jobe, $stats->range->max + 1);
+				$noteArgs['arrow'] = B::text(
+					B::style(StyleName::Yellow, ' -> '),
+					B::strong($nextBest->requirements->abilities),
+					' / ',
+					B::strong($nextBest->requirements->treatment),
+				);
+			}
+			$note = B::format('(QL {min} - QL {max}){arrow}', ...$noteArgs);
+			$list->addField($stats->slot->name, B::dd($stats->buff, note: $note));
 		}
-		return $line . "\n";
+		return $list;
 	}
 
 	/**
@@ -400,11 +410,7 @@ class ImplantController extends ModuleInstance {
 		if (!isset($range)) {
 			throw new Exception("Cannot calculate QL for giving +{$buff}");
 		}
-		return new ImplantBonusStats(
-			slot: $grade,
-			range: $range,
-			buff: $buff,
-		);
+		return new ImplantBonusStats(slot: $grade, range: $range, buff: $buff);
 	}
 
 	/**
@@ -420,28 +426,31 @@ class ImplantController extends ModuleInstance {
 	}
 
 	/**
-	 * Render one line per grade with the range of the required skill,
+	 * Render one field per grade with the range of the required skill,
 	 * linking to the exact requirements per cluster
 	 *
 	 * @param bool $jobe If true, render the range for Jobe clusters, otherwise for RK clusters
 	 *
 	 * @psalm-param int<1,300> $ql
 	 */
-	private function renderRequiredSkillRanges(bool $jobe, int $ql): string {
-		$blob = '';
+	private function renderRequiredSkillRanges(bool $jobe, int $ql): DlBuilder {
 		$ranges = $this->getRequiredSkillRange($jobe, $ql);
+		$list = B::dl();
 		foreach (ClusterGrade::cases() as $grade) {
 			$range = $ranges[$grade->value];
-			$blob .= '<tab>'.Text::alignNumber($range->min, 4, 'highlight').
-				'-'.
-				Text::alignNumber($range->max, 4, 'highlight').
-				($jobe ? ' tradeskill for ' : ' NP for ').
-				Text::makeChatcmd(
-					ucfirst($grade->value),
-					"/tell <myname> npreq {$grade->value} {$ql}".($jobe ? ' jobe' : '')
-				).
-				($jobe ? ' Jobe' : '')."\n";
+			$list->addField(
+				B::cmd("npreq {$grade->value} {$ql}" . ($jobe ? ' jobe' : ''), ucfirst($grade->value)),
+				B::dd(
+					B::text(
+						B::strong(B::number($range->min, width: 4)),
+						'-',
+						B::strong(B::number($range->max, width: 4))
+					),
+					note: $jobe ? 'tradeskill for Jobe' : 'NP',
+					emphasised: false,
+				),
+			);
 		}
-		return $blob;
+		return $list;
 	}
 }

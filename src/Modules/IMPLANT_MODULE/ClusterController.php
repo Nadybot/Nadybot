@@ -2,13 +2,8 @@
 
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
-use Nadybot\Core\{
-	Attributes as NCA,
-	CmdContext,
-	DB,
-	ModuleInstance,
-	Text,
-};
+use AO\Markup\Build as B;
+use Nadybot\Core\{Attributes as NCA, CmdContext, DB, ModuleInstance};
 use Nadybot\Core\Types\{AccessLevel, Skill};
 
 /**
@@ -20,7 +15,7 @@ use Nadybot\Core\Types\{AccessLevel, Skill};
 		command: 'cluster',
 		accessLevel: AccessLevel::Guest,
 		description: 'Find which clusters buff a specified skill',
-	)
+	),
 ]
 class ClusterController extends ModuleInstance {
 	#[NCA\Inject]
@@ -29,25 +24,22 @@ class ClusterController extends ModuleInstance {
 	/** Get a list of skills/attributes you can get clusters for */
 	#[NCA\HandlesCommand('cluster')]
 	public function clusterListCommand(CmdContext $context): void {
-		$data = $this->db->table(Cluster::getTable())
-			->orderBy('long_name')
-			->asObj(Cluster::class);
+		$data = $this->db->table(Cluster::getTable())->orderBy('long_name')->asObj(Cluster::class);
 		$count = $data->count();
 
-		$blob = "<header2>Clusters<end>\n";
-		foreach ($data as $cluster) {
-			if ($cluster->cluster_id === 0) {
-				continue;
-			}
-			$blob .= '<tab>'.
-				Text::makeChatcmd(
-					$cluster->long_name,
-					"/tell <myname> cluster {$cluster->long_name}"
-				).
-				"\n";
-		}
-		$msg = Text::makeBlob("Cluster List ({$count})", $blob);
-		$context->reply($msg);
+		$window = B::window("Cluster List ({$count})")->add(
+			B::ul()->add(
+				...$data
+					->filter(static fn (Cluster $cluster): bool => $cluster->cluster_id !== 0)
+					->map(static fn (Cluster $cluster): mixed => B::li(B::cmd(
+						"cluster {$cluster->long_name}",
+						$cluster->long_name,
+					)))
+					->values()
+					->toList(),
+			),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Find a cluster for a skill/attribute */
@@ -57,40 +49,48 @@ class ClusterController extends ModuleInstance {
 	public function clusterCommand(CmdContext $context, string $search): void {
 		$skills = Skill::getMatching($search);
 		if (count($skills) === 0) {
-			$msg = "No skills found that match <highlight>{$search}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No skills found that match <kbd>{search}</kbd>.', search: $search));
 			return;
 		}
-		$data = $this->db->table(Cluster::getTable())
+		$data = $this->db
+			->table(Cluster::getTable())
 			->whereIn('skill_id', array_column($skills, 'value'))
 			->asObj(Cluster::class);
 		$count = $data->count();
 
 		if ($count === 0) {
-			$msg = "No skills found that match <highlight>{$search}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No skills found that match <kbd>{search}</kbd>.', search: $search));
 			return;
 		}
-		$implantDesignerLink = Text::makeChatcmd('implant designer', '/tell <myname> implantdesigner');
-		$blob = "Click 'Add' to add cluster to {$implantDesignerLink}.\n\n";
+		$window = B::window("Cluster search results ({$count})")->add(B::p(
+			'Click [add] to add a cluster to ',
+			B::cmd('implantdesigner', 'implant designer'),
+			'.',
+		));
 		foreach ($data as $cluster) {
-			$results = $this->db->table(ClusterImplantMap::getTable(), 'cim')
+			$results = $this->db
+				->table(ClusterImplantMap::getTable(), 'cim')
 				->where('cim.cluster_id', $cluster->cluster_id)
 				->orderByDesc('cim.cluster_type_id')
 				->select(['cim.implant_type_id as slot', 'cim.cluster_type_id AS grade'])
 				->asObj(SlotClusterType::class);
-			$blob .= "<pagebreak><header2>{$cluster->long_name}<end>:\n";
-
-			foreach ($results as $row) {
-				$impDesignerLink = Text::makeChatcmd(
-					'add',
-					"/tell <myname> implantdesigner {$row->slot->designSlotName()} {$row->grade->name} {$cluster->long_name}"
-				);
-				$blob .= "<tab><highlight>{$row->grade->name}<end>: {$row->slot->longName()} [{$impDesignerLink}]";
-			}
-			$blob .= "\n\n";
+			$window->add(
+				B::pagebreak(),
+				B::section(
+					"{$cluster->long_name}:",
+				)->add(B::dl()->add(...$results->map(static fn (
+					SlotClusterType $row,
+				): mixed => B::dt($row->grade->name)->add(B::dd(B::text(
+					$row->slot->longName(),
+					' [',
+					B::cmd(
+						"implantdesigner {$row->slot->designSlotName()} {$row->grade->name} {$cluster->long_name}",
+						'add',
+					),
+					']',
+				)))))),
+			);
 		}
-		$msg = Text::makeBlob("Cluster search results ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 }

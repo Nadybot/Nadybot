@@ -2,13 +2,9 @@
 
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
-use Nadybot\Core\{
-	Attributes as NCA,
-	CmdContext,
-	ModuleInstance,
-	Text,
-};
-use Nadybot\Core\Types\{AccessLevel, MinMax};
+use AO\Markup\Build as B;
+use Nadybot\Core\{Attributes as NCA, CmdContext, ModuleInstance};
+use Nadybot\Core\Types\AccessLevel;
 use ValueError;
 
 /**
@@ -22,7 +18,7 @@ use ValueError;
 		command: 'ladder',
 		accessLevel: AccessLevel::Guest,
 		description: 'Show sequence of laddering implants for maximum ability or treatment',
-	)
+	),
 ]
 class LadderController extends ModuleInstance {
 	#[NCA\Inject]
@@ -31,29 +27,27 @@ class LadderController extends ModuleInstance {
 	/** Show sequence of laddering implants for an ability or treatment */
 	#[NCA\HandlesCommand('ladder')]
 	#[NCA\Help\Epilogue(
-		'The base amount should be the treatment or ability you have with all nano buffs, '.
-		'perks, and items-buffing equipment equipped, but minus any implants you have '.
-		'equipped.'
+		'The base amount should be the treatment or ability you have with all nano buffs, '
+		. 'perks, and items-buffing equipment equipped, but minus any implants you have '
+		. 'equipped.',
 	)]
 	public function ladderCommand(
 		CmdContext $context,
 		#[NCA\Parameter\Regexp('\w+', '&lt;treatment|ability&gt;')] string $typeName,
-		int $startingValue
+		int $startingValue,
 	): void {
 		try {
 			$type = ImplantBuff::fromName($typeName);
 		} catch (ValueError) {
-			$context->reply("<highlight>{$typeName}<end> is no valid ability.");
+			$context->reply(B::formatError('<kbd>{typed}</kbd> is no valid ability.', typed: $typeName));
 			return;
 		}
 
 		$value = $startingValue;
 
-		$blob = "Starting {$type->name}: {$value}\n\n-------------------\n\n";
-
 		if ($type === ImplantBuff::Skill) {
 			if ($value < 11) {
-				$context->reply('Base treatment must be at least <highlight>11<end>.');
+				$context->reply(B::formatError('Base treatment must be at least <strong>11</strong>.'));
 				return;
 			}
 
@@ -62,7 +56,7 @@ class LadderController extends ModuleInstance {
 			};
 		} else {
 			if ($value < 6) {
-				$context->reply('Base ability must be at least <highlight>6<end>.');
+				$context->reply(B::formatError('Base ability must be at least <strong>6</strong>.'));
 				return;
 			}
 
@@ -74,6 +68,7 @@ class LadderController extends ModuleInstance {
 		/** @var array<int,int> */
 		$currentClusters = [];
 		$added = true;
+		$steps = B::ol();
 
 		// will continue to loop as long as at least one implant is added each loop
 		while ($added) {
@@ -86,25 +81,35 @@ class LadderController extends ModuleInstance {
 				$newBuff = Implant::getBuff($type, $grade, $new);
 				if ($current === null || $newBuff > Implant::getBuff($type, $grade, $current)) {
 					$added = true;
+					$step = [];
 					if ($current !== null) {
 						$value -= Implant::getBuff($type, $grade, $current);
-						$blob .= "Remove {$grade->value} QL {$current}\n\n";
+						$step[] = B::off("Remove {$grade->value} QL {$current}");
+						$step[] = ', ';
 					}
 					$current = $new;
 					$value += $newBuff;
-					$range = $this->impCtr->getBonusQLRange($type, $grade, $newBuff) ?? new MinMax(min: $current, max: $current);
 					$treatmentReq = Implant::getRequirement(ImplantRequirement::Treatment, false, $current);
 					$abilityReq = Implant::getRequirement(ImplantRequirement::Ability, false, $current);
-					$blob .= "<highlight>Add {$grade->value} QL {$current}<end> ({$range->min}) - Treatment: {$treatmentReq}, Ability: {$abilityReq}\n\n";
+					$step[] = B::text(
+						B::on("Add {$grade->value} QL {$current}"),
+						" - Treatment: {$treatmentReq}, Ability: {$abilityReq}",
+					);
+					$steps->addItem(B::text(...$step));
 					$currentClusters[$grade->id()] = $current;
 				}
 			}
 		}
 
-		$blob .= "-------------------\n\nEnding {$type->name}: {$value}";
-		$blob .= "\n\n<highlight>Inspired by a command written by Lucier of the same name<end>";
-		$msg = Text::makeBlob("Laddering from {$startingValue} to {$value} {$type->name}", $blob);
+		$window = B::window("Laddering from {$startingValue} to {$value} {$type->name}")->add(
+			B::p('Starting ', $type->name, ': ', $startingValue),
+			B::hr(),
+			$steps,
+			B::hr(),
+			B::p('Ending ', $type->name, ': ', $value),
+			B::strong('Inspired by a command written by Lucier of the same name'),
+		);
 
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 }

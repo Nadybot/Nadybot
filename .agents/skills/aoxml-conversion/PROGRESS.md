@@ -1,12 +1,13 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-23 (fresh scan of the modules that still emit BBML, "Not started";
-RECIPE_MODULE and SKILLS_MODULE finished — see "Done"; WEBSERVER_MODULE, MOB_MODULE,
-CITY_MODULE, QUOTE_MODULE, LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE,
-TRADEBOT_MODULE, WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE
-finished 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
+_Last updated: 2026-12-25 (IMPLANT_MODULE finished — see "Done"; a fresh scan of the
+modules that still emit BBML last ran 2026-12-23; RECIPE_MODULE and SKILLS_MODULE
+finished — see "Done"; WEBSERVER_MODULE, MOB_MODULE, CITY_MODULE, QUOTE_MODULE,
+LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
+WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
+2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 37 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 38 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -238,6 +239,22 @@ three are true.
       update 2026-12-23: `result.ql.bump` (unknown fields ignored by consumers, shown as
       F11.4–F11.7); the data repository's parser stays strict.
 
+- [x] IMPLANT_MODULE — everything is windows with sections and `<dl>` field cards; the
+      two-column number lists of `!implant`/`!npreq` are fields (name first now), the
+      per-grade bonus lines are one field per grade (`Shiny: 44 (QL …) -> …`) and the
+      QL numbers in their `<dd>` notes pad with the new `<number width="3">` widget
+      (the library request of 2026-12-24 — AOMarkup already shipped it as `B::number()`),
+      the requirement ranges (`400-1200 NP for Shiny`) are fields whose rich dt is the
+      `B::cmd('npreq …')` link; `!ladder` renders its steps as an `<ol>` with `B::on("Add …")`/
+      `B::off("Remove …")` lines, the old parenthesized QL-range duplicate is dropped (owner
+      decision); item links via `Symbiant::itemLink()` (BBML `getLink()` would die inside a
+      document, SKILLS precedent); `renderBlob()` returns the `WindowBuilder` now, the
+      one-liners compose `$window->link(implantName(…))`; confirmations/refusals are
+      `formatSuccess`/`formatError` with `<kbd>` for the typed slot/grade/skill and
+      `<strong>` for data read back. Tests `format: aoxml`, 68/68. Unit tests for the
+      QL maths stayed; the mago fmt gotcha (never run `mago fmt` — it is not in the
+      suite and formats to spaces over nadystyle) went into agent memory, not here.
+
 - [x] SKILLS_MODULE — all calc commands (`aggdef`, `aimshot`, `brawl`, `burst`, `dimach`,
       `fastattack`, `fling`, `fullauto`, `mafist`, `nanoinit`, `weapon`) are windows over
       `<dl>` field cards (units via `unit:`), `aggdef`/`nanoinit` use the `<slider>` widget
@@ -264,12 +281,13 @@ parked hits (migration, parser), the news tile `example:` texts and the migratio
 not conversion signals. The counts include them only where a module is named done
 above; those modules are not repeated here._
 
-- [ ] IMPLANT_MODULE (130, 7 files), RELAY_MODULE (87, 5 files), WORLDBOSS_MODULE (64, 4 files; its Gauntlet timers
+- [ ] RELAY_MODULE (87, 5 files), WORLDBOSS_MODULE (64, 4 files; its Gauntlet timers
       already store AoXML), TRACKER_MODULE (60, 3 files — most in the controller),
       DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (56, 7 files),
       NANO_MODULE (41), EVENTS_MODULE (36), HIGHNET_MODULE (34),
       ONLINE_MODULE (31), ORGLIST_MODULE (28), VOTE_MODULE (27),
-      MASSMSG_MODULE (26), GUIDE_MODULE (24)
+      MASSMSG_MODULE (26), GUIDE_MODULE (24) — fresh scan 2026-12-23, IMPLANT_MODULE
+      (130) has left the list 2026-12-25.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)
@@ -296,6 +314,25 @@ _Seed entries as: module — reason — what would unblock it._
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
+
+- 2026-12-25 (IMPLANT) — `<dl>` instead of number-column tables for all two-column
+  lists (owner decision after reviewing the table sketch): "Ability: 404" beats the
+  old `404 Ability` order, the per-grade bonus lines are one field per grade
+  (`Shiny:  44  (QL 147 - QL 150) -> 306 / 720`) with the QL range in the `<dd>`'s
+  `note:`. Numbers inside a note have no cell/field alignment to ride on, so they
+  pad themselves: `<number width="3">98</number>` (`B::number($n, width: 3)`), the
+  widget requested on 2026-12-24 and shipped in AOMarkup meanwhile — one line per
+  row carries its own width where sections would otherwise separate the rows and
+  every number runs unpadded. The requirement ranges (`400-1200 NP for Shiny`) use
+  the same widget (width 4) and put the `npreq …` link as the field's name. The
+  `npreq` list is one field per cluster with the tradeskill as the dd `unit:`.
+
+- 2026-12-25 (IMPLANT) — `!ladder` layout (owner decision): the steps are an `<ol>`,
+  one `<li>` per grade change, a replace step carries `B::off("Remove … QL x")` and
+  `B::on("Add … QL x")` in one item; the old parenthesized "duplicate QL" after the
+  add line is dropped; `Add`/`Remove` lines are coloured whole, the requirement
+  remainder stays plain. Old refusals that had no markup ("Base treatment must be at
+  least 11.") are `B::formatError` now; the threshold number is `<strong>`.
 
 - 2026-12-24 (SKILLS/ITEMS) — Non-AI perks are light red everywhere (the old `#FF6666`,
   exactly the theme's Light Red), decided with the owner: `<strong>` in `!whatbuffs`

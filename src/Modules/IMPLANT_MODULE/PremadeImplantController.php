@@ -2,18 +2,9 @@
 
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
-use Nadybot\Core\{
-	Attributes as NCA,
-	CmdContext,
-	Collection,
-	DB,
-	ModuleInstance,
-	QueryBuilder,
-	Text,
-	Types\ImplantSlot,
-	Types\Profession,
-};
-use Nadybot\Core\Types\{AccessLevel, Skill};
+use AO\Markup\Build as B;
+use Nadybot\Core\{Attributes as NCA, CmdContext, Collection, DB, ModuleInstance, QueryBuilder};
+use Nadybot\Core\Types\{AccessLevel, ImplantSlot, Profession, Skill};
 
 /**
  * @author Tyrence (RK2)
@@ -26,7 +17,7 @@ use Nadybot\Core\Types\{AccessLevel, Skill};
 		command: 'premade',
 		accessLevel: AccessLevel::Guest,
 		description: 'Searches for implants out of the premade implants booths',
-	)
+	),
 ]
 class PremadeImplantController extends ModuleInstance {
 	#[NCA\Inject]
@@ -57,25 +48,24 @@ class PremadeImplantController extends ModuleInstance {
 		}
 
 		if (count($results)) {
-			$blob = trim($this->formatResults($results));
-			$msg = Text::makeBlob("Implant Search Results for '{$searchTerms}'", $blob);
+			$window = B::window("Implant Search Results for '{$searchTerms}'")->add(...$this->formatResults($results));
+			$context->reply($window->asDocument());
 		} else {
-			$msg = 'No results found.';
+			$context->reply('No results found.');
 		}
-
-		$context->reply($msg);
 	}
 
 	/** @return Collection<int,PremadeSearchResult> */
 	public function searchByProfession(Profession $profession): Collection {
-		return $this->getBaseQuery()->where('p.profession_id', $profession->toNumber())
+		return $this
+			->getBaseQuery()
+			->where('p.profession_id', $profession->toNumber())
 			->asObj(PremadeSearchResult::class);
 	}
 
 	/** @return Collection<int,PremadeSearchResult> */
 	public function searchBySlot(ImplantSlot $slot): Collection {
-		return $this->getBaseQuery()->where('p.implant_type_id', $slot->typeId())
-			->asObj(PremadeSearchResult::class);
+		return $this->getBaseQuery()->where('p.implant_type_id', $slot->typeId())->asObj(PremadeSearchResult::class);
 	}
 
 	/** @return Collection<int,PremadeSearchResult> */
@@ -90,7 +80,8 @@ class PremadeImplantController extends ModuleInstance {
 		}
 
 		$skillIds = array_map(static fn (Skill $s): int => $s->value, $skills);
-		$query = $this->getBaseQuery()
+		$query = $this
+			->getBaseQuery()
 			->whereIn('cs.skill_id', $skillIds)
 			->orWhereIn('cb.skill_id', $skillIds)
 			->orWhereIn('cf.skill_id', $skillIds);
@@ -98,57 +89,77 @@ class PremadeImplantController extends ModuleInstance {
 		return $query->asObj(PremadeSearchResult::class);
 	}
 
-	/** @param iterable<PremadeSearchResult> $implants */
-	public function formatResults(iterable $implants): string {
-		$blob = '';
+	/**
+	 * One section per slot with the implants' profession and clusters
+	 *
+	 * @param iterable<PremadeSearchResult> $implants
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	public function formatResults(iterable $implants): array {
+		$blocks = [];
 
 		/** @var array<string,list<PremadeSearchResult>> */
 		$slotMap = [];
 		foreach ($implants as $implant) {
 			$slotMap[$implant->slot->longName()] ??= [];
-			$slotMap[$implant->slot->longName()] []= $implant;
+			$slotMap[$implant->slot->longName()][] = $implant;
 		}
 		foreach ($slotMap as $slot => $slotImplants) {
-			$blob .= "<header2>{$slot}<end>\n";
+			$list = B::dl()->ddFirst();
 			foreach ($slotImplants as $implant) {
-				$blob .= $this->getFormattedLine($implant);
+				$list->add(B::dt(B::strong($implant->profession->value), " ({$implant->ability->name})")->add(
+					B::dd("S: {$implant->shiny}"),
+					B::dd("B: {$implant->bright}"),
+					B::dd("F: {$implant->faded}"),
+				));
 			}
+			$blocks[] = B::section($slot)->add($list);
 		}
 
-		return $blob;
-	}
-
-	public function getFormattedLine(PremadeSearchResult $implant): string {
-		return "<tab><highlight>{$implant->profession->value}<end> ({$implant->ability->name})\n".
-			"<tab>S: {$implant->shiny}\n".
-			"<tab>B: {$implant->bright}\n".
-			"<tab>F: {$implant->faded}\n\n";
+		return $blocks;
 	}
 
 	protected function getBaseQuery(): QueryBuilder {
-		$query = $this->db->table(PremadeImplant::getTable(), 'p')
+		$query = $this->db
+			->table(PremadeImplant::getTable(), 'p')
 			->join(Cluster::getTable(as: 'cs'), 'p.shiny_cluster_id', 'cs.cluster_id')
 			->join(Cluster::getTable(as: 'cb'), 'p.bright_cluster_id', 'cb.cluster_id')
 			->join(Cluster::getTable(as: 'cf'), 'p.faded_cluster_id', 'cf.cluster_id')
 			->orderBy('slot')
 			->select(['p.implant_type_id AS slot', 'p.profession_id', 'p.ability_id']);
 		$query->selectRaw(
-			'CASE WHEN ' . $query->grammar->wrap('cs.cluster_id') . ' = 0 '.
-			'THEN ? '.
-			'ELSE ' .$query->grammar->wrap('cs.long_name'). ' '.
-			'END AS ' . $query->grammar->wrap('shiny')
+			'CASE WHEN '
+				. $query->grammar->wrap('cs.cluster_id')
+				. ' = 0 '
+				. 'THEN ? '
+				. 'ELSE '
+				. $query->grammar->wrap('cs.long_name')
+				. ' '
+				. 'END AS '
+				. $query->grammar->wrap('shiny'),
 		)->addBinding('N/A', 'select');
 		$query->selectRaw(
-			'CASE WHEN ' . $query->grammar->wrap('cb.cluster_id') . ' = 0 '.
-			'THEN ? '.
-			'ELSE ' .$query->grammar->wrap('cb.long_name'). ' '.
-			'END AS ' . $query->grammar->wrap('bright')
+			'CASE WHEN '
+				. $query->grammar->wrap('cb.cluster_id')
+				. ' = 0 '
+				. 'THEN ? '
+				. 'ELSE '
+				. $query->grammar->wrap('cb.long_name')
+				. ' '
+				. 'END AS '
+				. $query->grammar->wrap('bright'),
 		)->addBinding('N/A', 'select');
 		$query->selectRaw(
-			'CASE WHEN ' . $query->grammar->wrap('cf.cluster_id') . ' = 0 '.
-			'THEN ? '.
-			'ELSE ' .$query->grammar->wrap('cf.long_name'). ' '.
-			'END AS ' . $query->grammar->wrap('faded')
+			'CASE WHEN '
+				. $query->grammar->wrap('cf.cluster_id')
+				. ' = 0 '
+				. 'THEN ? '
+				. 'ELSE '
+				. $query->grammar->wrap('cf.long_name')
+				. ' '
+				. 'END AS '
+				. $query->grammar->wrap('faded'),
 		)->addBinding('N/A', 'select');
 		return $query;
 	}

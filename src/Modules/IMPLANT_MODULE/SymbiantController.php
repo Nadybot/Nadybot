@@ -2,23 +2,11 @@
 
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
-use Nadybot\Core\{
-	Attributes as NCA,
-	CmdContext,
-	Collection,
-	DB,
-	ModuleInstance,
-	Modules\PLAYER_LOOKUP\PlayerManager,
-	Safe,
-	Text,
-	Types\Profession,
-};
-use Nadybot\Core\Types\{AccessLevel, ImplantSlot, Skill};
-use Nadybot\Modules\ITEMS_MODULE\{
-	ExtBuff,
-	ItemWithBuffs,
-	ItemsController,
-};
+use AO\Markup\{Build as B, Content};
+use Nadybot\Core\{Attributes as NCA, CmdContext, Collection, DB, ModuleInstance, Safe, Text};
+use Nadybot\Core\Modules\PLAYER_LOOKUP\PlayerManager;
+use Nadybot\Core\Types\{AccessLevel, ImplantSlot, Profession, Skill};
+use Nadybot\Modules\ITEMS_MODULE\{ExtBuff, ItemWithBuffs, ItemsController};
 
 /**
  * @author Nadyita (RK5)
@@ -39,7 +27,7 @@ use Nadybot\Modules\ITEMS_MODULE\{
 		command: 'symbbuffs',
 		accessLevel: AccessLevel::Guest,
 		description: 'Find symbiants buffing a given skill',
-	)
+	),
 ]
 class SymbiantController extends ModuleInstance {
 	#[NCA\Inject]
@@ -54,35 +42,21 @@ class SymbiantController extends ModuleInstance {
 	/** Show the 3 best symbiants for a profession at a given level */
 	#[NCA\HandlesCommand('bestsymbiants')]
 	#[NCA\Help\Example('bestsymbiants 120 enf')]
-	public function findBestSymbiantsLvlProf(
-		CmdContext $context,
-		int $level,
-		Profession $prof
-	): void {
-		$context->reply(
-			$this->findBestSymbiants($context, $prof, $level)
-		);
+	public function findBestSymbiantsLvlProf(CmdContext $context, int $level, Profession $prof): void {
+		$context->reply($this->findBestSymbiants($context, $prof, $level));
 	}
 
 	/** Show the 3 best symbiants for a profession at a given level */
 	#[NCA\HandlesCommand('bestsymbiants')]
 	#[NCA\Help\Example('bestsymbiants 15 trader')]
-	public function findBestSymbiantsProfLvl(
-		CmdContext $context,
-		Profession $prof,
-		int $level
-	): void {
-		$context->reply(
-			$this->findBestSymbiants($context, $prof, $level)
-		);
+	public function findBestSymbiantsProfLvl(CmdContext $context, Profession $prof, int $level): void {
+		$context->reply($this->findBestSymbiants($context, $prof, $level));
 	}
 
 	/** Show the best symbiants your character can currently equip */
 	#[NCA\HandlesCommand('bestsymbiants')]
 	public function findBestSymbiantsAuto(CmdContext $context): void {
-		$context->reply(
-			$this->findBestSymbiants($context, null, null)
-		);
+		$context->reply($this->findBestSymbiants($context, null, null));
 	}
 
 	/** Compare symbiants by their id to see how they differ in the bonus they give */
@@ -112,17 +86,16 @@ class SymbiantController extends ModuleInstance {
 				}
 				return $carry;
 			},
-			[]
+			[],
 		);
 		ksort($buffCounter);
 		asort($buffCounter);
 
-		// Map each symbiant to a blob
-		$blobs = $symbs->map(static function (ItemWithBuffs $item) use ($buffCounter, $symbs): string {
-			$blob = "<header2>{$item->name}<end>\n";
+		// Map each symbiant to its comparison section
+		$window = B::window('Item comparison');
+		foreach ($symbs as $item) {
+			$list = B::ul();
 			foreach ($buffCounter as $skillName => $count) {
-				$colorStart = '';
-				$colorEnd = '';
 				$buffs = new Collection($item->buffs);
 
 				/** @var ?ExtBuff */
@@ -131,18 +104,18 @@ class SymbiantController extends ModuleInstance {
 				})->first();
 				if (!isset($buff)) {
 					continue;
-				} elseif ($count < $symbs->count()) {
-					$colorStart = '<font color=#90FF90>';
-					$colorEnd = '</font>';
 				}
-				$blob .= "<tab>{$colorStart}{$buff->skill->fullName()}";
-				$blob .= sprintf(': %+d%s', $buff->amount, $buff->skill->unit());
-				$blob .= "{$colorEnd}\n";
+				$line = B::text($buff->skill->fullName(), sprintf(': %+d%s', $buff->amount, $buff->skill->unit()));
+				$list->addItem(
+					$count < $symbs->count()
+						? B::color('#90FF90', $line)
+						// not buffed by all symbiants
+						: $line,
+				);
 			}
-			return $blob;
-		});
-		$msg = Text::makeBlob('Item comparison', $blobs->join("\n"));
-		$context->reply($msg);
+			$window->add(B::section($item->name)->add($list));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Find symbiants buffing a given skill */
@@ -150,43 +123,45 @@ class SymbiantController extends ModuleInstance {
 	public function findSymbiants(CmdContext $context, string $skillName): void {
 		$skills = Skill::getMatching($skillName);
 		if (count($skills) === 0) {
-			$context->reply("No skill matching '<highlight>{$skillName}<end>' found.");
+			$context->reply(B::formatError('No skill matching <kbd>{search}</kbd> found.', search: $skillName));
 			return;
 		}
 
-		/** @var list<string> */
-		$skillBlocks = array_map(
-			function (Skill $skill): string {
-				$symbs = $this->findSymbiantsBuffing($skill);
-				if (count($symbs) === 0) {
-					return '';
-				}
-				return "<header2>{$skill->inGame()}<end>\n" . $this->renderSymbiantBuffs(...$symbs);
-			},
-			$skills
-		);
-		$blob = implode("\n\n", $skillBlocks);
-		$msg = Text::makeBlob("Symbiants buffing '{$skillName}'", $blob);
-		$context->reply($msg);
+		$window = B::window("Symbiants buffing '{$skillName}'");
+		foreach ($skills as $skill) {
+			$symbs = $this->findSymbiantsBuffing($skill);
+			if (count($symbs) === 0) {
+				continue;
+			}
+			$window->add(B::section($skill->inGame())->add(...$this->renderSymbiantBuffs(...$symbs)));
+		}
+		$context->reply($window->asDocument());
 	}
 
-	/** @param iterable<string,SymbiantConfig> $configs */
-	protected function configsToBlob(iterable $configs): string {
-		$blob = '';
+	/**
+	 * The list of blocks for the best-symbiants window
+	 *
+	 * @param iterable<string,SymbiantConfig> $configs
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	protected function configsToBlocks(iterable $configs): array {
+		$blocks = [];
 		foreach (ImplantSlot::cases() as $slot) {
-			$blob .= "\n<pagebreak><header2>{$slot->longName()}";
 			$aoids = [];
-			foreach ($configs as $unit => $config) {
+			foreach ($configs as $config) {
 				$symbs = $config->get($slot);
 				if (!count($symbs)) {
 					continue;
 				}
-				$aoids []= $symbs[0]->id;
+				$aoids[] = $symbs[0]->id;
 			}
-			$blob .= ' [' . Text::makeChatcmd(
-				'compare',
-				'/tell <myname> symbcompare ' . implode(' ', $aoids)
-			) . "]<end>\n";
+			$section = B::section(B::text(
+				$slot->longName(),
+				' ',
+				B::cmd('symbcompare ' . implode(' ', $aoids), 'compare'),
+			));
+			$list = B::ul();
 			foreach ($configs as $unit => $config) {
 				$symbs = $config->get($slot);
 				if (!count($symbs)) {
@@ -197,78 +172,85 @@ class SymbiantController extends ModuleInstance {
 				$symbs = array_slice($symbs, 0, 3);
 
 				/** @var list<string> */
-				$links = array_map(
-					static function (Symbiant $symb): string {
-						$name =  "QL{$symb->ql}";
-						if ($symb->unit === 'Special') {
-							$name = $symb->name;
-						} elseif (count($matches = Safe::pregMatch("/\b(Alpha|Beta)$/", $symb->name)) === 2) {
-							$name = $matches[1];
-						}
-						return $symb->getLink(text: $name);
-					},
-					$symbs
+				$links = array_map(static function (Symbiant $symb): string {
+					$name = "QL{$symb->ql}";
+					if ($symb->unit === 'Special') {
+						$name = $symb->name;
+					} elseif (count($matches = Safe::pregMatch("/\b(Alpha|Beta)$/", $symb->name)) === 2) {
+						$name = $matches[1];
+					}
+					return $name;
+				}, $symbs);
+
+				/** @var list<Symbiant> $symbs */
+				$itemLinks = array_map(
+					static fn (Symbiant $symb, string $name): mixed => $symb->itemLink(label: $name),
+					$symbs,
+					$links,
 				);
-				$blob .= "<tab>{$unit}: " . implode(' &gt; ', $links) . "\n";
+				$list->addItem(B::text("{$unit}: ", B::join($itemLinks, ' > ')));
 			}
+			$section->add($list);
+			$blocks[] = B::pagebreak();
+			$blocks[] = $section;
 		}
-		return $blob;
+		return $blocks;
 	}
 
-	/** Render a slot-grouped list of symbiants */
-	private function renderSymbiantBuffs(Symbiant ...$symbiants): string {
+	/**
+	 * The blocks for one section about the symbiants buffing a slot
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	private function renderSymbiantBuffs(Symbiant ...$symbiants): array {
 		$result = [];
 		$symbs = new Collection($symbiants);
 
 		$bySlot = $symbs->groupByString(static fn (Symbiant $s): string => $s->slot->longName());
 		foreach ($bySlot as $slotName => $slotSymbs) {
-			$lines = ["<tab><highlight>{$slotName}<end>"];
+			$list = B::ul()->addItem(B::strong($slotName));
 
 			$byUnit = $slotSymbs->groupByString('unit');
+
+			/** @var Collection<int,Symbiant> $unitSymbs */
 			foreach ($byUnit as $unitName => $unitSymbs) {
 				if ($unitName === '') {
-					$lines = array_merge(
-						$lines,
-						$unitSymbs->map(static function (Symbiant $symb): string {
-							return '<tab>- ' . $symb->name;
-						})->toArray()
-					);
+					foreach ($unitSymbs as $symb) {
+						$list->addItem($symb->name);
+					}
 					continue;
 				}
 				$where = [];
 
-				$inRegular = $unitSymbs->first(
-					static function (Symbiant $symb): bool {
-						return $symb->ql < 300 || (
-							!str_contains($symb->name, 'Beta')
-							&& !str_contains($symb->name, 'Alpha')
-						);
-					}
-				) !== null;
+				$inRegular =
+					$unitSymbs->first(static function (Symbiant $symb): bool {
+						return
+							$symb->ql < 300
+							|| !str_contains($symb->name, 'Beta') && !str_contains($symb->name, 'Alpha');
+					}) !== null;
 				if ($inRegular) {
-					$where []= 'regular';
+					$where[] = 'regular';
 				}
-				$inBeta = $unitSymbs->first(
-					static function (Symbiant $symb): bool {
+				$inBeta =
+					$unitSymbs->first(static function (Symbiant $symb): bool {
 						return $symb->ql === 300 && str_contains($symb->name, 'Beta');
-					}
-				) !== null;
+					}) !== null;
 				if ($inBeta) {
-					$where []= 'beta';
+					$where[] = 'beta';
 				}
-				$inAlpha = $unitSymbs->first(
-					static function (Symbiant $symb): bool {
+				$inAlpha =
+					$unitSymbs->first(static function (Symbiant $symb): bool {
 						return $symb->ql === 300 && str_contains($symb->name, 'Alpha');
-					}
-				) !== null;
+					}) !== null;
 				if ($inAlpha) {
-					$where []= 'alpha';
+					$where[] = 'alpha';
 				}
-				$lines []= "<tab>- {$unitName} (" . Text::enumerate(...$where) . ')';
+				$list->addItem(B::text("{$unitName} (", Text::enumerate(...$where), ')'));
+				unset($where);
 			}
-			$result []= implode("\n", $lines);
+			$result[] = $list;
 		}
-		return implode("\n\n", $result);
+		return $result;
 	}
 
 	/**
@@ -277,7 +259,8 @@ class SymbiantController extends ModuleInstance {
 	 * @return list<Symbiant>
 	 */
 	private function findSymbiantsBuffing(Skill $skill): array {
-		return $this->db->table(Symbiant::getTable(), 'sym')
+		return $this->db
+			->table(Symbiant::getTable(), 'sym')
 			->join(SymbiantClusterMatrix::getTable(as: 'scm'), 'scm.symbiant_id', '=', 'sym.id')
 			->join(Cluster::getTable() . ' AS c', 'c.cluster_id', '=', 'scm.cluster_id')
 			->select(['sym.*'])
@@ -285,21 +268,20 @@ class SymbiantController extends ModuleInstance {
 			->asObjArr(Symbiant::class);
 	}
 
-	/** @return list<string> */
-	private function findBestSymbiants(CmdContext $context, ?Profession $profession, ?int $level): array {
+	private function findBestSymbiants(CmdContext $context, ?Profession $profession, ?int $level): string|Content {
 		if (!isset($level) || !isset($profession)) {
 			$whois = $this->playerManager->byName($context->char->name);
 			if (!isset($whois) || !isset($whois->profession) || !isset($whois->level)) {
-				return ['Could not retrieve whois info for you.'];
+				return 'Could not retrieve whois info for you.';
 			}
 			return $this->getAndRenderBestSymbiants($whois->profession, $whois->level);
 		}
 		return $this->getAndRenderBestSymbiants($profession, $level);
 	}
 
-	/** @return list<string> */
-	private function getAndRenderBestSymbiants(Profession $prof, int $level): array {
-		$query = $this->db->table(Symbiant::getTable(), 's')
+	private function getAndRenderBestSymbiants(Profession $prof, int $level): Content {
+		$query = $this->db
+			->table(Symbiant::getTable(), 's')
 			->join(SymbiantProfessionMatrix::getTable('spm'), 'spm.symbiant_id', 's.id')
 			->where('spm.profession_id', $prof->toNumber())
 			->where('s.level_req', '<=', $level)
@@ -320,11 +302,8 @@ class SymbiantController extends ModuleInstance {
 			$configs[$symbiant->unit] ??= new SymbiantConfig();
 			$configs[$symbiant->unit]->set($symbiant);
 		}
-		$blob = $this->configsToBlob($configs);
-		$msg = Text::makeBlob(
+		return B::window(
 			"Best 3 symbiants in each slot for a level {$level} {$prof->value}",
-			$blob
-		);
-		return (array)$msg;
+		)->add(...$this->configsToBlocks($configs))->asDocument();
 	}
 }
