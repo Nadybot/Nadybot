@@ -153,19 +153,20 @@ class ImplantDesignerController extends ModuleInstance {
 
 		$window = B::window("Implant Designer ({$slot->longName()})")->add(
 			B::p(
+				'[',
 				B::cmd('implantdesigner', 'See Build'),
-				' ',
+				'] [',
 				B::cmd("implantdesigner {$slotName} clear", 'Clear this slot'),
-				' ',
+				'] [',
 				B::cmd("implantdesigner {$slotName} require", 'Require Ability'),
+				']',
 			),
-			B::p('Implants'),
 		);
 		$qls = B::p();
 		foreach ([25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300] as $ql) {
 			$qls->add('[', B::cmd("implantdesigner {$slotName} {$ql}", (string)$ql), '] ');
 		}
-		$window->add($qls);
+		$window->add(B::section('Implants')->add($qls));
 		$window->add(B::section('Symbiants')->add(B::p(...$this->getSymbiantTypeLinks($slot))));
 
 		$design = $this->getDesign($context->char->name);
@@ -670,7 +671,7 @@ class ImplantDesignerController extends ModuleInstance {
 		}
 
 		return [
-			B::p(B::cmd('implantdesigner', 'See Build')),
+			B::p('[', B::cmd('implantdesigner', 'See Build'), ']'),
 			B::section('Requirements to Equip')->add($reqsList),
 			B::section('Skills Gained')->add($modsList),
 			B::section('Basic Implants Needed')->add($implantList),
@@ -771,11 +772,13 @@ class ImplantDesignerController extends ModuleInstance {
 
 		$content = [
 			B::p(
+				'[',
 				B::cmd('implantdesigner results', 'Results'),
-				' ',
+				'] [',
 				B::cmd('implantdesigner clear', 'Clear All'),
-				' ',
+				'] [',
 				B::cmd('implantshoppinglist', 'Shopping List'),
+				']',
 			),
 			B::ul(),
 		];
@@ -786,11 +789,13 @@ class ImplantDesignerController extends ModuleInstance {
 				$slots->addItem(B::text(
 					B::cmd("implantdesigner {$slot->designSlotName()}", $slot->longName()),
 					$this->getImplantSummary($slotConfig),
+					B::br(),
 				));
 			} else {
 				$slots->addItem(B::text(
 					B::cmd("implantdesigner {$slot->designSlotName()}", $slot->longName()),
 					' -Empty-',
+					B::br(),
 				));
 			}
 		}
@@ -937,12 +942,15 @@ class ImplantDesignerController extends ModuleInstance {
 			} else {
 				$bonus = '';
 			}
+			$current = isset($oldCluster) && $oldCluster === $skill;
 			$items->addItem(B::text(
-				isset($oldCluster) && $oldCluster === $skill ? B::strong($skill->fullName()) : $skill->fullName(),
+				$current ? B::strong($skill->fullName()) : $skill->fullName(),
 				$bonus,
-				' [',
-				B::cmd("implantdesigner {$slot->designSlotName()} {$grade->value} {$skill->fullName()}", 'set'),
-				']',
+				$current ? null : B::text(
+					' [',
+					B::cmd("implantdesigner {$slot->designSlotName()} {$grade->value} {$skill->fullName()}", 'set'),
+					']',
+				),
 			));
 		}
 		return [
