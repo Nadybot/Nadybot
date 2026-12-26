@@ -106,15 +106,22 @@ class PremadeImplantController extends ModuleInstance {
 			$slotMap[$implant->slot->longName()][] = $implant;
 		}
 		foreach ($slotMap as $slot => $slotImplants) {
-			$list = B::dl()->ddFirst();
+			$section = B::section($slot);
 			foreach ($slotImplants as $implant) {
-				$list->add(B::dt(B::strong($implant->profession->value), " ({$implant->ability->name})")->add(
-					B::dd("S: {$implant->shiny}"),
-					B::dd("B: {$implant->bright}"),
-					B::dd("F: {$implant->faded}"),
-				));
+				$section->add(
+					B::p(
+						B::strong($implant->profession->value),
+						" ({$implant->ability->name})",
+						B::br(),
+						"S: {$implant->shiny}",
+						B::br(),
+						"B: {$implant->bright}",
+						B::br(),
+						"F: {$implant->faded}",
+					)
+				);
 			}
-			$blocks[] = B::section($slot)->add($list);
+			$blocks[] = $section;
 		}
 
 		return $blocks;
