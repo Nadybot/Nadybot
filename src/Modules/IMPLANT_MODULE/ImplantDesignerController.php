@@ -252,7 +252,7 @@ class ImplantDesignerController extends ModuleInstance {
 
 				$slotObj->symb = $symb;
 				$msg = B::formatSuccess(
-					'{slot}(symb) has been set to <strong>{symb}</strong>.',
+					'{slot} (symb) has been set to <strong>{symb}</strong>.',
 					slot: $slot->longName(),
 					symb: $symb->name,
 				);
@@ -309,8 +309,8 @@ class ImplantDesignerController extends ModuleInstance {
 				}
 				$slotObj->set($grade, $skill);
 				$msg = B::formatSuccess(
-					'{slot}({grade}) has been set to <strong>{cluster}</strong>.',
-					slot: B::kbd($slot->longName()),
+					'{slot} ({grade}) has been set to <strong>{cluster}</strong>.',
+					slot: $slot->longName(),
 					grade: $grade->value,
 					cluster: $clusterObj->long_name,
 				);

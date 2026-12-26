@@ -3585,12 +3585,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nadybot/AOMarkup.git",
-                "reference": "eee943218c1875fd8f265ee783db7b206f966622"
+                "reference": "917061085af89eb2006fe1d1a808ee85b4133d66"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Nadybot/AOMarkup/zipball/eee943218c1875fd8f265ee783db7b206f966622",
-                "reference": "eee943218c1875fd8f265ee783db7b206f966622",
+                "url": "https://api.github.com/repos/Nadybot/AOMarkup/zipball/917061085af89eb2006fe1d1a808ee85b4133d66",
+                "reference": "917061085af89eb2006fe1d1a808ee85b4133d66",
                 "shasum": ""
             },
             "require": {
@@ -3654,7 +3654,7 @@
                 "source": "https://github.com/Nadybot/AOMarkup/tree/main",
                 "issues": "https://github.com/Nadybot/AOMarkup/issues"
             },
-            "time": "2026-12-25T09:30:12+00:00"
+            "time": "2026-12-26T10:25:23+00:00"
         },
         {
             "name": "nadybot/math-parser",

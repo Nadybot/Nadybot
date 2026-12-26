@@ -78,7 +78,7 @@ class ClusterController extends ModuleInstance {
 				B::pagebreak(),
 				B::section(
 					"{$cluster->long_name}:",
-				)->add(B::dl()->add(...$results->map(static fn (
+				)->add(B::dl()->horizontal()->add(...$results->map(static fn (
 					SlotClusterType $row,
 				): mixed => B::dt($row->grade->name)->add(B::dd(B::text(
 					$row->slot->longName(),
