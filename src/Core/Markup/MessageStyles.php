@@ -3,16 +3,25 @@
 namespace Nadybot\Core\Markup;
 
 use AO\Markup\{Build as B, Document};
-use AO\Markup\Context\RenderContext;
-use AO\Markup\Node\{Fragment, Node, Style, StyleName};
+use AO\Markup\Context\{RenderContext, Theme};
+use AO\Markup\Node\{Color, Fragment, Node, Style, StyleName};
 use AO\Markup\Transform\{Transformer, Tree};
 
 /**
  * Show <error> and <success> in the formats of the bot's settings
  *
  * A format is inline AoXml with the slot {message}, e.g. `<red>✗ {message}</red>`.
+ * Afterwards, the styles in TINTED_STYLES (currently <kbd>) under an explicit colour
+ * (<color> or a style with a theme colour) are tinted towards white, so they stay
+ * readable inside a coloured message.
  */
 final class MessageStyles implements Transformer {
+	/** The styles that get a light tint of their enclosing colour */
+	private const TINTED_STYLES = [StyleName::Kbd];
+
+	/** How much of white the tint mixes in */
+	private const TINT = 50;
+
 	public function __construct(
 		private string $errorFormat,
 		private string $successFormat,
@@ -20,7 +29,12 @@ final class MessageStyles implements Transformer {
 	}
 
 	public function transform(Document $document, RenderContext $context): Document {
-		return Tree::mapDocument($document, $this->map(...));
+		$document = Tree::mapDocument($document, $this->map(...));
+		$theme = $context->theme;
+		return Tree::walkDocument(
+			$document,
+			static fn (Node $node, array $ancestors): Node => self::tint($node, $ancestors, $theme)
+		);
 	}
 
 	private function map(Node $node): Node {
@@ -39,5 +53,46 @@ final class MessageStyles implements Transformer {
 			return new Fragment(...$message->children);
 		}
 		return B::format($format, message: new Fragment(...$message->children))->build();
+	}
+
+	/**
+	 * Give a tinted style under an explicit colour its light variant
+	 *
+	 * The innermost explicit colour of the ancestors wins. An already tinted node
+	 * keeps its colour, which makes this pass idempotent.
+	 *
+	 * @param list<Node> $ancestors
+	 */
+	private static function tint(Node $node, array $ancestors, Theme $theme): Node {
+		if (!$node instanceof Style || isset($node->color) || !in_array($node->style, self::TINTED_STYLES, true)) {
+			return $node;
+		}
+		$enclosing = self::enclosingColor($ancestors, $theme);
+		return $enclosing === null ? $node : $node->withColor(Color::mix($enclosing, '#FFFFFF', self::TINT));
+	}
+
+	/**
+	 * The explicit colour the ancestors put around us, or null
+	 *
+	 * A <color> sets a colour directly; a style sets one if it already has its own
+	 * colour or resolves to one in the theme. Styles without a colour (u, i, error,
+	 * success) and structural nodes are transparent: the context passes through them.
+	 *
+	 * @param list<Node> $ancestors
+	 */
+	private static function enclosingColor(array $ancestors, Theme $theme): ?string {
+		for ($i = count($ancestors) - 1; $i >= 0; $i--) {
+			$node = $ancestors[$i];
+			if ($node instanceof Color) {
+				return $node->hex;
+			}
+			if ($node instanceof Style) {
+				$color = $node->color ?? $theme->colorOf($node->style);
+				if ($color !== null) {
+					return $color;
+				}
+			}
+		}
+		return null;
 	}
 }
