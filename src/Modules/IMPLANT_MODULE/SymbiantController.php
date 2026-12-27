@@ -208,7 +208,7 @@ class SymbiantController extends ModuleInstance {
 
 		$bySlot = $symbs->groupByString(static fn (Symbiant $s): string => $s->slot->longName());
 		foreach ($bySlot as $slotName => $slotSymbs) {
-			$list = B::ul()->addItem(B::strong($slotName));
+			$list = B::ul();
 
 			$byUnit = $slotSymbs->groupByString('unit');
 
@@ -248,7 +248,7 @@ class SymbiantController extends ModuleInstance {
 				$list->addItem(B::text("{$unitName} (", Text::enumerate(...$where), ')'));
 				unset($where);
 			}
-			$result[] = $list;
+			$result []= B::section(title: $slotName, content: $list);
 		}
 		return $result;
 	}

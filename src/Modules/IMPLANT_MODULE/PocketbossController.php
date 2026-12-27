@@ -293,24 +293,22 @@ class PocketbossController extends ModuleInstance {
 		/** @var Collection<int,Collection<int,Pocketboss>> */
 		$groupedData = $data->groupByInt('itemid');
 
-		$window = B::window("Symbiant Search Results ({$numrows})")
-			->add(B::p('Click [add] to add a symbiant to ', B::cmd('implantdesigner', 'implant designer'), '.'));
+		$window = B::window("Symbiant Search Results ({$numrows})");
 		foreach ($groupedData as $rows) {
 			$symbiant = $rows->firstOrFail();
 			$name = $this->symbiantName($symbiant);
 			$addContent = [B::item($symbiant->itemid, $symbiant->itemid, $symbiant->ql, $name)];
+			$addContent []= " ({$symbiant->ql})";
 			if (isset($impDesignSlot)) {
 				$addContent []= ' ';
 				$addContent []= B::cmd("implantdesigner {$impDesignSlot} symb {$name}", 'add');
-			}
-			if ($symbiant->ql !== 1) {
-				$addContent = array_merge([" ({$symbiant->ql})"], $addContent);
 			}
 			$addContent []= B::br();
 			$addContent []= 'Found on ';
 			$addContent []= B::join($rows->map(
 				static fn (Pocketboss $boss): mixed => B::cmd("pocketboss {$boss->pb}", $boss->pb)
 			), last: ', and ');
+			$addContent []= B::br();
 			$window->add(
 				B::pagebreak(),
 				B::p(...$addContent)

@@ -35,6 +35,8 @@ final class SettingTheme implements Theme {
 		$color = match ($style) {
 			StyleName::Header => $this->hex($this->colors->defaultHeaderColor),
 			StyleName::Header2 => $this->hex($this->colors->defaultHeader2Color),
+			// No colour of its own: StyleName::colorOf() then falls back to Strong
+			StyleName::Header3 => null,
 			StyleName::Strong, StyleName::Syntax, StyleName::Kbd, StyleName::Code => $this->hex($this->colors->defaultHighlightColor),
 			StyleName::On => $this->hex($this->colors->defaultEnabledColor),
 			StyleName::Off => $this->hex($this->colors->defaultDisabledColor),
