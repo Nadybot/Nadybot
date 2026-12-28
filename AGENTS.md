@@ -82,6 +82,10 @@ load it (`@module-tests`) before running any bot tests.
 - A module's `README.txt` is what players see with `!config <MODULE>`: write it for
   players, never put developer notes there. Those go into docblocks or docs.
 - No commits, all commits are done by a real person
+- If a class gets a dependency injected (`#[NCA\Inject]`) at all, inject every
+  dependency it needs; do not mix injection with lookups through
+  `Registry::getInstance()`. If some classes still use `getInstance()` while others
+  inject the same service, follow the injecting style when you touch them.
 - If you write a method that can be tested with unit tests: write unit tests
 - If you modify a method that can be tested with unit tests, but doesn't have any: write unit tests
 - If you encounter something that might be worth being a new skill, clarify if you should create a new skill

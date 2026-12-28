@@ -1,13 +1,14 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-27 (VOTE_MODULE finished — see "Done"; a fresh scan of the
+_Last updated: 2026-12-28 (MASSMSG_MODULE finished — see "Done"; VOTE_MODULE finished
+2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
 finished — see "Done"; WEBSERVER_MODULE, MOB_MODULE, CITY_MODULE, QUOTE_MODULE,
 LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 39 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 40 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -231,6 +232,19 @@ three are true.
       (`B::prepend()` for "Received message from Tradebot", `B::append()` for the comments
       link), so `TradebotMsgEvent::$message` no longer carries the comments link. Fixed:
       the colour list only showed the last tradebot. Tests `format: aoxml`, 13/13.
+- [x] MASSMSG_MODULE — every output goes through content now; the two MessageReceivers
+      keep the string boundary of `sendMassTell()`: incoming `Content` stays content,
+      incoming strings are `importBbml()`ed, the whole tell is ``B::tint()`ed with the
+      `massmsgColor` setting and exported once with `Markup::bbml()` — the same
+      self-contained `text://`-string `Text::makeBlob()` used to build, no manual
+      paging (the opt-in popup rides on the export of its `$window->link()`).
+      The result details are a `<dl>` with unstyled `<dd>`s (owner decision, see
+      below), the cooldown refusal is `formatError` with `<duration>`, the
+      on/off confirmations are `formatSuccess` with `B::on`/`B::off` inside,
+      the news tile returns `Content` (its `example:` stays BBML, parked with the
+      other examples). Tests `format: aoxml`, 15/15, unit tests for the opt-in
+      link, the preference rows and the result popup.
+
 - [x] RECIPE_MODULE — rewrite instead of conversion: recipes live as presentation-neutral
       JSON (`docs/RecipeFormat.md` of Nadybot/Recipes) and are rendered at display time
       (`RecipeRenderer` per `docs/RecipeDisplay.md`): meta recipes, derived ingredients,
@@ -305,8 +319,9 @@ above; those modules are not repeated here._
       DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (56, 7 files),
       NANO_MODULE (41), EVENTS_MODULE (36), HIGHNET_MODULE (34),
       ONLINE_MODULE (31), ORGLIST_MODULE (28),
-      MASSMSG_MODULE (26), GUIDE_MODULE (24) — fresh scan 2026-12-23, IMPLANT_MODULE
-      (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27.
+      GUIDE_MODULE (24) — fresh scan 2026-12-23, IMPLANT_MODULE
+      (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
+      MASSMSG_MODULE (26) 2026-12-28.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)
@@ -333,6 +348,29 @@ _Seed entries as: module — reason — what would unblock it._
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
+
+- 2026-12-28 (MASSMSG) — The per-player lines of the "Messaging details" popup are a
+  `<dl>` with `emphasised: false` (owner decision): unstyled values keep their old
+  statuses, `<red>blocked by preferences</red>`/`<green>read in chat|org|sent</green>`
+  stay `B::red`/`B::green`. The cooldown refusal is `B::formatError` with the wait as
+  `<duration>`; the `massmsgs`/`massinvites` on/off confirmations are `B::formatSuccess`
+  with `B::on('again receive')`/`B::off('no longer receive')` inside the slot (owner
+  decision: keep the on/off colour, still a confirmation); the coloured current-state
+  label of the preference windows and the news tile is `B::on`/`B::off` 1:1 (the
+  unavailable-cmd widget was rejected: the old `[<on>On<end>]` stays visible).
+
+- 2026-12-28 (MASSMSG) — The mass-tell path hands `Content` straight to
+  `sendMassTell()`: the announcement (user text `importBbml()`ed per the sink rule,
+  tinted with `massMessageColor()` = `ColorSettingHandler::hexOf($this->massmsgColor)`),
+  the routed message and the tell document (`B::append(…, ' :: ', optInPopup)`) are
+  separate documents, and the sink renders and paginates (`max_blob_size`) itself —
+  no `Markup::bbml()` export in the module (an earlier draft exported a
+  makeBlob-style string for parity with the old hand-built tell; dropped for the
+  sink path, a behaviour difference only in paging over-long messages). Receiver
+  input: `Content` goes into the document as it is, strings are `importBbml()`ed
+  (what the old sink parse would have done), anything else returns `false` like
+  before. The receivers inject `Markup` — no `Registry::getInstance()` next to
+  injected dependencies (see AGENTS.md conventions).
 
 - 2026-12-25 (IMPLANT) — `<dl>` instead of number-column tables for all two-column
   lists (owner decision after reviewing the table sketch): "Ability: 404" beats the

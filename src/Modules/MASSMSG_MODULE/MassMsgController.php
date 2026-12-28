@@ -2,6 +2,12 @@
 
 namespace Nadybot\Modules\MASSMSG_MODULE;
 
+use AO\Markup\{
+	Build as B,
+	Content,
+	Document,
+	InlineContent,
+};
 use AO\Package;
 use Nadybot\Core\{
 	AccessManager,
@@ -18,9 +24,8 @@ use Nadybot\Core\{
 	Nadybot,
 	Registry,
 	Routing\Source,
-	Text,
+	SettingHandlers\ColorSettingHandler,
 	Types\AccessLevel,
-	Util,
 };
 use Safe\DateTimeImmutable;
 
@@ -127,34 +132,44 @@ class MassMsgController extends ModuleInstance {
 		$this->messageHub->registerMessageReceiver($massInviteReceiver);
 	}
 
-	public function getMassMsgOptInOutBlob(): string {
-		$msgOnLink      = Text::makeChatcmd('On', '/tell <myname> massmsgs on');
-		$msgOffLink     = Text::makeChatcmd('Off', '/tell <myname> massmsgs off');
-		$invitesOnLink  = Text::makeChatcmd('On', '/tell <myname> massinvites on');
-		$invitesOffLink = Text::makeChatcmd('Off', '/tell <myname> massinvites off');
-		$blob = "<header2>Not interested?<end>\n".
-			"<tab>Change your preferences:\n\n".
-			"<tab>[{$msgOnLink}] [{$msgOffLink}]  Mass messages\n".
-			"<tab>[{$invitesOnLink}] [{$invitesOffLink}]  Mass invites\n";
-		$prefLink = Text::makeBlob('Preferences', $blob, 'Change your mass message preferences');
-
-		return "[{$prefLink}]";
+	/** The hex colour of the `massmsgColor` setting (`<font color='#FFFFFF'>`, or `#FFFFFF`) */
+	public function massMessageColor(): string {
+		return ColorSettingHandler::hexOf($this->massmsgColor) ?? '#999999';
 	}
 
-	public function massMsgRateLimitCheck(): ?string {
+	/**
+	 * The link to change your mass-message preferences, which is added
+	 * to every mass message and -invite
+	 */
+	public function getMassMsgOptInOutLink(): InlineContent {
+		$window = B::window('Change your mass message preferences')->add(
+			B::section('Not interested?')->add(
+				B::p('Change your preferences:'),
+				B::p(
+					B::join([
+						$this->prefRowLinks('massmsgs', 'Mass messages'),
+						$this->prefRowLinks('massinvites', 'Mass invites'),
+					], B::br()),
+				),
+			),
+		);
+		return $window->link('[Preferences]');
+	}
+
+	public function massMsgRateLimitCheck(): ?InlineContent {
 		$cooldown = $this->massmsgCooldown;
-		$message = null;
 		if (isset($this->lastMessage)) {
 			$notAllowedBefore = $this->lastMessage->getTimestamp() + $cooldown;
-			$now = time();
-			if ($notAllowedBefore > $now) {
-				return 'You have to wait <highlight>'.
-					Util::unixtimeToReadable($notAllowedBefore - $now).
-					'<end> before sending another mass-message or -invite.';
+			$delay = $notAllowedBefore - time();
+			if ($delay > 0) {
+				return B::formatError(
+					'You have to wait {delay} before sending another mass-message or -invite.',
+					delay: B::duration($delay),
+				);
 			}
 		}
 		$this->lastMessage = new DateTimeImmutable();
-		return $message;
+		return null;
 	}
 
 	/**
@@ -168,9 +183,9 @@ class MassMsgController extends ModuleInstance {
 			$context->reply($cooldownMsg);
 			return;
 		}
-		$message = "<highlight>Message from {$context->char->name}<end>: ".
-			"{$this->massmsgColor}{$message}<end>";
-		$rMessage = $this->markup->routableMessage($message);
+		$announce = $this->buildAnnouncement('Message', $context->char->name, $message);
+		$massMessage = B::append($announce, ' :: ', $this->getMassMsgOptInOutLink());
+		$rMessage = $this->markup->routableMessage($announce);
 		$rMessage->prependPath(new Source(
 			Source::SYSTEM,
 			'mass-message',
@@ -178,16 +193,13 @@ class MassMsgController extends ModuleInstance {
 		));
 		$this->messageHub->handle($rMessage);
 
-		$message .= ' :: ' . $this->getMassMsgOptInOutBlob();
-
 		/** @var array<string,string> */
 		$result = $this->massCallback([
-			self::PREF_MSGS => function (string $name) use ($message): void {
-				$this->chatBot->sendMassTell($message, $name);
+			self::PREF_MSGS => function (string $name) use ($massMessage): void {
+				$this->chatBot->sendMassTell($massMessage, $name);
 			},
 		]);
-		$msg = $this->getMassResultPopup($result);
-		$context->reply($msg);
+		$context->reply($this->getMassResultPopup($result));
 	}
 
 	/**
@@ -202,21 +214,20 @@ class MassMsgController extends ModuleInstance {
 			$context->reply($cooldownMsg);
 			return;
 		}
-		$message = "<highlight>Invite from {$context->char->name}<end>: ".
-			"{$this->massmsgColor}{$message}<end>";
-		$rMessage = $this->markup->routableMessage($message);
+		$announce = $this->buildAnnouncement('Invite', $context->char->name, $message);
+		$massMessage = B::append($announce, ' :: ', $this->getMassMsgOptInOutLink());
+		$rMessage = $this->markup->routableMessage($announce);
 		$rMessage->prependPath(new Source(
 			Source::SYSTEM,
 			'mass-invite',
 			'Mass Invite'
 		));
 		$this->messageHub->handle($rMessage);
-		$message .= ' :: ' . $this->getMassMsgOptInOutBlob();
 
 		/** @var array<string,string> */
 		$result = $this->massCallback([
-			self::PREF_MSGS => function (string $name) use ($message): void {
-				$this->chatBot->sendMassTell($message, $name);
+			self::PREF_MSGS => function (string $name) use ($massMessage): void {
+				$this->chatBot->sendMassTell($massMessage, $name);
 			},
 			self::PREF_INVITES => function (string $name): void {
 				if (null === ($uid = $this->chatBot->getUid($name))) {
@@ -286,9 +297,11 @@ class MassMsgController extends ModuleInstance {
 	#[NCA\Help\Group('massmessaging')]
 	public function massMessagesOnCommand(CmdContext $context, bool $status): void {
 		$value = $status ? 'yes' : 'no';
-		$colText = $status ? '<on>again receive<end>' : '<off>no longer receive<end>';
 		$this->preferences->save($context->char->name, static::PREF_MSGS, $value);
-		$context->reply("You will {$colText} mass messages from this bot.");
+		$context->reply(B::formatSuccess(
+			'You will {state} mass messages from this bot.',
+			state: $status ? B::on('again receive') : B::off('no longer receive'),
+		));
 	}
 
 	/** Enable or disable receiving of mass-invites */
@@ -296,9 +309,11 @@ class MassMsgController extends ModuleInstance {
 	#[NCA\Help\Group('massmessaging')]
 	public function massInvitesOnCommand(CmdContext $context, bool $status): void {
 		$value = $status ? 'yes' : 'no';
-		$colText = $status ? '<on>again receive<end>' : '<off>no longer receive<end>';
 		$this->preferences->save($context->char->name, static::PREF_INVITES, $value);
-		$context->reply("You will {$colText} mass invites from this bot.");
+		$context->reply(B::formatSuccess(
+			'You will {state} mass invites from this bot.',
+			state: $status ? B::on('again receive') : B::off('no longer receive'),
+		));
 	}
 
 	#[
@@ -311,27 +326,18 @@ class MassMsgController extends ModuleInstance {
 				'<tab>[<u>On</u>] [<off>Off<end>] Receive Mass invites'
 		)
 	]
-	public function massMsgNewsTile(string $sender): string {
+	public function massMsgNewsTile(string $sender): Content {
 		$msgs = $this->preferences->get($sender, static::PREF_MSGS);
 		$invs = $this->preferences->get($sender, static::PREF_INVITES);
-		$msgOnLink      = Text::makeChatcmd('On', '/tell <myname> massmsgs on');
-		$msgOffLink     = Text::makeChatcmd('Off', '/tell <myname> massmsgs off');
-		$invitesOnLink  = Text::makeChatcmd('On', '/tell <myname> massinvites on');
-		$invitesOffLink = Text::makeChatcmd('Off', '/tell <myname> massinvites off');
-		if ($msgs === 'no') {
-			$msgOffLink = '<off>Off<end>';
-		} else {
-			$msgOnLink = '<on>On<end>';
-		}
-		if ($invs === 'no') {
-			$invitesOffLink = '<off>Off<end>';
-		} else {
-			$invitesOnLink = '<on>On<end>';
-		}
-		$blob = "<header2>Mass messages<end>\n".
-			"<tab>[{$msgOnLink}] [{$msgOffLink}]  Receive Mass messages\n".
-			"<tab>[{$invitesOnLink}] [{$invitesOffLink}]  Receive Mass invites";
-		return $blob;
+		return B::section(
+			'Mass messages',
+			B::p(
+				B::join([
+					$this->prefRow('massmsgs', $msgs, 'Receive Mass messages'),
+					$this->prefRow('massinvites', $invs, 'Receive Mass invites'),
+				], B::br()),
+			),
+		);
 	}
 
 	/**
@@ -339,29 +345,30 @@ class MassMsgController extends ModuleInstance {
 	 *
 	 * @param array<string,string> $result
 	 */
-	protected function getMassResultPopup(array $result): string {
+	protected function getMassResultPopup(array $result): Content {
 		ksort($result);
-		$blob = "<header2>Result of your mass message<end>\n";
+		$statuses = [
+			static::BLOCKED => B::red('blocked by preferences'),
+			static::IN_CHAT => B::green('read in chat'),
+			static::IN_ORG  => B::green('read in org'),
+			static::SENT    => B::green('message sent'),
+		];
 		$numSent = 0;
 		$numInChat = 0;
 		$numInOrg = 0;
 		$numBlocked = 0;
+		$dl = B::dl();
 		foreach ($result as $player => $action) {
-			$blob .= "<tab>{$player}: ";
 			if ($action === static::BLOCKED) {
-				$blob .= '<red>blocked by preferences<end>';
 				$numBlocked++;
 			} elseif ($action === static::IN_CHAT) {
-				$blob .= '<green>read in chat<end>';
 				$numInChat++;
 			} elseif ($action === static::IN_ORG) {
-				$blob .= '<green>read in org<end>';
 				$numInOrg++;
 			} elseif ($action === static::SENT) {
-				$blob .= '<green>message sent<end>';
 				$numSent++;
 			}
-			$blob .= "\n";
+			$dl->addField($player, B::dd($statuses[$action] ?? null, emphasised: false));
 		}
 		$person = static function (int $num): string {
 			return ($num === 1) ? 'person' : 'people';
@@ -369,24 +376,31 @@ class MassMsgController extends ModuleInstance {
 		$isAre = static function (int $num): string {
 			return ($num === 1) ? 'is' : 'are';
 		};
-		$msg = "Your message was sent to <highlight>{$numSent}<end> ".
-			$person($numSent).
-			" and read by <highlight>{$numInChat}<end> ".
-			$person($numInChat) . ' in the private channel';
+		$pieces = [
+			'Your message was sent to ',
+			B::strong($numSent),
+			' ' . $person($numSent) . ' and read by ',
+			B::strong($numInChat),
+			' ' . $person($numInChat) . ' in the private channel',
+		];
 		if ($numInOrg > 0) {
-			$msg .= " and by <highlight>{$numInOrg}<end> ".
-			$person($numInOrg) . ' in the org chat';
+			$pieces[] = ' and by ';
+			$pieces[] = B::strong($numInOrg);
+			$pieces[] = ' ' . $person($numInOrg) . ' in the org chat';
 		}
-		$msg .= '.';
+		$pieces[] = '.';
 		if ($numBlocked > 0) {
-			$msg .= " {$numBlocked} " . $person($numBlocked) . ' ' . $isAre($numBlocked).
-			' blocking mass messages';
+			$pieces[] = " {$numBlocked} " . $person($numBlocked) . ' ' . $isAre($numBlocked).
+				' blocking mass messages';
 		}
+		$summary = B::document(B::success(...$pieces));
 		if (count($result) === 0) {
-			return $msg;
+			return $summary;
 		}
-		$msg .= ' :: ' . Text::makeBlob('Messaging details', $blob);
-		return $msg;
+		$window = B::window('Messaging details')->add(
+			B::section('Result of your mass message')->add($dl),
+		);
+		return B::append($summary, ' :: ', $window->link());
 	}
 
 	/** Show a character their current mass message and -invite preferences */
@@ -394,25 +408,50 @@ class MassMsgController extends ModuleInstance {
 		$character = $context->char->name;
 		$msgs = $this->preferences->get($character, static::PREF_MSGS);
 		$invs = $this->preferences->get($character, static::PREF_INVITES);
-		$msgOnLink      = Text::makeChatcmd('On', '/tell <myname> massmsgs on');
-		$msgOffLink     = Text::makeChatcmd('Off', '/tell <myname> massmsgs off');
-		$invitesOnLink  = Text::makeChatcmd('On', '/tell <myname> massinvites on');
-		$invitesOffLink = Text::makeChatcmd('Off', '/tell <myname> massinvites off');
-		if ($msgs === 'no') {
-			$msgOffLink = '<off>Off<end>';
-		} else {
-			$msgOnLink = '<on>On<end>';
-		}
-		if ($invs === 'no') {
-			$invitesOffLink = '<off>Off<end>';
-		} else {
-			$invitesOnLink = '<on>On<end>';
-		}
-		$blob = "<header2>Current preferences<end>\n".
-			"<tab>[{$msgOnLink}] [{$msgOffLink}]  Mass messages\n".
-			"<tab>[{$invitesOnLink}] [{$invitesOffLink}]  Mass invites\n";
-		$prefLink = Text::makeBlob('Your current mass message preferences', $blob);
+		$window = B::window('Your current mass message preferences')->add(
+			B::section('Current preferences')->add(
+				B::p(
+					B::join([
+						$this->prefRow('massmsgs', $msgs, 'Mass messages'),
+						$this->prefRow('massinvites', $invs, 'Mass invites'),
+					], B::br()),
+				),
+			),
+		);
+		$context->reply($window->asDocument());
+	}
 
-		$context->reply($prefLink);
+	/** A bracketed [On] [Off] row of links for one preference */
+	private function prefRowLinks(string $command, string $label): InlineContent {
+		return B::text(
+			'[',
+			B::cmd("{$command} on", 'On'),
+			'] [',
+			B::cmd("{$command} off", 'Off'),
+			']  ',
+			$label,
+		);
+	}
+
+	/**
+	 * A bracketed [On] [Off] row for one preference, where the current state
+	 * is shown as a coloured label instead of a link
+	 */
+	private function prefRow(string $command, ?string $status, string $label): InlineContent {
+		$on = $status === 'no' ? B::cmd("{$command} on", 'On') : B::on('On');
+		$off = $status === 'no' ? B::off('Off') : B::cmd("{$command} off", 'Off');
+		return B::text('[', $on, '] [', $off, ']  ', $label);
+	}
+
+	/**
+	 * The announcement of a mass message or -invite: the message in the mass message
+	 * colour, with `{kind} from {name}: ` in front of its first line
+	 */
+	private function buildAnnouncement(string $kind, string $name, string $message): Document {
+		return B::prepend(
+			B::tint($this->markup->importBbml($message), $this->massMessageColor()),
+			B::strong("{$kind} from ", $name),
+			': ',
+		);
 	}
 }

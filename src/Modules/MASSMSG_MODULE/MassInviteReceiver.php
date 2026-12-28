@@ -2,13 +2,12 @@
 
 namespace Nadybot\Modules\MASSMSG_MODULE;
 
-use AO\Markup\{Content};
+use AO\Markup\{Build as B, Content};
 use AO\Package;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Markup,
 	Nadybot,
-	Registry,
 	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\Source,
@@ -24,6 +23,9 @@ class MassInviteReceiver implements MessageReceiver {
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private MassMsgController $massMsgCtrl;
 
 	public function getChannelName(): string {
@@ -36,29 +38,32 @@ class MassInviteReceiver implements MessageReceiver {
 			if (!isset($baseEvent) || !($baseEvent instanceof Base) || !isset($baseEvent->message)) {
 				return false;
 			}
-			$msg = $baseEvent->message;
+			$data = $baseEvent->message;
 		} else {
 			$data = $event->getData();
-			if ($data instanceof Content) {
-				$data = Registry::getInstance(Markup::class)->bbml($data)[0];
-			}
-			if (!is_string($data)) {
-				return false;
-			}
-			$msg = $data;
+		}
+		if ($data instanceof Content) {
+			$content = B::document($data);
+		} elseif (is_string($data)) {
+			$content = $this->markup->importBbml($data);
+		} else {
+			return false;
 		}
 		$ctrl = $this->massMsgCtrl;
 		if (($ctrl->massMsgRateLimitCheck()) !== null) {
 			return false;
 		}
-		$message = "{$ctrl->massmsgColor}{$msg}<end>".
-			' :: ' . $ctrl->getMassMsgOptInOutBlob();
+		$tell = B::append(
+			B::tint($content, $ctrl->massMessageColor()),
+			' :: ',
+			$ctrl->getMassMsgOptInOutLink(),
+		);
 
 		EventLoop::queue(
 			$ctrl->massCallback(...),
 			[
-				MassMsgController::PREF_MSGS => function (string $name) use ($message): void {
-					$this->chatBot->sendMassTell($message, $name);
+				MassMsgController::PREF_MSGS => function (string $name) use ($tell): void {
+					$this->chatBot->sendMassTell($tell, $name);
 				},
 				MassMsgController::PREF_INVITES => function (string $name): void {
 					if (null === ($uid = $this->chatBot->getUid($name))) {
