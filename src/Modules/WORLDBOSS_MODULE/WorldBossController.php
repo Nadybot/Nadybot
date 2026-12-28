@@ -5,8 +5,12 @@ namespace Nadybot\Modules\WORLDBOSS_MODULE;
 use function Amp\delay;
 use function Safe\array_flip;
 use Amp\Http\Client\{HttpClientBuilder, Request};
-use AO\Markup\{Build as B, InlineContent};
-use DateTimeZone;
+use AO\Markup\{
+	Build as B,
+	Builder\WindowBuilder,
+	Content,
+	InlineContent,
+};
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
@@ -28,7 +32,6 @@ use Nadybot\Core\{
 	Routing\Character,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Playfield,
 	Util,
@@ -444,42 +447,21 @@ class WorldBossController extends ModuleInstance {
 	#[NCA\HandlesCommand('wbdebug')]
 	public function debugWbCommand(CmdContext $context): void {
 		$timers = $this->getWorldBossTimers();
-		$blocks = [];
+		$window = B::window('Worldboss timings');
 		foreach ($timers as $timer) {
-			$blocks []= "<header2>{$timer->mob_name}<end>".
-				(
-					isset($timer->timer)
-					? "\n<tab>Spawn timer: <highlight>". Util::unixtimeToReadable($timer->timer) . '<end>'
-					: ''
-				).
-				"\n<tab>Last Spawn: <highlight>". Util::date($timer->spawn) . '<end>'.
-				(
-					(!isset($timer->next_spawn) || ($timer->spawn === $timer->next_spawn))
-					? ''
-					: "\n<tab>Next Spawn: <highlight>". Util::date($timer->next_spawn) . '<end>'
-				).
-				"\n<tab>Last Vulnerable: <highlight>". Util::date($timer->killable) . '<end>'.
-				(
-					(!isset($timer->next_killable) || ($timer->killable === $timer->next_killable))
-					? ''
-					: "\n<tab>Next Vulnerable: <highlight>". Util::date($timer->next_killable) . '<end>'
-				).
-				"\n<tab>Time Submitted: <highlight>". Util::date($timer->time_submitted) . '<end>'.
-				"\n<tab>Submitter: <highlight>". $timer->submitter_name . '<end>'.
-				"\n<tab>Precise: " . (($this->lastSpawnPrecise[$timer->mob_name]??false) ? '<green>yes<end>' : '<red>no<end>');
+			$window->add($this->debugTimerSection($timer));
 		}
-		$msg = Text::makeBlob('Worldboss timings', implode("\n\n", $blocks));
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	#[NCA\HandlesCommand('updatewb')]
 	public function updateWbCommand(CmdContext $context): void {
 		try {
 			$numUpdates = $this->loadTimersFromAPI();
-			$context->reply(
-				"Timer data successfully loaded from the API. {$numUpdates} ".
-				Text::pluralize('timer', $numUpdates) . ' updated.'
-			);
+			$context->reply(B::formatSuccess(
+				'Timer data successfully loaded from the API. {count} updated.',
+				count: B::count($numUpdates, 'timer'),
+			));
 		} catch (UserException $e) {
 			$context->reply($this->markup->error($e->markup));
 		} catch (Throwable $e) {
@@ -541,78 +523,69 @@ class WorldBossController extends ModuleInstance {
 		return $timers[0];
 	}
 
-	public function formatWorldBossMessage(WorldBossTimer $timer, bool $short=true, bool $startpage=false): string {
+	/**
+	 * The current state of one worldboss timer as one line
+	 *
+	 * In the long form the line carries the link to the spawntimes window and, unless
+	 * `$startpage`, the link to the waypoint window through the boss's name.
+	 */
+	public function formatWorldBossMessage(WorldBossTimer $timer, bool $short=true, bool $startpage=false): InlineContent {
 		if (!isset(self::BOSS_DATA[$timer->mob_name])) {
 			throw new Exception("No data available for worldboss '{$timer->mob_name}'.");
 		}
 		$showSpawn = $this->worldbossShowSpawn;
-		$nextSpawnsMessage = $this->getNextSpawnsMessage($timer);
-		$spawntimes = Text::makeBlob("Spawntimes for {$timer->mob_name}", $nextSpawnsMessage);
-
-		/** @phpstan-var null|array{int,int,int} */
-		$coords = self::BOSS_DATA[$timer->mob_name][self::COORDS] ?? null;
-		$mobName = $timer->mob_name;
-		if (isset($coords) && !$startpage) {
-			$pf = Playfield::tryFrom($coords[2]);
-			if (isset($pf) && $pf !== Playfield::Unknown) {
-				$wpLink = Text::makeChatcmd(
-					$pf->long(),
-					"/waypoint {$coords[0]} {$coords[1]} {$coords[2]}"
-				);
-				$blob = $timer->mob_name . " is in [{$wpLink}]";
-
-				$aou = self::BOSS_DATA[$timer->mob_name][self::AOU];
-				$blob .= "\nMore info: [".
-					Text::makeChatcmd('guide', "/tell <myname> aou {$aou}").
-					'] ['.
-					Text::makeChatcmd('see AO-Universe', "/start https://www.ao-universe.com/guides/{$aou}").
-					']';
-				$mobName = Text::makeBlob(
-					$timer->mob_name,
-					$blob,
-					"Waypoint for {$timer->mob_name}",
-				);
-			}
+		$spawntimesWindow = B::window("Spawntimes for {$timer->mob_name}");
+		$spawntimesBlocks = $this->getNextSpawnsMessage($timer);
+		if (isset($spawntimesBlocks)) {
+			$spawntimesWindow->add(...$spawntimesBlocks);
+		}
+		$waypointWindow = $this->getWaypointWindow($timer);
+		if (!isset($waypointWindow) || $startpage) {
+			$mobName = B::text($timer->mob_name);
+		} else {
+			$mobName = $waypointWindow->link($timer->mob_name);
 		}
 		if (isset($timer->next_spawn) && time() < $timer->next_spawn) {
 			if ($timer->mob_name === static::VIZARESH) {
 				$secsDead = time() - ($timer->next_spawn - 61_200);
 				if ($secsDead < 6*60 + 30) {
-					$portalOpen = 6*60 + 30 - $secsDead;
-					$portalOpenTime = Util::unixtimeToReadable($portalOpen);
-					$msg = "The Gauntlet portal will be open for <highlight>{$portalOpenTime}<end>.";
-					if (!$short) {
-						$msg .= " {$spawntimes}";
+					$portalOpen = B::format(
+						'The Gauntlet portal will be open for {duration}.',
+						duration: B::duration(6*60 + 30 - $secsDead),
+					);
+					if ($short) {
+						return $portalOpen;
 					}
-					return $msg;
+					return B::text($portalOpen, ' ', $spawntimesWindow->link());
 				}
 			}
-			$timeUntilSpawn = Util::unixtimeToReadable($timer->next_spawn-time());
 			if ($showSpawn === static::SPAWN_SHOULD) {
-				$spawnTimeMessage = " should spawn in <highlight>{$timeUntilSpawn}<end>";
+				$spawnTimeMessage = B::format(' should spawn in {time}', time: B::duration($timer->next_spawn - time()));
 			} else {
-				$spawnTimeMessage = " spawns in <highlight>{$timeUntilSpawn}<end>";
+				$spawnTimeMessage = B::format(' spawns in {time}', time: B::duration($timer->next_spawn - time()));
 			}
 			if ($short) {
-				return "{$mobName}{$spawnTimeMessage}.";
+				return B::format('{mob}{spawnTime}.', mob: $mobName, spawnTime: $spawnTimeMessage);
 			}
 		} elseif ($timer->killable < time() && !isset(self::BOSS_DATA[$timer->mob_name][self::INTERVAL])) {
-			$days = (int)floor((time() - $timer->spawn) / (24*3_600));
-			$spawnTimeMessage = ' last spawn <grey>';
-			if ($days > 0) {
-				$spawnTimeMessage .= "{$days}d ";
-			}
-			$intTime = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
-				->setTimestamp((time() - $timer->spawn) % (24 * 3_600));
-			$spawnTimeMessage .= Safe::pregReplace('/^0h /', '', str_replace(' 0', ' ', $intTime->format('G\\h i\\m'))) . ' ago<end>';
+			$spawnTimeMessage = B::format(
+				' last spawn <grey>{duration} ago</grey>',
+				duration: B::duration(time() - $timer->spawn),
+			);
 			$usualSpawnInterval = self::BOSS_DATA[$timer->mob_name][self::INTERVAL2] ?? null;
 			if (isset($usualSpawnInterval)) {
 				$spawnChance = self::BOSS_DATA[$timer->mob_name][self::CHANCE] ?? null;
 				if (isset($spawnChance)) {
-					$spawnTimeMessage .= '. Spawns every ' . Util::unixtimeToReadable($usualSpawnInterval).
-						" ({$spawnChance}% chance)";
+					$spawnTimeMessage = B::text($spawnTimeMessage, B::format(
+						'. Spawns every {interval} ({chance}% chance)',
+						interval: B::duration($usualSpawnInterval),
+						chance: $spawnChance,
+					));
 				} else {
-					$spawnTimeMessage .= '. Can spawn every ' . Util::unixtimeToReadable($usualSpawnInterval);
+					$spawnTimeMessage = B::text($spawnTimeMessage, B::format(
+						'. Can spawn every {interval}',
+						interval: B::duration($usualSpawnInterval),
+					));
 				}
 			}
 		} else {
@@ -626,28 +599,35 @@ class WorldBossController extends ModuleInstance {
 		if (isset($timer->next_killable)) {
 			$killTimeMessage = '';
 			if ($timer->next_killable > time()) {
-				$timeUntilKill = Util::unixtimeToReadable($timer->next_killable-time());
-				$killTimeMessage = " and will be vulnerable in <highlight>{$timeUntilKill}<end>";
+				$killTimeMessage = B::format(
+					' and will be vulnerable in {duration}',
+					duration: B::duration($timer->next_killable - time()),
+				);
 			}
+			$line = B::text($mobName, $spawnTimeMessage, $killTimeMessage, '.');
 			if ($short) {
-				return "{$mobName}{$spawnTimeMessage}{$killTimeMessage}.";
+				return $line;
 			}
-			$msg = "{$mobName}{$spawnTimeMessage}{$killTimeMessage}.";
-			$msg .= " {$spawntimes}";
-			return $msg;
+			return B::text($line, ' ', $spawntimesWindow->link());
 		}
-		return "{$timer->mob_name} does currently not have an accurate timer.";
+		return B::format('{boss} does currently not have an accurate timer.', boss: $timer->mob_name);
 	}
 
-	public function worldBossDeleteCommand(Character $sender, string $mobName): string {
+	public function worldBossDeleteCommand(Character $sender, string $mobName): InlineContent {
 		if ($this->db->table(WorldBossTimer::getTable())
 			->where('mob_name', $mobName)
 			->delete() === 0
 		) {
-			return "There is currently no timer for <highlight>{$mobName}<end>.";
+			return B::formatError(
+				'There is currently no timer for <strong>{boss}</strong>.',
+				boss: $mobName,
+			);
 		}
 		$this->reloadWorldBossTimers();
-		return "The timer for <highlight>{$mobName}<end> has been deleted.";
+		return B::formatSuccess(
+			'The timer for <strong>{boss}</strong> has been deleted.',
+			boss: $mobName,
+		);
 	}
 
 	public function worldBossUpdate(Character $sender, string $mobName, int $vulnerable): bool {
@@ -683,8 +663,7 @@ class WorldBossController extends ModuleInstance {
 	public function bossCommand(CmdContext $context): void {
 		$timers = $this->getWorldBossTimers();
 		if (!count($timers)) {
-			$msg = "I currently don't have an accurate timer for any boss.";
-			$context->reply($msg);
+			$context->reply(B::formatError("I currently don't have an accurate timer for any boss."));
 			return;
 		}
 		for ($i = 0; $i < count($timers); $i++) {
@@ -692,12 +671,18 @@ class WorldBossController extends ModuleInstance {
 		}
 		$this->addNextDates($timers);
 		$messages = array_map($this->formatWorldBossMessage(...), $timers);
-		$msg = $messages[0];
-		if (count($messages) > 1) {
-			$msg = "I'm currently monitoring the following bosses:\n".
-				implode("\n", $messages);
+		if (count($messages) === 1) {
+			$context->reply($messages[0]);
+			return;
 		}
-		$context->reply($msg);
+		$list = B::ul();
+		foreach ($messages as $message) {
+			$list->addItem($message);
+		}
+		$context->reply(B::document(
+			"I'm currently monitoring the following bosses:",
+			$list,
+		));
 	}
 
 	/** Show the next spawn time(s) for a world boss */
@@ -728,10 +713,11 @@ class WorldBossController extends ModuleInstance {
 	): void {
 		$boss = $this->getMobFromContext($context);
 		$this->worldBossUpdate($context->char, $boss, 0);
-		$msg = "The timer for <highlight>{$boss}<end> has been updated.";
-		$context->reply($msg);
-		$msg = "<highlight>{$boss}<end> has been killed.";
-		$this->announceBigBossEvent($boss, $msg, 3);
+		$context->reply(B::formatSuccess(
+			'The timer for <strong>{boss}</strong> has been updated.',
+			boss: $boss,
+		));
+		$this->announceBigBossEvent($boss, B::text(B::strong($boss), ' has been killed.'), 3);
 		$this->sendSyncEvent($context->char->name, $boss, 0, $context->forceSync);
 	}
 
@@ -751,8 +737,10 @@ class WorldBossController extends ModuleInstance {
 	): void {
 		$boss = $this->getMobFromContext($context);
 		$this->worldBossUpdate($context->char, $boss, $durationUntilVulnerable->toSecs());
-		$msg = "The timer for <highlight>{$boss}<end> has been updated.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'The timer for <strong>{boss}</strong> has been updated.',
+			boss: $boss,
+		));
 		$this->sendSyncEvent($context->char->name, $boss, $durationUntilVulnerable->toSecs(), $context->forceSync);
 	}
 
@@ -810,8 +798,7 @@ class WorldBossController extends ModuleInstance {
 			return;
 		}
 		if ($event->vulnerable === 0) {
-			$msg = "<highlight>{$mobName}<end> has been killed.";
-			$this->announceBigBossEvent($mobName, $msg, 3);
+			$this->announceBigBossEvent($mobName, B::text(B::strong($mobName), ' has been killed.'), 3);
 		}
 		$this->worldBossUpdate(new Character($event->sender), $mobName, $event->vulnerable);
 		$this->checkTimerEvent(new TimerEvent(1), true);
@@ -848,18 +835,19 @@ class WorldBossController extends ModuleInstance {
 				'<tab>The Gauntlet portal will be open for <highlight>5 mins 9 secs<end>.'
 		)
 	]
-	public function bossTimersNewsTile(string $sender): ?string {
+	public function bossTimersNewsTile(string $sender): ?Content {
 		$timers = $this->getWorldBossTimers();
 		if (!count($timers)) {
 			return null;
 		}
-		$blob = '<header2>Boss timers<end>';
+		$lines = [];
 		foreach ($timers as $timer) {
 			if (isset($timer->timer)) {
-				$blob .= "\n<tab>" . $this->formatWorldBossMessage($timer, true, true);
+				$lines []= $this->formatWorldBossMessage($timer, true, true);
 			}
 		}
-		return $blob;
+		$paragraphs = array_map(static fn (InlineContent $line) => B::p($line), $lines);
+		return B::section('Boss timers', ...$paragraphs);
 	}
 
 	#[
@@ -872,16 +860,17 @@ class WorldBossController extends ModuleInstance {
 				'<tab>The Gauntlet portal will be open for <highlight>5 mins 9 secs<end>.'
 		)
 	]
-	public function allBossTimersNewsTile(string $sender): ?string {
+	public function allBossTimersNewsTile(string $sender): ?Content {
 		$timers = $this->getWorldBossTimers();
 		if (!count($timers)) {
 			return null;
 		}
-		$blob = '<header2>Boss timers<end>';
+		$lines = [];
 		foreach ($timers as $timer) {
-			$blob .= "\n<tab>" . $this->formatWorldBossMessage($timer, true, true);
+			$lines []= $this->formatWorldBossMessage($timer, true, true);
 		}
-		return $blob;
+		$paragraphs = array_map(static fn (InlineContent $line) => B::p($line), $lines);
+		return B::section('Boss timers', ...$paragraphs);
 	}
 
 	#[
@@ -892,14 +881,12 @@ class WorldBossController extends ModuleInstance {
 				'<tab>Tarasque spawns in <highlight>8 hrs 1 min 48 secs<end>.'
 		)
 	]
-	public function taraTimerNewsTile(string $sender): ?string {
+	public function taraTimerNewsTile(string $sender): ?Content {
 		$timer = $this->getWorldBossTimer(static::TARA);
 		if (!isset($timer)) {
 			return null;
 		}
-		$blob = "<header2>Tara timer<end>\n".
-			'<tab>' . $this->formatWorldBossMessage($timer, true);
-		return $blob;
+		return B::section('Tara timer', B::p($this->formatWorldBossMessage($timer, true)));
 	}
 
 	#[
@@ -910,14 +897,12 @@ class WorldBossController extends ModuleInstance {
 				'<tab>The Gauntlet portal will be open for <highlight>5 mins 9 secs<end>.'
 		)
 	]
-	public function gauntletTimerNewsTile(string $sender): ?string {
+	public function gauntletTimerNewsTile(string $sender): ?Content {
 		$timer = $this->getWorldBossTimer(static::VIZARESH);
 		if (!isset($timer)) {
 			return null;
 		}
-		$blob = "<header2>Gauntlet<end>\n".
-			'<tab>' . $this->formatWorldBossMessage($timer, true);
-		return $blob;
+		return B::section('Gauntlet', B::p($this->formatWorldBossMessage($timer, true)));
 	}
 
 	#[
@@ -929,20 +914,21 @@ class WorldBossController extends ModuleInstance {
 				'<tab><omni>Omni Gauntlet buff<end> runs out in <highlight>4 hrs 59 mins 31 secs<end>.'
 		)
 	]
-	public function gauntletNewsTile(string $sender): ?string {
+	public function gauntletNewsTile(string $sender): ?Content {
 		$timer = $this->getWorldBossTimer(static::VIZARESH);
 		$buffLine = $this->gauntletBuffController->getGauntletBuffLine();
 		if (!isset($timer) && !isset($buffLine)) {
 			return null;
 		}
-		$blob = '<header2>Gauntlet<end>';
+		$lines = [];
 		if (isset($timer)) {
-			$blob .= "\n<tab>" . $this->formatWorldBossMessage($timer, true, true);
+			$lines []= $this->formatWorldBossMessage($timer, true, true);
 		}
 		if (isset($buffLine)) {
-			$blob .= "\n{$buffLine}";
+			$lines []= $buffLine;
 		}
-		return $blob;
+		$paragraphs = array_map(static fn (InlineContent $line) => B::p($line), $lines);
+		return B::section('Gauntlet', ...$paragraphs);
 	}
 
 	/**
@@ -1062,32 +1048,42 @@ class WorldBossController extends ModuleInstance {
 			->format('D, H:i T (d-M-Y)');
 	}
 
-	protected function getNextSpawnsMessage(WorldBossTimer $timer, int $howMany=10): string {
+	/**
+	 * The spawntimes window's content: how the timer was updated and the next spawns
+	 *
+	 * @return null|list<Content> `null` if the boss has no repeating timer
+	 */
+	protected function getNextSpawnsMessage(WorldBossTimer $timer, int $howMany=10): ?array {
 		if (!isset($timer->timer)) {
-			return '';
+			return null;
 		}
 		$multiplicator = $timer->timer + $timer->killable - $timer->spawn;
 		$times = [];
 		if (isset($timer->next_spawn)) {
 			for ($i = 0; $i < $howMany; $i++) {
 				$spawnTime = $timer->next_spawn + $i*$multiplicator;
-				$times []= $this->niceTime($spawnTime);
+				$times []= B::datetime($spawnTime);
 			}
 		} else {
 			$times []= 'unknown';
 		}
-		$msg = 'Timer updated'.
-			' at <highlight>'.$this->niceTime($timer->time_submitted)."<end>.\n\n".
-			"<header2>Next spawntimes<end>\n".
-			'<tab>- '.implode("\n<tab>- ", $times);
-		return $msg;
+		$list = B::ul();
+		foreach ($times as $time) {
+			$list->addItem($time);
+		}
+		return [
+			B::format('Timer updated at {time}.', time: B::datetime($timer->time_submitted)),
+			B::section('Next spawntimes', $list),
+		];
 	}
 
-	protected function getWorldBossMessage(string $mobName): string {
+	protected function getWorldBossMessage(string $mobName): InlineContent {
 		$timer = $this->getWorldBossTimer($mobName);
 		if ($timer === null) {
-			$msg = "I currently don't have an accurate timer for <highlight>{$mobName}<end>.";
-			return $msg;
+			return B::formatError(
+				"I currently don't have an accurate timer for {boss}.",
+				boss: B::strong($mobName),
+			);
 		}
 		return $this->formatWorldBossMessage($timer, false);
 	}
@@ -1153,6 +1149,27 @@ class WorldBossController extends ModuleInstance {
 			implode('-', array_map('ucfirst', explode('-', $bossName)))
 		));
 		$this->messageHub->handle($rMsg);
+	}
+
+	/** One boss with its timings as a field list */
+	private function debugTimerSection(WorldBossTimer $timer): Content {
+		$precise = $this->lastSpawnPrecise[$timer->mob_name] ?? false;
+		$dl = B::dl();
+		if (isset($timer->timer)) {
+			$dl->addField('Spawn timer', B::duration($timer->timer));
+		}
+		$dl->addField('Last Spawn', B::datetime($timer->spawn))
+			->addField('Last Vulnerable', B::datetime($timer->killable))
+			->addField('Time Submitted', B::datetime($timer->time_submitted));
+		if (isset($timer->next_spawn) && $timer->spawn !== $timer->next_spawn) {
+			$dl->addField('Next Spawn', B::datetime($timer->next_spawn));
+		}
+		if (isset($timer->next_killable) && $timer->killable !== $timer->next_killable) {
+			$dl->addField('Next Vulnerable', B::datetime($timer->next_killable));
+		}
+		$dl->addField('Submitter', B::strong($timer->submitter_name));
+		$dl->addField('Precise', $precise ? B::on('yes') : B::off('no'));
+		return B::section($timer->mob_name, $dl);
 	}
 
 	/** Does the mob spawn in exactly 15 minutes from now? */
@@ -1274,16 +1291,16 @@ class WorldBossController extends ModuleInstance {
 		return false;
 	}
 
-	/** A link to a window with the waypoint to $timer's boss, or "." if its place is unknown */
-	private function getBossWP(WorldBossTimer $timer): InlineContent {
+	/** The waypoint window of $timer's boss, or `null` if its place is unknown */
+	private function getWaypointWindow(WorldBossTimer $timer): ?WindowBuilder {
 		/** @var null|array{int,int,int} */
 		$coords = static::BOSS_DATA[$timer->mob_name][static::COORDS] ?? null;
 		if (!isset($coords)) {
-			return B::text('.');
+			return null;
 		}
 		$pf = Playfield::tryFrom($coords[2]);
 		if (!isset($pf) || $pf === Playfield::Unknown) {
-			return B::text('');
+			return null;
 		}
 		$window = B::window("Waypoint for {$timer->mob_name}")->add(B::format(
 			'{mob} is in [{waypoint}]',
@@ -1291,14 +1308,23 @@ class WorldBossController extends ModuleInstance {
 			waypoint: B::waypoint(x: $coords[0], y: $coords[1], pf: $coords[2], label: $pf->long()),
 		));
 
-		/** @var ?int */
-		$aou = self::BOSS_DATA[$timer->mob_name][self::AOU] ?? null;
-		if (isset($aou)) {
-			$window->add(B::format(
-				'More info: [{guide}] [{aoUniverse}]',
-				guide: B::cmd("aou {$aou}", 'guide'),
-				aoUniverse: B::url("https://www.ao-universe.com/guides/{$aou}", 'see AO-Universe'),
-			));
+		$aou = self::BOSS_DATA[$timer->mob_name][self::AOU];
+		$window->add(B::format(
+			'More info: [{guide}] [{aoUniverse}]',
+			guide: B::cmd("aou {$aou}", 'guide'),
+			aoUniverse: B::url("https://www.ao-universe.com/guides/{$aou}", 'see AO-Universe'),
+		));
+		return $window;
+	}
+
+	/** A link to a window with the waypoint to $timer's boss, or "." if its place is unknown */
+	private function getBossWP(WorldBossTimer $timer): InlineContent {
+		if (!isset(static::BOSS_DATA[$timer->mob_name][static::COORDS])) {
+			return B::text('.');
+		}
+		$window = $this->getWaypointWindow($timer);
+		if (!isset($window)) {
+			return B::text('');
 		}
 		return B::format(' [{popup}]', popup: $window->link('waypoint'));
 	}

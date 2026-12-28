@@ -5,7 +5,11 @@ namespace Nadybot\Modules\WORLDBOSS_MODULE;
 use function Amp\delay;
 use function Safe\json_encode;
 use Amp\Http\Client\{HttpClientBuilder, Request};
-use AO\Markup\{Build as B};
+use AO\Markup\{
+	Build as B,
+	Content,
+	InlineContent,
+};
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
@@ -310,24 +314,25 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		#[NCA\Parameter\StrChoice('clan', 'omni')] ?string $buffSide
 	): void {
 		$sides = $this->getSidesToShowBuff($buffSide);
-		$msgs = [];
+		$lines = [];
 		foreach ($sides as $side) {
 			$timer = $this->timerController->get("Gaubuff_{$side->lower()}");
 			if ($timer !== null && isset($timer->endtime)) {
-				$gaubuff = $timer->endtime - time();
-				$msgs []= $side->inColor($side->value . ' Gauntlet buff') .' runs out '.
-					'in <highlight>'.Util::unixtimeToReadable($gaubuff).'<end>.';
+				$lines []= $this->gauntletBuffLine($side, $timer->endtime - time());
 			}
 		}
-		if (!count($msgs)) {
+		if (!count($lines)) {
 			if (count($sides) === 1) {
-				$context->reply('No ' . $sides[0]->inColor($sides[0]->value . ' Gauntlet buff') . ' available.');
+				$context->reply(B::formatError(
+					'No {side} available.',
+					side: $sides[0]->styled($sides[0]->value . ' Gauntlet buff'),
+				));
 			} else {
-				$context->reply('No Gauntlet buff available for either side.');
+				$context->reply(B::formatError('No Gauntlet buff available for either side.'));
 			}
 			return;
 		}
-		$context->reply(implode("\n", $msgs));
+		$context->reply(B::document(...array_map(static fn (InlineContent $line) => B::p($line), $lines)));
 	}
 
 	/** Set the Gauntlet buff timer for your default faction or the given one */
@@ -342,15 +347,16 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		$defaultSide = $this->gaubuffDefaultSide;
 		$faction ??= $defaultSide;
 		if ($faction === static::SIDE_NONE) {
-			$msg = 'You have to specify for which side the buff is: omni or clan';
-			$context->reply($msg);
+			$context->reply(B::formatError('You have to specify for which side the buff is: omni or clan'));
 			return;
 		}
 		$faction = Faction::from(ucfirst($faction));
 		$buffEnds = $duration->toSecs();
 		if ($buffEnds < 1) {
-			$msg = '<highlight>' . $duration() . '<end> is not a valid budatime string.';
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'{duration} is not a valid budatime string.',
+				duration: B::kbd($duration()),
+			));
 			return;
 		}
 		$buffEnds += time();
@@ -381,10 +387,11 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 			return;
 		}
 		$this->setGaubuff($event->faction, $event->expires, $event->sender, time());
-		$msg = 'Gauntletbuff timer for ' . $event->faction->inColor() . ' has '.
-			'been set and expires at <highlight>' . $this->tmTime($event->expires).
-			'<end>.';
-		$rMsg = $this->markup->routableMessage($msg);
+		$rMsg = $this->markup->routableMessage(B::format(
+			'Gauntletbuff timer for {side} has been set and expires at {expiry}.',
+			side: $event->faction->styled(),
+			expiry: B::strong($this->tmTime($event->expires)),
+		));
 		$rMsg->appendPath(new Source(
 			Source::SYSTEM,
 			'gauntlet-buff'
@@ -400,35 +407,42 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 				'<tab><omni>Omni Gauntlet buff<end> runs out in <highlight>4 hrs 59 mins 31 secs<end>.'
 		)
 	]
-	public function gauntletBuffNewsTile(string $sender): ?string {
+	public function gauntletBuffNewsTile(string $sender): ?Content {
 		$buffLine = $this->getGauntletBuffLine();
-		if (isset($buffLine)) {
-			$buffLine = "<header2>Gauntlet buff<end>\n{$buffLine}";
+		if (!isset($buffLine)) {
+			return null;
 		}
-		return $buffLine;
+		return B::section('Gauntlet buff', B::p($buffLine));
 	}
 
-	public function getGauntletBuffLine(): ?string {
+	public function getGauntletBuffLine(): ?InlineContent {
 		$defaultSide = $this->gaubuffDefaultSide;
 		$sides = $this->getSidesToShowBuff(($defaultSide === 'none') ? null : $defaultSide);
-		$msgs = [];
+		$lines = [];
 		foreach ($sides as $side) {
 			$timer = $this->timerController->get("Gaubuff_{$side->lower()}");
 			if ($timer !== null && isset($timer->endtime)) {
-				$gaubuff = $timer->endtime - time();
-				$msgs []= '<tab>' . $side->inColor($side->value . ' Gauntlet buff') . ' runs out '.
-					'in <highlight>'.Util::unixtimeToReadable($gaubuff)."<end>.\n";
+				$lines []= $this->gauntletBuffLine($side, $timer->endtime - time());
 			}
 		}
-		if (!count($msgs)) {
+		if (!count($lines)) {
 			return null;
 		}
-		return implode('', $msgs);
+		return B::join($lines, B::br());
 	}
 
 	public function getIsActive(Faction $faction): bool {
 		$timer = $this->timerController->get("Gaubuff_{$faction->lower()}");
 		return $timer !== null && isset($timer->endtime);
+	}
+
+	/** The line telling that a Gauntlet buff runs out */
+	private function gauntletBuffLine(Faction $side, int $secsLeft): InlineContent {
+		return B::format(
+			'{side} runs out in {duration}.',
+			side: $side->styled($side->value . ' Gauntlet buff'),
+			duration: B::duration($secsLeft),
+		);
 	}
 
 	/** Check if the given Gauntlet buff is valid and set or update a timer for it */
@@ -465,21 +479,21 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 
 	private function showGauntletBuff(string $sender): void {
 		$sides = $this->getSidesToShowBuff();
-		$msgs = [];
+		$lines = [];
 		foreach ($sides as $side) {
 			$timer = $this->timerController->get("Gaubuff_{$side->lower()}");
 			if ($timer === null || !isset($timer->endtime)) {
 				continue;
 			}
-			$msgs []= $side->inColor($side->value . ' Gauntlet buff') . ' '.
-					'runs out in <highlight>'.
-					Util::unixtimeToReadable($timer->endtime - time()).
-					'<end>.';
+			$lines []= $this->gauntletBuffLine($side, $timer->endtime - time());
 		}
-		if (!count($msgs)) {
+		if (!count($lines)) {
 			return;
 		}
-		$this->chatBot->sendMassTell(implode("\n", $msgs), $sender);
+		$this->chatBot->sendMassTell(
+			B::document(...array_map(static fn (InlineContent $line) => B::p($line), $lines)),
+			$sender
+		);
 	}
 
 	/**

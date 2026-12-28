@@ -1,6 +1,7 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-28 (MASSMSG_MODULE finished — see "Done"; VOTE_MODULE finished
+_Last updated: 2026-12-28 (WORLDBOSS_MODULE finished — see "Done"; MASSMSG_MODULE
+finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
 finished — see "Done"; WEBSERVER_MODULE, MOB_MODULE, CITY_MODULE, QUOTE_MODULE,
@@ -8,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 40 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 41 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -245,6 +246,23 @@ three are true.
       other examples). Tests `format: aoxml`, 15/15, unit tests for the opt-in
       link, the preference rows and the result popup.
 
+- [x] WORLDBOSS_MODULE — the timers are content throughout: `formatWorldBossMessage()`
+      returns `InlineContent` (one line with the waypoint window in the boss name and,
+      long form, the spawntimes window at the end), `getNextSpawnsMessage()` returns the
+      two blocks of the spawntimes window (a paragraph and a section over a `<ul>` of the
+      next spawns), `getBossWP()` and the new `getWaypointWindow()` share that window;
+      times are `<duration>`/`<datetime>` (see decision), confirmations and refusals are
+      `formatSuccess`/`formatError` with `<strong>` for the boss names, `updatewb` uses
+      `B::count()`. `wbdebug` is a window with a `<dl>` over one section per boss (see
+      decision). The news tiles return `Content` (their `example:` stays BBML, parked
+      with the other examples), the Gauntlet tile builds on `getGauntletBuffLine()`
+      (`?InlineContent` now, like `gaubuff`'s shared `gauntletBuffLine()` helper).
+      `gaulist` is a window over a borderless table, one row per 4 items, the cell holds
+      the icon-only `B::item(show: ItemShow::Icon)` and its `[ + | <green>have</green> |
+      <red>need</red> | - ]` control line (see decision); `gautrade` ships its BBML
+      `gautrade.html` through `Markup::importBbml()` like the file-based blobs of
+      PRIVATE_CHANNEL. Tests `format: aoxml`, 22/22 pass.
+
 - [x] RECIPE_MODULE — rewrite instead of conversion: recipes live as presentation-neutral
       JSON (`docs/RecipeFormat.md` of Nadybot/Recipes) and are rendered at display time
       (`RecipeRenderer` per `docs/RecipeDisplay.md`): meta recipes, derived ingredients,
@@ -305,23 +323,13 @@ parked hits (migration, parser), the news tile `example:` texts and the migratio
 not conversion signals. The counts include them only where a module is named done
 above; those modules are not repeated here._
 
-## Not started
-
-_Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
-BBML (`makeBlob`, `makeChatcmd`, `<highlight>`, `<end>`, `<header2>`, `<tab>`,
-`makeItem(`). Parked things are excluded from the list, but counted: TRACKER's two
-parked hits (migration, parser), the news tile `example:` texts and the migrations are
-not conversion signals. The counts include them only where a module is named done
-above; those modules are not repeated here._
-
-- [ ] RELAY_MODULE (87, 5 files), WORLDBOSS_MODULE (64, 4 files; its Gauntlet timers
-      already store AoXML), TRACKER_MODULE (60, 3 files — most in the controller),
+- [ ] RELAY_MODULE (87, 5 files), TRACKER_MODULE (60, 3 files — most in the controller),
       DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (56, 7 files),
       NANO_MODULE (41), EVENTS_MODULE (36), HIGHNET_MODULE (34),
       ONLINE_MODULE (31), ORGLIST_MODULE (28),
       GUIDE_MODULE (24) — fresh scan 2026-12-23, IMPLANT_MODULE
       (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
-      MASSMSG_MODULE (26) 2026-12-28.
+      MASSMSG_MODULE (26) 2026-12-28, WORLDBOSS_MODULE (64) 2026-12-28.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)
@@ -348,6 +356,23 @@ _Seed entries as: module — reason — what would unblock it._
 ## Decisions
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
+
+- 2026-12-28 (WORLDBOSS) — Owner decisions of the round: the "ago" line
+  `last spawn 7h 13m ago` (the old hand-computed `<grey>` text) is `<duration>`
+  now (`<duration seconds/>` 1:1 for `time() - $timer->spawn`, inside the
+  kept `<grey>`); `wbdebug` renders one section per boss over a `<dl>` where
+  the times are `B::datetime()`, the spawn interval `B::duration()` and
+  `Precise` `B::on('yes')`/`B::off('no')` (raw `<green>yes<end>` gone); the
+  gaulist inventory is a `B::table(border: false)` with one `<tr>` per 4 items
+  whose cells each hold the icon-only item link (`B::item(…, show:
+  ItemShow::Icon)` — the old `makeItem` with an image as text) as one block
+  and the `[ + | <green>have</green> | <red>need</red> | - ]` control
+  paragraph as the second (the owner picked a cell of two blocks over the old
+  icon-line/control-line rows). Boss names in confirmations/refusals are
+  `<strong>` (data from the BOSS_MAP, never `<kbd>` — the typed command word
+  is the alias, not the name), the Gauntlet-portal and countdown times are
+  `B::duration()`, `niceTime()`/`tmTime()` keep their custom `D, H:i T (d-M-Y)`
+  format as text (`<datetime>` would render the bot's `Util::date()` format).
 
 - 2026-12-28 (MASSMSG) — The per-player lines of the "Messaging details" popup are a
   `<dl>` with `emphasised: false` (owner decision): unstyled values keep their old
