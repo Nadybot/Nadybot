@@ -4,6 +4,8 @@ namespace Nadybot\Modules\VOTE_MODULE;
 
 use function Safe\json_encode;
 
+use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -23,7 +25,6 @@ use Nadybot\Core\{
 	Text,
 	Types\AccessLevel,
 	Types\MessageEmitter,
-	Util,
 };
 
 /**
@@ -166,12 +167,12 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			if ($title === '') {
 				continue;
 			}
-			$blob = $this->getPollBlob($poll);
+			$window = B::window($title)->add($this->getPollBlob($poll));
 
-			$msg []= Text::makeBlob($title, $blob);
+			$msg []= B::p($window->link($title));
 		}
 		if (count($msg)) {
-			$rMsg = $this->markup->routableMessage(implode("\n", $msg));
+			$rMsg = $this->markup->routableMessage(B::document(...$msg));
 			$rMsg->appendPath(new Source(Source::SYSTEM, 'votes'));
 			$this->messageHub->handle($rMsg);
 		}
@@ -184,36 +185,39 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$topics = $this->db->table(Poll::getTable())
 			->orderBy('started')
 			->asObjArr(Poll::class);
-		$running = '';
-		$over = '';
-		$blob = '';
+		$numRunning = 0;
+		$running = B::ul();
+		$numOver = 0;
+		$over = B::ul();
 		if (count($topics) === 0) {
-			$msg = 'There are currently no polls.';
-			$context->reply($msg);
+			$context->reply('There are currently no polls.');
 			return;
 		}
 		foreach ($topics as $topic) {
-			$line = '<tab>' . Text::makeChatcmd(
-				$topic->question,
-				"/tell <myname> poll show {$topic->id}"
-			);
+			$link = B::cmd("poll show {$topic->id}", $topic->question);
 
 			$timeleft = $topic->getTimeLeft();
 			if ($timeleft > 0) {
-				$running .= $line . ' (' . Util::unixtimeToReadable($timeleft) . " left)\n";
+				$running->addItem($link, ' (', B::duration($timeleft), ' left)');
+				$numRunning++;
 			} else {
-				$over .= $line . "\n";
+				$over->addItem($link);
+				$numOver++;
 			}
 		}
-		if ($running) {
-			$blob .= "<on>Running polls:<end>\n{$running}\n";
+		$window = B::window('All polls');
+		if ($numRunning > 0) {
+			$window->add(
+				B::section(title: 'Running polls', content: $running)
+			);
 		}
-		if ($over) {
-			$blob .= "<off>Finished polls:<end>\n{$over}";
+		if ($numOver > 0) {
+			$window->add(
+				B::section(title: 'Finished polls', content: $over)
+			);
 		}
 
-		$msg = Text::makeBlob('All polls', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Delete a poll */
@@ -232,16 +236,17 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$topic = $this->getPoll($pollId, $owner);
 
 		if ($topic === null) {
-			$msg = 'Either this poll does not exist, or you did not create it.';
-			$context->reply($msg);
+			$context->reply(B::formatError('Either this poll does not exist, or you did not create it.'));
 			return;
 		}
 		$this->db->table(Vote::getTable())->where('poll_id', $topic->id)->delete();
 		$this->db->table(Poll::getTable())->delete($topic->id);
 		$ePoll = clone $topic;
 		unset($this->polls[$topic->id->toString()]);
-		$msg = "The poll <highlight>{$topic->question}<end> has been removed.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'The poll <strong>{question}</strong> has been removed.',
+			question: $topic->question
+		));
 		$event = new PollDelEvent(poll: $ePoll, votes: []);
 		$this->eventManager->dispatch($event);
 	}
@@ -256,8 +261,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$pollId = $pollId();
 		if (!isset($this->polls[$pollId])) {
-			$msg = "There is no active poll <highlight>{$pollId}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('There is no active poll <kbd>{pollId}</kbd>.', pollId: $pollId));
 			return;
 		}
 		$topic = $this->polls[$pollId];
@@ -266,7 +270,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			->where('author', $context->char->name)
 			->delete();
 		if ($deleted > 0) {
-			$msg = "Your vote for <highlight>{$topic->question}<end> has been removed.";
+			$msg = B::formatSuccess('Your vote for <strong>{question}</strong> has been removed.', question: $topic->question);
 			$ePoll = clone $topic;
 			$event = new VoteDelEvent(
 				poll: $ePoll,
@@ -274,7 +278,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			);
 			$this->eventManager->dispatch($event);
 		} else {
-			$msg = "You have not voted on <highlight>{$topic->question}<end>.";
+			$msg = B::formatError('You have not voted on <strong>{question}</strong>.', question: $topic->question);
 		}
 		$context->reply($msg);
 	}
@@ -291,8 +295,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$topic = $this->getPoll($pollId);
 
 		if ($topic === null) {
-			$msg = 'Either this poll does not exist, or you did not create it.';
-			$context->reply($msg);
+			$context->reply(B::formatError('Either this poll does not exist, or you did not create it.'));
 			return;
 		}
 		$timeleft = $topic->getTimeLeft();
@@ -303,11 +306,11 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 				->where('id', $topic->id)
 				->update(['duration' => $topic->duration]);
 			$this->polls[$pollId]->duration = $topic->duration;
-			$msg = 'Vote duration reduced to 60 seconds.';
+			$msg = B::formatSuccess('Vote duration reduced to 60 seconds.');
 		} elseif ($timeleft <= 0) {
-			$msg = 'This poll has already finished.';
+			$msg = B::formatError('This poll has already finished.');
 		} else {
-			$msg = "There is only <highlight>{$timeleft}<end> seconds left.";
+			$msg = B::formatError('There are only <strong>{timeleft}</strong> seconds left.', timeleft: $timeleft);
 		}
 		$context->reply($msg);
 	}
@@ -323,11 +326,11 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$id = $id();
 		$topic = $this->getPoll($id);
 		if ($topic === null) {
-			$context->reply("There is no poll <highlight>{$id}<end>.");
+			$context->reply(B::formatError('There is no poll <kbd>{id}</kbd>.', id: $id));
 			return;
 		}
 
-		$blob = $this->getPollBlob($topic, $context->char->name);
+		$doc = $this->getPollBlob($topic, $context->char->name);
 
 		$vote = $this->db->table(Vote::getTable())
 			->where('poll_id', $topic->id)
@@ -335,18 +338,12 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			->firstObj(Vote::class);
 		$timeleft = $topic->getTimeLeft();
 		if (isset($vote->answer) && $timeleft > 0) {
-			$privmsg = "You voted: <highlight>{$vote->answer}<end>.";
+			$context->reply(B::format('You voted: <strong>{answer}</strong>.', answer: $vote->answer));
 		} elseif ($timeleft > 0) {
-			$privmsg = 'You have not voted on this yet.';
+			$context->reply('You have not voted on this yet.');
 		}
 
-		$msg = Text::makeBlob("Poll Nr. {$topic->id}", $blob);
-		if (isset($privmsg)) {
-			/** @var non-falsy-string $privmsg */
-			$context->reply($privmsg);
-		}
-
-		$context->reply($msg);
+		$context->reply(B::window("Poll Nr. {$topic->id}")->add($doc)->asDocument());
 	}
 
 	/** Vote for a poll */
@@ -356,22 +353,23 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$pollId = $pollId();
 		$topic = $this->getPoll($pollId);
 		if ($topic === null) {
-			$msg = "The poll <highlight>{$pollId}<end> does not exist.";
+			$msg = B::formatError('The poll <kbd>{pollId}</kbd> does not exist.', pollId: $pollId);
 			$context->reply($msg);
 			return;
 		}
 		$timeleft = $topic->getTimeLeft();
 
 		if ($timeleft <= 0) {
-			$msg = 'No longer accepting votes for this poll.';
+			$msg = B::formatError('No longer accepting votes for this poll.');
 			$context->reply($msg);
 			return;
 		}
 
 		if (!$topic->allow_other_answers && !in_array($answer, $topic->answers, true)) {
-			$msg = 'You have to pick one of the options '.
-				Text::enumerate(...Text::arraySprintf("'%s'", ...$topic->answers)) . '. '.
-				'Custom answers are not allowed for this poll.';
+			$msg = B::formatError(
+				'You have to pick one of the options {answers}. Custom answers are not allowed for this poll.',
+				answers: Text::enumerate(...Text::arraySprintf("'%s'", ...$topic->answers))
+			);
 			$context->reply($msg);
 			return;
 		}
@@ -389,8 +387,11 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 					'answer' => $answer,
 					'time' => time(),
 				]);
-			$msg = 'You have changed your vote to '.
-				"<highlight>{$answer}<end> for \"{$topic->question}\".";
+			$msg = B::formatSuccess(
+				'You have changed your vote to <kbd>{answer}</kbd> for "{question}".',
+				answer: $answer,
+				question: $topic->question
+			);
 			$event = new VoteChangeEvent(
 				poll: $ePoll,
 				player: $context->char->name,
@@ -404,7 +405,11 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 				time: time(),
 				poll_id: $topic->id,
 			));
-			$msg = "You have voted <highlight>{$answer}<end> for \"{$topic->question}\".";
+			$msg = B::formatSuccess(
+				'You have voted <kbd>{answer}</kbd> for "{question}".',
+				answer: $answer,
+				question: $topic->question
+			);
 			$event = new VoteCastEvent(
 				poll: $ePoll,
 				player: $context->char->name,
@@ -435,12 +440,12 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$duration = $duration->toSecs();
 
 		if ($duration === 0) {
-			$msg = 'Invalid duration entered. Time format should be: 1d2h3m4s';
+			$msg = B::formatError('Invalid duration entered. Time format should be: 1d2h3m4s');
 			$context->reply($msg);
 			return;
 		}
 		if (count($answers) < 2) {
-			$msg = 'You must have at least two options for this poll.';
+			$msg = B::formatError('You must have at least two options for this poll.');
 			$context->reply($msg);
 			return;
 		}
@@ -461,15 +466,13 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 
 		$this->db->insert($topic);
 		$this->polls[$topic->id->toString()] = $topic;
-		$msg = "Poll <highlight>{$topic->id}<end> has been created.";
-
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Poll <strong>{id}</strong> has been created.', id: $topic->id->toString()));
 		$ePoll = clone $topic;
 		$event = new PollStartEvent(poll: $ePoll);
 		$this->eventManager->dispatch($event);
 	}
 
-	public function getPollBlob(Poll $topic, ?string $sender=null): string {
+	public function getPollBlob(Poll $topic, ?string $sender=null): Document {
 		$pollVotes = $this->db->table(Vote::getTable())
 			->where('poll_id', $topic->id)
 			->asObjArr(Vote::class);
@@ -488,55 +491,62 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		}
 
 		$timeleft = $topic->getTimeLeft();
-		$blob = "<header2>{$topic->author}'s Poll<end>\n".
-			"<tab><highlight>{$topic->question}<end>\n\n";
+		$content = [];
 		if ($timeleft > 0) {
-			$blob .= Util::unixtimeToReadable($timeleft)." till this poll closes.\n\n";
+			$statusLine = B::p(B::text(B::duration($timeleft), ' till this poll closes.'));
 		} else {
-			$blob .= '<off>This poll has ended ' . Util::unixtimeToReadable($timeleft * -1, true) . " ago.<end>\n\n";
+			$statusLine = B::p(B::off('This poll has ended ', B::duration($timeleft * -1), ' ago.'));
 		}
+		$content []= B::section("{$topic->author}'s Poll")->add(
+			B::p(B::strong($topic->question)),
+			$statusLine
+		);
 
-		$blob .= "<header2>Answers<end>\n";
+		$table = B::table(border: false);
 		foreach ($results as $answer => $votes) {
 			if ($totalresults === 0) {
 				$val = 0;
 			} else {
 				$val = (int)round(100 * ($votes / $totalresults), 0);
 			}
-			$blob .= '<tab>' . Text::alignNumber($val, 3) . '% ';
-
-			if ($timeleft > 0) {
-				$blob .= Text::makeChatcmd($answer, "/tell <myname> vote {$topic->id} {$answer}") . " (Votes: {$votes})\n";
-			} else {
-				$blob .= "<highlight>{$answer}<end> (Votes: {$votes})\n";
-			}
+			$answerCell = $timeleft > 0
+				? B::cmd("vote {$topic->id} {$answer}", $answer)
+				: B::strong($answer);
+			$table->addRow(
+				B::td($val . '%', align: Align::Right),
+				$answerCell,
+				B::td($votes, align: Align::Right)
+			);
 		}
+		$content []= B::section('Answers', $table);
 
 		if ($timeleft > 0) {
-			$blob .= "\n" .	Text::makeChatcmd(
-				'Remove yourself from this poll',
-				"/tell <myname> vote remove {$topic->id}"
-			) . "\n";
-
+			$content []= B::p(B::cmd("vote remove {$topic->id}", 'Remove yourself from this poll'));
 			if ($topic->allow_other_answers) {
-				$blob .="\nDon't like these choices? Add your own:\n".
-					"<tab>/tell <myname> vote {$topic->id} <highlight>your choice<end>\n";
+				$content []= B::p("Don't like these choices? Add your own:");
+				$content []= B::indent(B::text(
+					'/tell ',
+					B::myname(),
+					' vote ',
+					$topic->id->toString(),
+					' ',
+					B::strong('your choice')
+				));
 			}
 		}
 
-		if ($sender === null) {
-			$blob .="\nIf you started this poll, you can:\n";
-		} elseif ($sender === $topic->author) {
-			$blob .="\nAs the creator of this poll, you can:\n";
-		}
 		if ($sender === null || $sender === $topic->author) {
-			$blob .='<tab>' . Text::makeChatcmd('Delete the poll completely', "/tell <myname> poll delete {$topic->id}") . "\n";
+			$content []= $sender === null
+				? B::p('If you started this poll, you can:')
+				: B::p('As the creator of this poll, you can:');
+			$ownerCmds = [B::cmd("poll delete {$topic->id}", 'Delete the poll completely')];
 			if ($timeleft > 0) {
-				$blob .='<tab>' . Text::makeChatcmd('End the poll early', "/tell <myname> poll end {$topic->id}");
+				$ownerCmds []= B::cmd("poll end {$topic->id}", 'End the poll early');
 			}
+			$content []= B::indent(B::join($ownerCmds, B::br()));
 		}
 
-		return $blob;
+		return B::document(...$content);
 	}
 
 	#[
@@ -548,7 +558,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 				'<tab>New logo for Discord [<u>show</u>]'
 		)
 	]
-	public function pollsNewsTile(string $sender): ?string {
+	public function pollsNewsTile(string $sender): ?Content {
 		$topics = $this->db->table(Poll::getTable())
 			->orderBy('started')
 			->asObjArr(Poll::class);
@@ -557,13 +567,8 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		}
 		$lines = [];
 		foreach ($topics as $topic) {
-			$lines []= "<tab>{$topic->question} [" . Text::makeChatcmd(
-				'show',
-				"/tell <myname> poll show {$topic->id}"
-			) . ']';
+			$lines []= B::text($topic->question, ' [', B::cmd("poll show {$topic->id}", 'show'), ']');
 		}
-		$blob = "<header2>Polls<end>\n".
-			implode("\n", $lines);
-		return $blob;
+		return B::section('Polls', B::p(B::join($lines, B::br())));
 	}
 }

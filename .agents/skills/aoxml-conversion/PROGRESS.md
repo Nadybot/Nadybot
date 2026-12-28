@@ -1,13 +1,13 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-25 (IMPLANT_MODULE finished — see "Done"; a fresh scan of the
-modules that still emit BBML last ran 2026-12-23; RECIPE_MODULE and SKILLS_MODULE
+_Last updated: 2026-12-27 (VOTE_MODULE finished — see "Done"; a fresh scan of the
+modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
 finished — see "Done"; WEBSERVER_MODULE, MOB_MODULE, CITY_MODULE, QUOTE_MODULE,
 LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 38 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 39 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -255,6 +255,16 @@ three are true.
       QL maths stayed; the mago fmt gotcha (never run `mago fmt` — it is not in the
       suite and formats to spaces over nadystyle) went into agent memory, not here.
 
+- [x] VOTE_MODULE — polls are windows: `!poll` keeps its `<on>/<off>` labels as paragraphs
+      with indented `B::join(<br/>)` rows, the poll window is a `<section>` per group over a
+      `B::table(border: false)` answers table (%, answer, votes — header row, right-aligned
+      numbers, the vote link in the running poll's answer cell, owner decisions: table over
+      lines, newly coloured `formatError`/`formatSuccess` although BBML had none); typed
+      poll ids and answers echo as `<kbd>`, data read back as `<strong>`, the custom-answer
+      syntax line stays text (`<strong>your choice</strong>`); the timer announcements of
+      `checkVote()` are one window per poll joined in a single document, the news tile
+      returns `Content`. Tests `format: aoxml`, 26/26.
+
 - [x] SKILLS_MODULE — all calc commands (`aggdef`, `aimshot`, `brawl`, `burst`, `dimach`,
       `fastattack`, `fling`, `fullauto`, `mafist`, `nanoinit`, `weapon`) are windows over
       `<dl>` field cards (units via `unit:`), `aggdef`/`nanoinit` use the `<slider>` widget
@@ -281,13 +291,22 @@ parked hits (migration, parser), the news tile `example:` texts and the migratio
 not conversion signals. The counts include them only where a module is named done
 above; those modules are not repeated here._
 
+## Not started
+
+_Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
+BBML (`makeBlob`, `makeChatcmd`, `<highlight>`, `<end>`, `<header2>`, `<tab>`,
+`makeItem(`). Parked things are excluded from the list, but counted: TRACKER's two
+parked hits (migration, parser), the news tile `example:` texts and the migrations are
+not conversion signals. The counts include them only where a module is named done
+above; those modules are not repeated here._
+
 - [ ] RELAY_MODULE (87, 5 files), WORLDBOSS_MODULE (64, 4 files; its Gauntlet timers
       already store AoXML), TRACKER_MODULE (60, 3 files — most in the controller),
       DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (56, 7 files),
       NANO_MODULE (41), EVENTS_MODULE (36), HIGHNET_MODULE (34),
-      ONLINE_MODULE (31), ORGLIST_MODULE (28), VOTE_MODULE (27),
+      ONLINE_MODULE (31), ORGLIST_MODULE (28),
       MASSMSG_MODULE (26), GUIDE_MODULE (24) — fresh scan 2026-12-23, IMPLANT_MODULE
-      (130) has left the list 2026-12-25.
+      (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)
