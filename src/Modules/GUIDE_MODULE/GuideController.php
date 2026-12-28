@@ -5,21 +5,35 @@ namespace Nadybot\Modules\GUIDE_MODULE;
 use function Amp\ByteStream\splitLines;
 
 use Amp\File\FilesystemException;
+use AO\Markup\{Build as B, Document};
 use IteratorIterator;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	CommandAlias,
 	Filesystem,
+	Markup,
 	ModuleInstance,
-	Safe,
-	Text,
 	Types\AccessLevel,
 };
 
 /**
  * @author Tyrence (RK2)
  * Guides compiled by Plugsz (RK1)
+ *
+ * The guides in guides/ are AoXML files: the old BBML files were converted once with the
+ * library's `BbmlImporter` (botName 'Nadybot', symbol '!', detectTables/detectLists on,
+ * Fidelity::Exact). The old `<header>` first line became the `<h1>` line in front of the
+ * serialised body:
+ *
+ * ```php
+ * // <h1>{topic}</h1>\n\n . trim((new AoXmlSerializer())->export($importer->import($body), $context)) . "\n"
+ * ```
+ *
+ * The first line of a file is the `<h1>` with the topic; the rest of the file is the guide
+ * and may freely use `<section>`, `<table>`, `<quote>`, `<footer>` and friends. A
+ * `<window>` element of its own is not allowed: the code wraps the body into the window,
+ * and a `<footer>` of the file is hoisted to the end of it.
  */
 #[
 	NCA\Instance,
@@ -32,13 +46,16 @@ use Nadybot\Core\{
 	)
 ]
 class GuideController extends ModuleInstance {
-	private const string FILE_EXT = '.txt';
+	private const string FILE_EXT = '.aoxml';
 
 	#[NCA\Inject]
 	private Filesystem $fs;
 
 	#[NCA\Inject]
 	private CommandAlias $commandAlias;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	private string $path;
 
@@ -83,25 +100,25 @@ class GuideController extends ModuleInstance {
 
 				/** @psalm-var string */
 				$firstLine = $iter->current();
-				$firstLine = strip_tags(trim($firstLine));
+				// The first line is the <h1> with the topic that guides2aoxml wrote around the guide
+				$firstLine = html_entity_decode(strip_tags(trim($firstLine)));
 				$topicList[$firstLine] = basename($fileName, self::FILE_EXT);
 			}
 		} catch (FilesystemException $e) {
-			$msg = 'Error reading topics: ' . $e->getMessage();
-			$context->reply($msg);
+			$context->reply(B::text('Error reading topics: ', $e->getMessage()));
 			return;
 		}
 
 		ksort($topicList);
 
-		$linkContents = "<header2>Available guides<end>\n";
-		foreach ($topicList as $topic => $file) {
-			$linkContents .= '<tab>'.
-				Text::makeChatcmd($topic, "/tell <myname> guides {$file}") . "\n";
-		}
-
 		if (count($topicList)) {
-			$msg = Text::makeBlob('Topics (' . count($topicList) . ')', $linkContents);
+			$topics = B::ul();
+			foreach ($topicList as $topic => $file) {
+				$topics->addItem(B::cmd("guides {$file}", $topic));
+			}
+			$msg = B::window('Topics (' . count($topicList) . ')')
+				->add(B::section(title: 'Available guides')->add($topics))
+				->asDocument();
 		} else {
 			$msg = 'No topics available.';
 		}
@@ -128,26 +145,52 @@ class GuideController extends ModuleInstance {
 		// get the filename and read in the file
 		$fileName = strtolower($guideName);
 		$file = $this->path . $fileName . self::FILE_EXT;
-		$msg = "No guide named <highlight>{$fileName}<end> was found.";
+		$msg = B::formatError('No guide named <kbd>{name}</kbd> was found.', name: $fileName);
 		try {
 			if (!$this->fs->exists($file)) {
 				$context->reply($msg);
 				return;
 			}
-			$info = $this->fs->read($file);
-
-			/**
-			 * @var list<string>
-			 *
-			 * @psalm-var non-empty-list<string>
-			 */
-			$lines = explode("\n", $info);
-
-			$firstLine = Safe::pregReplace('/<header>(.+)<end>/', '$1', array_shift($lines));
-			$info = trim(implode("\n", $lines));
-			$msg = Text::makeBlob('Guide for "' . $firstLine . '"', $info, $firstLine);
+			$msg = $this->guideReply($fileName, $this->fs->read($file));
 		} catch (FilesystemException) {
+			// reading the file failed: like before the conversion, the not-found reply stands
 		}
 		$context->reply($msg);
+	}
+
+	/**
+	 * Parse one guide file into its reply
+	 *
+	 * The first line of a file is the `<h1>` with the topic; the rest is the guide. The rest
+	 * is parsed inside a window, so that `<footer>` elements of the file are legal and
+	 * hoisted to the end of the window (parse warns about a `<footer>` outside a window,
+	 * like the reply would otherwise show it as a paragraph).
+	 */
+	private function guideReply(string $fileName, string $content): Document {
+		/**
+		 * @var list<string>
+		 *
+		 * @psalm-var non-empty-list<string>
+		 */
+		$lines = explode("\n", $content);
+
+		// The h1 of the file is the topic of the guide: the window title, which the game
+		// renderer shows as the window's header line, so like makeBlob()'s third
+		// parameter did
+		$topic = html_entity_decode(strip_tags(trim(array_shift($lines)))) ?: $fileName;
+		$guide = $this->markup->parse(
+			'<window id="guide" title="' . htmlspecialchars($topic, \ENT_QUOTES) . '">'.
+			"\n".implode("\n", $lines)."\n</window>"
+		)->getWindow('guide');
+		if (!isset($guide)) {
+			return B::document(B::formatError('No guide named <kbd>{name}</kbd> was found.', name: $fileName));
+		}
+		$window = B::window($guide->title);
+		if ($guide->children === []) {
+			$window->add(' ');
+		} else {
+			$window->add(...$guide->children);
+		}
+		return $window->asDocument(link: "Guide for \"{$guide->title}\"");
 	}
 }

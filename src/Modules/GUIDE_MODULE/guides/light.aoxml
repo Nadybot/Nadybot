@@ -1,0 +1,19 @@
+<h1>Light Settings</h1>
+
+<client command="/fxscript Tweak_Rubi-Ka_SunLight #">RKLight</client>
+
+<client command="/fxscript Tweak_Shadowlands_SunLight #">SLBasicLight</client>
+
+<client command="/fxscript Tweak_Shadowlands_SunLight_Caustics #">CausticsLight</client>
+
+<client command="/fxscript Tweak_Shadowlands_SunLight_Penumbra #">PenumbraLight</client>
+
+<client command="/fxscript Tweak_Shadowlands_SunLight_Lavaland #">InfernoLight</client>
+
+<client command="/fxscript Tweak_Shadowlands_SunLight_Pandemonium #">PandemoniumLight</client>
+
+<client command="/fxscript Tweak_Outerspace_SunLight #">GlobalLight</client>
+
+(zone to reset light settings)
+
+<footer>By DrUrban (RK1)</footer>

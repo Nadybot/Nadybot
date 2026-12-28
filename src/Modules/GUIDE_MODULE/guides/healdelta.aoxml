@@ -1,0 +1,57 @@
+<h1>Healdelta</h1>
+
+<section title="Tick by Stamina">
+	<table border="true">
+		<tr><th>Stamina</th><th>Standing</th><th>Sitting</th></tr>
+		<tr><td align="right">0</td><td>29s</td><td>14s</td></tr>
+		<tr><td align="right">30</td><td>28s</td><td>14s</td></tr>
+		<tr><td align="right">60</td><td>27s</td><td>13s</td></tr>
+		<tr><td align="right">90</td><td>26s</td><td>13s</td></tr>
+		<tr><td align="right">120</td><td>25s</td><td>12s</td></tr>
+		<tr><td align="right">150</td><td>24s</td><td>12s</td></tr>
+		<tr><td align="right">180</td><td>23s</td><td>11s</td></tr>
+		<tr><td align="right">210</td><td>22s</td><td>11s</td></tr>
+		<tr><td align="right">240</td><td>21s</td><td>10s</td></tr>
+		<tr><td align="right">270</td><td>20s</td><td>10s</td></tr>
+		<tr><td align="right">300</td><td>19s</td><td>9s</td></tr>
+		<tr><td align="right">330</td><td>18s</td><td>9s</td></tr>
+		<tr><td align="right">360</td><td>17s</td><td>8s</td></tr>
+		<tr><td align="right">390</td><td>16s</td><td>8s</td></tr>
+		<tr><td align="right">420</td><td>15s</td><td>7s</td></tr>
+		<tr><td align="right">450</td><td>14s</td><td>7s</td></tr>
+		<tr><td align="right">480</td><td>13s</td><td>6s</td></tr>
+		<tr><td align="right">510</td><td>12s</td><td>6s</td></tr>
+		<tr><td align="right">540</td><td>11s</td><td>5s</td></tr>
+		<tr><td align="right">570</td><td>10s</td><td>5s</td></tr>
+		<tr><td align="right">600</td><td>9s</td><td>4s</td></tr>
+		<tr><td align="right">630</td><td>8s</td><td>4s</td></tr>
+		<tr><td align="right">660</td><td>7s</td><td>3s</td></tr>
+		<tr><td align="right">690</td><td>6s</td><td>3s</td></tr>
+		<tr><td align="right">720</td><td>5s</td><td>2s</td></tr>
+		<tr><td align="right">750</td><td>4s</td><td>2s</td></tr>
+		<tr><td align="right">780</td><td>3s</td><td>1s</td></tr>
+		<tr><td align="right">810</td><td>2s</td><td>1s</td></tr>
+	</table>
+</section>
+
+<section title="Hitpoints by Breed">
+	<dl>
+		<dt>Atrox</dt><dd>4 hitpoints from each point in bodydev</dd>
+		<dt>Opifex</dt><dd>3 hitpoints</dd>
+		<dt>Solitus</dt><dd>3 hitpoints</dd>
+		<dt>Nanomage</dt><dd>2 hitpoints</dd>
+	</dl>
+	The amount of healdelta you get is:
+	base + (bodydev / 100) + healdelta items
+	Base is 4 for atrox, 3 for opi/sol, 2 for nanomage
+
+	healdelta tickrate formula:
+	(870 - stam) / 30 = tickrate
+
+	example (870-810)/30=2 secs
+</section>
+
+<section title="References">
+	<url href="http://forums.anarchy-online.com/showthread.php?t=525410">Forum Thread 1</url>
+	<url href="http://forums.anarchy-online.com/showthread.php?t=435274">Forum Thread 2</url>
+</section>

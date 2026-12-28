@@ -1,0 +1,60 @@
+<h1>Breeds</h1>
+<section title="Atrox">
+  <table>
+    <tr><td>512 / 912</td><td><color value="#00CC88">Strength</color></td></tr>
+    <tr><td>512 / 912</td><td><color value="#00CC88">Stamina</color></td></tr>
+    <tr><td>400 / 600</td><td><color value="#075AFF">Sense</color></td></tr>
+    <tr><td>480 / 780</td><td><color value="#0088CC">Agility</color></td></tr>
+    <tr><td>400 / 600</td><td><color value="#075AFF">Intelligence</color></td></tr>
+    <tr><td>400 / 600</td><td><color value="#075AFF">Psychic</color></td></tr>
+  </table>
+
+    55% <skill id="318">Nano execution cost</skill> cap
+    +4 max Health per 1 point of Body Dev.
+    +2 max Nano per 1 point of Nano Pool
+</section>
+
+<section title="Nanomage">
+  <table>
+    <tr><td>464 / 664</td><td><color value="#075AFF">Strength</color></td></tr>
+    <tr><td>448 / 748</td><td><color value="#0088CC">Stamina</color></td></tr>
+    <tr><td>480 / 780</td><td><color value="#0088CC">Sense</color></td></tr>
+    <tr><td>464 / 664</td><td><color value="#075AFF">Agility</color></td></tr>
+    <tr><td>512 / 912</td><td><color value="#00CC88">Intelligence</color></td></tr>
+    <tr><td>512 / 912</td><td><color value="#00CC88">Psychic</color></td></tr>
+  </table>
+
+    45% <skill id="318">Nano execution cost</skill> cap
+    +2 max Health per 1 point of Body Dev.
+    +4 max Nano per 1 point of Nano Pool
+</section>
+
+<section title="Opifex">
+  <table>
+    <tr><td>464 / 764</td><td><color value="#0088CC">Strength</color></td></tr>
+    <tr><td>480 / 680</td><td><color value="#075AFF">Stamina</color></td></tr>
+    <tr><td>512 / 912</td><td><color value="#00CC88">Sense</color></td></tr>
+    <tr><td>544 / 944</td><td><color value="#00CC88">Agility</color></td></tr>
+    <tr><td>464 / 764</td><td><color value="#0088CC">Intelligence</color></td></tr>
+    <tr><td>448 / 748</td><td><color value="#0088CC">Psychic</color></td></tr>
+  </table>
+
+    50% <skill id="318">Nano execution cost</skill> cap
+    +3 max Health per 1 point of Body Dev.
+    +3 max Nano per 1 point of Nano Pool
+</section>
+
+<section title="Solitus">
+  <table>
+    <tr><td>472 / 772</td><td><color value="#0088CC">Strength</color></td></tr>
+    <tr><td>480 / 780</td><td><color value="#0088CC">Stamina</color></td></tr>
+    <tr><td>480 / 780</td><td><color value="#0088CC">Sense</color></td></tr>
+    <tr><td>480 / 780</td><td><color value="#0088CC">Agility</color></td></tr>
+    <tr><td>480 / 780</td><td><color value="#0088CC">Intelligence</color></td></tr>
+    <tr><td>480 / 780</td><td><color value="#0088CC">Psychic</color></td></tr>
+  </table>
+
+    50% <skill id="318">Nano execution cost</skill> cap
+    +3 max Health per 1 point of Body Dev.
+    +3 max Nano per 1 point of Nano Pool
+</section>

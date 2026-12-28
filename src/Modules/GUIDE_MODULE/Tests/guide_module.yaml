@@ -1,5 +1,6 @@
 ---
 name: Guide Module
+format: aoxml
 groups:
 
   - name: Guide
@@ -7,7 +8,7 @@ groups:
 
       - command: guides
         name: Overview of all guides
-        expect: Available guides
+        expect: <section title="Available guides">
       - command: guides doja
         name: Ask where DOJA chips drop
         expect:

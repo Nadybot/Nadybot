@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-28 (WORLDBOSS_MODULE finished — see "Done"; MASSMSG_MODULE
+_Last updated: 2026-12-28 (GUIDE_MODULE finished — see "Done"; WORLDBOSS_MODULE finished — see "Done"; MASSMSG_MODULE
 finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
@@ -9,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 41 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 42 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -246,6 +246,42 @@ three are true.
       other examples). Tests `format: aoxml`, 15/15, unit tests for the opt-in
       link, the preference rows and the result popup.
 
+- [x] GUIDE_MODULE — the `guides` topics are a window over a `<ul>` of `<cmd>`s, the guide
+      files are AoXML now (`guides/*.aoxml`): the old BBML files were converted once with
+      the library's `BbmlImporter` (botName 'Nadybot', symbol '!', detectTables/detectLists
+      on, Fidelity::Exact — the detection on, because that is what the runtime import did;
+      `<username>` in chat_commands was unknown, its text stays), the old `<header>` first
+      line became an own `<h1>` line in front, and the body parses with `Markup::parse()`
+      at command time; the h1 is the window title (the game renderer shows the title as the
+      window's header line, so it replaces the old `makeBlob()` third-parameter header line;
+      there is no extra `<h1>` in the content), and `makeBlob()`'s name stays the popup label
+      via `asDocument(link:)`; the rest of a file is parsed inside that window
+      (`<window id="guide" title="…">…</window>` at parse time), so a `<footer>` of the
+      file is legal and hoisted to the end of the window — the owner hand-converts the
+      files further to structured AoXML (sections, `<footer>`, `<url>`);
+      not-found replies are `formatError` with `<kbd>`
+      (owner decision).
+      `processInput()` is a real BBCode→AoXML tree now (owner decision against the
+      import path): `[b]`/`[i]`/colors (hex `B::color()`, names `B::style()`) wrap pieces,
+      `[br]`/`[cttr]` end lines, `[ts_ts]`/`[ts_ts2]`/`[cttd]` stay `' + '`/`' = '`/`' | '`,
+      `[img]` stays `' -image- '`, `[size]` and unknown tags drop, empty lines split
+      paragraphs, `[center]` wraps them (`center` closes its own line); items become
+      `B::item(item/itemname/itemicon — show via 'nolink' stayed meaningless, as before)`,
+      `[waypoint]` a real `B::waypoint(...)` with coordinates rounded to whole numbers
+      (the library's own waypoint reading is int-only; the rally precedent rounded F9
+      decimals as well; a tag without valid `x`/`y`/`pf` degrades to plain label text,
+      which the old build served as a broken link),
+      `[url|localurl]` with a pid a `B::cmd`, others `B::url()` (what the
+      importer makes of `chatcmd:///start`, and the game export writes it back the same).
+      aou guides/windows: the meta fields a `<dl>`, the guide link in the window's first
+      paragraph, "Powered by" footers `B::footer()`, the search result lists a `<ul>` per
+      category section with `<pagebreak/>` between (owner decision) and the search in the
+      reply-side suggestion stays `<strong>`
+      (`!aou all …` was never a link). Unit tests: `tests/Modules/GUIDE_MODULE/`. Tests
+      `format: aoxml`, 19/19 (live AOU API), composer test clean. Left over for parity:
+      `aouView()` on a fetch error still caches the broken body and renders it next (the
+      old missing-return bug), the second error reply follows as before.
+
 - [x] WORLDBOSS_MODULE — the timers are content throughout: `formatWorldBossMessage()`
       returns `InlineContent` (one line with the waypoint window in the boss name and,
       long form, the spawntimes window at the end), `getNextSpawnsMessage()` returns the
@@ -323,13 +359,15 @@ parked hits (migration, parser), the news tile `example:` texts and the migratio
 not conversion signals. The counts include them only where a module is named done
 above; those modules are not repeated here._
 
-- [ ] RELAY_MODULE (87, 5 files), TRACKER_MODULE (60, 3 files — most in the controller),
-      DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (56, 7 files),
-      NANO_MODULE (41), EVENTS_MODULE (36), HIGHNET_MODULE (34),
+- [ ] RELAY_MODULE (85, 5 files), TRACKER_MODULE (57, 3 files — most in the controller),
+      DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (49, 8 files),
+      NANO_MODULE (39), EVENTS_MODULE (34), HIGHNET_MODULE (34),
       ONLINE_MODULE (31), ORGLIST_MODULE (28),
-      GUIDE_MODULE (24) — fresh scan 2026-12-23, IMPLANT_MODULE
+      — fresh scan 2026-12-23 (counts of the remaining 9 re-measured 2026-12-28),
+      IMPLANT_MODULE
       (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
-      MASSMSG_MODULE (26) 2026-12-28, WORLDBOSS_MODULE (64) 2026-12-28.
+      MASSMSG_MODULE (26) 2026-12-28, WORLDBOSS_MODULE (64) 2026-12-28,
+      GUIDE_MODULE (24) 2026-12-28.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)
