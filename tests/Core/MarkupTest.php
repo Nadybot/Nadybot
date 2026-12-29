@@ -7,7 +7,9 @@ use AO\Markup\Context\RenderContext;
 use AO\Markup\Export\{ContentRenderer, NativeRenderer};
 use AO\Markup\Node\{Node, Preformatted, Text};
 use AO\Markup\Widget\{AsWidget, ExpansionContext, Widget, WidgetNode};
+use Nadybot\Core\Attributes\Setting\Template;
 use Nadybot\Core\Markup;
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Core\Markup\{AsNativeRenderer, NativeRendererFormat};
 use Nadybot\Core\Markup\Widgets\{Frame, FrameDiscordRenderer, Gradient, GradientStyle};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -258,6 +260,27 @@ class MarkupTest extends TestCase {
 		$document = $this->markup->importBbml($bbml);
 		$this->assertFalse($document->getWindow('window1')?->literal);
 		$this->assertSame('Title', $document->getWindow('window1')?->title);
+	}
+
+	#[Test]
+	public function renderTemplateReadsAoXmlAndNeverParsesTheValues(): void {
+		$template = '<strong>{name}</strong>{?org: of {org}}{!org: without org} &amp; {c-main}';
+		$tokens = ['name' => '<b> & {org}', 'org' => null, 'c-main' => B::on('Nady')];
+		$this->assertSame(
+			'<strong>&lt;b&gt; &amp; {org}</strong> without org &amp; <on>Nady</on>',
+			$this->markup->filterText($this->markup->renderTemplate($template, TemplateFormat::AoXml, $tokens))
+		);
+	}
+
+	#[Test]
+	public function renderTemplateLeavesTextTemplatesAsTheyAre(): void {
+		$content = $this->markup->renderTemplate('https://example.com/?a=1&b={name}', TemplateFormat::Text, ['name' => B::strong('Nady')]);
+		$this->assertSame('https://example.com/?a=1&b=Nady', $this->markup->plain($content));
+	}
+
+	#[Test]
+	public function templateSettingsAreAoXmlByDefault(): void {
+		$this->assertSame(TemplateFormat::AoXml, (new Template(exampleValues: []))->format);
 	}
 
 	#[Test]

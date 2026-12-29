@@ -3,7 +3,7 @@
 namespace Nadybot\Core\SettingHandlers;
 
 use AO\Markup\{Build as B, Content, InlineContent};
-use Nadybot\Core\{Attributes as NCA, ModuleInstance, Registry, Safe, Text};
+use Nadybot\Core\{Attributes as NCA, ModuleInstance, Registry, Text};
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Types\TemplateFormat;
 
@@ -16,9 +16,6 @@ use ReflectionObject;
  */
 #[NCA\SettingHandler('template')]
 class TemplateSettingHandler extends SettingHandler {
-	#[NCA\Inject]
-	private Text $text;
-
 	/** {@inheritDoc} */
 	public function displayValue(string $sender): InlineContent {
 		return $this->render($this->row->value ?? '');
@@ -61,19 +58,7 @@ class TemplateSettingHandler extends SettingHandler {
 		if (strlen($newValue) > 255) {
 			throw new UserException('Your text can not be longer than 255 characters.');
 		}
-		if ($this->format() !== TemplateFormat::Bbml) {
-			return html_entity_decode($newValue, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
-		}
-		$colors = $this->text->getColors();
-		$colorNames = implode(
-			'|',
-			array_map(
-				static fn (string $tag): string => preg_quote(substr($tag, 1, -1), '/'),
-				[...array_keys($colors), '<myname>', '<end>', '<i>', '<u>', '</i>', '</u>']
-			)
-		);
-		$newValue = Safe::pregReplace("/&lt;({$colorNames})&gt;/", '<$1>', $newValue);
-		return $newValue;
+		return html_entity_decode($newValue, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
 	}
 
 	/** A template with the example values of its placeholders */
@@ -94,7 +79,7 @@ class TemplateSettingHandler extends SettingHandler {
 
 	/** The markup this setting's templates are written in */
 	private function format(): TemplateFormat {
-		return $this->getAttribute()->format ?? TemplateFormat::Bbml;
+		return $this->getAttribute()->format ?? TemplateFormat::AoXml;
 	}
 
 	private function getAttribute(): ?NCA\Setting\Template {

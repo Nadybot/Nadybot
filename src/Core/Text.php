@@ -3,48 +3,11 @@
 namespace Nadybot\Core;
 
 use InvalidArgumentException;
-use Nadybot\Core\{
-	Attributes as NCA,
-	Modules\COLORS\ColorsController,
-};
+use Nadybot\Core\Attributes as NCA;
 
 /** Helper functions to deal with text */
 #[NCA\Instance]
 class Text {
-	#[NCA\Inject]
-	private ColorsController $colors;
-
-	/**
-	 * Get an associative array of all supported color tags and their HTML font tag
-	 * e.g. `['<header>' => '<font color=#123456>']`
-	 *
-	 * @return array<string,string>
-	 */
-	public function getColors(): array {
-		return [
-			'<header>' => str_replace("'", '', $this->colors->defaultHeaderColor),
-			'<header2>' => str_replace("'", '', $this->colors->defaultHeader2Color),
-			'<highlight>' => str_replace("'", '', $this->colors->defaultHighlightColor),
-			'<on>' => str_replace("'", '', $this->colors->defaultEnabledColor),
-			'<off>' => str_replace("'", '', $this->colors->defaultDisabledColor),
-			'<black>' => '<font color=#000000>',
-			'<white>' => '<font color=#FFFFFF>',
-			'<yellow>' => '<font color=#FFFF00>',
-			'<blue>' => '<font color=#8CB5FF>',
-			'<green>' => '<font color=#00DE42>',
-			'<red>' => '<font color=#FF0000>',
-			'<orange>' => '<font color=#FCA712>',
-			'<grey>' => '<font color=#C3C3C3>',
-			'<cyan>' => '<font color=#00FFFF>',
-			'<violet>' => '<font color=#8F00FF>',
-
-			'<neutral>' => $this->colors->defaultNeutColor,
-			'<omni>' => $this->colors->defaultOmniColor,
-			'<clan>' => $this->colors->defaultClanColor,
-			'<unknown>' => $this->colors->defaultUnknownColor,
-		];
-	}
-
 	/**
 	 * Convert a list of string into a "1, 2, 3, 4 and 5" enumeration
 	 *

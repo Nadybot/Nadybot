@@ -42,7 +42,7 @@ class Template extends DefineSetting {
 		?string $help=null,
 		?bool $confidential=false,
 		public ?array $exampleValues=null,
-		public TemplateFormat $format=TemplateFormat::Bbml,
+		public TemplateFormat $format=TemplateFormat::AoXml,
 	) {
 		parent::__construct(
 			type: $type,

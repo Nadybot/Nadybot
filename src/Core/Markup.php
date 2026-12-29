@@ -417,23 +417,11 @@ final class Markup {
 	 * The syntax is the one of Text::renderPlaceholders(): {name}, and {?name:…}
 	 * or {!name:…} for parts that are only shown if a placeholder is set or not.
 	 * A string value is text, content is markup; null means "not set". The values
-	 * are never parsed, so they need no escaping. AoXml and plain text templates
-	 * give inline content, a BBML template is imported.
+	 * are never parsed, so they need no escaping.
 	 *
 	 * @param array<string,null|string|int|float|InlineContent> $tokens The placeholders by name
 	 */
 	public function renderTemplate(string $template, TemplateFormat $format, array $tokens): InlineContent {
-		if ($format === TemplateFormat::Bbml) {
-			$bbml = Text::renderPlaceholders($template, array_map(
-				fn (null|string|int|float|InlineContent $value): null|string|int => match (true) {
-					$value instanceof InlineContent => $this->bbml($value)[0],
-					is_float($value) => (string)$value,
-					default => $value,
-				},
-				$tokens
-			));
-			return $this->inlineBbml($bbml) ?? B::text(strip_tags($bbml));
-		}
 		if ($format === TemplateFormat::Text) {
 			return B::text(Text::renderPlaceholders($template, array_map(
 				fn (null|string|int|float|InlineContent $value): null|string|int => match (true) {
