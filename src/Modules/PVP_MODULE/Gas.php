@@ -12,19 +12,8 @@ class Gas {
 		return (string)$this->gas;
 	}
 
-	public function color(): string {
-		if ($this->gas === 75) {
-			return '<red>';
-		}
-		return '<green>';
-	}
-
 	/** The gas in percent, red if it is 75%, green otherwise */
 	public function styled(): InlineContent {
 		return ($this->gas === 75) ? B::red("{$this->gas}%") : B::green("{$this->gas}%");
-	}
-
-	public function colored(): string {
-		return $this->color() . $this->gas . '%<end>';
 	}
 }

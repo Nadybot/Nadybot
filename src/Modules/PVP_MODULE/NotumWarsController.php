@@ -28,7 +28,6 @@ use Nadybot\Core\{
 	ParamClass\PTowerSite,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Dimension,
 	Types\Faction,
@@ -1269,7 +1268,7 @@ class NotumWarsController extends ModuleInstance {
 			CmdContext $context,
 			#[Str("test", "tests")] string $action,
 		): void {
-			$blobs = [];
+			$window = B::window('Test results');
 			$site = new FeedMessage\SiteUpdate(
 				playfield_id: 585,
 				site_id: 6,
@@ -1294,8 +1293,7 @@ class NotumWarsController extends ModuleInstance {
 				lastAttack: null,
 				time: 1679782194,
 			);
-			$blobs []= "<highlight>Going hot too early<end>".
-				$gasTest1->dump();
+			$window->add(B::p(B::strong('Going hot too early')), $gasTest1->dump());
 
 			// Case 2: Going hot 2s too late
 			$gasTest2 = new GasInfo(
@@ -1303,8 +1301,7 @@ class NotumWarsController extends ModuleInstance {
 				lastAttack: null,
 				time: 1679782202,
 			);
-			$blobs []= "<highlight>Going hot 2s too late<end>".
-				$gasTest2->dump();
+			$window->add(B::p(B::strong('Going hot 2s too late')), $gasTest2->dump());
 
 			$attack = new TowerAttack(
 				playfield_id: 110,
@@ -1341,8 +1338,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 - 3600*3,
 				lastAttack: $attack,
 			);
-			$blobs []= "<highlight>Site in 25% because of penalty<end>".
-				$gasTest3->dump();
+			$window->add(B::p(B::strong('Site in 25% because of penalty')), $gasTest3->dump());
 
 			// Case 4: Site 25% in penalty which needs to be prolonged
 			$gasTest4 = new GasInfo(
@@ -1350,8 +1346,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 - 15,
 				lastAttack: $attack,
 			);
-			$blobs []= "<highlight>Site in 25% and penalty needs to be prolonged<end>".
-				$gasTest4->dump();
+			$window->add(B::p(B::strong('Site in 25% and penalty needs to be prolonged')), $gasTest4->dump());
 
 			$attack->timestamp -= 3600;
 			$attack->penalizing_ended = $attack->timestamp + 3900;
@@ -1361,8 +1356,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 + 14,
 				lastAttack: $attack,
 			);
-			$blobs []= "<highlight>Site in 25%, but penalty not affecting site anymore<end>".
-				$gasTest5->dump();
+			$window->add(B::p(B::strong('Site in 25%, but penalty not affecting site anymore')), $gasTest5->dump());
 
 			$site->gas = 75;
 			// Case 6: Site at 75%, all in time
@@ -1371,8 +1365,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 + 8*3600,
 				lastAttack: null,
 			);
-			$blobs []= "<highlight>Site at 75%, all in time<end>".
-				$gasTest6->dump();
+			$window->add(B::p(B::strong('Site at 75%, all in time')), $gasTest6->dump());
 
 			// Case 7: Site at 75%, too early
 			$gasTest7 = new GasInfo(
@@ -1380,11 +1373,9 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 + 6*3600-1000,
 				lastAttack: null,
 			);
-			$blobs []= "<highlight>Site at 75%, too early<end>".
-				$gasTest7->dump();
+			$window->add(B::p(B::strong('Site at 75%, too early')), $gasTest7->dump());
 
-			$msg = Text::makeBlob("Test results", join("\n\n", $blobs));
-			$context->reply($msg);
+			$context->reply($window->asDocument());
 		}
 	*/
 

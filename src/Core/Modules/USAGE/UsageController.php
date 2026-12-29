@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core\Modules\USAGE;
 
-use AO\Markup\Build as B;
+use AO\Markup\{Build as B, Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	BotRunner,
@@ -372,7 +372,7 @@ class UsageController extends ModuleInstance {
 				'<tab>time'
 		)
 	]
-	public function usageNewsTile(string $sender): ?string {
+	public function usageNewsTile(string $sender): ?Content {
 		$commands = $this->db->table(Usage::getTable())
 			->where('sender', $sender)
 			->where('dt', '>', time() - 7*24*3_600)
@@ -384,10 +384,6 @@ class UsageController extends ModuleInstance {
 		if ($commands->isEmpty()) {
 			return null;
 		}
-		$blob = "<header2>Popular commands<end>\n";
-		foreach ($commands as $command) {
-			$blob .= "<tab>{$command}\n";
-		}
-		return $blob;
+		return B::section('Popular commands', B::p(B::join($commands->toList(), B::br())));
 	}
 }

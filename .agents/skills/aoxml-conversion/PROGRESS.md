@@ -476,13 +476,10 @@ above; those modules are not repeated here._
       DISCORD_GATEWAY_MODULE (59) 2026-12-29,
       RELAY_MODULE (85) 2026-12-29,
       DEV_MODULE (49) 2026-12-29.
-- [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
-      `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
-      commented out)
-- [ ] Core: USAGE — the `popular` tile is real code (`usageNewsTile()`), not an example
-      text; CONSOLE and DISCORD keep the old BBML converters, parked, see the core
-      notes; news tile `example:` texts of ALTS and others are parked with the other
-      examples
+- The leftovers are done (2026-12-29): the `popular-commands` tile of USAGE, and
+      `GasInfo::dump()` of PVP_MODULE with the `nw test` command, which stays commented out.
+- [ ] Core: CONSOLE and DISCORD keep the old BBML converters, parked, see the core notes;
+      news tile `example:` texts are parked, see "Deferred"
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.

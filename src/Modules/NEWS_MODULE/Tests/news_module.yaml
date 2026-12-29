@@ -98,3 +98,12 @@ groups:
       - command: startpage rem news
         name: Remove the News tile
         expect: The current startpage is empty
+      - command: startpage pick 0 popular-commands
+        name: Show the popular commands on the startpage
+        expect: popular-commands
+      - command: start
+        name: The most used commands are listed
+        expect: Popular commands[\s\S]*startpage
+      - command: startpage rem popular-commands
+        name: Remove the popular commands
+        expect: The current startpage is empty

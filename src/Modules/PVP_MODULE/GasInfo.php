@@ -4,6 +4,7 @@ namespace Nadybot\Modules\PVP_MODULE;
 
 use function Safe\json_encode;
 
+use AO\Markup\{Build as B, Content};
 use DateTimeInterface;
 use Nadybot\Core\Util;
 use Nadybot\Modules\PVP_MODULE\FeedMessage\{SiteUpdate, TowerAttack};
@@ -140,7 +141,7 @@ class GasInfo {
 	}
 
 	/** Get some debug information about the current gas info. Internal */
-	public function dump(): string {
+	public function dump(): Content {
 		$niceDateTime = static function (?DateTimeInterface $time): string {
 			if (!isset($time)) {
 				return '-';
@@ -164,35 +165,30 @@ class GasInfo {
 				->setTimestamp($time)
 				->format('H:i:s');
 		};
-		$blob = '';
+		$relative = fn (?int $time): string => $niceTime($time) . ' - '.
+			Util::unixtimeToReadable(($time ?? 0) - $this->time, true);
 
 		$closingOffset = $this->closingOffset();
 		assert(isset($closingOffset), 'Cannot dump information on unplanted sites');
-		$blob .= "<header2>{$this->site->playfield->short()} {$this->site->site_id}<end>\n".
-			'Time:        ' . $niceTime($this->time) . "\n".
-			'Planted:     ' . $niceDateTime($this->site->plant_time) . "\n".
-			'Timings:     75%: ' . $niceOffset($closingOffset) ."\n".
-			'             25%: ' . $niceOffset($closingOffset + 18*3_600) ."\n".
-			'              5%: ' . $niceOffset($closingOffset + 23*3_600) ."\n".
-			'Current Gas: ' . ($this->currentGas()?->colored() ?? '-') . "\n";
-		if (isset($this->lastAttack)) {
-			$blob .= 'Last attack: ' . $niceTime($this->lastAttack->timestamp) . "\n";
-			if (isset($this->lastAttack->penalizing_ended)) {
-				$blob .= 'Penalizing:  ' . $niceTime($this->lastAttack->penalizing_ended) . "\n";
-			}
-		} else {
-			$blob .= "Last attack: -\n";
+		$fields = B::dl()
+			->addField('Time', $niceTime($this->time))
+			->addField('Planted', $niceDateTime($this->site->plant_time))
+			->addField('75%', $niceOffset($closingOffset))
+			->addField('25%', $niceOffset($closingOffset + 18*3_600))
+			->addField('5%', $niceOffset($closingOffset + 23*3_600))
+			->addField('Current gas', $this->currentGas()?->styled() ?? '-')
+			->addField('Last attack', $niceTime($this->lastAttack?->timestamp));
+		if (isset($this->lastAttack->penalizing_ended)) {
+			$fields->addField('Penalizing', $niceTime($this->lastAttack->penalizing_ended));
 		}
-		$blob .= 'In penalty:  ' . json_encode($this->inPenalty()) . "\n";
+		$fields->addField('In penalty', json_encode($this->inPenalty()));
 		if ($this->site->gas === 75) {
-			$blob .=  'Going hot:   ' . $niceTime($this->goesHot()) . ' - '.
-				Util::unixtimeToReadable(($this->goesHot() ?? 0) - $this->time, true) . "\n";
+			$fields->addField('Going hot', $relative($this->goesHot()));
 		} elseif (isset($this->site->gas)) {
-			$blob .= 'Going cold:  ' . $niceTime($this->goesCold()) . ' - '.
-				Util::unixtimeToReadable(($this->goesCold() ?? 0) - $this->time, true) . "\n";
+			$fields->addField('Going cold', $relative($this->goesCold()));
 		}
-		$blob .= 'Penalty end: ' . $niceTime($this->getPenaltyEnd()) . "\n";
-		return "\n" . trim($blob);
+		$fields->addField('Penalty end', $niceTime($this->getPenaltyEnd()));
+		return B::section("{$this->site->playfield->short()} {$this->site->site_id}", $fields);
 	}
 
 	/** Timestamp after $time at which the site will be cold */
