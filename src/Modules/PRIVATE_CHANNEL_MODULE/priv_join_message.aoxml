@@ -54,13 +54,13 @@ Conditions:
 	Example: <strong>{?org:{org-rank} of {c-org}}{!org:Not in an org}</strong>
 </indent>
 
-You can add color to the text by using <strong>&lt;color&gt;text&lt;end&gt;</strong>
-<strong>&lt;green&gt;online&lt;end&gt;</strong> becomes <green>online</green>.
+You can add color to the text by using <strong>&lt;color&gt;text&lt;/color&gt;</strong>
+<strong>&lt;green&gt;online&lt;/green&gt;</strong> becomes <green>online</green>.
 
 Supported are:
 
 <indent>
-	&lt;highlight&gt;: <strong>example</strong>
+	&lt;strong&gt;: <strong>example</strong>
 	&lt;on&gt;: <on>example</on>
 	&lt;off&gt;: <off>example</off>
 	&lt;black&gt;:
