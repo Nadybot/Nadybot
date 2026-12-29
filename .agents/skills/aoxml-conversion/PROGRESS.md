@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-29 (ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
+_Last updated: 2026-12-29 (NANO_MODULE, ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
 finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
@@ -9,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 45 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 46 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -406,6 +406,16 @@ three are true.
       brackets for characters without a level or profession. Tests `format: aoxml`, unit
       tests for all four windows.
 
+- [x] NANO_MODULE — nano rows are joined lines built by `NanoController::renderNano()`, QL
+      and nano id aligned with `B::number()` (they sit inside the line, so there is no table
+      cell for them); a single search result is one chat line without that padding. Nanolines
+      are sections with the path and a `[see all nanos]` link as title, sub-strains nested
+      sections, the lists of professions, locations and nanolines `<ul>`s of commands. The
+      needed nanoskills are a `<dl>`, the credits the `<footer>`. `Nano::crystalLink()` and
+      `Nano::nanoLink()` replace the BBML helpers. The `>` in titles has no colour of its own
+      any more. Tests `format: aoxml`, unit tests for the search results, the nanoline and the
+      best nanos.
+
 ## Not started
 
 _Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
@@ -417,13 +427,14 @@ above; those modules are not repeated here._
 
 - [ ] RELAY_MODULE (85, 5 files), TRACKER_MODULE (57, 3 files — most in the controller),
       DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (49, 8 files),
-      NANO_MODULE (53), HIGHNET_MODULE (38)
+      HIGHNET_MODULE (38)
       — fresh scan 2026-12-23 (counts re-measured 2026-12-28),
       IMPLANT_MODULE
       (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
       MASSMSG_MODULE (26) 2026-12-28, WORLDBOSS_MODULE (64) 2026-12-28,
       GUIDE_MODULE (24) 2026-12-28, ONLINE_MODULE (47) 2026-12-28,
-      EVENTS_MODULE (36) 2026-12-29, ORGLIST_MODULE (28) 2026-12-29.
+      EVENTS_MODULE (36) 2026-12-29, ORGLIST_MODULE (28) 2026-12-29,
+      NANO_MODULE (53) 2026-12-29.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)

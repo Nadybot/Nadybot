@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\NANO_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\Attributes\DB\{MapRead, PK, Shared, Table};
 use Nadybot\Core\DBTable;
 
@@ -50,13 +51,17 @@ class Nano extends DBTable {
 		};
 	}
 
-	public function getCrystalLink(?string $text=null): ?string {
+	/** A link to the crystal this nano is uploaded from, null if there is none */
+	public function crystalLink(): ?InlineContent {
 		if (!isset($this->crystal_id)) {
 			return null;
 		}
-		$ql = $this->ql;
-		$text ??= $this->crystal_name ?? 'Crystal';
-		return "<a href='itemref://{$this->crystal_id}/{$this->crystal_id}/{$ql}'>{$text}</a>";
+		return B::item($this->crystal_id, $this->crystal_id, $this->ql, $this->crystal_name ?? 'Crystal');
+	}
+
+	/** A link to the nano program itself, not to its crystal */
+	public function nanoLink(): InlineContent {
+		return B::nano($this->nano_id, $this->nano_name);
 	}
 
 	/** @return list<string> */
