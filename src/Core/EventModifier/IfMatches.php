@@ -73,7 +73,7 @@ class IfMatches implements EventModifier {
 		foreach ($this->text as $text) {
 			if ($this->isRegexp) {
 				$modifier = 's';
-				if ($this->caseSensitive) {
+				if (!$this->caseSensitive) {
 					$modifier .= 'i';
 				}
 				if (Safe::pregMatches(chr(1) . $text . chr(1) . "{$modifier}", $message)) {

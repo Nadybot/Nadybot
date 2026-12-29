@@ -85,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A possible timing-attack on webserver auth was fixed
 - Bots not running on RK5 no longer process tower, mob, and worldboss feed events of RK5 as their own
 - The requirement to insert a cluster was wrong: for RK clusters, the Nanoprogramming needed depends on the implanted skill (1x / 1.5x / 2x multiplier x QL). Jobe clusters need no Nanoprogramming, but a tradeskill depending on the cluster (3.25x / 4.75x / 6.25x QL, Nano Delta 2.75x / 4x / 5.25x). Both scale linearly, also above QL 200. `!implant <ql>` now shows the min-max range and links each grade to `!npreq`, as the exact requirement varies by skill. The multipliers of Quantum Physics, Run Speed and Disease AC clusters were corrected as well
+- `if-matches(regexp=true)` had `case-sensitive` the wrong way round: it ignored the case with `case-sensitive=true`, and only then
 
 ## [6.2.8] - 2024-02-21
 
