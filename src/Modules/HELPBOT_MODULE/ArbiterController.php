@@ -264,9 +264,9 @@ class ArbiterController extends ModuleInstance {
 				B::strong($event->longName),
 			));
 		}
-		$window->add(B::footer(B::i(
+		$window->add(B::footer(
 			'All arbiter weeks last for 8 days (Sunday 00:00 to Sunday 23:59)'
-		)));
+		));
 
 		$msg []= ' ';
 		if ($isCurrent) {
