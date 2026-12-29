@@ -14,6 +14,8 @@ use Amp\Http\Client\Interceptor\RemoveRequestHeader;
 use Amp\Socket\ConnectContext;
 use Amp\Websocket\Client\{Rfc6455Connector, WebsocketConnectException, WebsocketConnection, WebsocketHandshake};
 use Amp\Websocket\{WebsocketCloseCode, WebsocketClosedException, WebsocketCount};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Builder\SectionBuilder;
 use AssertionError;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Illuminate\Support\ItemNotFoundException;
@@ -41,7 +43,6 @@ use Nadybot\Core\{
 	Routing\RoutableEvent,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 	Util,
@@ -52,7 +53,6 @@ use Nadybot\Core\Modules\DISCORD\{
 	DiscordChannel,
 	DiscordChannelInvite,
 	DiscordController,
-	DiscordEmbed,
 	DiscordException,
 	DiscordGateway,
 	DiscordMessageIn,
@@ -544,14 +544,15 @@ class DiscordGatewayController extends ModuleInstance {
 			$this->chatBot->logChat('Inc. Discord Msg.', $name, $message->content);
 		}
 
-		$text = DiscordRelayController::formatMessage($message->content);
-		foreach (($message->embeds ?? []) as $embed) {
-			if (strlen($text)) {
-				$text .= "\n";
-			}
-			$text .= $this->embedToAOML($embed);
-		}
-		if ($text === '') {
+		$guildId = $message->guild_id ?? null;
+		$content = DiscordRenderer::message(
+			text: ($message->content !== '') ? $this->importDiscordText($message->content, $guildId) : null,
+			embeds: $message->embeds ?? [],
+			format: fn (string $text): Document => $this->importDiscordText($text, $guildId),
+			inline: fn (string $text): InlineContent => $this->importLines($this->discordToBbml($text, $guildId)),
+			plain: fn (string $text): string => $this->markup->plain($this->importDiscordText($text, $guildId)),
+		);
+		if (!isset($content)) {
 			return;
 		}
 
@@ -564,8 +565,7 @@ class DiscordGatewayController extends ModuleInstance {
 		);
 		$this->eventManager->dispatch($event);
 
-		$aoMessage = $this->resolveDiscordMentions($message->guild_id ?? null, $text);
-		$rMessage = $this->markup->routableMessage($aoMessage);
+		$rMessage = $this->markup->routableMessage($content);
 		if (isset($message->guild_id) && strlen($message->guild_id)) {
 			// $source = new Source(Source::DISCORD_GUILD, $this->guilds[(string)$message->guild_id]->name??null);
 			// $rMessage->appendPath($source);
@@ -583,37 +583,6 @@ class DiscordGatewayController extends ModuleInstance {
 		$senderDisplayName = trim($senderDisplayName);
 		$rMessage->setCharacter(new Character($senderDisplayName));
 		$this->messageHub->handle($rMessage);
-	}
-
-	public function embedToAOML(DiscordEmbed $embed): string {
-		$blob = '';
-		if (isset($embed->description) && strlen($embed->description)) {
-			$blob .= DiscordRelayController::formatMessage($embed->description) . "\n\n";
-		}
-		foreach ($embed->fields ?? [] as $field) {
-			$blob .= '<header2>' .
-				DiscordRelayController::formatMessage($field->name) .
-				"<end>\n" .
-				DiscordRelayController::formatMessage($field->value) . "\n\n";
-		}
-		if (isset($embed->footer) && strlen($embed->footer->text) > 0) {
-			$blob .= '<i>' .
-				DiscordRelayController::formatMessage($embed->footer->text) .
-				'</i>';
-		}
-		if (isset($embed->title) && strlen($embed->title)) {
-			if (isset($embed->url) && strlen($embed->url)) {
-				$blob = "Details <a href='chatcmd:///start {$embed->url}'>here</a>\n\n" .
-					$blob;
-			}
-			$msg = Text::makeBlob(
-				DiscordRelayController::formatMessage($embed->title),
-				$blob
-			);
-		} else {
-			$msg = $blob;
-		}
-		return $msg;
 	}
 
 	/** Recursively resolve all mentions in $message and then return it */
@@ -978,15 +947,17 @@ class DiscordGatewayController extends ModuleInstance {
 		);
 		$chanName = $event->discord_channel->name ?? $event->discord_channel->id;
 		if ($event instanceof DiscordVoiceLeaveEvent) {
-			$msg = $eChar->name .
-				" has left the voice channel <highlight>{$chanName}<end>.";
+			$action = 'left';
 			$e->online = false;
 		} else {
-			$msg = $eChar->name .
-				" has entered the voice channel <highlight>{$chanName}<end>.";
+			$action = 'entered';
 			$e->online = true;
 		}
-		$e->message = $msg;
+		$e->message = $this->markup->bbml(B::p(
+			"{$eChar->name} has {$action} the voice channel ",
+			B::strong($chanName),
+			'.',
+		))[0];
 		$rEvent = new RoutableEvent(
 			type: RoutableEvent::TYPE_EVENT,
 			path: [new Source(
@@ -1086,27 +1057,22 @@ class DiscordGatewayController extends ModuleInstance {
 	#[NCA\HandlesCommand('discord')]
 	public function seeDiscordStats(CmdContext $context): void {
 		if ($this->discordController->discordBotToken === 'off') {
-			$context->reply("This bot isn't configured to connect to Discord yet.");
+			$context->reply(B::formatError("This bot isn't configured to connect to Discord yet."));
 			return;
 		}
 		if (!$this->isConnected() || !isset($this->me)) {
-			$context->reply('The bot is currently not connected to Discord.');
+			$context->reply(B::formatError('The bot is currently not connected to Discord.'));
 			return;
 		}
 		$myName = $this->me->getName();
-		$guildBlobs = [];
-		foreach ($this->guilds as $guildId => $guild) {
-			$guildBlobs[] = $this->renderGuild($context, $guild);
+		$window = B::window('Discord servers');
+		foreach ($this->guilds as $guild) {
+			$window->add($this->renderGuild($context, $guild));
 		}
-		$blob = implode("\n\n", $guildBlobs);
-		$context->reply(
-			"Connected as {$myName} to " .
-				Text::makeBlob(
-					count($this->guilds) . ' Discord server' .
-						((count($this->guilds) !== 1) ? 's' : ''),
-					$blob
-				)
-		);
+		$context->reply(B::p(
+			"Connected as {$myName} to ",
+			$window->link(B::count(count($this->guilds), 'Discord server')),
+		));
 	}
 
 	/** Let the bot connect to Discord. Only needed in case of errors. */
@@ -1118,15 +1084,15 @@ class DiscordGatewayController extends ModuleInstance {
 	): void {
 		$botToken = $this->discordController->discordBotToken;
 		if ($botToken === '' || $botToken === 'off') {
-			$context->reply('You need to configure a Discord token in order to connect.');
+			$context->reply(B::formatError('You need to configure a Discord token in order to connect.'));
 			return;
 		}
 		if ($this->isConnected()) {
-			$context->reply('The bot is already connected to Discord.');
+			$context->reply(B::formatError('The bot is already connected to Discord.'));
 			return;
 		}
 		EventLoop::queue($this->connectToGateway(...));
-		$context->reply('Connecting to Discord.');
+		$context->reply(B::formatSuccess('Connecting to Discord.'));
 	}
 
 	/** Let the bot disconnect from Discord. */
@@ -1137,13 +1103,13 @@ class DiscordGatewayController extends ModuleInstance {
 		#[Str('disconnect')] string $action,
 	): void {
 		if (!$this->isConnected() || !isset($this->client)) {
-			$context->reply('The bot is already disconnected from Discord.');
+			$context->reply(B::formatError('The bot is already disconnected from Discord.'));
 			return;
 		}
 		$this->mustReconnect = false;
 		$this->logger->notice('Closing Discord gateway connection.');
 		$this->client->close();
-		$context->reply('Successfully disconnected from Discord.');
+		$context->reply(B::formatSuccess('Successfully disconnected from Discord.'));
 	}
 
 	/** Request an invite to the org's Discord server that links to this character */
@@ -1162,27 +1128,27 @@ class DiscordGatewayController extends ModuleInstance {
 			->whereNotNull('confirmed')
 			->exists();
 		if ($isLinked) {
-			$context->reply(
-				'Your account is already linked to a Discord user and ' .
-					'you cannot create invitations for someone else.'
-			);
+			$context->reply(B::formatError(
+				'Your account is already linked to a Discord user and '.
+				'you cannot create invitations for someone else.',
+			));
 			return;
 		}
 		if (!$context->isDM()) {
-			$context->reply(
-				'For security reasons, a personal Discord server token ' .
-					'can only be requested in a tell or other direct message.'
-			);
+			$context->reply(B::formatError(
+				'For security reasons, a personal Discord server token '.
+				'can only be requested in a tell or other direct message.',
+			));
 			return;
 		}
 		if ($this->discordController->discordBotToken === 'off') {
-			$context->reply("This bot isn't configured to connect to Discord yet.");
+			$context->reply(B::formatError("This bot isn't configured to connect to Discord yet."));
 			return;
 		}
 
 		$guildIds = array_keys($this->guilds);
 		if (count($guildIds) === 0) {
-			$context->reply('Please wait until the Discord connection is established.');
+			$context->reply(B::formatError('Please wait until the Discord connection is established.'));
 			return;
 		}
 		if (isset($discordServer)) {
@@ -1195,50 +1161,34 @@ class DiscordGatewayController extends ModuleInstance {
 			}
 			$guild = $this->guilds[$discordServer] ?? null;
 			if (!isset($guild)) {
-				$context->reply(
-					'The bot is not a member of the Discord server ' .
-						"<highlight>{$discordServer}<end>."
-				);
+				$context->reply(B::formatError(
+					'The bot is not a member of the Discord server <kbd>{server}</kbd>.',
+					server: $discordServer,
+				));
 				return;
 			}
 			if (!isset($this->invites[$discordServer])) {
-				$context->reply(
-					'Your Discord bot does not have the required rights ' .
-						'(MANAGE_GUILD and CREATE_INSTANT_INVITE) to manage ' .
-						"invites for {$guild->name}."
-				);
+				$context->reply(B::formatError(
+					'Your Discord bot does not have the required rights '.
+					'(MANAGE_GUILD and CREATE_INSTANT_INVITE) to manage invites for {server}.',
+					server: $guild->name,
+				));
 				return;
 			}
 			$guildIds = [$discordServer];
 		} else {
 			$guildIds = array_keys($this->invites);
 			if (count($guildIds) > 1) {
-				$blobs = ['<header2>Available Discord servers<end>'];
-				foreach ($this->invites as $guildId => $guildInvites) {
-					$guild = $this->guilds[$guildId] ?? null;
-					if (!isset($guild)) {
-						continue;
-					}
-					$joinLink = Text::makeChatcmd(
-						'request invite',
-						"/tell <myname> discord invite {$guild->id}"
-					);
-					$blobs[] = "<tab>[{$joinLink}] <highlight>{$guild->name}<end> (ID {$guild->id})";
-				}
-				$context->reply(
-					Text::makeBlob(
-						'Choose which Discord server to join',
-						implode("\n", $blobs)
-					)
-				);
+				$context->reply(DiscordRenderer::serverChoice(
+					array_intersect_key($this->guilds, $this->invites)
+				)->asDocument());
 				return;
 			}
 			if (count($guildIds) === 0) {
-				$context->reply(
-					'Your Discord bot does not have the required rights ' .
-						'(MANAGE_GUILD and CREATE_INSTANT_INVITE) to manage ' .
-						'invites.'
-				);
+				$context->reply(B::formatError(
+					'Your Discord bot does not have the required rights '.
+					'(MANAGE_GUILD and CREATE_INSTANT_INVITE) to manage invites.',
+				));
 				return;
 			}
 		}
@@ -1255,8 +1205,7 @@ class DiscordGatewayController extends ModuleInstance {
 				code: $oldInvite->token,
 				guild: $this->guilds[$guildIds[0]],
 			);
-			$msg = $this->getInviteReply($invite);
-			$context->reply($msg);
+			$context->reply(DiscordRenderer::invite($invite)->asDocument());
 			return;
 		}
 		$guild = $this->guilds[$guildIds[0]] ?? null;
@@ -1270,8 +1219,7 @@ class DiscordGatewayController extends ModuleInstance {
 		);
 		$main = $this->altsController->getMainOf($context->char->name);
 		$this->registerDiscordChannelInvite($invitation, $main);
-		$msg = $this->getInviteReply($invitation);
-		$context->reply($msg);
+		$context->reply(DiscordRenderer::invite($invitation)->asDocument());
 	}
 
 	/** List all currently available invites */
@@ -1282,11 +1230,11 @@ class DiscordGatewayController extends ModuleInstance {
 		#[Str('invites', 'invitations')] string $action
 	): void {
 		if ($this->discordController->discordBotToken === 'off') {
-			$context->reply("This bot isn't configured to connect to Discord yet.");
+			$context->reply(B::formatError("This bot isn't configured to connect to Discord yet."));
 			return;
 		}
 		if (!$this->isConnected()) {
-			$context->reply('The bot is currently not connected to Discord.');
+			$context->reply(B::formatError('The bot is currently not connected to Discord.'));
 			return;
 		}
 		$queue = [];
@@ -1297,7 +1245,16 @@ class DiscordGatewayController extends ModuleInstance {
 		foreach ($invitations as $guildId => $invites) {
 			$this->cacheInvites($guildId, $invites);
 		}
-		$context->reply($this->renderInvites());
+		$characters = [];
+		foreach ($this->db->table(DBDiscordInvite::getTable())->asObj(DBDiscordInvite::class) as $invite) {
+			$characters[$invite->token] = $invite->character;
+		}
+		$context->reply(DiscordRenderer::invites(
+			guilds: $this->guilds,
+			invites: $this->invites,
+			characters: $characters,
+			myId: $this->me?->id,
+		)->asDocument());
 	}
 
 	/** Let the bot leave a Discord server */
@@ -1309,19 +1266,19 @@ class DiscordGatewayController extends ModuleInstance {
 		string $guildId,
 	): void {
 		if ($this->discordController->discordBotToken === 'off') {
-			$context->reply("This bot isn't configured to connect to Discord yet.");
+			$context->reply(B::formatError("This bot isn't configured to connect to Discord yet."));
 			return;
 		}
 		if (!$this->isConnected()) {
-			$context->reply('The bot is currently not connected to Discord.');
+			$context->reply(B::formatError('The bot is currently not connected to Discord.'));
 			return;
 		}
 		$guild = $this->guilds[$guildId] ?? null;
 		if (!isset($guild)) {
-			$context->reply(
-				'This bot is not a member of Discord server ' .
-					"<highlight>{$guildId}<end>."
-			);
+			$context->reply(B::formatError(
+				'This bot is not a member of Discord server <kbd>{server}</kbd>.',
+				server: $guildId,
+			));
 			return;
 		}
 		$informDelete = function (DiscordGatewayEvent $event) use ($context, $guild, &$informDelete): void {
@@ -1331,10 +1288,10 @@ class DiscordGatewayController extends ModuleInstance {
 			if ($guildId !== $guild->id) {
 				return;
 			}
-			$context->reply(
-				'Successfully left the Discord server ' .
-					"<highlight>{$guild->name}<end>."
-			);
+			$context->reply(B::formatSuccess(
+				'Successfully left the Discord server <strong>{server}</strong>.',
+				server: $guild->name,
+			));
 			$this->eventManager->unsubscribe(
 				'discord(guild_delete)',
 				$informDelete
@@ -1347,11 +1304,11 @@ class DiscordGatewayController extends ModuleInstance {
 		try {
 			$this->discordAPIClient->leaveGuild($guildId);
 		} catch (Throwable) {
-			$context->reply(
-				'There was an error leaving the Discord server ' .
-					"<highlight>{$guild->name}<end>. " .
-					'See the logs for details.'
-			);
+			$context->reply(B::formatError(
+				'There was an error leaving the Discord server <strong>{server}</strong>. '.
+				'See the logs for details.',
+				server: $guild->name,
+			));
 			$this->eventManager->unsubscribe(
 				'discord(guild_delete)',
 				$informDelete
@@ -1368,15 +1325,15 @@ class DiscordGatewayController extends ModuleInstance {
 		?string $guildId,
 	): void {
 		if ($this->discordController->discordBotToken === 'off') {
-			$context->reply("This bot isn't configured to connect to Discord yet.");
+			$context->reply(B::formatError("This bot isn't configured to connect to Discord yet."));
 			return;
 		}
 		if (!$this->isConnected()) {
-			$context->reply('The bot is currently not connected to Discord.');
+			$context->reply(B::formatError('The bot is currently not connected to Discord.'));
 			return;
 		}
 		if (!count($this->guilds)) {
-			$context->reply('This bot is not a member of a Discord server.');
+			$context->reply(B::formatError('This bot is not a member of a Discord server.'));
 			return;
 		}
 		$guilds = array_filter(
@@ -1384,14 +1341,14 @@ class DiscordGatewayController extends ModuleInstance {
 			static fn (Guild $guild): bool => in_array('COMMUNITY', $guild->features, true)
 		);
 		if (!count($guilds)) {
-			$context->reply('This bot is not a member of a Discord server with community features.');
+			$context->reply(B::formatError('This bot is not a member of a Discord server with community features.'));
 			return;
 		}
 		$guildIds = [];
 		if (isset($guildId)) {
 			$guild = $guilds[$guildId] ?? null;
 			if (!isset($guild)) {
-				$context->reply("This bot is not a member of Discord server <highlight>{$guildId}<end>.");
+				$context->reply(B::formatError('This bot is not a member of Discord server <kbd>{server}</kbd>.', server: $guildId));
 				return;
 			}
 			$guildIds = [$guildId];
@@ -1400,7 +1357,6 @@ class DiscordGatewayController extends ModuleInstance {
 				$guildIds[] = $guild->id;
 			}
 		}
-		$blobs = [];
 
 		/** @var DiscordScheduledEvent[] */
 		$allEvents = [];
@@ -1417,11 +1373,11 @@ class DiscordGatewayController extends ModuleInstance {
 						'exception' => $e,
 					]
 				);
-				$context->reply(
-					'There was an error reading events from the Discord server ' .
-						"<highlight>{$guildName}<end>. " .
-						'See the logs for details.'
-				);
+				$context->reply(B::formatError(
+					'There was an error reading events from the Discord server <strong>{server}</strong>. '.
+					'See the logs for details.',
+					server: $guildName,
+				));
 				return;
 			}
 		}
@@ -1437,7 +1393,7 @@ class DiscordGatewayController extends ModuleInstance {
 			$renderers[] = async($this->renderEvent(...), $guilds[$event->guild_id], $event);
 		}
 		try {
-			$blobs = await($renderers);
+			$sections = await($renderers);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Error reading event-details from the Discord server: {error}',
@@ -1446,17 +1402,17 @@ class DiscordGatewayController extends ModuleInstance {
 					'exception' => $e,
 				]
 			);
-			$context->reply(
-				'There was an error reading event-details from the Discord ' .
-					'server. See the logs for details.'
-			);
+			$context->reply(B::formatError(
+				'There was an error reading event-details from the Discord '.
+				'server. See the logs for details.',
+			));
 			return;
 		}
-		$msg = Text::makeBlob(
-			'Upcoming events (' . count($blobs) . ')',
-			implode("\n\n", $blobs)
+		$context->reply(
+			B::window('Upcoming events (' . count($sections) . ')')
+				->add(...array_values($sections))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Announce new Discord events */
@@ -1484,9 +1440,10 @@ class DiscordGatewayController extends ModuleInstance {
 			return;
 		}
 
-		$blob = $this->renderEvent($guild, $event);
-		$msg = 'New Discord event: ' . Text::makeBlob($event->name, $blob);
-		$rMsg = $this->markup->routableMessage($msg);
+		$rMsg = $this->markup->routableMessage(B::p(
+			'New Discord event: ',
+			B::window($event->name)->add($this->renderEvent($guild, $event))->link(),
+		));
 		$rMsg->prependPath(new Source('discord', 'event-create'));
 		$this->messageHub->handle($rMsg);
 	}
@@ -1519,9 +1476,10 @@ class DiscordGatewayController extends ModuleInstance {
 			return;
 		}
 
-		$blob = $this->renderEvent($guild, $event);
-		$msg = 'Discord event started: ' . Text::makeBlob($event->name, $blob);
-		$rMsg = $this->markup->routableMessage($msg);
+		$rMsg = $this->markup->routableMessage(B::p(
+			'Discord event started: ',
+			B::window($event->name)->add($this->renderEvent($guild, $event))->link(),
+		));
 		$rMsg->prependPath(new Source('discord', 'event-start'));
 		$this->messageHub->handle($rMsg);
 	}
@@ -1550,7 +1508,7 @@ class DiscordGatewayController extends ModuleInstance {
 		if (!isset($guild)) {
 			return;
 		}
-		$rMsg = $this->markup->routableMessage("Discord event <highlight>{$event->name}<end> was cancelled.");
+		$rMsg = $this->markup->routableMessage(B::p('Discord event ', B::strong($event->name), ' was cancelled.'));
 		$rMsg->prependPath(new Source('discord', 'event-delete'));
 		$this->messageHub->handle($rMsg);
 	}
@@ -1582,7 +1540,7 @@ class DiscordGatewayController extends ModuleInstance {
 		if ($event->status !== $event::STATUS_COMPLETED) {
 			return;
 		}
-		$rMsg = $this->markup->routableMessage("Discord event <highlight>{$event->name}<end> is now over.");
+		$rMsg = $this->markup->routableMessage(B::p('Discord event ', B::strong($event->name), ' is now over.'));
 		$rMsg->prependPath(new Source('discord', 'event-end'));
 		$this->messageHub->handle($rMsg);
 	}
@@ -1607,58 +1565,57 @@ class DiscordGatewayController extends ModuleInstance {
 		}
 	}
 
-	private function renderEvent(Guild $guild, DiscordScheduledEvent $event): string {
-		$name = $event->name;
-		if ($event->entity_type === $event::TYPE_EXTERNAL) {
-			$name .= ' (external)';
-		}
-		$blob = "<header2>{$name}<end>";
-		if (isset($event->description)) {
-			$descr = DiscordRelayController::formatMessage($event->description);
-			if ($descr === '') {
-				$descr = '&lt;no description&gt;';
-			}
-			$blob .= "\n<tab><i>" .
-				implode("</i>\n<tab><i>", explode("\n", $descr)) . '</i>' .
-				"\n";
-		}
-		$blob .= "\n<tab>When: <highlight>" .
-			Util::date($event->scheduled_start_time->getTimestamp()) .
-			'<end>';
-		if (isset($event->scheduled_end_time)) {
-			$blob .= ' - <highlight>' .
-				Util::date($event->scheduled_end_time->getTimestamp()) .
-				'<end>';
-		}
-		if (isset($event->entity_metadata->location)) {
-			$blob .= "\n<tab>Where: <highlight>" .
-				$event->entity_metadata->location .
-				'<end>';
-		} elseif (isset($event->channel_id)) {
+	private function renderEvent(Guild $guild, DiscordScheduledEvent $event): SectionBuilder {
+		$place = $event->entity_metadata->location ?? null;
+		if (!isset($place) && isset($event->channel_id)) {
 			$channel = $this->getChannel($event->channel_id);
 			if (isset($channel->name)) {
-				$blob .= "\n<tab>Where: <highlight>" .
-					$guild->name . ' ' . $this->renderSingleChannel($channel) .
-					'<end>';
+				$place = $guild->name . ' ' . DiscordRenderer::channel($channel);
 			}
 		}
+		$creator = null;
 		try {
 			if (isset($event->creator_id)) {
 				$creator = $this->discordGatewayCommandHandler->getNameForDiscordId($event->creator_id)
 					?? $event->creator->username
-					?? ($this->discordAPIClient->getUser($event->creator_id))->username
-					?? 'UNKNOWN';
-				$blob .= "\n<tab>Created by: <highlight>{$creator}<end>";
+					?? $this->discordAPIClient->getUser($event->creator_id)->username;
 			}
 		} catch (Throwable) {
 			// IGNORE
 		}
-		if (isset($event->user_count)) {
-			$blob .= "\n<tab>Attending: <highlight>{$event->user_count} " .
-				Text::pluralize('person', $event->user_count) .
-				'<end>';
-		}
-		return $blob;
+		return DiscordRenderer::event(
+			event: $event,
+			description: isset($event->description) ? $this->renderEventDescription($event->description) : null,
+			place: $place,
+			creator: $creator,
+		);
+	}
+
+	private function renderEventDescription(string $description): Content {
+		return B::p(B::i(
+			($description === '')
+				? '<no description>'
+				: $this->importLines(DiscordRelayController::formatMessage($description))
+		));
+	}
+
+	/** Convert a text with Discord's formatting to BBML, with the names of the mentioned users */
+	private function discordToBbml(string $text, ?string $guildId): string {
+		return $this->resolveDiscordMentions($guildId, DiscordRelayController::formatMessage($text));
+	}
+
+	private function importDiscordText(string $text, ?string $guildId): Document {
+		return $this->markup->importBbml($this->discordToBbml($text, $guildId));
+	}
+
+	/** Import BBML as inline content, line by line */
+	private function importLines(string $bbml): InlineContent {
+		$lines = array_map(
+			fn (string $line): InlineContent => $this->markup->inlineBbml($line)
+				?? B::text($this->markup->plain($line)),
+			explode("\n", $bbml)
+		);
+		return B::join($lines, B::br());
 	}
 
 	/**
@@ -1864,15 +1821,7 @@ class DiscordGatewayController extends ModuleInstance {
 		return null;
 	}
 
-	private function renderGuild(CmdContext $context, Guild $guild): string {
-		$joinLink = '';
-		$leaveLink = '';
-		if ($this->commandManager->couldRunCommand($context, "discord leave {$guild->id}")) {
-			$leaveLink = ' [' . Text::makeChatcmd(
-				'kick bot',
-				"/tell <myname> discord leave {$guild->id}"
-			) . ']';
-		}
+	private function renderGuild(CmdContext $context, Guild $guild): SectionBuilder {
 		$aoChar = $this->altsController->getMainOf($context->char->name);
 		$isLinked = $this->db->table(DiscordMapping::getTable())
 			->whereIn('name', [$aoChar, $context->char->name])
@@ -1880,56 +1829,11 @@ class DiscordGatewayController extends ModuleInstance {
 			->whereNotNull('confirmed')
 			->exists();
 		$canRunJoin = $this->commandManager->couldRunCommand($context, "discord join {$guild->id}");
-		if ($canRunJoin && !$isLinked && isset($this->invites[$guild->id])) {
-			$joinLink = ' [' . Text::makeChatcmd(
-				'request invite',
-				"/tell <myname> discord join {$guild->id}"
-			) . ']';
-		}
-		$lines = [];
-		$lines[] = "<header2>{$guild->name}<end>{$leaveLink}{$joinLink}";
-		$channels = $guild->channels;
-		usort(
-			$channels,
-			static function (DiscordChannel $a, DiscordChannel $b): int {
-				return ($a->position ?? 0) <=> ($b->position ?? 0);
-			}
+		return DiscordRenderer::guild(
+			guild: $guild,
+			canLeave: $this->commandManager->couldRunCommand($context, "discord leave {$guild->id}"),
+			canJoin: $canRunJoin && !$isLinked && isset($this->invites[$guild->id]),
 		);
-		foreach ($channels as $channel) {
-			if ($channel->type === $channel::GUILD_CATEGORY || isset($channel->parent_id)) {
-				continue;
-			}
-			$lines[] = '<tab><highlight>' . $this->renderSingleChannel($channel) . '<end>';
-		}
-		foreach ($channels as $channel) {
-			if ($channel->type !== $channel::GUILD_CATEGORY || isset($channel->parent_id)) {
-				continue;
-			}
-			$lines[] = '<tab><highlight>' . $this->renderSingleChannel($channel) . '<end>';
-			foreach ($guild->channels as $sChannel) {
-				if (!isset($sChannel->parent_id) || $sChannel->parent_id !== $channel->id) {
-					continue;
-				}
-				$lines[] = '<tab><tab>' . $this->renderSingleChannel($sChannel);
-			}
-		}
-		return implode("\n", $lines);
-	}
-
-	private function renderSingleChannel(DiscordChannel $channel): string {
-		$prefix = '';
-		switch ($channel->type) {
-			case DiscordChannel::GUILD_TEXT:
-				$prefix = '# ';
-				break;
-			case DiscordChannel::GUILD_VOICE:
-			case DiscordChannel::GUILD_STAGE_VOICE:
-				$prefix = '&lt; ';
-				break;
-			default:
-				$prefix = '';
-		}
-		return $prefix . ($channel->name ?? 'UNKNOWN');
 	}
 
 	private function registerDiscordChannelInvite(DiscordChannelInvite $invite, string $main): void {
@@ -2341,67 +2245,5 @@ class DiscordGatewayController extends ModuleInstance {
 		$this->invites = [];
 		$this->sessionId = null;
 		return true;
-	}
-
-	private function renderInvites(): string {
-		$blobs = [];
-		$numInvites = 0;
-		$charInvites = $this->db->table(DBDiscordInvite::getTable())
-			->asObj(DBDiscordInvite::class)
-			->keyByString('token');
-		foreach ($this->guilds as $guildId => $guild) {
-			$guildInvites = $this->invites[$guildId] ?? null;
-			$blob = "<header2>{$guild->name}<end>";
-			if (!isset($guildInvites)) {
-				$blob .= "\n<tab>&lt;no access&gt;";
-				$blobs[] = $blob;
-				continue;
-			}
-			if (!count($guildInvites)) {
-				$blob .= "\n<tab>&lt;none&gt;";
-				$blobs[] = $blob;
-				continue;
-			}
-			foreach ($guildInvites as $invite) {
-				$numInvites++;
-				$blob .= "\n<tab>";
-
-				$charInvite = $charInvites->get($invite->code);
-				if (isset($charInvite)) {
-					$blob .= "for <highlight>{$charInvite->character}<end>";
-				} else {
-					$blob .= "code <highlight>{$invite->code}<end> [" .
-						Text::makeChatcmd(
-							'join',
-							"/start https://discord.gg/{$invite->code}",
-						) . ']';
-				}
-				if (isset($invite->expires_at)) {
-					$blob .= ' - expires ' .
-						Util::date($invite->expires_at->getTimestamp());
-				}
-				if (isset($invite->inviter) && !$this->isMe($invite->inviter->id)) {
-					$blob .= ' - created by ' . $invite->inviter->getName();
-				}
-			}
-			$blobs[] = $blob;
-		}
-		return Text::makeBlob(
-			"Discord invites ({$numInvites})",
-			implode("\n\n", $blobs),
-		);
-	}
-
-	private function getInviteReply(DiscordChannelInvite $invite): string {
-		$guildName = $invite->guild->name ?? 'Discord server';
-		$joinLink = Text::makeChatcmd('this link', "/start https://discord.gg/{$invite->code}");
-		$blob = "<header2>Join Discord<end>\n\n" .
-			"Use {$joinLink} to join " . htmlentities($guildName) . ', or use the ' .
-			"invite code <highlight>{$invite->code}<end>\n\n" .
-			"<header2>Be careful<end>\n\n" .
-			"Linking your Discord user with an AO character effectively\n" .
-			"gives the Discord user the same rights. Do not give away your\n" .
-			'personal invite code!';
-		return Text::makeBlob("Join {$guildName}", $blob);
 	}
 }

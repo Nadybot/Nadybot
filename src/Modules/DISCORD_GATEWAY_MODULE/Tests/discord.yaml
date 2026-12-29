@@ -1,5 +1,6 @@
 ---
 name: Discord Gateway Module
+format: aoxml
 groups:
   - name: Forbidden tests
     tests:

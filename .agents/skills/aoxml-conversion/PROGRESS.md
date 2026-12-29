@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-29 (HIGHNET_MODULE, TRACKER_MODULE, NANO_MODULE, ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
+_Last updated: 2026-12-29 (DISCORD_GATEWAY_MODULE, HIGHNET_MODULE, TRACKER_MODULE, NANO_MODULE, ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
 finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
@@ -9,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 48 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 49 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -435,6 +435,15 @@ three are true.
       BBML/AOML string of `RoutableEvent::getData()`: that is the protocol and a matter of
       the sink phases (3–5). Tests `format: aoxml`, unit tests for the windows and filters.
 
+- [x] DISCORD_GATEWAY_MODULE — everything shown about Discord (servers, invites, events,
+      embeds, slash-commands, the link request) is built in the static `DiscordRenderer`,
+      which needs no connection and has unit tests. What others write on Discord is still
+      converted to BBML by `DiscordRelayController::formatMessage()` and imported with
+      `Markup::importBbml()`: that is an importer, not output. The replies to Discord
+      (`Discord*CommandReply`, `DiscordRouting`) already take content. Fixed on the way: the
+      server choice linked to `discord invite`, which does not exist. Most commands are
+      `Untestable` without a Discord connection.
+
 ## Not started
 
 _Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
@@ -443,7 +452,7 @@ BBML (`makeBlob`, `makeChatcmd`, `<highlight>`, `<end>`, `<header2>`, `<tab>`,
 tile `example:` texts and the migrations are not conversion signals. The counts include them only where a module is named done
 above; those modules are not repeated here._
 
-- [ ] RELAY_MODULE (85, 5 files), DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (49, 8 files)
+- [ ] RELAY_MODULE (85, 5 files), DEV_MODULE (49, 8 files)
       — fresh scan 2026-12-23 (counts re-measured 2026-12-28),
       IMPLANT_MODULE
       (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
@@ -452,7 +461,8 @@ above; those modules are not repeated here._
       EVENTS_MODULE (36) 2026-12-29, ORGLIST_MODULE (28) 2026-12-29,
       NANO_MODULE (53) 2026-12-29,
       TRACKER_MODULE (57) 2026-12-29,
-      HIGHNET_MODULE (38) 2026-12-29.
+      HIGHNET_MODULE (38) 2026-12-29,
+      DISCORD_GATEWAY_MODULE (59) 2026-12-29.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)

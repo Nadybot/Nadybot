@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 
+use AO\Markup\Build as B;
 use AssertionError;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Nadybot\Core\{
@@ -26,7 +27,6 @@ use Nadybot\Core\{
 	Routing\Character,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Modules\DISCORD\{
@@ -156,23 +156,11 @@ class DiscordSlashCommandController extends ModuleInstance {
 		$cmds = $this->db->table(DiscordSlashCommand::getTable())
 			->orderBy('cmd')
 			->pluckStrings('cmd');
-		$lines = $cmds->map(static function (string $cmd): string {
-			$delCommand = Text::makeChatcmd(
-				'remove',
-				"/tell <myname> discord slash rem {$cmd}",
-			);
-			return "<tab>{$cmd} [{$delCommand}]";
-		});
-		if ($lines->isEmpty()) {
+		if ($cmds->isEmpty()) {
 			$context->reply('Registered Slash-commands (0)');
 			return;
 		}
-		$blob = "<header2>Currently registered Slash-commands<end>\n".
-			$lines->join("\n");
-		$context->reply(Text::makeBlob(
-			'Registered Slash-commands (' . $lines->count() . ')',
-			$blob
-		));
+		$context->reply(DiscordRenderer::slashCommands($cmds->toList())->asDocument());
 	}
 
 	/** Add one or more commands to the list of Discord slash-commands */
@@ -206,20 +194,20 @@ class DiscordSlashCommandController extends ModuleInstance {
 				return true;
 			});
 		if ($illegalCommands->isNotEmpty()) {
-			$msg = "The following command doesn't exist or is not enabled: %s";
-			if ($illegalCommands->count() !== 1) {
-				$msg = "The following commands don't exist or aren't enabled: %s";
-			}
-			$errors = Text::arraySprintf('<highlight>%s<end>', ...$illegalCommands->toArray());
-			$context->reply(sprintf($msg, Text::enumerate(...$errors)));
+			$context->reply(B::formatError(
+				$illegalCommands->containsOneItem()
+					? "The following command doesn't exist or is not enabled: {commands}"
+					: "The following commands don't exist or aren't enabled: {commands}",
+				commands: B::join($illegalCommands->map(B::kbd(...))->toList(), last: ' and '),
+			));
 			return;
 		}
 		if ($newCommands->isEmpty()) {
-			$context->reply('All given commands are already exposed as Slash-commands.');
+			$context->reply(B::formatError('All given commands are already exposed as Slash-commands.'));
 			return;
 		}
 		if (count($cmds) + $newCommands->count() > 100) {
-			$context->reply('You can only expose a total of 100 commands.');
+			$context->reply(B::formatError('You can only expose a total of 100 commands.'));
 			return;
 		}
 		$cmdText = $newCommands->containsOneItem() ? 'command' : 'commands';
@@ -228,26 +216,29 @@ class DiscordSlashCommandController extends ModuleInstance {
 				return new DiscordSlashCommand(cmd: $cmd);
 			})
 		)) {
-			$context->reply("There was an error registering the {$cmdText}.");
+			$context->reply(B::formatError('There was an error registering the {commands}.', commands: $cmdText));
 			return;
 		}
-		$context->reply('Trying to add ' . $newCommands->count() . " {$cmdText}...");
+		$context->reply("Trying to add {$newCommands->count()} {$cmdText}...");
 		try {
 			$this->syncSlashCommands();
 		} catch (Throwable $e) {
 			$this->db->table(DiscordSlashCommand::getTable())
 				->whereIn('cmd', $newCommands->toArray())
 				->delete();
-			$context->reply(
-				'Error registering ' . $newCommands->count(). ' new '.
-				"Slash-{$cmdText}: " . $e->getMessage()
-			);
+			$context->reply(B::formatError(
+				'Error registering {count} new Slash-{commands}: {error}',
+				count: $newCommands->count(),
+				commands: $cmdText,
+				error: $e->getMessage(),
+			));
 			return;
 		}
-		$context->reply(
-			'Successfully registered ' . $newCommands->count(). ' new '.
-			"Slash-{$cmdText}."
-		);
+		$context->reply(B::formatSuccess(
+			'Successfully registered {count} new Slash-{commands}.',
+			count: $newCommands->count(),
+			commands: $cmdText,
+		));
 	}
 
 	/** Remove one or more commands from the list of Discord slash-commands */
@@ -272,14 +263,14 @@ class DiscordSlashCommandController extends ModuleInstance {
 				return in_array($cmd, $cmds, true);
 			});
 		if ($delCommands->isEmpty()) {
-			$context->reply('None of the given commands are currently exposed as Slash-commands.');
+			$context->reply(B::formatError('None of the given commands are currently exposed as Slash-commands.'));
 			return;
 		}
 		$cmdText = $delCommands->containsOneItem() ? 'command' : 'commands';
 		$this->db->table(DiscordSlashCommand::getTable())
 			->whereIn('cmd', $delCommands->toArray())
 			->delete();
-		$context->reply('Trying to remove ' . $delCommands->count() . " {$cmdText}...");
+		$context->reply("Trying to remove {$delCommands->count()} {$cmdText}...");
 		try {
 			$this->syncSlashCommands();
 		} catch (Throwable $e) {
@@ -288,16 +279,19 @@ class DiscordSlashCommandController extends ModuleInstance {
 					return new DiscordSlashCommand(cmd: $cmd);
 				})
 			);
-			$context->reply(
-				'Error removing ' . $delCommands->count(). ' '.
-				"Slash-{$cmdText}: " . $e->getMessage()
-			);
+			$context->reply(B::formatError(
+				'Error removing {count} Slash-{commands}: {error}',
+				count: $delCommands->count(),
+				commands: $cmdText,
+				error: $e->getMessage(),
+			));
 			return;
 		}
-		$context->reply(
-			'Successfully removed ' . $delCommands->count(). ' '.
-			"Slash-{$cmdText}."
-		);
+		$context->reply(B::formatSuccess(
+			'Successfully removed {count} Slash-{commands}.',
+			count: $delCommands->count(),
+			commands: $cmdText,
+		));
 	}
 
 	/** Pick commands to add to the list of Discord slash-commands */
@@ -313,29 +307,10 @@ class DiscordSlashCommandController extends ModuleInstance {
 			->pluckStrings('cmd')
 			->toList();
 
-		$cmds = new Collection($this->cmdManager->getAll(false));
-
-		$groupedCmds = $cmds->sortBy('module')
-			->filter(static function (CmdCfg $cmd) use ($exposedCmds): bool {
-				return !in_array($cmd->cmd, $exposedCmds, true);
-			})->groupByString('module');
-
-		$parts = $groupedCmds->map(static function (Collection $cmds, string $module): string {
-			$lines = $cmds->sortBy('cmd')->map(static function (CmdCfg $cmd): string {
-				$addLink = Text::makeChatcmd(
-					'add',
-					"/tell <myname> discord slash add {$cmd->cmd}"
-				);
-				return "<tab>[{$addLink}] <highlight>{$cmd->cmd}<end>: {$cmd->description}";
-			});
-			return "<pagebreak><header2>{$module}<end>\n".
-				$lines->join("\n");
-		});
-		$blob = $parts->join("\n\n");
-		$context->reply(Text::makeBlob(
-			'Pick from available commands (' . $cmds->count() . ')',
-			$blob,
-		));
+		$cmds = $this->cmdManager->getAll(false)
+			->filter(static fn (CmdCfg $cmd): bool => !in_array($cmd->cmd, $exposedCmds, true))
+			->toList();
+		$context->reply(DiscordRenderer::slashCommandChoice($cmds)->asDocument());
 	}
 
 	/** Handle an incoming discord channel message */
@@ -668,7 +643,7 @@ class DiscordSlashCommandController extends ModuleInstance {
 	 */
 	private function createAndRouteSlashCmdChannelMsg(DiscordChannel $channel, CmdContext $context, string $userId): RouteResult {
 		$this->logger->info('Create and route stub-message for slash-command');
-		$rMessage = $this->markup->routableMessage('/' . substr($context->message, 1));
+		$rMessage = $this->markup->routableMessage(B::text('/' . substr($context->message, 1)));
 		$rMessage->setCharacter(
 			new Character($userId, null, null)
 		);
