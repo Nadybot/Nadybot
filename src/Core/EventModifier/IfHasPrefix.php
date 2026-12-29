@@ -4,7 +4,9 @@ namespace Nadybot\Core\EventModifier;
 
 use Nadybot\Core\{
 	Attributes as NCA,
+	Markup,
 	Routing\Events\Base,
+	Routing\FilteredMessage,
 	Routing\RoutableEvent,
 	Routing\Source,
 	Types\EventModifier,
@@ -19,6 +21,9 @@ use Nadybot\Core\{
  */
 #[NCA\EventModifier(name: 'if-has-prefix')]
 class IfHasPrefix implements EventModifier {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/**
 	 * @param string $prefix    The prefix string. If the message starts with this, it will be routed.
 	 * @param bool   $forRelays If set to true, also require messages from the relay to have this prefix
@@ -50,48 +55,40 @@ class IfHasPrefix implements EventModifier {
 			if (!$this->forEvents) {
 				return $event;
 			}
-			$data = $event->getData();
-			if (!is_object($data) || !property_exists($data, 'message')) {
+			$message = FilteredMessage::of($event, $this->markup);
+			if (!isset($message) || !($event->data instanceof Base)) {
 				return $event;
 			}
-			$message = $data->message;
-			if (null === $message || !is_string($message)) {
-				return $event;
-			}
-			$hasPrefix = strncmp($message, $this->prefix, strlen($this->prefix)) === 0;
+			$hasPrefix = str_starts_with($message->text, $this->prefix);
 			if ($hasPrefix === $this->inverse) {
 				$event = clone $event;
-				if (isset($event->data) && ($event->data instanceof Base)) {
+				if ($event->data instanceof Base) {
 					$event->data->message = null;
 				}
 				return $event;
 			}
-			if (!$hasPrefix || !$this->trim) {
-				return $event;
-			}
-			$event = clone $event;
-			if (isset($event->data) && ($event->data instanceof Base)) {
-				$event->data->message = ltrim(substr($message, strlen($this->prefix)));
-			}
-			return $event;
+			return $hasPrefix ? $this->trimPrefix($event, $message) : $event;
 		}
 		$fromRelay = isset($event->path[0]) && $event->path[0]->type === Source::RELAY;
 		if ($fromRelay && !$this->forRelays) {
 			return $event;
 		}
-		$message = $event->getData();
-		if (!isset($message) || !is_string($message)) {
+		$message = FilteredMessage::of($event, $this->markup);
+		if (!isset($message)) {
 			return $event;
 		}
-		$hasPrefix = strncmp($message, $this->prefix, strlen($this->prefix)) === 0;
+		$hasPrefix = str_starts_with($message->text, $this->prefix);
 		if ($hasPrefix === $this->inverse) {
 			return null;
 		}
-		if (!$hasPrefix || !$this->trim) {
+		return $hasPrefix ? $this->trimPrefix($event, $message) : $event;
+	}
+
+	/** The event without the prefix; unchanged if the message would be broken without it */
+	private function trimPrefix(RoutableEvent $event, FilteredMessage $message): RoutableEvent {
+		if (!$this->trim || $this->prefix === '') {
 			return $event;
 		}
-		$modifiedEvent = clone $event;
-		$modifiedEvent->setData(ltrim(substr($message, strlen($this->prefix))));
-		return $modifiedEvent;
+		return $message->withText(ltrim(substr($message->text, strlen($this->prefix)))) ?? $event;
 	}
 }

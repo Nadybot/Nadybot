@@ -31,7 +31,7 @@ use Nadybot\Core\{
 	ModuleInstance,
 	ParamClass\PColor,
 	ParamClass\PUuid,
-	Routing\MarkupDependentModifiers,
+	Routing\BbmlFilters,
 	Routing\Source,
 	Safe,
 	SettingHandlers\ColorSettingHandler,
@@ -137,16 +137,15 @@ class MessageHubController extends ModuleInstance {
 		$this->messageHub->setRoutingLoaded(true);
 	}
 
-	/** Log a warning if the route has modifiers that depend on formatting tags */
+	/** Log a warning if the route has filters that are written for BBML */
 	public function warnAboutMarkup(MessageRoute $route): void {
-		$modifiers = MarkupDependentModifiers::filter($route->getRouteModifiers());
+		$modifiers = BbmlFilters::filter($route->getRouteModifiers());
 		if (!count($modifiers)) {
 			return;
 		}
 		$this->logger->warning(
-			'The route {source} -> {destination} uses modifiers that refer to formatting tags: {modifiers}. '.
-			'Message routing will soon work on AoXml, and filters will only see the plain text of a message. '.
-			'These modifiers will then stop working as intended.',
+			'The route {source} -> {destination} uses filters with old formatting tags: {modifiers}. '.
+			'Filters see messages as AoXml now, so these no longer work as intended.',
 			[
 				'source' => $route->getSource(),
 				'destination' => $route->getDest(),
@@ -344,8 +343,8 @@ class MessageHubController extends ModuleInstance {
 			to: $to,
 			using: count($modifiers) ? ' using ' . implode(' ', $modifiers) : null,
 		);
-		if (MarkupDependentModifiers::affects($msgRoute)) {
-			$msg = B::document($msg, B::br(), B::format('<red>Warning:</red> {warning}', warning: MarkupDependentModifiers::WARNING));
+		if (BbmlFilters::affects($msgRoute)) {
+			$msg = B::document($msg, B::br(), B::format('<red>Warning:</red> {warning}', warning: BbmlFilters::WARNING));
 		}
 		$context->reply($msg);
 	}
@@ -1056,7 +1055,7 @@ class MessageHubController extends ModuleInstance {
 	}
 
 	/**
-	 * The explanation for routes marked as depending on formatting tags
+	 * The explanation for routes marked as having filters for BBML
 	 *
 	 * @param iterable<MessageRoute> $routes
 	 *
@@ -1064,8 +1063,8 @@ class MessageHubController extends ModuleInstance {
 	 */
 	public function renderMarkupWarning(iterable $routes): ?Content {
 		foreach ($routes as $route) {
-			if (MarkupDependentModifiers::affects($route)) {
-				return B::footer(B::format(self::MARKUP_MARKER . ' {warning}', warning: MarkupDependentModifiers::WARNING));
+			if (BbmlFilters::affects($route)) {
+				return B::footer(B::format(self::MARKUP_MARKER . ' {warning}', warning: BbmlFilters::WARNING));
 			}
 		}
 		return null;
@@ -1155,7 +1154,7 @@ class MessageHubController extends ModuleInstance {
 		foreach ($route->renderModifierLinks() as $modifier) {
 			$parts []= B::text(' ', $modifier);
 		}
-		if (MarkupDependentModifiers::affects($route)) {
+		if (BbmlFilters::affects($route)) {
 			$parts []= B::format(' ' . self::MARKUP_MARKER);
 		}
 		$disabledUntil = $route->getDisabled();

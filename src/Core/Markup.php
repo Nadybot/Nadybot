@@ -16,15 +16,17 @@ use AO\Markup\Export\{
 	PlainExporter,
 };
 use AO\Markup\Import\{BbmlImporter, Fidelity};
+use AO\Markup\Metric\AoFontMetric;
 use AO\Markup\Node\{Fragment, Paragraph, Preformatted};
 use AO\Markup\Parser\AoXmlParser;
-use AO\Markup\Transform\Paginator;
+use AO\Markup\Transform\{Paginator, WidgetExpander};
 use AO\Markup\Widget\{AsWidget, Widget, WidgetRegistry};
 use DateTimeZone;
 use Nadybot\Core\{
 	Markup\AsNativeRenderer,
 	Markup\MessageStyles,
 	Markup\NativeRendererFormat,
+	Markup\ParserWarnings,
 	Markup\PlaceholderLinkResolver,
 	Markup\SettingTheme,
 	Modules\COLORS\ColorsController,
@@ -197,6 +199,29 @@ final class Markup {
 	/** Parse AoXML into a document */
 	public function parse(string $aoxml): Document {
 		return (new AoXmlParser($this->widgetRegistry, $this->logger))->parse($aoxml);
+	}
+
+	/**
+	 * Parse AoXML that may be broken, e.g. because it was changed as text
+	 *
+	 * @return ?Document The document, or null if the parser had to repair anything
+	 */
+	public function parseValid(string $aoxml): ?Document {
+		$problems = new ParserWarnings();
+		$document = (new AoXmlParser($this->widgetRegistry, $problems))->parse($aoxml);
+		return count($problems->warnings) ? null : $document;
+	}
+
+	/**
+	 * One message as the AoXML that route filters see and change
+	 *
+	 * Unlike in aoxml(), widgets are replaced by what they look like, so a filter
+	 * finds the text of a time or a duration. The styles keep their names.
+	 */
+	public function filterText(string|Content $message): string {
+		$context = $this->context();
+		$document = (new WidgetExpander(new AoFontMetric()))->transform($this->document($message), $context);
+		return trim((new AoXmlSerializer())->export($document, $context));
 	}
 
 	/**

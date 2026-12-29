@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Item links show the name the item has at the link's QL, just like the game does. A QL 150 Nano Armor Sleeves is now called "Augmented Nano Armor Sleeves" instead of "Basic Nano Armor Sleeves".
 - Every item group has a name now, calculated from the names of all its items if none is given. Some groups are named better because of this, e.g. "Low-Tech Armor Boots" instead of "Battered Low-Tech Armor Boots".
 - Read-only settings are no longer saved in profiles, because they cannot be loaded anyway
+- The route modifiers `if-matches`, `if-has-prefix`, and `change-message` see messages as AoXML instead of the old formatting tags: `<highlight>Nady<end>` is `<strong>Nady</strong>` now, `<clan>Team Rainbow<end>` is `<clan>Team Rainbow</clan>`, and `&` is `&amp;`. Existing modifiers are converted when the bot starts, and every change is logged. The ones that cannot be converted are logged as well, and marked in `!route` and `!relay`. Use the modifier `debug()` to see what a message looks like.
+- If `change-message` would leave a message with broken formatting, the message stays unchanged and there is a warning in the log. Because of this, a color in `add-prefix` has to be closed again and no longer colors the whole message.
 
 ### Coding
 

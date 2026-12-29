@@ -38,8 +38,7 @@ class RoutableMessage extends RoutableEvent {
 	/**
 	 * Get the routed message as markup, for the receivers that render it
 	 *
-	 * This is a string only if an event modifier changed the message,
-	 * because modifiers still work on BBML (see getData()).
+	 * This is a string only if an event modifier set one, which is BBML then.
 	 */
 	public function getMarkup(): string|Content {
 		$data = parent::getData();
@@ -52,7 +51,7 @@ class RoutableMessage extends RoutableEvent {
 	/**
 	 * Get the routed message as a BBML string, for code that renders strings
 	 *
-	 * Event modifiers use this, so they can match and change the text.
+	 * The route filters do not use this, they see AoXml (see FilteredMessage).
 	 * A document is exported with the bot's context, its styles kept as names to
 	 * apply the theme of the target that renders it.
 	 */

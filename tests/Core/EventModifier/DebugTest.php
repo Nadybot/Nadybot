@@ -39,6 +39,6 @@ class DebugTest extends TestCase {
 		$xml = (new AoXmlSerializer())->export($received, new RenderContext(new ArrayPlaceholderProvider([])));
 		$this->assertStringContainsString('title="Debug message"', $xml);
 		$this->assertStringContainsString("\n    \"type\": \"message\"", $xml);
-		$this->assertStringContainsString('a &lt;highlight&gt;b&lt;end&gt;', $xml);
+		$this->assertStringContainsString('a &lt;strong&gt;b&lt;/strong&gt;', $xml);
 	}
 }

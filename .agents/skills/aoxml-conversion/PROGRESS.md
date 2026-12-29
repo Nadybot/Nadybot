@@ -484,6 +484,11 @@ above; those modules are not repeated here._
 - [x] Core: the regex converters of CONSOLE and DISCORD are gone (2026-12-29), strings are
       imported by `Markup` like everywhere else; the `debug` modifier and the ALTS tiles
       send content
+- [x] Core: the route filters `if-matches`, `if-has-prefix` and `change-message` work on
+      AoXML (2026-12-29, owner decision), through `FilteredMessage`; stored ones are
+      converted by `ConvertRouteFiltersToAoXml`, `BbmlFilters` finds what is left. The
+      messages of online events (`Routing\Events\Base::$message`) are still BBML and only
+      converted for the filters.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -493,7 +498,8 @@ reply-infrastructure type hints, not conversion signals.
 _Seed entries as: module — reason — what would unblock it._
 
 - Core: routing pipeline (`MessageHub`: character link and tag colour,
-  `Channels/DiscordRouting`, `EventModifier`) — still BBML on purpose, depends on
+  `Channels/DiscordRouting`, the modifiers `remove-popups` and `if-not-command`,
+  `Events\Base::$message`) — still BBML on purpose, depends on
   decisions about the sinks not made yet — the sink phases (3–5).
 - Core: old converters (`Text`, `Blob`, `WebChatConverter`) — not converted, they go away
   with the sinks — the sink phases (3–5).

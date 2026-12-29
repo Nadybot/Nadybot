@@ -9,6 +9,8 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	Markup,
 	MessageHub,
+	Routing\Events\Base,
+	Routing\FilteredMessage,
 	Routing\RoutableEvent,
 	Types\EventModifier,
 };
@@ -43,9 +45,23 @@ class Debug implements EventModifier {
 			return $event;
 		}
 		$message = B::window('Debug message')
-			->add(B::pre(json_encode($event, \JSON_PRETTY_PRINT)))
+			->add(B::pre(json_encode($this->readable($event), \JSON_PRETTY_PRINT|\JSON_UNESCAPED_SLASHES|\JSON_UNESCAPED_UNICODE)))
 			->asDocument();
 		$receiver->receive($this->markup->routableMessage($message), $this->sendTo);
 		return $event;
+	}
+
+	/** The event with its message as the AoXml that filters like if-matches() see */
+	private function readable(RoutableEvent $event): RoutableEvent {
+		$message = FilteredMessage::of($event, $this->markup);
+		if (!isset($message)) {
+			return $event;
+		}
+		$event = clone $event;
+		if ($event->data instanceof Base) {
+			$event->data->message = $message->text;
+			return $event;
+		}
+		return $event->setData($message->text);
 	}
 }

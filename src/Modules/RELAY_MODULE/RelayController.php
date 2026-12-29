@@ -38,7 +38,7 @@ use Nadybot\Core\{
 use Nadybot\Core\Attributes\Parameter\{NonNumberStr, NonNumberWord, Regexp, Remove, Str, WordStr};
 use Nadybot\Core\DBSchema\RouteModifier;
 use Nadybot\Core\Markup\Widgets\Warning;
-use Nadybot\Core\Routing\{Character, MarkupDependentModifiers, Source};
+use Nadybot\Core\Routing\{BbmlFilters, Character, Source};
 use Nadybot\Modules\{
 	RELAY_MODULE\RelayProtocol\RelayProtocolInterface,
 	RELAY_MODULE\Transport\TransportInterface,
@@ -1537,7 +1537,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		$guest = new Source(Source::PRIV, 'example', 'Guest', 5);
 		return $section->add(
 			$fields,
-			...$this->renderMarkupDependentRoutes($relay),
+			...$this->renderBbmlFilters($relay),
 			...[
 				B::p('Colors:'),
 				B::indent(B::p(
@@ -1559,18 +1559,18 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	 *
 	 * @return list<Content> The rendered routes with a warning, or nothing
 	 */
-	private function renderMarkupDependentRoutes(RelayConfig $relay): array {
+	private function renderBbmlFilters(RelayConfig $relay): array {
 		$relayName = Source::RELAY . "({$relay->name})";
 		$lines = [];
 		foreach ($this->messageHub->getRoutes() as $route) {
 			$touchesRelay = fnmatch($route->getSource(), $relayName, \FNM_CASEFOLD)
 				|| strcasecmp($route->getDest(), $relayName) === 0;
-			if (!$touchesRelay || !MarkupDependentModifiers::affects($route)) {
+			if (!$touchesRelay || !BbmlFilters::affects($route)) {
 				continue;
 			}
 			$modifiers = array_map(
 				static fn (RouteModifier $modifier): string => $modifier->toString(),
-				MarkupDependentModifiers::filter($route->getRouteModifiers())
+				BbmlFilters::filter($route->getRouteModifiers())
 			);
 			$lines []= B::text(
 				B::strong($route->getSource()),
@@ -1584,7 +1584,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			return [];
 		}
 		return [
-			B::p(Warning::of(MarkupDependentModifiers::WARNING)),
+			B::p(Warning::of(BbmlFilters::WARNING)),
 			B::indent(B::p(B::join($lines, B::br()))),
 		];
 	}

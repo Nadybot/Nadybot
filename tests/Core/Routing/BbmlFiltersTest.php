@@ -3,20 +3,21 @@
 namespace Nadybot\Tests\Core\Routing;
 
 use Nadybot\Core\DBSchema\{RouteModifier, RouteModifierArgument};
-use Nadybot\Core\Routing\MarkupDependentModifiers;
+use Nadybot\Core\Routing\BbmlFilters;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid;
 
-#[CoversClass(MarkupDependentModifiers::class)]
-class MarkupDependentModifiersTest extends TestCase {
+#[CoversClass(BbmlFilters::class)]
+class BbmlFiltersTest extends TestCase {
 	/** @return array<string,array{string,array<string,string>}> */
-	public static function markupDependentModifiers(): array {
+	public static function bbmlFilters(): array {
 		return [
 			'tag in if-matches' => ['if-matches', ['text' => '<highlight>Alice<end>']],
 			'closing tag' => ['if-matches', ['text' => 'foo</font>']],
 			'escaped tag in regexp' => ['if-matches', ['text' => '\\<highlight\\>.+', 'regexp' => 'true']],
-			'entity in if-matches' => ['if-matches', ['text' => '&lt;none&gt;']],
+			'unclosed tag in add-prefix' => ['change-message', ['add-prefix' => '<red>[x] ']],
+			'placeholder' => ['if-matches', ['text' => '<myname>']],
 			'numeric entity' => ['if-matches', ['text' => '&#39;']],
 			'tag in search' => ['change-message', ['search' => '<end>', 'replace' => '']],
 			'tag in replace' => ['change-message', ['search' => 'Alice', 'replace' => '<red>Alice<end>']],
@@ -27,8 +28,11 @@ class MarkupDependentModifiersTest extends TestCase {
 	}
 
 	/** @return array<string,array{string,array<string,string>}> */
-	public static function plainTextModifiers(): array {
+	public static function otherModifiers(): array {
 		return [
+			'AoXml in if-matches' => ['if-matches', ['text' => '<clan>Alice</clan> &lt;none&gt;']],
+			'AoXml in add-prefix' => ['change-message', ['add-prefix' => '<red>[x]<br/><myname/></red> ']],
+			'opening tag only' => ['if-matches', ['text' => '<strong>Alice']],
 			'plain text' => ['if-matches', ['text' => 'Alice']],
 			'comparison in regexp' => ['if-matches', ['text' => 'a < b', 'regexp' => 'true']],
 			'unknown tag' => ['if-matches', ['text' => '<foo>']],
@@ -42,20 +46,20 @@ class MarkupDependentModifiersTest extends TestCase {
 
 	/** @param array<string,string> $arguments */
 	#[Test]
-	#[DataProvider('markupDependentModifiers')]
-	public function itFindsModifiersThatDependOnMarkup(string $name, array $arguments): void {
+	#[DataProvider('bbmlFilters')]
+	public function itFindsFiltersForBbml(string $name, array $arguments): void {
 		$modifier = $this->createModifier($name, $arguments);
-		$this->assertNotEmpty(MarkupDependentModifiers::argumentsOf($modifier));
-		$this->assertSame([$modifier], MarkupDependentModifiers::filter([$modifier]));
+		$this->assertNotEmpty(BbmlFilters::argumentsOf($modifier));
+		$this->assertSame([$modifier], BbmlFilters::filter([$modifier]));
 	}
 
 	/** @param array<string,string> $arguments */
 	#[Test]
-	#[DataProvider('plainTextModifiers')]
-	public function itIgnoresPlainTextModifiers(string $name, array $arguments): void {
+	#[DataProvider('otherModifiers')]
+	public function itIgnoresTheOthers(string $name, array $arguments): void {
 		$modifier = $this->createModifier($name, $arguments);
-		$this->assertSame([], MarkupDependentModifiers::argumentsOf($modifier));
-		$this->assertSame([], MarkupDependentModifiers::filter([$modifier]));
+		$this->assertSame([], BbmlFilters::argumentsOf($modifier));
+		$this->assertSame([], BbmlFilters::filter([$modifier]));
 	}
 
 	#[Test]
@@ -64,7 +68,7 @@ class MarkupDependentModifiersTest extends TestCase {
 			'search' => 'Alice',
 			'replace' => '<red>Alice<end>',
 		]);
-		$arguments = MarkupDependentModifiers::argumentsOf($modifier);
+		$arguments = BbmlFilters::argumentsOf($modifier);
 		$this->assertCount(1, $arguments);
 		$this->assertSame('replace', $arguments[0]->name);
 	}
