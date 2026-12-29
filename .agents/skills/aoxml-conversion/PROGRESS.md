@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-29 (DISCORD_GATEWAY_MODULE, HIGHNET_MODULE, TRACKER_MODULE, NANO_MODULE, ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
+_Last updated: 2026-12-29 (RELAY_MODULE, DISCORD_GATEWAY_MODULE, HIGHNET_MODULE, TRACKER_MODULE, NANO_MODULE, ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
 finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
@@ -9,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 49 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 50 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -444,6 +444,15 @@ three are true.
       server choice linked to `discord invite`, which does not exist. Most commands are
       `Untestable` without a Discord connection.
 
+- [x] RELAY_MODULE — only what the bot shows itself: the commands and windows of `relay` and
+      `quickrelay`, with the components and the event configuration in the static
+      `RelayRenderer`. The relay protocols exchange strings with other bots and stay as they
+      are, a matter of the sink phases (3–5). Errors of the layers are `UserException`s with
+      markup, their `getMessage()` is plain text for the logs and the API. The color examples
+      of the relay list import the path and color of the `MessageHub` with `inlineBbml()`.
+      Fixed on the way: `relay add` never showed how to hide the online messages of relays
+      that share online lists. Tests `format: aoxml`, unit tests for windows and errors.
+
 ## Not started
 
 _Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
@@ -452,7 +461,7 @@ BBML (`makeBlob`, `makeChatcmd`, `<highlight>`, `<end>`, `<header2>`, `<tab>`,
 tile `example:` texts and the migrations are not conversion signals. The counts include them only where a module is named done
 above; those modules are not repeated here._
 
-- [ ] RELAY_MODULE (85, 5 files), DEV_MODULE (49, 8 files)
+- [ ] DEV_MODULE (49, 8 files)
       — fresh scan 2026-12-23 (counts re-measured 2026-12-28),
       IMPLANT_MODULE
       (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
@@ -462,7 +471,8 @@ above; those modules are not repeated here._
       NANO_MODULE (53) 2026-12-29,
       TRACKER_MODULE (57) 2026-12-29,
       HIGHNET_MODULE (38) 2026-12-29,
-      DISCORD_GATEWAY_MODULE (59) 2026-12-29.
+      DISCORD_GATEWAY_MODULE (59) 2026-12-29,
+      RELAY_MODULE (85) 2026-12-29.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)

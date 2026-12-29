@@ -31,7 +31,7 @@ class RelayLayerArgument extends DBTable {
 
 	public function toString(bool $hideValue): string {
 		if ($hideValue) {
-			return "{$this->name}=&lt;hidden&gt;";
+			return "{$this->name}=<hidden>";
 		}
 		if (Safe::pregMatches("/^(true|false|\d+)$/", $this->value)) {
 			return "{$this->name}={$this->value}";

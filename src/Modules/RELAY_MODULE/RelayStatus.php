@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\RELAY_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
+
 /** The status of a relay = error, warning, or ready */
 class RelayStatus {
 	public function __construct(
@@ -10,8 +12,8 @@ class RelayStatus {
 	) {
 	}
 
-	public function toString(): string {
-		$color = $this->type->getColor();
-		return "<{$color}>{$this->text}<end>";
+	/** The text in the color of its type */
+	public function styled(): InlineContent {
+		return B::style($this->type->getColor(), $this->text);
 	}
 }

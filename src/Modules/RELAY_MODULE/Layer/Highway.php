@@ -3,9 +3,10 @@
 namespace Nadybot\Modules\RELAY_MODULE\Layer;
 
 use function Safe\json_encode;
+use AO\Markup\Build as B;
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
-use Exception;
 use Nadybot\Core\{Attributes as NCA, Hydrator, Safe};
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Highway\{In, Out, Parser, ParserHighwayException, ParserJsonException};
 use Nadybot\Core\Types\ParamType;
 use Nadybot\Modules\RELAY_MODULE\{
@@ -62,7 +63,7 @@ class Highway implements RelayLayerInterface, StatusProvider {
 	) {
 		foreach ($rooms as $room) {
 			if (strlen($room) < 32) {
-				throw new Exception('<highlight>room<end> must be at least 32 characters long.');
+				throw new UserException(B::format('<strong>room</strong> must be at least 32 characters long.'));
 			}
 		}
 		$this->rooms = $rooms;

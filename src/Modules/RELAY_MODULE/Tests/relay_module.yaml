@@ -1,5 +1,6 @@
 ---
 name: Relay Module
+format: aoxml
 groups:
 
   - name: Quickrelay command
@@ -14,27 +15,27 @@ groups:
       - command: quickrelay nady
         name: Get instructions how to quickly create a nadynative relay
         expect:
-          - relay add nady websocket\(server=&quot;wss://ws.nadybot.org&quot;\) highway\(room=&quot;[a-f0-9-]+&quot;\) aes-gcm-encryption\(password=&quot;.+?&quot;\) nadynative\(\)
+          - relay add nady websocket\(server="wss://ws.nadybot.org"\) highway\(room="[a-f0-9-]+"\) aes-gcm-encryption\(password=".+?"\) nadynative\(\)
           - route add relay\(nady\) &lt;-&gt; aopriv
-          - route add relay\(nady\) &lt;-&gt; aopriv if-has-prefix\(prefix=&quot;-&quot;\)
+          - route add relay\(nady\) &lt;-&gt; aopriv if-has-prefix\(prefix="-"\)
       - command: quickrelay tyr
         name: Get instructions how to quickly create a Tyrbot relay
         expect:
-          - relay add tyr websocket\(server=&quot;ws://127.0.0.1:8000/subscribe/relay&quot;\) tyr-relay\(\) tyr-encryption\(password=&quot;.+?&quot;\) tyrbot\(\)
+          - relay add tyr websocket\(server="ws://127.0.0.1:8000/subscribe/relay"\) tyr-relay\(\) tyr-encryption\(password=".+?"\) tyrbot\(\)
           - route add relay\(tyr\) &lt;-&gt; aopriv
-          - route add relay\(tyr\) &lt;-&gt; aopriv if-has-prefix\(prefix=&quot;-&quot;\)
+          - route add relay\(tyr\) &lt;-&gt; aopriv if-has-prefix\(prefix="-"\)
       - command: quickrelay old
         name: Get instructions how to quickly create a Budabot relay
         expect:
-          - relay add compat private-channel\(channel=&quot;Privchannel&quot;\) grcv2\(\)
+          - relay add compat private-channel\(channel="Privchannel"\) grcv2\(\)
           - route add relay\(compat\) &lt;-&gt; aopriv
-          - route add relay\(compat\) &lt;-&gt; aopriv if-has-prefix\(prefix=&quot;-&quot;\)
+          - route add relay\(compat\) &lt;-&gt; aopriv if-has-prefix\(prefix="-"\)
       - command: quickrelay alliance
         name: Get instructions how to quickly create a relay for Alliance
         expect:
-          - relay add alliance private-channel\(channel=&quot;Privchannel&quot;\) agcr\(\)
+          - relay add alliance private-channel\(channel="Privchannel"\) agcr\(\)
           - route add relay\(alliance\) &lt;-&gt; aopriv
-          - route add relay\(alliance\) &lt;-&gt; aopriv if-has-prefix\(prefix=&quot;-&quot;\)
+          - route add relay\(alliance\) &lt;-&gt; aopriv if-has-prefix\(prefix="-"\)
 
   - name: Relay command
     tests:
@@ -84,9 +85,12 @@ groups:
         name: Get details about a non-exsting layer
         expect: No relay layer.*found
 
+      - command: relay add test websocket(server="wss://ws.nadybot.org") highway(room="short") nadynative()
+        name: The error of a layer is shown with its markup
+        expect: 'There was an error setting up the highway layer: <strong>room</strong> must be at least 32 characters long'
       - command: relay add test websocket(server="wss://ws.nadybot.org") highway(room="deadbeed-dead-beef-dead-beefdeadbeef") aes-gcm-encryption(password="deadBeefd34db33f") nadynative()
         name: Create a new dummy relay
-        expect: Relay.*test.*added. Make sure to.*setup your routing.*route add relay\(test\) &lt;-&gt; aopriv
+        expect: Relay.*test.*added. Make sure to.*setup your routing.*route add relay\(test\) &lt;-&gt; aopriv.*remove-online-messages\(\)
       - command: relay describe test
         name: Get the definition of the relay as a command
         expect: relay add test websocket\(server="wss://ws.nadybot.org"\) highway\(room="deadbeed-dead-beef-dead-beefdeadbeef"\) aes-gcm-encryption\(password="deadBeefd34db33f"\) nadynative\(\)
@@ -118,6 +122,7 @@ groups:
         name: Look at our list of relays
         expect:
           - test
+          - <cmd label="aes-gcm-encryption">relay list layer aes-gcm-encryption</cmd>\(password=&lt;hidden&gt;\)
           - relay guestmode (?<relay_id>[0-9a-f-]{36}) on
       - command: relay guestmode {relay_id} on
         name: Turn on the relay's guest mode, giving everyone in the alliance guest access

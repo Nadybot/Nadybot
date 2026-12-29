@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\RELAY_MODULE;
 
+use AO\Markup\Build as B;
 use Exception;
 use Nadybot\Core\Safe;
 use Nadylib\Type;
@@ -54,7 +55,7 @@ class RelayLayerExpressionParser {
 
 			/** @var string[] */
 			$errorMessages = $parser->generalizeErrors($error['expected']);
-			$expected = implode('<end> or <highlight>', $errorMessages);
+			$expected = B::join(array_map(B::strong(...), array_values($errorMessages)), ' or ');
 			$foundLength = 20;
 			$found = substr($input, $error['index']);
 			if (strlen($found) > $foundLength) {
@@ -62,15 +63,16 @@ class RelayLayerExpressionParser {
 			}
 
 			$char = substr($input, $posData['char']-1, 1);
-			if ($found !== '') {
-				$found = ", found: <highlight>\"{$found}\"<end>";
-			}
-			throw new LayerParserException(
-				substr($input, 0, $posData['char']-1).
-				'<red>' . (strlen($char) ? $char : '_') . '<end>'.
-				substr($input, $posData['char']) . "\n".
-				"expected: <highlight>{$expected}<end>{$found}."
-			);
+			throw new LayerParserException(B::text(
+				substr($input, 0, $posData['char']-1),
+				B::red(strlen($char) ? $char : '_'),
+				substr($input, $posData['char']),
+				B::br(),
+				'expected: ',
+				$expected,
+				($found !== '') ? B::text(', found: ', B::strong("\"{$found}\"")) : null,
+				'.',
+			));
 		}
 		$layers = $expr->findAll('layer');
 		$result = [];
