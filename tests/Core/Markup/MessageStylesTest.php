@@ -3,8 +3,9 @@
 namespace Nadybot\Tests\Core\Markup;
 
 use AO\Markup\Build as B;
-use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
+use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext, Theme};
 use AO\Markup\Export\{AomlExporter, DiscordExporter};
+use AO\Markup\Node\StyleName;
 use Nadybot\Core\Markup\MessageStyles;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
@@ -85,6 +86,37 @@ class MessageStylesTest extends TestCase {
 		$this->assertSame(
 			"<font color=#123456>✗ Unknown command '<font color=#899AAB>test</font>'</font>",
 			(new AomlExporter())->export($document, $this->context())
+		);
+	}
+
+	/** A theme without a colour for header3 shows it in the Strong colour, so that is what gets tinted */
+	#[Test]
+	public function kbdInAHeader3IsTintedLikeInStrong(): void {
+		$theme = new class implements Theme {
+			public function colorOf(StyleName $style): ?string {
+				return $style === StyleName::Strong ? '#123456' : null;
+			}
+
+			public function windowColor(): string {
+				return '#FFFFFF';
+			}
+
+			public function linkColor(): string {
+				return '#FFFFFF';
+			}
+
+			public function quoteColor(): string {
+				return '#FFFFFF';
+			}
+		};
+		$context = new RenderContext(new ArrayPlaceholderProvider([]), theme: $theme);
+		$document = (new MessageStyles('{message}', '{message}'))->transform(
+			B::document(B::red(B::header3('Use ', B::kbd('test')))),
+			$context,
+		);
+		$this->assertStringContainsString(
+			'<font color=#899AAB>test</font>',
+			(new AomlExporter())->export($document, $context)
 		);
 	}
 

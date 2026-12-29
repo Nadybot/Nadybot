@@ -64,7 +64,7 @@ final class MessageStyles implements Transformer {
 	 * @param list<Node> $ancestors
 	 */
 	private static function tint(Node $node, array $ancestors, Theme $theme): Node {
-		if (!$node instanceof Style || isset($node->color) || !in_array($node->style, self::TINTED_STYLES, true)) {
+		if (!$node instanceof Style || $node->color() !== null || !in_array($node->style, self::TINTED_STYLES, true)) {
 			return $node;
 		}
 		$enclosing = self::enclosingColor($ancestors, $theme);
@@ -87,7 +87,7 @@ final class MessageStyles implements Transformer {
 				return $node->hex;
 			}
 			if ($node instanceof Style) {
-				$color = $node->color ?? $theme->colorOf($node->style);
+				$color = $node->color() ?? $node->style->colorOf($theme);
 				if ($color !== null) {
 					return $color;
 				}
