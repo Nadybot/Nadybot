@@ -88,6 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Text::getColors()` is gone, the colors are applied when `Markup` exports a message
 - The class `Blob` is gone. Use `Markup::aoml()` for the pages of a message for the game, and the new `Markup::bbmlPages()` for pages in BBML
 - Long popups sent to other bots via the AGCR, GCR, GRC, and Tyrbot relay protocols are split into pages of `max_blob_size` again
+- Long popups received from other Nadybots are split into pages of the bot's own `max_blob_size` again
 
 ### Fixed
 

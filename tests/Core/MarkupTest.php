@@ -284,6 +284,24 @@ class MarkupTest extends TestCase {
 	}
 
 	#[Test]
+	public function longPopupsOfOtherNadybotsAreSplitToOurPageSize(): void {
+		$list = B::ul();
+		for ($i = 1; $i <= 100; $i++) {
+			$list->addItem(B::strong("Row {$i}."));
+		}
+		$message = B::text('Hi ', B::window('Long')->add($list)->link('open'));
+		$sent = $this->createMarkup(['max_blob_size' => 16_000])->bbml($message)[0];
+		$receiver = $this->createMarkup(['max_blob_size' => 800]);
+		$received = $receiver->importRelayed($sent);
+		$this->assertFalse($received->getWindow('window1')?->literal);
+		$this->assertSame('Long', $received->getWindow('window1')?->title);
+		$this->assertSame($receiver->aoml($message), $receiver->aoml($received), 'It looks like a message of our own');
+		foreach ($receiver->aoml($received) as $page) {
+			$this->assertLessThanOrEqual(800, strlen($page));
+		}
+	}
+
+	#[Test]
 	public function bbmlPagesSplitsLongWindowsAndKeepsTheTheme(): void {
 		$list = B::ul();
 		for ($i = 1; $i <= 20; $i++) {

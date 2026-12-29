@@ -141,10 +141,11 @@ final class Markup {
 	 *
 	 * Other Nadybots usually send BBML, but they also relay what they got
 	 * from others. Popups that are already rendered start with their colour
-	 * and are imported as external messages.
+	 * and are imported as external messages. A <header> after the colour means
+	 * BBML: the popup is imported as our own, so it is split to our page size.
 	 */
 	public function importRelayed(string $bbml): Document {
-		if (Safe::pregMatches("/<a href=[\"']text:\/\/<font color=/s", $bbml)) {
+		if (Safe::pregMatches("/<a href=[\"']text:\/\/<font color=[^>]*>(?!<header>)/s", $bbml)) {
 			return $this->importExternal($bbml);
 		}
 		return $this->importBbml($bbml);
