@@ -19,6 +19,28 @@ groups:
       - command: alts
         name: List my alts again, new alt should require confirmation
         expect: Nukeat5.*not validated
+      - command: settings change alts_profession_display
+        name: The options are named after what they show
+        expect:
+          - 'icon\+short[^\n]*alts_profession_display 3'
+          - '[^+]full[^\n]*alts_profession_display 4'
+      - command: settings save alts_profession_display 3
+        name: Show the icon and the short name of the profession
+        expect: saved with new value.*icon\+short
+      - command: alts
+        name: There is an icon, but no full name
+        expect: GFX_GUI_ICON_PROFESSION
+        unexpected: ' - (Adventurer|Agent|Bureaucrat|Doctor|Enforcer|Engineer|Fixer|Keeper|Martial Artist|Meta-Physicist|Nano-Technician|Shade|Soldier|Trader)'
+      - command: settings save alts_profession_display 4
+        name: Show only the full name of the profession
+        expect: saved with new value.*full
+      - command: alts
+        name: There is the full name, but no icon
+        expect: ' - (Adventurer|Agent|Bureaucrat|Doctor|Enforcer|Engineer|Fixer|Keeper|Martial Artist|Meta-Physicist|Nano-Technician|Shade|Soldier|Trader)'
+        unexpected: GFX_GUI_ICON_PROFESSION
+      - command: settings save alts_profession_display 1
+        name: Show only the icon again
+        expect: saved with new value
       - command: alts Nukeat5
         name: List alts of the added alt
         expect: Nukeat5.*not validated

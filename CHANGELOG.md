@@ -104,6 +104,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Greetings with a condition like `prof=doc` are only used for matching characters when org members log on, too
 - The link to the alts in `!whois` is on the same line as the rest again
 - Typing `<link>` in the setting `welcome_msg_string` works without `!htmldecode`
+- The options `full` and `icon+short` of the setting `alts_profession_display` do what they say. They were mixed up
 
 ## [6.2.8] - 2024-02-21
 

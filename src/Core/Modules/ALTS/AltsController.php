@@ -77,13 +77,14 @@ class AltsController extends ModuleInstance {
 	#[NCA\Setting\Boolean]
 	public bool $altsShowOrg = true;
 
+	// The values are bits: 1 is the icon, 2 the short name, and 4 the full name
 	/** How to show profession in alts list */
 	#[NCA\Setting\Options(options: [
 		'off' => 0,
 		'icon' => 1,
 		'short' => 2,
-		'full' => 3,
-		'icon+short' => 4,
+		'icon+short' => 3,
+		'full' => 4,
 		'icon+full' => 5,
 	])]
 	public int $altsProfessionDisplay = 1;
