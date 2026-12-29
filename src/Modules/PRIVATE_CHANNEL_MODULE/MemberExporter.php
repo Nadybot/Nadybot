@@ -17,6 +17,7 @@ use Nadybot\Core\{
 	Types\ExporterInterface,
 	Types\ImporterInterface
 };
+use Nadybot\Core\Attributes\Hydrator\ParseBool;
 use Nadybot\Core\DBSchema\{Admin, Member};
 use Nadybot\Core\Modules\PREFERENCES\Preferences;
 use Nadybot\Modules\GUILD_MODULE\OrgMember;
@@ -134,10 +135,10 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 				$datum->logoffMessage ??= $logoffMessage;
 			}
 			if (isset($massMessages) && strlen($massMessages)) {
-				$datum->receiveMassMessages ??= $massMessages === 'on';
+				$datum->receiveMassMessages ??= ParseBool::parse($massMessages);
 			}
 			if (isset($massInvites) && strlen($massInvites)) {
-				$datum->receiveMassInvites ??= $massInvites === 'on';
+				$datum->receiveMassInvites ??= ParseBool::parse($massInvites);
 			}
 		}
 		return $result;
@@ -204,10 +205,10 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 					$this->preferences->save($name, 'logoff-msg', $member->logoffMessage);
 				}
 				if (isset($member->receiveMassInvites)) {
-					$this->preferences->save($name, MassMsgController::PREF_INVITES, $member->receiveMassInvites ? 'on' : 'off');
+					$this->preferences->save($name, MassMsgController::PREF_INVITES, $member->receiveMassInvites ? 'yes' : 'no');
 				}
 				if (isset($member->receiveMassMessages)) {
-					$this->preferences->save($name, MassMsgController::PREF_MSGS, $member->receiveMassMessages ? 'on' : 'off');
+					$this->preferences->save($name, MassMsgController::PREF_MSGS, $member->receiveMassMessages ? 'yes' : 'no');
 				}
 			}
 			$this->raidRankController->uploadRaidRanks();
