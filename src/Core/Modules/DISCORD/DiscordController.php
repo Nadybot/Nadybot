@@ -8,11 +8,7 @@ use AO\Markup\Content;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Channels\DiscordRouting,
-	Config\BotConfig,
 	ModuleInstance,
-	Safe,
-	SettingManager,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Types\TemplateFormat;
@@ -92,12 +88,6 @@ class DiscordController extends ModuleInstance {
 	public string $itemWebsite = 'https://auno.org/ao/db.php?id={id}{?ql:&ql={ql}}';
 
 	#[NCA\Inject]
-	private SettingManager $settingManager;
-
-	#[NCA\Inject]
-	private BotConfig $config;
-
-	#[NCA\Inject]
 	private DiscordAPIClient $discordAPIClient;
 
 	#[NCA\Inject]
@@ -105,117 +95,6 @@ class DiscordController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DiscordRouting $discordRouting;
-
-	/**
-	 * Reformat a Nadybot message for sending to Discord
-	 *
-	 * @deprecated Nadybot renders messages for Discord with DiscordRouting::render()
-	 */
-	public function formatMessage(string $text, ?Guild $guild=null): DiscordMessageOut {
-		$text = $this->aoIconsToEmojis($guild, $text);
-		$text = $this->factionColorsToEmojis($guild, $text);
-		$text = Safe::pregReplace('/([~`_*])/s', '\\\$1', $text);
-		$text = Safe::pregReplace('/((?:\d{4}-\d{2}-\d{2} )?\d+(?::\d+)+)/s', '`$1`', $text);
-		$text = Safe::pregReplace('/(\d{4}-\d{2}-\d{2})(\s*(?:\||<highlight>\|<end>))/s', '`$1`$2', $text);
-		$text = Safe::pregReplace('/((?:\||<highlight>\|<end>)\s*)(<black>0+<end>)?(\d+)(\s*(?:\||<highlight>\|<end>))/s', '$1$2`$3`$4', $text);
-		$text = Safe::pregReplace('/QL(\s*)(<black>0+<end>)?(\d+)/s', 'QL$1$2`$3`', $text);
-		$text = Safe::pregReplace('/(\s*)(<black>0+<end>)?(\d+)(\s*(?:\||<highlight>\|<end>))/s', '$1$2`$3`$4', $text);
-		$text = Safe::pregReplace('/(\d+\.\d+)(°|mm|%|\s*\|)/s', '`$1`$2', $text);
-		$text = Safe::pregReplace('/<(highlight|black|white|yellow|blue|green|red|on|off|orange|grey|cyan|violet|neutral|omni|clan|unknown|font [^>]*)><end>/s', '', $text);
-		$text = Safe::pregReplace('/<highlight>(.*?)<end>/s', '**$1**', $text);
-		$text = Safe::pregReplace('/(\s|\*)-(>|&gt;)(\s|\*)/s', '$1↦$3', $text);
-		$text = str_replace('<myname>', $this->config->main->character, $text);
-		$text = str_replace('<myguild>', $this->config->general->orgName, $text);
-		$text = str_replace('<symbol>', $this->settingManager->getString('symbol')??'!', $text);
-		$text = str_replace('<br>', "\n", $text);
-		$text = str_replace('<tab>', '_ _  ', $text);
-		$text = Safe::pregReplace('/^    /m', '_ _  ', $text);
-		$text = Safe::pregReplace("/\n<img src=['\"]?rdb:\/\/[^>]+?['\"]?>\n/s", "\n", $text);
-		$text = Safe::pregReplaceCallback(
-			"/(?:<font[^>]*#000000[^>]*>|<black>)(.+?)(?:<end>|<\/font>)/s",
-			/** @param string[] $matches */
-			static function (array $matches): string {
-				if (Safe::pregMatches('/^0+$/', $matches[1])) {
-					return '_ _' . str_repeat(' ', strlen($matches[1]));
-				}
-				return '_ _' . str_repeat(' ', strlen(str_replace('\\', '', $matches[1])));
-			},
-			$text
-		);
-		$text = Safe::pregReplace('/(<end>|<\/font>)<(white|yellow|blue|green|red|orange|grey|cyan|violet|neutral|omni|clan|unknown|font [^>]+)>/s', '', $text);
-		$text = Safe::pregReplace('/<(white|yellow|blue|green|red|orange|grey|cyan|violet|neutral|omni|clan|unknown)>(.*?)<end>/s', '*$2*', $text);
-		$text = Safe::pregReplaceCallback(
-			'/\*?(-{5,}+)\*?/s',
-			static function (array $match): string {
-				return str_repeat(' ', strlen($match[1]));
-			},
-			$text
-		);
-		$text = Safe::pregReplace("|<a [^>]*?href='user://(.+?)'>(.+?)</a>|s", '$1', $text);
-		$text = Safe::pregReplace("|<a [^>]*?href='chatcmd:///start (.+?)'>(.+?)</a>|s", '[$2]($1)', $text);
-		$text = Safe::pregReplace("|<a [^>]*?href='chatcmd://(.+?)'>(.+?)</a>|s", '$2', $text);
-		$linksReplaced = 0;
-		$text = Safe::pregReplaceCallback(
-			"|<a [^>]*?href=['\"]?itemref://(\d+)/(\d+)/(\d+)['\"]?>(.+?)</a>|s",
-			function (array $match): string {
-				$tokens = [
-					'id' => $match[1],
-					'ql' => $match[3],
-				];
-				$url = Text::renderPlaceholders($this->itemWebsite, $tokens);
-				return "[{$match[4]}]({$url})";
-			},
-			$text,
-			-1,
-			$linksReplaced
-		);
-
-		/** @var int $linksReplaced */
-		$linksReplaced2 = 0;
-		$text = Safe::pregReplaceCallback(
-			"|<a [^>]*?href=['\"]itemid://53019/(\d+)['\"]>(.+?)</a>|s",
-			function (array $match): string {
-				$tokens = [
-					'id' => $match[1],
-				];
-				$url = Text::renderPlaceholders($this->itemWebsite, $tokens);
-				return "[{$match[2]}]({$url})";
-			},
-			$text,
-			-1,
-			$linksReplaced2
-		);
-
-		/** @var int $linksReplaced2 */
-		$linksReplaced = $linksReplaced + $linksReplaced2;
-
-		$embeds = [];
-		$text = Safe::pregReplaceCallback(
-			'|<a href="text://(.+?)">(.+?)</a>|s',
-			function (array $matches) use (&$embeds, $text): string {
-				$embeds []= $this->parsePopupToEmbed($matches);
-				return ($text === $matches[0]) ? '' : '__**' . $matches[2] . '**__';
-			},
-			$text
-		);
-
-		$text = strip_tags($text);
-		$text = str_replace(['&lt;', '&gt;'], ['<', '>'], $text);
-		if (!count($embeds) && $linksReplaced !== 0) {
-			$embed = new DiscordEmbed();
-			$embed->description = $text;
-			$text = '';
-			$embeds []= $embed;
-		}
-		if (str_ends_with($text, '     ')) {
-			$text .= "\n_ _";
-		}
-		$msg = new DiscordMessageOut($text);
-		if (count($embeds)) {
-			$msg->embeds = $embeds;
-		}
-		return $msg;
-	}
 
 	/**
 	 * Send a message to the configured Discord notification channel, if there is one
@@ -281,79 +160,6 @@ class DiscordController extends ModuleInstance {
 			return null;
 		}
 		return $this->customEmoji($guild, $emoji[0]) ?? $emoji[1];
-	}
-
-	protected function aoIconsToEmojis(?Guild $guild, string $text): string {
-		$text = Safe::pregReplaceCallback(
-			"/<img src=['\"]?tdb:\/\/id:([A-Z0-9_]+)['\"]?>/",
-			function (array $matches) use ($guild): string {
-				return self::escapeEmoji($this->iconEmoji($guild, $matches[1]) ?? $matches[1]) . ' ';
-			},
-			$text
-		);
-		return $text;
-	}
-
-	protected function factionColorsToEmojis(?Guild $guild, string $text): string {
-		$text = Safe::pregReplaceCallback(
-			'/<(neutral|clan|omni|on|off)>(.+?)<end>/s',
-			function (array $matches) use ($guild): string {
-				return self::escapeEmoji($this->styleEmoji($guild, $matches[1]) ?? '') . $matches[2];
-			},
-			$text
-		);
-		return $text;
-	}
-
-	/** @param array<array-key,string> $matches */
-	protected function parsePopupToEmbed(array $matches): DiscordEmbed {
-		$fix = static function (string $s): string {
-			return htmlspecialchars_decode(strip_tags($s), \ENT_QUOTES|\ENT_HTML401);
-		};
-		$embed = new DiscordEmbed();
-		$embed->title = $matches[2];
-		if (count($headerMatch = Safe::pregMatch("/^<font.*?><header>(.+?)<end>\n/s", $matches[1]))) {
-			$embed->title = $fix($headerMatch[1]);
-			$matches[1] = Safe::pregReplace("/^(<font.*?>)<header>(.+?)<end>\n/s", '$1', $matches[1]);
-		}
-		$matches[1] = Safe::pregReplace('/<font+?>(.*?)<\/font>/s', '*$1*', $matches[1]);
-		$fields = Safe::pregSplit("/\n(<font color=#FCA712>.+?\n|<header2>[^>]+?<end>|<header2>.+?\n)/", $matches[1], -1, true);
-		for ($i = 1; $i < count($fields); $i+=2) {
-			$embed->fields ??= [];
-			$field = new DiscordEmbedField(
-				name: $fix($fields[$i]),
-				value: $fix($fields[$i+1]),
-			);
-
-			$field->name = Safe::pregReplace("/\[(.+?)\]\(.*?\)/", '$1', $field->name);
-			if (strlen($field->value) > 1_024) {
-				$parts = Safe::pregSplit("/(.{1,1024})\n/s", $field->value, -1, true);
-				$field->value = $parts[1];
-				$embed->fields []= $field;
-				$field = clone $field;
-				$field->name .= ' (continued)';
-				for ($j = 3; $j < count($parts); $j += 2) {
-					$field = clone $field;
-					$field->value = $parts[$j];
-					$embed->fields []= $field;
-				}
-			} else {
-				if ($field->value === '') {
-					$field->value = '_ _';
-				}
-				$embed->fields []= $field;
-			}
-		}
-		$embed->description = $fix($fields[0]);
-		if (strlen($embed->description) > 4_096) {
-			$embed->description = substr($embed->description, 0, 4_095) . '…';
-		}
-		return $embed;
-	}
-
-	/** Escape an emoji for BBML, which stays HTML-escaped until the end */
-	private static function escapeEmoji(string $emoji): string {
-		return str_replace(['<', '>'], ['&lt;', '&gt;'], $emoji);
 	}
 
 	/** The guild's own emoji called $name, or `null` if it has none */

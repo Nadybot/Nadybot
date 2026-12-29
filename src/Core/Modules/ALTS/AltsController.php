@@ -4,7 +4,7 @@ namespace Nadybot\Core\Modules\ALTS;
 
 use function Amp\async;
 
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	AccessManager,
@@ -22,7 +22,6 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Events\LogonEvent,
 	Exceptions\SQLException,
-	Markup,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
@@ -113,9 +112,6 @@ class AltsController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
-
-	#[NCA\Inject]
-	private Markup $markup;
 
 	/**
 	 * A cached list of all characters and their main in the format
@@ -643,7 +639,7 @@ class AltsController extends ModuleInstance {
 				'</section>'
 		)
 	]
-	public function altsTile(string $sender): string {
+	public function altsTile(string $sender): Content {
 		$altInfo = $this->getAltInfo($sender, true);
 		$altsCmdText = 'no alts';
 		if (count($altInfo->getAllAlts()) === 2) {
@@ -668,12 +664,11 @@ class AltsController extends ModuleInstance {
 		if (count($altInfo->getAllAlts()) > 1) {
 			$altsCommand = B::cmd('alts', $altsCmdText);
 		}
-		$tile = B::section('Account')->add(B::format(
+		return B::section('Account')->add(B::format(
 			'Your main is <strong>{main}</strong><br/>You have {alts}.',
 			main: $altInfo->main,
 			alts: $altsCommand,
 		));
-		return $this->markup->bbml($tile)[0];
 	}
 
 	#[
@@ -689,7 +684,7 @@ class AltsController extends ModuleInstance {
 				'</section>'
 		)
 	]
-	public function unvalidatedAltsTile(string $sender): ?string {
+	public function unvalidatedAltsTile(string $sender): ?Content {
 		$altInfo = $this->getAltInfo($sender, true);
 		if (!$altInfo->hasUnvalidatedAlts()) {
 			return null;
@@ -700,11 +695,7 @@ class AltsController extends ModuleInstance {
 				$alts->addItem($alt);
 			}
 		}
-		$tile = B::document(
-			B::h2(B::format('Unvalidated Alts [{link}]', link: B::cmd('alts', 'see more'))),
-			B::indent($alts),
-		);
-		return $this->markup->bbml($tile)[0];
+		return B::section(B::text('Unvalidated Alts [', B::cmd('alts', 'see more'), ']'), $alts);
 	}
 
 	protected function validateAsMain(string $toValidate, AltInfo $altInfo, CommandReply $sendto): void {

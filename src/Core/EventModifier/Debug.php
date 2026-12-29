@@ -4,12 +4,12 @@ namespace Nadybot\Core\EventModifier;
 
 use function Safe\json_encode;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Markup,
 	MessageHub,
 	Routing\RoutableEvent,
-	Text,
 	Types\EventModifier,
 };
 
@@ -42,12 +42,10 @@ class Debug implements EventModifier {
 		if (!isset($receiver)) {
 			return $event;
 		}
-		$msg = Text::makeBlob(
-			'Debug message',
-			json_encode($event, \JSON_PRETTY_PRINT, 512)
-		);
-		$r = $this->markup->routableMessage($msg);
-		$receiver->receive($r, $this->sendTo);
+		$message = B::window('Debug message')
+			->add(B::pre(json_encode($event, \JSON_PRETTY_PRINT)))
+			->asDocument();
+		$receiver->receive($this->markup->routableMessage($message), $this->sendTo);
 		return $event;
 	}
 }

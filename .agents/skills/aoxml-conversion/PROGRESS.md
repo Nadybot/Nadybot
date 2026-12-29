@@ -481,7 +481,9 @@ above; those modules are not repeated here._
 - The `example:` of `#[NCA\NewsTile]` is AoXML (2026-12-29), without a fallback for BBML:
       it is a major version (owner decision). Notes above that call them BBML are outdated.
       The API still sends the format of `WebChatConverter`.
-- [ ] Core: CONSOLE and DISCORD keep the old BBML converters, parked, see the core notes
+- [x] Core: the regex converters of CONSOLE and DISCORD are gone (2026-12-29), strings are
+      imported by `Markup` like everywhere else; the `debug` modifier and the ALTS tiles
+      send content
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -491,10 +493,10 @@ reply-infrastructure type hints, not conversion signals.
 _Seed entries as: module — reason — what would unblock it._
 
 - Core: routing pipeline (`MessageHub`: character link and tag colour,
-  `Channels/DiscordRouting`, `EventModifier`/`Debug`) — still BBML on purpose, depends on
+  `Channels/DiscordRouting`, `EventModifier`) — still BBML on purpose, depends on
   decisions about the sinks not made yet — the sink phases (3–5).
-- Core: old converters (`Text`, `Blob`, `Console`/`SocketCommandReply`, the regexes in
-  `DiscordController`) — not converted, they go away with the sinks — the sink phases (3–5).
+- Core: old converters (`Text`, `Blob`, `WebChatConverter`) — not converted, they go away
+  with the sinks — the sink phases (3–5).
 
 ## Decisions
 

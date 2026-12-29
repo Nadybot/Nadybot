@@ -201,7 +201,7 @@ class MgmtInterfaceController extends ModuleInstance {
 			charId: $uid,
 			message: $line,
 			source: Source::CONSOLE,
-			sendto: new SocketCommandReply($socket),
+			sendto: $replyTo,
 			isDM: true,
 		);
 		$this->commandManager->checkAndHandleCmd($context);

@@ -109,3 +109,12 @@ groups:
       - command: startpage rem popular-commands
         name: Remove the popular commands
         expect: The current startpage is empty
+      - command: startpage pick 0 alts-info
+        name: Show the alts on the startpage
+        expect: alts-info
+      - command: start
+        name: The account tile shows the main character
+        expect: '<header2>Account<end>\s*<tab>Your main is <highlight><superadmin><end>'
+      - command: startpage rem alts-info
+        name: Remove the alts tile
+        expect: The current startpage is empty
