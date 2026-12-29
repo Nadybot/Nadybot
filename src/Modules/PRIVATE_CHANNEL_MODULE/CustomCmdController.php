@@ -2,10 +2,10 @@
 
 namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
-use function Safe\preg_grep;
 use Amp\File\FilesystemException;
 
-use AO\Markup\Build as B;
+use AO\Markup\{Build as B, Document};
+use AO\Markup\Node\{Fragment, Heading};
 use Nadybot\Core\{
 	Attributes as NCA,
 	BotRunner,
@@ -19,6 +19,7 @@ use Nadybot\Core\{
 	Exceptions\UserException,
 	Filesystem,
 	Markup,
+	Markup\DocumentFiles,
 	ModuleInstance,
 	Safe,
 	Types\AccessLevel,
@@ -61,6 +62,9 @@ class CustomCmdController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private Markup $markup;
+
+	#[NCA\Inject]
+	private DocumentFiles $files;
 
 	#[NCA\SettingChangeHandler('custom_cmd_dir')]
 	public function checkCustomCmdDir(string $setting, string $old, string $new): void {
@@ -115,15 +119,66 @@ class CustomCmdController extends ModuleInstance {
 
 	#[NCA\HandlesAllCommands]
 	public function executeCustomCmd(CmdContext $context): void {
-		$baseDir = BotRunner::getBasedir() . '/' . $this->customCmdDir;
-		if ($this->fs->isDirectory($baseDir . '/' . $context->getCommand())) {
-			$content = $this->mergeDirTextFiles($baseDir . '/' . $context->getCommand());
-		} else {
-			$content = $this->fs->read($baseDir . '/' . $context->getCommand() . '.txt');
+		$command = $context->getCommand();
+		$path = BotRunner::getBasedir() . '/' . $this->customCmdDir . '/' . $command;
+		$context->reply(
+			$this->render($path, $command)
+				?? B::error('The file of this command does not exist anymore.')
+		);
+	}
+
+	/**
+	 * The popup of a command
+	 *
+	 * @param string $path    Its directory, or its file without extension
+	 * @param string $command The command, which is the title if the files have none
+	 *
+	 * @return ?Document The popup, or null if there is no file
+	 */
+	private function render(string $path, string $command): ?Document {
+		$files = $this->fs->isDirectory($path)
+			? array_map(
+				fn (string $name): ?string => $this->files->find("{$path}/{$name}"),
+				DocumentFiles::names($this->fs->listFiles($path))
+			)
+			: [$this->files->find($path)];
+		$title = null;
+		$parts = [];
+		foreach ($files as $file) {
+			if (!isset($file)) {
+				continue;
+			}
+			[$fileTitle, $part] = $this->loadFile($file, !isset($title));
+			$title ??= $fileTitle ?? $command;
+			$parts []= $part;
+		}
+		if (!isset($title)) {
+			return null;
+		}
+		return B::window($title)->add(...$parts)->asDocument();
+	}
+
+	/**
+	 * Read one file of a command
+	 *
+	 * The title of an AoXML file is the `<h1>` it starts with, the one of a text
+	 * file its first line. This line is only repeated in the window if it has tags.
+	 *
+	 * @param bool $withTitle Take the title out of the text
+	 *
+	 * @return array{?string,Document} The title, if there is one, and the text
+	 */
+	private function loadFile(string $file, bool $withTitle): array {
+		if (!$withTitle) {
+			return [null, $this->files->load($file)];
+		}
+		if (DocumentFiles::isAoXml($file)) {
+			return $this->splitTitle($this->files->load($file));
 		}
 
 		/** @psalm-var non-empty-list<string> */
-		$lines = explode("\n", $content);
+		$lines = explode("\n", $this->fs->read($file));
+		$content = implode("\n", $lines);
 		$headerHadTags = false;
 		$firstLine = Safe::pregReplaceCallback(
 			'/(<.*?>)/',
@@ -136,11 +191,23 @@ class CustomCmdController extends ModuleInstance {
 			},
 			array_shift($lines)
 		);
-		$window = B::window(
-			str_replace('<myname>', $this->config->main->character, $firstLine)
-		);
-		$body = $headerHadTags ? $content : implode("\n", $lines);
-		$context->reply($window->add($this->markup->importBbml($body))->asDocument());
+		return [
+			str_replace('<myname>', $this->config->main->character, $firstLine),
+			$this->markup->importBbml($headerHadTags ? $content : implode("\n", $lines)),
+		];
+	}
+
+	/** @return array{?string,Document} The text of the `<h1>` at the start, if there is one, and the rest */
+	private function splitTitle(Document $document): array {
+		$blocks = $document->body->children;
+		$first = array_shift($blocks);
+		if (!($first instanceof Heading) || $first->level !== 1) {
+			return [null, $document];
+		}
+		return [
+			$this->markup->plain(new Document(new Fragment($first))),
+			new Document(new Fragment(...$blocks)),
+		];
 	}
 
 	private function registerCustomCommands(string $path, bool $activate=false): void {
@@ -156,19 +223,19 @@ class CustomCmdController extends ModuleInstance {
 			]);
 			return;
 		}
+		$commands = [];
 		foreach ($fileList as $fileName) {
 			if (substr_count($fileName, '.') > 1) {
 				continue;
 			}
-			if ($this->fs->isDirectory($baseDir . '/' . $fileName)) {
-				$files = $this->fs->listFiles($baseDir . '/' . $fileName);
-				if (!count(preg_grep('/\.txt$/', $files))) {
-					continue;
-				}
-				$this->addDynamicCmd($fileName, $activate);
-			} elseif (str_ends_with($fileName, '.txt')) {
-				$this->addDynamicCmd(basename($fileName, '.txt'), $activate);
+			if (!$this->fs->isDirectory($baseDir . '/' . $fileName)) {
+				array_push($commands, ...DocumentFiles::names([$fileName]));
+			} elseif (count(DocumentFiles::names($this->fs->listFiles($baseDir . '/' . $fileName)))) {
+				$commands []= $fileName;
 			}
+		}
+		foreach (array_unique($commands) as $command) {
+			$this->addDynamicCmd($command, $activate);
 		}
 	}
 
@@ -206,19 +273,5 @@ class CustomCmdController extends ModuleInstance {
 			->where('file', '!=', 'CustomCmdController.executeCustomCmd:123')
 			->count() > 0;
 		return $exists;
-	}
-
-	/** Concatenate all .txt-files of a directory */
-	private function mergeDirTextFiles(string $dirName): string {
-		$fileList = $this->fs->listFiles($dirName);
-		natcasesort($fileList);
-		$content = [];
-		foreach ($fileList as $fileName) {
-			if (!str_ends_with($fileName, '.txt')) {
-				continue;
-			}
-			$content []= $this->fs->read($dirName . '/' . $fileName);
-		}
-		return implode("\n\n", $content);
 	}
 }

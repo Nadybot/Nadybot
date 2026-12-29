@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Read-only settings are no longer saved in profiles, because they cannot be loaded anyway
 - The route modifiers `if-matches`, `if-has-prefix`, and `change-message` see messages as AoXML instead of the old formatting tags: `<highlight>Nady<end>` is `<strong>Nady</strong>` now, `<clan>Team Rainbow<end>` is `<clan>Team Rainbow</clan>`, and `&` is `&amp;`. Existing modifiers are converted when the bot starts, and every change is logged. The ones that cannot be converted are logged as well, and marked in `!route` and `!relay`. Use the modifier `debug()` to see what a message looks like.
 - If `change-message` would leave a message with broken formatting, the message stays unchanged and there is a warning in the log. Because of this, a color in `add-prefix` has to be closed again and no longer colors the whole message.
+- The rules, raid rules, welcome message, and custom commands can be written in AoXML now: save them as `.aoxml` instead of `.txt`, e.g. `data/rules.aoxml`. Files ending in `.txt` still work, and if there are both, the `.aoxml` file is used. The title of a custom command in AoXML is the `<h1>` it starts with
+- The settings `welcome_msg_string` and `startpage_startmsg` are AoXML templates now, stored ones are converted. `<myname>` is written `<myname/>`, and `<highlight>text<end>` is `<strong>text</strong>`
 
 ### Coding
 
@@ -99,6 +101,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The placeholder `*counter*` in custom death messages is replaced with the number of deaths
 - Greetings with a condition like `prof=doc` are only used for matching characters when org members log on, too
 - The link to the alts in `!whois` is on the same line as the rest again
+- Typing `<link>` in the setting `welcome_msg_string` works without `!htmldecode`
 
 ## [6.2.8] - 2024-02-21
 

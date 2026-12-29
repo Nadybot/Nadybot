@@ -7,7 +7,7 @@ use function Amp\Future\await;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
-use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Markup\Builder\TableBuilder;
 use AO\Markup\Node\Align;
 use Closure;
@@ -34,6 +34,7 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\SettingMode,
+	Types\TemplateFormat,
 };
 use Nadybot\Modules\WEBSERVER_MODULE\{
 	ApiResponse,
@@ -64,7 +65,17 @@ class StartpageController extends ModuleInstance {
 	public string $startpageLayout = '';
 
 	/** The message when sending the startpage to people */
-	#[NCA\Setting\Text(help: 'startpage_startmsg.aoxml')]
+	#[NCA\Setting\Template(
+		help: 'startpage_startmsg.aoxml',
+		exampleValues: [
+			'name' => 'Nady',
+			'myname' => '<myname/>',
+			'orgname' => '<myguild/>',
+			'date' => 'Tue, 19-Oct-2021',
+			'time' => '23:45:12',
+		],
+		format: TemplateFormat::AoXml,
+	)]
 	public string $startpageStartmsg = 'Welcome, {name}!';
 
 	/** When to show non-org-members the startpage */
@@ -225,16 +236,16 @@ class StartpageController extends ModuleInstance {
 		return $tiles;
 	}
 
-	public function getStartpageString(string $sender): string {
-		$msg = $this->startpageStartmsg;
-		$repl = [
-			'{name}' => $sender,
-			'{myname}' => '<myname>',
-			'{orgname}' => '<myguild>',
-			'{date}' => (new DateTimeImmutable())->format('l, d-M-Y'),
-			'{time}' => (new DateTimeImmutable())->format('H:i:s'),
-		];
-		return str_replace(array_keys($repl), array_values($repl), $msg);
+	/** The message that is sent with the startpage */
+	public function getStartpageMessage(string $sender): InlineContent {
+		$now = new DateTimeImmutable();
+		return $this->markup->renderTemplate($this->startpageStartmsg, TemplateFormat::AoXml, [
+			'name' => $sender,
+			'myname' => B::myname(),
+			'orgname' => B::myguild(),
+			'date' => $now->format('l, d-M-Y'),
+			'time' => $now->format('H:i:s'),
+		]);
 	}
 
 	public function showStartpage(string $sender, CommandReply $sendto, bool $showEmpty=false): void {
@@ -269,16 +280,12 @@ class StartpageController extends ModuleInstance {
 			}
 			return;
 		}
-		$window = B::window($this->markup->plain($this->getStartpageString($sender)));
+		$message = $this->getStartpageMessage($sender);
+		$window = B::window($this->markup->plain($message));
 		foreach ($parts as $part) {
 			$window->add($part);
 		}
-		$linkText = $this->markup->inlineBbml($this->getStartpageString($sender));
-		$sendto->reply(
-			isset($linkText)
-				? $window->asDocument(link: $linkText)
-				: B::document($this->markup->document($this->getStartpageString($sender)), ' ', $window->link()),
-		);
+		$sendto->reply($window->asDocument(link: $message));
 	}
 
 	/** Show your personal startpage */

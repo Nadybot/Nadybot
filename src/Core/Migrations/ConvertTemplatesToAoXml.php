@@ -8,6 +8,7 @@ use AO\Markup\Import\{BbmlImporter, Fidelity};
 use AO\Markup\Node\Paragraph;
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
+use Closure;
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\{DB, Types\SchemaMigration};
 use Nadybot\Core\DBSchema\Setting;
@@ -97,6 +98,36 @@ class ConvertTemplatesToAoXml implements SchemaMigration {
 				->where('name', $setting->name)
 				->update(['value' => $value]);
 		}
+	}
+
+	/**
+	 * Convert the stored value of one more setting that is an AoXml template now
+	 *
+	 * @param null|Closure(string):?string $convert What converts the value, by default toAoXml().
+	 *                                              If it returns null, the setting gets its default
+	 */
+	public static function convertSetting(LoggerInterface $logger, DB $db, string $name, ?Closure $convert=null): void {
+		$convert ??= self::toAoXml(...);
+		$old = $db->table(Setting::getTable())
+			->where('name', $name)
+			->whereNotNull('value')
+			->pluckStrings('value')
+			->first();
+		if (!isset($old)) {
+			return;
+		}
+		$value = $convert($old);
+		$query = $db->table(Setting::getTable())->where('name', $name);
+		if (isset($value)) {
+			$query->update(['value' => $value]);
+			return;
+		}
+		$logger->warning(
+			'The template setting {name} could not be converted to AoXml and is reset '.
+			'to its default. Its old value was: {value}',
+			['name' => $name, 'value' => $old]
+		);
+		$query->delete();
 	}
 
 	/** A BBML template as AoXml, or null if it is not one line of inline content */

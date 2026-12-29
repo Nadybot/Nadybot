@@ -154,6 +154,15 @@ groups:
       - command: members add Regolus
         name: Add Dummy 2 as bot member
         expect: has been added
+      - command: settings save welcome_msg_string Welcome! &lt;link&gt;Read &lt;red&gt;this&lt;/red&gt;&lt;/link&gt;
+        name: The welcome message can have a link and colors
+        expect: has been saved with new value
+      - command: settings save welcome_msg_string Welcome!
+        name: The welcome message needs a link
+        expect: must contain a block of
+      - command: settings save welcome_msg_string &lt;link&gt;Welcome&lt;/link&gt; &lt;red&gt;Nady
+        name: The welcome message has to be valid
+        expect: seems to be invalid AoXML
       - command: settings save alts_require_confirmation 0
         name: Disable alt confirmation
         expect: has been saved with new value

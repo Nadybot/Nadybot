@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
 use Amp\File\FilesystemException;
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use AO\Markup\Node\Align;
 use AO\{Package, Utils};
 use Nadybot\Core\{
@@ -30,8 +30,8 @@ use Nadybot\Core\{
 	Events\LogonEvent,
 	Events\SyncEvent,
 	Exceptions\UserException,
-	Filesystem,
 	Markup,
+	Markup\DocumentFiles,
 	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
@@ -208,14 +208,16 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	public bool $inviteBannedChars = false;
 
 	/** Message to send when welcoming new members */
-	#[NCA\Setting\Text(
+	#[NCA\Setting\Template(
 		options: [
-			'<link>Welcome to <myname></link>!',
-			'Welcome to <myname>! Here is some <link>information to get you started</link>.',
+			'<link>Welcome to <myname/></link>!',
+			'Welcome to <myname/>! Here is some <link>information to get you started</link>.',
 		],
-		help: 'welcome_msg.aoxml'
+		help: 'welcome_msg.aoxml',
+		exampleValues: [],
+		format: TemplateFormat::AoXml,
 	)]
-	public string $welcomeMsgString = '<link>Welcome to <myname></link>!';
+	public string $welcomeMsgString = '<link>Welcome to <myname/></link>!';
 
 	/** Minimum rank allowed to join private channel during a lock */
 	#[NCA\Setting\Rank(accessLevel: AccessLevel::Superadmin)]
@@ -262,7 +264,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	private MessageHub $messageHub;
 
 	#[NCA\Inject]
-	private Filesystem $fs;
+	private DocumentFiles $files;
 
 	#[NCA\Inject]
 	private AltsController $altsController;
@@ -340,16 +342,6 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 
 	#[NCA\SettingChangeHandler('welcome_msg_string')]
 	public function validateWelcomeMsg(string $setting, string $old, string $new): void {
-		if (Safe::pregMatches('|&lt;link&gt;.+?&lt;/link&gt;|', $new)) {
-			throw new UserException(
-				B::format(
-					'You have to use <strong>{syntax}</strong> if your settings contain '.
-					'tags like &lt;link&gt;, because the AO client escapes the tags. '.
-					'This command is part of the DEV_MODULE.',
-					syntax: B::text(B::symbol(), 'htmldecode settings save ...'),
-				)
-			);
-		}
 		if (!Safe::pregMatches('|<link>.+?</link>|', $new)) {
 			throw new UserException(
 				B::format(
@@ -366,12 +358,12 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 				B::format('Your message can only contain a single block of {tags}.', tags: B::strong('<link></link>'))
 			);
 		}
-		if (substr_count($new, '<') !== substr_count($new, '>')) {
-			throw new UserException('Your text seems to be invalid HTML.');
-		}
-		$stripped = strip_tags($new);
-		if (Safe::pregMatches('/[<>]/', $stripped)) {
-			throw new UserException('Your text seems to generate invalid HTML.');
+		[$template, $label] = self::splitWelcomeMsg($new);
+		if ($this->markup->parseValid($template) === null
+			|| $this->markup->parseValid($label) === null
+			|| $this->markup->inlineAoXml($label) === null
+		) {
+			throw new UserException('Your text seems to be invalid AoXML.');
 		}
 	}
 
@@ -1252,38 +1244,25 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		$this->chatBot->sendMassTell($msg, $sender);
 	}
 
-	/** Send welcome message data/welcome.txt to new members */
+	/** Send welcome message data/welcome.aoxml or data/welcome.txt to new members */
 	#[NCA\HandlesEvent]
 	public function sendWelcomeMessage(MemberAddEvent $event): void {
-		$welcomeFile = "{$this->config->paths->data}/welcome.txt";
+		$welcomeFile = "{$this->config->paths->data}/welcome";
 		try {
-			if (!$this->fs->exists($welcomeFile)) {
+			$file = $this->files->find($welcomeFile);
+			if (!isset($file)) {
 				return;
 			}
-			$content = $this->fs->read($welcomeFile);
+			$content = $this->files->load($file);
 		} catch (FilesystemException $e) {
 			$this->logger->error('Error reading {file}: {error}', [
-				'file' => $welcomeFile,
+				'file' => $file ?? $welcomeFile,
 				'error' => $e->getMessage(),
 				'exception' => $e,
 			]);
 			return;
 		}
-		$msg = $this->welcomeMsgString;
-		if (count($matches = Safe::pregMatch("/^(.*)<link>(.*?)<\/link>(.*)$/", $msg))) {
-			$window = B::window($this->markup->plain($matches[2]))
-				->add($this->markup->importBbml($content));
-			$msg = B::document(
-				$this->markup->inlineBbml($matches[1]) ?? $this->markup->importBbml($matches[1]),
-				$window->link($this->markup->inlineBbml($matches[2])),
-				$this->markup->inlineBbml($matches[3]) ?? $this->markup->importBbml($matches[3]),
-			);
-		} else {
-			$msg = B::window('Welcome to ' . $this->config->main->character . '!')
-				->add($this->markup->importBbml($content))
-				->asDocument();
-		}
-		$this->chatBot->sendMassTell($msg, $event->sender);
+		$this->chatBot->sendMassTell($this->renderWelcomeMsg($content), $event->sender);
 	}
 
 	public function removeUser(string $name, string $sender, bool $typedName=false): InlineContent {
@@ -1452,6 +1431,34 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	protected function getLogonMessageForPlayer(?Player $whois, string $player, AltInfo $altInfo): InlineContent {
 		$tokens = $this->getTokensForJoinLeave($player, $whois, $altInfo);
 		return $this->markup->renderTemplate($this->privJoinMessage, TemplateFormat::AoXml, $tokens);
+	}
+
+	/** The welcome message of the settings, with a link that opens the given text */
+	private function renderWelcomeMsg(Document $content): Content {
+		[$template, $label] = self::splitWelcomeMsg($this->welcomeMsgString);
+		if ($label === '') {
+			return B::window('Welcome to ' . $this->config->main->character . '!')
+				->add($content)
+				->asDocument();
+		}
+		$link = $this->markup->renderTemplate($label, TemplateFormat::AoXml, []);
+		$window = B::window($this->markup->plain($link))->add($content);
+		return B::document(
+			$this->markup->renderTemplate($template, TemplateFormat::AoXml, ['link' => $window->link($link)])
+		);
+	}
+
+	/**
+	 * Split the template of the welcome message
+	 *
+	 * @return array{string,string} The template with {link} instead of the <link>,
+	 *                              and the text of the link, or an empty string without a link
+	 */
+	private static function splitWelcomeMsg(string $template): array {
+		if (count($matches = Safe::pregMatch('|^(.*?)<link>(.+?)</link>(.*)$|s', $template)) !== 4) {
+			return [$template, ''];
+		}
+		return ["{$matches[1]}{link}{$matches[3]}", $matches[2]];
 	}
 
 	/**

@@ -100,6 +100,14 @@ groups:
         name: Look at our welcome-page now
         expect: Time.*see more.*GSP.*(Currently playing|currently not playing any music)
         unexpected: '<header2>\s*News\b'
+      - command: settings save startpage_startmsg Hi &lt;green&gt;{name}&lt;/green&gt; of {myname}
+        name: The message can have markup and placeholders
+        expect: has been saved with new value
+      - command: start
+        name: The message is the link and the title
+        expect:
+          - 'Hi <green><superadmin><end> of \w+</a>'
+          - '<header>Hi <superadmin> of \w+<end>'
       - command: startpage rem gsp
         name: Remove the GSP tile
         expect: news.*time

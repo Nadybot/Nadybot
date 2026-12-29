@@ -514,6 +514,10 @@ above; those modules are not repeated here._
       the export still uses BBML.
 - [x] FUN_MODULE: fun texts (CSV files, custom greetings, custom death messages) are
       AoXML (`StoredText`, `FunController::splitCondition()`, 2026-12-29).
+- [x] Texts of admins (2026-12-29, owner decision): `welcome_msg_string` (keeps its
+      `<link>…</link>`) and `startpage_startmsg` are AoXML templates; the files for
+      welcome, rules, raid rules, and custom commands are read by `DocumentFiles`,
+      which decides by the extension: `.aoxml` is AoXML, `.txt` BBML.
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -763,10 +767,6 @@ _Log dated, newest first; only decisions not already covered by `SKILL.md`._
   `Text::alignNumber()` + `<tab>` number columns become a `B::table()` with the number cell
   `align: Align::Right` — the exporters' numeric cell padding keeps the old look, so `20<tab>Nady`
   reads the same (kept for future modules).
-  Scope note: pre-existing bug left out of scope on purpose —
-  `GreetController::sendRandomLogonGreeting()` sends the `getFunItem()` fallback
-  "There is no item with that id." to org chat when no greeting matches; a separate
-  bugfix round can guard the fun item lookup there.
 - 2026-12-06 (seed): status seeded from AGENTS.md and SKILL.md; their reference lists
   disagreed (HELPBOT/`!history`/GSP vs NEWS/LOOT/RAFFLE) and were merged into "Done".
   Everything beyond the reference modules is unverified.
