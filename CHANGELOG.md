@@ -81,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `example` of `#[NCA\NewsTile]` is AoXML now, BBML is no longer supported there
 - The `message` of routed events (`Routing\Events\Base`, `Online`) is an AOMarkup `Document` instead of a BBML string, and `MessageHub::renderPath()` and `renderSource()` return inline content without a trailing space. `Markup::prependBbml()` is gone, use `B::prepend()`
 - `RoutableMessage::getData()` returns the message as AOMarkup `Content` instead of a BBML string (use `Markup::bbml()` if you need one), so `getMarkup()` is gone. `MessageHub::getTextColor()` returns a color like `#FF0000` or `null` instead of a font tag
+- `Text` no longer has `makeBlob()`, `makeChatcmd()`, `makeUserlink()`, `makeItem()`, `makeImage()`, `alignNumber()`, `formatMessage()`, and `stripColors()`. Build messages with AOMarkup (`AO\Markup\Build`) instead: `B::window()`, `B::cmd()`, `B::char()`, `B::item()`, `B::img()`, and `B::table()`
 
 ### Fixed
 

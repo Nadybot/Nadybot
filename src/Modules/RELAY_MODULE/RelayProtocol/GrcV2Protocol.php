@@ -11,7 +11,6 @@ use Nadybot\Core\{
 	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
-	Text,
 	Util,
 };
 
@@ -81,7 +80,7 @@ class GrcV2Protocol implements RelayProtocolInterface {
 		$senderLink = '';
 		$character = $event->getCharacter();
 		if (isset($character) && Util::isValidSender($character->name)) {
-			$senderLink = Text::makeUserlink($character->name) . ': ';
+			$senderLink = "<a href=user://{$character->name}>{$character->name}</a>: ";
 		} else {
 			$msgColor = '<relay_bot_color>';
 		}

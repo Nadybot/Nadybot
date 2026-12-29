@@ -1275,7 +1275,7 @@ class Nadybot {
 		if (count($arr = Safe::pregMatch("/^<font color='#([0-9a-f]+)'>(.+)$/si", $message))) {
 			$message = $arr[2];
 		}
-		// When we send commands via text->makeChatcmd(), the ' gets escaped
+		// When we send commands via a link, the ' gets escaped
 		// and we need to unescape it. But let's be sure by checking that
 		// we haven't been passed some actual HTML
 		if (!str_contains($message, '<')) {
