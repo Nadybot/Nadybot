@@ -2,13 +2,14 @@
 
 namespace Nadybot\Tests\Modules\RELAY_MODULE;
 
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Document, InlineContent};
 use Nadybot\Core\Config\BotConfig;
-use Nadybot\Core\{Markup, MessageHub, Nadybot};
+use Nadybot\Core\{EventManager, Markup, MessageHub, Nadybot};
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Routing\{Character, RoutableEvent, Source};
 use Nadybot\Core\Routing\Events\Online;
 use Nadybot\Modules\ONLINE_MODULE\OnlineController;
-use Nadybot\Modules\RELAY_MODULE\{Relay, RelayMessage};
+use Nadybot\Modules\RELAY_MODULE\{Relay, RelayClients, RelayMessage};
 use Nadybot\Modules\RELAY_MODULE\RelayProtocol\{AgcrProtocol, GcrProtocol, Tyrbot, GrcV1Protocol, GrcV2Protocol, NadyNative, RelayProtocolInterface};
 use Nadybot\Tests\Core\{CreatesMarkup, CreatesMessageHub};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
@@ -173,11 +174,121 @@ class RelayProtocolTest extends TestCase {
 		$this->assertSame('<strong>Nady</strong> &amp; Co', $this->markup->filterText($event->data->message));
 	}
 
+	#[Test]
+	public function nadyNativeSendsAoXmlOnceEveryoneUnderstandsIt(): void {
+		[$protocol, $clients] = $this->nadyNative();
+		$message = B::text(B::strong('Hi'), ' from ', B::myname(), ': ', B::cmd('help', 'Help'));
+		$send = fn (): array => json_decode($protocol->send($this->from($this->markup->routableMessage($message)))[0], true);
+		$clients->setRoom('room', 'new');
+		$bbml = "<highlight>Hi<end> from Nadybot: <a href='chatcmd:///tell Nadybot !help'>Help</a>";
+		$this->assertSame($bbml, $send()['data']);
+		$this->assertArrayNotHasKey('v', $send());
+
+		$this->receive($protocol, 'new', '{"type":"online_list","online":[],"versions":[1,2,3]}');
+		$this->assertSame(2, $send()['v']);
+		$this->assertSame(
+			'<strong>Hi</strong> from Nadybot: <client command="/tell Nadybot !help">Help</client>',
+			$send()['data']
+		);
+
+		$clients->join('old', 'room');
+		$this->assertSame($bbml, $send()['data'], 'Back to version 1 before the new bot said anything');
+		$this->receive($protocol, 'old', '{"type":"online_list","online":[]}');
+		$this->assertSame($bbml, $send()['data']);
+		$clients->leave('old', 'room');
+		$this->assertSame(2, $send()['v']);
+	}
+
+	#[Test]
+	public function nadyNativeAnnouncesItsVersions(): void {
+		foreach ([[null, [1, 2]], [1, [1]], [2, [1, 2]]] as [$version, $expected]) {
+			[$protocol] = $this->nadyNative($version);
+			$packets = array_map(static fn (string $json): array => json_decode($json, true), $protocol->init(static function (): void {
+			}));
+			$this->assertSame(['online_list', 'online_list_request'], array_column($packets, 'type'));
+			$this->assertSame([$expected, $expected], array_column($packets, 'versions'));
+			$this->assertSame([], $packets[0]['online'], 'sync-online is off');
+		}
+	}
+
+	#[Test]
+	public function nadyNativeReadsBothVersionsButNoUnknownOnes(): void {
+		[$protocol] = $this->nadyNative(1);
+		$read = function (string $json) use ($protocol): ?string {
+			$data = $this->receive($protocol, 'x', $json)?->data;
+			return ($data instanceof Document) ? $this->markup->filterText($data) : null;
+		};
+		$this->assertSame('<strong>a</strong> &amp; b', $read('{"type":"message","data":"<highlight>a<end> & b"}'));
+		$this->assertSame('<strong>a</strong> &amp; b', $read('{"v":2,"type":"message","data":"<strong>a</strong> &amp; b"}'));
+		$this->assertNull($read('{"v":3,"type":"message","data":"x"}'));
+		$this->assertNull($read('{"v":"2","type":"message","data":"x"}'));
+	}
+
+	#[Test]
+	public function nadyNativeSendsTheMessagesOfEventsAsAoXml(): void {
+		[$sender] = $this->nadyNative(2);
+		$message = B::text(B::strong('Nady'), ' is ', B::on('online'), ' at ', B::myname());
+		[$json] = $sender->send($this->from($this->online($message)));
+		$data = json_decode($json, true);
+		$this->assertSame(2, $data['v']);
+		$this->assertSame('<strong>Nady</strong> is <on>online</on> at Nadybot', $data['data']['message']);
+
+		$receiver = $this->inject(new NadyNative());
+		$this->setProperties($receiver, ['onlineController' => $this->createStub(OnlineController::class)]);
+		$event = $this->receive($receiver, 'x', $json);
+		$this->assertInstanceOf(Online::class, $event?->data);
+		$this->assertNotNull($event->data->message);
+		$this->assertSame($data['data']['message'], $this->markup->filterText($event->data->message));
+	}
+
+	#[Test]
+	public function nadyNativeTellsWhoHoldsTheRelayBack(): void {
+		[$protocol, $clients] = $this->nadyNative(syncOnline: true);
+		$describe = fn (): string => $this->markup->filterText($protocol->describeVersion());
+		$this->assertSame('<strong>1</strong>, because it is not known who is in the relay', $describe());
+		$clients->setRoom('room', 'a', 'b', 'c');
+		$this->receive($protocol, 'a', '{"type":"online_list","online":[{"path":[{"type":"aoorg","name":"Org"},{"type":"aopriv","name":"Oldbot"}],"users":[]}]}');
+		$this->receive($protocol, 'b', '{"type":"online_list","online":[],"versions":[1,2]}');
+		$this->assertSame(
+			'<strong>1</strong>, because version 2 is not supported by <strong>Oldbot</strong> and 1 other bot',
+			$describe()
+		);
+		$clients->leave('a', 'room');
+		$clients->leave('c', 'room');
+		$this->assertSame('<strong>2</strong>', $describe());
+
+		[$fixed] = $this->nadyNative(2);
+		$this->assertSame('<strong>2</strong> (fixed)', $this->markup->filterText($fixed->describeVersion()));
+	}
+
+	#[Test]
+	public function nadyNativeRejectsUnknownVersions(): void {
+		$this->expectException(UserException::class);
+		new NadyNative(version: 3);
+	}
+
 	protected function setUp(): void {
 		$this->markup = $this->createMarkup();
 		$this->messageHub = $this->createMessageHub($this->markup);
 		$this->config = $this->configOf($this->markup);
 		$this->register(['botconfig' => $this->config, 'markup' => $this->markup]);
+	}
+
+	/** @return array{NadyNative,RelayClients} */
+	private function nadyNative(?int $version=null, bool $syncOnline=false): array {
+		$protocol = new NadyNative(syncOnline: $syncOnline, version: $version);
+		$this->inject($protocol);
+		$this->setProperties($protocol, ['eventManager' => $this->createStub(EventManager::class)]);
+		$clients = new RelayClients();
+		$relay = $this->createStub(Relay::class);
+		$relay->name = 'test';
+		$relay->clients = $clients;
+		$protocol->setRelay($relay);
+		return [$protocol, $clients];
+	}
+
+	private function receive(RelayProtocolInterface $protocol, string $sender, string $packet): ?RoutableEvent {
+		return $protocol->receive(new RelayMessage(sender: $sender, packages: [$packet]));
 	}
 
 	private function online(?InlineContent $message): RoutableEvent {
@@ -202,6 +313,7 @@ class RelayProtocolTest extends TestCase {
 		}
 		$relay = $this->createStub(Relay::class);
 		$relay->name = 'test';
+		$relay->clients = new RelayClients();
 		$protocol->setRelay($relay);
 		return $protocol;
 	}

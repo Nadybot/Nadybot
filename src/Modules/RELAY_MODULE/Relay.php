@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\RELAY_MODULE;
 
+use AO\Markup\InlineContent;
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -20,6 +21,7 @@ use Nadybot\Core\{
 use Nadybot\Modules\{
 	ONLINE_MODULE\OnlinePlayer,
 	RELAY_MODULE\RelayProtocol\RelayProtocolInterface,
+	RELAY_MODULE\RelayProtocol\VersionedProtocol,
 	RELAY_MODULE\Transport\TransportInterface,
 	WEBSERVER_MODULE\StatsController,
 };
@@ -77,6 +79,7 @@ class Relay implements MessageReceiver {
 		private array $stack=[],
 		iterable $events=[],
 		public MessageQueue $msgQueue=new MessageQueue(),
+		public RelayClients $clients=new RelayClients(),
 	) {
 		foreach ($events as $event) {
 			$this->events[$event->event] = $event;
@@ -205,6 +208,13 @@ class Relay implements MessageReceiver {
 		);
 	}
 
+	/** Which version of its protocol the relay sends, or null if it has no versions or is not ready */
+	public function describeProtocolVersion(): ?InlineContent {
+		return ($this->initialized && $this->relayProtocol instanceof VersionedProtocol)
+			? $this->relayProtocol->describeVersion()
+			: null;
+	}
+
 	public function getChannelName(): string {
 		return Source::RELAY . "({$this->name})";
 	}
@@ -261,6 +271,9 @@ class Relay implements MessageReceiver {
 			]);
 		}
 		$this->initialized = false;
+		if ($index === 0) {
+			$this->clients->clear();
+		}
 		$this->onlineChars = [];
 		$this->initStep = $index;
 		if ($this->registerAsEmitter) {

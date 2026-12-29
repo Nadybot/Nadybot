@@ -4,13 +4,14 @@ namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use function Safe\{json_decode, json_encode};
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Config\BotConfig,
 	EventManager,
 	Events\SyncEvent,
+	Exceptions\UserException,
 	Hydrator,
 	Markup,
 	Routing\Character,
@@ -43,9 +44,17 @@ use Throwable;
  * This is the native protocol if your relay consists
  * only of Nadybots 5.2 or newer. It supports message-passing,
  * proper colorization and event-passing.
+ *
+ * The markup of messages is BBML in version 1 and AoXML in version 2, where the packets
+ * also have a "v":2. Every bot reads both, and announces what it can read as "versions"
+ * in its online_list and online_list_request packets: the bots of version 1 ignore this,
+ * and unlike unknown packets, they never forward these two to other relays.
  */
 #[NCA\RelayProtocol(name: 'nadynative')]
-class NadyNative implements RelayProtocolInterface {
+class NadyNative implements RelayProtocolInterface, VersionedProtocol {
+	/** @var non-empty-list<int> */
+	private const array VERSIONS = [1, 2];
+
 	protected static int $supportedFeatures = 3;
 
 	protected Relay $relay;
@@ -70,10 +79,45 @@ class NadyNative implements RelayProtocolInterface {
 	#[NCA\Inject]
 	private EventManager $eventManager;
 
-	/** @param bool $syncOnline Sync the online list with the other bots of this relay */
+	/**
+	 * @param bool $syncOnline Sync the online list with the other bots of this relay
+	 * @param ?int $version    The version of the protocol to send. By default, it is the latest one that all bots in the relay understand.
+	 *                         Only highway() and tell() know who is in the relay, with everything else this is version 1
+	 */
 	public function __construct(
-		#[NCA\Param(name: 'sync-online')] protected bool $syncOnline=true
+		#[NCA\Param(name: 'sync-online')] protected bool $syncOnline=true,
+		#[NCA\Param] protected ?int $version=null,
 	) {
+		if (isset($version) && !in_array($version, self::VERSIONS, true)) {
+			throw new UserException(B::format(
+				'<strong>version</strong> must be one of {versions}, <kbd>{version}</kbd> given.',
+				versions: implode(', ', self::VERSIONS),
+				version: $version,
+			));
+		}
+	}
+
+	public function describeVersion(): InlineContent {
+		$latest = max(self::VERSIONS);
+		$version = $this->getVersion();
+		if (isset($this->version)) {
+			return B::text(B::strong($version), ' (fixed)');
+		}
+		if ($version === $latest) {
+			return B::strong($version);
+		}
+		if (!$this->relay->clients->areKnown()) {
+			return B::text(B::strong($version), ', because it is not known who is in the relay');
+		}
+		$old = $this->relay->clients->withoutVersion($latest);
+		$names = array_values(array_unique(Safe::removeNull($old)));
+		sort($names);
+		$unknown = count($old) - count(Safe::removeNull($old));
+		$bots = array_map(B::strong(...), $names);
+		if ($unknown > 0) {
+			$bots []= B::count($unknown, count($names) ? 'other bot' : 'bot');
+		}
+		return B::text(B::strong($version), ", because version {$latest} is not supported by ", B::join($bots, last: ' and '));
 	}
 
 	public function send(RoutableEvent $event): array {
@@ -81,6 +125,7 @@ class NadyNative implements RelayProtocolInterface {
 			'relay' => $this->relay->getName(),
 			'event' => $event,
 		]);
+		$version = $this->getVersion();
 		$event = clone $event;
 		$message = null;
 		if ($event->data instanceof Base) {
@@ -89,11 +134,10 @@ class NadyNative implements RelayProtocolInterface {
 			$event->data->message = null;
 		}
 		if ($event->data instanceof Content) {
-			// A document doesn't survive the round trip as markup yet,
-			// so we send what a bot without AOMarkup would see
-			$event->data = $this->markup->bbml($event->data)[0];
-		}
-		if (is_string($event->data)) {
+			$event->data = $this->encodeMarkup($event->data, $version);
+		} elseif (is_string($event->data) && $version > 1) {
+			$event->data = $this->encodeMarkup($event->data, $version);
+		} elseif (is_string($event->data)) {
 			$event->data = str_replace('<myname>', $this->config->main->character, $event->data);
 		} elseif ($event->data instanceof stdClass && is_string($text = $event->data->message??null)) {
 			$event->data->message = str_replace('<myname>', $this->config->main->character, $text);
@@ -105,12 +149,10 @@ class NadyNative implements RelayProtocolInterface {
 				$serialized['data']['type'] = EventManager::getEventType($event->data);
 			}
 			if (isset($message)) {
-				// Other bots only know BBML
-				$serialized['data']['message'] = str_replace(
-					'<myname>',
-					$this->config->main->character,
-					BbmlWire::text($message, $this->markup)
-				);
+				$serialized['data']['message'] = $this->encodeMarkup($message, $version);
+			}
+			if ($version > 1) {
+				$serialized = ['v' => $version, ...$serialized];
 			}
 			$data = json_encode($serialized, \JSON_UNESCAPED_SLASHES|\JSON_INVALID_UTF8_SUBSTITUTE);
 		} catch (JsonException | UnableToSerializeObject $e) {
@@ -145,15 +187,25 @@ class NadyNative implements RelayProtocolInterface {
 			return null;
 		}
 
+		$version = $data['v'] ?? 1;
+		if (!is_int($version) || !in_array($version, self::VERSIONS, true)) {
+			$this->logger->warning('Ignoring a message of the unknown Nadynative version {version} on {relay}', [
+				'version' => $version,
+				'relay' => $this->relay->getName(),
+			]);
+			return null;
+		}
+
 		$data['type'] ??= RoutableEvent::TYPE_MESSAGE;
 		assert(is_string($data['type']));
 		switch ($data['type']) {
 			case 'online_list_request':
-				if ($this->syncOnline) {
-					$this->sendOnlineList();
-				}
+				$this->readVersions($message->sender, $data);
+				$this->sendOnlineList();
 				return null;
 			case 'online_list':
+				$this->readVersions($message->sender, $data);
+				unset($data['versions']);
 				if ($this->syncOnline) {
 					/** @var array<string,mixed> $data */
 					$cmd = Hydrator::literalHydrate(OnlineList::class, $data);
@@ -187,7 +239,7 @@ class NadyNative implements RelayProtocolInterface {
 			unset($eventData['message']);
 			$event->data = Hydrator::literalHydrate(Online::class, $eventData);
 			if (is_string($onlineMessage)) {
-				$event->data->message = $this->markup->importRelayed($onlineMessage);
+				$event->data->message = $this->decodeMarkup($onlineMessage, $version);
 			}
 			$this->logger->debug('Received online event for {relay}: {event}', [
 				'relay' => $this->relay->getName(),
@@ -211,10 +263,10 @@ class NadyNative implements RelayProtocolInterface {
 		if (!is_null($decoded) && !is_string($decoded)) {
 			return null;
 		}
-		$event->data = $decoded;
+		$event->data = (is_string($decoded) && $version > 1) ? $this->decodeMarkup($decoded, $version) : $decoded;
 		if ($event->type === RoutableEvent::TYPE_MESSAGE && is_string($decoded)) {
 			$event = new RoutableMessage(
-				$this->markup->importRelayed($decoded),
+				$this->decodeMarkup($decoded, $version),
 				path: $event->path,
 				routeSilently: $event->routeSilently,
 				char: $event->char,
@@ -230,13 +282,10 @@ class NadyNative implements RelayProtocolInterface {
 	public function init(callable $callback): array {
 		$callback();
 		$this->eventManager->subscribe('sync(*)', $this->handleSyncEvent(...));
-		if ($this->syncOnline) {
-			return [
-				$this->jsonEncode($this->getOnlineList()),
-				$this->jsonEncode((object)['type' => 'online_list_request']),
-			];
-		}
-		return [];
+		return [
+			$this->jsonEncode($this->getOnlineList()),
+			$this->jsonEncode((object)['type' => 'online_list_request', 'versions' => $this->getReadableVersions()]),
+		];
 	}
 
 	public function deinit(callable $callback): array {
@@ -308,6 +357,10 @@ class NadyNative implements RelayProtocolInterface {
 			return;
 		}
 		foreach ($onlineList->online as $block) {
+			$lastHop = $block->path[array_key_last($block->path) ?? 0] ?? null;
+			if (isset($lastHop) && $lastHop->type === Source::PRIV) {
+				$this->relay->clients->setName($sender, $lastHop->name);
+			}
 			$this->handleOnlineBlock($sender, $block);
 		}
 	}
@@ -362,7 +415,10 @@ class NadyNative implements RelayProtocolInterface {
 
 	protected function getOnlineList(): OnlineList {
 		$block = null;
-		$onlineList = new OnlineList();
+		$onlineList = new OnlineList(versions: $this->getReadableVersions());
+		if (!$this->syncOnline) {
+			return $onlineList;
+		}
 		$onlineOrg = $this->onlineController->getPlayers('guild', $this->config->main->character);
 		$isOrg = strlen($this->config->general->orgName);
 		if ($isOrg) {
@@ -415,5 +471,48 @@ class NadyNative implements RelayProtocolInterface {
 
 	protected function jsonEncode(mixed $data): string {
 		return json_encode($data, \JSON_UNESCAPED_SLASHES|\JSON_INVALID_UTF8_SUBSTITUTE|\JSON_THROW_ON_ERROR);
+	}
+
+	/** The version to send */
+	private function getVersion(): int {
+		return $this->version ?? $this->relay->clients->commonVersion(self::VERSIONS);
+	}
+
+	/**
+	 * The versions to announce: with a fixed version, nobody shall send us a later one
+	 *
+	 * @return list<int>
+	 */
+	private function getReadableVersions(): array {
+		return array_values(array_filter(
+			self::VERSIONS,
+			fn (int $version): bool => $version <= ($this->version ?? \PHP_INT_MAX)
+		));
+	}
+
+	/** @param array<string,mixed> $data The packet in which $sender announces its versions */
+	private function readVersions(?string $sender, array $data): void {
+		if (!isset($sender)) {
+			return;
+		}
+		$versions = [];
+		$announced = $data['versions'] ?? [1];
+		foreach (is_array($announced) ? $announced : [1] as $version) {
+			if (is_int($version)) {
+				$versions []= $version;
+			}
+		}
+		$this->relay->clients->setVersions($sender, $versions);
+	}
+
+	private function encodeMarkup(string|Content $message, int $version): string {
+		if ($version > 1) {
+			return $this->markup->relayAoXml($message);
+		}
+		return str_replace('<myname>', $this->config->main->character, $this->markup->bbml($message)[0]);
+	}
+
+	private function decodeMarkup(string $message, int $version): Document {
+		return ($version > 1) ? $this->markup->parse($message) : $this->markup->importRelayed($message);
 	}
 }

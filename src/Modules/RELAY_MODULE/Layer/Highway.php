@@ -79,6 +79,7 @@ class Highway implements RelayLayerInterface, StatusProvider {
 
 	public function init(callable $callback): array {
 		$cmd = [];
+		$this->relay->clients->expect(...$this->rooms);
 		foreach ($this->rooms as $room) {
 			$joinMsg = new Out\Join(room: $room);
 			try {
@@ -205,6 +206,10 @@ class Highway implements RelayLayerInterface, StatusProvider {
 				$data = null;
 				continue;
 			}
+			if ($package instanceof In\RoomInfo) {
+				// We are not in this list ourselves
+				$this->relay->clients->setRoom($package->room, ...$package->users);
+			}
 			if (($package instanceof In\RoomInfo) && isset($this->initCallback)) {
 				$this->status = new RelayStatus(RelayStatusType::READY, 'ready');
 				$callback = $this->initCallback;
@@ -235,6 +240,12 @@ class Highway implements RelayLayerInterface, StatusProvider {
 			if ($package instanceof In\Leave) {
 				// Set all reported users of this bot offline
 				$this->relay->setClientOffline($package->user);
+				$this->relay->clients->leave($package->user, $package->room);
+				$data = null;
+				continue;
+			}
+			if ($package instanceof In\Join) {
+				$this->relay->clients->join($package->user, $package->room);
 				$data = null;
 				continue;
 			}

@@ -106,6 +106,7 @@ class Tell implements TransportInterface {
 	}
 
 	public function init(callable $callback): array {
+		$this->relay->clients->setRoom('tell', $this->bot);
 		$this->eventManager->subscribe('msg', $this->receiveMessage(...));
 		$this->eventManager->subscribe('logon', $this->botOnline(...));
 		$this->eventManager->subscribe('logoff', $this->botOffline(...));

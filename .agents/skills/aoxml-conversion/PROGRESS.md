@@ -494,7 +494,7 @@ above; those modules are not repeated here._
       (`BbmlWire`), `RelayProtocolTest` pins what is on the wire.
 - [x] Core: `RoutableMessage::getData()` returns the content (`getMarkup()` is gone) and
       `MessageHub::getTextColor()` a plain `#RRGGBB` or null (2026-12-29, owner decision).
-      Highnet, the web chat and the relays export to BBML when they send.
+      Highnet, the web chat and the relays export to BBML when they send (nadynative version 2: AoXML).
 - [x] BAN, RAID_MODULE, PRIVATE_CHANNEL_MODULE: the reasons of bans, raid blocks and the
       channel lock are stored as AoXML (`StoredText`, 2026-12-29), synced and exported
       as BBML. They were shown as plain text since the conversion, with the tags of

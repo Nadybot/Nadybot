@@ -24,6 +24,7 @@ use AO\Markup\Widget\{AsWidget, Widget, WidgetRegistry};
 use DateTimeZone;
 use Nadybot\Core\{
 	Markup\AsNativeRenderer,
+	Markup\BotBinder,
 	Markup\MessageStyles,
 	Markup\NativeRendererFormat,
 	Markup\ParserWarnings,
@@ -299,6 +300,20 @@ final class Markup {
 	 */
 	public function aoxml(string|Content $message): string {
 		return trim((new AoXmlSerializer())->export($this->styled($message), $this->context()));
+	}
+
+	/**
+	 * One message as AoXML for other bots
+	 *
+	 * Unlike in aoxml(), commands and the name of the bot are those of this bot,
+	 * no matter who shows the message, and the receiver styles errors on its own.
+	 */
+	public function relayAoXml(string|Content $message): string {
+		$context = $this->context();
+		return trim((new AoXmlSerializer())->export(
+			(new BotBinder())->transform($this->document($message), $context),
+			$context
+		));
 	}
 
 	/**

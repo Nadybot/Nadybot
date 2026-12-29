@@ -1523,6 +1523,10 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			B::cmd("relay describe {$relay->id}", 'describe'),
 			']',
 		));
+		$version = $live?->describeProtocolVersion();
+		if (isset($version)) {
+			$fields->addField('Protocol version', self::plainValue($version));
+		}
 		if (isset($live) && $live->protocolSupportsFeature(RelayProtocolInterface::F_ONLINE_SYNC)) {
 			$fields->addField('Treat online players as guests', self::plainValue(
 				B::strong($live->treatOnlineAsGuest ? 'yes' : 'no'),
