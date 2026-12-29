@@ -80,7 +80,7 @@ class ConvertTemplatesToAoXml implements SchemaMigration {
 			}
 			$value = in_array($setting->name, self::TEXT, true)
 				? html_entity_decode($setting->value, \ENT_QUOTES | \ENT_HTML5, 'UTF-8')
-				: $this->toAoXml($setting->value);
+				: self::toAoXml($setting->value);
 			if (!isset($value)) {
 				$logger->warning(
 					'The template setting {name} could not be converted to AoXml and is reset '.
@@ -100,7 +100,7 @@ class ConvertTemplatesToAoXml implements SchemaMigration {
 	}
 
 	/** A BBML template as AoXml, or null if it is not one line of inline content */
-	private function toAoXml(string $bbml): ?string {
+	public static function toAoXml(string $bbml): ?string {
 		$bbml = str_replace(array_keys(self::REPLACE), array_values(self::REPLACE), $bbml);
 		$context = new RenderContext(new ArrayPlaceholderProvider([]));
 		$document = (new BbmlImporter(fidelity: Fidelity::Structured))->import($bbml);

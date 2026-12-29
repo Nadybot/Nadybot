@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-29 (NANO_MODULE, ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
+_Last updated: 2026-12-29 (TRACKER_MODULE, NANO_MODULE, ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
 finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
@@ -9,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 46 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 47 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -416,17 +416,27 @@ three are true.
       any more. Tests `format: aoxml`, unit tests for the search results, the nanoline and the
       best nanos.
 
+- [x] TRACKER_MODULE — the lists are sections of joined lines like ONLINE, the online list a
+      section per group with the hints as `<footer>`, the history a `<dl>` and an `<ol>` of
+      events. Filters that don't parse are a `UserException`. The formats of the logon and
+      logoff messages are `Setting\Template`s in AoXML with the placeholders of
+      `Player::getTokens()` plus `{tl}` and `{dimension}`; `{c-name}` has the colour of the
+      faction, like the attackers of PVP. `MigrateTrackerFormatToAoXml` converts stored
+      formats (the BBML part with `ConvertTemplatesToAoXml::toAoXml()`) and resets those
+      without an equivalent, `TrackerFormatSettingHandler` is gone. Fixed on the way: the old
+      migration `MigrateToTrackerFormat` replaced the default format of new bots. Tests
+      `format: aoxml`, unit tests for all lists, the filter parser, the formats and their
+      conversion.
+
 ## Not started
 
 _Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
 BBML (`makeBlob`, `makeChatcmd`, `<highlight>`, `<end>`, `<header2>`, `<tab>`,
-`makeItem(`). Parked things are excluded from the list, but counted: TRACKER's two
-parked hits (migration, parser), the news tile `example:` texts and the migrations are
-not conversion signals. The counts include them only where a module is named done
+`makeItem(`). Parked things are excluded from the list, but counted: the news
+tile `example:` texts and the migrations are not conversion signals. The counts include them only where a module is named done
 above; those modules are not repeated here._
 
-- [ ] RELAY_MODULE (85, 5 files), TRACKER_MODULE (57, 3 files — most in the controller),
-      DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (49, 8 files),
+- [ ] RELAY_MODULE (85, 5 files), DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (49, 8 files),
       HIGHNET_MODULE (38)
       — fresh scan 2026-12-23 (counts re-measured 2026-12-28),
       IMPLANT_MODULE
@@ -434,7 +444,8 @@ above; those modules are not repeated here._
       MASSMSG_MODULE (26) 2026-12-28, WORLDBOSS_MODULE (64) 2026-12-28,
       GUIDE_MODULE (24) 2026-12-28, ONLINE_MODULE (47) 2026-12-28,
       EVENTS_MODULE (36) 2026-12-29, ORGLIST_MODULE (28) 2026-12-29,
-      NANO_MODULE (53) 2026-12-29.
+      NANO_MODULE (53) 2026-12-29,
+      TRACKER_MODULE (57) 2026-12-29.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)

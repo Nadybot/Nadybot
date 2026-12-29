@@ -2,6 +2,12 @@
 
 namespace Nadybot\Modules\TRACKER_MODULE;
 
+use AO\Markup\{
+	Build as B,
+	Builder\SectionBuilder,
+	Content,
+	InlineContent,
+};
 use Exception;
 use Nadybot\Core\{
 	AccessManager,
@@ -27,11 +33,11 @@ use Nadybot\Core\{
 	ParamClass\PCharacter,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Faction,
 	Types\MessageEmitter,
 	Types\Profession,
+	Types\TemplateFormat,
 	Types\TitleLevel,
 	Util,
 };
@@ -93,29 +99,67 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	public const int ATT_OMNI = 8;
 	public const int ATT_NEUTRAL = 16;
 
+	/** Example values for the placeholders of the logon and logoff messages, as AoXml */
+	private const array EXAMPLE_TOKENS = [
+		'name' => 'Nady',
+		'c-name' => '<clan>Nady</clan>',
+		'first-name' => null,
+		'last-name' => null,
+		'level' => 220,
+		'c-level' => '<strong>220</strong>',
+		'ai-level' => 30,
+		'c-ai-level' => '<green>30</green>',
+		'tl' => 7,
+		'prof' => 'Bureaucrat',
+		'c-prof' => '<strong>Bureaucrat</strong>',
+		'profession' => 'Bureaucrat',
+		'c-profession' => '<strong>Bureaucrat</strong>',
+		'short-prof' => 'Crat',
+		'c-short-prof' => '<strong>Crat</strong>',
+		'org' => 'Team Rainbow',
+		'c-org' => '<clan>Team Rainbow</clan>',
+		'org-rank' => 'Advisor',
+		'breed' => 'Nanomage',
+		'c-breed' => '<strong>Nanomage</strong>',
+		'faction' => 'Clan',
+		'c-faction' => '<clan>Clan</clan>',
+		'gender' => 'Female',
+		'dimension' => 5,
+		'whois' => '<strong>"Nady"</strong> (<strong>220</strong>/<green>30</green>, Female Nanomage '.
+			'<strong>Bureaucrat</strong>, <clan>Clan</clan>, Advisor of <clan>Team Rainbow</clan>)',
+	];
+
+	private const string LOGON_FMT_NORMAL = 'TRACK: {c-name}{?level: ({c-level}/{c-ai-level}, {profession})}'.
+		'{?org:, {c-org}} logged <on>on</on>.';
+	private const string LOGOFF_FMT_NORMAL = 'TRACK: {c-name} logged <off>off</off>.';
+
 	/** Tracker logon-message */
-	#[NCA\DefineSetting(
-		type: 'tracker_format',
+	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
-			'TRACK: <highlight>{name}<end> logged <on>on<end>.',
-			'TRACK: <{faction}>{name}<end> ({level}, {profession}), <{faction}>{org}<end> logged <on>on<end>.',
-			'<{faction}>{FACTION}<end>: <{faction}>{name}<end>, TL<highlight>{tl}<end> {prof} logged <on>on<end>.',
-			'<on>+<end> <{faction}>{name}<end>',
-			'<on>+<end> <{faction}>{name}<end> ({level}, {prof}), <{faction}>{org}<end>',
-		]
+			'TRACK: <strong>{name}</strong> logged <on>on</on>.',
+			self::LOGON_FMT_NORMAL,
+			'{c-faction}: {c-name}{?tl:, TL<strong>{tl}</strong> {short-prof}} logged <on>on</on>.',
+			'<on>+</on> {c-name}',
+			'<on>+</on> {c-name}{?level: ({c-level}/{c-ai-level}, {short-prof})}{?org:, {c-org}}',
+		],
+		exampleValues: self::EXAMPLE_TOKENS,
+		help: 'tracker_format.aoxml',
 	)]
-	public string $trackerLogon = 'TRACK: <{faction}>{name}<end> ({level}, {profession}), <{faction}>{org}<end> logged <on>on<end>.';
+	public string $trackerLogon = self::LOGON_FMT_NORMAL;
 
 	/** Tracker logoff-message */
-	#[NCA\DefineSetting(
-		type: 'tracker_format',
+	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
-			'TRACK: <{faction}>{name}<end> logged <off>off<end>.',
-			'<{faction}>{FACTION}<end>: <{faction}>{name}<end>, TL<highlight>{tl}<end> {prof} logged <off>off<end>',
-			'<off>-<end> <{faction}>{name}<end>',
-		]
+			self::LOGOFF_FMT_NORMAL,
+			'{c-faction}: {c-name}{?tl:, TL<strong>{tl}</strong> {short-prof}} logged <off>off</off>',
+			'<off>-</off> {c-name}',
+		],
+		exampleValues: self::EXAMPLE_TOKENS,
+		help: 'tracker_format.aoxml',
 	)]
-	public string $trackerLogoff = 'TRACK: <{faction}>{name}<end> logged <off>off<end>.';
+	public string $trackerLogoff = self::LOGOFF_FMT_NORMAL;
 
 	/** Use faction color for the name in the online list */
 	#[NCA\Setting\Boolean]
@@ -357,65 +401,13 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	}
 
 	/** Get the message to show when a tracked player logs on */
-	public function getLogonMessage(?Player $player, string $name): string {
+	public function getLogonMessage(?Player $player, string $name): InlineContent {
 		return $this->getLogMessage($player, $name, $this->trackerLogon);
 	}
 
 	/** Get the message to show when a tracked player logs off */
-	public function getLogoffMessage(?Player $player, string $name): string {
+	public function getLogoffMessage(?Player $player, string $name): InlineContent {
 		return $this->getLogMessage($player, $name, $this->trackerLogoff);
-	}
-
-	/** Get the message to show when a tracked player logs on */
-	public function getLogMessage(?Player $player, string $name, string $format): string {
-		$replacements = [
-			'faction' => 'neutral',
-			'name' => $name,
-			'profession' => 'Unknown',
-			'dimension' => $this->config->main->dimension,
-			'prof' => '???',
-			'level' => '?',
-			'ai_level' => '?',
-			'org' => '&lt;no org&gt;',
-			'org_rank' => '&lt;no rank&gt;',
-			'breed' => '?',
-			'gender' => '?',
-			'tl' => '?',
-		];
-		if (isset($player)) {
-			$replacements['faction'] = $player->faction->lower();
-			if (isset($player->profession)) {
-				$replacements['profession'] = $player->profession->value;
-				$replacements['prof'] = $player->profession->short();
-			}
-			$replacements['dimension'] = $player->dimension;
-			$replacements['org'] = $player->guild ?? '&lt;no org&gt;';
-			$replacements['gender'] = strtolower($player->gender);
-			$replacements['org_rank'] = $player->guild_rank ?? '&lt;no rank&gt;';
-			$replacements['breed'] = $player->breed;
-			if (isset($player->level)) {
-				$replacements['level'] = "<highlight>{$player->level}<end>/<green>{$player->ai_level}<end>";
-				$replacements['tl'] = TitleLevel::fromLevel($player->level ?? 1)->value;
-			}
-		}
-		$replacements['Gender'] = ucfirst($replacements['gender']);
-		$replacements['Faction'] = ucfirst($replacements['faction']);
-		$replacements['FACTION'] = strtoupper($replacements['faction']);
-		if (!isset($player) || !isset($player->guild) || !strlen($player->guild)) {
-			$format = Safe::pregReplace("/(?: of|,)?\s+<[^>]+>\{org\}<end>/", '', $format);
-			$format = Safe::pregReplace("/(?: of|,)?\s+\{org\}/", '', $format);
-			$format = Safe::pregReplace("/\s+\{org_rank\}/", '', $format);
-		}
-		$subst = [];
-		foreach ($replacements as $key => $value) {
-			$subst['{' . $key . '}'] = (string)$value;
-		}
-
-		return str_replace(
-			array_keys($subst),
-			array_values($subst),
-			$format
-		);
 	}
 
 	/** Records a tracked user logging off */
@@ -468,38 +460,38 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			->sortBy('name');
 		$numrows = $users->count();
 		if ($numrows === 0) {
-			$msg = 'No characters are on the track list.';
-			$context->reply($msg);
+			$context->reply('No characters are on the track list.');
 			return;
 		}
-		$blob = "<header2>Tracked players<end>\n";
+		$lines = [];
 		foreach ($users as $user) {
 			$lastState = $this->db->table(Tracking::getTable())
 				->where('uid', $user->uid)
 				->orderByDesc('id')
 				->firstObj(Tracking::class);
-			$lastAction = '';
-			if ($lastState !== null) {
-				$lastAction = ' ' . Util::date($lastState->dt);
-			}
-
-			if (isset($lastState) && $lastState->event === 'logon') {
-				$status = '<on>logon<end>';
-			} elseif (isset($lastState) && $lastState->event === 'logoff') {
-				$status = '<off>logoff<end>';
-			} else {
-				$status = '<grey>None<end>';
-			}
-
-			$remove = Text::makeChatcmd('remove', "/tell <myname> track rem {$user->uid}");
-
-			$history = Text::makeChatcmd('history', "/tell <myname> track show {$user->name}");
-
-			$blob .= "<tab><highlight>{$user->name}<end> ({$status}{$lastAction}) - [{$remove}] [{$history}]\n";
+			$lines []= self::renderTrackedUser($user, $lastState);
 		}
 
-		$msg = Text::makeBlob("Tracklist ({$numrows})", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Tracklist ({$numrows})")
+				->add(B::section('Tracked players', B::p(B::join($lines, B::br()))))
+				->asDocument()
+		);
+	}
+
+	/** A line of the track list, with the last thing the character did */
+	public static function renderTrackedUser(TrackedUser $user, ?Tracking $lastState): InlineContent {
+		return B::text(
+			B::strong($user->name),
+			' (',
+			self::renderEvent($lastState?->event, 'None'),
+			isset($lastState) ? B::text(' ', B::datetime($lastState->dt)) : null,
+			') - [',
+			B::cmd("track rem {$user->uid}", 'remove'),
+			'] [',
+			B::cmd("track show {$user->name}", 'history'),
+			']',
+		);
 	}
 
 	/** Remove a player from the track list */
@@ -511,8 +503,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if (!isset($uid)) {
-			$msg = "Character <highlight>{$char}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchCharacter($char()));
 			return;
 		}
 		$this->trackRemoveCommand($context, $char(), $uid);
@@ -532,11 +523,10 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	public function trackRemoveCommand(CmdContext $context, string $name, int $uid): void {
 		$deleted = $this->db->table(TrackedUser::getTable())->where('uid', $uid)->delete();
 		if ($deleted) {
-			$msg = "<highlight>{$name}<end> has been removed from the track list.";
 			$this->buddylistManager->removeId($uid, static::REASON_TRACKER);
 			$this->db->table(Tracking::getTable())->where('uid', $uid)->delete();
 
-			$context->reply($msg);
+			$context->reply(B::formatSuccess('<kbd>{name}</kbd> has been removed from the track list.', name: $name));
 			return;
 		}
 
@@ -544,13 +534,10 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			->where('uid', $uid)
 			->firstObj(TrackingOrgMember::class);
 		if (!isset($orgMember)) {
-			$msg = "<highlight>{$name}<end> is not on the track list.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is not on the track list.', name: $name));
 			return;
 		}
 
-		$msg = "Removed <highlight>{$name}<end> from the tracklist, but ".
-			'they were tracked, because the whole org';
 		$deleted = $this->db->table(TrackingOrgMember::getTable())
 			->where('uid', $uid)
 			->delete();
@@ -558,23 +545,33 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			$this->buddylistManager->removeId($uid, static::REASON_ORG_TRACKER);
 		}
 		$org = $this->findOrgController->getByID($orgMember->org_id);
-		if (!isset($org)) {
-			$msg .= " {$orgMember->org_id} is being tracked, and will be ".
-				're-added if they are still in this org. In order to permanently '.
-				"remove {$name} from the tracklist, you might need to remove ".
-				"the org ID {$orgMember->org_id} ";
-		} else {
-			$orgName = $org->faction->inColor($org->name);
-			$msg .= " {$orgName} is being tracked. {$name} will be re-added ".
-				'to the tracking list during the next tracker roster update, '.
-				'unless they have left this org. '.
-				"In order to permanently remove {$name} from the ".
-				"tracklist, you might have to remove the whole org {$orgName}".
-				" (ID {$org->id}) ";
-		}
+		$context->reply(self::renderOrgMemberRemoved($name, $orgMember->org_id, $org));
+	}
 
-		$msg .= "from the tracker with <highlight><symbol>track remorg {$orgMember->org_id}<end>.";
-		$context->reply($msg);
+	/** Explain that a removed character comes back, because their whole org is being tracked */
+	public static function renderOrgMemberRemoved(string $name, int $orgId, ?Organization $org): InlineContent {
+		$removed = 'Removed <kbd>{name}</kbd> from the tracklist, but they were tracked, because the whole org ';
+		$command = B::strong(B::symbol(), "track remorg {$orgId}");
+		if (!isset($org)) {
+			return B::format(
+				$removed . '{id} is being tracked, and will be re-added if they are still in this org. '.
+				'In order to permanently remove {name} from the tracklist, you might need to remove '.
+				'the org ID {id} from the tracker with {command}.',
+				name: $name,
+				id: $orgId,
+				command: $command,
+			);
+		}
+		return B::format(
+			$removed . '{org} is being tracked. {name} will be re-added to the tracking list during '.
+			'the next tracker roster update, unless they have left this org. '.
+			'In order to permanently remove {name} from the tracklist, you might have to remove '.
+			'the whole org {org} (ID {id}) from the tracker with {command}.',
+			name: $name,
+			org: $org->faction->styled($org->name),
+			id: $orgId,
+			command: $command,
+		);
 	}
 
 	/** Add a player to the track list */
@@ -591,18 +588,14 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if (!isset($uid)) {
-			$msg = "Character <highlight>{$char}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchCharacter($char()));
 			return;
 		}
 		if (!$this->trackUid($uid, $char(), $context->char->name)) {
-			$msg = "Character <highlight>{$char}<end> is already on the track list.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> is already on the track list.', name: $char()));
 			return;
 		}
-		$msg = "Character <highlight>{$char}<end> has been added to the track list.";
-
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Character <kbd>{name}</kbd> has been added to the track list.', name: $char()));
 	}
 
 	/** Add a whole organization to the track list */
@@ -618,24 +611,24 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		}
 		$org = $this->findOrgController->getByID($orgId);
 		if (!isset($org)) {
-			$context->reply("There is no org #{$orgId}.");
+			$context->reply(B::formatError('There is no org <kbd>#{id}</kbd>.', id: $orgId));
 			return;
 		}
 
+		$orgName = $org->faction->styled($org->name);
 		if ($this->db->table(TrackingOrg::getTable())->where('org_id', $orgId)->exists()) {
-			$msg = "The org {$org->faction->inColor($org->name)} is already being tracked.";
-			$context->reply($msg);
+			$context->reply(B::formatError('The org {org} is already being tracked.', org: $orgName));
 			return;
 		}
 		$this->db->insert(new TrackingOrg(
 			org_id: $orgId,
 			added_by: $context->char->name,
 		));
-		$context->reply("Adding {$org->faction->inColor($org->name)} to the tracker.");
+		$context->reply(B::format('Adding {org} to the tracker.', org: $orgName));
 		try {
 			$guild = $this->guildManager->byId($orgId, $this->config->main->dimension, true);
 			if (!isset($guild)) {
-				$context->reply("No data found for {$org->faction->inColor($org->name)}.");
+				$context->reply(B::formatError('No data found for {org}.', org: $orgName));
 				return;
 			}
 			$this->updateRosterForOrg($guild);
@@ -644,12 +637,10 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 				'error' => $e->getMessage(),
 				'exception' => $e->getPrevious(),
 			]);
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 			return;
 		}
-		$context->reply(
-			"Added all members of {$org->faction->inColor($org->name)} to the roster."
-		);
+		$context->reply(B::formatSuccess('Added all members of {org} to the roster.', org: $orgName));
 	}
 
 	/** Add a whole organization to the track list */
@@ -666,24 +657,31 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		$orgs = new Collection($this->findOrgController->lookupOrg($orgName));
 		$count = $orgs->count();
 		if ($count === 0) {
-			$context->reply('No matches found.');
+			$context->reply(B::error('No matches found.'));
 			return;
 		}
-		$blob = $this->formatOrglist(...$orgs->toArray());
-		$msg = Text::makeBlob("Org Search Results for '{$orgName}' ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Org Search Results for '{$orgName}' ({$count})")
+				->add(self::formatOrglist(...$orgs->toList()))
+				->asDocument()
+		);
 	}
 
-	public function formatOrglist(Organization ...$organizations): string {
-		$orgs = (new Collection($organizations))->sortBy('name');
-		$blob = "<header2>Matching orgs<end>\n";
-		foreach ($orgs as $org) {
-			$addLink = Text::makeChatcmd('track', "/tell <myname> track addorg {$org->id}");
-			$blob .= "<tab>{$org->name} ({$org->faction->inColor()}), ".
-				"ID {$org->id} - <highlight>{$org->num_members}<end> members ".
-				"[{$addLink}]\n";
-		}
-		return $blob;
+	/** The section with the found orgs, sorted by name, with links to track them */
+	public static function formatOrglist(Organization ...$organizations): SectionBuilder {
+		$lines = (new Collection($organizations))
+			->sortBy('name')
+			->map(static fn (Organization $org): InlineContent => B::text(
+				"{$org->name} (",
+				$org->faction->styled(),
+				"), ID {$org->id} - ",
+				B::strong($org->num_members),
+				' members [',
+				B::cmd("track addorg {$org->id}", 'track'),
+				']',
+			))
+			->toList();
+		return B::section('Matching orgs', B::p(B::join($lines, B::br())));
 	}
 
 	/** Remove an organization from the track list */
@@ -698,13 +696,10 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			return;
 		}
 		$org = $this->findOrgController->getByID($orgId);
+		$orgName = isset($org) ? $org->faction->styled($org->name) : B::kbd("#{$orgId}");
 
 		if ($this->db->table(TrackingOrg::getTable())->where('org_id', $orgId)->doesntExist()) {
-			$msg = "The org <highlight>#{$orgId}<end> is not being tracked.";
-			if (isset($org)) {
-				$msg = "The org {$org->faction->inColor($org->name)} is not being tracked.";
-			}
-			$context->reply($msg);
+			$context->reply(B::formatError('The org {org} is not being tracked.', org: $orgName));
 			return;
 		}
 		$this->db->table(TrackingOrgMember::getTable())
@@ -719,11 +714,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		$this->db->table(TrackingOrg::getTable())
 			->where('org_id', $orgId)
 			->delete();
-		$msg = "The org <highlight>#{$orgId}<end> is no longer being tracked.";
-		if (isset($org)) {
-			$msg = "The org {$org->faction->inColor($org->name)} is no longer being tracked.";
-		}
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('The org {org} is no longer being tracked.', org: $orgName));
 	}
 
 	/** List the organizations on the track list */
@@ -744,23 +735,31 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			return strcasecmp($o1->org->name??'', $o2->org->name??'');
 		});
 
-		$lines = $orgs->map(static function (TrackingOrg $o): ?string {
+		$lines = $orgs->map(static function (TrackingOrg $o): ?InlineContent {
 			if (!isset($o->org)) {
 				return null;
 			}
-			$delLink = Text::makeChatcmd('remove', "/tell <myname> track remorg {$o->org->id}");
-			return "<tab>{$o->org->name} ({$o->org->faction->inColor()}) - ".
-				"<highlight>{$o->org->num_members}<end> members, added by <highlight>{$o->added_by}<end> ".
-				"[{$delLink}]";
-		})->filterNull();
-		if ($lines->isEmpty()) {
+			return B::text(
+				"{$o->org->name} (",
+				$o->org->faction->styled(),
+				') - ',
+				B::strong($o->org->num_members),
+				' members, added by ',
+				B::strong($o->added_by),
+				' [',
+				B::cmd("track remorg {$o->org->id}", 'remove'),
+				']',
+			);
+		})->filterNull()->toList();
+		if (count($lines) === 0) {
 			$context->reply('There are currently no orgs being tracked.');
 			return;
 		}
-		$blob = "<header2>Orgs being tracked<end>\n".
-			$lines->join("\n");
-		$msg = Text::makeBlob('Tracked orgs(' . $lines->count() . ')', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Tracked orgs (' . count($lines) . ')')
+				->add(B::section('Orgs being tracked', B::p(B::join($lines, B::br()))))
+				->asDocument()
+		);
 	}
 
 	/**
@@ -787,16 +786,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		$filters = [];
 		if (isset($filter)) {
 			$parser = new TrackerOnlineParser();
-			try {
-				$options = $parser->parse(strtolower($filter));
-			} catch (TrackerOnlineParserException $e) {
-				$context->reply($e->getMessage());
-				return true;
-			} catch (Exception $e) {
-				$context->reply($e->getMessage());
-				return true;
-			}
-			foreach ($options as $option) {
+			foreach ($parser->parse(strtolower($filter)) as $option) {
 				$filters[$option->type] ??= [];
 				$filters[$option->type] []= $option->value;
 			}
@@ -847,42 +837,31 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			}
 			return true;
 		}
-		$blob = $this->renderOnlineList($data->toList(), isset($filters['edit']));
+		$title = $hasFilters ? 'Online tracked players matching your filter' : 'Online tracked players';
+		$window = B::window("{$title} ({$data->count()})")
+			->add(...$this->renderOnlineList($data->toList(), isset($filters['edit'])));
 		$footNotes = [];
 		if (!isset($filters['all'])) {
-			$allLink = Text::makeChatcmd(
-				"<symbol>{$context->message} all",
-				"/tell <myname> {$context->message} all"
-			);
-			$footNotes []= "<i>Use {$allLink} to see hidden characters.</i>";
+			$footNotes []= B::text('Use ', B::cmd("{$context->message} all"), ' to see hidden characters.');
 		}
 		if (!isset($filters['edit'])) {
-			$editLink = Text::makeChatcmd(
-				"<symbol>{$context->message} --edit",
-				"/tell <myname> {$context->message} --edit"
-			);
-			$footNotes []= "<i>Use {$editLink} to see more options.</i>";
+			$footNotes []= B::text('Use ', B::cmd("{$context->message} --edit"), ' to see more options.');
 		}
 		if (count($footNotes) > 0) {
-			$blob .= "\n\n" . implode("\n", $footNotes);
+			$window->add(B::footer(B::join($footNotes, B::br())));
 		}
-		if ($hasFilters) {
-			$msg = Text::makeBlob('Online tracked players matching your filter (' . count($data). ')', $blob);
-		} else {
-			$msg = Text::makeBlob('Online tracked players (' . $data->count(). ')', $blob);
-		}
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 		return true;
 	}
 
 	/**
-	 * Get the blob with details about the tracked players currently online
+	 * Get the sections with details about the tracked players currently online
 	 *
 	 * @param list<OnlineTrackedUser> $players
 	 *
-	 * @return string The blob
+	 * @return list<Content> A section for each group, with possible page breaks between them
 	 */
-	public function renderOnlineList(array $players, bool $edit): string {
+	public function renderOnlineList(array $players, bool $edit): array {
 		$groupBy = $this->trackerGroupBy;
 
 		/** @var array<int|string,OnlineGroup> */
@@ -899,9 +878,8 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		} elseif ($groupBy === static::GROUP_PROF) {
 			foreach ($players as $player) {
 				$prof = $player->profession->value ?? 'Unknown';
-				$profIcon = $player->profession?->toIcon() ?? '?';
 				$groups[$prof] ??= new OnlineGroup(
-					title: $profIcon . ' ' . $prof,
+					title: B::text(self::profIcon($player->profession), ' ', $prof),
 					sort: $prof,
 				);
 				$groups[$prof]->members []= $player;
@@ -919,7 +897,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			foreach ($players as $player) {
 				$org = $player->guild;
 				if ($org === null || $org === '') {
-					$org = '&lt;None&gt;';
+					$org = '<None>';
 				}
 				$groups[$org] ??= new OnlineGroup(
 					title: $org,
@@ -955,31 +933,35 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		usort($groups, static function (OnlineGroup $a, OnlineGroup $b): int {
 			return $a->sort <=> $b->sort;
 		});
-		$parts = [];
+		$blocks = [];
 		foreach ($groups as $group) {
-			$parts []= "<header2>{$group->title} (" . count($group->members) . ")<end>\n".
-				$this->renderPlayerGroup($group->members, $groupBy, $edit);
+			array_push(
+				$blocks,
+				B::pagebreak(),
+				B::section(
+					B::text($group->title, ' (' . count($group->members) . ')'),
+					$this->renderPlayerGroup($group->members, $groupBy, $edit),
+				),
+			);
 		}
 
-		return implode("\n\n", $parts);
+		return $blocks;
 	}
 
 	/**
 	 * Return the content of the online list for one player group
 	 *
 	 * @param iterable<int,OnlineTrackedUser> $players The list of players in that group
-	 *
-	 * @return string The blob for this group
 	 */
-	public function renderPlayerGroup(iterable $players, int $groupBy, bool $edit): string {
-		$players = (new Collection($players))->uasort(
+	public function renderPlayerGroup(iterable $players, int $groupBy, bool $edit): Content {
+		$lines = (new Collection($players))->uasort(
 			static function (OnlineTrackedUser $p1, OnlineTrackedUser $p2): int {
 				return strnatcmp($p1->name, $p2->name);
 			}
-		)->map(function (OnlineTrackedUser $player) use ($groupBy, $edit): string {
+		)->map(function (OnlineTrackedUser $player) use ($groupBy, $edit): InlineContent {
 			return $this->renderPlayerLine($player, $groupBy, $edit);
-		});
-		return '<tab>' . $players->join("\n<tab>");
+		})->toList();
+		return B::p(B::join($lines, B::br()));
 	}
 
 	/**
@@ -988,36 +970,34 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	 * @param OnlineTrackedUser $player  The player to render
 	 * @param int               $groupBy Which grouping method to use. When grouping by prof, we don't show the prof icon
 	 *
-	 * @return string A single like without newlines
+	 * @return InlineContent A single line without line breaks
 	 */
-	public function renderPlayerLine(OnlineTrackedUser $player, int $groupBy, bool $edit): string {
-		$blob = '';
+	public function renderPlayerLine(OnlineTrackedUser $player, int $groupBy, bool $edit): InlineContent {
+		$line = [];
 		if ($groupBy !== static::GROUP_PROF) {
-			$blob .= ($player->profession?->toIcon() ?? '?') . ' ';
+			array_push($line, self::profIcon($player->profession), ' ');
 		}
-		if ($this->trackerUseFactionColor) {
-			$blob .= $player->faction->inColor($player->name);
-		} else {
-			$blob .= "<highlight>{$player->name}<end>";
-		}
+		$line []= $this->trackerUseFactionColor
+			? $player->faction->styled($player->name)
+			: B::strong($player->name);
 		$prof = $player->profession?->short() ?? 'Unknown';
-		$blob .= " ({$player->level}/<green>{$player->ai_level}<end>, {$prof})";
+		array_push($line, " ({$player->level}/", B::green($player->ai_level), ", {$prof})");
 		if ($player->guild !== null && $player->guild !== '') {
-			$blob .= ' :: ' . $player->faction->inColor($player->guild) . " ({$player->guild_rank})";
+			array_push($line, ' :: ', $player->faction->styled($player->guild), " ({$player->guild_rank})");
 		}
 		if ($edit) {
-			$historyLink = Text::makeChatcmd('history', "/tell <myname> track show {$player->name}");
-			$removeLink = Text::makeChatcmd('untrack', "/tell <myname> track rem {$player->charid}");
-			$hideLink = Text::makeChatcmd('hide', "/tell <myname> track hide {$player->charid}");
-			$unhideLink = Text::makeChatcmd('unhide', "/tell <myname> track unhide {$player->charid}");
-			$blob .= " [{$removeLink}] [{$historyLink}]";
-			if ($player->hidden) {
-				$blob .= " [{$unhideLink}]";
-			} else {
-				$blob .= " [{$hideLink}]";
-			}
+			array_push(
+				$line,
+				' [',
+				B::cmd("track rem {$player->charid}", 'untrack'),
+				'] [',
+				B::cmd("track show {$player->name}", 'history'),
+				'] [',
+				self::hideLink($player->charid, $player->hidden),
+				']',
+			);
 		}
-		return $blob;
+		return B::text(...$line);
 	}
 
 	/** Hide a character from the '<symbol>track online' list */
@@ -1040,8 +1020,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if (!isset($uid)) {
-			$msg = "Character <highlight>{$char}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchCharacter($char()));
 			return;
 		}
 		$this->trackHideCommand($context, $char(), $uid);
@@ -1057,12 +1036,13 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			->update(['hidden' => true]);
 		}
 		if ($updated === 0) {
-			$msg = "<highlight>{$name}<end> is not tracked.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is not tracked.', name: $name));
 			return;
 		}
-		$msg = "<highlight>{$name}<end> is no longer shown in <highlight><symbol>track online<end>.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'<kbd>{name}</kbd> is no longer shown in <strong><symbol/>track online</strong>.',
+			name: $name,
+		));
 	}
 
 	/** Show a hidden a character on the '<symbol>track online' list again */
@@ -1085,8 +1065,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if (!isset($uid)) {
-			$msg = "Character <highlight>{$char}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchCharacter($char()));
 			return;
 		}
 		$this->trackUnhideCommand($context, $char(), $uid);
@@ -1102,12 +1081,13 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 				->update(['hidden' => false]);
 		}
 		if ($updated === 0) {
-			$msg = "<highlight>{$name}<end> is not tracked.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is not tracked.', name: $name));
 			return;
 		}
-		$msg = "<highlight>{$name}<end> is now shown in <highlight><symbol>track online<end> again.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'<kbd>{name}</kbd> is now shown in <strong><symbol/>track online</strong> again.',
+			name: $name,
+		));
 	}
 
 	/** See the track history of a given character */
@@ -1119,8 +1099,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if (!isset($uid)) {
-			$msg = "<highlight>{$char}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(self::noSuchCharacter($char()));
 			return;
 		}
 
@@ -1135,8 +1114,7 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 				->where('uid', $uid)
 				->firstObj(TrackingOrgMember::class);
 			if ($orgMember === null) {
-				$msg = "<highlight>{$char}<end> is not being tracked.";
-				$context->reply($msg);
+				$context->reply(B::formatError('<kbd>{name}</kbd> is not being tracked.', name: $char()));
 				return;
 			}
 			$hidden = $orgMember->hidden;
@@ -1148,44 +1126,46 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			->where('uid', $uid)
 			->orderByDesc('id')
 			->select(['event', 'dt'])
-			->asObj(Tracking::class);
-		$hideLink = Text::makeChatcmd(
-			'hide',
-			"/tell <myname> track hide {$uid}"
+			->asObj(Tracking::class)
+			->toList();
+		$context->reply(
+			B::window("Track History for {$char}")
+				->add(...self::renderHistory($char(), $uid, $user, $hidden, $events))
+				->asDocument()
 		);
-		if ($hidden) {
-			$hideLink = Text::makeChatcmd(
-				'unhide',
-				"/tell <myname> track unhide {$uid}"
-			);
-		}
-		$blob = "<header2>Info<end>\n".
-			"<tab>Name: <highlight>{$char}<end>\n".
-			"<tab>Uid: <highlight>{$uid}<end>\n";
-		if (isset($user)) {
-			$blob .= "<tab>Added: By <highlight>{$user->added_by}<end> on ".
-				'<highlight>' . Util::date($user->added_dt) . "<end>\n";
-		}
-		$blob .= '<tab>Visible: '.
-			($hidden ? '<off>no<end>' : '<on>yes<end>').
-			" [{$hideLink}]\n\n".
-			"<header2>All events for {$char}<end>\n";
-		if ($events->isEmpty()) {
-			$blob .= "<tab><highlight>{$char}<end> has never logged on.";
-		}
-		foreach ($events as $event) {
-			if ($event->event === 'logon') {
-				$status = '<on>logon<end>';
-			} elseif ($event->event === 'logoff') {
-				$status = '<off>logoff<end>';
-			} else {
-				$status = '<grey>unknown<end>';
-			}
-			$blob .= "<tab> {$status} - " . Util::date($event->dt) ."\n";
-		}
+	}
 
-		$msg = Text::makeBlob("Track History for {$char}", $blob);
-		$context->reply($msg);
+	/**
+	 * Everything we know about a tracked character
+	 *
+	 * @param ?TrackedUser   $user   null if they are only tracked, because their org is
+	 * @param list<Tracking> $events The logons and logoffs, the latest first
+	 *
+	 * @return list<Content>
+	 */
+	public static function renderHistory(string $name, int $uid, ?TrackedUser $user, bool $hidden, array $events): array {
+		$info = B::dl()
+			->addField('Name', $name)
+			->addField('Uid', $uid);
+		if (isset($user)) {
+			$info->add(B::dt('Added')->add(B::dd(
+				B::text('By ', B::strong($user->added_by), ' on ', B::strong(B::datetime($user->added_dt))),
+				emphasised: false,
+			)));
+		}
+		$info->add(B::dt('Visible')->add(B::dd(
+			B::text($hidden ? B::off('no') : B::on('yes'), ' [', self::hideLink($uid, $hidden), ']'),
+			emphasised: false,
+		)));
+
+		$history = B::p(B::strong($name), ' has never logged on.');
+		if (count($events) > 0) {
+			$history = B::ol();
+			foreach ($events as $event) {
+				$history->addItem(self::renderEvent($event->event, 'unknown'), ' - ', B::datetime($event->dt));
+			}
+		}
+		return [B::section('Info', $info), B::section("All events for {$name}", $history)];
 	}
 
 	protected function trackUid(int $uid, string $name, ?string $sender=null): bool {
@@ -1200,6 +1180,27 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 		));
 		$this->buddylistManager->addId($uid, static::REASON_TRACKER);
 		return true;
+	}
+
+	/** Get the message to show when a tracked player logs on or off, from an AoXml template */
+	private function getLogMessage(?Player $player, string $name, string $format): InlineContent {
+		$tokens = [
+			'faction' => Faction::Unknown->value,
+			'c-faction' => Faction::Unknown->styled(),
+		];
+		if (isset($player)) {
+			$tokens = $player->getTokens();
+			if (isset($player->level)) {
+				$tokens['tl'] = TitleLevel::fromLevel($player->level)->value;
+			}
+			if (!isset($player->guild) || $player->guild === '') {
+				$tokens['org'] = $tokens['c-org'] = $tokens['org-rank'] = null;
+			}
+		}
+		$tokens['name'] = $name;
+		$tokens['c-name'] = ($player->faction ?? Faction::Unknown)->styled($name);
+		$tokens['dimension'] = $player->dimension ?? $this->config->main->dimension;
+		return $this->markup->renderTemplate($format, TemplateFormat::AoXml, $tokens);
 	}
 
 	/** Check if $uid has logged in too long ago and un-track if so  */
@@ -1381,5 +1382,32 @@ class TrackerController extends ModuleInstance implements MessageEmitter {
 			});
 		}
 		return $data;
+	}
+
+	private static function noSuchCharacter(string $name): InlineContent {
+		return B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name);
+	}
+
+	/** Whether a character logged on or off, in color */
+	private static function renderEvent(?string $event, string $unknown): InlineContent {
+		return match ($event) {
+			'logon' => B::on('logon'),
+			'logoff' => B::off('logoff'),
+			default => B::grey($unknown),
+		};
+	}
+
+	/** The link to hide a character from the online list, or to show them again */
+	private static function hideLink(int $uid, bool $hidden): InlineContent {
+		return $hidden
+			? B::cmd("track unhide {$uid}", 'unhide')
+			: B::cmd("track hide {$uid}", 'hide');
+	}
+
+	/** The icon of a profession, or a question mark if it is unknown */
+	private static function profIcon(?Profession $profession): InlineContent {
+		$number = $profession?->toNumber();
+		$icon = isset($number) ? B::img("tdb:GFX_GUI_ICON_PROFESSION_{$number}") : null;
+		return $icon ?? B::text('?');
 	}
 }

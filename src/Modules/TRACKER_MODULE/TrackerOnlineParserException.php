@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\TRACKER_MODULE;
 
-use Exception;
+use Nadybot\Core\Exceptions\UserException;
 
-class TrackerOnlineParserException extends Exception {
+class TrackerOnlineParserException extends UserException {
 }
