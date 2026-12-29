@@ -478,8 +478,10 @@ above; those modules are not repeated here._
       DEV_MODULE (49) 2026-12-29.
 - The leftovers are done (2026-12-29): the `popular-commands` tile of USAGE, and
       `GasInfo::dump()` of PVP_MODULE with the `nw test` command, which stays commented out.
-- [ ] Core: CONSOLE and DISCORD keep the old BBML converters, parked, see the core notes;
-      news tile `example:` texts are parked, see "Deferred"
+- The `example:` of `#[NCA\NewsTile]` is AoXML (2026-12-29), without a fallback for BBML:
+      it is a major version (owner decision). Notes above that call them BBML are outdated.
+      The API still sends the format of `WebChatConverter`.
+- [ ] Core: CONSOLE and DISCORD keep the old BBML converters, parked, see the core notes
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -493,8 +495,6 @@ _Seed entries as: module — reason — what would unblock it._
   decisions about the sinks not made yet — the sink phases (3–5).
 - Core: old converters (`Text`, `Blob`, `Console`/`SocketCommandReply`, the regexes in
   `DiscordController`) — not converted, they go away with the sinks — the sink phases (3–5).
-- Core: news tile `example:` texts — not command help, to be done separately — a round of
-  their own.
 
 ## Decisions
 

@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The item CSV files (`aodb.csv`, `item_groups.csv`, `item_group_names.csv`, `item_buffs.csv`, `item_types.csv`, `weapon_attributes.csv`) are gone. The export format is described in `src/Modules/ITEMS_MODULE/FORMAT.md`, nano buffs and types stay in the bot.
 - New `ItemStat` enum for the stats of item templates that are not skills
 - A `--test-file` that doesn't exist is reported by name instead of failing with an unspecific error
+- The `example` of `#[NCA\NewsTile]` is AoXML now, BBML is no longer supported there
 
 ### Fixed
 

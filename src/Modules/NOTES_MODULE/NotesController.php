@@ -394,8 +394,9 @@ class NotesController extends ModuleInstance {
 			name: 'notes',
 			description: "Shows you how many notes you have for this character\n".
 				'as well with a link to show them',
-			example: "<header2>Notes<end>\n".
-				'<tab>You have <highlight>2 notes<end> [<u>show</u>]'
+			example: '<section title="Notes">'.
+				'You have <strong>2 notes</strong> [<u>show</u>]'.
+				'</section>'
 		)
 	]
 	public function notesNewsTile(string $sender): ?Content {

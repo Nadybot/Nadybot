@@ -711,8 +711,10 @@ class AttacksController extends ModuleInstance {
 			name: 'tower-own-new',
 			description: "Show the last 5 attacks on your org's towers from the last 3\n".
 				'days - or nothing, if no attacks occurred.',
-			example: "<header2>Notum Wars [<u>see more</u>]<end>\n".
-				'<tab>22-Oct-2021 18:20 UTC - Nady (<clan>Team Rainbow<end>) attacked <u>CLON 6</u> (QL 35-50):'
+			example: '<section>'.
+				'<h2>Notum Wars [<u>see more</u>]</h2>'.
+				'22-Oct-2021 18:20 UTC - Nady (<clan>Team Rainbow</clan>) attacked <u>CLON 6</u> (QL 35-50):'.
+				'</section>'
 		)
 	]
 	public function towerOwnTile(string $sender): ?Content {

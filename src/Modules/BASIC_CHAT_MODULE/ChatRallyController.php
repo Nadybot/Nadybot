@@ -237,8 +237,9 @@ class ChatRallyController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'rally',
 			description: 'Will show a waypoint-link to the current rally-point - if any',
-			example: "<header2>Rally<end>\n".
-				'<tab>We are rallying <u>here</u>'
+			example: '<section title="Rally">'.
+				'We are rallying <u>here</u>'.
+				'</section>'
 		)
 	]
 	public function rallyTile(string $sender): ?Content {

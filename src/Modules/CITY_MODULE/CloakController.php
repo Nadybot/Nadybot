@@ -301,8 +301,9 @@ class CloakController extends ModuleInstance implements MessageEmitter {
 			name: 'cloak-status',
 			description: "Shows the current status of the city cloak, if and when\n".
 				'new raids can be initiated',
-			example: "<header2>City<end>\n".
-				'<tab>The cloaking device is <on>enabled<end>. It is possible to disable it.'
+			example: '<section title="City">'.
+				'The cloaking device is <on>enabled</on>. It is possible to disable it.'.
+				'</section>'
 		)
 	]
 	public function cloakStatusTile(string $sender): ?Content {

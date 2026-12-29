@@ -372,8 +372,10 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		NCA\NewsTile(
 			name: 'events',
 			description: 'Shows upcoming events - if any',
-			example: "<header2>Events [<u>see more</u>]<end>\n".
-				'<tab>2021-10-31 <highlight>GSP Halloween Party<end>'
+			example: '<section>'.
+				'<h2>Events [<u>see more</u>]</h2>'.
+				'2021-10-31 <strong>GSP Halloween Party</strong>'.
+				'</section>'
 		)
 	]
 	public function eventsTile(string $sender): ?Content {

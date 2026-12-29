@@ -321,9 +321,10 @@ class MassMsgController extends ModuleInstance {
 			name: 'massmsg-settings',
 			description: "Shows your current settings for mass messages and -invites\n".
 				'as well with links to change these',
-			example: "<header2>Mass messages<end>\n".
-				"<tab>[<on>On<end>] [<u>Off</u>] Receive Mass messages\n".
-				'<tab>[<u>On</u>] [<off>Off<end>] Receive Mass invites'
+			example: '<section title="Mass messages">'.
+				"[<on>On</on>] [<u>Off</u>] Receive Mass messages\n".
+				'[<u>On</u>] [<off>Off</off>] Receive Mass invites'.
+				'</section>'
 		)
 	]
 	public function massMsgNewsTile(string $sender): Content {

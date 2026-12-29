@@ -156,8 +156,9 @@ class StartpageController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'time',
 			description: 'Shows the current date and time in UTC and game',
-			example: "<header2>Time<end>\n".
-				'<tab>Current time: <highlight>Mon, 18-Oct-2021 14:15:16<end> (RK year 29495)'
+			example: '<section title="Time">'.
+				'Current time: <strong>Mon, 18-Oct-2021 14:15:16</strong> (RK year 29495)'.
+				'</section>'
 		)
 	]
 	public function timeTile(string $sender): Content {
@@ -315,7 +316,7 @@ class StartpageController extends ModuleInstance {
 				B::text($name, ' [', B::cmd("startpage pick {$pos} {$name}", 'pick this'), ']'),
 				$tile->description,
 				isset($tile->example)
-					? B::quote($this->markup->document($tile->example))
+					? B::quote($this->markup->parse($tile->example))
 					: null,
 			));
 			$numSections++;
@@ -442,7 +443,9 @@ class StartpageController extends ModuleInstance {
 		foreach ($tiles as $tile) {
 			$newTile = clone $tile;
 			if (isset($tile->example)) {
-				$newTile->example = $this->webChatConverter->convertMessage($tile->example);
+				$newTile->example = $this->webChatConverter->convertMessage(
+					$this->markup->bbml($this->markup->parse($tile->example))[0]
+				);
 			}
 			$result []= $newTile;
 		}

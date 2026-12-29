@@ -63,6 +63,8 @@ groups:
           - news
           - polls
           - popular-commands
+          - Your main is <highlight>Nady<end>
+        unexpected: '&lt;'
       - command: startpage pick 0 time
         name: 'Put a time-tile on slot #0'
         expect:
@@ -103,7 +105,7 @@ groups:
         expect: popular-commands
       - command: start
         name: The most used commands are listed
-        expect: Popular commands[\s\S]*startpage
+        expect: Popular commands<end>\s*<tab>\w+
       - command: startpage rem popular-commands
         name: Remove the popular commands
         expect: The current startpage is empty

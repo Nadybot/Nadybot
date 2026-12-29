@@ -586,9 +586,10 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		NCA\NewsTile(
 			name: 'polls',
 			description: 'Shows currently running polls - if any',
-			example: "<header2>Polls<end>\n".
-				"<tab>Shall we use startpage instead of news? [<u>show</u>]\n".
-				'<tab>New logo for Discord [<u>show</u>]'
+			example: '<section title="Polls">'.
+				"Shall we use startpage instead of news? [<u>show</u>]\n".
+				'New logo for Discord [<u>show</u>]'.
+				'</section>'
 		)
 	]
 	public function pollsNewsTile(string $sender): ?Content {

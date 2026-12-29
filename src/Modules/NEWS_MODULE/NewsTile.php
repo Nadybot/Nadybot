@@ -15,9 +15,9 @@ use RuntimeException;
 class NewsTile {
 	/**
 	 * @param string  $name        The name of this news tile
-	 * @param Closure $callback    A description what this news tile shows
-	 * @param string  $description An example what this could look like if there was data
-	 * @param ?string $example     The callback that returns the news tile data
+	 * @param Closure $callback    The callback that returns the news tile data
+	 * @param string  $description A description what this news tile shows
+	 * @param ?string $example     An example what this could look like if there was data, as AoXML
 	 */
 	public function __construct(
 		public string $name,

@@ -637,9 +637,10 @@ class AltsController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'alts-info',
 			description: 'Displays basic information about your alts',
-			example: "<header2>Account<end>\n".
-				"<tab>Your main is <highlight>Nady<end>\n".
-				'<tab>You have <u>15 alts</u>.'
+			example: '<section title="Account">'.
+				"Your main is <strong>Nady</strong>\n".
+				'You have <u>15 alts</u>.'.
+				'</section>'
 		)
 	]
 	public function altsTile(string $sender): string {
@@ -679,9 +680,13 @@ class AltsController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'alts-unvalidated',
 			description: 'Show a notice if char has any unvalidated alts',
-			example: "<header2>Unvalidated Alts [<u>see more</u>]<end>\n".
-			"<tab>- Char1\n".
-			'<tab>- Char2'
+			example: '<section>'.
+				'<h2>Unvalidated Alts [<u>see more</u>]</h2>'.
+				'<ul>'.
+				'<li>Char1</li>'.
+				'<li>Char2</li>'.
+				'</ul>'.
+				'</section>'
 		)
 	]
 	public function unvalidatedAltsTile(string $sender): ?string {

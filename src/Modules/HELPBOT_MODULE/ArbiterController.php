@@ -286,8 +286,9 @@ class ArbiterController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'arbiter',
 			description: 'Shows the current ICC arbiter week - if any',
-			example: "<header2>Arbiter<end>\n".
-				"<tab>It's currently <highlight>DIO week<end>."
+			example: '<section title="Arbiter">'.
+				"It's currently <strong>DIO week</strong>.".
+				'</section>'
 		)
 	]
 	public function arbiterNewsTile(string $sender): ?Content {
@@ -322,9 +323,10 @@ class ArbiterController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'arbiter-force',
 			description: 'Shows the current ICC arbiter week or what the next one will be',
-			example: "<header2>Arbiter<end>\n".
-				"<tab>The arbiter is currently not here.\n".
-				'<tab>DIO week starts in <highlight>3 days 17 hrs 4 mins<end>.'
+			example: '<section title="Arbiter">'.
+				"The arbiter is currently not here.\n".
+				'DIO week starts in <strong>3 days 17 hrs 4 mins</strong>.'.
+				'</section>'
 		)
 	]
 	public function arbiterNewsForceTile(string $sender): Content {

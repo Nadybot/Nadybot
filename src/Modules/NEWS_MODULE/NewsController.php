@@ -497,8 +497,10 @@ class NewsController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'news',
 			description: 'Show excerpts of unread news',
-			example: "<header2>News [<u>see more</u>]<end>\n".
-				'<tab><highlight>2021-Oct-18<end>: We have a new tower site...'
+			example: '<section>'.
+				'<h2>News [<u>see more</u>]</h2>'.
+				'<strong>2021-Oct-18</strong>: We have a new tower site...'.
+				'</section>'
 		)
 	]
 	public function newsTile(string $sender): ?Content {

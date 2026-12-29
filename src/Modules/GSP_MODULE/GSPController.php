@@ -261,8 +261,9 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 		NCA\NewsTile(
 			name: 'gsp-show',
 			description: 'Show the currently running GSP show and location - if any',
-			example: "<header2>GSP<end>\n".
-				"<tab>GSP is now running <highlight>Shigy's odd end<end>. Location: <highlight>Borealis at the whompahs<end>."
+			example: '<section title="GSP">'.
+				"GSP is now running <strong>Shigy's odd end</strong>. Location: <strong>Borealis at the whompahs</strong>.".
+				'</section>'
 		)
 	]
 	public function gspShowTile(string $sender): ?Content {
@@ -277,10 +278,11 @@ class GSPController extends ModuleInstance implements MessageEmitter {
 			name: 'gsp',
 			description: "Show what's currently playing on GSP.\n".
 				"If there's a show, it also shows which one and its location.",
-			example: "<header2>GSP<end>\n".
-				"<tab>Currently playing on <yellow>The Odd End /w DJ Shigy<end>: <highlight>Molly Hatchet<end> - <highlight>Whiskey Man<end> [2:50/3:41]\n".
-				"<tab>Current show: <highlight>The Odd End /w DJ Shigy<end>\n".
-				'<tab>Location: <highlight>Borealis west of the wompahs (AO)<end>'
+			example: '<section title="GSP">'.
+				"Currently playing on <yellow>The Odd End /w DJ Shigy</yellow>: <strong>Molly Hatchet</strong> - <strong>Whiskey Man</strong> [2:50/3:41]\n".
+				"Current show: <strong>The Odd End /w DJ Shigy</strong>\n".
+				'Location: <strong>Borealis west of the wompahs (AO)</strong>'.
+				'</section>'
 		)
 	]
 	public function gspTile(string $sender): ?Content {

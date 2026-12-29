@@ -403,8 +403,9 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		NCA\NewsTile(
 			name: 'gauntlet-buff',
 			description: 'Show the remaining time of the currently popped Gauntlet buff(s) - if any',
-			example: "<header2>Gauntlet buff<end>\n".
-				'<tab><omni>Omni Gauntlet buff<end> runs out in <highlight>4 hrs 59 mins 31 secs<end>.'
+			example: '<section title="Gauntlet buff">'.
+				'<omni>Omni Gauntlet buff</omni> runs out in <strong>4 hrs 59 mins 31 secs</strong>.'.
+				'</section>'
 		)
 	]
 	public function gauntletBuffNewsTile(string $sender): ?Content {

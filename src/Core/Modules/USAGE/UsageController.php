@@ -365,11 +365,12 @@ class UsageController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'popular-commands',
 			description: "A player's 4 most used commands in the last 7 days",
-			example: "<header2>Popular commands<end>\n".
-				"<tab>hot\n".
-				"<tab>startpage\n".
-				"<tab>config\n".
-				'<tab>time'
+			example: '<section title="Popular commands">'.
+				"hot\n".
+				"startpage\n".
+				"config\n".
+				'time'.
+				'</section>'
 		)
 	]
 	public function usageNewsTile(string $sender): ?Content {

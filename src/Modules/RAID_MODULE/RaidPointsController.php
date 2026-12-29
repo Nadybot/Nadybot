@@ -830,9 +830,10 @@ class RaidPointsController extends ModuleInstance {
 			name: 'raid',
 			description: "Shows the player's amount of raid points and if a raid\n".
 				'is currently running.',
-			example: "<header2>Raid<end>\n".
-				"<tab>You have <highlight>2222<end> raid points.\n".
-				'<tab>Raid is running: <highlight>Test raid, everyone join<end> :: [<u>join bot</u>] [<u>join raid</u>]'
+			example: '<section title="Raid">'.
+				"You have <strong>2222</strong> raid points.\n".
+				'Raid is running: <strong>Test raid, everyone join</strong> :: [<u>join bot</u>] [<u>join raid</u>]'.
+				'</section>'
 		)
 	]
 	public function raidpointsTile(string $sender): ?Content {

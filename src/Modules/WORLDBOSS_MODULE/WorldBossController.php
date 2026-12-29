@@ -829,10 +829,11 @@ class WorldBossController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'boss-timers',
 			description: 'A list of upcoming boss spawn timers',
-			example: "<header2>Boss timers<end>\n".
-				"<tab>The Hollow Reaper spawns in <highlight>8 hrs 18 mins 26 secs<end>.\n".
-				"<tab>Tarasque spawns in <highlight>8 hrs 1 min 48 secs<end>.\n".
-				'<tab>The Gauntlet portal will be open for <highlight>5 mins 9 secs<end>.'
+			example: '<section title="Boss timers">'.
+				"The Hollow Reaper spawns in <strong>8 hrs 18 mins 26 secs</strong>.\n".
+				"Tarasque spawns in <strong>8 hrs 1 min 48 secs</strong>.\n".
+				'The Gauntlet portal will be open for <strong>5 mins 9 secs</strong>.'.
+				'</section>'
 		)
 	]
 	public function bossTimersNewsTile(string $sender): ?Content {
@@ -854,10 +855,11 @@ class WorldBossController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'all-boss-timers',
 			description: 'A list of all boss spawn timers',
-			example: "<header2>Boss timers<end>\n".
-				"<tab>Zaal The Immortal last spawn <grey>7h 13m ago<end>. Spawns every 6 hrs (75% chance).\n".
-				"<tab>Tarasque spawns in <highlight>8 hrs 1 min 48 secs<end>.\n".
-				'<tab>The Gauntlet portal will be open for <highlight>5 mins 9 secs<end>.'
+			example: '<section title="Boss timers">'.
+				"Zaal The Immortal last spawn <grey>7h 13m ago</grey>. Spawns every 6 hrs (75% chance).\n".
+				"Tarasque spawns in <strong>8 hrs 1 min 48 secs</strong>.\n".
+				'The Gauntlet portal will be open for <strong>5 mins 9 secs</strong>.'.
+				'</section>'
 		)
 	]
 	public function allBossTimersNewsTile(string $sender): ?Content {
@@ -877,8 +879,9 @@ class WorldBossController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'tara-timer',
 			description: 'The current tara timer',
-			example: "<header2>Tara timer<end>\n".
-				'<tab>Tarasque spawns in <highlight>8 hrs 1 min 48 secs<end>.'
+			example: '<section title="Tara timer">'.
+				'Tarasque spawns in <strong>8 hrs 1 min 48 secs</strong>.'.
+				'</section>'
 		)
 	]
 	public function taraTimerNewsTile(string $sender): ?Content {
@@ -893,8 +896,9 @@ class WorldBossController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'gauntlet-timer',
 			description: 'Show when Vizaresh spawns/is vulnerable',
-			example: "<header2>Gauntlet<end>\n".
-				'<tab>The Gauntlet portal will be open for <highlight>5 mins 9 secs<end>.'
+			example: '<section title="Gauntlet">'.
+				'The Gauntlet portal will be open for <strong>5 mins 9 secs</strong>.'.
+				'</section>'
 		)
 	]
 	public function gauntletTimerNewsTile(string $sender): ?Content {
@@ -909,9 +913,10 @@ class WorldBossController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'gauntlet',
 			description: 'Show when Vizaresh spawns/is vulnerable',
-			example: "<header2>Gauntlet<end>\n".
-				"<tab>The Gauntlet portal will be open for <highlight>5 mins 9 secs<end>.\n".
-				'<tab><omni>Omni Gauntlet buff<end> runs out in <highlight>4 hrs 59 mins 31 secs<end>.'
+			example: '<section title="Gauntlet">'.
+				"The Gauntlet portal will be open for <strong>5 mins 9 secs</strong>.\n".
+				'<omni>Omni Gauntlet buff</omni> runs out in <strong>4 hrs 59 mins 31 secs</strong>.'.
+				'</section>'
 		)
 	]
 	public function gauntletNewsTile(string $sender): ?Content {
