@@ -3,10 +3,12 @@
 namespace Nadybot\Core\Modules\PLAYER_LOOKUP\Directory;
 
 use function Amp\delay;
+use function Safe\json_encode;
 
 use Amp\Http\Client\{HttpClient, HttpClientBuilder, Request, Response};
 use Amp\Sync\LocalMutex;
 use Amp\TimeoutCancellation;
+use DateInterval;
 use Nadybot\Core\{
 	Attributes as NCA,
 	DBSchema\Player,
@@ -18,9 +20,10 @@ use Nadybot\Core\{
 	Types\Profession,
 	Types\TitleLevel,
 };
-use Nadybot\Core\Modules\PLAYER_LOOKUP\Directory\LostEden\{Character, Org, OrgMember};
+use Nadybot\Core\Modules\PLAYER_LOOKUP\Directory\LostEden\{Character, Org, OrgList, OrgMember};
 use Nadybot\Core\Modules\PLAYER_LOOKUP\Guild;
 use Nadylib\Type;
+use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
 use Safe\DateTimeImmutable;
 use Throwable;
@@ -30,16 +33,22 @@ use Throwable;
  *
  * @see https://rubi-ka.org/api/directory/
  */
-class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
+class LostEdenProvider implements CharacterProvider, OrgRosterProvider, OrgListProvider {
 	public const string BASE_URL = 'https://rubi-ka.org/api/directory';
 	public const int DIMENSION = 7;
 	public const string SOURCE = 'rubi-ka.org';
+
+	/** The API sends all orgs at once. This is also the chunk that marks a complete list */
+	private const string ORGLIST_CHUNK = 'others';
 
 	/** The API allows one request per second */
 	private const float MIN_REQUEST_INTERVAL = 1.0;
 
 	/** Give up on a request, including waiting for rate-limits, after this many seconds */
 	private const int REQUEST_TIMEOUT = 10;
+
+	#[NCA\Logger]
+	private LoggerInterface $logger;
 
 	#[NCA\Inject]
 	private HttpClientBuilder $builder;
@@ -53,6 +62,7 @@ class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
 
 	public function __construct(
 		private string $baseUrl=self::BASE_URL,
+		private float $requestInterval=self::MIN_REQUEST_INTERVAL,
 	) {
 		$this->mutex = new LocalMutex();
 	}
@@ -71,7 +81,7 @@ class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
 
 	/** {@inheritDoc} */
 	public function getFeatures(): array {
-		return [DirectoryFeature::Character, DirectoryFeature::OrgRoster];
+		return [DirectoryFeature::Character, DirectoryFeature::OrgRoster, DirectoryFeature::OrgList];
 	}
 
 	public function lookupCharacter(string $name, int $dimension): ?Player {
@@ -105,6 +115,66 @@ class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
 		return new OrgRosterResult(guild: $guild, fromCache: $fromCache);
 	}
 
+	/** {@inheritDoc} */
+	public function getOrgListChunks(): array {
+		return [self::ORGLIST_CHUNK];
+	}
+
+	/**
+	 * Download the list of all organizations
+	 *
+	 * The list itself has only their names and factions, so everything else is
+	 * requested for each of them. Because of the rate limit, this takes about
+	 * one second per org. Orgs that cannot be requested are left out.
+	 */
+	public function lookupOrgList(string $chunk, int $dimension): OrgListResult {
+		$cacheKey = 'orglist';
+		$cached = $this->cache->get($cacheKey);
+		$orgs = is_string($cached) ? self::parseOrgList($cached) : null;
+		if (isset($orgs)) {
+			return new OrgListResult(orgs: self::toOrgListEntries($orgs), fromCache: true);
+		}
+		$orgs = self::parseOrgList($this->fetch('/orgs') ?? '');
+		if (!isset($orgs)) {
+			throw new DirectoryUnavailableException("{$this->baseUrl}/orgs did not return a list of orgs");
+		}
+		$details = [];
+		foreach ($orgs as $org) {
+			try {
+				$body = $this->fetch("/orgs/{$org->id}");
+			} catch (DirectoryUnavailableException $e) {
+				$this->logger->warning('Unable to get the details of the org {org}: {error}', [
+					'org' => $org->name,
+					'error' => $e->getMessage(),
+					'exception' => $e,
+				]);
+				continue;
+			}
+			$detail = isset($body) ? self::hydrateOrg($body) : null;
+			if (isset($detail)) {
+				$detail->members = [];
+				$details []= $detail;
+			}
+		}
+		if (count($details) === count($orgs)) {
+			$this->cache->set($cacheKey, json_encode(['organizations' => $details]), new DateInterval('PT23H'));
+		}
+		return new OrgListResult(orgs: self::toOrgListEntries($details), fromCache: false);
+	}
+
+	/**
+	 * Parse the API's answer for the list of all organizations
+	 *
+	 * @return ?list<Org> The orgs, or null if this is not a list of orgs
+	 */
+	public static function parseOrgList(string $body): ?array {
+		try {
+			return Hydrator::literalHydrate(OrgList::class, Safe::jsonDecode($body, Type\mixedDict()))->organizations;
+		} catch (Throwable) {
+			return null;
+		}
+	}
+
 	/** Parse the API's answer for a character */
 	public static function parseCharacter(string $body): ?Player {
 		try {
@@ -118,13 +188,8 @@ class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
 
 	/** Parse the API's answer for an organization */
 	public static function parseOrg(string $body): ?Guild {
-		try {
-			$data = Safe::jsonDecode($body, Type\mixedDict());
-			$org = Hydrator::literalHydrate(Org::class, $data);
-		} catch (Throwable) {
-			return null;
-		}
-		return self::orgToGuild($org);
+		$org = self::hydrateOrg($body);
+		return isset($org) ? self::orgToGuild($org) : null;
 	}
 
 	public static function characterToPlayer(Character $char): Player {
@@ -173,6 +238,29 @@ class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
 			$guild->members[$member->name] = self::memberToPlayer($member, $guild, $faction);
 		}
 		return $guild;
+	}
+
+	private static function hydrateOrg(string $body): ?Org {
+		try {
+			return Hydrator::literalHydrate(Org::class, Safe::jsonDecode($body, Type\mixedDict()));
+		} catch (Throwable) {
+			return null;
+		}
+	}
+
+	/**
+	 * @param list<Org> $orgs
+	 *
+	 * @return list<OrgListEntry>
+	 */
+	private static function toOrgListEntries(array $orgs): array {
+		return array_map(static fn (Org $org): OrgListEntry => new OrgListEntry(
+			id: $org->id,
+			name: $org->name,
+			numMembers: $org->memberCount,
+			faction: Faction::tryFrom($org->faction ?? '') ?? Faction::Unknown,
+			governingForm: Government::tryFrom($org->governingForm ?? '') ?? Government::Anarchism,
+		), $orgs);
 	}
 
 	/**
@@ -258,7 +346,7 @@ class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
 		}
 	}
 
-	/** Do a single request, but never more than one per MIN_REQUEST_INTERVAL */
+	/** Do a single request, but never more than one per interval */
 	private function throttledRequest(HttpClient $client, string $url): Response {
 		$lock = $this->mutex->acquire();
 		try {
@@ -271,7 +359,7 @@ class LostEdenProvider implements CharacterProvider, OrgRosterProvider {
 			throw new DirectoryUnavailableException($e->getMessage(), 0, $e);
 		} finally {
 			// Count from the last try, which might have been a retry after a 429
-			$this->nextRequestAllowedAt = microtime(true) + self::MIN_REQUEST_INTERVAL;
+			$this->nextRequestAllowedAt = microtime(true) + $this->requestInterval;
 			$lock->release();
 		}
 	}

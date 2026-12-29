@@ -119,9 +119,10 @@ class FindOrgController extends ModuleInstance {
 		if (!$this->isAvailable()) {
 			return $this->getFromRoster($orgID);
 		}
+		// The list is updated once a day, so new orgs are only known by their roster
 		return $this->db->table(Organization::getTable())
 			->where('id', $orgID)
-			->firstObj(Organization::class);
+			->firstObj(Organization::class) ?? $this->getFromRoster($orgID);
 	}
 
 	/** Find an organization by its name */
@@ -289,7 +290,7 @@ class FindOrgController extends ModuleInstance {
 			->asObj(Organization::class);
 	}
 
-	/** Get basic org information from the org roster, for dimensions without an org list */
+	/** Get basic org information from the org roster, for orgs that are not in an org list */
 	private function getFromRoster(int $orgID): ?Organization {
 		try {
 			$guild = $this->guildManager->byId($orgID);

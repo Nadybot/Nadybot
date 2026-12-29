@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloads of the item data are verified against the `SHA256SUMS` file served next to it in the format of `sha256sum(1)`. A checksum mismatch aborts the import with an error; hosts not serving a sums file, like the Lost Eden export, are logged as a warning.
 - `!makeitem <low id> <high id> <ql>` takes the name from the item database when no name is given
 - The recipes are no longer part of the bot, but live in their own repository ([Nadybot/Recipes](https://github.com/Nadybot/Recipes)) with the item sources. One complete export per server is published on GitHub Pages, and the bot imports the one of its dimension (`recipe_data_url`): on the first start, once a day, and with the new `!recipeupdate [force]` (admins). A server whose recipes differ gets its own export, so deviations of a server need no change of the bot.
+- The list of all orgs is available for Lost Eden as well, so `!findorg`, searching orgs by name with `!orglist`, and `!track addorg <name>` work there
 - New `!npreq <grade> <ql> [jobe]`-command (alias `!clusterreq`) to show how much Nanoprogramming every cluster needs to be implanted into an implant of that QL, or with `jobe`, which tradeskill the Jobe clusters need instead
 
 ### Changed
@@ -42,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Before applying migrations to an SQLite database, Nadybot now takes a backup by default
 - Server names are now the same everywhere: `RK5`, `RK19`, and `Lost Eden`. The long gone servers are called `RK1 (Atlantean)`, `RK2 (Rimor)`, and `RK3 (Die Neue Welt)`. Highnet now shows `RK5` instead of `Rubi-Ka`.
 - `!whois <name> <dimension>` no longer mixes in data from the bot's own dimension (chat ID, name history, alts, bans, comments), and only shows links that work for that dimension
-- Commands only offer what exists on the bot's dimension. There is no `!history` for Lost Eden, no org list (`!findorg`) for Lost Eden, and no Tower-API (`!nw lc`, `!nw wait`) outside of RK5
+- Commands only offer what exists on the bot's dimension. There is no `!history` for Lost Eden, and no Tower-API (`!nw lc`, `!nw wait`) outside of RK5
 - Item links show the name the item has at the link's QL, just like the game does. A QL 150 Nano Armor Sleeves is now called "Augmented Nano Armor Sleeves" instead of "Basic Nano Armor Sleeves".
 - Every item group has a name now, calculated from the names of all its items if none is given. Some groups are named better because of this, e.g. "Low-Tech Armor Boots" instead of "Battered Low-Tech Armor Boots".
 - Read-only settings are no longer saved in profiles, because they cannot be loaded anyway
