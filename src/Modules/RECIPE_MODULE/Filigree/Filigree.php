@@ -32,19 +32,24 @@ final class Filigree {
 		'Sapphire', 'Star Ruby', 'Topaz', 'Water opal', 'White opal',
 	];
 
-	/** A skill value or lowest QL: factor × QL, rounded up */
+	/** A skill value: factor × QL, rounded up */
 	public static function atLeast(float $factor, int $ql): int {
 		return QlResolver::atLeast($factor * $ql);
 	}
 
 	/** The lowest QL of the Perfectly Cut gem for a ring of $ringQl */
 	public static function gemQl(FiligreeMetal $metal, int $ringQl): int {
-		return self::atLeast($metal->gemShare(), $ringQl);
+		return QlResolver::minQl($metal->gemShare() * $ringQl);
 	}
 
-	/** The highest QL of a ring that a gem of $gemQl can be set into */
+	/**
+	 * The highest QL of a ring that a gem of $gemQl can be set into
+	 *
+	 * The lowest QL of the gem is rounded down, so this is the last ring before
+	 * the one that needs a gem of the next QL.
+	 */
 	public static function maxRingQl(FiligreeMetal $metal, int $gemQl): int {
-		return min(self::MAX_QL, QlResolver::atMost($gemQl / $metal->gemShare()));
+		return min(self::MAX_QL, (int)ceil(round(($gemQl + 1) / $metal->gemShare(), 6)) - 1);
 	}
 
 	/**

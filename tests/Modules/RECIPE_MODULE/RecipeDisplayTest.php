@@ -683,7 +683,7 @@ class RecipeDisplayTest extends TestCase {
 	#[TestDox('F1.3 A limit computed from a side whose QL is only the lowest that is enough also has its rule as a limit line')]
 	public function f1Dot3LimitFromMinimum(): void {
 		$result = self::render(self::fromMinimum([['skillId' => 125, 'factor' => 3, 'of' => 'target']]), 150);
-		$this->assertStringContainsString('<item id="150922" ql="10">Screwdriver</item> @ QL 38+' . self::PLUS, $result);
+		$this->assertStringContainsString('<item id="150922" ql="10">Screwdriver</item> @ QL 37+' . self::PLUS, $result);
 		$this->assertMatchesRegularExpression('#@ QL 150\\+\\n\\s*<i>Source: QL at least 25% of the QL of the target</i>\\n#', $result);
 	}
 
@@ -937,7 +937,7 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
-	#[TestDox('F16.1 A relative limit is computed when the QL it refers to is known: up for the lowest, down for the highest')]
+	#[TestDox('F16.1 A relative limit is computed when the QL it refers to is known, rounded down for both')]
 	public function f16Dot1Computed(): void {
 		$result = self::render(self::recipe([
 			self::step('glyph', [
@@ -946,7 +946,7 @@ class RecipeDisplayTest extends TestCase {
 				'skills' => [],
 			]),
 		]), 151);
-		$this->assertStringContainsString('<item id="136622/136623" ql="76">Notum Chip</item> @ QL 76-120' . self::PLUS, $result);
+		$this->assertStringContainsString('<item id="136622/136623" ql="75">Notum Chip</item> @ QL 75-120' . self::PLUS, $result);
 		$this->assertStringNotContainsString('<i>', $result);
 	}
 
@@ -1100,7 +1100,7 @@ class RecipeDisplayTest extends TestCase {
 		$result = self::render(self::recipe([
 			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.9, 'of' => 'target']]), 'target' => self::use('liquid', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => []]),
 		]));
-		$this->assertMatchesRegularExpression('#<item id="136622/136623" ql="37">Notum Chip</item> @ QL 37\+' . preg_quote(self::PLUS, '#') . '[^\n]*\n\s*<i>Source: QL at least 90% of the QL of the target</i>#', $result);
+		$this->assertMatchesRegularExpression('#<item id="136622/136623" ql="36">Notum Chip</item> @ QL 36\+' . preg_quote(self::PLUS, '#') . '[^\n]*\n\s*<i>Source: QL at least 90% of the QL of the target</i>#', $result);
 	}
 
 	#[Test]
@@ -1109,7 +1109,7 @@ class RecipeDisplayTest extends TestCase {
 		$result = self::render(self::recipe([
 			self::step('glyph', ['source' => self::use('chip', true, ['minQl' => ['factor' => 0.9, 'of' => 'target']]), 'target' => self::use('liquid', true, ['minQl' => 41, 'maxQl' => 60]), 'skills' => []]),
 		]));
-		$this->assertStringContainsString('<li>1× <item id="136622/136623" ql="37">Notum Chip</item> @ QL 37+ - made with', $result);
+		$this->assertStringContainsString('<li>1× <item id="136622/136623" ql="36">Notum Chip</item> @ QL 36+ - made with', $result);
 	}
 
 	#[Test]

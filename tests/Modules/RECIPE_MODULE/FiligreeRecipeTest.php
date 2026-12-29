@@ -73,8 +73,8 @@ class FiligreeRecipeTest extends TestCase {
 		$qls = QlResolver::resolve(self::recipe(FiligreeMetal::Platinum), 250);
 		$this->assertSame(250, $qls->of('ring'));
 		$this->assertSame(250, $qls->of('liquid'));
-		$this->assertSame(213, $qls->of(FiligreeRecipe::CUT_GEM));
-		$this->assertSame(213, $qls->of('gem'));
+		$this->assertSame(212, $qls->of(FiligreeRecipe::CUT_GEM));
+		$this->assertSame(212, $qls->of('gem'));
 		$this->assertSame(75, $qls->of('machine'));
 		$this->assertSame(10, $qls->of('cutter'));
 	}

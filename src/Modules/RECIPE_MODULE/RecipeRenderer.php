@@ -857,12 +857,12 @@ final class RecipeRenderer {
 		}
 		$of = $this->known->side($way, $ql->of);
 		if (isset($of)) {
-			return $atLeast ? QlResolver::atLeast($ql->factor * $of) : QlResolver::atMost($ql->factor * $of);
+			return $atLeast ? QlResolver::minQl($ql->factor * $of) : QlResolver::atMost($ql->factor * $of);
 		}
 		// F16.7: the lowest QL that is enough for the lowest QL of the side, the highest for its highest
 		$range = $this->rangeOf($way, $ql->of);
 		if (isset($range)) {
-			return $atLeast ? QlResolver::atLeast($ql->factor * $range[0]) : QlResolver::atMost($ql->factor * $range[1]);
+			return $atLeast ? QlResolver::minQl($ql->factor * $range[0]) : QlResolver::atMost($ql->factor * $range[1]);
 		}
 		return self::percentRule($ql->factor, "the QL of the {$ql->of->value}");
 	}

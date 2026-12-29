@@ -54,7 +54,16 @@ final class QlResolver {
 		return new ResolvedQls($ql, $qls, $minimums, $anyQls);
 	}
 
-	/** A requirement of factor × QL, rounded up, so it is never too low */
+	/**
+	 * The lowest QL that is enough for factor × QL, rounded down like the game does
+	 *
+	 * 25% of QL 90 are 22.5, and the game accepts QL 22.
+	 */
+	public static function minQl(float $value): int {
+		return max(1, (int)floor(round($value, 6)));
+	}
+
+	/** A skill requirement of factor × QL, rounded up, so it is never too low */
 	public static function atLeast(float $value): int {
 		return (int)ceil(round($value, 6));
 	}
@@ -108,7 +117,7 @@ final class QlResolver {
 						// Never below the QL range the recipe gives the item
 						$ref = $recipe->items[$use->item] ?? null;
 						$lowest = ($ref instanceof ItemRef) ? $ref->lowestQl() : 1;
-						$qls[$use->item] = max($lowest, self::atLeast($use->minQl->factor * $otherQl));
+						$qls[$use->item] = max($lowest, self::minQl($use->minQl->factor * $otherQl));
 						$minimums[$use->item] = true;
 					}
 				}

@@ -116,7 +116,8 @@ the bot's secret config, so a push to Nadybot/Recipes alone does not run them.
   as the lowest that is enough, and items with a fixed `ql` keep it.
   A recipe whose final products exist in one single QL is always shown for that QL, also
   without `<ql>`, but without the QL in the title.
-  Requirements (`factor` × QL for skills and `minQl`) are rounded up, `maxQl` limits down;
+  Skills (`factor` × QL) are rounded up, `minQl` and `maxQl` limits down, like the game does:
+  25% of QL 90 are QL 22+;
   a QL that is only the lowest that is enough is shown as "QL 24+", one of an item of which
   any QL works as "any QL".
 - A result with `sameAs` is made in the QL of that source or target, so that side is

@@ -274,8 +274,8 @@ class QlResolverTest extends TestCase {
 	}
 
 	#[Test]
-	public function aRelativeMinimumQlIsRoundedUp(): void {
-		$this->assertSame(61, QlResolver::resolve(self::recipe(), 121)->of('chip'));
+	public function aRelativeMinimumQlIsRoundedDown(): void {
+		$this->assertSame(60, QlResolver::resolve(self::recipe(), 121)->of('chip'));
 	}
 
 	#[Test]
@@ -364,16 +364,20 @@ class QlResolverTest extends TestCase {
 		$recipe = self::recipe();
 		$qls = QlResolver::resolve($recipe, 121);
 		$way = $recipe->steps[1]->ways[0];
-		$this->assertSame(61, $qls->side($way, Side::Source));
+		$this->assertSame(60, $qls->side($way, Side::Source));
 		$this->assertSame(121, $qls->side($way, Side::Target));
 	}
 
 	#[Test]
-	public function requirementsRoundUpAndLimitsDown(): void {
+	public function skillsRoundUpAndQlLimitsDown(): void {
 		$this->assertSame(545, QlResolver::atLeast(4.5 * 121));
 		$this->assertSame(540, QlResolver::atLeast(4.5 * 120));
 		$this->assertSame(21, QlResolver::atLeast(0.7 * 30));
 		$this->assertSame(60, QlResolver::atMost(0.5 * 121));
+		// The Symbol Library for the Instruction Disc (Feeble Guardbot) of QL 90
+		$this->assertSame(22, QlResolver::minQl(0.25 * 90));
+		$this->assertSame(21, QlResolver::minQl(0.7 * 30));
+		$this->assertSame(1, QlResolver::minQl(0.25 * 1));
 	}
 
 	private static function recipe(string $json=self::CHAIN): RecipeDefinition {

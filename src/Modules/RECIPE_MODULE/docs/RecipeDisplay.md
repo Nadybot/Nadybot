@@ -543,7 +543,7 @@ An item in the QL it is needed in, with a given QL.
 #### F16 – LIMITS
 
 - **F16.1** A relative limit MUST be computed if the QL of the side it refers to is known:
-  a lowest QL rounded up, a highest QL rounded down. A computed lowest QL below the QL
+  both the lowest and the highest QL rounded down, but never below 1. A computed lowest QL below the QL
   range of the item MUST be raised to the lowest QL of that range.
 - **F16.2** A highest QL that is at least the top QL of the item MUST be left out.
 - **F16.3** LIMITS MUST be `{min}-{max}` if both are numbers, and `{min}+` if the lowest
@@ -594,7 +594,7 @@ emphasises the value there.
 - **F17.8** The abbreviation of a skill MUST be `Skill::abbreviation()`, as plain text.
 
 ```xml
-<item …>Nano Pylon</item> @ QL 37+<strong> + </strong><item …>Rifle Weapons Construction Kit</item> @ QL 41-60<strong> = </strong>…<br/>
+<item …>Nano Pylon</item> @ QL 36+<strong> + </strong><item …>Rifle Weapons Construction Kit</item> @ QL 41-60<strong> = </strong>…<br/>
 <i>Source: QL at least 90% of the QL of the target</i><br/>
 Skill: Mechanical Engineering <strong>103-150</strong> <i>(2.5 × the QL of the target)</i>
 ```

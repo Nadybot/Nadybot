@@ -194,7 +194,7 @@ groups:
       - command: recipe 54 200
         name: The slashing robot needs a library of 25% and an emitter of 50% of the disc's QL
         expect:
-          - Symbol Library - Space</item> @ QL 8\+
+          - Symbol Library - Space</item> @ QL 7\+
           - Photon Particle Emitter</item> @ QL 15\+
           - Nano Programming
           - Mass Relocating Robot</item> @ QL 200
@@ -229,7 +229,7 @@ groups:
         expect:
           - Mausser Particle Streamer</item> @ QL 150 - sold in RK Store - Weapons, or made with
           - Hacker Tool</item> @ QL 120\+ \(not used up\) - sold in RK Store - Tech
-          - Sheet of Curved Carbonum Plating</item> @ QL 143\+ - sold in RK Store - Tradeskill/Smithing
+          - Sheet of Curved Carbonum Plating</item> @ QL 142\+ - sold in RK Store - Tradeskill/Smithing
         unexpected: missing dependencies
       - command: recipe 67
         name: The Mechanical Analyzer needs Electrical and Mechanical Engineering, its brain drops from tech-scavengers
@@ -381,7 +381,7 @@ groups:
         name: A random implant at the end of a recipe takes the QL one asks for
         expect:
           - Recipe for Half Digested Human Head \(QL 250\)
-          - Bio-Comminutor.* @ QL 163\+
+          - Bio-Comminutor.* @ QL 162\+
           - Biological Metamorphosis.*1750
           - Sanctified and Cleaned Human Head
           - a random Brain, Eye or Ear implant @ QL 250
@@ -458,7 +458,7 @@ groups:
         expect:
           - Recipe for Filigree Ring set with a Perfectly Cut Black opal \(QL 250\)
           - Perfectly Cut Black opal</item> @ QL 200\+ for Silver and Gold
-          - Perfectly Cut Black opal</item> @ QL 213\+ for Platinum
+          - Perfectly Cut Black opal</item> @ QL 212\+ for Platinum
           - '<dt>Mechanical Engineering</dt><dd note="\(5 × the QL of the target\)">1000</dd>'
           - Wire Drawing Machine</item> @ QL 75\+
           - Platinum Filigree Ring set with a Perfectly Cut Black opal</item> @ QL 250
@@ -492,8 +492,8 @@ groups:
       - command: recipe 126
         name: Without a given QL, limits and skills are computed from the QL range of the side
         expect:
-          - Nano Pylon</item> @ QL 37\+<strong> \+ </strong>
-          - '<li>2× <item [^>]*>Nano Pylon</item> @ QL 37\+'
+          - Nano Pylon</item> @ QL 36\+<strong> \+ </strong>
+          - '<li>2× <item [^>]*>Nano Pylon</item> @ QL 36\+'
           - '<i>Source: QL at least 90% of the QL of the target</i>'
           - 'Skill: Mechanical Engineering <strong>103-150</strong> <i>\(2.5 × the QL of the target\)</i>'
       - command: discrecipe maker touch
@@ -506,6 +506,9 @@ groups:
         unexpected:
           - 'Use <syntax>discrecipe'
           - Recipe Id
+      - command: discrecipe Feeble Guardbot
+        name: The lowest QL that is enough is rounded down, like the game does
+        expect: Symbol Library - Space</item> @ QL 22\+
       - command: discrecipe <a href='itemref://160855/160855/169'>Instruction Disc (Gnat's Wing)</a>
         name: A dragged disc shows the recipe of the nano it turns into
         expect:
@@ -622,8 +625,8 @@ groups:
         name: A result that exists in one QL only is computed for that QL, without it in the title
         expect:
           - Recipe for Building Nanoprograms. Nano Crystal \(A Maker's Touch\)["<]
-          - '@ QL 45\+'
-          - '@ QL 90\+'
+          - '@ QL 44\+'
+          - '@ QL 89\+'
           - <dt>Nano Programming</dt><dd>716</dd>
           - Use <syntax>discrecipe &lt;disc&gt;</syntax> to see how to build the nano of an Instruction Disc\.
           - <dt>Recipe Id</dt>
@@ -762,7 +765,7 @@ groups:
           - Bracelet of Arul Saba
           - '1× <item [^>]*>Small Silver Ingot</item> @ QL 140 - '
           - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 70\+'
-          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 53\+'
+          - '1× <item [^>]*>Nano Circuitry Wire</item> @ QL 52\+'
           - '1× <item [^>]*>Robot Junk</item> @ QL 105\+'
       - command: arulsaba glory 6 right
         name: There is no 6/6

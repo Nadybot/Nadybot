@@ -13,14 +13,21 @@ class FiligreeTest extends TestCase {
 	public function theGemNeedsEightyPercentOfTheRingAndEightyFiveForPlatinum(): void {
 		$this->assertSame(200, Filigree::gemQl(FiligreeMetal::Silver, 250));
 		$this->assertSame(200, Filigree::gemQl(FiligreeMetal::Gold, 250));
-		$this->assertSame(213, Filigree::gemQl(FiligreeMetal::Platinum, 250));
+		$this->assertSame(212, Filigree::gemQl(FiligreeMetal::Platinum, 250));
 		$this->assertSame(1, Filigree::gemQl(FiligreeMetal::Gold, 1));
 	}
 
 	#[Test]
 	public function aGemLimitsTheQlOfTheRing(): void {
-		$this->assertSame(187, Filigree::maxRingQl(FiligreeMetal::Gold, 150));
-		$this->assertSame(176, Filigree::maxRingQl(FiligreeMetal::Platinum, 150));
+		$this->assertSame(188, Filigree::maxRingQl(FiligreeMetal::Gold, 150));
+		$this->assertSame(177, Filigree::maxRingQl(FiligreeMetal::Platinum, 150));
+		foreach (FiligreeMetal::cases() as $metal) {
+			for ($gemQl = 1; $gemQl < 200; $gemQl++) {
+				$ringQl = Filigree::maxRingQl($metal, $gemQl);
+				$this->assertLessThanOrEqual($gemQl, Filigree::gemQl($metal, $ringQl));
+				$this->assertGreaterThan($gemQl, Filigree::gemQl($metal, $ringQl + 1));
+			}
+		}
 		$this->assertSame(Filigree::MAX_QL, Filigree::maxRingQl(FiligreeMetal::Gold, 400));
 		$this->assertSame(250, Filigree::maxRingQl(FiligreeMetal::Gold, Filigree::gemQl(FiligreeMetal::Gold, 250)));
 	}
@@ -31,7 +38,6 @@ class FiligreeTest extends TestCase {
 		$this->assertSame(380, Filigree::atLeast(Filigree::CUT_AGI, 200));
 		$this->assertSame(413, Filigree::atLeast(FiligreeMetal::Gold->ringAgi(), 250));
 		$this->assertSame(1_163, Filigree::atLeast(FiligreeMetal::Silver->setMe(), 250));
-		$this->assertSame(75, Filigree::atLeast(Filigree::MACHINE_SHARE, 250));
 	}
 
 	#[Test]
