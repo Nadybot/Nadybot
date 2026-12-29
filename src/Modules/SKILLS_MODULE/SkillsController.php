@@ -372,6 +372,7 @@ class SkillsController extends ModuleInstance {
 		$damageOthers = Util::interpolate($skillList[$i], $skillList[($i+1)], $generalDamageList[$i], $generalDamageList[($i+1)], $dimachSkill);
 
 		$context->reply($this->getDimachResult(
+			$dimachSkill,
 			$maDamage,
 			$maDimachRecharge,
 			$keeperHeal,
@@ -383,6 +384,7 @@ class SkillsController extends ModuleInstance {
 	}
 
 	public function getDimachResult(
+		int $dimachSkill,
 		int $maDamage,
 		int $maRecharge,
 		int $keeperHeal,
@@ -392,6 +394,7 @@ class SkillsController extends ModuleInstance {
 		int $damageOthers,
 	): Document {
 		return B::window('Dimach Results')->add(
+			B::dl(B::dt('Dimach Skill')->add(B::dd($dimachSkill))),
 			B::section('Martial Artist')->add(
 				B::dl()
 					->add(
@@ -421,6 +424,7 @@ class SkillsController extends ModuleInstance {
 						B::dt('Recharge')->add(B::dd('30 mins', unit: '(constant)')),
 					),
 			),
+			B::footer('by Imoutochan, RK1'),
 		)->asDocument();
 	}
 
@@ -608,6 +612,7 @@ class SkillsController extends ModuleInstance {
 
 		$window = B::window('Martial Arts Results')
 			->add(
+				B::dl(B::dt('MA Skill')->add(B::dd($maSkill))),
 				$this->fistSection('Martial Artist', $i, $aoidQL, $range, $maMinList, $maMaxList, $maCritList, $maAOID, $maSpeed),
 				$this->fistSection('Shade', $i, $aoidQL, $range, $shadeMinList, $shadeMaxList, $shadeCritList, $shadeAOID, $speed),
 				$this->fistSection('All other professions', $i, $aoidQL, $range, $otherMinList, $otherMaxList, $otherCritList, $otherAOID, $speed),

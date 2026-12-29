@@ -40,6 +40,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\Attributes\ExposeToAI;
 use Nadybot\Core\Markup;
+use Nadybot\Core\Markup\StoredText;
 use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\{
 	DISCORD_GATEWAY_MODULE\DiscordGatewayController,
@@ -1003,14 +1004,17 @@ class OnlineController extends ModuleInstance {
 		if (!isset($props[1]) || !strlen($props[1])) {
 			return B::text(' ', $fancyColon, ' ', B::strong('AFK for ', $afkTime));
 		}
-		return B::text(' ', $fancyColon, ' ', B::strong('AFK for ', $afkTime, ': ', $props[1]));
+		// The reason is stored like the client sent it: escaped, and with links to pasted items
+		$reason = StoredText::display($this->markup, StoredText::fromAoml($props[1]));
+		return B::text(' ', $fancyColon, ' ', B::strong('AFK for ', $afkTime, ': ', $reason));
 	}
 
 	/** @param iterable<array-key,OnlinePlayer> $players */
 	public function formatData(iterable $players, int $showOrgInfo, ?int $groupBy=null): OnlineList {
 		/** @var Collection<array-key,OnlinePlayer> */
 		$players = new Collection($players);
-		$currentGroup = null;
+		// false: no group yet, null: the group of the characters without a profession
+		$currentGroup = false;
 		$separator = '-';
 		$list = new OnlineList(
 			count: count($players),
@@ -1076,8 +1080,8 @@ class OnlineController extends ModuleInstance {
 				$list->countMains++;
 				if ($currentGroup !== $player->profession?->value) {
 					$flushGroup();
-					$profIcon = $this->profIcon($player->profession) ?? '?';
-					$title = B::text($profIcon, B::strong($player->profession?->value));
+					$profIcon = $this->profIcon($player->profession) ?? '? ';
+					$title = B::text($profIcon, B::strong($player->profession->value ?? 'Unknown'));
 					$currentGroup = $player->profession?->value;
 				}
 			} elseif ($groupBy === static::GROUP_BY_FACTION) {
@@ -1098,9 +1102,9 @@ class OnlineController extends ModuleInstance {
 			$afk = $this->getAfkInfo($player->afk ?? '', $separator);
 
 			/** @var list<null|string|InlineContent> */
-			$row = [$raidInfo->pre];
+			$row = [];
 			if ($player->profession === null) {
-				$row []= $player->name;
+				$row = ['? ', $raidInfo->pre, $player->name];
 			} else {
 				$orgRank = null;
 				if (isset($player->guild, $player->guild_rank)) {
@@ -1110,6 +1114,7 @@ class OnlineController extends ModuleInstance {
 					$row []= $this->profIcon($player->profession);
 					$row []= ' ';
 				}
+				$row []= $raidInfo->pre;
 				$row []= $player->name;
 				$row []= " - {$player->level}/";
 				$row []= B::green($player->ai_level);
@@ -1250,7 +1255,7 @@ class OnlineController extends ModuleInstance {
 				foreach ($chars as $char) {
 					if ($groupBy === self::GROUP_BY_PROFESSION) {
 						$label = $char->profession->value ?? 'Unknown';
-						$icon ??= $this->profIcon($char->profession);
+						$icon = $this->profIcon($char->profession);
 					} elseif ($groupBy === self::GROUP_BY_MAIN) {
 						/** @var string */
 						$label = $char->nick ?? $char->pmain ?? $char->name;

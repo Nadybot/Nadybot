@@ -63,6 +63,8 @@ groups:
       - command: dimach 100
         name: Get stats at dimach 100
         expect:
+          - <dt>Dimach Skill</dt><dd>100</dd>
+          - by Imoutochan, RK1
           - <dd note="\(1\)">199</dd>
           - <duration seconds="1800"/>
           - <dd note="\(1\)">92</dd>
@@ -121,6 +123,7 @@ groups:
       - command: mafist 100
         name: Get the damage for MA attacks at a skill of 100
         expect:
+          - <dt>MA Skill</dt><dd>100</dd>
           - <dd>1.17s/1.17s</dd>
           - <dd note="\(26\)">24-41</dd>
           - <dd>1.25s/1.25s</dd>

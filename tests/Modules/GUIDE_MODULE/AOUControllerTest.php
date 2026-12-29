@@ -2,34 +2,21 @@
 
 namespace Nadybot\Tests\Modules\GUIDE_MODULE;
 
+use Amp\Cancellation;
+use Amp\Http\Client\{ApplicationInterceptor, DelegateHttpClient, HttpClientBuilder, Request, Response};
 use AO\Markup\Build as B;
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
+use Nadybot\Core\{CmdContext, Types\CommandReply};
 use Nadybot\Modules\GUIDE_MODULE\AOUController;
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, AodbType};
-use PHPUnit\Framework\Attributes\{CoversClass, Test};
+use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
+use Psr\SimpleCache\CacheInterface;
+use ReflectionProperty;
 
 #[CoversClass(AOUController::class)]
 class AOUControllerTest extends TestCase {
-	/** A made-up AODBEntry for [item] replacements */
-	private static function screwdriver(): AODBEntry {
-		return new AODBEntry(
-			lowid: 2_342,
-			highid: 2_343,
-			lowql: 1,
-			highql: 10,
-			name: 'Screwdriver',
-			icon: 41_157,
-			slot: 0,
-			flags: 0,
-			in_game: true,
-			type: AodbType::Misc,
-			froob_friendly: true,
-			properties: 0,
-		);
-	}
-
 	#[Test]
 	public function convertsTheVocabularyOfTheAouGuideText(): void {
 		$aou = $this->controller();
@@ -150,6 +137,72 @@ class AOUControllerTest extends TestCase {
 		);
 	}
 
+	#[Test]
+	public function centersParagraphsAfterSeveralEmptyLines(): void {
+		$this->assertSame(
+			"text\n\n<center>\n\tTitle\n</center>\n\nmore",
+			$this->render($this->controller()->processInput("text\n\n\n\n[center]Title[/center]\nmore")),
+		);
+	}
+
+	#[Test]
+	public function endsTheCenteringBeforeSeveralEmptyLines(): void {
+		$this->assertSame(
+			"<center>\n\tTitle\n</center>\n\ntext",
+			$this->render($this->controller()->processInput("[center]Title\n\n\n[/center]text")),
+		);
+	}
+
+	/** @return iterable<string,array{int,string}> */
+	public static function brokenGuides(): iterable {
+		yield 'empty' => [200, ''];
+		yield 'no XML' => [200, '<html><p>Maintenance</html>'];
+		yield 'server error' => [503, '<guide/>'];
+	}
+
+	/** A broken answer is reported once, and neither cached nor shown */
+	#[Test]
+	#[DataProvider('brokenGuides')]
+	public function reportsAGuideItCannotFetch(int $status, string $body): void {
+		$cache = $this->createMock(CacheInterface::class);
+		$cache->method('get')->willReturn(null);
+		$cache->expects($this->never())->method('set');
+		$sendto = $this->createMock(CommandReply::class);
+		$sendto->expects($this->once())->method('reply');
+
+		$interceptor = new class ($status, $body) implements ApplicationInterceptor {
+			public function __construct(private readonly int $status, private readonly string $body) {
+			}
+
+			public function request(Request $request, Cancellation $cancellation, DelegateHttpClient $httpClient): Response {
+				return new Response('1.1', $this->status, null, [], $this->body, $request);
+			}
+		};
+		$aou = $this->controller();
+		(new ReflectionProperty(AOUController::class, 'cache'))->setValue($aou, $cache);
+		(new ReflectionProperty(AOUController::class, 'builder'))->setValue($aou, (new HttpClientBuilder())->intercept($interceptor));
+
+		$aou->aouView(self::commandContext($sendto), 1);
+	}
+
+	/** A made-up AODBEntry for [item] replacements */
+	private static function screwdriver(): AODBEntry {
+		return new AODBEntry(
+			lowid: 2_342,
+			highid: 2_343,
+			lowql: 1,
+			highql: 10,
+			name: 'Screwdriver',
+			icon: 41_157,
+			slot: 0,
+			flags: 0,
+			in_game: true,
+			type: AodbType::Misc,
+			froob_friendly: true,
+			properties: 0,
+		);
+	}
+
 	/**
 	 * Render content as AoXML, the pieces of an array in one document
 	 *
@@ -162,7 +215,7 @@ class AOUControllerTest extends TestCase {
 	}
 
 	private function controller(?AODBEntry $item=null, ?int $knownId=null): AOUController {
-		return new class($item, $knownId) extends AOUController {
+		return new class ($item, $knownId) extends AOUController {
 			public function __construct(
 				private readonly ?AODBEntry $testItem,
 				private readonly ?int $knownId,
@@ -171,6 +224,18 @@ class AOUControllerTest extends TestCase {
 
 			protected function itemAt(int $id): ?AODBEntry {
 				return $this->knownId === $id ? $this->testItem : null;
+			}
+		};
+	}
+
+	/** A command context without a bot behind it */
+	private static function commandContext(CommandReply $replies): CmdContext {
+		return new class ($replies) extends CmdContext {
+			public function __construct(CommandReply $replies) {
+				$this->sendto = $replies;
+			}
+
+			public function __destruct() {
 			}
 		};
 	}

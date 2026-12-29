@@ -5,7 +5,7 @@ namespace Nadybot\Core\Markup;
 use AO\Markup\{Build as B, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Document;
-use AO\Markup\Export\{AoXmlSerializer, BbmlExporter};
+use AO\Markup\Export\{AoXmlSerializer, BbmlExporter, PlainExporter};
 use AO\Markup\Import\BbmlImporter;
 use AO\Markup\Parser\AoXmlParser;
 use Nadybot\Core\{DB, Markup, QueryBuilder};
@@ -43,6 +43,12 @@ final class StoredText {
 	public static function display(Markup $markup, string $aoxml): InlineContent {
 		return $markup->inlineAoXml($aoxml)
 			?? B::text(html_entity_decode(strip_tags($aoxml), \ENT_QUOTES | \ENT_XML1, 'UTF-8'));
+	}
+
+	/** Stored AoXML as plain text, e.g. for titles and labels: an item by its name */
+	public static function plain(string $aoxml): string {
+		$document = (new AoXmlParser())->parse($aoxml);
+		return trim((new PlainExporter())->export($document, self::context()));
 	}
 
 	/**

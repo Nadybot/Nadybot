@@ -84,6 +84,7 @@ class AOUController extends ModuleInstance {
 					'An error occurred while trying to retrieve AOU guide with id <kbd>{id}</kbd>.',
 					id: $guideId
 				));
+				return;
 			}
 			$this->cache->set($cacheKey, $body, new DateInterval('PT24H'));
 		}
@@ -234,14 +235,12 @@ class AOUController extends ModuleInstance {
 		/** @var ?bool $centered */
 		$centered = null;
 		foreach ($this->processLines($input) as $line) {
-			$centered ??= $line[1];
-			if ($centered !== $line[1] || $line[0] === []) {
+			if ($line[0] === []) {
 				$this->flushParagraph($blocks, $paragraphLines, $centered);
-				if ($line[0] === []) {
-					continue;
-				}
+				continue;
 			}
-			if ($centered === null) {
+			if ($centered !== $line[1]) {
+				$this->flushParagraph($blocks, $paragraphLines, $centered);
 				$centered = $line[1];
 			}
 			$paragraphLines[] = $line[0];

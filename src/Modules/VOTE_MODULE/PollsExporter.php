@@ -8,6 +8,7 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
 	ExportCharacter,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\ExporterInterface,
 	Types\ImporterInterface
@@ -37,7 +38,7 @@ class PollsExporter extends ModuleInstance implements ExporterInterface, Importe
 			->map(static function (Poll $poll) use ($db): ExportPoll {
 				$export = new ExportPoll(
 					author: new ExportCharacter(name: $poll->author),
-					question: $poll->question,
+					question: StoredText::toBbml($poll->question),
 					answers: [],
 					startTime: $poll->started,
 					endTime: $poll->started + $poll->duration,
@@ -45,7 +46,7 @@ class PollsExporter extends ModuleInstance implements ExporterInterface, Importe
 				$answers = [];
 				foreach ($poll->getPossibleAnswers() as $answer) {
 					$answers[$answer] ??= new ExportAnswer(
-						answer: $answer,
+						answer: StoredText::toBbml($answer),
 						votes: [],
 					);
 				}
@@ -58,7 +59,7 @@ class PollsExporter extends ModuleInstance implements ExporterInterface, Importe
 						continue;
 					}
 					$answers[$vote->answer] ??= new ExportAnswer(
-						answer: $vote->answer,
+						answer: StoredText::toBbml($vote->answer),
 						votes: [],
 					);
 					$answers[$vote->answer]->votes []= new ExportVote(
@@ -102,10 +103,10 @@ class PollsExporter extends ModuleInstance implements ExporterInterface, Importe
 	private function importPoll(DB $db, ExportPoll $poll): void {
 		$dbPoll = new Poll(
 			author: $poll->author?->tryGetName() ?? $this->config->main->character,
-			question: $poll->question,
+			question: StoredText::fromBbml($poll->question),
 			possible_answers: json_encode(
 				array_map(
-					static fn (ExportAnswer $answer): string => $answer->answer,
+					static fn (ExportAnswer $answer): string => StoredText::fromBbml($answer->answer),
 					$poll->answers??[]
 				),
 			),
@@ -119,7 +120,7 @@ class PollsExporter extends ModuleInstance implements ExporterInterface, Importe
 				$db->insert(new Vote(
 					poll_id: $dbPoll->id,
 					author: $vote->character?->tryGetName() ?? 'Unknown',
-					answer: $answer->answer,
+					answer: StoredText::fromBbml($answer->answer),
 					time: $vote->voteTime ?? time(),
 				));
 			}

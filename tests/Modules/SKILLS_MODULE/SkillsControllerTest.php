@@ -5,6 +5,7 @@ namespace Nadybot\Tests\Modules\SKILLS_MODULE;
 use AO\Markup\{Build as B, Content};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
+use Nadybot\Core\{CmdContext, Types\CommandReply};
 use Nadybot\Modules\ITEMS_MODULE\{AODBEntry, AodbType};
 use Nadybot\Modules\SKILLS_MODULE\{SkillsController, WeaponAttribute};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -99,6 +100,29 @@ class SkillsControllerTest extends TestCase {
 		$this->assertStringContainsString('Full Auto', $aoxml);
 	}
 
+	#[Test]
+	public function dimachShowsTheSkillAndItsAuthor(): void {
+		$aoxml = self::render((new SkillsController())->getDimachResult(1_100, 1, 2, 3, 4, 5, 6, 7));
+		$this->assertStringContainsString('<dt>Dimach Skill</dt><dd>1100</dd>', $aoxml);
+		$this->assertStringContainsString('by Imoutochan, RK1', $aoxml);
+	}
+
+	#[Test]
+	public function maFistShowsTheSkillAsTyped(): void {
+		$sendto = new class () implements CommandReply {
+			/** @var list<Content> */
+			public array $replies = [];
+
+			public function reply(string|array|Content $msg): void {
+				if ($msg instanceof Content) {
+					$this->replies []= $msg;
+				}
+			}
+		};
+		(new SkillsController())->maFistCommand(self::commandContext($sendto), 3_100);
+		$this->assertStringContainsString('<dt>MA Skill</dt><dd>3100</dd>', self::render(...$sendto->replies));
+	}
+
 	private static function render(Content ...$content): string {
 		$context = new RenderContext(new ArrayPlaceholderProvider([]));
 		return trim((new AoXmlSerializer())->export(B::document(...$content), $context));
@@ -119,5 +143,17 @@ class SkillsControllerTest extends TestCase {
 			froob_friendly: true,
 			properties: 0,
 		);
+	}
+
+	/** A command context without a bot behind it */
+	private static function commandContext(CommandReply $replies): CmdContext {
+		return new class ($replies) extends CmdContext {
+			public function __construct(CommandReply $replies) {
+				$this->sendto = $replies;
+			}
+
+			public function __destruct() {
+			}
+		};
 	}
 }

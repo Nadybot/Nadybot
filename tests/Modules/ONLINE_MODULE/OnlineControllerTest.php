@@ -5,10 +5,16 @@ namespace Nadybot\Tests\Modules\ONLINE_MODULE;
 use AO\Markup\{Build as B, Content};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
+use Nadybot\Core\Markup;
 use Nadybot\Core\Types\{Faction, Profession};
-use Nadybot\Modules\ONLINE_MODULE\{OnlineController, OnlinePlayer};
+use Nadybot\Modules\ONLINE_MODULE\{OnlineController, OnlinePlayer, OnlineRelayGroup};
+use Nadybot\Modules\RELAY_MODULE\Relay;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use ReflectionClass;
+use ReflectionMethod;
+use ReflectionProperty;
 
 #[CoversClass(OnlineController::class)]
 class OnlineControllerTest extends TestCase {
@@ -66,7 +72,7 @@ class OnlineControllerTest extends TestCase {
 
 	#[Test]
 	public function showsTheAfkReason(): void {
-		$online = new OnlineController();
+		$online = self::withMarkup();
 		$afk = (string)(time() - 3_600) . '|dinner';
 		$this->assertSame(
 			'Pig - <strong>AFK for <duration seconds="3600"/>: dinner</strong>',
@@ -139,6 +145,63 @@ class OnlineControllerTest extends TestCase {
 		);
 	}
 
+	/** The client sends "<", ">" and "&" escaped, and pasted items as links */
+	#[Test]
+	public function showsTheAfkReasonLikeItWasTyped(): void {
+		$afk = (string)(time() - 3_600) . '|&lt;5 min &amp; <a href="itemref://1/2/3">Pen</a>';
+		$this->assertSame(
+			'Pig - <strong>AFK for <duration seconds="3600"/>: &lt;5 min &amp; <item id="1/2" ql="3">Pen</item></strong>',
+			$this->render(B::text('Pig', self::withMarkup()->getAfkInfo($afk, '-'))),
+		);
+	}
+
+	#[Test]
+	public function groupsThePlayersWithoutAProfession(): void {
+		$list = (new OnlineController())->formatData(
+			[$this->player('Reg', 'Reg', null), $this->player('Pig', 'Pig')],
+			0,
+			// OnlineController::GROUP_BY_PROFESSION
+			2,
+		);
+		$this->assertMatchesRegularExpression(
+			'#^<pagebreak/>\s*<section>\s*<h2>\? <strong>Unknown</strong></h2>\s*\? Reg\s*</section>\s*'.
+				'<pagebreak/>\s*<section>\s*<h2><img [^>]+/><strong>Enforcer</strong></h2>#s',
+			$this->render(...$list->blocks),
+		);
+	}
+
+	#[Test]
+	public function givesEveryProfessionOfARelayItsOwnIcon(): void {
+		$online = new OnlineController();
+		// OnlineController::GROUP_BY_PROFESSION
+		$online->onlineRelayGroupBy = 2;
+		$online->onlineRelayUseLocalMain = false;
+		(new ReflectionProperty(OnlineController::class, 'logger'))->setValue($online, new NullLogger());
+
+		$relay = (new ReflectionClass(Relay::class))->newInstanceWithoutConstructor();
+		(new ReflectionProperty(Relay::class, 'name'))->setValue($relay, 'test');
+		(new ReflectionProperty(Relay::class, 'onlineChars'))->setValue($relay, ['Org' => [
+			'Pig' => $this->player('Pig', 'Pig', Profession::Enforcer),
+			'Nobody' => $this->player('Nobody', 'Nobody', null),
+			'Reg' => $this->player('Reg', 'Reg', Profession::Agent),
+		]]);
+
+		/** @var list<OnlineRelayGroup> */
+		$groups = (new ReflectionMethod($online, 'groupRelayList'))->invoke($online, ['test' => $relay]);
+		$icons = [];
+		foreach ($groups as $group) {
+			$icons[$group->label] = $this->render(B::text($group->icon));
+		}
+		$this->assertSame(
+			[
+				'Agent' => '<img src="tdb:GFX_GUI_ICON_PROFESSION_5"/>',
+				'Enforcer' => '<img src="tdb:GFX_GUI_ICON_PROFESSION_9"/>',
+				'Unknown' => '',
+			],
+			$icons,
+		);
+	}
+
 	private function player(
 		string $name,
 		string $main,
@@ -157,5 +220,13 @@ class OnlineControllerTest extends TestCase {
 	private function render(Content ...$content): string {
 		$context = new RenderContext(new ArrayPlaceholderProvider([]));
 		return trim((new AoXmlSerializer())->export(B::document(...$content), $context));
+	}
+
+	private static function withMarkup(): OnlineController {
+		$markup = new Markup();
+		(new ReflectionProperty(Markup::class, 'logger'))->setValue($markup, new NullLogger());
+		$online = new OnlineController();
+		(new ReflectionProperty(OnlineController::class, 'markup'))->setValue($online, $markup);
+		return $online;
 	}
 }

@@ -120,3 +120,26 @@ groups:
       - command: poll rem {poll2_id}
         name: And the one before
         expect: The poll <strong>.*</strong> has been removed.
+
+      - command: poll create 1d Tom &amp; Jerry?|&lt;5|10|<a href="itemref://1/2/3">Pen</a>||
+        name: Create a poll with special characters and an item, as the client sends them
+        expect: Poll <strong>(?<poll4_id>[a-f0-9-]{36})</strong> has been created.
+      - command: poll view {poll4_id}
+        name: Everything typed is shown as it was typed
+        expect:
+          - <strong>Tom &amp; Jerry\?</strong>
+          - <cmd label="&lt;5">vote {poll4_id} &lt;5</cmd>
+          - <cmd label="10">vote {poll4_id} 10</cmd>
+          - <cmd label="Pen">vote {poll4_id} <item id="1/2" ql="3">Pen</item></cmd>
+      - command: vote {poll4_id} &lt;5
+        name: Vote for an answer with a special character
+        expect: You have voted <kbd>&lt;5</kbd> for "Tom &amp; Jerry\?"
+      - command: vote {poll4_id} <a href=itemref://1/2/3>Pen</a>
+        name: Vote for an item
+        expect: You have changed your vote to <kbd><item id="1/2" ql="3">Pen</item></kbd>
+      - command: poll view {poll4_id}
+        name: The vote is counted for the item
+        expect: '100%</td><td><cmd label="Pen">.*?</cmd></td><td align="right">1</td>'
+      - command: poll rem {poll4_id}
+        name: Remove that poll, too
+        expect: The poll <strong>Tom &amp; Jerry\?</strong> has been removed.

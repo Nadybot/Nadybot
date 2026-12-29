@@ -16,6 +16,7 @@ use Nadybot\Core\{
 	EventManager,
 	Events\TimerEvent,
 	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	ParamClass\PDuration,
@@ -123,9 +124,10 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$msg = [];
 		foreach ($this->polls as $id => $poll) {
 			$timeleft = $poll->getTimeLeft();
+			$question = StoredText::plain($poll->question);
 
 			if ($timeleft <= 0) {
-				$title = "Finished Vote: {$poll->question}";
+				$title = "Finished Vote: {$question}";
 				$this->db->table(Poll::getTable())
 					->where('id', $poll->id)
 					->update(['status' => self::STATUS_ENDED]);
@@ -139,7 +141,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 				$this->eventManager->dispatch($event);
 				unset($this->polls[$id]);
 			} elseif ($poll->status === self::STATUS_CREATED) {
-				$title = "Vote: {$poll->question}";
+				$title = "Vote: {$question}";
 
 				if ($timeleft > 3_600) {
 					$mstatus = self::STATUS_STARTED;
@@ -152,13 +154,13 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 				}
 				$this->polls[$id]->status = $mstatus;
 			} elseif ($timeleft <= 60 && $poll->status !== self::STATUS_60_SECONDS_LEFT) {
-				$title = "60 seconds left: {$poll->question}";
+				$title = "60 seconds left: {$question}";
 				$this->polls[$id]->status = self::STATUS_60_SECONDS_LEFT;
 			} elseif ($timeleft <= 900 && $timeleft > 60 && $poll->status !== self::STATUS_15_MINUTES_LEFT) {
-				$title = "15 minutes left: {$poll->question}";
+				$title = "15 minutes left: {$question}";
 				$this->polls[$id]->status = self::STATUS_15_MINUTES_LEFT;
 			} elseif ($timeleft <= 3_600 && $timeleft > 900 && $poll->status !== self::STATUS_60_MINUTES_LEFT) {
-				$title = "60 minutes left: {$poll->question}";
+				$title = "60 minutes left: {$question}";
 				$this->polls[$id]->status = self::STATUS_60_MINUTES_LEFT;
 			} else {
 				$title = '';
@@ -194,7 +196,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			return;
 		}
 		foreach ($topics as $topic) {
-			$link = B::cmd("poll show {$topic->id}", $topic->question);
+			$link = B::cmd("poll show {$topic->id}", StoredText::plain($topic->question));
 
 			$timeleft = $topic->getTimeLeft();
 			if ($timeleft > 0) {
@@ -245,7 +247,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		unset($this->polls[$topic->id->toString()]);
 		$context->reply(B::formatSuccess(
 			'The poll <strong>{question}</strong> has been removed.',
-			question: $topic->question
+			question: StoredText::display($this->markup, $topic->question)
 		));
 		$event = new PollDelEvent(poll: $ePoll, votes: []);
 		$this->eventManager->dispatch($event);
@@ -270,7 +272,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			->where('author', $context->char->name)
 			->delete();
 		if ($deleted > 0) {
-			$msg = B::formatSuccess('Your vote for <strong>{question}</strong> has been removed.', question: $topic->question);
+			$msg = B::formatSuccess('Your vote for <strong>{question}</strong> has been removed.', question: StoredText::display($this->markup, $topic->question));
 			$ePoll = clone $topic;
 			$event = new VoteDelEvent(
 				poll: $ePoll,
@@ -278,7 +280,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			);
 			$this->eventManager->dispatch($event);
 		} else {
-			$msg = B::formatError('You have not voted on <strong>{question}</strong>.', question: $topic->question);
+			$msg = B::formatError('You have not voted on <strong>{question}</strong>.', question: StoredText::display($this->markup, $topic->question));
 		}
 		$context->reply($msg);
 	}
@@ -338,7 +340,10 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			->firstObj(Vote::class);
 		$timeleft = $topic->getTimeLeft();
 		if (isset($vote->answer) && $timeleft > 0) {
-			$context->reply(B::format('You voted: <strong>{answer}</strong>.', answer: $vote->answer));
+			$context->reply(B::format(
+				'You voted: <strong>{answer}</strong>.',
+				answer: StoredText::display($this->markup, $vote->answer)
+			));
 		} elseif ($timeleft > 0) {
 			$context->reply('You have not voted on this yet.');
 		}
@@ -365,10 +370,11 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			return;
 		}
 
+		$answer = self::storedAnswer($topic, $answer);
 		if (!$topic->allow_other_answers && !in_array($answer, $topic->answers, true)) {
 			$msg = B::formatError(
 				'You have to pick one of the options {answers}. Custom answers are not allowed for this poll.',
-				answers: Text::enumerate(...Text::arraySprintf("'%s'", ...$topic->answers))
+				answers: Text::enumerate(...Text::arraySprintf("'%s'", ...array_map(StoredText::plain(...), $topic->answers)))
 			);
 			$context->reply($msg);
 			return;
@@ -389,8 +395,8 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 				]);
 			$msg = B::formatSuccess(
 				'You have changed your vote to <kbd>{answer}</kbd> for "{question}".',
-				answer: $answer,
-				question: $topic->question
+				answer: StoredText::display($this->markup, $answer),
+				question: StoredText::display($this->markup, $topic->question)
 			);
 			$event = new VoteChangeEvent(
 				poll: $ePoll,
@@ -407,8 +413,8 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			));
 			$msg = B::formatSuccess(
 				'You have voted <kbd>{answer}</kbd> for "{question}".',
-				answer: $answer,
-				question: $topic->question
+				answer: StoredText::display($this->markup, $answer),
+				question: StoredText::display($this->markup, $topic->question)
 			);
 			$event = new VoteCastEvent(
 				poll: $ePoll,
@@ -438,6 +444,10 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$answers = Safe::pregSplit("/\s*\Q" . self::DELIMITER . "\E\s*/", $definition);
 		$question = array_shift($answers);
 		$duration = $duration->toSecs();
+
+		// Everything typed is stored as AoXML
+		$question = StoredText::fromAoml($question);
+		$answers = array_map(StoredText::fromAoml(...), $answers);
 
 		if ($duration === 0) {
 			$msg = B::formatError('Invalid duration entered. Time format should be: 1d2h3m4s');
@@ -472,11 +482,32 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		$this->eventManager->dispatch($event);
 	}
 
+	/**
+	 * The answer a player typed or clicked, as it is stored
+	 *
+	 * If it reads like one of the answers of the poll, it is that one, no matter
+	 * how it was written.
+	 */
+	public static function storedAnswer(Poll $poll, string $typed): string {
+		$answer = StoredText::fromAoml($typed);
+		if (in_array($answer, $poll->answers, true)) {
+			return $answer;
+		}
+		$words = static fn (string $aoxml): string => Safe::pregReplace('/\s+/', ' ', StoredText::plain($aoxml));
+		foreach ($poll->answers as $candidate) {
+			if ($words($candidate) === $words($answer)) {
+				return $candidate;
+			}
+		}
+		return $answer;
+	}
+
 	public function getPollBlob(Poll $topic, ?string $sender=null): Document {
 		$pollVotes = $this->db->table(Vote::getTable())
 			->where('poll_id', $topic->id)
 			->asObjArr(Vote::class);
 
+		/** @var array<array-key,int> PHP turns the keys of numeric answers into integers */
 		$results = [];
 		foreach ($topic->answers as $answer) {
 			$results[$answer] = 0;
@@ -485,7 +516,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		foreach ($pollVotes as $pollVote) {
 			$answer = $pollVote->answer;
 			if (isset($answer)) {
-				$results[$answer]++;
+				$results[$answer] = ($results[$answer] ?? 0) + 1;
 				$totalresults++;
 			}
 		}
@@ -498,7 +529,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			$statusLine = B::p(B::off('This poll has ended ', B::duration($timeleft * -1), ' ago.'));
 		}
 		$content []= B::section("{$topic->author}'s Poll")->add(
-			B::p(B::strong($topic->question)),
+			B::p(B::strong(StoredText::display($this->markup, $topic->question))),
 			$statusLine
 		);
 
@@ -509,9 +540,11 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 			} else {
 				$val = (int)round(100 * ($votes / $totalresults), 0);
 			}
+			$answer = (string)$answer;
+			$answerText = StoredText::display($this->markup, $answer);
 			$answerCell = $timeleft > 0
-				? B::cmd("vote {$topic->id} {$answer}", $answer)
-				: B::strong($answer);
+				? B::cmd(B::text("vote {$topic->id} ", $answerText), StoredText::plain($answer))
+				: B::strong($answerText);
 			$table->addRow(
 				B::td($val . '%', align: Align::Right),
 				$answerCell,
@@ -567,7 +600,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		}
 		$lines = [];
 		foreach ($topics as $topic) {
-			$lines []= B::text($topic->question, ' [', B::cmd("poll show {$topic->id}", 'show'), ']');
+			$lines []= B::text(StoredText::display($this->markup, $topic->question), ' [', B::cmd("poll show {$topic->id}", 'show'), ']');
 		}
 		return B::section('Polls', B::p(B::join($lines, B::br())));
 	}

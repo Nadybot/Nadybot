@@ -77,4 +77,11 @@ class StoredTextTest extends TestCase {
 		$stored = StoredText::fromAoml($aoml);
 		$this->assertSame($stored, StoredText::fromBbml(StoredText::toBbml($stored)));
 	}
+
+	#[Test]
+	public function readsStoredTextAsPlainText(): void {
+		$this->assertSame('Tara & Pande <3', StoredText::plain('Tara &amp; Pande &lt;3'));
+		$this->assertSame('3x Pen', StoredText::plain('3x <item id="1/2" ql="3">Pen</item>'));
+		$this->assertSame('', StoredText::plain(''));
+	}
 }

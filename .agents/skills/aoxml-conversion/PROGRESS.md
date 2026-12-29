@@ -263,6 +263,8 @@ three are true.
       reply stays a plain string) — accepted by `reply()` and `sendMassTell()` (external
       caller PRIVATE_CHANNEL). `formatData()`/`getOrgInfo()`/`getRankInfo()`/
       `getRaidInfo()`/`getAfkInfo()` are unit-tested (`tests/Modules/ONLINE_MODULE/`).
+      AFK reasons stay in the database as typed and are imported when shown. Characters
+      without a known profession start with `? `, their profession group is `? Unknown`.
       Hidden-mask replies are `formatError`/`formatSuccess` with `<kbd>` for the typed
       mask; `!online hidden` keeps its redundant "Hidden characters" section inside the
       window (owner decision) as a `<ul>` with `[remove]` `<cmd>`s and `<date>`. Credit
@@ -306,9 +308,9 @@ three are true.
       category section with `<pagebreak/>` between (owner decision) and the search in the
       reply-side suggestion stays `<strong>`
       (`!aou all …` was never a link). Unit tests: `tests/Modules/GUIDE_MODULE/`. Tests
-      `format: aoxml`, 19/19 (live AOU API), composer test clean. Left over for parity:
-      `aouView()` on a fetch error still caches the broken body and renders it next (the
-      old missing-return bug), the second error reply follows as before.
+      `format: aoxml`, 19/19 (live AOU API), composer test clean. A guide that
+      cannot be fetched is reported once, and neither cached nor rendered (the old code did
+      both).
 
 - [x] WORLDBOSS_MODULE — the timers are content throughout: `formatWorldBossMessage()`
       returns `InlineContent` (one line with the waypoint window in the boss name and,
@@ -353,18 +355,22 @@ three are true.
 
 - [x] VOTE_MODULE — polls are windows: `!poll` keeps its `<on>/<off>` labels as paragraphs
       with indented `B::join(<br/>)` rows, the poll window is a `<section>` per group over a
-      `B::table(border: false)` answers table (%, answer, votes — header row, right-aligned
+      `B::table(border: false)` answers table (%, answer, votes — right-aligned
       numbers, the vote link in the running poll's answer cell, owner decisions: table over
       lines, newly coloured `formatError`/`formatSuccess` although BBML had none); typed
       poll ids and answers echo as `<kbd>`, data read back as `<strong>`, the custom-answer
       syntax line stays text (`<strong>your choice</strong>`); the timer announcements of
       `checkVote()` are one window per poll joined in a single document, the news tile
-      returns `Content`. Tests `format: aoxml`, 26/26.
+      returns `Content`. Questions, answers and votes are typed text, so they are stored as
+      AoXML (`StoredText`, `MigratePollsToAoXml`) and exported as BBML; titles and link
+      labels show them with `StoredText::plain()`, and `storedAnswer()` finds the answer a
+      typed or clicked vote means. Tests `format: aoxml`.
 
 - [x] SKILLS_MODULE — all calc commands (`aggdef`, `aimshot`, `brawl`, `burst`, `dimach`,
       `fastattack`, `fling`, `fullauto`, `mafist`, `nanoinit`, `weapon`) are windows over
       `<dl>` field cards (units via `unit:`), `aggdef`/`nanoinit` use the `<slider>` widget
-      (see decision) and their credits are `<footer>`; dimach is one `<section>` per
+      (see decision) and their credits are `<footer>`; `dimach` and `mafist` repeat the typed
+      skill in a `<dl>` of its own; dimach is one `<section>` per
       profession with `B::duration()` for the recharges; mafist's profession sections carry
       the item in their rich title; `weapon` shows the special cap sentences as sections, the
       Agg/Def positions as 11 `<slider>`s (see decision) and the search list as a window with
