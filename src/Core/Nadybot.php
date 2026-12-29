@@ -2197,6 +2197,7 @@ class Nadybot {
 				$defaultValue = $defaultValue->value;
 			}
 			$attribute->defaultValue = $defaultValue;
+			$attribute->applyDimensionDefault($this->config->main->dimension);
 			$comment = $property->getDocComment();
 			if ($comment === false) {
 				throw new Exception("Missing description for setting {$attribute->name}");

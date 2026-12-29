@@ -217,11 +217,13 @@ final class Markup {
 	 * @param string|Content $message      The message to export
 	 * @param bool           $renderColors Set to `false` to remove colours
 	 *                                     from the exported pages
+	 * @param null|int       $maxPageSize  Never make pages larger than this, even if
+	 *                                     the setting allows it
 	 *
 	 * @return list<string>
 	 */
-	public function aoml(string|Content $message, bool $renderColors=true): array {
-		$pageSize = $this->settingManager->getInt('max_blob_size') ?? 0;
+	public function aoml(string|Content $message, bool $renderColors=true, ?int $maxPageSize=null): array {
+		$pageSize = $this->pageSize($maxPageSize);
 		if ($pageSize <= 0) {
 			return [$this->aomlUnpaginated($message, renderColors: $renderColors)];
 		}
@@ -269,12 +271,14 @@ final class Markup {
 	 *
 	 * Messages are split like in aoml().
 	 *
-	 * @param string|Content $message The message to export
+	 * @param string|Content $message     The message to export
+	 * @param null|int       $maxPageSize Never make pages larger than this, even if
+	 *                                    the setting allows it
 	 *
 	 * @return list<string>
 	 */
-	public function bbmlPages(string|Content $message): array {
-		$pageSize = $this->settingManager->getInt('max_blob_size') ?? 0;
+	public function bbmlPages(string|Content $message, ?int $maxPageSize=null): array {
+		$pageSize = $this->pageSize($maxPageSize);
 		if ($pageSize <= 0) {
 			return $this->bbml($message);
 		}
@@ -582,6 +586,15 @@ final class Markup {
 			errorFormat: $this->colors->errorFormat,
 			successFormat: $this->colors->successFormat,
 		))->transform($this->document($message), $this->context());
+	}
+
+	/** The size of a page in bytes, or 0 for no limit */
+	private function pageSize(?int $maxPageSize): int {
+		$pageSize = max(0, $this->settingManager->getInt('max_blob_size') ?? 0);
+		if (!isset($maxPageSize)) {
+			return $pageSize;
+		}
+		return ($pageSize === 0) ? $maxPageSize : min($pageSize, $maxPageSize);
 	}
 
 	/** The AOML exporter for the bot's dimension: only Lost Eden can show emojis */

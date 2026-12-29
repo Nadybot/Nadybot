@@ -57,7 +57,7 @@ class GrcV1Protocol implements RelayProtocolInterface {
 			return [];
 		}
 		$path = BbmlWire::path($this->messageHub->renderPath($event, '*', false), $this->markup);
-		$pages = $this->markup->aoml($data);
+		$pages = $this->markup->aoml($data, maxPageSize: BbmlWire::MAX_PAGE_SIZE);
 		return array_map(
 			fn (string $page): string => "{$this->prefix}{$this->command} ".
 				$path . $page,

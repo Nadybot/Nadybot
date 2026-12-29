@@ -87,7 +87,7 @@ class GrcV2Protocol implements RelayProtocolInterface {
 		if (!isset($data)) {
 			return [];
 		}
-		$pages = $this->markup->aoml($data);
+		$pages = $this->markup->aoml($data, maxPageSize: BbmlWire::MAX_PAGE_SIZE);
 		return array_map(
 			fn (string $page): string => "{$this->prefix}{$this->command} <v2>".
 				implode(' ', $hops) . " {$senderLink}{$msgColor}{$page}</end>",

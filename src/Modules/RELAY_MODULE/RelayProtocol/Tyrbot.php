@@ -197,7 +197,11 @@ class Tyrbot implements RelayProtocolInterface {
 			return [];
 		}
 		$pages = [];
-		$parts = str_replace('<myname>', $this->config->main->character, $this->markup->bbmlPages($message));
+		$parts = str_replace(
+			'<myname>',
+			$this->config->main->character,
+			$this->markup->bbmlPages($message, maxPageSize: BbmlWire::MAX_PAGE_SIZE)
+		);
 		foreach ($parts as $part) {
 			$packet = [
 				'type' => 'message',

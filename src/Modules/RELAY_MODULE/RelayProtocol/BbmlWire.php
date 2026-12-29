@@ -12,6 +12,13 @@ use Nadybot\Core\Routing\RoutableEvent;
 /** Turns documents into the text that the protocols of older bots put on the wire */
 final class BbmlWire {
 	/**
+	 * The largest page to send to other bots
+	 *
+	 * They pass popups on as they are, maybe on a server that allows less than ours.
+	 */
+	public const int MAX_PAGE_SIZE = 7_500;
+
+	/**
 	 * The path in front of a message, followed by a space, or an empty string without one
 	 *
 	 * The bots that receive it parse the path, so it has no colors and nothing is escaped.

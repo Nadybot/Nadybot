@@ -23,14 +23,15 @@ class Template extends DefineSetting {
 	 * {@inheritDoc}
 	 *
 	 * @param null|int|float|string|bool|list<mixed>             $defaultValue
-	 * @param array<string|int,int|string>                       $options       An optional list of values that the setting can be, semi-colon delimited.
-	 *                                                                          Alternatively, use an associative array [label => value], where label is optional.
-	 * @param ?array<string,null|string|int|float|InlineContent> $exampleValues Example values of the placeholders, to show
-	 *                                                                          how the template looks. Attributes cannot hold
-	 *                                                                          content, so for an AoXml template a string here
-	 *                                                                          is AoXml (unlike the placeholders at runtime,
-	 *                                                                          where a string is text)
-	 * @param TemplateFormat                                     $format        The markup the template is written in
+	 * @param array<string|int,int|string>                       $options           An optional list of values that the setting can be, semi-colon delimited.
+	 *                                                                              Alternatively, use an associative array [label => value], where label is optional.
+	 * @param ?array<string,null|string|int|float|InlineContent> $exampleValues     Example values of the placeholders, to show
+	 *                                                                              how the template looks. Attributes cannot hold
+	 *                                                                              content, so for an AoXml template a string here
+	 *                                                                              is AoXml (unlike the placeholders at runtime,
+	 *                                                                              where a string is text)
+	 * @param TemplateFormat                                     $format            The markup the template is written in
+	 * @param array<int,int|float|string|bool|list<mixed>>       $dimensionDefaults Defaults that differ on some servers, by dimension
 	 */
 	public function __construct(
 		string $type='template',
@@ -43,6 +44,7 @@ class Template extends DefineSetting {
 		?bool $confidential=false,
 		public ?array $exampleValues=null,
 		public TemplateFormat $format=TemplateFormat::AoXml,
+		array $dimensionDefaults=[],
 	) {
 		parent::__construct(
 			type: $type,
@@ -53,6 +55,7 @@ class Template extends DefineSetting {
 			accessLevel: $accessLevel,
 			help: $help,
 			confidential: $confidential,
+			dimensionDefaults: $dimensionDefaults,
 		);
 		$this->type = 'template';
 		if (isset($this->exampleValues)) {

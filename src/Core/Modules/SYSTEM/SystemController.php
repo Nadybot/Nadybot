@@ -39,6 +39,7 @@ use Nadybot\Core\{
 	SettingManager,
 	SubcommandManager,
 	Types\AccessLevel,
+	Types\Dimension,
 	Types\MessageEmitter,
 	Types\SettingMode,
 	Types\Status,
@@ -116,8 +117,9 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 
 	/** Max chars for a window */
 	#[NCA\Setting\Number(
-		options: [4_500, 6_000, 7_500, 9_000, 10_500, 12_000],
+		options: [4_500, 6_000, 7_500, 9_000, 10_500, 12_000, 16_000],
 		help: 'max_blob_size.aoxml',
+		dimensionDefaults: [Dimension::LostEden->value => 16_000],
 	)]
 	public int $maxBlobSize = 7_500;
 

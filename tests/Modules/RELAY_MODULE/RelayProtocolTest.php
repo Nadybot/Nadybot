@@ -124,6 +124,25 @@ class RelayProtocolTest extends TestCase {
 	}
 
 	#[Test]
+	#[DataProvider('protocolsWithPages')]
+	public function pagesForOtherBotsStaySmallWithALargeBlobSize(RelayProtocolInterface $protocol): void {
+		$this->markup = $this->createMarkup(['max_blob_size' => 16_000]);
+		$this->inject($protocol);
+		$list = B::ul();
+		for ($i = 1; $i <= 500; $i++) {
+			$list->addItem("This is row number {$i}.");
+		}
+		$message = B::text('Hi ', B::window('Long')->add($list)->link('open'));
+		$this->assertCount(1, $this->markup->aoml($message));
+		$packets = $protocol->send($this->from($this->markup->routableMessage($message)));
+		$this->assertGreaterThan(1, count($packets));
+		foreach ($packets as $packet) {
+			// The protocol adds the path and the sender, and JSON escapes every line break
+			$this->assertLessThan(9_000, strlen($packet));
+		}
+	}
+
+	#[Test]
 	public function nadyNativeSendsTheMessagesOfEventsAsBbml(): void {
 		$protocol = $this->inject(new NadyNative());
 		$event = $this->from($this->online(B::text(B::strong('Nady'), ' is ', B::on('online'), ' at ', B::myname())));

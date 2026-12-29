@@ -100,7 +100,7 @@ class GcrProtocol implements RelayProtocolInterface {
 		if (!isset($data)) {
 			return [];
 		}
-		$pages = $this->markup->aoml($data);
+		$pages = $this->markup->aoml($data, maxPageSize: BbmlWire::MAX_PAGE_SIZE);
 		return array_map(
 			fn (string $page): string => $this->prefix.$this->command . ' '.
 				implode(' ', $hops) . " {$senderLink} ". '##relay_message##'.
