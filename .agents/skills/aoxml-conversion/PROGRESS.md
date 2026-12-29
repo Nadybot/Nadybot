@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-28 (GUIDE_MODULE finished — see "Done"; WORLDBOSS_MODULE finished — see "Done"; MASSMSG_MODULE
+_Last updated: 2026-12-28 (ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
 finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
@@ -9,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 42 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 43 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -246,6 +246,34 @@ three are true.
       other examples). Tests `format: aoxml`, 15/15, unit tests for the opt-in
       link, the preference rows and the result popup.
 
+- [x] ONLINE_MODULE — the whole online list is windows over nested sections: the
+      channels (`Org Channel`, `Private Channel`, one Discord server each, one relay
+      group each) are top-level sections of the window, and the group headers within
+      (Spieler/Profession/Faktion, relay org/profession/channel) are their nested
+      sections (owner decision — old `<highlight>` group lines became real groupings).
+      The `<tab>` rows within a group are one `B::p(B::join($rows, B::br()))` per
+      section, no invented bullets (owner decision). `onlineProf` mains are sections
+      too; the AFK times are `<duration>` (seconds dropped like `unixtimeToReadable($s,
+      false)`, see afkCheck's `is back after` with seconds), rank colours via
+      `ColorSettingHandler::hexOf` + `B::color`, raw faction colours `B::style`,
+      tell-to-player links `B::client('/tell …')`, icons `B::img('tdb:…')`,
+      `getOrgInfo/getRankInfo/getRaidInfo/getAfkInfo` return `?InlineContent`
+      (`RaidInfo` carries inline pieces), `OnlineList::$blob` became `blocks: list<Content>`
+      and `getOnlineList()` returns `list<Content|string>` (the `Players Online (0)`
+      reply stays a plain string) — accepted by `reply()` and `sendMassTell()` (external
+      caller PRIVATE_CHANNEL). `formatData()`/`getOrgInfo()`/`getRankInfo()`/
+      `getRaidInfo()`/`getAfkInfo()` are unit-tested (`tests/Modules/ONLINE_MODULE/`).
+      Hidden-mask replies are `formatError`/`formatSuccess` with `<kbd>` for the typed
+      mask; `!online hidden` keeps its redundant "Hidden characters" section inside the
+      window (owner decision) as a `<ul>` with `[remove]` `<cmd>`s and `<date>`. Credit
+      "Written by Naturarum (RK2)" became `<footer>` (owner decision). Relay groups no
+      longer carry a raw `<img>` inside the sort key: `groupRelayList()` returns
+      `list<OnlineRelayGroup>` (icon alongside the plain label), sorted by label — same
+      order, and mask filter now matches the plain label instead of the `<img …>`
+      prefixed key (only affects masks with a `.` against profession groups, which could
+      never match sanely before). Tests `format: aoxml`, 24/24, PRIVATE_CHANNEL
+      (external caller, logon tell) 54/54, `composer test` clean.
+
 - [x] GUIDE_MODULE — the `guides` topics are a window over a `<ul>` of `<cmd>`s, the guide
       files are AoXML now (`guides/*.aoxml`): the old BBML files were converted once with
       the library's `BbmlImporter` (botName 'Nadybot', symbol '!', detectTables/detectLists
@@ -361,13 +389,13 @@ above; those modules are not repeated here._
 
 - [ ] RELAY_MODULE (85, 5 files), TRACKER_MODULE (57, 3 files — most in the controller),
       DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (49, 8 files),
-      NANO_MODULE (39), EVENTS_MODULE (34), HIGHNET_MODULE (34),
-      ONLINE_MODULE (31), ORGLIST_MODULE (28),
-      — fresh scan 2026-12-23 (counts of the remaining 9 re-measured 2026-12-28),
+      NANO_MODULE (53), EVENTS_MODULE (36), HIGHNET_MODULE (38),
+      ORGLIST_MODULE (28),
+      — fresh scan 2026-12-23 (counts of the remaining 8 re-measured 2026-12-28),
       IMPLANT_MODULE
       (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
       MASSMSG_MODULE (26) 2026-12-28, WORLDBOSS_MODULE (64) 2026-12-28,
-      GUIDE_MODULE (24) 2026-12-28.
+      GUIDE_MODULE (24) 2026-12-28, ONLINE_MODULE (47) 2026-12-28.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)
