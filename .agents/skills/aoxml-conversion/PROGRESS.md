@@ -1,6 +1,6 @@
 # BBML → AoXML migration progress
 
-_Last updated: 2026-12-29 (EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
+_Last updated: 2026-12-29 (ORGLIST_MODULE and EVENTS_MODULE finished; 2026-12-28 ONLINE_MODULE, GUIDE_MODULE, WORLDBOSS_MODULE and MASSMSG_MODULE
 finished — see "Done"; VOTE_MODULE finished
 2026-12-27 — see "Done"; a fresh scan of the
 modules that still emit BBML last ran 2026-12-23; IMPLANT_MODULE finished — see "Done"; RECIPE_MODULE and SKILLS_MODULE
@@ -9,7 +9,7 @@ LEVEL_MODULE, WEATHER_MODULE, WHEREIS_MODULE, EXPORT_MODULE, TRADEBOT_MODULE,
 WHATLOCKS_MODULE, WHOMPAH_MODULE, SPIRITS_MODULE and BESTQL_MODULE finished
 2026-12-08; NOTES_MODULE and COMMENT_MODULE with the raid comments earlier)_
 
-**Stand:** 44 entries marked done. The "Not started" counts are BBML-marker counts of a
+**Stand:** 45 entries marked done. The "Not started" counts are BBML-marker counts of a
 grepping scan (2026-12-23) and are not yet test-verified except where noted.
 
 **Definition of done:** output code converted **and** the module's `Tests/*.yaml` carry
@@ -394,6 +394,18 @@ three are true.
       text, so format strings put none around it. Tests `format: aoxml`, unit tests for the
       event window and the tile.
 
+- [x] ORGLIST_MODULE — `orglist` is a window with a section per rank (online/total in the
+      title, `<pagebreak/>` between them) and the lookup time as `<footer>`; members are
+      joined lines without bullets, like ONLINE. Offline characters are grey lines of 50
+      names, because pages are only split between lines. `orgmembers` has a section per first
+      letter, `whoisorg` two `<dl>`s and the professions as a table with right-aligned
+      numbers. `FindOrgController::formatResults()` returns the section with the found orgs,
+      `sendNotReadyError()` (also used by TRACKER) replies with errors. Fixed on the way:
+      percentages were cut off instead of rounded, the faction came from the org's leader
+      and was unknown without one, an org without members divided by zero, unbalanced
+      brackets for characters without a level or profession. Tests `format: aoxml`, unit
+      tests for all four windows.
+
 ## Not started
 
 _Fresh scan of 2026-12-23: BBML-marker counts of the modules whose PHP still emits
@@ -405,14 +417,13 @@ above; those modules are not repeated here._
 
 - [ ] RELAY_MODULE (85, 5 files), TRACKER_MODULE (57, 3 files — most in the controller),
       DISCORD_GATEWAY_MODULE (59, 4 files), DEV_MODULE (49, 8 files),
-      NANO_MODULE (53), HIGHNET_MODULE (38),
-      ORGLIST_MODULE (28),
+      NANO_MODULE (53), HIGHNET_MODULE (38)
       — fresh scan 2026-12-23 (counts re-measured 2026-12-28),
       IMPLANT_MODULE
       (130) has left the list 2026-12-25, VOTE_MODULE (27) 2026-12-27,
       MASSMSG_MODULE (26) 2026-12-28, WORLDBOSS_MODULE (64) 2026-12-28,
       GUIDE_MODULE (24) 2026-12-28, ONLINE_MODULE (47) 2026-12-28,
-      EVENTS_MODULE (36) 2026-12-29.
+      EVENTS_MODULE (36) 2026-12-29, ORGLIST_MODULE (28) 2026-12-29.
 - [ ] PVP_MODULE leftovers: the "Test results" window in `NotumWarsController` and
       `GasInfo::dump()`/`Gas::colored()` (debug output, only caller `nw test` is
       commented out)

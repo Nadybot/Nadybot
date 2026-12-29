@@ -2,16 +2,23 @@
 
 namespace Nadybot\Modules\ORGLIST_MODULE;
 
+use AO\Markup\{
+	Build as B,
+	Builder\DlBuilder,
+	Builder\TableBuilder,
+	Content,
+	Node\Align,
+};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Config\BotConfig,
+	DBSchema\Player,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\Guild,
 	Modules\PLAYER_LOOKUP\GuildManager,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	ParamClass\PCharacter,
-	Text,
 	Types\AccessLevel,
 	Types\Profession,
 };
@@ -43,8 +50,7 @@ class WhoisOrgController extends ModuleInstance {
 		$dimension ??= $this->config->main->dimension;
 
 		$guild = $this->guildManager->byId($orgId, $dimension);
-		$msg = $this->getOrgInfo($guild);
-		$context->reply($msg);
+		$context->reply($this->getOrgInfo($guild));
 	}
 
 	/** Show information about a character's org */
@@ -55,84 +61,94 @@ class WhoisOrgController extends ModuleInstance {
 
 		$whois = $this->playerManager->byName($name, $dimension);
 		if ($whois === null) {
-			$msg = "Could not find character info for {$name}.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find character info for <kbd>{name}</kbd>.', name: $name));
 			return;
 		} elseif (!isset($whois->guild_id) || $whois->guild_id === 0) {
-			$msg = "Character <highlight>{$name}<end> does not seem to be in an org.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> does not seem to be in an org.', name: $name));
 			return;
 		}
 
 		$guild = $this->guildManager->byId($whois->guild_id, $dimension);
-		$msg = $this->getOrgInfo($guild);
-		$context->reply($msg);
+		$context->reply($this->getOrgInfo($guild));
 	}
 
-	public function getOrgInfo(?Guild $org): string {
+	/** The window with the information about an org, or an error if there is none */
+	public function getOrgInfo(?Guild $org): Content {
 		if ($org === null) {
-			$msg = 'Error in getting the org info. '.
+			return B::error(
+				'Error in getting the org info. '.
 				"Either the org does not exist or AO's server ".
-				'was too slow to respond.';
-			return $msg;
+				'was too slow to respond.'
+			);
 		}
 
-		$countProfs = [];
-		$minLevel = 220;
-		$maxLevel = 1;
-
-		$numMembers = count($org->members);
-		$sumLevels = 0;
 		$leader = null;
-		$faction = '&lt;unknown&gt;';
 		foreach ($org->members as $member) {
 			if ($member->guild_rank_id === 0) {
 				$leader = $member;
-				$faction = $leader->faction->value;
 			}
-			$sumLevels += $member->level??0;
+		}
 
-			$minLevel = min($member->level, $minLevel);
-			$maxLevel = max($member->level, $maxLevel);
+		$window = B::window("Org Info for {$org->orgname}")
+			->add(B::section('General Info', self::renderGeneralInfo($org)));
+		if (isset($leader)) {
+			$window->add(B::section($leader->guild_rank, self::renderLeader($leader)));
+		}
+		$window->add(B::section('Members (' . count($org->members) . ')', self::renderProfessions($org)));
+		return $window->asDocument();
+	}
 
+	/** Faction and levels of an org */
+	private static function renderGeneralInfo(Guild $org): DlBuilder {
+		$levels = [];
+		foreach ($org->members as $member) {
+			if (isset($member->level)) {
+				$levels []= $member->level;
+			}
+		}
+		$list = B::dl()->addField('Faction', $org->orgside->styled());
+		if (count($levels) === 0) {
+			return $list;
+		}
+		return $list
+			->addField('Lowest lvl', min($levels))
+			->addField('Highest lvl', max($levels))
+			->addField('Average lvl', (int)round(array_sum($levels) / count($levels)));
+	}
+
+	private static function renderLeader(Player $leader): DlBuilder {
+		return B::dl()
+			->addField('Name', $leader->name)
+			->addField('Profession', $leader->profession?->value)
+			->addField('Level', $leader->level)
+			->addField('Gender', $leader->gender)
+			->addField('Breed', $leader->breed);
+	}
+
+	/** How many members of each profession an org has */
+	private static function renderProfessions(Guild $org): TableBuilder {
+		/** @var array<string,int> */
+		$countProfs = [];
+		foreach ($org->members as $member) {
 			if (isset($member->profession)) {
 				$countProfs[$member->profession->value] ??= 0;
 				$countProfs[$member->profession->value]++;
 			}
 		}
-		$averageLevel = round($sumLevels/$numMembers);
-
-		$link = "<header2>General Info<end>\n";
-		$link .= '<tab>Faction: <' . strtolower($faction) . ">{$faction}<end>\n";
-		$link .= "<tab>Lowest lvl: <highlight>{$minLevel}<end>\n";
-		$link .= "<tab>Highest lvl: <highlight>{$maxLevel}<end>\n";
-		$link .= "<tab>Average lvl: <highlight>{$averageLevel}<end>\n\n";
-
-		if (isset($leader)) {
-			$link .= "<header2>{$leader->guild_rank}<end>\n";
-			$link .= "<tab>Name: <highlight>{$leader->name}<end>\n";
-			$link .= "<tab>Profession: {$leader->profession?->inColor()}\n";
-			$link .= "<tab>Level: <highlight>{$leader->level}<end>\n";
-			$link .= "<tab>Gender: <highlight>{$leader->gender}<end>\n";
-			$link .= "<tab>Breed: <highlight>{$leader->breed}<end>\n\n";
-		}
-
 		ksort($countProfs);
-		$link .= "<header2>Members ({$numMembers})<end>\n";
-		foreach ($countProfs as $prof => $profMembers) {
-			$profession = Profession::from($prof);
-
-			$link .= '<tab>'.
-				Text::alignNumber($profMembers, 3, 'highlight').
-				'  ('.
-				Text::alignNumber(
-					(int)round(($profMembers*100)/$numMembers, 1),
-					(count($countProfs) > 1) ? 2 : 3
-				).
-				"%)  {$profession->toIcon()} {$prof}\n";
+		$table = B::table();
+		foreach ($countProfs as $prof => $numMembers) {
+			$percent = (int)round(($numMembers * 100) / count($org->members));
+			$table->addRow(
+				B::td(B::strong($numMembers), align: Align::Right),
+				B::td("({$percent}%)", align: Align::Right),
+				B::text(
+					B::img('tdb:GFX_GUI_ICON_PROFESSION_' . Profession::from($prof)->toNumber()),
+					' ',
+					$prof,
+				),
+			);
 		}
-		$msg = Text::makeBlob("Org Info for {$org->orgname}", $link);
-
-		return $msg;
+		return $table;
 	}
 }

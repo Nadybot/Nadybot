@@ -1,5 +1,6 @@
 ---
 name: Orglist Module
+format: aoxml
 groups:
 
   - name: findorg-Command
@@ -7,8 +8,9 @@ groups:
       - command: findorg Athen Paladin
         name: Search for a well-known, big org
         expect:
-          - Matching orgs
-          - '4736'
+          - <section title="Matching orgs">
+          - \(4736\) - <strong>\d+</strong> members
+          - <cmd label="Whoisorg">whoisorg 4736</cmd>
       - command: findorg
         name: Without arguments, we should get the help
         expect: Help \(findorg\)
@@ -26,10 +28,16 @@ groups:
         expect: Orglist for 'Team Rainbow'
       - command: orglist Nadyita
         name: Get the orglist for the org of a given character
-        expect: Orglist for 'Team Rainbow'
+        expect:
+          - Orglist for 'Team Rainbow'
+          - <section title="President \(\d+/1\)">
+          - <footer>Lookup took [\d.]+ seconds\.</footer>
+      - command: orglist idonotexistKJhjhh
+        name: A search without any matches is an error
+        expect: Could not find any orgs .* that match <kbd>idonotexistKJhjhh</kbd>
       - command: orglist xx
         name: If there is no clear match, display a list of possible orgs
-        expect: Matching orgs
+        expect: <section title="Matching orgs">
 
   - name: orgmembers-Command
     tests:
@@ -41,7 +49,10 @@ groups:
         expect: Help \(orgmembers\)
       - command: orgmembers 1329153
         name: List the members of a given org, without checking online status
-        expect: Org members for 'Team Rainbow' \(\d+\)
+        expect:
+          - Org members for 'Team Rainbow' \(\d+\)
+          - <section title="N">
+          - <strong>Nadyita</strong> \(
       - command: orgmembers -1
         name: Cannot be called with a negative org IDs
         expect: Help \(orgmembers\)
@@ -56,7 +67,11 @@ groups:
         expect: Help \(whoisorg\)
       - command: whoisorg Nadyita
         name: Get the org information by the name of an org member
-        expect: Org Info for Team Rainbow
+        expect:
+          - Org Info for Team Rainbow
+          - <section title="General Info">
+          - <dt>Faction</dt><dd><(clan|omni|neutral)>
+          - <section title="Members \(\d+\)">
       - command: whoisorg 1329153
         name: Get the org information by the ID of the org
         expect: Org Info for Team Rainbow

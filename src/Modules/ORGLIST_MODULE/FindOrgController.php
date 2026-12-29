@@ -3,8 +3,12 @@
 namespace Nadybot\Modules\ORGLIST_MODULE;
 
 use Amp\Pipeline\Pipeline;
+use AO\Markup\{
+	Build as B,
+	Builder\SectionBuilder,
+	InlineContent,
+};
 use Exception;
-
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -14,7 +18,6 @@ use Nadybot\Core\{
 	Events\Event,
 	Exceptions\SQLException,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\Dimension,
@@ -106,12 +109,10 @@ class FindOrgController extends ModuleInstance {
 
 	public function sendNotReadyError(CommandReply $sendto): void {
 		if (!$this->isAvailable()) {
-			$sendto->reply('There is no list of all orgs for this server.');
+			$sendto->reply(B::error('There is no list of all orgs for this server.'));
 			return;
 		}
-		$sendto->reply(
-			'The org roster is currently being updated, please wait.'
-		);
+		$sendto->reply(B::error('The org roster is currently being updated, please wait.'));
 	}
 
 	public function getByID(int $orgID): ?Organization {
@@ -132,15 +133,15 @@ class FindOrgController extends ModuleInstance {
 		}
 
 		$orgs = $this->lookupOrg($search);
-		$count = count($orgs);
-
-		if ($count > 0) {
-			$blob = $this->formatResults($orgs);
-			$msg = Text::makeBlob("Org Search Results for '{$search}' ({$count})", $blob);
-		} else {
-			$msg = 'No matches found.';
+		if (count($orgs) === 0) {
+			$context->reply(B::error('No matches found.'));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(
+			B::window("Org Search Results for '{$search}' (" . count($orgs) . ')')
+				->add($this->formatResults($orgs))
+				->asDocument()
+		);
 	}
 
 	/**
@@ -164,22 +165,29 @@ class FindOrgController extends ModuleInstance {
 		return $orgs->toList();
 	}
 
-	/** @param iterable<array-key,Organization> $orgs */
-	public function formatResults(iterable $orgs): string {
-		$blob = "<header2>Matching orgs<end>\n";
-		$orgs = (new Collection($orgs))->uasort(static function (Organization $a, Organization $b): int {
-			return strcasecmp($a->name, $b->name);
-		});
-		foreach ($orgs as $org) {
-			$whoisorg = Text::makeChatcmd('Whoisorg', "/tell <myname> whoisorg {$org->id}");
-			$orglist = Text::makeChatcmd('Orglist', "/tell <myname> orglist {$org->id}");
-			$orgmembers = Text::makeChatcmd('Orgmembers', "/tell <myname> orgmembers {$org->id}");
-			$blob .= "<tab>{$org->faction->inColor($org->name)} ({$org->id}) - ".
-				"<highlight>{$org->num_members}<end> ".
-				Text::pluralize('member', $org->num_members).
-				", {$org->governing_form->name} [{$orglist}] [{$whoisorg}] [{$orgmembers}]\n";
-		}
-		return $blob;
+	/**
+	 * The section with the found orgs, sorted by name
+	 *
+	 * @param iterable<array-key,Organization> $orgs
+	 */
+	public function formatResults(iterable $orgs): SectionBuilder {
+		$lines = (new Collection($orgs))
+			->uasort(static fn (Organization $a, Organization $b): int => strcasecmp($a->name, $b->name))
+			->map(static fn (Organization $org): InlineContent => B::text(
+				$org->faction->styled($org->name),
+				" ({$org->id}) - ",
+				B::strong($org->num_members),
+				($org->num_members === 1) ? ' member' : ' members',
+				", {$org->governing_form->name} [",
+				B::cmd("orglist {$org->id}", 'Orglist'),
+				'] [',
+				B::cmd("whoisorg {$org->id}", 'Whoisorg'),
+				'] [',
+				B::cmd("orgmembers {$org->id}", 'Orgmembers'),
+				']',
+			))
+			->toList();
+		return B::section('Matching orgs', B::p(B::join($lines, B::br())));
 	}
 
 	/**

@@ -2,6 +2,11 @@
 
 namespace Nadybot\Modules\ORGLIST_MODULE;
 
+use AO\Markup\{
+	Build as B,
+	Document,
+	InlineContent,
+};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -9,7 +14,6 @@ use Nadybot\Core\{
 	DBSchema\Player,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\GuildManager,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -38,8 +42,9 @@ class OrgMembersController extends ModuleInstance {
 
 		$org = $this->guildManager->byId($orgId);
 		if ($org === null) {
-			$msg = "Error in getting the org info. Either org does not exist or AO's server was too slow to respond.";
-			$context->reply($msg);
+			$context->reply(B::error(
+				"Error in getting the org info. Either org does not exist or AO's server was too slow to respond."
+			));
 			return;
 		}
 
@@ -47,27 +52,37 @@ class OrgMembersController extends ModuleInstance {
 			->where('guild_id', $orgId)
 			->where('dimension', $this->db->getDim())
 			->orderBy('name')
-			->asObj(Player::class);
-		$numrows = $players->count();
+			->asObj(Player::class)
+			->toList();
+		$context->reply(self::renderMembers($org->orgname, $players));
+	}
 
-		$blob = '';
-
-		$currentLetter = '';
+	/**
+	 * The window with the members of an org, a section for every first letter
+	 *
+	 * @param list<Player> $players Sorted by name
+	 */
+	public static function renderMembers(string $orgName, array $players): Document {
+		/** @var array<string,list<InlineContent>> */
+		$letters = [];
 		foreach ($players as $player) {
-			/** @var Player $player */
-			if ($currentLetter !== $player->name[0]) {
-				$currentLetter = $player->name[0];
-				$blob .= "\n<pagebreak><header2>{$currentLetter}<end>\n";
-			}
-
-			$blob .= "<tab><highlight>{$player->name}<end> ({$player->level}";
-			if ((int)$player->ai_level > 0) {
-				$blob .= "/<green>{$player->ai_level}<end>";
-			}
-			$blob .= ", {$player->gender} {$player->breed} {$player->profession?->inColor()}, {$player->guild_rank})\n";
+			$letters[$player->name[0]] []= self::renderMember($player);
 		}
+		$window = B::window("Org members for '{$orgName}' (" . count($players) . ')');
+		foreach ($letters as $letter => $lines) {
+			$window->add(B::pagebreak(), B::section($letter, B::p(B::join($lines, B::br()))));
+		}
+		return $window->asDocument();
+	}
 
-		$msg = Text::makeBlob("Org members for '{$org->orgname}' ({$numrows})", $blob);
-		$context->reply($msg);
+	private static function renderMember(Player $player): InlineContent {
+		return B::text(
+			B::strong($player->name),
+			" ({$player->level}",
+			((int)$player->ai_level > 0) ? B::text('/', B::green($player->ai_level)) : null,
+			", {$player->gender} {$player->breed} ",
+			isset($player->profession) ? B::strong($player->profession->value) : null,
+			", {$player->guild_rank})",
+		);
 	}
 }
