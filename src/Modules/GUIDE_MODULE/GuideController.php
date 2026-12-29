@@ -177,7 +177,12 @@ class GuideController extends ModuleInstance {
 		// The h1 of the file is the topic of the guide: the window title, which the game
 		// renderer shows as the window's header line, so like makeBlob()'s third
 		// parameter did
-		$topic = html_entity_decode(strip_tags(trim(array_shift($lines)))) ?: $fileName;
+		$topic = html_entity_decode(strip_tags(trim(array_shift($lines))));
+		// An empty file (or a first line of only tags) falls back to the file name,
+		// like makeBlob()'s third parameter did
+		if ($topic === '') {
+			$topic = $fileName;
+		}
 		$guide = $this->markup->parse(
 			'<window id="guide" title="' . htmlspecialchars($topic, \ENT_QUOTES) . '">'.
 			"\n".implode("\n", $lines)."\n</window>"
