@@ -98,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Items pasted into `!loot add` keep their low and high ID. They were swapped, so the link showed the wrong item stats
 - The placeholder `*counter*` in custom death messages is replaced with the number of deaths
 - Greetings with a condition like `prof=doc` are only used for matching characters when org members log on, too
+- The link to the alts in `!whois` is on the same line as the rest again
 
 ## [6.2.8] - 2024-02-21
 

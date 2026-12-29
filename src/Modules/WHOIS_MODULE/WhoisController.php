@@ -554,10 +554,10 @@ class WhoisController extends ModuleInstance {
 				$pieces []= $comments->link();
 			}
 		}
-		$msg = B::document(...$pieces);
-		if (!isset($altInfo) || count($altInfo->getAllValidatedAlts()) === 0) {
-			return $msg;
+		if (isset($altInfo) && count($altInfo->getAllValidatedAlts()) > 0) {
+			$pieces []= ' :: ';
+			$pieces []= $altInfo->getAltsLink(compact: true);
 		}
-		return B::document($msg, ' :: ', $altInfo->getAltsLink(compact: true));
+		return B::document(...$pieces);
 	}
 }

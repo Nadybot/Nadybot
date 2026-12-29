@@ -9,6 +9,19 @@ groups:
         expect: Detailed Info for
         skip-when:
           - "Note: Could not retrieve detailed info for character"
+      - command: settings save alts_require_confirmation 0
+        name: Alts don't require confirmation
+        expect: has been saved with new value
+      - command: altsadmin <superadmin> add Regolus
+        name: Make a dummy an alt of ours
+        expect: Alt added successfully
+      - command: whois <superadmin>
+        requires: whois-superadmin
+        name: The link to the alts is on the same line as the rest
+        expect: '</popup> :: <popup[^>]*>Alts'
+      - command: altsadmin <superadmin> rem Regolus
+        name: Remove the dummy from our alts
+        expect: Regolus is no longer
       - command: whois b4erbel
         name: Non-existent characters give errors
         expect: Character.*does not exist
