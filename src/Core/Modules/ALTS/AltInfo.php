@@ -213,14 +213,14 @@ class AltInfo {
 	}
 
 	/**
-	 * The name, as a `/tell` link if `$name` is online
+	 * The name, as a link to the character if `$name` is online
 	 *
 	 * @param string $name   The name of the character
 	 * @param ?bool  $online Whether `$name` is currently online
 	 */
 	public function formatCharName(string $name, ?bool $online): InlineContent {
 		if ($online) {
-			return B::client("/tell {$name}", $name);
+			return B::char($name);
 		}
 		return B::text($name);
 	}

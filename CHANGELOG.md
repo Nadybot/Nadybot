@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - If `change-message` would leave a message with broken formatting, the message stays unchanged and there is a warning in the log. Because of this, a color in `add-prefix` has to be closed again and no longer colors the whole message.
 - The rules, raid rules, welcome message, and custom commands can be written in AoXML now: save them as `.aoxml` instead of `.txt`, e.g. `data/rules.aoxml`. Files ending in `.txt` still work, and if there are both, the `.aoxml` file is used. The title of a custom command in AoXML is the `<h1>` it starts with
 - The settings `welcome_msg_string` and `startpage_startmsg` are AoXML templates now, stored ones are converted. `<myname>` is written `<myname/>`, and `<highlight>text<end>` is `<strong>text</strong>`
+- The names of online characters in `!alts` link to the character instead of opening a `/tell`, because Lost Eden does not show `/tell` links without a message
 
 ### Coding
 
