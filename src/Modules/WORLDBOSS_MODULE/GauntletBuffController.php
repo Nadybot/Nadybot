@@ -11,7 +11,6 @@ use AO\Markup\{
 	InlineContent,
 };
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
-use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -20,6 +19,7 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Exceptions\UserException,
 	Hydrator,
 	Markup,
 	MessageHub,
@@ -224,10 +224,10 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		foreach (explode(' ', $new) as $utime) {
 			$secs = Util::parseTime($utime);
 			if ($secs === 0) {
-				throw new Exception("<highlight>{$new}<end> is not a list of budatimes.");
+				throw new UserException(B::format('<kbd>{times}</kbd> is not a list of budatimes.', times: $new));
 			}
 			if (isset($lastTime) && $secs >= $lastTime) {
-				throw new Exception('You have to give notification times in descending order.');
+				throw new UserException('You have to give notification times in descending order.');
 			}
 			$lastTime = $secs;
 		}

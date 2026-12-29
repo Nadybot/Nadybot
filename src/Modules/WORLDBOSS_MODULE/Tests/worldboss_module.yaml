@@ -69,6 +69,10 @@ groups:
         capture: aopriv
         expect-captured: <omni>Omni<end> Gauntlet buff <highlight>expired<end>
 
+      - command: settings save gaubuff_times foo
+        name: Notification times must be budatimes
+        expect: <kbd>foo</kbd> is not a list of budatimes
+
       - command: gaulist
         name: Look at our current Gauntlet inventory
         expect:
