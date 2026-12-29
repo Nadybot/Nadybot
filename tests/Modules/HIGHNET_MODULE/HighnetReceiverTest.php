@@ -3,10 +3,8 @@
 namespace Nadybot\Tests\Modules\HIGHNET_MODULE;
 
 use AO\Markup\Build as B;
-use Monolog\Handler\NullHandler;
-use Monolog\Logger;
 use Nadybot\Core\Routing\RoutableEvent;
-use Nadybot\Core\{LegacyLogger, Markup, SettingManager};
+use Nadybot\Core\Markup;
 use Nadybot\Modules\HIGHNET_MODULE\{HighnetChannel, HighnetController, HighnetReceiver};
 use Nadybot\Tests\Core\{CreatesMarkup, CreatesMessageHub};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -53,8 +51,7 @@ class HighnetReceiverTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->markup = $this->createMarkup();
-		LegacyLogger::$loggers['Core/Blob'] ??= new Logger('Core/Blob', [new NullHandler()]);
-		$this->register(['settingmanager' => $this->createStub(SettingManager::class), 'markup' => $this->markup]);
+		$this->register(['markup' => $this->markup]);
 		$this->controller = $this->createStub(HighnetController::class);
 		$this->controller->highnetEnabled = true;
 		$this->controller->highnetPrefix = '.';

@@ -537,9 +537,7 @@ class Nadybot {
 	 * Render one message into the pages for the AO game client
 	 *
 	 * Pagination happens here, in the sink, and not in the module that created
-	 * the message. A string is imported as a document first; strings that other
-	 * bots already rendered (marked with Blob::LITERAL) are imported as external
-	 * messages, so they look as they came in.
+	 * the message. A string is imported as a document first.
 	 *
 	 * @param string|Content $message       The message to render
 	 * @param bool           $renderColors  Set to `false` to strip the colours

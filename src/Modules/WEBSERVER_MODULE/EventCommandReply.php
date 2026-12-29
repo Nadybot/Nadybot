@@ -2,10 +2,9 @@
 
 namespace Nadybot\Modules\WEBSERVER_MODULE;
 
-use AO\Markup\{Content};
+use AO\Markup\Content;
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	EventManager,
 	Markup,
 	Registry,
@@ -28,9 +27,7 @@ class EventCommandReply implements CommandReply {
 	public function reply(string|array|Content $msg): void {
 		$markup = Registry::getInstance(Markup::class);
 		$msg = array_map(
-			static fn (string|Content $text): string => is_string($text)
-				? Blob::create($text)->getText()
-				: $markup->bbml($text)[0],
+			static fn (string|Content $text): string => $markup->bbml($text)[0],
 			is_array($msg) ? $msg : [$msg]
 		);
 		$event = new CommandReplyEvent(

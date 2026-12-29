@@ -45,12 +45,11 @@ final class BbmlWire {
 		return $event->setData($message);
 	}
 
-	/** The BBML of the message that $event routes, or null if it is something else */
-	public static function message(RoutableEvent $event, Markup $markup): ?string {
+	/** The message that $event routes, or null if it is something else */
+	public static function message(RoutableEvent $event): null|string|Content {
 		$data = $event->getData();
 		return match (true) {
-			$data instanceof Content => self::text($data, $markup),
-			is_string($data) => $data,
+			$data instanceof Content, is_string($data) => $data,
 			default => null,
 		};
 	}

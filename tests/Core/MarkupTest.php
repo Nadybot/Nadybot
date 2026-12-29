@@ -7,7 +7,7 @@ use AO\Markup\Context\RenderContext;
 use AO\Markup\Export\{ContentRenderer, NativeRenderer};
 use AO\Markup\Node\{Node, Preformatted, Text};
 use AO\Markup\Widget\{AsWidget, ExpansionContext, Widget, WidgetNode};
-use Nadybot\Core\{Blob, Markup};
+use Nadybot\Core\Markup;
 use Nadybot\Core\Markup\{AsNativeRenderer, NativeRendererFormat};
 use Nadybot\Core\Markup\Widgets\{Frame, FrameDiscordRenderer, Gradient, GradientStyle};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -261,11 +261,24 @@ class MarkupTest extends TestCase {
 	}
 
 	#[Test]
-	public function documentImportsLiteralStringsAsExternal(): void {
-		$aoml = 'Foreign: <a href="text://<font color=#FFFF00>Title</font>' . "\n\nx" . '">pop</a>';
-		$document = $this->markup->document(Blob::LITERAL . $aoml);
-		$this->assertTrue($document->getWindow('window1')?->literal);
-		$this->assertSame([$aoml], $this->markup->aoml($document));
+	public function bbmlPagesSplitsLongWindowsAndKeepsTheTheme(): void {
+		$list = B::ul();
+		for ($i = 1; $i <= 20; $i++) {
+			$list->addItem(B::strong("Row {$i}"));
+		}
+		$message = B::text('Hi ', B::window('Long')->add($list)->link('open'));
+		$pages = $this->createMarkup(['max_blob_size' => 300])->bbmlPages($message);
+		$this->assertGreaterThan(1, count($pages));
+		foreach ($pages as $page) {
+			$this->assertLessThanOrEqual(300, strlen($page));
+			$this->assertStringContainsString('<highlight>Row ', $page);
+		}
+		for ($i = 1; $i <= 20; $i++) {
+			$this->assertSame(1, substr_count(implode('', $pages), "<highlight>Row {$i}<end>"));
+		}
+
+		$unlimited = $this->createMarkup(['max_blob_size' => 0]);
+		$this->assertSame($unlimited->bbml($message), $unlimited->bbmlPages($message));
 	}
 
 	#[Test]

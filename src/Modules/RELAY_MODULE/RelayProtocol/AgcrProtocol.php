@@ -4,7 +4,6 @@ namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	Markup,
 	MessageHub,
 	Routing\Character,
@@ -105,11 +104,11 @@ class AgcrProtocol implements RelayProtocolInterface {
 		if ($this->forceSingleHop) {
 			$path = implode(' ', explode('] [', $path));
 		}
-		$data = BbmlWire::message($event, $this->markup);
+		$data = BbmlWire::message($event);
 		if (!isset($data)) {
 			return [];
 		}
-		$pages = (array)Blob::create($data)->render(formatMessage: true);
+		$pages = $this->markup->aoml($data);
 		return array_map(
 			fn (string $page): string => $this->prefix.$this->command . " {$path}{$page}",
 			$pages

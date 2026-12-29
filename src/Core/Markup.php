@@ -105,9 +105,6 @@ final class Markup {
 	/**
 	 * One message as a document: a string is BBML and is imported,
 	 * content is built and wrapped, a document is already one
-	 *
-	 * A string marked with Blob::LITERAL was rendered by someone else
-	 * and is imported like external messages.
 	 */
 	public function document(string|Content $message): Document {
 		if ($message instanceof Document) {
@@ -115,9 +112,6 @@ final class Markup {
 		}
 		if ($message instanceof Content) {
 			return B::document($message);
-		}
-		if (str_contains($message, Blob::LITERAL)) {
-			return $this->importExternal(str_replace(Blob::LITERAL, '', $message));
 		}
 		return $this->importBbml($message);
 	}
@@ -146,8 +140,8 @@ final class Markup {
 	 * Import a message that another Nadybot relayed as BBML
 	 *
 	 * Other Nadybots usually send BBML, but they also relay what they got
-	 * from others. Popups that are already rendered start with their colour,
-	 * like Blob always detected, and are imported as external messages.
+	 * from others. Popups that are already rendered start with their colour
+	 * and are imported as external messages.
 	 */
 	public function importRelayed(string $bbml): Document {
 		if (Safe::pregMatches("/<a href=[\"']text:\/\/<font color=/s", $bbml)) {
@@ -268,6 +262,28 @@ final class Markup {
 		return [
 			(new BbmlExporter())->export($this->styled($message), $this->context()),
 		];
+	}
+
+	/**
+	 * One message as one or more BBML pages, for bots that apply their own theme
+	 *
+	 * Messages are split like in aoml().
+	 *
+	 * @param string|Content $message The message to export
+	 *
+	 * @return list<string>
+	 */
+	public function bbmlPages(string|Content $message): array {
+		$pageSize = $this->settingManager->getInt('max_blob_size') ?? 0;
+		if ($pageSize <= 0) {
+			return $this->bbml($message);
+		}
+		$exporter = new BbmlExporter();
+		$context = $this->context();
+		return array_map(
+			static fn (Document $page): string => $exporter->export($page, $context),
+			(new Paginator())->paginate($this->styled($message), $exporter, $context, $pageSize)
+		);
 	}
 
 	/**

@@ -4,7 +4,6 @@ namespace Nadybot\Core\Channels;
 
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	EventManager,
 	Markup,
 	MessageHub,
@@ -50,7 +49,7 @@ class WebChannel implements MessageReceiver {
 			return false;
 		}
 		// The XML of the web chat is made from BBML
-		$bbml = Blob::create($this->markup->bbml($routed[0])[0])->getText();
+		$bbml = $this->markup->bbml($routed[0])[0];
 		$webEvent = new AOWebChatEvent(
 			channel: 'web',
 			path: $path,

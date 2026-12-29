@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\HIGHNET_MODULE;
 
 use AO\Markup\Content;
-use Nadybot\Core\{Attributes as NCA, Blob, Markup, Safe, Types\MessageReceiver};
+use Nadybot\Core\{Attributes as NCA, Markup, Safe, Types\MessageReceiver};
 use Nadybot\Core\Routing\RoutableEvent;
 
 use Psr\Log\LoggerInterface;
@@ -34,7 +34,7 @@ class HighnetReceiver implements MessageReceiver {
 			$this->logger->info('No data in message to Highnet - dropping.');
 			return false;
 		}
-		$data = Blob::create($this->markup->bbml($data)[0])->getText();
+		$data = $this->markup->bbml($data)[0];
 		$prefix = $this->highnetController->highnetPrefix;
 		if (!count($matches = Safe::pregMatch('/^' . preg_quote($prefix, '/') . '([a-zA-Z]+)/', $data))) {
 			$this->logger->info('Data to Highnet does not have the {prefix} prefix.', [

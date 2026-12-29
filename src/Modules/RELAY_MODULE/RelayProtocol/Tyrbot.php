@@ -3,10 +3,9 @@
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use function Safe\json_encode;
-use AO\Markup\{Content};
+use AO\Markup\Content;
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	Config\BotConfig,
 	Hydrator,
 	Markup,
@@ -193,19 +192,12 @@ class Tyrbot implements RelayProtocolInterface {
 			'relay' => $this->relay->getName(),
 			'message' => $event,
 		]);
-		$event = clone $event;
-		if ($event->data instanceof Content) {
-			$event->data = $this->markup->bbml($event->data)[0];
-		}
-		if (is_string($event->data)) {
-			$event->data = str_replace('<myname>', $this->config->main->character, $event->data);
-		} elseif (($event->data instanceof stdClass) && property_exists($event->data, 'message') && is_string($event->data->message)) {
-			$event->data = str_replace('<myname>', $this->config->main->character, $event->data->message??'');
-		} else {
+		$message = ($event->data instanceof stdClass) ? ($event->data->message ?? null) : $event->data;
+		if (!is_string($message) && !($message instanceof Content)) {
 			return [];
 		}
 		$pages = [];
-		$parts = (array)Blob::create($event->data)->render(formatMessage: false);
+		$parts = str_replace('<myname>', $this->config->main->character, $this->markup->bbmlPages($message));
 		foreach ($parts as $part) {
 			$packet = [
 				'type' => 'message',

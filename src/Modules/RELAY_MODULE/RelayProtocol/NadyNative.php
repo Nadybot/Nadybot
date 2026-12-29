@@ -8,7 +8,6 @@ use AO\Markup\{Content, Document};
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	Config\BotConfig,
 	EventManager,
 	Events\SyncEvent,
@@ -188,7 +187,7 @@ class NadyNative implements RelayProtocolInterface {
 			unset($eventData['message']);
 			$event->data = Hydrator::literalHydrate(Online::class, $eventData);
 			if (is_string($onlineMessage)) {
-				$event->data->message = $this->markup->importRelayed(str_replace(Blob::LITERAL, '', $onlineMessage));
+				$event->data->message = $this->markup->importRelayed($onlineMessage);
 			}
 			$this->logger->debug('Received online event for {relay}: {event}', [
 				'relay' => $this->relay->getName(),

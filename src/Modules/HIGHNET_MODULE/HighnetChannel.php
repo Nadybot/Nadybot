@@ -3,7 +3,7 @@
 namespace Nadybot\Modules\HIGHNET_MODULE;
 
 use AO\Markup\Content;
-use Nadybot\Core\{Attributes as NCA, Blob, Markup, Types\MessageEmitter, Types\MessageReceiver};
+use Nadybot\Core\{Attributes as NCA, Markup, Types\MessageEmitter, Types\MessageReceiver};
 use Nadybot\Core\Routing\RoutableEvent;
 
 class HighnetChannel implements MessageEmitter, MessageReceiver {
@@ -27,7 +27,7 @@ class HighnetChannel implements MessageEmitter, MessageReceiver {
 		if (!($data instanceof Content)) {
 			return false;
 		}
-		$data = Blob::create($this->markup->bbml($data)[0])->getText();
+		$data = $this->markup->bbml($data)[0];
 		return $this->highnetController->handleIncoming($event, $destination, $data);
 	}
 }

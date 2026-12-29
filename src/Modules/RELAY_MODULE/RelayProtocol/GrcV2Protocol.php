@@ -4,7 +4,6 @@ namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	Markup,
 	Routing\Character,
 	Routing\RoutableEvent,
@@ -84,11 +83,11 @@ class GrcV2Protocol implements RelayProtocolInterface {
 		} else {
 			$msgColor = '<relay_bot_color>';
 		}
-		$data = BbmlWire::message($event, $this->markup);
+		$data = BbmlWire::message($event);
 		if (!isset($data)) {
 			return [];
 		}
-		$pages = (array)Blob::create($data)->render(formatMessage: true);
+		$pages = $this->markup->aoml($data);
 		return array_map(
 			fn (string $page): string => "{$this->prefix}{$this->command} <v2>".
 				implode(' ', $hops) . " {$senderLink}{$msgColor}{$page}</end>",

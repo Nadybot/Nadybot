@@ -526,8 +526,8 @@ reply-infrastructure type hints, not conversion signals.
 
 _Seed entries as: module — reason — what would unblock it._
 
-- Core: old converters (`Text`, `Blob`, `WebChatConverter`) — not converted, they go away
-  with the sinks — the sink phases (3–5).
+- Core: `WebChatConverter` — makes the XML that the web UI expects from BBML — a change of
+  the web UI. (`Blob` and the BBML helpers of `Text` are gone.)
 
 ## Decisions
 

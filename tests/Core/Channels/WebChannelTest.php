@@ -3,12 +3,10 @@
 namespace Nadybot\Tests\Core\Channels;
 
 use AO\Markup\Build as B;
-use Monolog\Handler\NullHandler;
-use Monolog\Logger;
 use Nadybot\Core\Channels\WebChannel;
 use Nadybot\Core\DBSchema\RouteHopColor;
 use Nadybot\Core\Routing\{Character, RoutableEvent, Source};
-use Nadybot\Core\{EventManager, LegacyLogger, Markup, MessageHub, SettingManager};
+use Nadybot\Core\{EventManager, Markup, MessageHub, SettingManager};
 use Nadybot\Modules\WEBSERVER_MODULE\{AOWebChatEvent, WebChatConverter};
 use Nadybot\Tests\Core\{CreatesMarkup, CreatesMessageHub};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -57,7 +55,6 @@ class WebChannelTest extends TestCase {
 		$this->messageHub = $this->createMessageHub($this->markup);
 		$settings = $this->createStub(SettingManager::class);
 		$settings->method('getString')->willReturn('');
-		LegacyLogger::$loggers['Core/Blob'] ??= new Logger('Core/Blob', [new NullHandler()]);
 		$this->register(['settingmanager' => $settings, 'botconfig' => $this->configOf($this->markup), 'markup' => $this->markup]);
 		$converter = new WebChatConverter();
 		$this->setProperties($converter, [

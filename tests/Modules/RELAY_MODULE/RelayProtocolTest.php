@@ -3,10 +3,8 @@
 namespace Nadybot\Tests\Modules\RELAY_MODULE;
 
 use AO\Markup\{Build as B, InlineContent};
-use Monolog\Handler\NullHandler;
-use Monolog\Logger;
 use Nadybot\Core\Config\BotConfig;
-use Nadybot\Core\{LegacyLogger, Markup, MessageHub, Nadybot, SettingManager};
+use Nadybot\Core\{Markup, MessageHub, Nadybot};
 use Nadybot\Core\Routing\{Character, RoutableEvent, Source};
 use Nadybot\Core\Routing\Events\Online;
 use Nadybot\Modules\ONLINE_MODULE\OnlineController;
@@ -67,19 +65,19 @@ class RelayProtocolTest extends TestCase {
 	public static function protocolsWithStyles(): iterable {
 		yield 'agcr' => [
 			new AgcrProtocol(),
-			'!agcr [Team & Co] [Guest] <a href=user://Nady>Nady</a>: <font color=#9CC6E7>Hi</font> &amp; bye from Nadybot',
+			'!agcr [Team & Co] [Guest] <a href=user://Nady>Nady</a>: <font color=#FFFFFF>Hi</font> &amp; bye from Nadybot',
 		];
 		yield 'grc v1' => [
 			new GrcV1Protocol(),
-			'grc [Team & Co] [Guest] <a href=user://Nady>Nady</a>: <font color=#9CC6E7>Hi</font> &amp; bye from Nadybot',
+			'grc [Team & Co] [Guest] <a href=user://Nady>Nady</a>: <font color=#FFFFFF>Hi</font> &amp; bye from Nadybot',
 		];
 		yield 'grc v2' => [
 			new GrcV2Protocol(),
-			'grc <v2><relay_guild_tag_color>[Team & Co]</end> <relay_guest_tag_color>[Nadybot]</end> <a href=user://Nady>Nady</a>: <relay_guest_color><font color=#9CC6E7>Hi</font> &amp; bye from Nadybot</end>',
+			'grc <v2><relay_guild_tag_color>[Team & Co]</end> <relay_guest_tag_color>[Nadybot]</end> <a href=user://Nady>Nady</a>: <relay_guest_color><font color=#FFFFFF>Hi</font> &amp; bye from Nadybot</end>',
 		];
 		yield 'gcr' => [
 			new GcrProtocol(),
-			'gcr ##relay_channel##[Team & Co]##end## ##relay_channel##[Nadybot]##end## ##relay_name##Nady:##end## ##relay_message##<font color=#9CC6E7>Hi</font> &amp; bye from Nadybot##end##',
+			'gcr ##relay_channel##[Team & Co]##end## ##relay_channel##[Nadybot]##end## ##relay_name##Nady:##end## ##relay_message##<font color=#FFFFFF>Hi</font> &amp; bye from Nadybot##end##',
 		];
 		yield 'tyrbot' => [
 			new Tyrbot(),
@@ -97,6 +95,32 @@ class RelayProtocolTest extends TestCase {
 		$this->inject($protocol);
 		$routed = $this->markup->routableMessage(B::text(B::strong('Hi'), ' & bye from ', B::myname()));
 		$this->assertSame([$message], $protocol->send($this->from($routed)));
+	}
+
+	/** @return iterable<string,array{RelayProtocolInterface}> */
+	public static function protocolsWithPages(): iterable {
+		yield 'agcr' => [new AgcrProtocol()];
+		yield 'grc v1' => [new GrcV1Protocol()];
+		yield 'grc v2' => [new GrcV2Protocol()];
+		yield 'gcr' => [new GcrProtocol()];
+		yield 'tyrbot' => [new Tyrbot()];
+	}
+
+	#[Test]
+	#[DataProvider('protocolsWithPages')]
+	public function longPopupsAreSentAsSeveralPages(RelayProtocolInterface $protocol): void {
+		$this->markup = $this->createMarkup(['max_blob_size' => 300]);
+		$this->inject($protocol);
+		$list = B::ul();
+		for ($i = 1; $i <= 20; $i++) {
+			$list->addItem(B::strong("Row {$i}."));
+		}
+		$message = B::text('Hi ', B::window('Long')->add($list)->link('open'));
+		$packets = $protocol->send($this->from($this->markup->routableMessage($message)));
+		$this->assertGreaterThan(1, count($packets));
+		for ($i = 1; $i <= 20; $i++) {
+			$this->assertSame(1, substr_count(implode('', $packets), "Row {$i}."));
+		}
 	}
 
 	#[Test]
@@ -134,13 +158,7 @@ class RelayProtocolTest extends TestCase {
 		$this->markup = $this->createMarkup();
 		$this->messageHub = $this->createMessageHub($this->markup);
 		$this->config = $this->configOf($this->markup);
-		$settings = $this->createStub(SettingManager::class);
-		$settings->method('getInt')->willReturn(7_500);
-		$settings->method('getString')->willReturnCallback(
-			static fn (string $name): string => ($name === 'default_highlight_color') ? '<font color=#9CC6E7>' : ''
-		);
-		LegacyLogger::$loggers['Core/Blob'] ??= new Logger('Core/Blob', [new NullHandler()]);
-		$this->register(['settingmanager' => $settings, 'botconfig' => $this->config, 'markup' => $this->markup]);
+		$this->register(['botconfig' => $this->config, 'markup' => $this->markup]);
 	}
 
 	private function online(?InlineContent $message): RoutableEvent {
