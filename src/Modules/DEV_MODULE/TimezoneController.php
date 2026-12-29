@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
+use AO\Markup\Build as B;
 use DateTimeZone;
 use ErrorException;
 use Nadybot\Core\{
@@ -11,7 +12,6 @@ use Nadybot\Core\{
 	Filesystem,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -39,12 +39,15 @@ class TimezoneController extends ModuleInstance {
 	public function timezoneCommand(CmdContext $context): void {
 		$timezoneAreas = $this->getTimezoneAreas();
 
-		$blob = "<header2>Available timezones areas<end>\n";
-		foreach ($timezoneAreas as $area => $code) {
-			$blob .= '<tab>' . Text::makeChatcmd($area, "/tell <myname> timezone {$area}") . "\n";
+		$list = B::ul();
+		foreach (array_keys($timezoneAreas) as $area) {
+			$list->add(B::li(B::cmd("timezone {$area}", $area)));
 		}
-		$msg = Text::makeBlob('Timezone Areas', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Timezone Areas')
+				->add(B::section('Available timezones areas', $list))
+				->asDocument()
+		);
 	}
 
 	/** See a list of time zones for an area */
@@ -56,8 +59,7 @@ class TimezoneController extends ModuleInstance {
 		$timezoneAreas = $this->getTimezoneAreas();
 		$code = $timezoneAreas[$area] ?? null;
 		if (!isset($code) || $code === 0) {
-			$msg = "<highlight>{$area}<end> is not a valid area.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{area}</kbd> is not a valid area.', area: $area));
 			return;
 		}
 
@@ -65,12 +67,15 @@ class TimezoneController extends ModuleInstance {
 		$timezones = DateTimeZone::listIdentifiers($code);
 		$count = count($timezones);
 
-		$blob = "<header2>Timezones in {$area}<end>\n";
+		$list = B::ul();
 		foreach ($timezones as $timezone) {
-			$blob .= '<tab>' . Text::makeChatcmd($timezone, "/tell <myname> timezone set {$timezone}") . "\n";
+			$list->add(B::li(B::cmd("timezone set {$timezone}", $timezone)));
 		}
-		$msg = Text::makeBlob("Timezones for {$area} ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Timezones for {$area} ({$count})")
+				->add(B::section("Timezones in {$area}", $list))
+				->asDocument()
+		);
 	}
 
 	/**
@@ -88,14 +93,12 @@ class TimezoneController extends ModuleInstance {
 		try {
 			Safe::exceptionWrapper(date_default_timezone_set(...), $timezone);
 		} catch (ErrorException) {
-			$msg = "<highlight>{$timezone}<end> is not a valid timezone.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{timezone}</kbd> is not a valid timezone.', timezone: $timezone));
 			return;
 		}
-		$msg = "Timezone has been set to <highlight>{$timezone}<end>.";
 		$this->config->general->timezone = $timezone;
 		$this->config->save($this->fs);
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('Timezone has been set to <strong>{timezone}</strong>.', timezone: $timezone));
 	}
 
 	/** @return array<string,int> */

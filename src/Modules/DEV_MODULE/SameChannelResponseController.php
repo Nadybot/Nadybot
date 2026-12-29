@@ -7,7 +7,9 @@ use Nadybot\Core\{
 	CmdContext,
 	CommandManager,
 	Config\BotConfig,
+	Markup,
 	ModuleInstance,
+	SettingManager,
 	Types\AccessLevel,
 };
 
@@ -26,6 +28,12 @@ class SameChannelResponseController extends ModuleInstance {
 	#[NCA\Inject]
 	private BotConfig $config;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
+	private SettingManager $settingManager;
+
 	/**
 	 * Run a command and have the bot create all links so they open in the same source
 	 * where the '<symbol>demo'-command was run. Only works in orgchat and private channels
@@ -35,7 +43,15 @@ class SameChannelResponseController extends ModuleInstance {
 		if (!isset($context->source) || !isset($context->sendto)) {
 			return;
 		}
-		$context->sendto = new DemoResponseCommandReply($context->source, $context->sendto, $this->config->main->character);
+		$context->sendto = new DemoResponseCommandReply(
+			$context->sendto,
+			new DemoLinks(
+				$context->source,
+				$this->config->main->character,
+				$this->settingManager->getString('symbol') ?? '!',
+			),
+			$this->markup,
+		);
 		$context->message = $commandString;
 		$this->commandManager->syncProcessCmd($context);
 	}

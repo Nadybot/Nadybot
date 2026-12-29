@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
+use AO\Markup\Build as B;
+use AO\Markup\Builder\ListBuilder;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -15,7 +17,6 @@ use Nadybot\Core\{
 	Registry,
 	Safe,
 	SubcommandManager,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 	Util,
@@ -169,28 +170,26 @@ class DevController extends ModuleInstance {
 
 		$count = count($regexes);
 		if ($count === 0) {
-			$msg = "No regexes found for command <highlight>{$cmd}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No regexes found for command <kbd>{command}</kbd>.', command: $cmd ?? ''));
 			return;
 		}
-		$blob = '';
+		$window = B::window('Regexes for ' . ($cmd ?? 'commands') . " ({$count})");
 		foreach ($regexes as $command => $list) {
-			$blob .= "<header2>{$command}<end>";
+			$lines = B::ul();
 			foreach ($list as $regex) {
-				if (count($matches = Safe::pregMatch('/^(.)(.+?)\\1([a-z]*)$/', $regex->match))) {
-					$regex->match = "(?{$matches[3]})  {$matches[2]}";
-					$regex->match = Safe::pregReplace("/\(\?<.+?>/", '(', $regex->match);
-				}
-				$blob .= "\n<tab>" . htmlspecialchars($regex->match);
+				$lines->add(B::li(self::readableRegex($regex->match)));
 			}
-			$blob .= "\n\n";
+			$window->add(B::section($command, $lines));
 		}
-		if (isset($cmd)) {
-			$msg = Text::makeBlob("Regexes for {$cmd} ({$count})", $blob);
-		} else {
-			$msg = Text::makeBlob("Regexes for commands ({$count})", $blob);
+		$context->reply($window->asDocument());
+	}
+
+	/** A regex with its modifiers in front, and without the names of its groups */
+	public static function readableRegex(string $regex): string {
+		if (!count($matches = Safe::pregMatch('/^(.)(.+?)\\1([a-z]*)$/', $regex))) {
+			return $regex;
 		}
-		$context->reply($msg);
+		return Safe::pregReplace("/\(\?<.+?>/", '(', "(?{$matches[3]})  {$matches[2]}");
 	}
 
 	/** @return list<CommandHandler> */
@@ -228,7 +227,7 @@ class DevController extends ModuleInstance {
 		} else {
 			$msg = 'There is no active transaction.';
 		}
-		$context->reply($msg);
+		$context->reply(B::text($msg));
 	}
 
 	/** Rollback the currently open database transaction (if any) */
@@ -237,8 +236,7 @@ class DevController extends ModuleInstance {
 	public function rollbackTransactionCommand(CmdContext $context): void {
 		$this->db->rollback();
 
-		$msg = 'The active transaction has been rolled back.';
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('The active transaction has been rolled back.'));
 	}
 
 	/** Print a stacktrace */
@@ -247,13 +245,15 @@ class DevController extends ModuleInstance {
 		$stacktrace = trim(Util::getStackTrace());
 		$lines = explode("\n", $stacktrace);
 		$count = count($lines);
-		$blob = '<header2>Current call stack<end>';
-		for ($i = 0; $i < $count; $i++) {
-			$pos = $count-$i;
-			$blob .= "\n<tab>" . Text::alignNumber($pos, 2, 'highlight') . ". {$lines[$i]}";
+		$calls = [];
+		foreach ($lines as $i => $line) {
+			$calls []= B::text(B::strong(B::number($count - $i, width: 2)), ". {$line}");
 		}
-		$msg = Text::makeBlob("Current Stacktrace ({$count})", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Current Stacktrace ({$count})")
+				->add(B::section('Current call stack', B::p(B::join($calls, B::br()))))
+				->asDocument()
+		);
 	}
 
 	/** Print all command handlers for a command, grouped by permission set */
@@ -262,7 +262,7 @@ class DevController extends ModuleInstance {
 		$cmdArray = explode(' ', $command, 2);
 		$cmd = $cmdArray[0];
 
-		$blob = '';
+		$window = B::window("Command Handlers for '{$cmd}'");
 
 		// command
 		foreach ($this->commandManager->commands as $channelName => $channel) {
@@ -293,22 +293,18 @@ class DevController extends ModuleInstance {
 					$channel[$cmd]->files
 				);
 
-				$blob .= "<header2>{$channelName} ({$cmd})<end>\n<tab>";
-				$blob .= implode("\n<tab>", $handlers) . "\n\n";
+				$window->add(B::section("{$channelName} ({$cmd})", self::list($handlers)));
 			}
 		}
 
 		// subcommand
-		foreach ($this->subcommandManager->subcommands[$cmd] as $row) {
+		foreach ($this->subcommandManager->subcommands[$cmd] ?? [] as $row) {
 			foreach ($row->permissions as $permission) {
-				$blob .= "<header2>{$permission->permission_set} ({$row->cmd})<end>\n<tab>";
-				$blob .= $row->file . "\n\n";
+				$window->add(B::section("{$permission->permission_set} ({$row->cmd})", self::list(explode(',', $row->file))));
 			}
 		}
 
-		$msg = Text::makeBlob("Command Handlers for '{$cmd}'", $blob);
-
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -321,7 +317,7 @@ class DevController extends ModuleInstance {
 	#[NCA\Help\Example('makeitem 85738 21793 150 Some sleeves')]
 	public function makeItemCommand(CmdContext $context, int $lowId, int $highId, int $ql, ?string $name): void {
 		if (isset($name)) {
-			$context->reply(Text::makeItem($lowId, $highId, $ql, $name));
+			$context->reply(B::item($lowId, $highId, $ql, $name));
 			return;
 		}
 		$item = $this->itemsController->getByIDs($lowId, $highId)
@@ -332,10 +328,14 @@ class DevController extends ModuleInstance {
 					&& $item->highql >= $ql;
 			});
 		if (!isset($item)) {
-			$context->reply("There is no item {$lowId}/{$highId} at QL {$ql} in the item database, please give a name.");
+			$context->reply(B::formatError(
+				'There is no item <kbd>{ids}</kbd> at QL <kbd>{ql}</kbd> in the item database, please give a name.',
+				ids: "{$lowId}/{$highId}",
+				ql: $ql,
+			));
 			return;
 		}
-		$context->reply($item->getLink($ql));
+		$context->reply($item->itemLink($ql));
 	}
 
 	/** Create 1 or &lt;num blobs&gt; blobs of &lt;length&gt; characters */
@@ -344,9 +344,7 @@ class DevController extends ModuleInstance {
 		$numBlobs ??= 1;
 
 		for ($i = 0; $i < $numBlobs; $i++) {
-			$blob = $this->randString($length);
-			$msg = Text::makeBlob("Blob {$i}", $blob);
-			$context->reply($msg);
+			$context->reply(B::window("Blob {$i}")->add(B::pre($this->randString($length)))->asDocument());
 		}
 	}
 
@@ -357,5 +355,10 @@ class DevController extends ModuleInstance {
 			$str .= $charset[mt_rand(0, $count-1)];
 		}
 		return $str;
+	}
+
+	/** @param array<string> $lines */
+	private static function list(array $lines): ListBuilder {
+		return B::ul()->add(...array_map(B::li(...), array_values($lines)));
 	}
 }

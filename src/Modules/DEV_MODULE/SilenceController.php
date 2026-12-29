@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -10,7 +11,6 @@ use Nadybot\Core\{
 	DBSchema\CmdCfg,
 	Events\ConnectEvent,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 use Psr\Log\LoggerInterface;
@@ -52,16 +52,18 @@ class SilenceController extends ModuleInstance {
 			->orderBy('channel')
 			->asObj(SilenceCmd::class);
 		if ($data->count() === 0) {
-			$msg = 'No commands have been silenced.';
-			$context->reply($msg);
+			$context->reply('No commands have been silenced.');
 			return;
 		}
-		$blob = $data->reduce(static function (string $blob, SilenceCmd $row): string {
-			$unsilenceLink = Text::makeChatcmd('Unsilence', "/tell <myname> unsilence {$row->cmd} {$row->channel}");
-			return "{$blob}<highlight>{$row->cmd}<end> ({$row->channel}) - {$unsilenceLink}\n";
-		}, '');
-		$msg = Text::makeBlob('Silenced Commands', $blob);
-		$context->reply($msg);
+		$list = B::ul();
+		foreach ($data as $row) {
+			$list->add(B::li(B::text(
+				B::strong($row->cmd),
+				" ({$row->channel}) - ",
+				B::cmd("unsilence {$row->cmd} {$row->channel}", 'Unsilence'),
+			)));
+		}
+		$context->reply(B::window('Silenced Commands')->add($list)->asDocument());
 	}
 
 	/** Silence a command for a specific permission set */
@@ -74,16 +76,20 @@ class SilenceController extends ModuleInstance {
 		$command = strtolower($command);
 		$permissionSet = strtolower($permissionSet);
 
+		$success = false;
 		$cmdCfg = $this->commandManager->get($command);
 		if (!isset($cmdCfg) || !isset($cmdCfg->permissions[$permissionSet]) || !$cmdCfg->permissions[$permissionSet]->enabled) {
-			$msg = "Could not find command <highlight>{$command}<end> for channel <highlight>{$permissionSet}<end>.";
+			$format = 'Could not find command <kbd>{command}</kbd> for channel <kbd>{channel}</kbd>.';
 		} elseif ($this->isSilencedCommand($cmdCfg, $permissionSet)) {
-			$msg = "Command <highlight>{$command}<end> for channel <highlight>{$permissionSet}<end> has already been silenced.";
+			$format = 'Command <strong>{command}</strong> for channel <strong>{channel}</strong> has already been silenced.';
 		} else {
 			$this->addSilencedCommand($cmdCfg, $permissionSet);
-			$msg = "Command <highlight>{$command}<end> for channel <highlight>{$permissionSet}<end> has been silenced.";
+			$success = true;
+			$format = 'Command <strong>{command}</strong> for channel <strong>{channel}</strong> has been silenced.';
 		}
-		$context->reply($msg);
+		$context->reply($success
+			? B::formatSuccess($format, command: $command, channel: $permissionSet)
+			: B::formatError($format, command: $command, channel: $permissionSet));
 	}
 
 	/** Un-silence a command for a specific permission set */
@@ -96,16 +102,20 @@ class SilenceController extends ModuleInstance {
 		$command = strtolower($command);
 		$permissionSet = strtolower($permissionSet);
 
+		$success = false;
 		$cmdCfg = $this->commandManager->get($command);
 		if (!isset($cmdCfg) || !isset($cmdCfg->permissions[$permissionSet]) || !$cmdCfg->permissions[$permissionSet]->enabled) {
-			$msg = "Could not find command <highlight>{$command}<end> for channel <highlight>{$permissionSet}<end>.";
+			$format = 'Could not find command <kbd>{command}</kbd> for channel <kbd>{channel}</kbd>.';
 		} elseif (!$this->isSilencedCommand($cmdCfg, $permissionSet)) {
-			$msg = "Command <highlight>{$command}<end> for channel <highlight>{$permissionSet}<end> has not been silenced.";
+			$format = 'Command <strong>{command}</strong> for channel <strong>{channel}</strong> has not been silenced.';
 		} else {
 			$this->removeSilencedCommand($cmdCfg, $permissionSet);
-			$msg = "Command <highlight>{$command}<end> for channel <highlight>{$permissionSet}<end> has been unsilenced.";
+			$success = true;
+			$format = 'Command <strong>{command}</strong> for channel <strong>{channel}</strong> has been unsilenced.';
 		}
-		$context->reply($msg);
+		$context->reply($success
+			? B::formatSuccess($format, command: $command, channel: $permissionSet)
+			: B::formatError($format, command: $command, channel: $permissionSet));
 	}
 
 	public function nullCommand(CmdContext $context): void {

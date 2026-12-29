@@ -2,11 +2,11 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -817,11 +817,10 @@ class GameIconsController extends ModuleInstance {
 			'GFX_GUI_WINDOW_QUESTIONMARK_STATE3',
 			'GFX_GUI_XP_BAR',
 		];
-		$blob = '';
+		$list = B::ul();
 		foreach ($icons as $icon) {
-			$blob .= "<pagebreak>Icon: <img src=tdb://id:{$icon}> {$icon}\n";
+			$list->add(B::li(B::text('Icon: ', B::img("tdb:{$icon}"), " {$icon}")));
 		}
-		$msg = Text::makeBlob('All game icons', $blob);
-		$context->reply($msg);
+		$context->reply(B::window('All game icons')->add($list)->asDocument());
 	}
 }

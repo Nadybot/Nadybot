@@ -5,12 +5,12 @@ namespace Nadybot\Modules\DEV_MODULE;
 use function Safe\{json_decode, json_encode};
 use Amp\Dns\DnsException;
 use Amp\Http\Client\{HttpClientBuilder, InvalidRequestException, Request};
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Safe\Exceptions\JsonException;
@@ -40,39 +40,40 @@ class HttpRequestController extends ModuleInstance {
 			$response = $client->request(new Request($url));
 			$body = $response->getBody()->buffer();
 		} catch (InvalidRequestException) {
-			$context->reply("<highlight>{$url}<end> is not a valid http/https URL.");
+			$context->reply(B::formatError('<kbd>{url}</kbd> is not a valid http/https URL.', url: $url));
 			return;
 		} catch (DnsException $e) {
-			$context->reply("<highlight>{$url}<end> is not a valid domain.");
+			$context->reply(B::formatError('<kbd>{url}</kbd> is not a valid domain.', url: $url));
 			return;
 		} catch (Throwable $e) {
-			$context->reply('Error retrieving data: '. $e->getMessage());
+			$context->reply(B::formatError('Error retrieving data: {error}', error: $e->getMessage()));
 			return;
 		}
-		$blob = "<header2>Headers<end>\n";
-		$blob .= '<tab>HTTP/' . $response->getProtocolVersion() . ' '.
-			$response->getStatus() . ' ' . $response->getReason() . "\n";
-		foreach ($response->getHeaderPairs() as $header) {
-			[$field, $value] = $header;
-			$blob .= "<tab>{$field}: <highlight>{$value}<end>\n";
+		$headers = B::dl();
+		foreach ($response->getHeaderPairs() as [$field, $value]) {
+			$headers->addField($field, $value);
 		}
+		$window = B::window('Server reply')->add(B::section(
+			'Headers',
+			B::p("HTTP/{$response->getProtocolVersion()} {$response->getStatus()} {$response->getReason()}"),
+			$headers,
+		));
 		if ($body !== '') {
-			$blob .= "\n<pagebreak><header2>Body<end>";
-			try {
-				$decoded = json_decode($body);
-				$body = json_encode($decoded, \JSON_PRETTY_PRINT|\JSON_UNESCAPED_SLASHES);
-			} catch (JsonException $e) {
-			}
-			$lines = Safe::pregSplit("/\r?\n/", htmlspecialchars($body));
-			foreach ($lines as $line) {
-				if (strlen($line) > 500) {
-					$blob .= "\n<pagebreak><tab>" . wordwrap($line, 75, "\n<tab>", true);
-				} else {
-					$blob .= "\n<pagebreak><tab>{$line}";
-				}
-			}
+			$window->add(B::pagebreak(), B::section('Body', B::pre(self::formatBody($body))));
 		}
-		$msg = Text::makeBlob('Reply received', $blob, 'Server reply');
-		$context->reply($msg);
+		$context->reply($window->link('Reply received'));
+	}
+
+	/** The body with JSON laid out, and very long lines wrapped, so it can be paginated */
+	public static function formatBody(string $body): string {
+		try {
+			$body = json_encode(json_decode($body), \JSON_PRETTY_PRINT|\JSON_UNESCAPED_SLASHES);
+		} catch (JsonException) {
+			// Then it is shown as it is
+		}
+		return implode("\n", array_map(
+			static fn (string $line): string => (strlen($line) > 500) ? wordwrap($line, 75, "\n", true) : $line,
+			Safe::pregSplit("/\r?\n/", mb_scrub($body, 'UTF-8'))
+		));
 	}
 }

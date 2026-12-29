@@ -4,6 +4,7 @@ namespace Nadybot\Modules\DEV_MODULE;
 
 use function Amp\delay;
 use AO\Client\{SingleClient, WorkerPackage};
+use AO\Markup\Build as B;
 use AO\Package;
 use Exception;
 use Nadybot\Core\{
@@ -81,7 +82,7 @@ class TestController extends ModuleInstance {
 		$newContext->source = $source;
 		$newSendto = $this->getRuninSendto($source);
 		if (!isset($newSendto)) {
-			$context->reply("Cannot handle source <highlight>{$source}<end> yet.");
+			$context->reply(B::formatError('Cannot handle source <kbd>{source}</kbd> yet.', source: $source));
 			return;
 		}
 		$newContext->sendto = $newSendto;
@@ -197,9 +198,13 @@ class TestController extends ModuleInstance {
 		[$instanceName, $methodName] = explode('.', $event);
 		$instance = Registry::tryGetInstance($instanceName);
 		if ($instance === null) {
-			$context->reply("Instance <highlight>{$instanceName}<end> does not exist.");
+			$context->reply(B::formatError('Instance <kbd>{instance}</kbd> does not exist.', instance: $instanceName));
 		} elseif (!method_exists($instance, $methodName)) {
-			$context->reply("Method <highlight>{$methodName}<end> does not exist on instance <highlight>{$instanceName}<end>.");
+			$context->reply(B::formatError(
+				'Method <kbd>{method}</kbd> does not exist on instance <strong>{instance}</strong>.',
+				method: $methodName,
+				instance: $instanceName,
+			));
 		} else {
 			$testEvent = new class () extends Event {
 				public function __construct() {
@@ -207,7 +212,7 @@ class TestController extends ModuleInstance {
 				}
 			};
 			$this->eventManager->callEventHandler($testEvent, $event);
-			$context->reply('Event has been fired.');
+			$context->reply(B::formatSuccess('Event has been fired.'));
 		}
 	}
 
@@ -219,7 +224,7 @@ class TestController extends ModuleInstance {
 	): void {
 		$orgGroup = $this->chatBot->getOrgGroup();
 		if (!isset($orgGroup)) {
-			$context->reply('Your bot must be in an org to test this.');
+			$context->reply(B::formatError('Your bot must be in an org to test this.'));
 			return;
 		}
 
@@ -245,7 +250,7 @@ class TestController extends ModuleInstance {
 	): void {
 		$orgGroup = $this->chatBot->getOrgGroup();
 		if (!isset($orgGroup)) {
-			$context->reply('Your bot must be in an org to test this.');
+			$context->reply(B::formatError('Your bot must be in an org to test this.'));
 			return;
 		}
 
@@ -393,7 +398,7 @@ class TestController extends ModuleInstance {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if ($uid === null) {
-			$context->reply("The character <highlight>{$char}<end> does not exist.");
+			$context->reply(B::formatError('The character <kbd>{name}</kbd> does not exist.', name: $char()));
 			return;
 		}
 		$this->chatBot->processPackage(
@@ -418,7 +423,7 @@ class TestController extends ModuleInstance {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if ($uid === null) {
-			$context->reply("The character <highlight>{$char}<end> does not exist.");
+			$context->reply(B::formatError('The character <kbd>{name}</kbd> does not exist.', name: $char()));
 			return;
 		}
 
@@ -444,12 +449,12 @@ class TestController extends ModuleInstance {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if ($uid === null) {
-			$context->reply("The character <highlight>{$char}<end> does not exist.");
+			$context->reply(B::formatError('The character <kbd>{name}</kbd> does not exist.', name: $char()));
 			return;
 		}
 		$channelId = $this->chatBot->char?->id;
 		if ($channelId === null) {
-			$context->reply('The bot is not connected to AO');
+			$context->reply(B::formatError('The bot is not connected to AO'));
 			return;
 		}
 
@@ -471,11 +476,11 @@ class TestController extends ModuleInstance {
 	): void {
 		$uid = $this->chatBot->getUid($char());
 		if ($uid === null) {
-			$context->reply("The character <highlight>{$char}<end> does not exist.");
+			$context->reply(B::formatError('The character <kbd>{name}</kbd> does not exist.', name: $char()));
 			return;
 		}
 		if (null === ($channelId = $this->chatBot->char?->id)) {
-			$context->reply('The bot is currently not connected.');
+			$context->reply(B::formatError('The bot is currently not connected.'));
 			return;
 		}
 		$this->chatBot->processPackage(
