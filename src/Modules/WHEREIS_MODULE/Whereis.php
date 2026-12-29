@@ -8,6 +8,7 @@ use Nadybot\Core\Types\Playfield;
 
 #[NCA\DB\Table(name: 'whereis', shared: NCA\DB\Shared::Yes)]
 class Whereis extends DBTable {
+	/** @param string $answer Where it is, as AoXML */
 	public function __construct(
 		#[NCA\DB\PK] public int $id,
 		public string $name,

@@ -2,13 +2,11 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
-use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Markup,
 	Routing\Character,
-	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\RoutableMessage,
 	Routing\Source,
@@ -49,11 +47,10 @@ class GrcV2Protocol implements RelayProtocolInterface {
 
 	public function send(RoutableEvent $event): array {
 		if ($event->getEvent() !== RoutableEvent::TYPE_MESSAGE) {
-			if (!isset($event->data) || !($event->data instanceof Base) || !strlen($event->data->message??'')) {
+			$event2 = BbmlWire::eventAsMessage($event, $this->markup);
+			if (!isset($event2)) {
 				return [];
 			}
-			$event2 = clone $event;
-			$event2->setData($event->data->message);
 			$event = $event2;
 		}
 		$path = $event->getPath();
@@ -88,11 +85,8 @@ class GrcV2Protocol implements RelayProtocolInterface {
 		} else {
 			$msgColor = '<relay_bot_color>';
 		}
-		$data = $event->getData();
-		if ($data instanceof Content) {
-			$data = $this->markup->bbml($data)[0];
-		}
-		if (!is_string($data)) {
+		$data = BbmlWire::message($event, $this->markup);
+		if (!isset($data)) {
 			return [];
 		}
 		$pages = (array)Blob::create($data)->render(formatMessage: true);

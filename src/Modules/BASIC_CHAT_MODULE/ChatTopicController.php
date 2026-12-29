@@ -10,6 +10,7 @@ use Nadybot\Core\{
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
 	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	MyOrg,
 	Nadybot,
@@ -35,7 +36,7 @@ use Nadybot\Core\{
 class ChatTopicController extends ModuleInstance {
 	public const string CMD_TOPIC_SET = 'topic set/clear';
 
-	/** Topic for Private Channel */
+	/** Topic for Private Channel, stored as AoXML */
 	#[NCA\Setting\Text(mode: SettingMode::NoEdit)]
 	public string $topic = '';
 
@@ -107,6 +108,7 @@ class ChatTopicController extends ModuleInstance {
 			return;
 		}
 
+		$topic = StoredText::fromAoml($topic);
 		$this->setTopic($context->char->name, $topic);
 		$context->reply(B::success('Topic has been updated.'));
 		$event = new TopicSetEvent(
@@ -140,6 +142,12 @@ class ChatTopicController extends ModuleInstance {
 		$this->chatBot->sendMassTell($msg, $eventObj->sender);
 	}
 
+	/**
+	 * Set the topic, or clear it if $msg is empty
+	 *
+	 * @param string $name Who set it
+	 * @param string $msg  The topic, as AoXML
+	 */
 	public function setTopic(string $name, string $msg): void {
 		$this->settingManager->save('topic_time', (string)time());
 		$this->settingManager->save('topic_setby', $name);
@@ -152,7 +160,7 @@ class ChatTopicController extends ModuleInstance {
 
 	/** Builds current topic information message and returns it. */
 	public function buildTopicMessage(): InlineContent {
-		$topic = $this->markup->inlineBbml($this->topic) ?? B::text(strip_tags($this->topic));
+		$topic = StoredText::display($this->markup, $this->topic);
 		return B::text(
 			'Topic: ',
 			B::color(ColorSettingHandler::hexOf($this->topicColor) ?? '#FF0000', $topic),

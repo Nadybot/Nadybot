@@ -20,6 +20,7 @@ use Nadybot\Core\{
 	Events\LogonEvent,
 	Hydrator,
 	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	MyOrg,
@@ -156,7 +157,7 @@ class NewsController extends ModuleInstance {
 			return B::document(
 				B::format(
 					'<yellow>NEWS:</yellow> <strong>{news}</strong><br/>By {name} ({date})',
-					news: $this->newsText($latestNews->news),
+					news: StoredText::display($this->markup, $latestNews->news),
 					name: $latestNews->name,
 					date: B::datetime($latestNews->time),
 				),
@@ -261,20 +262,13 @@ class NewsController extends ModuleInstance {
 		$entry = new News(
 			time: time(),
 			name: $context->char->name,
-			news: $news,
+			news: StoredText::fromAoml($news),
 			sticky: false,
 			deleted: false,
 		);
 		$this->db->insert($entry);
 		$msg = B::formatSuccess('News has been added successfully.');
-		$event = new SyncNewsEvent(
-			time: $entry->time,
-			name: $entry->name,
-			news: $entry->news,
-			uuid: $entry->id->toString(),
-			sticky: $entry->sticky,
-			forceSync: $context->forceSync,
-		);
+		$event = SyncNewsEvent::fromNews($entry, $context->forceSync);
 		$this->eventManager->dispatch($event);
 
 		$context->reply($msg);
@@ -325,14 +319,8 @@ class NewsController extends ModuleInstance {
 				->where('id', $id)
 				->update(['sticky' => 1]);
 			$msg = B::formatSuccess('News ID <strong>{id}</strong> successfully pinned.', id: $id);
-			$event = new SyncNewsEvent(
-				time: $row->time,
-				name: $row->name,
-				news: $row->news,
-				uuid: $row->id->toString(),
-				sticky: true,
-				forceSync: $context->forceSync,
-			);
+			$row->sticky = true;
+			$event = SyncNewsEvent::fromNews($row, $context->forceSync);
 			$this->eventManager->dispatch($event);
 		}
 		$context->reply($msg);
@@ -357,14 +345,8 @@ class NewsController extends ModuleInstance {
 				->where('id', $id)
 				->update(['sticky' => 0]);
 			$msg = B::formatSuccess('News ID <strong>{id}</strong> successfully unpinned.', id: $id);
-			$event = new SyncNewsEvent(
-				time: $row->time,
-				name: $row->name,
-				news: $row->news,
-				uuid: $row->id->toString(),
-				sticky: false,
-				forceSync: $context->forceSync,
-			);
+			$row->sticky = false;
+			$event = SyncNewsEvent::fromNews($row, $context->forceSync);
 			$this->eventManager->dispatch($event);
 		}
 		$context->reply($msg);
@@ -387,7 +369,9 @@ class NewsController extends ModuleInstance {
 	public function apiNewsEndpoint(Request $request): Response {
 		$result = $this->db->table(News::getTable())
 			->where('deleted', 0)
-			->asObjArr(News::class);
+			->asObj(News::class)
+			->map(self::toApi(...))
+			->toList();
 		return ApiResponse::create($result);
 	}
 
@@ -408,7 +392,7 @@ class NewsController extends ModuleInstance {
 		if (!isset($result)) {
 			return new Response(status: HttpStatus::NOT_FOUND);
 		}
-		return ApiResponse::create($result);
+		return ApiResponse::create(self::toApi($result));
 	}
 
 	/** Create a new news item */
@@ -443,6 +427,7 @@ class NewsController extends ModuleInstance {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
 
+		$news->news = StoredText::fromBbml($news->news);
 		if ($this->db->insert($news) === 0) {
 			return new Response(status: HttpStatus::INTERNAL_SERVER_ERROR);
 		}
@@ -477,7 +462,7 @@ class NewsController extends ModuleInstance {
 			}
 
 			/** @var array<string,mixed> */
-			$oldData = Hydrator::literalSerialize(object: $oldItem);
+			$oldData = Hydrator::literalSerialize(object: self::toApi($oldItem));
 
 			/** @var array<string,mixed> $body */
 			$data = Util::mergeArraysRecursive($oldData, $body);
@@ -486,11 +471,12 @@ class NewsController extends ModuleInstance {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
 		$news->name = $user;
+		$news->news = StoredText::fromBbml($news->news);
 		if ($this->db->update($news) === 0) {
 			return new Response(status: HttpStatus::INTERNAL_SERVER_ERROR);
 		}
 		$this->eventManager->dispatch(SyncNewsEvent::fromNews($news));
-		return ApiResponse::create($this->getNewsItem($id));
+		return ApiResponse::create(self::toApi($news));
 	}
 
 	#[
@@ -515,7 +501,7 @@ class NewsController extends ModuleInstance {
 		}
 		$lines = [];
 		foreach ($unreadNews as $news) {
-			$firstLine = strip_tags(explode("\n", $news->news)[0]);
+			$firstLine = explode("\n", StoredText::plain($news->news))[0];
 			$firstWords = array_slice(Safe::pregSplit("/\s+/", $firstLine), 0, 5);
 			$lines []= B::text(
 				B::strong(B::datetime($news->time)),
@@ -537,14 +523,14 @@ class NewsController extends ModuleInstance {
 			return;
 		}
 		$this->db->table(News::getTable())
-			->upsert($event->toData(), 'uuid', $event->toData());
+			->upsert($event->toData(), 'id', $event->toData());
 	}
 
 	/** Sync external news being deleted */
 	#[NCA\HandlesEvent]
 	public function processNewsDeleteSyncEvent(SyncNewsDeleteEvent $event): void {
 		if (!$event->isLocal()) {
-			$this->db->table(News::getTable())->where('uuid', $event->uuid)->update(['deleted' => 1]);
+			$this->db->table(News::getTable())->where('id', $event->uuid)->update(['deleted' => 1]);
 		}
 	}
 
@@ -561,14 +547,11 @@ class NewsController extends ModuleInstance {
 		return $window;
 	}
 
-	/**
-	 * The text of a news entry, which is BBML as it was typed or synced
-	 *
-	 * Pasted item links stay links; a text that does not fit on one line
-	 * loses its markup.
-	 */
-	private function newsText(string $news): InlineContent {
-		return $this->markup->inlineBbml($news) ?? B::text(strip_tags($news));
+	/** The news item with its text as BBML, which is what the API uses */
+	private static function toApi(News $news): News {
+		$news = clone $news;
+		$news->news = StoredText::toBbml($news->news);
+		return $news;
 	}
 
 	/** The pin icon (if pinned), the text, the by-line and the action links of one news item */
@@ -578,7 +561,7 @@ class NewsController extends ModuleInstance {
 			$line []= B::img('tdb:GFX_GUI_PINBUTTON_PRESSED');
 			$line []= ' ';
 		}
-		$news = $this->newsText($item->news);
+		$news = StoredText::display($this->markup, $item->news);
 		$line []= $item->confirmed ? B::grey($news) : B::strong($news);
 		$line []= B::br();
 		$line []= B::text('By ', $item->name, ' ', B::datetime($item->time));

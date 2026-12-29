@@ -18,6 +18,7 @@ use Nadybot\Core\{
 	Events\LogonEvent,
 	Exceptions\UserException,
 	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Nadybot,
 	QueryBuilder,
@@ -159,7 +160,7 @@ class WishlistController extends ModuleInstance {
 			foreach ($wishlist as $wish) {
 				/** @var Wish $wish */
 				$numItems++;
-				$list->addItem(B::text(self::amountPrefix($wish), B::strong($this->wishItem($wish->item))));
+				$list->addItem(B::text(self::amountPrefix($wish), B::strong(StoredText::display($this->markup, $wish->item))));
 			}
 			$charGroups []= B::section($char, $list);
 		}
@@ -220,7 +221,7 @@ class WishlistController extends ModuleInstance {
 				/** @var Wish $wish */
 				$numItems++;
 				$done = $wish->fulfilled || $wish->isExpired();
-				$item = $this->wishItem($wish->item);
+				$item = StoredText::display($this->markup, $wish->item);
 				$line = B::text(
 					self::amountPrefix($wish),
 					$done ? $item : B::strong($item),
@@ -441,7 +442,7 @@ class WishlistController extends ModuleInstance {
 		$entry = new Wish(
 			created_by: $context->char->name,
 			from: $character(),
-			item: $item,
+			item: StoredText::fromAoml($item),
 			amount: $amount ?? 1,
 		);
 		$this->db->insert($entry);
@@ -468,7 +469,7 @@ class WishlistController extends ModuleInstance {
 		}
 		$entry = new Wish(
 			created_by: $context->char->name,
-			item: $item,
+			item: StoredText::fromAoml($item),
 			amount: $amount ?? 1,
 			expires_on: isset($expireDuration) ? time() + $expireDuration : null,
 		);
@@ -548,7 +549,7 @@ class WishlistController extends ModuleInstance {
 		$context->reply(B::formatSuccess(
 			'Removed <strong>{amount}x {item}</strong> from your wishlist.',
 			amount: $entry->amount,
-			item: $this->wishItem($entry->item),
+			item: StoredText::display($this->markup, $entry->item),
 		));
 		$newFrom = $this->getActiveFroms();
 		$toDelete = array_diff($oldFrom, $newFrom);
@@ -613,7 +614,7 @@ class WishlistController extends ModuleInstance {
 		$context->reply(B::formatSuccess(
 			"Removed the fulfilment of <strong>{amount}x {item}</strong> from {name}'s wishlist.",
 			amount: $fullfillment->amount,
-			item: $this->wishItem($entry->item),
+			item: StoredText::display($this->markup, $entry->item),
 			name: $entry->created_by,
 		));
 		if (isset($entry->from)) {
@@ -679,7 +680,7 @@ class WishlistController extends ModuleInstance {
 		$context->reply(B::formatSuccess(
 			"Marked <strong>{amount}x {item}</strong> as fulfilled on {name}'s wishlist.",
 			amount: $fulfilment->amount,
-			item: $this->wishItem($entry->item),
+			item: StoredText::display($this->markup, $entry->item),
 			name: $entry->created_by,
 		));
 		$newFrom = $this->getActiveFroms();
@@ -724,7 +725,7 @@ class WishlistController extends ModuleInstance {
 		$context->reply(B::formatSuccess(
 			"Denied <strong>{amount}x {item}</strong> from {name}'s wishlist.",
 			amount: $entry->amount,
-			item: $this->wishItem($entry->item),
+			item: StoredText::display($this->markup, $entry->item),
 			name: $entry->created_by,
 		));
 		$newFrom = $this->getActiveFroms();
@@ -795,17 +796,6 @@ class WishlistController extends ModuleInstance {
 		return $numDeleted;
 	}
 
-	/**
-	 * The item of a wish as it was typed: plain text or pasted item links
-	 *
-	 * Quotes around the itemrefs were removed by older versions, so they
-	 * are optional.
-	 */
-	private function wishItem(string $item): InlineContent {
-		$item = Safe::pregReplace('|"(itemref://\d+/\d+/\d+)"|', '$1', $item);
-		return $this->markup->inlineBbml($item) ?? B::text(strip_tags($item));
-	}
-
 	/** "2 of 3 " or "3 " before the item of a wish for more than one */
 	private static function amountPrefix(Wish $wish): ?string {
 		if ($wish->amount <= 1) {
@@ -853,7 +843,7 @@ class WishlistController extends ModuleInstance {
 				$numItems++;
 				$line = [
 					self::amountPrefix($wish),
-					B::strong($this->wishItem($wish->item)),
+					B::strong(StoredText::display($this->markup, $wish->item)),
 				];
 				if (isset($wish->expires_on)) {
 					$expiresIn = $wish->expires_on - time();

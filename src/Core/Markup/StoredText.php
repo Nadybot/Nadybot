@@ -2,13 +2,14 @@
 
 namespace Nadybot\Core\Markup;
 
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Document;
 use AO\Markup\Export\{AoXmlSerializer, BbmlExporter, PlainExporter};
 use AO\Markup\Import\BbmlImporter;
 use AO\Markup\Parser\AoXmlParser;
-use Nadybot\Core\{DB, Markup, QueryBuilder};
+use Closure;
+use Nadybot\Core\{DB, Markup, QueryBuilder, Safe};
 
 /**
  * Text that users typed and the bot stores as AoXML
@@ -28,9 +29,23 @@ final class StoredText {
 		return self::serialize((new BbmlImporter(literal: true))->import($aoml));
 	}
 
+	/**
+	 * Text the game client sent, in which players may use tags like <red>, as AoXML to store
+	 *
+	 * The client escapes these tags, so they are unescaped first.
+	 */
+	public static function fromAomlWithTags(string $aoml): string {
+		return self::fromBbml(Safe::pregReplace('/&lt;(\/?[a-z]+)&gt;/', '<$1>', $aoml));
+	}
+
 	/** BBML that older versions stored or other bots exported, as AoXML to store */
 	public static function fromBbml(string $bbml): string {
 		return self::serialize((new BbmlImporter())->import($bbml));
+	}
+
+	/** Something the bot built itself, e.g. an item link, as AoXML to store */
+	public static function fromContent(Content $content): string {
+		return self::serialize(B::document($content));
 	}
 
 	/** Stored AoXML as BBML, to export it to other bots */
@@ -39,15 +54,14 @@ final class StoredText {
 		return trim((new BbmlExporter())->export($document, self::context()));
 	}
 
-	/** Stored AoXML on one line, as text if it is more than that */
+	/** Stored AoXML as inline content, as plain text if it is more than one paragraph */
 	public static function display(Markup $markup, string $aoxml): InlineContent {
-		return $markup->inlineAoXml($aoxml)
-			?? B::text(html_entity_decode(strip_tags($aoxml), \ENT_QUOTES | \ENT_XML1, 'UTF-8'));
+		return $markup->inlineAoXml($aoxml) ?? B::text(self::plain($aoxml));
 	}
 
-	/** Stored AoXML as plain text, e.g. for titles and labels: an item by its name */
+	/** Stored AoXML as plain text, e.g. for titles and labels: an item by its name, a popup by its link */
 	public static function plain(string $aoxml): string {
-		$document = (new AoXmlParser())->parse($aoxml);
+		$document = (new PopupRemover())->transform((new AoXmlParser())->parse($aoxml), self::context());
 		return trim((new PlainExporter())->export($document, self::context()));
 	}
 
@@ -55,10 +69,15 @@ final class StoredText {
 	 * Convert the stored BBML of a column to AoXML, for migrations
 	 *
 	 * Only values with markup or entities in them are converted, every
-	 * distinct value once.
+	 * distinct value once. Values with an `<item>` are AoXML already.
+	 *
+	 * @param array<string,string>        $where   Convert only rows with these values, e.g. one setting
+	 * @param null|Closure(string):string $convert What makes AoXML of a value, by default fromBbml()
 	 */
-	public static function migrateColumn(DB $db, string $table, string $column): void {
+	public static function migrateColumn(DB $db, string $table, string $column, array $where=[], ?Closure $convert=null): void {
+		$convert ??= self::fromBbml(...);
 		$values = $db->table($table)
+			->where($where)
 			->where(static function (QueryBuilder $query) use ($column): void {
 				$query->where($column, 'like', '%<%')
 					->orWhere($column, 'like', '%>%')
@@ -69,9 +88,12 @@ final class StoredText {
 			->pluckStrings($column)
 			->toList();
 		foreach ($values as $value) {
-			$converted = self::fromBbml($value);
+			if (str_contains($value, '<item id=')) {
+				continue;
+			}
+			$converted = $convert($value);
 			if ($converted !== $value) {
-				$db->table($table)->where($column, $value)->update([$column => $converted]);
+				$db->table($table)->where($where)->where($column, $value)->update([$column => $converted]);
 			}
 		}
 	}

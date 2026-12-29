@@ -1,0 +1,28 @@
+---
+name: Logon and logoff messages
+format: aoxml
+groups:
+
+  - name: Messages with markup
+    tests:
+      - command: 'logon &lt;red&gt;Hi&lt;end&gt; &lt;3 &amp; bye'
+        name: Players can use colors in their logon-message
+        expect: logon message has been set
+      - command: logon
+        name: The color is used, special characters are shown as they were typed
+        expect: 'logon: <red>Hi</red> &lt;3 &amp; bye'
+      - command: logon clear
+        name: Clear the logon-message
+        expect: logon message has been cleared
+      - command: logon
+        name: There is no logon-message anymore
+        expect: has not been set
+      - command: 'logoff Selling <a href="itemref://246660/246661/250">Belt Component Platform</a>'
+        name: Players can use items in their logoff-message
+        expect: logoff message has been set
+      - command: logoff
+        name: The item is a link
+        expect: 'logoff: Selling <item id="246660/246661" ql="250">Belt Component Platform</item>'
+      - command: logoff clear
+        name: Clear the logoff-message
+        expect: logoff message has been cleared

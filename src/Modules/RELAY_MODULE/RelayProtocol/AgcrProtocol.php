@@ -2,14 +2,12 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
-use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Markup,
 	MessageHub,
 	Routing\Character,
-	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\RoutableMessage,
 	Routing\Source,
@@ -81,11 +79,10 @@ class AgcrProtocol implements RelayProtocolInterface {
 			return $packages;
 		}
 		if ($event->getEvent() === RoutableEvent::TYPE_EVENT) {
-			if (!isset($event->data) || !($event->data instanceof Base) || !strlen($event->data->message??'')) {
+			$event2 = BbmlWire::eventAsMessage($event, $this->markup);
+			if (!isset($event2)) {
 				return [];
 			}
-			$event2 = clone $event;
-			$event2->setData($event->data->message);
 			$packages = $this->renderMessage($event2);
 			$this->logger->debug('Event encoded successfully on {relay}', [
 				'relay' => $this->relay->getName(),
@@ -101,15 +98,15 @@ class AgcrProtocol implements RelayProtocolInterface {
 
 	/** @return list<string> */
 	public function renderMessage(RoutableEvent $event): array {
-		$path = $this->messageHub->renderPath($event, 'relay', false, $this->sendUserLinks);
+		$path = BbmlWire::path(
+			$this->messageHub->renderPath($event, 'relay', false, $this->sendUserLinks),
+			$this->markup
+		);
 		if ($this->forceSingleHop) {
 			$path = implode(' ', explode('] [', $path));
 		}
-		$data = $event->getData();
-		if ($data instanceof Content) {
-			$data = $this->markup->bbml($data)[0];
-		}
-		if (!is_string($data)) {
+		$data = BbmlWire::message($event, $this->markup);
+		if (!isset($data)) {
 			return [];
 		}
 		$pages = (array)Blob::create($data)->render(formatMessage: true);

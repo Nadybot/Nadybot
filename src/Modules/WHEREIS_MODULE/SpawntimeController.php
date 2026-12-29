@@ -42,7 +42,7 @@ class SpawntimeController extends ModuleInstance {
 		$title = 'locations (' . $spawntime->coordinates->count() . ')';
 		$window = B::window($title);
 		foreach ($spawntime->coordinates as $row) {
-			$window->add(WhereisController::renderNpc($row));
+			$window->add($this->whereisController->renderNpc($row));
 		}
 		return $window->link($title);
 	}

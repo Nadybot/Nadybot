@@ -2,9 +2,9 @@
 
 namespace Nadybot\Core\Channels;
 
-use AO\Markup\Content;
-use Nadybot\Core\{Attributes as NCA, Markup, MessageHub, Safe};
-use Nadybot\Core\Markup\{PlaceholderLinkResolver, WithoutPopups};
+use AO\Markup\{Build as B, Content, InlineContent};
+use Nadybot\Core\{Attributes as NCA, Markup, MessageHub};
+use Nadybot\Core\Markup\{PlaceholderLinkResolver, PopupRemover};
 use Nadybot\Core\Modules\DISCORD\{
 	DiscordAPIClient,
 	DiscordAllowedMentionType,
@@ -58,10 +58,13 @@ class DiscordRouting {
 		}
 		[$message, $renderPath] = $routed;
 		if ($event->data instanceof Base && $event->data->type === Online::TYPE) {
-			$message = (new WithoutPopups())->transform($message, $this->markup->context());
+			$message = (new PopupRemover())->transform($message, $this->markup->context());
 		}
 		if ($renderPath) {
-			$message = $this->markup->prependBbml($message, $this->renderPath($event, $where));
+			$path = $this->renderPath($event, $where);
+			if (isset($path)) {
+				$message = B::prepend($message, $path, ' ');
+			}
 		}
 		$result = [];
 		foreach ($this->render($message, $guild) as $json) {
@@ -91,17 +94,18 @@ class DiscordRouting {
 		return $this->markup->discord($document, $links);
 	}
 
-	/** The path of the event as BBML, with the sender's name highlighted instead of linked */
-	private function renderPath(RoutableEvent $event, string $where): string {
-		$path = $this->messageHub->renderPath($event, $where);
-		if (!isset($event->char)) {
-			return $path;
+	/** The path of the event, with the sender's name highlighted instead of linked */
+	private function renderPath(RoutableEvent $event, string $where): ?InlineContent {
+		$parts = [];
+		$hops = $this->messageHub->renderHops($event, $where);
+		if (isset($hops)) {
+			$parts []= $hops;
 		}
-		$linkPattern = "/<a\\s[^>]*href=['\"]?user.*?>(.+)<\\/a>/s";
-		if (Safe::pregMatches($linkPattern, $path)) {
-			return Safe::pregReplace($linkPattern, '<highlight>$1<end>', $path);
+		$sender = $this->messageHub->getSenderName($event);
+		if (isset($sender)) {
+			$parts []= B::text(B::strong($sender), ':');
 		}
-		return Safe::pregReplace('/(\\s)([^:\\s]+): $/s', '$1<highlight>$2<end>: ', $path);
+		return count($parts) ? B::join($parts, ' ') : null;
 	}
 
 	/** @return array<string,mixed> */

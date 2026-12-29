@@ -2,11 +2,12 @@
 
 namespace Nadybot\Tests\Core\EventModifier;
 
+use AO\Markup\{Build as B, Document};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
-use AO\Markup\Document;
 use AO\Markup\Export\AoXmlSerializer;
 use Nadybot\Core\EventModifier\Debug;
 use Nadybot\Core\MessageHub;
+use Nadybot\Core\Routing\Events\Online;
 use Nadybot\Core\Routing\RoutableEvent;
 use Nadybot\Core\Types\MessageReceiver;
 use Nadybot\Tests\Core\CreatesMarkup;
@@ -40,5 +41,31 @@ class DebugTest extends TestCase {
 		$this->assertStringContainsString('title="Debug message"', $xml);
 		$this->assertStringContainsString("\n    \"type\": \"message\"", $xml);
 		$this->assertStringContainsString('a &lt;strong&gt;b&lt;/strong&gt;', $xml);
+	}
+
+	#[Test]
+	public function theMessageOfAnEventIsReadable(): void {
+		$received = '';
+		$receiver = $this->createMock(MessageReceiver::class);
+		$receiver->method('receive')->willReturnCallback(
+			static function (RoutableEvent $event) use (&$received): bool {
+				$received = $event->data;
+				return true;
+			}
+		);
+		$hub = $this->createStub(MessageHub::class);
+		$hub->method('getReceiver')->willReturn($receiver);
+		$debug = new Debug('aopriv');
+		$this->setProperties($debug, ['markup' => $this->createMarkup(), 'msgHub' => $hub]);
+		$message = B::document(B::strong('Nady'), ' is online');
+		$event = new RoutableEvent(RoutableEvent::TYPE_EVENT, data: new Online(message: $message));
+		$debug->modify($event);
+
+		$this->assertInstanceOf(Document::class, $received);
+		$xml = (new AoXmlSerializer())->export($received, new RenderContext(new ArrayPlaceholderProvider([])));
+		$this->assertStringContainsString('"message": "&lt;strong&gt;Nady&lt;/strong&gt; is online"', $xml);
+		$this->assertStringContainsString('"online": true', $xml);
+		$this->assertInstanceOf(Online::class, $event->data);
+		$this->assertSame($message, $event->data->message);
 	}
 }

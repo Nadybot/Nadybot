@@ -8,6 +8,7 @@ use Nadybot\Core\{
 	CmdContext,
 	Collection,
 	DB,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\AccessLevel,
 	Types\Playfield,
@@ -191,11 +192,11 @@ class BosslootController extends ModuleInstance {
 	/** @return list<InlineContent> */
 	private function getBossLocations(string $bossName): array {
 		return $this->whereisController->getByName($bossName)
-			->map(static function (Whereis $npc): InlineContent {
+			->map(function (Whereis $npc): InlineContent {
 				if ($npc->playfield === Playfield::Unknown || ($npc->xcoord === 0 && $npc->ycoord === 0)) {
-					return B::text($npc->answer);
+					return $this->whereisController->answer($npc);
 				}
-				return B::waypoint($npc->xcoord, $npc->ycoord, $npc->playfield->value, $npc->answer);
+				return B::waypoint($npc->xcoord, $npc->ycoord, $npc->playfield->value, StoredText::plain($npc->answer));
 			})->toList();
 	}
 }

@@ -9,6 +9,7 @@ use Ramsey\Uuid\{Uuid, UuidInterface};
 class Fun extends DBTable {
 	#[NCA\DB\PK] public UuidInterface $id;
 
+	/** @param string $content The text, as AoXML, for some types with a condition like "prof=doc " in front */
 	public function __construct(
 		public string $type,
 		public string $content,

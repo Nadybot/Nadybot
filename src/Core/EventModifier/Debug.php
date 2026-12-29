@@ -14,6 +14,7 @@ use Nadybot\Core\{
 	Routing\RoutableEvent,
 	Types\EventModifier,
 };
+use stdClass;
 
 /**
  * This allows you to forward events passing this modifier to any destination
@@ -59,7 +60,12 @@ class Debug implements EventModifier {
 		}
 		$event = clone $event;
 		if ($event->data instanceof Base) {
-			$event->data->message = $message->text;
+			$data = new stdClass();
+			foreach (get_object_vars($event->data) as $name => $value) {
+				$data->{$name} = $value;
+			}
+			$data->message = $message->text;
+			$event->data = $data;
 			return $event;
 		}
 		return $event->setData($message->text);

@@ -4,7 +4,6 @@ namespace Nadybot\Modules\LOOT_MODULE;
 
 use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Builder\WindowBuilder;
-use AO\Markup\Export\AoXmlSerializer;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -13,6 +12,7 @@ use Nadybot\Core\{
 	CommandManager,
 	DB,
 	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
@@ -257,10 +257,10 @@ class LootController extends ModuleInstance {
 			$title = B::text(
 				"Slot #{$item->pos}: ",
 				($item->amount > 1) ? "{$item->amount}x " : null,
-				$this->inlineDisplay($item->display),
+				StoredText::display($this->markup, $item->display),
 			);
-			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$title = B::text($title, " {$item->comment}");
+			if (($comment = $this->comment($item)) !== null) {
+				$title = B::text($title, ' ', $comment);
 			}
 			return B::section($title, B::p($this->getWinners(...$item->winners)));
 		});
@@ -311,9 +311,10 @@ class LootController extends ModuleInstance {
 			if ($item->amount > 1) {
 				$line []= "1/{$item->amount} ";
 			}
-			$line []= $this->inlineDisplay($item->display);
-			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$line []= " {$item->comment}";
+			$line []= StoredText::display($this->markup, $item->display);
+			if (($comment = $this->comment($item)) !== null) {
+				$line []= ' ';
+				$line []= $comment;
 			}
 			$line []= ' - rolled by ';
 			$line []= $item->rolled_by;
@@ -369,9 +370,10 @@ class LootController extends ModuleInstance {
 			if ($item->amount > 1) {
 				$line []= "{$item->amount}x ";
 			}
-			$line []= B::strong($this->inlineDisplay($item->display));
-			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$line []= " {$item->comment}";
+			$line []= B::strong(StoredText::display($this->markup, $item->display));
+			if (($comment = $this->comment($item)) !== null) {
+				$line []= ' ';
+				$line []= $comment;
 			}
 			$line []= ' - rolled by ';
 			$line []= $item->rolled_by;
@@ -441,7 +443,7 @@ class LootController extends ModuleInstance {
 				name: $loot->name,
 				icon: $loot->item?->icon,
 				added_by: $context->char->name,
-				display: $this->displayLink($loot->item, $loot->ql, $loot->name) ?? $loot->name,
+				display: $this->displayLink($loot->item, $loot->ql, $loot->name) ?? StoredText::fromContent(B::text($loot->name)),
 				comment: $loot->comment,
 				multiloot: $loot->multiloot,
 			);
@@ -541,17 +543,18 @@ class LootController extends ModuleInstance {
 		// Check if the item is a link
 		if (count($arr = Safe::pregMatch("|^<a href=['\"]itemref://(\\d+)/(\\d+)/(\\d+)[\"']>(.+)</a>(.*)$|i", $input))) {
 			$itemQL = (int)$arr[3];
-			$itemHighID = (int)$arr[1];
-			$itemLowID = (int)$arr[2];
+			$itemLowID = (int)$arr[1];
+			$itemHighID = (int)$arr[2];
 			$itemName = $arr[4];
 		} elseif (count($arr = Safe::pregMatch("|^(.+)<a href=[\"']itemref://(\\d+)/(\\d+)/(\\d+)[\"']>(.+)</a>(.*)$|i", $input))) {
 			$itemQL = (int)$arr[4];
-			$itemHighID = (int)$arr[2];
-			$itemLowID = (int)$arr[3];
+			$itemLowID = (int)$arr[2];
+			$itemHighID = (int)$arr[3];
 			$itemName = $arr[5];
 		} else {
 			$itemName = $input;
 		}
+		$itemName = StoredText::plain(StoredText::fromAoml($itemName));
 
 		$row = $this->db->table(AODBEntry::getTable())
 			->whereIlike('name', $itemName)
@@ -591,14 +594,14 @@ class LootController extends ModuleInstance {
 				multiloot: $multiloot,
 				display: isset($itemHighID)
 					? $this->displayFromIds($itemLowID??$itemHighID, $itemHighID, $itemQL??1, $itemName)
-					: $itemName,
+					: StoredText::fromContent(B::text($itemName)),
 			);
 		}
 
 		$msg = B::text(
 			$sender,
 			' added ',
-			$this->inlineDisplay($item->display),
+			StoredText::display($this->markup, $item->display),
 			' (x',
 			$item->multiloot,
 			') to Slot ',
@@ -714,10 +717,10 @@ class LootController extends ModuleInstance {
 			$title = B::text(
 				"Slot #{$key}: ",
 				($item->multiloot > 1) ? "{$item->multiloot}x " : null,
-				$this->inlineDisplay($item->display),
+				StoredText::display($this->markup, $item->display),
 			);
-			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$title = B::text($title, " ({$item->comment})");
+			if (($comment = $this->comment($item)) !== null) {
+				$title = B::text($title, ' (', $comment, ')');
 			}
 			$window->add(B::section($title));
 		}
@@ -958,10 +961,9 @@ class LootController extends ModuleInstance {
 
 		foreach ($data as $row) {
 			$link = $this->displayLink($row->item, $row->ql);
-			$display = $link ?? $row->name;
+			$display = $link ?? StoredText::fromContent(B::text($row->name));
 			if ($row->comment !== '') {
-				// A link is stored as AoXML, a plain name as plain text
-				$display .= ' (' . (isset($link) ? htmlspecialchars($row->comment, \ENT_QUOTES | \ENT_XML1) : $row->comment) . ')';
+				$display .= " ({$row->comment})";
 			}
 			$this->loot[$count] = new LootItem(
 				comment: $row->comment,
@@ -1052,10 +1054,10 @@ class LootController extends ModuleInstance {
 				$key,
 				': ',
 				($item->multiloot > 1) ? "{$item->multiloot}x " : null,
-				$this->inlineDisplay($item->display),
+				StoredText::display($this->markup, $item->display),
 			);
-			if (strlen($item->comment) && !str_contains($item->display, $item->comment)) {
-				$title = B::text($title, " ({$item->comment})");
+			if (($comment = $this->comment($item)) !== null) {
+				$title = B::text($title, ' (', $comment, ')');
 			}
 			$title = B::text($title, ' - [', $add, '] [', $rem, ']');
 			$section = B::section($title);
@@ -1094,20 +1096,12 @@ class LootController extends ModuleInstance {
 		));
 	}
 
-	/**
-	 * The stored display of a loot slot/history entry as inline content
-	 *
-	 * Display fields hold AoXML item links now, but were BBML item links
-	 * before, and can be plain names, so the format is detected.
-	 */
-	private function inlineDisplay(string $display): InlineContent {
-		if (str_starts_with($display, '<item')) {
-			return $this->markup->inlineAoXml($display) ?? B::text(strip_tags($display));
+	/** The comment of a loot slot or history entry, or null if it has none or already shows it */
+	private function comment(LootItem|LootHistory $item): ?InlineContent {
+		if ($item->comment === '' || str_contains($item->display, $item->comment)) {
+			return null;
 		}
-		if (str_starts_with($display, '<a ')) {
-			return $this->markup->inlineBbml($display) ?? B::text(strip_tags($display));
-		}
-		return B::text($display);
+		return StoredText::display($this->markup, $item->comment);
 	}
 
 	/** The AoXML string of an item link for the display fields stored in the database */
@@ -1125,10 +1119,7 @@ class LootController extends ModuleInstance {
 
 	/** The AoXML string of an item link by IDs for the display fields stored in the database */
 	private function displayFromIds(int $lowID, int $highID, int $ql, string $name): string {
-		return trim((new AoXmlSerializer())->export(
-			B::document(B::item($lowID, $highID, $ql, $name)),
-			$this->markup->context(),
-		));
+		return StoredText::fromContent(B::item($lowID, $highID, $ql, $name));
 	}
 
 	/**

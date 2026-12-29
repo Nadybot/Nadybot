@@ -1604,17 +1604,16 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		$lastHop = $source[count($source)-1];
 		$renderedPath = $this->messageHub->renderPath($rEvent, '*', true);
 		$msgColor = $this->messageHub->getTextColor($rEvent, Source::ORG);
-		if (strlen($msgColor)) {
-			$example = "{$msgColor}This is what text from the ".
-				strtolower($lastHop->label ?? 'test') . '-chat looks like.<end>';
+		$channel = strtolower($lastHop->label ?? 'test');
+		if (isset($msgColor)) {
+			$example = B::color($msgColor, "This is what text from the {$channel}-chat looks like.");
 		} else {
-			$example = 'Text from the ' . strtolower($lastHop->label ?? 'test').
-				'-chat has no color set.';
+			$example = "Text from the {$channel}-chat has no color set.";
 		}
-		// The path and the color are BBML of the message hub
-		$message = $renderedPath . $example;
 		return B::text(
-			$this->markup->inlineBbml($message) ?? $this->markup->plain($message),
+			$renderedPath,
+			isset($renderedPath) ? ' ' : null,
+			$example,
 			' [',
 			B::cmd("route color tag pick {$lastHop->type} via relay({$relay->name})", "{$lastHop->label}-tag color"),
 			'] [',

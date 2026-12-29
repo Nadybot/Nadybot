@@ -15,7 +15,7 @@ class News extends DBTable {
 	/**
 	 * @param int            $time    Unix timestamp when this was created
 	 * @param string         $name    Name of the character who created the entry
-	 * @param string         $news    Text of these news
+	 * @param string         $news    Text of these news, as AoXML
 	 * @param bool           $sticky  Set to true if this is pinned above all unpinned news
 	 * @param bool           $deleted Set to true if this is actually deleted
 	 * @param ?UuidInterface $id      The internal ID of this news entry

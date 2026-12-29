@@ -13,6 +13,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\Attributes\Inject;
 use Nadybot\Core\Config\BotConfig;
+use Nadybot\Core\Markup\StoredText;
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
 use Throwable;
@@ -38,7 +39,7 @@ class NewsExporter extends ModuleInstance implements ExporterInterface, Importer
 					author: new ExportCharacter(name: $topic->name),
 					uuid: $topic->id->toString(),
 					addedTime: $topic->time,
-					news: $topic->news,
+					news: StoredText::toBbml($topic->news),
 					pinned: $topic->sticky,
 					deleted: $topic->deleted,
 					confirmedBy: [],
@@ -74,7 +75,7 @@ class NewsExporter extends ModuleInstance implements ExporterInterface, Importer
 					time: $item->addedTime ?? time(),
 					id: isset($item->uuid) ? Uuid::fromString($item->uuid) : null,
 					name: $item->author?->tryGetName() ?? $this->config->main->character,
-					news: $item->news,
+					news: StoredText::fromBbml($item->news),
 					sticky: $item->pinned ?? false,
 					deleted: $item->deleted ?? false,
 				);

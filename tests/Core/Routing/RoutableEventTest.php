@@ -13,16 +13,17 @@ use stdClass;
 class RoutableEventTest extends TestCase {
 	#[Test]
 	public function cloningCopiesTheEventData(): void {
+		$original = B::document('original');
 		$event = new RoutableEvent(
 			type: RoutableEvent::TYPE_EVENT,
-			data: new Base(type: 'test', message: 'original'),
+			data: new Base(type: 'test', message: $original),
 		);
 		$clone = clone $event;
 		$this->assertInstanceOf(Base::class, $clone->data);
-		$clone->data->message = 'changed';
+		$clone->data->message = B::document('changed');
 
 		$this->assertInstanceOf(Base::class, $event->data);
-		$this->assertSame('original', $event->data->message);
+		$this->assertSame($original, $event->data->message);
 	}
 
 	#[Test]
@@ -38,6 +39,6 @@ class RoutableEventTest extends TestCase {
 	public function cloningKeepsDocuments(): void {
 		$document = B::document('Hello');
 		$message = new RoutableMessage($document);
-		$this->assertSame($document, (clone $message)->getMarkup());
+		$this->assertSame($document, (clone $message)->getData());
 	}
 }

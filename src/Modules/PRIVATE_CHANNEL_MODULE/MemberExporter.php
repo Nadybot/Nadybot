@@ -19,6 +19,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\Attributes\Hydrator\ParseBool;
 use Nadybot\Core\DBSchema\{Admin, Member};
+use Nadybot\Core\Markup\StoredText;
 use Nadybot\Core\Modules\PREFERENCES\Preferences;
 use Nadybot\Modules\GUILD_MODULE\OrgMember;
 use Nadybot\Modules\MASSMSG_MODULE\MassMsgController;
@@ -129,10 +130,10 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 			$massMessages = $this->preferences->get($datum->character->name, MassMsgController::PREF_MSGS);
 			$massInvites = $this->preferences->get($datum->character->name, MassMsgController::PREF_INVITES);
 			if (isset($logonMessage) && strlen($logonMessage)) {
-				$datum->logonMessage ??= $logonMessage;
+				$datum->logonMessage ??= StoredText::toBbml($logonMessage);
 			}
 			if (isset($logoffMessage) && strlen($logoffMessage)) {
-				$datum->logoffMessage ??= $logoffMessage;
+				$datum->logoffMessage ??= StoredText::toBbml($logoffMessage);
 			}
 			if (isset($massMessages) && strlen($massMessages)) {
 				$datum->receiveMassMessages ??= ParseBool::parse($massMessages);
@@ -199,10 +200,10 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 					));
 				}
 				if (isset($member->logonMessage)) {
-					$this->preferences->save($name, 'logon-msg', $member->logonMessage);
+					$this->preferences->save($name, 'logon-msg', StoredText::fromAomlWithTags($member->logonMessage));
 				}
 				if (isset($member->logoffMessage)) {
-					$this->preferences->save($name, 'logoff-msg', $member->logoffMessage);
+					$this->preferences->save($name, 'logoff-msg', StoredText::fromAomlWithTags($member->logoffMessage));
 				}
 				if (isset($member->receiveMassInvites)) {
 					$this->preferences->save($name, MassMsgController::PREF_INVITES, $member->receiveMassInvites ? 'yes' : 'no');

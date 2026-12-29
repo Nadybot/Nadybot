@@ -20,8 +20,8 @@ class LootHistory extends DBTable {
 	 * @param string         $rolled_by Who did the !flatroll
 	 * @param int            $amount    How many items of this in total were rolled in this slot
 	 * @param ?int           $icon      Funcom aodb icon id
-	 * @param string         $display   Nice display (including item link) of the item
-	 * @param string         $comment   Optional comment about the item
+	 * @param string         $display   Nice display (including item link) of the item, as AoXML
+	 * @param string         $comment   Optional comment about the item, as AoXML
 	 * @param ?string        $winner    If someone won the item, name of the winner
 	 * @param ?UuidInterface $id        Artificial primary key
 	 * @param string[]       $winners

@@ -4,7 +4,9 @@ namespace Nadybot\Core\EventModifier;
 
 use Nadybot\Core\{
 	Attributes as NCA,
+	Markup,
 	Nadybot,
+	Routing\FilteredMessage,
 	Routing\RoutableEvent,
 	SettingManager,
 	Types\EventModifier,
@@ -16,6 +18,9 @@ use Nadybot\Core\{
  */
 #[NCA\EventModifier(name: 'if-not-command')]
 class IfNotCommand implements EventModifier {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private Nadybot $chatBot;
 
@@ -31,11 +36,13 @@ class IfNotCommand implements EventModifier {
 		if (isset($event->char) && ($event->char->id === $this->chatBot->char?->id)) {
 			return null;
 		}
-		$message = $event->getData();
-		if (!isset($message) || !is_string($message)) {
+		$message = FilteredMessage::of($event, $this->markup);
+		if (!isset($message)) {
 			return null;
 		}
-		if ($message[0] === $this->settingManager->get('symbol') && strlen($message) > 1) {
+		$text = $this->markup->plain($message->document());
+		$symbol = $this->settingManager->getString('symbol') ?? '!';
+		if (str_starts_with($text, $symbol) && strlen($text) > strlen($symbol)) {
 			return null;
 		}
 		return $event;

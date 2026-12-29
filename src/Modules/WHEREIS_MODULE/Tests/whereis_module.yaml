@@ -21,6 +21,9 @@ groups:
       - command: whereis 12m
         name: Get the entrance to 12-man
         expect: LOXHUB
+      - command: whereis outzone
+        name: Items in an answer are links
+        expect: 'Or use a <item id="260424" ql="1">Decrypted'
       - command: whereis error123
         name: Searching non-existing locations gives an error
         expect: There were no matches for your search.</red>

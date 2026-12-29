@@ -11,7 +11,7 @@ class BannedOrg extends DBTable {
 	 * @param string $org_name  The name of the org that is or was banned
 	 * @param string $banned_by Name of the person banning the org
 	 * @param int    $start     UNIX timestamp when the ban starts
-	 * @param string $reason    Reason why the org was banned
+	 * @param string $reason    Reason why the org was banned, as AoXML
 	 * @param ?int   $end       If this is a temporary ban, this is the UNIX timestamp when the ban will end
 	 */
 	public function __construct(

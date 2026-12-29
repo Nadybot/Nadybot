@@ -5,15 +5,15 @@ namespace Nadybot\Core\Channels;
 use AO\Markup\{Content, Document};
 use Nadybot\Core\{Markup, Registry};
 use Nadybot\Core\Routing\Events\Base;
-use Nadybot\Core\Routing\{RoutableEvent, RoutableMessage};
+use Nadybot\Core\Routing\RoutableEvent;
 
 /** Get the message of a routed event as a document, for the receivers that render it */
 trait RoutedMessage {
 	/**
 	 * The message of a routed event as a document, as it travels
 	 *
-	 * Documents keep everything, like literal windows. Only the strings
-	 * of event modifiers and events are imported.
+	 * Documents keep everything, like literal windows. Only strings
+	 * are imported.
 	 *
 	 * @return null|array{Document,bool} The message, and whether to render the
 	 *                                   path in front of it, or `null` if the
@@ -26,9 +26,9 @@ trait RoutedMessage {
 			if (!($baseEvent instanceof Base) || !isset($baseEvent->message)) {
 				return null;
 			}
-			return [$markup->document($baseEvent->message), $baseEvent->renderPath];
+			return [$baseEvent->message, $baseEvent->renderPath];
 		}
-		$data = ($event instanceof RoutableMessage) ? $event->getMarkup() : $event->getData();
+		$data = $event->getData();
 		if (!is_string($data) && !($data instanceof Content)) {
 			return null;
 		}

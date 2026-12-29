@@ -13,6 +13,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\Attributes\Inject;
 use Nadybot\Core\Config\BotConfig;
+use Nadybot\Core\Markup\StoredText;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -38,7 +39,7 @@ class RaidBlockExporter extends ModuleInstance implements ExporterInterface, Imp
 					character: new ExportCharacter(name: $block->player),
 					blockedFrom: ExportRaidBlockType::from($block->blocked_from),
 					blockedBy: new ExportCharacter(name: $block->blocked_by),
-					blockedReason: $block->reason,
+					blockedReason: StoredText::toBbml($block->reason),
 					blockStart: $block->time,
 				);
 				if (isset($block->expiration)) {
@@ -68,7 +69,7 @@ class RaidBlockExporter extends ModuleInstance implements ExporterInterface, Imp
 					player: $name,
 					blocked_from: $block->blockedFrom->value,
 					blocked_by: $block->blockedBy?->tryGetName() ?? $this->config->main->character,
-					reason: $block->blockedReason ?? 'No reason given',
+					reason: StoredText::fromBbml($block->blockedReason ?? 'No reason given'),
 					time: $block->blockStart ?? time(),
 					expiration: $block->blockEnd,
 				));

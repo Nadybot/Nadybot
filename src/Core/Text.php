@@ -296,54 +296,6 @@ class Text {
 		);
 	}
 
-	/**
-	 * Remove all popups from a given message
-	 *
-	 * @param string $message     The message that contains popups
-	 * @param bool   $removeLinks Completely remove the popup-links and their text
-	 *
-	 * @return string The message without popups
-	 */
-	public static function removePopups(string $message, bool $removeLinks=false): string {
-		$message = Safe::pregReplaceCallback(
-			"/<a\s+href\s*=\s*([\"'])text:\/\/(.+?)\\1\s*>(.*?)<\/a>/is",
-			/** @param string[] $matches */
-			static function (array $matches) use ($removeLinks): string {
-				if ($removeLinks) {
-					return chr(1);
-				}
-				return $matches[3];
-			},
-			$message
-		);
-		if ($removeLinks) {
-			$message = Safe::pregReplace("/(?<=\.)\s+" . chr(1) . '/s', '', $message);
-			$message = Safe::pregReplace("/\s*\[" . chr(1) . "\]/s", '', $message);
-			$message = Safe::pregReplace("/\s*" . chr(1) . '/s', '', $message);
-		}
-		return $message;
-	}
-
-	/**
-	 * Extract all the popups from a message
-	 *
-	 * @return list<string> A list of all the popup contents
-	 */
-	public static function getPopups(string $message): array {
-		/** @var list<string> */
-		$popups = [];
-		$message = Safe::pregReplaceCallback(
-			"/<a\s+href\s*=\s*([\"'])text:\/\/(.+?)\\1\s*>(.*?)<\/a>/is",
-			/** @param string[] $matches */
-			static function (array $matches) use (&$popups): string {
-				$popups []= $matches[2];
-				return '';
-			},
-			$message
-		);
-		return $popups;
-	}
-
 	/** Return the pluralized version of $word if $amount is not 1 */
 	public static function pluralize(string $word, int $amount): string {
 		if ($amount === 1) {

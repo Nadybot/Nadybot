@@ -18,6 +18,15 @@ groups:
         expect:
           - test1
           - (?<news_id>[a-f0-9-]{36})
+      - command: 'news add WTB <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;3'
+        name: News can have items and special characters
+        expect: News has been added
+      - command: news
+        name: The item is a link
+        expect: 'WTB <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;3'
+      - command: executesql delete from news where news like '%WTB%'
+        name: Remove it again
+        expect: Query run successfully
       - command: news unpin {news_id}
         name: Try to unpin unpinned news
         expect: is not pinned

@@ -13,6 +13,7 @@ use Nadybot\Core\{
 	DB,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Markup\StoredText,
 	ModuleInstance,
 	MyOrg,
 	Nadybot,
@@ -185,11 +186,15 @@ class GreetController extends ModuleInstance {
 			return;
 		}
 		delay($this->greetDelay);
-		$greeting = $this->fun->getFunItem($this->greetSource, $sender);
+		$greeting = $this->getMatchingGreeting($sender);
+		if (!isset($greeting)) {
+			return;
+		}
+		$msg = $this->fun->renderPlaceholders($greeting, $sender);
 		if ($this->greetLocation === self::SOURCE_CHANNEL) {
-			$this->chatBot->sendGuild($greeting);
+			$this->chatBot->sendGuild($msg);
 		} elseif ($this->greetLocation === self::TELL) {
-			$this->chatBot->sendTell($greeting, $sender);
+			$this->chatBot->sendTell($msg, $sender);
 		}
 	}
 
@@ -239,7 +244,7 @@ class GreetController extends ModuleInstance {
 	): void {
 		$fun = new Fun(
 			type: self::TYPE_CUSTOM,
-			content: $greeting,
+			content: StoredText::fromAoml($greeting),
 		);
 		$this->db->insert($fun);
 		$context->reply(B::formatSuccess(
@@ -357,20 +362,11 @@ class GreetController extends ModuleInstance {
 	 * @return ?string Either the greeting, or null if it doesn't apply
 	 */
 	private function greetingFits(string $target, Fun $greeting): ?string {
-		$parts = explode(' ', $greeting->content, 2);
-		if (count($parts) < 2) {
+		[$condition, $text] = FunController::splitCondition($greeting->content);
+		if (!isset($condition) || $condition[1] !== '=') {
 			return $greeting->content;
 		}
-		$tokens = explode('=', $parts[0], 2);
-		if (count($tokens) < 2) {
-			return $greeting->content;
-		}
-
-		$matches = $this->matchesGreetingCheck($tokens[0], $tokens[1], $target);
-		if ($matches) {
-			return $parts[1];
-		}
-		return null;
+		return $this->matchesGreetingCheck($condition[0], $condition[2], $target) ? $text : null;
 	}
 
 	/**

@@ -75,6 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New `ItemStat` enum for the stats of item templates that are not skills
 - A `--test-file` that doesn't exist is reported by name instead of failing with an unspecific error
 - The `example` of `#[NCA\NewsTile]` is AoXML now, BBML is no longer supported there
+- The `message` of routed events (`Routing\Events\Base`, `Online`) is an AOMarkup `Document` instead of a BBML string, and `MessageHub::renderPath()` and `renderSource()` return inline content without a trailing space. `Markup::prependBbml()` is gone, use `B::prepend()`
+- `RoutableMessage::getData()` returns the message as AOMarkup `Content` instead of a BBML string (use `Markup::bbml()` if you need one), so `getMarkup()` is gone. `MessageHub::getTextColor()` returns a color like `#FF0000` or `null` instead of a font tag
 
 ### Fixed
 
@@ -88,6 +90,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bots not running on RK5 no longer process tower, mob, and worldboss feed events of RK5 as their own
 - The requirement to insert a cluster was wrong: for RK clusters, the Nanoprogramming needed depends on the implanted skill (1x / 1.5x / 2x multiplier x QL). Jobe clusters need no Nanoprogramming, but a tradeskill depending on the cluster (3.25x / 4.75x / 6.25x QL, Nano Delta 2.75x / 4x / 5.25x). Both scale linearly, also above QL 200. `!implant <ql>` now shows the min-max range and links each grade to `!npreq`, as the exact requirement varies by skill. The multipliers of Quantum Physics, Run Speed and Disease AC clusters were corrected as well
 - `if-matches(regexp=true)` had `case-sensitive` the wrong way round: it ignored the case with `case-sensitive=true`, and only then
+- Items pasted into the reason of a ban, an org ban, a raid block, or a lock of the private channel are shown as links again, and special characters like `<` are shown as they were typed
+- The item in the `!whereis` answer for The Outzone is a link again
+- The items in the comments of the Sector 42 loot are links again, and `!loot add` no longer shows `&amp;` instead of `&`
+- News created, pinned, or deleted on another bot are synced again. This did not work since news got their new IDs
+- Custom death messages with a condition like `counter<10` or `level>200` only match these deaths. The condition was shown as part of the message before
+- Items pasted into `!loot add` keep their low and high ID. They were swapped, so the link showed the wrong item stats
+- The placeholder `*counter*` in custom death messages is replaced with the number of deaths
+- Greetings with a condition like `prof=doc` are only used for matching characters when org members log on, too
 
 ## [6.2.8] - 2024-02-21
 

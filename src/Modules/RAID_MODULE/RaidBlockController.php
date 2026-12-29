@@ -9,6 +9,8 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Nadybot,
@@ -53,6 +55,9 @@ class RaidBlockController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -149,7 +154,7 @@ class RaidBlockController extends ModuleInstance {
 			blocked_from: $blockFrom,
 			expiration: $expiration??null,
 			player: $character,
-			reason: $reason,
+			reason: StoredText::fromAoml($reason),
 			time: time(),
 		);
 		$this->blocks[$character] ??= [];
@@ -214,7 +219,7 @@ class RaidBlockController extends ModuleInstance {
 		foreach ($blocks as $name => $block) {
 			$list->addItem(
 				$this->blockLine($name, $block),
-				B::format(' (by <strong>{by}</strong>: {reason})', by: $block->blocked_by, reason: $block->reason),
+				B::format(' (by <strong>{by}</strong>: {reason})', by: $block->blocked_by, reason: StoredText::display($this->markup, $block->reason)),
 			);
 		}
 		$context->reply(

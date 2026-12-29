@@ -2,13 +2,12 @@
 
 namespace Nadybot\Modules\MASSMSG_MODULE;
 
-use AO\Markup\{Build as B, Content};
+use AO\Markup\Build as B;
 use AO\Package;
 use Nadybot\Core\{
 	Attributes as NCA,
-	Markup,
+	Channels\RoutedMessage,
 	Nadybot,
-	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\Source,
 	Types\MessageReceiver,
@@ -19,11 +18,10 @@ use Revolt\EventLoop;
  * This class accepts incoming messages and sends them out as mass invites
  */
 class MassInviteReceiver implements MessageReceiver {
-	#[NCA\Inject]
-	private Nadybot $chatBot;
+	use RoutedMessage;
 
 	#[NCA\Inject]
-	private Markup $markup;
+	private Nadybot $chatBot;
 
 	#[NCA\Inject]
 	private MassMsgController $massMsgCtrl;
@@ -33,20 +31,8 @@ class MassInviteReceiver implements MessageReceiver {
 	}
 
 	public function receive(RoutableEvent $event, string $destination): bool {
-		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
-			$baseEvent = $event->data??null;
-			if (!isset($baseEvent) || !($baseEvent instanceof Base) || !isset($baseEvent->message)) {
-				return false;
-			}
-			$data = $baseEvent->message;
-		} else {
-			$data = $event->getData();
-		}
-		if ($data instanceof Content) {
-			$content = B::document($data);
-		} elseif (is_string($data)) {
-			$content = $this->markup->importBbml($data);
-		} else {
+		$routed = $this->routedMessage($event);
+		if (!isset($routed)) {
 			return false;
 		}
 		$ctrl = $this->massMsgCtrl;
@@ -54,7 +40,7 @@ class MassInviteReceiver implements MessageReceiver {
 			return false;
 		}
 		$tell = B::append(
-			B::tint($content, $ctrl->massMessageColor()),
+			B::tint($routed[0], $ctrl->massMessageColor()),
 			' :: ',
 			$ctrl->getMassMsgOptInOutLink(),
 		);

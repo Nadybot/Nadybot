@@ -2,14 +2,16 @@
 
 namespace Nadybot\Modules\FUN_MODULE;
 
-use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	Markup,
+	Markup\StoredText,
 	ModuleInstance,
+	Safe,
 	Types\AccessLevel,
 };
 
@@ -93,7 +95,7 @@ class FunController extends ModuleInstance {
 		$this->db->loadCSVFile($this->moduleName, __DIR__ . '/fact.csv');
 	}
 
-	public function getFunItem(string $type, string $sender, ?int $number=null): string {
+	public function getFunItem(string $type, string $sender, ?int $number=null): InlineContent {
 		$data = $this->db->table(Fun::getTable())
 			->whereIn('type', explode(',', $type))
 			->asObj(Fun::class);
@@ -108,32 +110,50 @@ class FunController extends ModuleInstance {
 		}
 
 		if ($row === null) {
-			return 'There is no item with that id.';
+			return B::text('There is no item with that id.');
 		}
 		return $this->renderPlaceholders($row->content, $sender);
 	}
 
-	public function renderPlaceholders(string $msg, string $sender): string {
+	/**
+	 * Fill the placeholders of a fun text
+	 *
+	 * @param string $msg    The stored text, as AoXML
+	 * @param string $sender The character the text is for
+	 */
+	public function renderPlaceholders(string $msg, string $sender): InlineContent {
 		$dmg = rand(100, 999);
 		$cred = rand(10_000, 9_999_999);
 		$msg = str_replace('*name*', $sender, $msg);
 		$msg = str_replace('*dmg*', (string)$dmg, $msg);
 		$msg = str_replace('*creds*', (string)$cred, $msg);
 
-		return $msg;
+		return $this->inlineFunContent($msg);
+	}
+
+	/** The stored content of a fun row, which is AoXML, as inline content */
+	public function inlineFunContent(string $content): InlineContent {
+		return StoredText::display($this->markup, $content);
 	}
 
 	/**
-	 * The stored content of a fun row as inline content
+	 * Split a text like "prof=doc What's up?" into its condition and the rest
 	 *
-	 * Players write these rows themselves, so they can be plain text,
-	 * BBML (the colour arts of the CSV files) or pasted game markup.
+	 * @param string $content The stored content of a fun row, as AoXML
+	 *
+	 * @return array{?array{string,string,string},string} Field, operator, and value of the
+	 *                                                    condition, or null if there is none,
+	 *                                                    and the text without the condition
 	 */
-	public function inlineFunContent(string $content): InlineContent {
-		if (str_starts_with($content, '<item')) {
-			return $this->markup->inlineAoXml($content) ?? B::text(strip_tags($content));
+	public static function splitCondition(string $content): array {
+		$matches = Safe::pregMatch('/^(<pre>\s*)?([^\s<>=!&]+)(!=|=|&lt;|&gt;)([^\s<]*) (.*)$/s', $content);
+		if (count($matches) !== 6) {
+			return [null, $content];
 		}
-		return $this->markup->inlineBbml($content) ?? B::text(strip_tags($content));
+		return [
+			[$matches[2], html_entity_decode($matches[3]), html_entity_decode($matches[4])],
+			$matches[1] . $matches[5],
+		];
 	}
 
 	/** Show a random funny line/quote/compliment, or a specific one given with &lt;num&gt; */
@@ -165,8 +185,7 @@ class FunController extends ModuleInstance {
 			example: '» You inspire be to do good things.'
 		)
 	]
-	public function complimentTile(string $sender): string {
-		$msg = '» ' . $this->getFunItem('compliment', $sender, null);
-		return $msg;
+	public function complimentTile(string $sender): Content {
+		return B::text('» ', $this->getFunItem('compliment', $sender, null));
 	}
 }

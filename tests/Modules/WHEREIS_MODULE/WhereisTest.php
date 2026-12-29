@@ -8,6 +8,7 @@ use AO\Markup\Export\AoXmlSerializer;
 use AO\Markup\Content;
 use Nadybot\Core\Types\Playfield;
 use Nadybot\Modules\WHEREIS_MODULE\{SpawntimeController, Whereis, WhereisController};
+use Nadybot\Tests\Core\CreatesMarkup;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -15,6 +16,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Whereis::class)]
 #[CoversClass(WhereisController::class)]
 class WhereisTest extends TestCase {
+	use CreatesMarkup;
+
 	/** @return iterable<string,array{int,string}> */
 	public static function spawnTimes(): iterable {
 		yield 'hours and minutes' => [9_000, '2h30m'];
@@ -41,16 +44,18 @@ class WhereisTest extends TestCase {
 
 	#[Test]
 	public function showsAPlaceAsSectionWithItsWaypoint(): void {
+		$controller = new WhereisController();
+		$this->setProperties($controller, ['markup' => $this->createMarkup()]);
 		$npc = self::npc(Playfield::Unknown, 0, 0);
 		$this->assertFalse($npc->hasLocation());
 		$this->assertSame(
-			"<section title=\"Ofoz\">\n\tNewland city &amp; more\n</section>",
-			self::render(B::document(WhereisController::renderNpc($npc))),
+			"<section title=\"Ofoz\">\n\tNewland city &amp; more, use <item id=\"1\" ql=\"1\">Key</item>\n</section>",
+			self::render(B::document($controller->renderNpc($npc))),
 		);
 	}
 
 	private static function npc(Playfield $pf, int $x, int $y): Whereis {
-		return new Whereis(id: 1, name: 'Ofoz', answer: 'Newland city & more', keywords: null, playfield: $pf, xcoord: $x, ycoord: $y);
+		return new Whereis(id: 1, name: 'Ofoz', answer: 'Newland city &amp; more, use <item id="1" ql="1">Key</item>', keywords: null, playfield: $pf, xcoord: $x, ycoord: $y);
 	}
 
 	private static function render(Content $content): string {

@@ -22,6 +22,8 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Events\TimerEvent,
 	Exceptions\SQLException,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Modules\PLAYER_LOOKUP\GuildManager,
@@ -119,6 +121,9 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	 */
 	private array $orgbanlist = [];
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/** Upload banlist into memory */
 	#[NCA\HandlesEvent(defaultStatus: Status::Enabled)]
 	public function initializeBanList(ConnectEvent $eventObj): void {
@@ -211,7 +216,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 				->addField('By', $ban->admin)
 				->addField('Ban ends', (isset($ban->banend) && $ban->banend !== 0) ? B::duration($ban->banend - time()) : 'Never');
 			if (isset($ban->reason) && $ban->reason !== '') {
-				$fields->addField('Reason', $ban->reason);
+				$fields->addField('Reason', StoredText::display($this->markup, $ban->reason));
 			}
 			$window->add(B::pagebreak(), B::section($ban->name)->add($fields));
 		}
@@ -323,7 +328,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	 * @param int         $charId The UID of the player to ban
 	 * @param string      $sender The name of the player banning them
 	 * @param null|int    $length length of the ban in s, or null/0 for unlimited
-	 * @param null|string $reason Optional reason  for the ban
+	 * @param null|string $reason Optional reason for the ban, as AoXML
 	 *
 	 * @return bool true on success, false on failure
 	 *
@@ -359,7 +364,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 			actor: $sender,
 			actee: $charName,
 			action: $banEnd ? AuditAction::TempBan : AuditAction::PermBan,
-			value: $reason,
+			value: isset($reason) ? StoredText::plain($reason) : null,
 		);
 		$this->accessManager->addAudit($audit);
 
@@ -478,7 +483,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 			->addField('Banned by', $ban->banned_by)
 			->addField('Ban starts', B::datetime($ban->start))
 			->addField('Ban ends', isset($ban->end) ? B::datetime($ban->end) : null)
-			->addField('Reason', $ban->reason);
+			->addField('Reason', StoredText::display($this->markup, $ban->reason));
 		return B::section($ban->org_name ?? (string)$ban->org_id)->add(
 			$fields,
 			B::format('[{remove}]', remove: B::cmd("orgban rem {$ban->org_id}", 'remove')),
@@ -505,7 +510,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		string $reason
 	): void {
 		try {
-			$msg = $this->banOrg($orgId, $duration ? $duration() : null, $context->char->name, $reason);
+			$msg = $this->banOrg($orgId, $duration ? $duration() : null, $context->char->name, StoredText::fromAoml($reason));
 			$context->reply($msg ?? B::error('The system is currently not ready to process bans.'));
 		} catch (Throwable $e) {
 			$context->reply(B::error($e->getMessage()));
@@ -553,7 +558,11 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		return $list;
 	}
 
-	/** Ban the org $orgId and say what happened, or null if the bot is not ready yet */
+	/**
+	 * Ban the org $orgId and say what happened, or null if the bot is not ready yet
+	 *
+	 * @param string $reason Why it is banned, as AoXML
+	 */
 	public function banOrg(int $orgId, ?string $duration, string $bannedBy, string $reason): ?InlineContent {
 		if ($this->orgIsBanned($orgId)) {
 			return B::formatError('<strong>{org}</strong> is already banned.', org: $this->orgbanlist[$orgId]->org_name);
@@ -612,7 +621,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		if ($event->isLocal()) {
 			return;
 		}
-		$this->add($event->uid, $event->banned_by, $event->banned_until, $event->reason);
+		$this->add($event->uid, $event->banned_by, $event->banned_until, isset($event->reason) ? StoredText::fromBbml($event->reason) : null);
 	}
 
 	/** Sync external ban lifts */
@@ -648,7 +657,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 					charid: $id,
 					admin: $ban->bannedBy?->tryGetName() ?? $this->config->main->character,
 					time: $ban->banStart ?? time(),
-					reason: $ban->banReason ?? 'None given',
+					reason: StoredText::fromBbml($ban->banReason ?? 'None given'),
 					banend: $ban->banEnd ?? 0,
 				));
 				$numImported++;
@@ -758,7 +767,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 					name: $charName,
 					banned_by: $sender,
 					banned_until: $length,
-					reason: $reason,
+					reason: isset($reason) ? StoredText::toBbml($reason) : null,
 					forceSync: $context->forceSync,
 				);
 				$this->eventManager->dispatch($event);
@@ -775,6 +784,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	 * if the setting says so, $who what happened
 	 */
 	private function banAndReport(CmdContext $context, string $who, ?int $length, string $reason): void {
+		$reason = StoredText::fromAoml($reason);
 		$banResult = $this->banPlayer($who, $context->char->name, $length, $reason, $context);
 		if (count($banResult->messages)) {
 			$context->reply(B::join($banResult->messages, separator: B::br()));
@@ -800,7 +810,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 				permanently: $permanently,
 				sender: $context->char->name,
 				duration: $duration,
-				reason: ($reason !== '') ? B::format(' Reason: {reason}', reason: $reason) : null,
+				reason: ($reason !== '') ? B::format(' Reason: {reason}', reason: StoredText::display($this->markup, $reason)) : null,
 			),
 			$who
 		);

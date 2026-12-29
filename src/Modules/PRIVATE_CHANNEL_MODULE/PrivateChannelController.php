@@ -32,6 +32,7 @@ use Nadybot\Core\{
 	Exceptions\UserException,
 	Filesystem,
 	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltInfo,
@@ -220,7 +221,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	#[NCA\Setting\Rank(accessLevel: AccessLevel::Superadmin)]
 	public AccessLevel $lockMinrank = AccessLevel::Superadmin;
 
-	/** If set, the private channel is currently locked for a reason */
+	/** If set, the private channel is currently locked for this reason, stored as AoXML */
 	#[NCA\Setting\Text(mode: SettingMode::NoEdit)]
 	public string $lockReason = '';
 
@@ -565,7 +566,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		if ($this->isLockedFor($context->char->name)) {
 			$context->reply(B::formatError(
 				'The private channel is currently <off>locked</off>: {reason}',
-				reason: $this->lockReason
+				reason: StoredText::display($this->markup, $this->lockReason),
 			));
 			return;
 		}
@@ -910,7 +911,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		if ($this->isLockedFor($context->char->name)) {
 			$context->reply(B::formatError(
 				'The private channel is currently <off>locked</off>: {reason}',
-				reason: $this->lockReason
+				reason: StoredText::display($this->markup, $this->lockReason),
 			));
 			return;
 		}
@@ -963,15 +964,15 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			return false;
 		}
 		if (strlen($this->lockReason)) {
-			$this->settingManager->save('lock_reason', trim($reason));
+			$this->settingManager->save('lock_reason', StoredText::fromAoml($reason));
 			$context->reply(B::formatSuccess('Lock reason changed.'));
 			return true;
 		}
-		$this->settingManager->save('lock_reason', trim($reason));
+		$this->settingManager->save('lock_reason', StoredText::fromAoml($reason));
 		$this->chatBot->sendPrivate(B::format(
 			'The private chat has been <off>locked</off> by {name}: {reason}',
 			name: B::strong($context->char->name),
-			reason: $this->lockReason,
+			reason: StoredText::display($this->markup, $this->lockReason),
 		));
 		foreach ($this->chatBot->getChatlist() as $char => $online) {
 			$alChar = $this->accessManager->getAccessLevelForCharacter($char);
@@ -981,12 +982,12 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		}
 		$context->reply(B::formatSuccess(
 			'You <off>locked</off> the private channel: {reason}',
-			reason: $this->lockReason,
+			reason: StoredText::display($this->markup, $this->lockReason),
 		));
 		$audit = new Audit(
 			actor: $context->char->name,
 			action: AuditAction::Lock,
-			value: $this->lockReason,
+			value: StoredText::plain($this->lockReason),
 		);
 		$this->accessManager->addAudit($audit);
 		return true;
@@ -1107,7 +1108,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: true,
-			message: $this->markup->bbml($msg)[0],
+			message: B::document($msg),
 		);
 		$this->dispatchRoutableEvent($e);
 		$this->chatBot->sendPrivate(message: $msg, disableRelay: true);
@@ -1220,7 +1221,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: false,
-			message: isset($msg) ? $this->markup->bbml($msg)[0] : null,
+			message: isset($msg) ? B::document($msg) : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		$this->guildController->lastLogoffMsgs[$eMain] = time();

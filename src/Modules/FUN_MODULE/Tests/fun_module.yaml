@@ -136,6 +136,15 @@ groups:
       - command: death
         name: Now our count should be back to 0
         expect: <strong>0</strong>
+      - command: deathmsg add counter=77 You died *counter* times
+        name: Create a message with the number of deaths
+        expect: New death message added as <strong>(?<counter_msg_id>[0-9a-f-]{36})</strong>
+      - command: death +77
+        name: The number of deaths is filled in
+        expect: You died 77 times
+      - command: deathmsg rem {counter_msg_id}
+        name: Delete the message again
+        expect: Death message.*deleted successfully
       - command: death restart
         name: We can also unregister everyone
         expect: Death list completely wiped
@@ -154,6 +163,18 @@ groups:
         expect:
           - Going down
           - '{msg_id}'
+      - command: 'deathmsg add counter&lt;5 Take <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;3'
+        name: Messages can have conditions, items and special characters
+        expect: New death message added as <strong>(?<item_msg_id>[0-9a-f-]{36})</strong>
+      - command: deathmsg
+        name: The item is a link
+        expect: 'counter&lt;5 Take <item id="246660/246661" ql="250">Belt Component Platform</item> &lt;3'
+      - command: deathmsg rem {item_msg_id}
+        name: Delete the one with the item
+        expect: Death message.*deleted successfully
+      - command: pirates 0
+        name: Quotes have several lines
+        expect: ':.+(<br/>|\n).+:'
       - command: deathmsg rem {msg_id}
         name: Delete it
         expect: Death message.*deleted successfully

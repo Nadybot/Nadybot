@@ -13,7 +13,7 @@ class BanEntry extends DBTable {
 	 * @param int     $charid UID of the banned person
 	 * @param ?string $admin  Name of the person who banned $charid
 	 * @param ?int    $time   Unix time stamp when $charid was banned
-	 * @param ?string $reason Reason why $charid was banned
+	 * @param ?string $reason Reason why $charid was banned, as AoXML
 	 * @param ?int    $banend Unix timestamp when the ban ends, or null/0 if never
 	 */
 	public function __construct(

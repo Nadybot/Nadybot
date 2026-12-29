@@ -10,6 +10,7 @@ use Nadybot\Modules\ITEMS_MODULE\AODBEntry;
 
 #[DB\Table(name: 'raid_loot', shared: DB\Shared::Yes)]
 class RaidLoot extends DBTable {
+	/** @param string $comment Comment about the item, as AoXML */
 	public function __construct(
 		#[DB\PK] public int $id,
 		public string $raid,

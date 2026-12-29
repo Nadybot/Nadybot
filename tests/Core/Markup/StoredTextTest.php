@@ -2,12 +2,16 @@
 
 namespace Nadybot\Tests\Core\Markup;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\Markup\StoredText;
+use Nadybot\Tests\Core\CreatesMarkup;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(StoredText::class)]
 class StoredTextTest extends TestCase {
+	use CreatesMarkup;
+
 	/** @return iterable<string,array{string,string}> */
 	public static function clientTexts(): iterable {
 		yield 'plain text' => ['Pande', 'Pande'];
@@ -76,6 +80,35 @@ class StoredTextTest extends TestCase {
 	public function survivesAnExport(string $aoml): void {
 		$stored = StoredText::fromAoml($aoml);
 		$this->assertSame($stored, StoredText::fromBbml(StoredText::toBbml($stored)));
+	}
+
+	#[Test]
+	public function displaysMoreThanOneParagraphAsPlainText(): void {
+		$markup = $this->createMarkup();
+		$text = static fn (string $bbml): string => $markup->filterText(StoredText::display($markup, StoredText::fromBbml($bbml)));
+		$this->assertSame("a\nb <strong>c</strong>", $text("a\nb <highlight>c<end>"));
+		$this->assertSame("a\n<br/>b &amp; c", $text("a\n\nb &amp; <highlight>c<end>"));
+		$this->assertSame('see this', $text('see <a href="text://foo">this</a>'));
+	}
+
+	/** @return iterable<string,array{string,string}> */
+	public static function textsWithTags(): iterable {
+		yield 'no tags' => ['Hi &lt;3 &amp; bye', 'Hi &lt;3 &amp; bye'];
+		yield 'open color' => ['&lt;red&gt;Hi', '<red>Hi</red>'];
+		yield 'closed color' => ['&lt;red&gt;Hi&lt;end&gt; all', '<red>Hi</red> all'];
+		yield 'item' => ['&lt;green&gt;<a href="itemref://1/2/3">Pen</a>', '<green><item id="1/2" ql="3">Pen</item></green>'];
+	}
+
+	#[Test]
+	#[DataProvider('textsWithTags')]
+	public function storesTagsThatPlayersTyped(string $aoml, string $expected): void {
+		$this->assertSame($expected, StoredText::fromAomlWithTags($aoml));
+	}
+
+	#[Test]
+	public function storesContentOfTheBot(): void {
+		$this->assertSame('Nuts &amp; Bolts', StoredText::fromContent(B::text('Nuts & Bolts')));
+		$this->assertSame('<item id="1/2" ql="3">Pen</item>', StoredText::fromContent(B::item(1, 2, 3, 'Pen')));
 	}
 
 	#[Test]

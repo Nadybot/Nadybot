@@ -2,14 +2,12 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
-use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	Markup,
 	MessageHub,
 	Routing\Character,
-	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\RoutableMessage,
 	Routing\Source,
@@ -49,24 +47,21 @@ class GrcV1Protocol implements RelayProtocolInterface {
 
 	public function send(RoutableEvent $event): array {
 		if ($event->getEvent() !== RoutableEvent::TYPE_MESSAGE) {
-			if (!isset($event->data) || !($event->data instanceof Base) || !strlen($event->data->message??'')) {
+			$event2 = BbmlWire::eventAsMessage($event, $this->markup);
+			if (!isset($event2)) {
 				return [];
 			}
-			$event2 = clone $event;
-			$event2->setData($event->data->message);
 			$event = $event2;
 		}
-		$data = $event->getData();
-		if ($data instanceof Content) {
-			$data = $this->markup->bbml($data)[0];
-		}
-		if (!is_string($data)) {
+		$data = BbmlWire::message($event, $this->markup);
+		if (!isset($data)) {
 			return [];
 		}
+		$path = BbmlWire::path($this->messageHub->renderPath($event, '*', false), $this->markup);
 		$pages = (array)Blob::create($data)->render(formatMessage: true);
 		return array_map(
 			fn (string $page): string => "{$this->prefix}{$this->command} ".
-				$this->messageHub->renderPath($event, '*', false).$page,
+				$path . $page,
 			$pages
 		);
 	}

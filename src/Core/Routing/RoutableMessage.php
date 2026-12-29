@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core\Routing;
 
-use AO\Markup\{Content, Document};
+use AO\Markup\{Build as B, Content};
 use Nadybot\Core\{Attributes\Event, Markup, Registry};
 
 /**
@@ -36,33 +36,17 @@ class RoutableMessage extends RoutableEvent {
 	}
 
 	/**
-	 * Get the routed message as markup, for the receivers that render it
+	 * Get the routed message
 	 *
-	 * This is a string only if an event modifier set one, which is BBML then.
+	 * Receivers export it to what their target needs, e.g. with Markup::bbml().
+	 * A string that was set as data is imported as BBML.
 	 */
-	public function getMarkup(): string|Content {
+	public function getData(): Content {
 		$data = parent::getData();
-		if ($data instanceof Content || is_string($data)) {
-			return $data;
-		}
-		return '';
-	}
-
-	/**
-	 * Get the routed message as a BBML string, for code that renders strings
-	 *
-	 * The route filters do not use this, they see AoXml (see FilteredMessage).
-	 * A document is exported with the bot's context, its styles kept as names to
-	 * apply the theme of the target that renders it.
-	 */
-	public function getData(): string {
-		$data = parent::getData();
-		if ($data instanceof Content) {
-			return Registry::getInstance(Markup::class)->bbml($data)[0];
-		}
-		if (is_string($data)) {
-			return $data;
-		}
-		return '';
+		return match (true) {
+			$data instanceof Content => $data,
+			is_string($data) => Registry::getInstance(Markup::class)->document($data),
+			default => B::document(),
+		};
 	}
 }

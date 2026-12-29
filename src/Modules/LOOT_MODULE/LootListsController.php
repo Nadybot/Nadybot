@@ -12,6 +12,8 @@ use Nadybot\Core\{
 	CommandAlias,
 	CommandManager,
 	DB,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Nadybot,
 	Types\AccessLevel,
@@ -161,6 +163,9 @@ class LootListsController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private LootController $lootController;
@@ -864,7 +869,9 @@ class LootListsController extends ModuleInstance {
 				$line []= ' x' . $row->multiloot;
 			}
 			if (strlen($row->comment) > 0) {
-				$line []= " ({$row->comment})";
+				$line []= ' (';
+				$line []= StoredText::display($this->markup, $row->comment);
+				$line []= ')';
 			}
 			if ($showLootPics) {
 				$line []= B::br();

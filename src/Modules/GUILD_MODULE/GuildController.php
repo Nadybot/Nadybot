@@ -20,6 +20,7 @@ use Nadybot\Core\{
 	Events\LogonEvent,
 	Events\OrgMsgChannelMsgEvent,
 	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltInfo,
@@ -224,7 +225,7 @@ class GuildController extends ModuleInstance {
 			$this->preferences->save($context->char->name, 'logon-msg', '');
 			$msg = B::success('Your logon message has been cleared.');
 		} elseif (strlen($logonMessage) <= $this->maxLogonMsgSize) {
-			$this->preferences->save($context->char->name, 'logon-msg', $logonMessage);
+			$this->preferences->save($context->char->name, 'logon-msg', StoredText::fromAomlWithTags($logonMessage));
 			$msg = B::success('Your logon message has been set.');
 		} else {
 			$msg = B::formatError(
@@ -255,7 +256,7 @@ class GuildController extends ModuleInstance {
 			$this->preferences->save($context->char->name, 'logoff-msg', '');
 			$msg = B::success('Your logoff message has been cleared.');
 		} elseif (strlen($logoffMessage) <= $this->maxLogoffMsgSize) {
-			$this->preferences->save($context->char->name, 'logoff-msg', $logoffMessage);
+			$this->preferences->save($context->char->name, 'logoff-msg', StoredText::fromAomlWithTags($logoffMessage));
 			$msg = B::success('Your logoff message has been set.');
 		} else {
 			$msg = B::formatError(
@@ -614,7 +615,7 @@ class GuildController extends ModuleInstance {
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: true,
-			message: isset($msg) ? $this->markup->bbml($msg)[0] : null,
+			message: isset($msg) ? B::document($msg) : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		if (isset($msg)) {
@@ -666,7 +667,7 @@ class GuildController extends ModuleInstance {
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: false,
-			message: isset($msg) ? $this->markup->bbml($msg)[0] : null,
+			message: isset($msg) ? B::document($msg) : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		$this->lastLogoffMsgs[$eMain] = time();
@@ -717,17 +718,12 @@ class GuildController extends ModuleInstance {
 		}
 	}
 
-	/**
-	 * A logon or logoff message a player set for themselves, or null if none
-	 *
-	 * Players may use colour tags like <red> in it.
-	 */
+	/** A logon or logoff message a player set for themselves, stored as AoXML, or null if none */
 	public function userMessage(?string $message): ?InlineContent {
 		if (!isset($message) || $message === '') {
 			return null;
 		}
-		$bbml = Safe::pregReplace('/&lt;([a-z]+)&gt;/', '<$1>', $message);
-		return $this->markup->inlineBbml($bbml) ?? B::text(strip_tags($bbml));
+		return StoredText::display($this->markup, $message);
 	}
 
 	/** @return array{"admin-level": ?string, "c-admin-level": ?InlineContent, "access-level": ?string} */

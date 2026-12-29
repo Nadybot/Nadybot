@@ -24,14 +24,18 @@ final class FilteredMessage {
 	/** The message of $event, or null if it has none */
 	public static function of(RoutableEvent $event, Markup $markup): ?self {
 		$message = match (true) {
-			$event instanceof RoutableMessage => $event->getMarkup(),
 			$event->data instanceof Base => $event->data->message,
-			default => $event->data,
+			default => $event->getData(),
 		};
 		if (!is_string($message) && !($message instanceof Content)) {
 			return null;
 		}
 		return new self($event, $markup, $message, $markup->filterText($message));
+	}
+
+	/** The message as a document, with everything the text does not show, like widgets */
+	public function document(): Document {
+		return $this->markup->document($this->message);
 	}
 
 	/**
@@ -51,16 +55,15 @@ final class FilteredMessage {
 	 */
 	public function withPrefix(InlineContent $prefix, bool $space): RoutableEvent {
 		return $this->withDocument(
-			B::prepend($this->markup->document($this->message), $prefix, $space ? ' ' : null)
+			B::prepend($this->document(), $prefix, $space ? ' ' : null)
 		);
 	}
 
 	/** A copy of the event with $document as message */
-	private function withDocument(Document $document): RoutableEvent {
+	public function withDocument(Document $document): RoutableEvent {
 		$event = clone $this->event;
 		if ($event->data instanceof Base) {
-			// The messages of these events are still BBML
-			$event->data->message = $this->markup->bbml($document)[0];
+			$event->data->message = $document;
 			return $event;
 		}
 		return $event->setData($document);

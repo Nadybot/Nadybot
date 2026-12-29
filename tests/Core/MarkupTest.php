@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Markup::class)]
 class MarkupTest extends TestCase {
 	use CreatesMarkup;
+	use CreatesMessageHub;
 
 	private const SETTINGS = [
 		'symbol' => '!',
@@ -291,51 +292,25 @@ class MarkupTest extends TestCase {
 	#[Test]
 	public function routableMessageImportsStrings(): void {
 		$message = $this->markup->routableMessage('Hello <highlight>world<end>');
-		$this->assertInstanceOf(Document::class, $message->getMarkup());
-		$this->assertSame(['Hello <highlight>world<end>'], $this->markup->bbml($message->getMarkup()));
+		$this->assertInstanceOf(Document::class, $message->getData());
+		$this->assertSame(['Hello <highlight>world<end>'], $this->markup->bbml($message->getData()));
+	}
+
+	#[Test]
+	public function otherDataOfARoutableMessageBecomesADocument(): void {
+		$this->register(['markup' => $this->markup]);
+		$message = $this->markup->routableMessage(B::text('Hello'))->setData('a <highlight>b<end>');
+		$this->assertInstanceOf(Document::class, $message->getData());
+		$this->assertSame('a <strong>b</strong>', $this->markup->filterText($message->getData()));
+		$message->setData(null);
+		$this->assertInstanceOf(Document::class, $message->getData());
+		$this->assertSame('', $this->markup->filterText($message->getData()));
 	}
 
 	#[Test]
 	public function routableMessageKeepsContent(): void {
 		$content = B::strong('Hello');
-		$this->assertSame($content, $this->markup->routableMessage($content)->getMarkup());
-	}
-
-	// ─── prependBbml() ──────────────────────────────────────────
-
-	#[Test]
-	public function prependBbmlPutsThePathOnTheFirstLine(): void {
-		$message = $this->markup->importExternal('Foreign: <a href="text://<font color=#FFFF00>T</font>' . "\n\nx" . '">pop</a>');
-		$document = $this->markup->prependBbml($message, '<font color=#FF0000>[Org]<end> <a href=user://Nady>Nady</a>: ');
-		$this->assertSame(
-			[
-				"<font color=#FF0000>[Org]</font> <a href='user://Nady'>Nady</a>: Foreign: ".
-				'<a href="text://<font color=#FFFF00>T</font>' . "\n\nx" . '">pop</a>',
-			],
-			$this->markup->aoml($document)
-		);
-	}
-
-	#[Test]
-	public function prependBbmlKeepsTintAndPreformattedText(): void {
-		$message = B::tint($this->markup->importBbml("a  b\n<tab>c"), '#00FF00');
-		$document = $this->markup->prependBbml($message, '[Org] ');
-		$this->assertSame(
-			["[Org] <font color=#00FF00>a  b</font>\n<font color=#00FF00>    c</font>"],
-			$this->markup->aoml($document)
-		);
-	}
-
-	#[Test]
-	public function prependBbmlWithoutSpaceDoesNotAddOne(): void {
-		$document = $this->markup->prependBbml($this->markup->importBbml('b'), 'a');
-		$this->assertSame(['ab'], $this->markup->aoml($document));
-	}
-
-	#[Test]
-	public function prependBbmlIgnoresAnEmptyPrefix(): void {
-		$message = $this->markup->importBbml('b');
-		$this->assertSame($message, $this->markup->prependBbml($message, ' '));
+		$this->assertSame($content, $this->markup->routableMessage($content)->getData());
 	}
 
 	// ─── inlineBbml() ───────────────────────────────────────────

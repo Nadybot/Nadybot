@@ -15,9 +15,10 @@ use Nadybot\Core\{
 	Collection,
 	DB,
 	DBSchema\Alt,
+	Markup\StoredText,
 	ModuleInstance,
 	ParamClass\PUuid,
-	Safe,
+	QueryBuilder,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Markup;
@@ -169,8 +170,7 @@ class DeathController extends ModuleInstance {
 			[
 				'counter' => $death->counter,
 				'name' => $death->character,
-				// The death messages are BBML
-				'text' => $this->markup->inlineBbml($deathText) ?? B::text(strip_tags($deathText)),
+				'text' => $this->fun->inlineFunContent($deathText),
 			]
 		));
 	}
@@ -369,7 +369,7 @@ class DeathController extends ModuleInstance {
 	): void {
 		$fun = new Fun(
 			type: 'death-custom',
-			content: $deathMessage,
+			content: StoredText::fromAoml($deathMessage),
 		);
 		$this->db->insert($fun);
 		$context->reply(B::formatSuccess(
@@ -428,7 +428,10 @@ class DeathController extends ModuleInstance {
 	private function getRandomDeathMessage(Death $death): ?string {
 		$data = $this->db->table(Fun::getTable())
 			->whereIn('type', ['death', 'death-custom'])
-			->whereIlike('content', 'counter=' . $death->counter . ' %')
+			->where(static function (QueryBuilder $query) use ($death): void {
+				$query->whereIlike('content', "counter={$death->counter} %")
+					->orWhereIlike('content', "<pre>_counter={$death->counter} %");
+			})
 			->asObjArr(Fun::class);
 		if (count($data) === 0) {
 			$data = $this->db->table(Fun::getTable())
@@ -441,11 +444,21 @@ class DeathController extends ModuleInstance {
 
 			$deathMsg = $this->deathMsgFits($death, $data[$key]);
 			if (isset($deathMsg)) {
-				return str_replace('\\n', "\n", $deathMsg);
+				return self::fillDeathMessage($deathMsg, $death->counter);
 			}
 			unset($data[$key]);
 		}
 		return null;
+	}
+
+	/**
+	 * Fill the placeholder and the line breaks of a death message
+	 *
+	 * @param string $message The death message, as AoXML
+	 * @param int    $counter The number of deaths
+	 */
+	private static function fillDeathMessage(string $message, int $counter): string {
+		return str_replace(['\\n', '*counter*'], ['<br/>', (string)$counter], $message);
 	}
 
 	/**
@@ -457,18 +470,9 @@ class DeathController extends ModuleInstance {
 	 * @return ?string Either the death message, or null if it doesn't apply
 	 */
 	private function deathMsgFits(Death $death, Fun $fun): ?string {
-		$parts = explode(' ', $fun->content, 2);
-		if (count($parts) < 2) {
-			return $fun->content;
-		}
-		$tokens = Safe::pregSplit('/(!=|[=<>])/', $parts[0], 2, true);
-		if (count($tokens) < 3) {
-			return $fun->content;
-		}
-
-		$matches = $this->matchesDeathCheck($tokens[0], $tokens[1], $tokens[2], $death);
-		if ($matches) {
-			return $parts[1];
+		[$condition, $text] = FunController::splitCondition($fun->content);
+		if (!isset($condition) || $this->matchesDeathCheck(...[...$condition, $death])) {
+			return $text;
 		}
 		return null;
 	}

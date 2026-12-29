@@ -8,6 +8,7 @@ use AO\Markup\{Content, Document};
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
 use Nadybot\Core\{
 	Attributes as NCA,
+	Blob,
 	Config\BotConfig,
 	EventManager,
 	Events\SyncEvent,
@@ -35,6 +36,7 @@ use Nadybot\Modules\{
 use Nadylib\Type;
 use Psr\Log\LoggerInterface;
 use Safe\Exceptions\JsonException;
+use stdClass;
 
 use Throwable;
 
@@ -81,8 +83,11 @@ class NadyNative implements RelayProtocolInterface {
 			'event' => $event,
 		]);
 		$event = clone $event;
-		if (isset($event->data) && ($event->data instanceof Base)) {
+		$message = null;
+		if ($event->data instanceof Base) {
 			$event->data->renderPath = true;
+			$message = $event->data->message;
+			$event->data->message = null;
 		}
 		if ($event->data instanceof Content) {
 			// A document doesn't survive the round trip as markup yet,
@@ -91,15 +96,22 @@ class NadyNative implements RelayProtocolInterface {
 		}
 		if (is_string($event->data)) {
 			$event->data = str_replace('<myname>', $this->config->main->character, $event->data);
-		} elseif (is_object($event->data) && !($event->data instanceof SyncEvent) && is_string($event->data->message??null)) {
-			/** @psalm-suppress MixedArgument,PossiblyInvalidPropertyAssignmentValue */
-			$event->data->message = str_replace('<myname>', $this->config->main->character, $event->data->message??'');
+		} elseif ($event->data instanceof stdClass && is_string($text = $event->data->message??null)) {
+			$event->data->message = str_replace('<myname>', $this->config->main->character, $text);
 		}
 		try {
 			/** @var array{data:array<string,mixed>} */
 			$serialized = Hydrator::literalSerialize(object: $event);
 			if ($event->data instanceof SyncEvent) {
 				$serialized['data']['type'] = EventManager::getEventType($event->data);
+			}
+			if (isset($message)) {
+				// Other bots only know BBML
+				$serialized['data']['message'] = str_replace(
+					'<myname>',
+					$this->config->main->character,
+					BbmlWire::text($message, $this->markup)
+				);
 			}
 			$data = json_encode($serialized, \JSON_UNESCAPED_SLASHES|\JSON_INVALID_UTF8_SUBSTITUTE);
 		} catch (JsonException | UnableToSerializeObject $e) {
@@ -160,7 +172,7 @@ class NadyNative implements RelayProtocolInterface {
 			}
 		}
 
-		/** @var ?array{type?:string} */
+		/** @var ?array{type?:string,message?:mixed} */
 		$eventData = $data['data']??null;
 		if (isset($data['char']['name'])) {
 			$char = Type\mixedDict()->coerce($data['char']);
@@ -172,7 +184,12 @@ class NadyNative implements RelayProtocolInterface {
 			&& isset($message->sender)
 			&& $this->syncOnline
 		) {
+			$onlineMessage = $eventData['message'] ?? null;
+			unset($eventData['message']);
 			$event->data = Hydrator::literalHydrate(Online::class, $eventData);
+			if (is_string($onlineMessage)) {
+				$event->data->message = $this->markup->importRelayed(str_replace(Blob::LITERAL, '', $onlineMessage));
+			}
 			$this->logger->debug('Received online event for {relay}: {event}', [
 				'relay' => $this->relay->getName(),
 				'event' => $event,

@@ -486,9 +486,34 @@ above; those modules are not repeated here._
       send content
 - [x] Core: the route filters `if-matches`, `if-has-prefix` and `change-message` work on
       AoXML (2026-12-29, owner decision), through `FilteredMessage`; stored ones are
-      converted by `ConvertRouteFiltersToAoXml`, `BbmlFilters` finds what is left. The
-      messages of online events (`Routing\Events\Base::$message`) are still BBML and only
-      converted for the filters.
+      converted by `ConvertRouteFiltersToAoXml`, `BbmlFilters` finds what is left.
+      `remove-popups` (`PopupRemover`) and `if-not-command` work on the document, too.
+- [x] Core: the messages of online events (`Routing\Events\Base::$message`) are documents,
+      and `MessageHub::renderPath()`/`renderSource()` return inline content (2026-12-29,
+      owner decision). The relay protocols of BBML bots convert when they send
+      (`BbmlWire`), `RelayProtocolTest` pins what is on the wire.
+- [x] Core: `RoutableMessage::getData()` returns the content (`getMarkup()` is gone) and
+      `MessageHub::getTextColor()` a plain `#RRGGBB` or null (2026-12-29, owner decision).
+      Highnet, the web chat and the relays export to BBML when they send.
+- [x] BAN, RAID_MODULE, PRIVATE_CHANNEL_MODULE: the reasons of bans, raid blocks and the
+      channel lock are stored as AoXML (`StoredText`, 2026-12-29), synced and exported
+      as BBML. They were shown as plain text since the conversion, with the tags of
+      pasted items.
+- [x] WHEREIS_MODULE: the answers in `whereis.csv` are AoXML (2026-12-29), show them
+      with `WhereisController::answer()`.
+- [x] LOOT_MODULE: items and comments of `raid_loot.csv` and the loot history are always
+      AoXML (`StoredText`, 2026-12-29), `MigrateLootHistoryToAoXml` converts older
+      entries.
+- [x] NEWS_MODULE: news are stored as AoXML (`StoredText`, 2026-12-29); sync, export,
+      and the API of the webserver still use BBML.
+- [x] BASIC_CHAT_MODULE: the topic is stored as AoXML (`StoredText`, 2026-12-29), also
+      in the topic events.
+- [x] BANK_MODULE: the items of wishes are stored as AoXML (`StoredText`, 2026-12-29).
+- [x] GUILD_MODULE: the logon and logoff messages (preferences `logon-msg` and
+      `logoff-msg`) are stored as AoXML (`StoredText::fromAomlWithTags()`, 2026-12-29);
+      the export still uses BBML.
+- [x] FUN_MODULE: fun texts (CSV files, custom greetings, custom death messages) are
+      AoXML (`StoredText`, `FunController::splitCondition()`, 2026-12-29).
 
 `Content`-only imports (DEV_MODULE, MASSMSG_MODULE, DISCORD_GATEWAY_MODULE, …) are
 reply-infrastructure type hints, not conversion signals.
@@ -497,10 +522,6 @@ reply-infrastructure type hints, not conversion signals.
 
 _Seed entries as: module — reason — what would unblock it._
 
-- Core: routing pipeline (`MessageHub`: character link and tag colour,
-  `Channels/DiscordRouting`, the modifiers `remove-popups` and `if-not-command`,
-  `Events\Base::$message`) — still BBML on purpose, depends on
-  decisions about the sinks not made yet — the sink phases (3–5).
 - Core: old converters (`Text`, `Blob`, `WebChatConverter`) — not converted, they go away
   with the sinks — the sink phases (3–5).
 

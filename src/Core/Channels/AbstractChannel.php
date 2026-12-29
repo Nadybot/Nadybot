@@ -3,7 +3,7 @@
 namespace Nadybot\Core\Channels;
 
 use AO\Markup\{Build as B, Document};
-use Nadybot\Core\{Markup, MessageHub, Registry, Safe};
+use Nadybot\Core\MessageHub;
 use Nadybot\Core\Routing\RoutableEvent;
 use Nadybot\Core\Types\MessageReceiver;
 
@@ -21,7 +21,7 @@ abstract class AbstractChannel implements MessageReceiver {
 	 * Get the message as a document, with the path and text colour of the route
 	 *
 	 * The message is used as it travels, so documents keep everything, like
-	 * literal windows. Only the strings of modifiers and events are imported.
+	 * literal windows. Only strings are imported.
 	 */
 	protected function getEventDocument(RoutableEvent $event, MessageHub $hub, ?string $channelName=null): ?Document {
 		$routed = $this->routedMessage($event);
@@ -31,12 +31,13 @@ abstract class AbstractChannel implements MessageReceiver {
 		[$message, $renderPath] = $routed;
 		$channelName ??= $this->getChannelName();
 		$textColor = $hub->getTextColor($event, $channelName);
-		if (count($matches = Safe::pregMatch('/#([0-9A-Fa-f]{6})/', $textColor))) {
-			$message = B::tint($message, '#' . $matches[1]);
+		if (isset($textColor)) {
+			$message = B::tint($message, $textColor);
 		}
 		if (!$renderPath) {
 			return $message;
 		}
-		return Registry::getInstance(Markup::class)->prependBbml($message, $hub->renderPath($event, $channelName));
+		$path = $hub->renderPath($event, $channelName);
+		return isset($path) ? B::prepend($message, $path, ' ') : $message;
 	}
 }

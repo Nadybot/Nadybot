@@ -3,8 +3,8 @@
 namespace Nadybot\Tests\Core\EventModifier;
 
 use AO\Markup\{Build as B, Content, Document};
-use Nadybot\Core\EventModifier\{ChangeMessage, IfHasPrefix, IfMatches};
-use Nadybot\Core\Markup;
+use Nadybot\Core\EventModifier\{ChangeMessage, IfHasPrefix, IfMatches, IfNotCommand, RemovePopups};
+use Nadybot\Core\{Markup, Nadybot, SettingManager};
 use Nadybot\Core\Routing\Events\Base;
 use Nadybot\Core\Routing\{FilteredMessage, RoutableEvent, RoutableMessage};
 use Nadybot\Core\Types\EventModifier;
@@ -15,6 +15,8 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(ChangeMessage::class)]
 #[CoversClass(IfHasPrefix::class)]
+#[CoversClass(IfNotCommand::class)]
+#[CoversClass(RemovePopups::class)]
 #[CoversClass(FilteredMessage::class)]
 class TextModifiersTest extends TestCase {
 	use CreatesMarkup;
@@ -39,6 +41,14 @@ class TextModifiersTest extends TestCase {
 		yield 'no prefix' => [new IfHasPrefix('-'), 'Hi', null];
 		yield 'inverse prefix' => [new IfHasPrefix('-', inverse: true), '-Hi', null];
 		yield 'inverse without prefix' => [new IfHasPrefix('-', inverse: true), 'Hi', 'Hi'];
+		$popup = B::text('Raid ', B::strong('now'), ' [', B::window('Raid')->add('Info')->link('join'), ']');
+		yield 'popup' => [new RemovePopups(), $popup, 'Raid <strong>now</strong> [join]'];
+		yield 'popup with its link' => [new RemovePopups(removeLinks: true), $popup, 'Raid <strong>now</strong>'];
+		yield 'BBML popup' => [new RemovePopups(), "See <a href='text://Info'>this</a>", 'See this'];
+		yield 'command' => [new IfNotCommand(), '!help', null];
+		yield 'command in a document' => [new IfNotCommand(), B::text('!help'), null];
+		yield 'only the symbol' => [new IfNotCommand(), '!', '!'];
+		yield 'symbol in the text' => [new IfNotCommand(), 'Hi!', 'Hi!'];
 		yield 'text of a widget' => [new IfMatches(['1 hr 5 mins']), B::text('In ', B::duration(3_900)), 'In 1 hr 5 mins'];
 	}
 
@@ -54,8 +64,8 @@ class TextModifiersTest extends TestCase {
 			return;
 		}
 		$this->assertInstanceOf(RoutableMessage::class, $result);
-		$this->assertSame($expected, $this->markup->filterText($result->getMarkup()));
-		$this->assertSame($before, $this->markup->filterText($event->getMarkup()), 'The original event is unchanged');
+		$this->assertSame($expected, $this->markup->filterText($result->getData()));
+		$this->assertSame($before, $this->markup->filterText($event->getData()), 'The original event is unchanged');
 	}
 
 	#[Test]
@@ -66,7 +76,7 @@ class TextModifiersTest extends TestCase {
 		);
 		$result = $modifier->modify($event);
 		$this->assertInstanceOf(RoutableMessage::class, $result);
-		$document = $result->getMarkup();
+		$document = $result->getData();
 		$this->assertInstanceOf(Document::class, $document);
 		$this->assertCount(1, $document->windows);
 		$text = $this->markup->filterText($document);
@@ -75,12 +85,13 @@ class TextModifiersTest extends TestCase {
 	}
 
 	#[Test]
-	public function theMessagesOfEventsStayBbml(): void {
-		$event = new RoutableEvent('user', data: new Base('online', message: '-<highlight>Alice<end> is <on>online<end>'));
+	public function theMessagesOfEventsAreFilteredLikeRoutedOnes(): void {
+		$event = new RoutableEvent('user', data: new Base('online', message: B::document('-', B::strong('Alice'), ' is ', B::on('online'))));
 		$result = $this->inject(new IfHasPrefix('-'))->modify($event);
 		$result = $this->inject(new ChangeMessage(search: '<on>online</on>', replace: '<off>away</off>'))->modify($result);
 		$this->assertInstanceOf(Base::class, $result?->data);
-		$this->assertSame('<highlight>Alice<end> is <off>away<end>', $result->data->message);
+		$this->assertNotNull($result->data->message);
+		$this->assertSame('<strong>Alice</strong> is <off>away</off>', $this->markup->filterText($result->data->message));
 
 		$result = $this->inject(new IfHasPrefix('+'))->modify($event);
 		$this->assertInstanceOf(Base::class, $result?->data);
@@ -102,6 +113,14 @@ class TextModifiersTest extends TestCase {
 		$this->setProperties($modifier, ['markup' => $this->markup]);
 		if ($modifier instanceof ChangeMessage) {
 			$this->setProperties($modifier, ['logger' => new NullLogger()]);
+		}
+		if ($modifier instanceof IfNotCommand) {
+			$settingManager = $this->createStub(SettingManager::class);
+			$settingManager->method('getString')->willReturn('!');
+			$this->setProperties($modifier, [
+				'chatBot' => (new \ReflectionClass(Nadybot::class))->newInstanceWithoutConstructor(),
+				'settingManager' => $settingManager,
+			]);
 		}
 		return $modifier;
 	}

@@ -45,6 +45,18 @@ groups:
         name: Lift the ban
         expect: You have unbanned
 
+      - command: 'ban Rikoltanto for ninja-looting <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;3'
+        name: A reason can have item links and special characters
+        expect: You have permanently banned
+        capture: aotell(Rikoltanto)
+        expect-captured: Reason. ninja-looting <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;3
+      - command: banlist
+        name: The banlist links the item
+        expect: ninja-looting <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;3
+      - command: unban Rikoltanto
+        name: Lift the ban
+        expect: You have unbanned
+
       - command: orgban add 1968129 for being here to be banned
         name: Ban a whole org
         expect: Added.*to the banlist

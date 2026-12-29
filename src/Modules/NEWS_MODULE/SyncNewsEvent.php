@@ -4,6 +4,7 @@ namespace Nadybot\Modules\NEWS_MODULE;
 
 use Nadybot\Core\Attributes\Event;
 use Nadybot\Core\Events\SyncEvent;
+use Nadybot\Core\Markup\StoredText;
 
 /** Triggered whenever someone creates or modifies a news entry */
 #[Event(mask: 'sync(news)')]
@@ -11,7 +12,7 @@ class SyncNewsEvent extends SyncEvent {
 	/**
 	 * @param int    $time   Unix timestamp when this was created
 	 * @param string $name   Name of the character who created the entry
-	 * @param string $news   Text of these news
+	 * @param string $news   Text of these news, as BBML
 	 * @param string $uuid   UUID of these news
 	 * @param bool   $sticky Set to true if this is pinned above all unpinned news
 	 */
@@ -28,27 +29,30 @@ class SyncNewsEvent extends SyncEvent {
 		parent::__construct($sourceBot, $sourceDimension, $forceSync);
 	}
 
-	public static function fromNews(News $news): self {
+	public static function fromNews(News $news, ?bool $forceSync=null): self {
 		return new self(
 			time: $news->time,
 			name: $news->name,
-			news: $news->news,
+			news: StoredText::toBbml($news->news),
 			uuid: $news->id->toString(),
 			sticky: $news->sticky,
+			forceSync: $forceSync,
 		);
 	}
 
 	/**
+	 * The columns of the news table
+	 *
 	 * @return array<string,int|string|bool>
 	 *
-	 * @phpstan-return array{"time":int, "name":string, "news":string, "uuid":string, "deleted":0, "sticky":bool}
+	 * @phpstan-return array{"time":int, "name":string, "news":string, "id":string, "deleted":0, "sticky":bool}
 	 */
 	public function toData(): array {
 		return [
 			'time' => $this->time,
 			'name' => $this->name,
-			'news' => $this->news,
-			'uuid' => $this->uuid,
+			'news' => StoredText::fromBbml($this->news),
+			'id' => $this->uuid,
 			'deleted' => 0,
 			'sticky' => $this->sticky,
 		];

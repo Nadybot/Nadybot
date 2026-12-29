@@ -409,6 +409,15 @@ groups:
       - command: runas regolus raidblock
         name: Check the dummy really isn't blocked anymore
         expect: currently not blocked
+      - command: 'raidblock join Regolus 1w Stole <a href="itemref://246660/246661/250">Belt Component Platform</a>'
+        name: The reason of a block can have item links
+        expect: Regolus.*blocked from.*joining raids
+      - command: raidblock Regolus
+        name: The item in the reason is a link
+        expect: 'Stole <item id="246660/246661" ql="250">Belt Component Platform</item>'
+      - command: raidblock rem Regolus join
+        name: Lift the block again
+        expect: Raidblock removed
       - command: raidblock points Regolus 1w Unit testing
         name: Block our dummy from gaining points for 1 week
         expect: Regolus.*blocked from.*gaining raid points

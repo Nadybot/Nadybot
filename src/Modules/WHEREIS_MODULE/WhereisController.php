@@ -2,13 +2,15 @@
 
 namespace Nadybot\Modules\WHEREIS_MODULE;
 
-use AO\Markup\Build as B;
+use AO\Markup\{Build as B, InlineContent};
 use AO\Markup\Builder\SectionBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Collection,
 	DB,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\AccessLevel,
 };
@@ -30,6 +32,9 @@ use Nadybot\Core\{
 class WhereisController extends ModuleInstance {
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Setup]
 	public function setup(): void {
@@ -60,7 +65,7 @@ class WhereisController extends ModuleInstance {
 		$this->db->addWhereFromParams($query, $words, 'name');
 		$this->db->addWhereFromParams($query, $words, 'keywords', 'or');
 
-		$sections = $query->asObj(Whereis::class)->map(self::renderNpc(...))->toList();
+		$sections = $query->asObj(Whereis::class)->map($this->renderNpc(...))->toList();
 		$count = count($sections);
 		if ($count === 0) {
 			$context->reply(B::error('There were no matches for your search.'));
@@ -76,11 +81,16 @@ class WhereisController extends ModuleInstance {
 		$context->reply($window->asDocument());
 	}
 
+	/** Where a place or NPC is, which can have links to items */
+	public function answer(Whereis $npc): InlineContent {
+		return StoredText::display($this->markup, $npc->answer);
+	}
+
 	/** One place or NPC: its name as title, the answer and, if known, its waypoint */
-	public static function renderNpc(Whereis $npc): SectionBuilder {
-		$answer = B::text($npc->answer);
+	public function renderNpc(Whereis $npc): SectionBuilder {
+		$answer = $this->answer($npc);
 		if ($npc->hasLocation()) {
-			$answer = B::text($npc->answer, ' ', $npc->toWaypoint());
+			$answer = B::text($answer, ' ', $npc->toWaypoint());
 		}
 		return B::section($npc->name, B::p($answer));
 	}

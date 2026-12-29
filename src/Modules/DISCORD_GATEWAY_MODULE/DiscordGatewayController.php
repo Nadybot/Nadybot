@@ -953,11 +953,11 @@ class DiscordGatewayController extends ModuleInstance {
 			$action = 'entered';
 			$e->online = true;
 		}
-		$e->message = $this->markup->bbml(B::p(
+		$e->message = B::document(B::p(
 			"{$eChar->name} has {$action} the voice channel ",
 			B::strong($chanName),
 			'.',
-		))[0];
+		));
 		$rEvent = new RoutableEvent(
 			type: RoutableEvent::TYPE_EVENT,
 			path: [new Source(

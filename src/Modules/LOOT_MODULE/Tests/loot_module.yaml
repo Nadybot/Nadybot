@@ -45,6 +45,25 @@ groups:
         name: Add 9x "test1" to the loot list
         capture: aopriv
         expect-captured: added.*test1.*x9.*Slot.*1
+      - command: loot add Nuts &amp; Bolts
+        name: Names can have special characters
+        capture: aopriv
+        expect-captured: added Nuts &amp; Bolts
+      - command: loot
+        name: The name is shown as it was typed
+        expect: '#2: Nuts &amp; Bolts'
+      - command: loot rem 2
+        name: Remove it again
+        capture: aopriv
+        expect-captured: Removing item
+      - command: loot add <a href="itemref://246660/246661/250">Belt Component Platform</a>
+        name: Pasted items keep the order of their IDs
+        capture: aopriv
+        expect-captured: added.*itemref://246660/246661/250
+      - command: loot rem 2
+        name: Remove the pasted item again
+        capture: aopriv
+        expect-captured: 'Removing item in slot .*#2'
       - command: loot addmulti 5 test2
         name: Add 5 "test2" to the loot list
         capture: aopriv
@@ -192,6 +211,7 @@ groups:
         expect:
           - '<item id="262656" ql="1"'
           - Kyr'Ozch Invasion Plan
+          - '\(makes <item id="267528" ql="300">Alien Combat Directive Controller</item>\)'
           - loot raffle 561
       - command: db1
         name: Show the DB1 loot

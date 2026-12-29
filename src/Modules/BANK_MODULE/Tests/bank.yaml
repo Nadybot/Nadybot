@@ -60,6 +60,15 @@ groups:
         expect:
           - <section title="<superadmin>">
           - <strong>S35</strong>
+      - command: 'wish add 2x <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;3'
+        name: A wish can have items and special characters
+        expect: added to your wishlist as (?<wish3_id>[a-f0-9-]{36})
+      - command: runas Regolus wish search component platform
+        name: The item is found by its name, and a link
+        expect: '2 <strong><item id="246660/246661" ql="250">Belt Component Platform</item> &lt;3</strong>'
+      - command: wish rem {wish3_id}
+        name: Remove the wish again
+        expect: Removed.*from your wishlist.
       - command: wish add 1s S28
         name: Add an item to our wishlist for only 1 second
         expect: added to your wishlist as (?<wish2_id>[a-f0-9-]{36})

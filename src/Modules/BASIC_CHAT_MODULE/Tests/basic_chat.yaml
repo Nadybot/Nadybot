@@ -149,6 +149,12 @@ groups:
         expect: Topic has been updated
       - command: topic
         expect: This is a another super stupid topic
+      - command: 'topic Farming <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;3'
+        name: A topic can have items and special characters
+        expect: Topic has been updated
+      - command: topic
+        name: The item is a link
+        expect: 'Farming <item id="246660/246661" ql="250">Belt Component Platform</item> &lt;3'
       - command: topic clear
         expect: Topic has been cleared
       - command: topic

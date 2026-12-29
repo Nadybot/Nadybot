@@ -126,6 +126,12 @@ groups:
       - command: runas nadyita join
         name: Joining should now be prohibited
         expect: 'currently.*locked.*Fixing typos'
+      - command: 'lock Farming <a href="itemref://246660/246661/250">Belt Component Platform</a>'
+        name: The reason for locking can have item links
+        expect: Lock reason changed
+      - command: runas nadyita join
+        name: The item in the reason is a link
+        expect: 'currently.*locked.*Farming <item id="246660/246661" ql="250">Belt Component Platform</item>'
       - command: unlock
         name: We can unlock the private channel
         expect: You.*unlocked.*the private channel

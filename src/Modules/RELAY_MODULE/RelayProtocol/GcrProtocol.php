@@ -2,7 +2,6 @@
 
 namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
-use AO\Markup\{Content};
 use Closure;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -98,11 +97,8 @@ class GcrProtocol implements RelayProtocolInterface {
 		if (isset($character) && Util::isValidSender($character->name)) {
 			$senderLink = "##relay_name##{$character->name}:##end##";
 		}
-		$data = $event->getData();
-		if ($data instanceof Content) {
-			$data = $this->markup->bbml($data)[0];
-		}
-		if (!is_string($data)) {
+		$data = BbmlWire::message($event, $this->markup);
+		if (!isset($data)) {
 			return [];
 		}
 		$pages = (array)Blob::create($data)->render(formatMessage: true);
@@ -232,7 +228,7 @@ class GcrProtocol implements RelayProtocolInterface {
 		}
 		$online = new Online(
 			online: $matches[1] === 'on',
-			message: Blob::LITERAL . $this->replaceBeBotColors($matches[2]),
+			message: $this->markup->importExternal($this->replaceBeBotColors($matches[2])),
 			renderPath: false,
 		);
 		$r = new RoutableEvent(

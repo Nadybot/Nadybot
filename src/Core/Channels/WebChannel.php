@@ -2,17 +2,14 @@
 
 namespace Nadybot\Core\Channels;
 
-use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Blob,
 	EventManager,
 	Markup,
 	MessageHub,
-	Registry,
 	Routing\RoutableEvent,
 	Routing\Source,
-	Safe,
 	Types\MessageReceiver,
 };
 
@@ -20,6 +17,11 @@ use Nadybot\Modules\WEBSERVER_MODULE\{AOWebChatEvent, WebChatConverter};
 
 /** This is the routing endpoint for messages sent to the web chat */
 class WebChannel implements MessageReceiver {
+	use RoutedMessage;
+
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private WebChatConverter $webChatConverter;
 
@@ -39,27 +41,22 @@ class WebChannel implements MessageReceiver {
 		}
 		$path = $this->webChatConverter->convertPath($event->getPath());
 		$color = $this->messageHub->getTextColor($event, $this->getChannelName());
-		if (count($matches = Safe::pregMatch('/#([A-Fa-f0-9]{6})/', $color)) === 2) {
-			$color = $matches[1];
-		}
 		$eventChar = $event->getCharacter();
 		if (!isset($eventChar)) {
 			return false;
 		}
-		$eventData = $event->getData();
-		if ($eventData instanceof Content) {
-			$eventData = Registry::getInstance(Markup::class)->bbml($eventData)[0];
-		}
-		if (!is_string($eventData)) {
+		$routed = $this->routedMessage($event);
+		if (!isset($routed)) {
 			return false;
 		}
-		$eventData = Blob::create($eventData)->getText();
+		// The XML of the web chat is made from BBML
+		$bbml = Blob::create($this->markup->bbml($routed[0])[0])->getText();
 		$webEvent = new AOWebChatEvent(
 			channel: 'web',
 			path: $path,
-			color: $color,
+			color: ltrim($color ?? '', '#'),
 			sender: $eventChar->name,
-			message: $this->webChatConverter->convertMessage($eventData),
+			message: $this->webChatConverter->convertMessage($bbml),
 		);
 
 		$this->eventManager->dispatch($webEvent);

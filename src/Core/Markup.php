@@ -167,26 +167,6 @@ final class Markup {
 	}
 
 	/**
-	 * Put a rendered BBML prefix, like the path of a route, in front of the first line of a message
-	 *
-	 * @param string $prefix BBML; if it ends with whitespace, there is a space
-	 *                       between the prefix and the message
-	 */
-	public function prependBbml(Document $message, string $prefix): Document {
-		$trimmed = rtrim($prefix);
-		if ($trimmed === '') {
-			return $message;
-		}
-		$inline = $this->inlineBbml($trimmed);
-		if (!isset($inline)) {
-			// A prefix that is more than one line of text, or that has windows,
-			// cannot be put in front of a line, so it becomes a block of its own
-			return B::document($this->importBbml($trimmed), $message);
-		}
-		return B::prepend($message, $inline, ($trimmed === $prefix) ? null : ' ');
-	}
-
-	/**
 	 * Import a BBML snippet as inline content, e.g. a description to put on a line
 	 *
 	 * @return null|InlineContent The content, or `null` if the snippet is more than
