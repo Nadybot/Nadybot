@@ -390,11 +390,11 @@ class MarkupTest extends TestCase {
 	#[Test]
 	public function errorMarksStringsAndInlineContent(): void {
 		$this->assertSame(
-			['<font color=#FF0000>× You must be <font color=#FFFFFF>Clan</font>.</font>'],
+			['<font color=#FF0000>×</font> You must be <font color=#FFFFFF>Clan</font>.'],
 			$this->markup->aoml($this->markup->error('You must be <highlight>Clan<end>.'))
 		);
 		$this->assertSame(
-			['<font color=#FF0000>× Oops</font>'],
+			['<font color=#FF0000>×</font> Oops'],
 			$this->markup->aoml($this->markup->error(B::text('Oops')))
 		);
 	}

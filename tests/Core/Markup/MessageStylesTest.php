@@ -63,6 +63,28 @@ class MessageStylesTest extends TestCase {
 		);
 	}
 
+	/** Only what is inside the colour is coloured, so the message and its kbd look like everywhere else */
+	#[Test]
+	public function onlyTheSymbolCanBeColoured(): void {
+		$styles = new MessageStyles(
+			'<red><emoji alt="×">✗</emoji></red> {message}',
+			'<green><emoji alt="√">✓</emoji></green> {message}',
+		);
+		$document = $styles->transform(
+			B::document(
+				B::formatError('Unknown command <kbd>{cmd}</kbd>', cmd: 'test'),
+				B::br(),
+				B::success('Theme changed.'),
+			),
+			$this->context(),
+		);
+		$this->assertSame(
+			"<font color=#FF0000>×</font> Unknown command '<font color=#FFFFFF>test</font>'\n".
+			'<font color=#00DE42>√</font> Theme changed.',
+			(new AomlExporter())->export($document, $this->context())
+		);
+	}
+
 	#[Test]
 	public function aFormatWithoutColourLeavesTheKbdAlone(): void {
 		$styles = new MessageStyles('✗ {message}', '✓ {message}');

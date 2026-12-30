@@ -86,6 +86,8 @@ class ColorsController extends ModuleInstance {
 	#[NCA\Setting\Template(
 		format: TemplateFormat::AoXml,
 		options: [
+			'<red><emoji alt="×">✗</emoji></red> {message}',
+			'<red><emoji alt="x">✖</emoji></red> {message}',
 			'<red><emoji alt="×">✗</emoji> {message}</red>',
 			'<red><emoji alt="x">✖</emoji> {message}</red>',
 			'<red>{message}</red>',
@@ -93,12 +95,14 @@ class ColorsController extends ModuleInstance {
 		],
 		exampleValues: ['message' => 'This is an error message.'],
 	)]
-	public string $errorFormat = '<red><emoji alt="×">✗</emoji> {message}</red>';
+	public string $errorFormat = '<red><emoji alt="×">✗</emoji></red> {message}';
 
 	/** How to show that something was changed successfully; {message} is the message */
 	#[NCA\Setting\Template(
 		format: TemplateFormat::AoXml,
 		options: [
+			'<green><emoji alt="√">✓</emoji></green> {message}',
+			'<green><emoji alt="√">☑</emoji></green> {message}',
 			'<green><emoji alt="√">✓</emoji> {message}</green>',
 			'<green><emoji alt="√">☑</emoji> {message}</green>',
 			'<green>{message}</green>',
@@ -106,7 +110,7 @@ class ColorsController extends ModuleInstance {
 		],
 		exampleValues: ['message' => 'This was changed successfully.'],
 	)]
-	public string $successFormat = '<green><emoji alt="√">✓</emoji> {message}</green>';
+	public string $successFormat = '<green><emoji alt="√">✓</emoji></green> {message}';
 
 	/** Where to search for themes - separate with colons for multiple paths */
 	#[NCA\Setting\Text(options: ['./Themes'])] public string $themePath = './Themes';

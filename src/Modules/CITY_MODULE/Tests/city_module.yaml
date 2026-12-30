@@ -23,7 +23,7 @@ groups:
           - <td>turned on</td>
       - command: cloak on
         name: Force cloak to on when it is already on
-        expect: The cloaking device is already <on>enabled</on>.</red>
+        expect: </red> The cloaking device is already <on>enabled</on>.
       - command: test cloaklower
         name: Parse "cloak lowered" org message
         condition: "!orgbot"

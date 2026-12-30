@@ -26,7 +26,7 @@ groups:
         expect: 'Or use a <item id="260424" ql="1">Decrypted'
       - command: whereis error123
         name: Searching non-existing locations gives an error
-        expect: There were no matches for your search.</red>
+        expect: </red> There were no matches for your search.
 
   - name: Spawntime
     tests:
@@ -43,5 +43,5 @@ groups:
           - 1600x940 AS
       - command: spawntime error123
         name: Unknown mobs give an error
-        expect: No spawntime matching <kbd>error123</kbd>.</red>
+        expect: </red> No spawntime matching <kbd>error123</kbd>.
 
