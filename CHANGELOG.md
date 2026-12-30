@@ -111,6 +111,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `!webui install` gives slow downloads 60 instead of 10 seconds, and says so if this was not enough
 - `!ai`: when the AI passes on the output of a command, it looks exactly like the command itself, without quotes and `\n`
 - Messages from Discord: escaped characters (`\*`), animated emojis and `*` in calculations are shown like on Discord, and code keeps its characters
 - `!gautrade` shows the names of the items where icons cannot be shown, e.g. on Discord, and links them with their real QL

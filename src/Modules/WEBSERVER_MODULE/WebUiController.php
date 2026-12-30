@@ -40,6 +40,9 @@ use ZipArchive;
 class WebUiController extends ModuleInstance {
 	public const string ARTIFACTS = 'https://artifacts.on.nadybot.org/nadyui/%s.zip';
 
+	/** After how many seconds a download is given up */
+	private const int DOWNLOAD_TIMEOUT = 60;
+
 	#[NCA\Logger]
 	private LoggerInterface $logger;
 
@@ -234,25 +237,37 @@ class WebUiController extends ModuleInstance {
 		}
 		$uri = sprintf(self::ARTIFACTS, $commit);
 		$client = $this->builder->build();
+		$fileName = null;
 
 		try {
-			$response = $client->request(new Request($uri), new TimeoutCancellation(10));
-		} catch (CancelledException $e) {
-			throw new Exception(
-				message: "Downloading the WebUI took too long. Retry manually with '!webui install'",
-				previous: $e
-			);
-		}
-		if ($response->getStatus() === 404) {
-			throw new Exception("No release found for {$commit}.");
-		} elseif ($response->getStatus() !== 200) {
-			throw new Exception("Error retrieving {$uri}, code " . $response->getStatus());
-		}
-		$fileName = tempnam(sys_get_temp_dir(), 'nadyui-');
-		$file = openFile($fileName, 'w');
-		$bytesRead = pipe($response->getBody(), $file);
-		if ($bytesRead === 0) {
-			throw new Exception("Unable to read {$uri}, 0 bytes received.");
+			// This limits the time of the whole download, not only until the response starts
+			$response = $client->request(new Request($uri), new TimeoutCancellation(self::DOWNLOAD_TIMEOUT));
+			if ($response->getStatus() === 404) {
+				throw new Exception("No release found for {$commit}.");
+			} elseif ($response->getStatus() !== 200) {
+				throw new Exception("Error retrieving {$uri}, code " . $response->getStatus());
+			}
+			$fileName = tempnam(sys_get_temp_dir(), 'nadyui-');
+			$file = openFile($fileName, 'w');
+			try {
+				$bytesRead = pipe($response->getBody(), $file);
+			} finally {
+				$file->close();
+			}
+			if ($bytesRead === 0) {
+				throw new Exception("Unable to read {$uri}, 0 bytes received.");
+			}
+		} catch (Throwable $e) {
+			if (isset($fileName)) {
+				$this->unlink($fileName);
+			}
+			if ($e instanceof CancelledException) {
+				throw new Exception(
+					message: "Downloading the WebUI took too long. Retry manually with '!webui install'",
+					previous: $e
+				);
+			}
+			throw $e;
 		}
 		return $fileName;
 	}
