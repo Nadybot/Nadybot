@@ -48,14 +48,12 @@ class WebChannel implements MessageReceiver {
 		if (!isset($routed)) {
 			return false;
 		}
-		// The XML of the web chat is made from BBML
-		$bbml = $this->markup->bbml($routed[0])[0];
 		$webEvent = new AOWebChatEvent(
 			channel: 'web',
 			path: $path,
 			color: ltrim($color ?? '', '#'),
 			sender: $eventChar->name,
-			message: $this->webChatConverter->convertMessage($bbml),
+			message: $this->markup->webAoXml($routed[0]),
 		);
 
 		$this->eventManager->dispatch($webEvent);

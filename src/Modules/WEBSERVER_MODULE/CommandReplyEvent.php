@@ -8,7 +8,7 @@ use Nadybot\Core\Attributes\Event;
 class CommandReplyEvent {
 	/**
 	 * @param string       $uuid For which WebsocketConnection is this destined
-	 * @param list<string> $msgs An array with reply messages
+	 * @param list<string> $msgs The replies as AoXML, for any XML parser
 	 */
 	public function __construct(
 		public string $uuid,

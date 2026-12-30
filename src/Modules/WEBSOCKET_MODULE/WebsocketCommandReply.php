@@ -2,14 +2,13 @@
 
 namespace Nadybot\Modules\WEBSOCKET_MODULE;
 
-use AO\Markup\{Content};
+use AO\Markup\Content;
 use Nadybot\Core\{
 	Attributes as NCA,
 	EventManager,
 	Markup,
 	MessageHub,
 	Nadybot,
-	Registry,
 	Routing\Character,
 	Routing\Source,
 	Safe,
@@ -21,7 +20,6 @@ use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\Types\HopColorType;
 use Nadybot\Modules\WEBSERVER_MODULE\{
 	AOWebChatEvent,
-	WebChatConverter,
 	WebSource,
 };
 
@@ -32,9 +30,6 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
-
-	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
 
 	#[NCA\Inject]
 	private EventManager $eventManager;
@@ -73,14 +68,7 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 		}
 
 		assert(isset($rMessage));
-		$markup = Registry::getInstance(Markup::class);
-		$xmlMsgs = $this->webChatConverter->convertMessages(array_map(
-			static fn (string|Content $text): string => is_string($text)
-				? $text
-				: $markup->bbml($text)[0],
-			$msg
-		));
-		foreach ($xmlMsgs as $xmlMsg) {
+		foreach ($msg as $text) {
 			$path = new WebSource(type: Source::WEB, name: 'Web', color: '');
 			$path->renderAs = $path->render(null);
 			$hopColor = $this->messageHub->getHopColor($rMessage->path, Source::WEB, new Source(Source::WEB, 'Web'), HopColorType::TagColor);
@@ -93,14 +81,14 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 			if (count($matches = Safe::pregMatch('/#([A-Fa-f0-9]{6})/', $this->settingManager->getString('default_routed_sys_color')??'<font>'))) {
 				$color = $matches[1];
 			}
-			$xmlMessage = new AOWebChatEvent(
-				message: $xmlMsg,
+			$event = new AOWebChatEvent(
+				message: $this->markup->webAoXml($text),
 				sender: $this->config->main->character,
 				channel: 'web',
 				path: [$path],
 				color: $color,
 			);
-			$this->eventManager->dispatch($xmlMessage);
+			$this->eventManager->dispatch($event);
 		}
 	}
 }

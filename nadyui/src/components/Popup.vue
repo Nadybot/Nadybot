@@ -3,9 +3,7 @@
     <div class="modal-dialog model-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">
-            <ao-message :content="title" :format-for-title="true"></ao-message>
-          </h5>
+          <h5 class="modal-title">{{ title }}</h5>
           <button
             type="button"
             class="btn-close"
@@ -16,6 +14,7 @@
         <div class="modal-body">
           <ao-message
             :content="content"
+            @open-popup="$emit('open-popup', $event)"
             @run-command="$emit('run-command', $event)"
           ></ao-message>
         </div>
@@ -47,8 +46,8 @@
       }
     }
 
-    .modal-title span {
-      color: #89d2e8 !important;
+    .modal-title {
+      color: #ffff00;
     }
 
     .modal-content {
@@ -72,6 +71,10 @@ export default defineComponent({
   name: "Popup",
 
   props: {
+    title: {
+      type: String,
+      required: true,
+    },
     content: {
       type: Element,
       required: true,
@@ -82,25 +85,6 @@ export default defineComponent({
     },
   },
 
-  computed: {
-    title(): Node | null {
-      if (this.content.firstChild) {
-        const child = this.content.removeChild(this.content.firstChild);
-        const nodes = Array.from(this.content.childNodes);
-        for (let i = 0; i < nodes.length; i++) {
-          const node = nodes[i];
-          if (node.nodeName == "br") {
-            this.content.removeChild(node);
-          } else {
-            break;
-          }
-        }
-        return child;
-      }
-      return null;
-    },
-  },
-
-  emits: ["run-command", "close"],
+  emits: ["run-command", "open-popup", "close"],
 });
 </script>

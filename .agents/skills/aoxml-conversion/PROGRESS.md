@@ -480,7 +480,7 @@ above; those modules are not repeated here._
       `GasInfo::dump()` of PVP_MODULE with the `nw test` command, which stays commented out.
 - The `example:` of `#[NCA\NewsTile]` is AoXML (2026-12-29), without a fallback for BBML:
       it is a major version (owner decision). Notes above that call them BBML are outdated.
-      The API still sends the format of `WebChatConverter`.
+      The API sends AoXML, too.
 - [x] Core: the regex converters of CONSOLE and DISCORD are gone (2026-12-29), strings are
       imported by `Markup` like everywhere else; the `debug` modifier and the ALTS tiles
       send content
@@ -494,7 +494,7 @@ above; those modules are not repeated here._
       (`BbmlWire`), `RelayProtocolTest` pins what is on the wire.
 - [x] Core: `RoutableMessage::getData()` returns the content (`getMarkup()` is gone) and
       `MessageHub::getTextColor()` a plain `#RRGGBB` or null (2026-12-29, owner decision).
-      Highnet, the web chat and the relays export to BBML when they send (nadynative version 2: AoXML).
+      Highnet and the relays export to BBML when they send (nadynative version 2: AoXML).
 - [x] BAN, RAID_MODULE, PRIVATE_CHANNEL_MODULE: the reasons of bans, raid blocks and the
       channel lock are stored as AoXML (`StoredText`, 2026-12-29), synced and exported
       as BBML. They were shown as plain text since the conversion, with the tags of
@@ -526,11 +526,14 @@ reply-infrastructure type hints, not conversion signals.
 
 _Seed entries as: module — reason — what would unblock it._
 
-- Core: `WebChatConverter` — makes the XML that the web UI expects from BBML — a change of
-  the web UI. (`Blob` and the BBML helpers of `Text` are gone.)
+(nothing)
 
 ## Decisions
 
+- **2026-12-30** The web UI and the API use AoXML (`Markup::webAoXml()`, with `WebBinder`): only core
+  elements, every `<cmd>` has a label. `nadyui/src/nadybot/aoxml.ts` reads it (whitespace,
+  paragraphs, titles), `AOMessage.vue` renders it. UI and bot are built from the same commit, so there
+  is no version of the format. `WebChatConverter` only adds the colours of the path.
 - **2026-12-30** Descriptions of commands, settings, events and help topics are plain text
   everywhere; only the docblocks of command handlers (their help) are AoXml.
 - **2026-12-30** The READMEs of the modules are `README.aoxml`, `README.txt` is BBML for modules of

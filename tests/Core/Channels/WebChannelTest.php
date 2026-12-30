@@ -23,15 +23,14 @@ class WebChannelTest extends TestCase {
 	private ?AOWebChatEvent $sent = null;
 
 	#[Test]
-	public function theWebChatGetsItsXmlAndTheColorWithoutHash(): void {
+	public function theWebChatGetsAoXmlAndTheColorWithoutHash(): void {
 		$this->messageHub::$colors->push(new RouteHopColor(hop: Source::ORG, text_color: '00FF00'));
 		$this->assertTrue($this->channel->receive($this->message(), 'web'));
 		$this->assertSame('00FF00', $this->sent?->color);
 		$this->assertSame('Nady', $this->sent->sender);
 		$this->assertSame(
-			"<?xml version='1.0' standalone='yes'?><message><text><strong>Hi</strong> &amp; bye, see <popup ref=\"ao-1\">this</popup>\n"
-			. '</text><data><section id="ao-1"><h1>Info</h1>Some <color fg="#000000">text</color>' . "\n"
-			. '</section></data></message>',
+			'<strong>Hi</strong> &amp; bye, see <popup window="window1">this</popup>' . "\n\n"
+			. '<window id="window1" title="Info">' . "\n\tSome <on>text</on>\n</window>",
 			$this->sent->message
 		);
 	}
@@ -57,11 +56,7 @@ class WebChannelTest extends TestCase {
 		$settings->method('getString')->willReturn('');
 		$this->register(['settingmanager' => $settings, 'botconfig' => $this->configOf($this->markup), 'markup' => $this->markup]);
 		$converter = new WebChatConverter();
-		$this->setProperties($converter, [
-			'config' => $this->configOf($this->markup),
-			'settingManager' => $settings,
-			'messageHub' => $this->messageHub,
-		]);
+		$this->setProperties($converter, ['messageHub' => $this->messageHub]);
 		$events = $this->createStub(EventManager::class);
 		$events->method('dispatch')->willReturnCallback(function (object $event): bool {
 			$this->assertInstanceOf(AOWebChatEvent::class, $event);

@@ -21,13 +21,13 @@
       <h6 class="card-subtitle mb-2 text-muted">Create a new entry...</h6>
       <p class="card-text mb-0">
         <textarea
-          :readonly="editing != -1"
+          :readonly="editing != 'new'"
           class="borderless"
           id="new-news"
           placeholder="Type your text here"
           v-model="new_text"
           :rows="(new_text.match(/\n/g) || []).length + 1"
-          @click="editing = -1"
+          @click="editing = 'new'"
           @blur="create()"
         ></textarea>
       </p>
@@ -45,8 +45,12 @@
         {{ item.name }}, {{ new Date(item.time * 1000).toISOString() }}
       </h6>
       <p class="card-text mb-0">
+        <ao-message
+          v-if="editing != item.id"
+          :content="parseAoXml(item.news)"
+        ></ao-message>
         <textarea
-          :readonly="editing != item.id"
+          v-else
           class="borderless"
           :id="'borderless-' + item.id"
           v-model="item.news"
@@ -80,10 +84,6 @@
 </template>
 
 <style lang="scss" scoped>
-.card-body {
-  white-space: pre-wrap;
-}
-
 img {
   width: 20px;
   height: 20px;
@@ -141,11 +141,12 @@ import {
   createNews,
   toggleModule,
 } from "@/nadybot/http";
+import { parseAoXml } from "@/nadybot/aoxml";
 import { NewsItem } from "@/nadybot/types/news";
 
 interface InfoData {
   news: Array<NewsItem>;
-  editing: number | null;
+  editing: string | null;
   new_text: string;
   showAlert: boolean;
 }
@@ -163,6 +164,10 @@ export default defineComponent({
   },
 
   methods: {
+    parseAoXml: function (body: string): Element {
+      return parseAoXml(body);
+    },
+
     reorder(): void {
       this.news = this.news.filter((n) => !n.deleted);
       this.news.sort(function (a, b) {
@@ -173,27 +178,29 @@ export default defineComponent({
       });
     },
 
-    setEditing(id: number): void {
+    setEditing(id: string): void {
       this.editing = id;
-      const elem = document.getElementById("borderless-" + id);
-      if (elem) elem.focus();
+      // The text field only exists once it is being edited
+      this.$nextTick(() =>
+        document.getElementById("borderless-" + id)?.focus()
+      );
     },
 
-    async sticky(id: number): Promise<void> {
+    async sticky(id: string): Promise<void> {
       await setSticky(id);
       const item = this.news.find((e) => e.id == id);
       if (item) item.sticky = true;
       this.reorder();
     },
 
-    async notSticky(id: number): Promise<void> {
+    async notSticky(id: string): Promise<void> {
       await setNotSticky(id);
       const item = this.news.find((e) => e.id == id);
       if (item) item.sticky = false;
       this.reorder();
     },
 
-    async deleteItem(id: number): Promise<void> {
+    async deleteItem(id: string): Promise<void> {
       await deleteNews(id);
       const item = this.news.find((e) => e.id == id);
       if (item) item.deleted = true;
@@ -201,7 +208,7 @@ export default defineComponent({
     },
 
     async create(): Promise<void> {
-      if (this.editing == -1 && this.new_text.length > 0) {
+      if (this.editing == "new" && this.new_text.length > 0) {
         await createNews(this.new_text);
         this.new_text = "";
         this.news = await getNews();

@@ -108,19 +108,6 @@ class HelpManager {
 	/**
 	 * Find a help topic by name if it exists and if the user has permissions to see it
 	 *
-	 * @param string $helpcmd The command for which we're searching help
-	 * @param string $char    The character name who is doing the search
-	 *
-	 * @return ?string `null` if not found or no access, otherwise the full help page as BBML
-	 */
-	public function find(string $helpcmd, string $char): ?string {
-		$document = $this->findDocument($helpcmd, $char);
-		return isset($document) ? $this->markup->bbml($document)[0] : null;
-	}
-
-	/**
-	 * Find a help topic by name if it exists and if the user has permissions to see it
-	 *
 	 * Help files ending in .aoxml are AoXml, all others are BBML.
 	 *
 	 * @param string $helpcmd The command for which we're searching help

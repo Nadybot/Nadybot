@@ -1,17 +1,18 @@
 <template>
   <ao-message
-    v-if="text"
-    :content="text"
+    :content="content"
     @open-popup="active_popup = $event"
     @run-command="runCommand($event)"
   ></ao-message>
 
   <popup
-    v-for="(popup, id) in popups"
-    :content="popup"
-    :key="id"
-    :show="active_popup == id"
+    v-for="popup in popups"
+    :title="popup.title"
+    :content="popup.content"
+    :key="popup.id"
+    :show="active_popup == popup.id"
     @close="active_popup = null"
+    @open-popup="active_popup = $event"
     @run-command="runCommand($event)"
   >
   </popup>
@@ -19,9 +20,10 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
+import { AoWindow, windowsOf } from "@/nadybot/aoxml";
 
 interface Data {
-  active_popup: XMLDocument | null;
+  active_popup: string | null;
 }
 
 export default defineComponent({
@@ -43,19 +45,12 @@ export default defineComponent({
 
   props: {
     content: {
-      type: XMLDocument,
+      type: Element,
       required: true,
     },
   },
 
   methods: {
-    removeFirstChild: function (node: Node): Node {
-      const newNode = node.cloneNode(true);
-      if (newNode.firstChild && newNode.firstChild.firstChild) {
-        newNode.firstChild.removeChild(newNode.firstChild.firstChild);
-      }
-      return newNode;
-    },
     closePopupIfEscape: function (e: KeyboardEvent): void {
       if (e.key == "Escape") {
         this.active_popup = null;
@@ -68,32 +63,8 @@ export default defineComponent({
   },
 
   computed: {
-    popups: function (): Record<string, Element> {
-      const messageNode = this.content.children[0];
-      const dataNode = messageNode.lastElementChild;
-      if (dataNode && dataNode.nodeName == "data") {
-        const popups: { [id: string]: Element } = {};
-        const amt = dataNode.children.length;
-        for (let i = 0; i < amt; i++) {
-          const node = dataNode.children[i];
-          const id = node.getAttribute("id");
-          if (id) {
-            popups[id] = node;
-          }
-        }
-        return popups;
-      }
-      return {};
-    },
-    text: function (): Node | null {
-      const messageNode = this.content.firstChild;
-      if (messageNode) {
-        const textNode = messageNode.firstChild;
-        if (textNode && textNode.nodeName == "text") {
-          return textNode;
-        }
-      }
-      return null;
+    popups(): AoWindow[] {
+      return windowsOf(this.content);
     },
   },
 

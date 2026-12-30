@@ -38,7 +38,6 @@ use Nadybot\Core\{
 };
 use Nadybot\Modules\WEBSERVER_MODULE\{
 	ApiResponse,
-	WebChatConverter,
 	WebserverController
 };
 use ReflectionClass;
@@ -100,9 +99,6 @@ class StartpageController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private SettingManager $settingManager;
-
-	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
 
 	#[NCA\Inject]
 	private MyOrg $myOrg;
@@ -450,9 +446,7 @@ class StartpageController extends ModuleInstance {
 		foreach ($tiles as $tile) {
 			$newTile = clone $tile;
 			if (isset($tile->example)) {
-				$newTile->example = $this->webChatConverter->convertMessage(
-					$this->markup->bbml($this->markup->parse($tile->example))[0]
-				);
+				$newTile->example = $this->markup->webAoXml($this->markup->parse($tile->example));
 			}
 			$result []= $newTile;
 		}

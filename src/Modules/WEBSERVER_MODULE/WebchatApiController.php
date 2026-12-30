@@ -42,9 +42,6 @@ class WebchatApiController extends ModuleInstance {
 	#[NCA\Inject]
 	private MessageHub $messageHub;
 
-	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
-
 	#[NCA\Setup]
 	public function setup(): void {
 		$this->commandManager->registerSource(Source::WEB);
@@ -86,7 +83,7 @@ class WebchatApiController extends ModuleInstance {
 		if (isset($color->text_color)) {
 			$eventColor = $color->text_color;
 		}
-		$eventMessage = $this->webChatConverter->convertMessage($this->markup->bbml($content)[0]);
+		$eventMessage = $this->markup->webAoXml($content);
 		$event = new AOWebChatEvent(
 			channel: 'web',
 			color: $eventColor,

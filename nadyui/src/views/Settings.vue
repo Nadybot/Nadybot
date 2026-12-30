@@ -65,7 +65,7 @@
                   >
                     <template #title>{{ setting.name }}</template>
                     <ao-message
-                      :content="parseXml(setting.help)"
+                      :content="parseAoXml(setting.help)"
                       @run-command="runCommand($event)"
                     ></ao-message>
                   </popover>
@@ -448,7 +448,7 @@ import {
   ModuleSetting,
   PermissionSet,
 } from "@/nadybot/types/settings";
-import { parseXml } from "@/nadybot/message";
+import { parseAoXml } from "@/nadybot/aoxml";
 
 interface SettingsData {
   access_levels: Array<ModuleAccessLevel>;
@@ -586,8 +586,8 @@ export default defineComponent({
     reloadModules: async function (): Promise<void> {
       this.modules = await getModules();
     },
-    parseXml: function (body: string): XMLDocument {
-      return parseXml(body);
+    parseAoXml: function (body: string): Element {
+      return parseAoXml(body);
     },
     runCommand: async function (command: string): Promise<void> {
       // Soft wrapper for executeCommand with history integration

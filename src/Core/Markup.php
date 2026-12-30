@@ -31,6 +31,7 @@ use Nadybot\Core\{
 	Markup\ParserWarnings,
 	Markup\PlaceholderLinkResolver,
 	Markup\SettingTheme,
+	Markup\WebBinder,
 	Modules\COLORS\ColorsController,
 	Routing\RoutableMessage,
 	Types\Dimension,
@@ -334,6 +335,23 @@ final class Markup {
 			(new BotBinder())->transform($this->shown($message), $context),
 			$context
 		));
+	}
+
+	/**
+	 * One message as AoXML for the web UI and other users of the API
+	 *
+	 * It only has core elements: widgets and placeholders are replaced by what they look
+	 * like, and links of commands have a label. The result is well-formed XML once it is
+	 * put in a root element, so any XML parser can read it.
+	 */
+	public function webAoXml(string|Content $message): string {
+		$context = $this->context();
+		$aoxml = trim((new AoXmlSerializer())->export(
+			(new WebBinder())->transform($this->styled($message), $context),
+			$context
+		));
+		// XML does not allow these characters, not even escaped
+		return Safe::pregReplace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $aoxml);
 	}
 
 	/**

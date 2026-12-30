@@ -2,27 +2,12 @@
   <ul class="list-group" id="chat-list">
     <template v-for="msg in chat_messages" :key="msg">
       <li class="list-group-item org-text">
-        <template
-          v-if="
-            msg.path && msg.path.filter((p) => p.renderAs !== null).length > 0
-          "
-          ><span
-            v-html="
-              msg.path
-                .filter((p) => p.renderAs !== null)
-                .map((p) => {
-                  if (!p.color) {
-                    return `[${p.renderAs}]`;
-                  } else {
-                    return `<span
-            style='color: #${p.color}'
-            >[${p.renderAs}]</span
-          >`;
-                  }
-                })
-                .join(' ')
-            "
-          ></span
+        <template v-if="shownPath(msg.path).length > 0"
+          ><template v-for="(p, index) in shownPath(msg.path)" :key="index"
+            >{{ index > 0 ? " " : ""
+            }}<span :style="p.color ? 'color: #' + p.color : ''"
+              >[{{ p.renderAs }}]</span
+            ></template
           >&nbsp;</template
         ><span v-if="msg.sender" class="link">{{ msg.sender }}:&nbsp;</span
         ><span :style="msg.color ? 'color: #' + msg.color : ''"
@@ -74,6 +59,7 @@ $link-color: #5798f9;
 import { mapMutations, mapState } from "vuex";
 import { defineComponent } from "vue";
 import { replaceItemRefs } from "@/nadybot/message";
+import { ChatMessagePath } from "@/nadybot/types/command_reply";
 import { sendMessage, getSystemInformation } from "@/nadybot/http";
 import { SystemInformation } from "@/nadybot/types/stats";
 import { requestPermission } from "@/utils/notify";
@@ -118,6 +104,9 @@ export default defineComponent({
   },
 
   methods: {
+    shownPath(path: ChatMessagePath[] | null): ChatMessagePath[] {
+      return (path ?? []).filter((p) => p.renderAs !== null);
+    },
     focusInput: function (): void {
       const elem = document.getElementById("chat-input-field");
       if (elem) {

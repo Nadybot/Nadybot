@@ -7,7 +7,6 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	EventManager,
 	Markup,
-	Registry,
 	Types\CommandReply,
 };
 
@@ -17,7 +16,7 @@ class EventCommandReply implements CommandReply {
 	private EventManager $eventManager;
 
 	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
+	private Markup $markup;
 
 	public function __construct(string $uuid) {
 		$this->uuid = $uuid;
@@ -25,13 +24,8 @@ class EventCommandReply implements CommandReply {
 
 	/** {@inheritDoc} */
 	public function reply(string|array|Content $msg): void {
-		$markup = Registry::getInstance(Markup::class);
-		$msg = array_map(
-			static fn (string|Content $text): string => $markup->bbml($text)[0],
-			is_array($msg) ? $msg : [$msg]
-		);
 		$event = new CommandReplyEvent(
-			msgs: $this->webChatConverter->convertMessages($msg),
+			msgs: array_map($this->markup->webAoXml(...), is_array($msg) ? $msg : [$msg]),
 			uuid: $this->uuid,
 		);
 		$this->eventManager->dispatch($event);

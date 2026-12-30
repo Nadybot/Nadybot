@@ -370,7 +370,6 @@ class NewsController extends ModuleInstance {
 		$result = $this->db->table(News::getTable())
 			->where('deleted', 0)
 			->asObj(News::class)
-			->map(self::toApi(...))
 			->toList();
 		return ApiResponse::create($result);
 	}
@@ -392,7 +391,7 @@ class NewsController extends ModuleInstance {
 		if (!isset($result)) {
 			return new Response(status: HttpStatus::NOT_FOUND);
 		}
-		return ApiResponse::create(self::toApi($result));
+		return ApiResponse::create($result);
 	}
 
 	/** Create a new news item */
@@ -427,7 +426,7 @@ class NewsController extends ModuleInstance {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
 
-		$news->news = StoredText::fromBbml($news->news);
+		$news->news = StoredText::fromContent($this->markup->parse($news->news));
 		if ($this->db->insert($news) === 0) {
 			return new Response(status: HttpStatus::INTERNAL_SERVER_ERROR);
 		}
@@ -462,7 +461,7 @@ class NewsController extends ModuleInstance {
 			}
 
 			/** @var array<string,mixed> */
-			$oldData = Hydrator::literalSerialize(object: self::toApi($oldItem));
+			$oldData = Hydrator::literalSerialize(object: $oldItem);
 
 			/** @var array<string,mixed> $body */
 			$data = Util::mergeArraysRecursive($oldData, $body);
@@ -471,12 +470,12 @@ class NewsController extends ModuleInstance {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
 		$news->name = $user;
-		$news->news = StoredText::fromBbml($news->news);
+		$news->news = StoredText::fromContent($this->markup->parse($news->news));
 		if ($this->db->update($news) === 0) {
 			return new Response(status: HttpStatus::INTERNAL_SERVER_ERROR);
 		}
 		$this->eventManager->dispatch(SyncNewsEvent::fromNews($news));
-		return ApiResponse::create(self::toApi($news));
+		return ApiResponse::create($news);
 	}
 
 	#[
@@ -545,13 +544,6 @@ class NewsController extends ModuleInstance {
 			$window->add($item);
 		}
 		return $window;
-	}
-
-	/** The news item with its text as BBML, which is what the API uses */
-	private static function toApi(News $news): News {
-		$news = clone $news;
-		$news->news = StoredText::toBbml($news->news);
-		return $news;
 	}
 
 	/** The pin icon (if pinned), the text, the by-line and the action links of one news item */

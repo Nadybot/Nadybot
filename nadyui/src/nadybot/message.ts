@@ -1,9 +1,3 @@
-const parser = new DOMParser();
-
-export function parseXml(body: string): XMLDocument {
-  return parser.parseFromString(body, "text/xml");
-}
-
 const itemRegex =
   /<item lowid="(\d+)" highid="(\d+)" ql="(\d+)">(.*?)<\/item>/gm;
 

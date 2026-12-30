@@ -20,6 +20,7 @@ use Nadybot\Core\{
 	Exceptions\SQLException,
 	HelpManager,
 	Hydrator,
+	Markup,
 	ModuleInstance,
 	Safe,
 	SettingManager,
@@ -28,7 +29,6 @@ use Nadybot\Core\{
 use Nadybot\Modules\{
 	DISCORD_GATEWAY_MODULE\DiscordRelayController,
 	WEBSERVER_MODULE\ApiResponse,
-	WEBSERVER_MODULE\WebChatConverter,
 	WEBSERVER_MODULE\WebserverController,
 };
 use Nadylib\Type;
@@ -53,7 +53,7 @@ class ConfigApiController extends ModuleInstance {
 	private CommandManager $commandManager;
 
 	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private BotConfig $config;
@@ -387,13 +387,9 @@ class ConfigApiController extends ModuleInstance {
 				$modSet->description = str_replace("\n", ' ', trim($modSet->description));
 			}
 			if (strlen($setting->getData()->help??'') > 0) {
-				$help = $this->helpManager->find($modSet->name, $user);
+				$help = $this->helpManager->findDocument($modSet->name, $user);
 				if ($help !== null) {
-					$modSet->help = $this->webChatConverter->toXML(
-						$this->webChatConverter->parseAOFormat(
-							trim($help)
-						)
-					);
+					$modSet->help = $this->markup->webAoXml($help);
 				}
 			}
 			if ($modSet->type === $modSet::TYPE_DISCORD_CHANNEL) {
