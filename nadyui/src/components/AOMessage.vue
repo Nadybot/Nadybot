@@ -14,9 +14,7 @@ import {
   preformattedOf,
   sectionOf,
 } from "@/nadybot/aoxml";
-
-const ITEM_URL = "https://aoitems.com/item/";
-const ICON_URL = "https://static.aoitems.com/icon/";
+import { iconUrl, itemUrl, nanoUrl } from "@/utils/links";
 
 /** The numbers of the professions in the names of the game's icons */
 const PROFESSIONS: Record<string, string> = {
@@ -83,13 +81,17 @@ export default defineComponent({
         content
       );
 
-    const link = (url: string, content: VNodeChild[]): VNode =>
-      h("a", { href: url, target: "_blank", rel: "noopener" }, content);
+    const link = (url: string | null, content: VNodeChild[]): VNode =>
+      url === null
+        ? h("span", content)
+        : h("a", { href: url, target: "_blank", rel: "noopener" }, content);
 
-    const icon = (id: string | null, title = ""): VNode | null =>
-      id && /^\d+$/.test(id)
-        ? h("img", { class: "aom-icon", src: ICON_URL + id, alt: title, title })
-        : null;
+    const icon = (id: string | null, title = ""): VNode | null => {
+      const src = id && /^\d+$/.test(id) ? iconUrl(id) : null;
+      return src === null
+        ? null
+        : h("img", { class: "aom-icon", src, alt: title, title });
+    };
 
     const image = (source: string | null): VNode | null => {
       const [kind, name] = (source ?? "").split(":", 2);
@@ -109,7 +111,7 @@ export default defineComponent({
       const itemIcon =
         show == "text" ? null : icon(element.getAttribute("icon"), name);
       return link(
-        `${ITEM_URL}${itemIds(element)[0]}/${ql}`,
+        itemUrl(itemIds(element)[0], ql),
         itemIcon && show == "icon"
           ? [itemIcon]
           : [
@@ -143,7 +145,7 @@ export default defineComponent({
         case "item":
           return item(element);
         case "nano":
-          return link(ITEM_URL + element.getAttribute("id"), content());
+          return link(nanoUrl(element.getAttribute("id") ?? ""), content());
         case "char":
           return h("span", { class: "aom-char" }, content());
         case "cmd": {

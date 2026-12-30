@@ -30,6 +30,7 @@ use Nadybot\Core\{
 	MessageHub,
 	ModuleInstance,
 	Modules\BAN\BanController,
+	Modules\DISCORD\DiscordController,
 	MyOrg,
 	Nadybot,
 	ParamClass\PCharacter,
@@ -163,6 +164,9 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	private Markup $markup;
 
 	#[NCA\Inject]
+	private DiscordController $discordController;
+
+	#[NCA\Inject]
 	private CommandManager $commandManager;
 
 	#[NCA\Inject]
@@ -284,6 +288,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 			endianness: (unpack('L', '1234') === unpack('V', '1234')) ? Endianness::LittleEndian : Endianness::BigEndian,
 			web_symbol: $this->commandManager->getPermsetMapForSource(Source::WEB)?->symbol,
 			colors: $this->markup->webColors(),
+			links: LinkTemplates::fromSettings($this->discordController->itemWebsite, $this->markup->iconWebsite),
 		);
 		$memoryLimit = ini_get('memory_limit');
 		if (count($matches = Safe::pregMatch('/^(\d+)([kmg])$/i', $memoryLimit)) === 3) {

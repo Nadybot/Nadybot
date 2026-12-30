@@ -17,6 +17,7 @@ import {
 import { escapeAoXml, parseAoXml, plainText } from "@/nadybot/aoxml";
 import { replaceItemRefs } from "@/nadybot/message";
 import { applyColors } from "@/utils/colors";
+import { applyLinks } from "@/utils/links";
 import { notify } from "@/utils/notify";
 import { SystemInformation } from "@/nadybot/types/stats";
 
@@ -117,6 +118,7 @@ export default createStore({
       context.state.uuid = uuid;
       context.state.system_information = await getSystemInformation();
       applyColors(context.state.system_information.basic.colors);
+      applyLinks(context.state.system_information.basic.links);
       console.log(
         "Successfully set UUID for outgoing commands and fetched system information"
       );
