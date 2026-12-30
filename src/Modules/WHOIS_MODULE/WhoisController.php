@@ -387,24 +387,24 @@ class WhoisController extends ModuleInstance {
 
 		// !lookup only knows the names and IDs of our own dimension
 		if ($dimension === $this->config->main->dimension) {
-			$links []= B::cmd("lookup {$name}", '[lookup]');
+			$links []= B::cmd("lookup {$name}", 'lookup');
 		}
 		if ($this->directoryRegistry->supports(DirectoryFeature::History, $dimension)) {
-			$links []= B::cmd("history {$name}" . $this->dimSuffix($dimension), '[history]');
+			$links []= B::cmd("history {$name}" . $this->dimSuffix($dimension), 'history');
 		}
 
 		// Characters on Funcom's servers might have existed on the merged RK1 and RK2
 		if (Dimension::isFuncomDimension($dimension)) {
 			foreach ([1, 2] as $oldDimension) {
 				if ($this->directoryRegistry->supports(DirectoryFeature::History, $oldDimension)) {
-					$links []= B::cmd("history {$name} {$oldDimension}", '[' . Dimension::nameOf($oldDimension) . ']');
+					$links []= B::cmd("history {$name} {$oldDimension}", Dimension::nameOf($oldDimension));
 				}
 			}
 		}
 		if (count($links) === 0) {
 			return null;
 		}
-		return B::text(' ', B::join($links, ' '));
+		return B::text(' [', B::join($links, '] ['), ']');
 	}
 
 	/** Get the whois message for $name with detailed info, online status, comments and alts */
@@ -419,18 +419,18 @@ class WhoisController extends ModuleInstance {
 		$nameLinks = $this->getNameLinks($name, $dimension);
 		$charIdLinks = null;
 		if ($isOwnDimension && $charID !== null) {
-			$charIdLinks = B::text(' ', B::cmd("lookup {$charID}", '[lookup]'));
+			$charIdLinks = B::cmd("lookup {$charID}", 'lookup');
 		}
 
 		if ($whois === null) {
 			$basic = B::window("Basic Info for {$name}")
 				->add(B::orange('Note: Could not retrieve detailed info for character.'));
 			$card = B::dl()
-				->addField('Name', B::text($name, $nameLinks));
+				->addField('Name', B::dd(B::text(B::strong($name), $nameLinks), emphasised: false));
 			if (isset($charID)) {
 				$card->addField(
 					'Character ID',
-					B::text((string)$charID, $charIdLinks),
+					B::dd(B::text(B::strong((string)$charID), ' [', $charIdLinks, ']'), emphasised: false),
 				);
 			}
 			$basic->add($card);
@@ -443,7 +443,7 @@ class WhoisController extends ModuleInstance {
 
 		$card = B::dl()->addField(
 			'Name',
-			B::text($this->getFullName($whois), $nameLinks),
+			B::dd(B::text(B::strong($this->getFullName($whois)), $nameLinks), emphasised: false)
 		);
 		$nick = $altInfo?->getNick();
 		if (isset($nick)) {
@@ -451,16 +451,18 @@ class WhoisController extends ModuleInstance {
 		}
 		if (isset($whois->guild) && $whois->guild !== '') {
 			$orgLinks = [
-				B::cmd("whoisorg {$whois->guild_id}" . $this->dimSuffix($dimension), '[info]'),
+				B::cmd("whoisorg {$whois->guild_id}" . $this->dimSuffix($dimension), 'info'),
 			];
 			// !orglist only works for orgs on our own dimension
 			if ($isOwnDimension) {
-				$orgLinks []= B::cmd("orglist {$whois->guild_id}", '[see members]');
+				$orgLinks []= B::cmd("orglist {$whois->guild_id}", 'see members');
 			}
-			$card->addField('Org', B::text(
-				"{$whois->guild} ({$whois->guild_id}) ",
-				B::join($orgLinks, ' '),
-			));
+			$card->addField('Org', B::dd(B::text(
+				B::strong("{$whois->guild} ({$whois->guild_id})"),
+				' [',
+				B::join($orgLinks, '] ['),
+				']'
+			), emphasised: false));
 			$card->addField('Org Rank', B::dd($whois->guild_rank, unit: "({$whois->guild_rank_id})"));
 		}
 		$card
@@ -485,7 +487,7 @@ class WhoisController extends ModuleInstance {
 		if ($charID !== null) {
 			$card->addField(
 				'Character ID',
-				B::text((string)$charID, $charIdLinks),
+				B::dd(B::text(B::strong((string)$charID), ' [', $charIdLinks, ']'), emphasised: false),
 			);
 		}
 
