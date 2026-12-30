@@ -104,8 +104,9 @@ three are true.
       keeps only its own handling in `AIController::markdownReply()`: the characters the
       game cannot show, the `[[summary]]` as window title, the line-or-window choice (more
       than two lines, 300 characters, or commands used — their links only click in a
-      window) and the "Commands used" footer as `B::cmd()`. Tool output (bot markup) is
-      `Markup::importBbml()`. The conversation history keeps the AI's raw Markdown instead
+      window) and the "Commands used" footer as `B::cmd()`. The AI reads the
+      output of commands as BBML (`CommandOutput`), because the importer only knows links in
+      Markdown as BBML; forwarded to the user are the replies themselves. The conversation history keeps the AI's raw Markdown instead
       of the rendered string. Translations are text, the language list a `<dl>`. No YAML
       tests (all commands untestable); unit tests for `markdownReply()`.
 - [x] PVP_MODULE — `NotumWarsController::renderSite()` is a section with a `<dl>` (shared by

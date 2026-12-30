@@ -18,7 +18,7 @@ use Nadybot\Core\{Attributes as NCA, CmdContext, CommandManager, Hydrator, Marku
 use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\Exceptions\{StopExecutionException, UserException};
 use Nadybot\Core\Routing\Source;
-use Nadybot\Core\Types\{AccessLevel, CommandReply};
+use Nadybot\Core\Types\AccessLevel;
 use Nadybot\Modules\AI_MODULE\Models\{FunctionCall, ReplyFormat, Role, ToolCallChoice};
 use Nadylib\Type;
 use Nadylib\Type\Exception\AssertException;
@@ -351,14 +351,24 @@ class AIController extends ModuleInstance {
 				}
 				$commandsUsed []= $this->formatToolCallDisplay($call->function);
 			}
-			foreach ($this->processToolCallChoice($context, $toolCallChoice) as $result) {
-				$conversation->push($result);
+			foreach ($toolCallChoice->message->tool_calls as $call) {
+				$result = $this->processFunctionCall($context, $call->function);
+				$conversation->push(
+					Conversation::toolResult(
+						$call->id,
+						($result instanceof CommandOutput)
+							? json_encode($result->forModel($this->markup), \JSON_UNESCAPED_SLASHES)
+							: $result,
+					),
+					replies: ($result instanceof CommandOutput) ? $result->getReplies() : [],
+				);
 			}
 			$nextResult = $this->sendCommand($context, $model, $historyKey, $apiURL);
 			return new Models\SendCommandResult(
 				$nextResult->content,
 				$nextResult->format,
 				array_merge($commandsUsed, $nextResult->commandsUsed),
+				$nextResult->replies,
 			);
 		}
 		$content = $completion->getContent();
@@ -368,11 +378,16 @@ class AIController extends ModuleInstance {
 		if ($content === self::FORWARD_LAST_TOOL_OUTPUT) {
 			$lastToolResult = $conversation->getLastToolResult();
 			if ($lastToolResult !== null) {
-				return new Models\SendCommandResult($lastToolResult, ReplyFormat::AOML);
+				return new Models\SendCommandResult(
+					self::decodeToolResult($lastToolResult),
+					ReplyFormat::TEXT,
+					replies: $conversation->getLastToolReplies(),
+				);
 			}
 		}
 		if (count(Safe::pregMatch('/<a href=[\'"]?text:\/\//s', $content))) {
-			return new Models\SendCommandResult($content, ReplyFormat::AOML);
+			// The AI repeated a whole popup of a command
+			return new Models\SendCommandResult($content, ReplyFormat::BBML);
 		}
 		return new Models\SendCommandResult($content);
 	}
@@ -496,52 +511,43 @@ class AIController extends ModuleInstance {
 	 *
 	 * @param string $command The command and all its parameters as string
 	 *
-	 * @return string The command output
+	 * @return CommandOutput The command output
 	 *
 	 * @throws StopExecutionException
 	 */
 	#[NCA\ExposeToAI('run_command')]
-	public function executeCommand(CmdContext $context, string $command): string {
+	public function executeCommand(CmdContext $context, string $command): CommandOutput {
 		$newContext = clone $context;
 		$newContext->message = $command;
 		$this->logger->notice('LLM runs !{command}', ['command' => $command]);
-		$sendTo = new class ($context->sendto) implements CommandReply {
-			public string $output = '';
-
-			public function __construct(private ?CommandReply $orig) {
-			}
-
-			/** @param string|Content|list<string|Content> $msg */
-			public function reply(string|array|Content $msg): void {
-				if (isset($this->orig)) {
-					// $this->orig->reply($msg);
-				}
-				$markup = Registry::getInstance(Markup::class);
-				foreach (is_array($msg) ? $msg : [$msg] as $chunk) {
-					if ($chunk instanceof Content) {
-						$chunk = $markup->bbml($chunk)[0];
-					}
-					$this->output .= $chunk . "\n";
-				}
-			}
-		};
-		$newContext->sendto = $sendTo;
+		$output = new CommandOutput();
+		$newContext->sendto = $output;
 		$this->commandManager->syncProcessCmd($newContext);
-		return $sendTo->output;
+		return $output;
 	}
 
-	/** The reply to an AI result: tool output is bot markup already, the AI's own answer Markdown */
-	private function formatReply(Models\SendCommandResult $result): Document {
-		if ($result->format === ReplyFormat::AOML) {
-			return $this->markup->importBbml($result->content);
+	/**
+	 * The reply to an AI result: the output of a command as it is, the AI's own answer from Markdown
+	 *
+	 * @return list<string|Content>
+	 */
+	private function formatReply(Models\SendCommandResult $result): array {
+		if (count($result->replies) > 0) {
+			return $result->replies;
+		}
+		if ($result->format === ReplyFormat::TEXT) {
+			return [B::join(explode("\n", $result->content), B::br())];
+		}
+		if ($result->format === ReplyFormat::BBML) {
+			return [$this->markup->importBbml($result->content)];
 		}
 		$importer = new MarkdownImporter(
 			$this->logger,
 			botName: $this->config->main->character,
-			symbol: $this->settingManager->getString('symbol') ?? '!',
+			symbol: $this->markup->tellSymbol ?? $this->settingManager->getString('symbol') ?? '!',
 			sections: true,
 		);
-		return self::markdownReply($importer, $result->content, $result->commandsUsed);
+		return [self::markdownReply($importer, $result->content, $result->commandsUsed)];
 	}
 
 	/**
@@ -800,28 +806,14 @@ class AIController extends ModuleInstance {
 		}
 	}
 
-	/**
-	 * This function is used to process the tool call choices from the OpenAI API response.
-	 *
-	 * @param ToolCallChoice $choice The choice object containing the tool call message.
-	 *
-	 * @return list<stdClass>
-	 *
-	 * @psalm-suppress MoreSpecificReturnType
-	 * @psalm-suppress LessSpecificReturnStatement
-	 */
-	private function processToolCallChoice(CmdContext $context, ToolCallChoice $choice): array {
-		/** @var list<stdClass> */
-		$result = [];
-		$calls = $choice->message->tool_calls;
-		foreach ($calls as $call) {
-			$result []= (object)[
-				'role' => Role::TOOL->value,
-				'tool_call_id' => $call->id,
-				'content' => $this->processFunctionCall($context, $call->function),
-			];
+	/** The result of a tool as text: results are JSON for the AI, and a string is shown without its quotes */
+	private static function decodeToolResult(string $result): string {
+		try {
+			$decoded = Safe::jsonDecode($result, Type\mixed());
+		} catch (JsonException) {
+			return $result;
 		}
-		return $result;
+		return is_string($decoded) ? $decoded : $result;
 	}
 
 	/**
@@ -833,9 +825,9 @@ class AIController extends ModuleInstance {
 	 * @param CmdContext   $context The command context for injection.
 	 * @param FunctionCall $call    The function name and arguments from the AI.
 	 *
-	 * @return string The JSON-encoded result, or an error message.
+	 * @return string|CommandOutput The JSON-encoded result, an error message, or the output of a command
 	 */
-	private function processFunctionCall(CmdContext $context, FunctionCall $call): string {
+	private function processFunctionCall(CmdContext $context, FunctionCall $call): string|CommandOutput {
 		$arguments = Safe::jsonDecode($call->arguments, Type\dict(Type\string(), Type\mixed()));
 		if (!array_key_exists($call->name, $this->toolFunctions)) {
 			return "Unknown function \"{$call->name}\"";
@@ -859,6 +851,9 @@ class AIController extends ModuleInstance {
 			}
 		}
 		$result = call_user_func($functionSpec->function, ...$arguments);
+		if ($result instanceof CommandOutput) {
+			return $result;
+		}
 		if (is_object($result) && !($result instanceof stdClass)) {
 			return json_encode(Hydrator::serialize($result), \JSON_UNESCAPED_SLASHES);
 		}
