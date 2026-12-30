@@ -36,7 +36,7 @@ groups:
         name: Also on RK19
         expect:
           - '<dt>Dimension</dt><dd unit="\(6\)">RK19</dd>'
-          - '<dt>Character ID</dt><dd>\d+</dd>'
+          - '<dt>Character ID</dt><dd[^>]*><strong>\d+</strong>'
       - command: whois 960756792
         requires: whois-superadmin
         name: We can get information about a UID

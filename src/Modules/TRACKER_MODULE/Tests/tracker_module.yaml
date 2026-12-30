@@ -22,7 +22,7 @@ groups:
         name: Cache dummy whois information
         expect:
           - Detailed Info for Regolus
-          - '<dt>Character ID</dt><dd>(?<uid>\d+) '
+          - '<dt>Character ID</dt><dd[^>]*><strong>(?<uid>\d+)</strong> '
       - command: track
         name: Our current tracking list is empty
         expect: No characters are on the track list
