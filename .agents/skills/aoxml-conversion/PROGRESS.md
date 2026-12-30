@@ -312,6 +312,11 @@ three are true.
       `format: aoxml`, 19/19 (live AOU API), composer test clean. A guide that
       cannot be fetched is reported once, and neither cached nor rendered (the old code did
       both).
+      Since 2026-12-30, `BBCodeParser` reads the BBCode of AOU into a tree and `AOUConverter`
+      turns it into AoXML, which replaces the conversion of single tags described above:
+      real tables (stacked by row if wider than 120 characters, tables with one column are
+      only layout), large lines as sections, lists, quotes, images as links. Spoilers are
+      sections, because a popup cannot open another one.
 
 - [x] WORLDBOSS_MODULE — the timers are content throughout: `formatWorldBossMessage()`
       returns `InlineContent` (one line with the waypoint window in the boss name and,

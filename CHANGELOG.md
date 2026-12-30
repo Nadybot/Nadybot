@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The settings `welcome_msg_string` and `startpage_startmsg` are AoXML templates now, stored ones are converted. `<myname>` is written `<myname/>`, and `<highlight>text<end>` is `<strong>text</strong>`
 - The formats of messages, e.g. `tracker_logon`, `tracker_logoff`, `org_logon_message`, or `tower_attack_format`, are AoXML templates now. Formats changed with `!settings` are converted, but **not** the ones in the `[settings]` of your configuration file: change these yourself, e.g. `<highlight>{name}<end>` to `<strong>{name}</strong>`
 - The names of online characters in `!alts` link to the character instead of opening a `/tell`, because Lost Eden does not show `/tell` links without a message
+- Guides of AO-Universe (`!aou`) are shown with their tables, headings, lists, and quotes. Pictures can be opened in the browser, links to other guides open these in the game, and items the bot doesn't know are shown with their name instead of their id.
 
 ### Coding
 
