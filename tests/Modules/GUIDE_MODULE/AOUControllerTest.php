@@ -27,7 +27,7 @@ class AOUControllerTest extends TestCase {
 		$this->assertStringContainsString('<window id="window1" title="Title">', $output);
 		$this->assertStringContainsString('<url href="https://www.ao-universe.com/guides/a/b/">Guide on AO-Universe</url>', $output);
 		$this->assertStringContainsString('<dt>Author</dt><dd>By <strong>me</strong></dd>', $output);
-		$this->assertStringContainsString("<section title=\"Loot\">\n\t\t<icon id=\"8\"/> Sword\n\t</section>", $output);
+		$this->assertStringContainsString("<section title=\"Loot\">\n\t\t<icon id=\"8\"/>\n\t\tSword\n\t</section>", $output);
 	}
 
 	/** @return iterable<string,array{int,string}> */

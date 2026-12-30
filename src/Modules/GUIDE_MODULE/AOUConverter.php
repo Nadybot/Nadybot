@@ -45,7 +45,7 @@ class AOUConverter {
 
 	/** Convert a short text, like the name of the author */
 	public function convertInline(string $bbcode): InlineContent {
-		$flow = new AOUFlow(sections: false);
+		$flow = new AOUFlow(sections: false, tables: false);
 		$this->walk($this->parser->parse($bbcode), new AOUStyle(), $flow);
 		return $flow->inline();
 	}
@@ -122,8 +122,8 @@ class AOUConverter {
 				case 'item':
 				case 'itemname':
 				case 'itemicon':
-					$flow->add($this->item($node), $style);
-					// The website shows the icon above the name, so there is often no space behind it
+					$this->item($node, $style, $flow);
+					// The icon is above the name, so there is often no space behind it
 					$next = $nodes[$i + 1] ?? null;
 					if ($node->name === 'item' && is_string($next) && Safe::pregMatch('/^[\pL\pN(]/u', $next) !== []) {
 						$flow->newLine();
@@ -140,8 +140,8 @@ class AOUConverter {
 	 *
 	 * @param list<string|BBCodeNode> $nodes
 	 */
-	private function blocks(array $nodes, AOUStyle $style): AOUFlow {
-		$flow = new AOUFlow(sections: false);
+	private function blocks(array $nodes, AOUStyle $style, bool $tables=true): AOUFlow {
+		$flow = new AOUFlow(sections: false, tables: $tables);
 		$this->walk($nodes, $style, $flow);
 		$flow->endParagraph();
 		return $flow;
@@ -200,12 +200,15 @@ class AOUConverter {
 			$numColumns = max($numColumns, $this->countColumns($row));
 		}
 		if ($numCells < 2) {
+			// Tables cannot be centered, so don't center only the text between them
+			$wasCentered = $flow->setCentered(false);
 			$flow->endParagraph();
 			foreach ($rows as $row) {
 				$this->walk($this->trim($row[0]->node->children), $style, $flow);
 				$flow->endLine();
 			}
 			$flow->endParagraph();
+			$flow->setCentered($wasCentered);
 			return;
 		}
 		$numHeaders = 0;
@@ -295,7 +298,7 @@ class AOUConverter {
 			$cells = [];
 			$isEmpty = true;
 			foreach ($tr->tags('cttd') as $td) {
-				$content = $this->blocks($this->trim($td->children), $style);
+				$content = $this->blocks($this->trim($td->children), $style, tables: false);
 				$isEmpty = $isEmpty && $content->isEmpty();
 				$cells []= new AOUCell($td, $content);
 			}
@@ -361,7 +364,7 @@ class AOUConverter {
 				if ($cell->colspan === 1 && ($x < count($row) - 1 || $column === $numColumns - 1)) {
 					$text = $exporter->export(B::document(...$cell->content->blocks()), $context);
 					$width = max(array_map(mb_strlen(...), explode("\n", $text)));
-					if ($cell->node->contains('item', 'itemicon')) {
+					if ($cell->node->contains('itemicon')) {
 						$width += self::ICON_WIDTH;
 					}
 					$columns[$column] = max($columns[$column] ?? 0, $width);
@@ -458,12 +461,19 @@ class AOUConverter {
 	}
 
 	/** An item, "id" or "id;icon;name". Only items that we know can be a link */
-	private function item(BBCodeNode $node): InlineContent {
+	private function item(BBCodeNode $node, AOUStyle $style, AOUFlow $flow): void {
 		$parts = explode(';', $this->decode($node->text()), 3);
 		$id = trim($parts[0]);
 		$row = ctype_digit($id) ? ($this->findItem)((int)$id) : null;
 		if ($row !== null && strtolower($node->param) !== 'nolink') {
-			return self::itemContent($node->name, $row);
+			$item = self::itemContent($node->name, $row);
+			if ($node->name === 'item' && $row->icon > 0) {
+				$name = B::item($row->lowid, $row->highid, $row->highql, $row->name);
+				$flow->addItem($item, $row->icon, $name, $style);
+			} else {
+				$flow->add($item, $style);
+			}
+			return;
 		}
 		$name = $row->name ?? trim($parts[2] ?? '');
 		$icon = $row->icon ?? (int)($parts[1] ?? 0);
@@ -471,8 +481,11 @@ class AOUConverter {
 			$name = $id;
 		}
 		if ($icon < 1 || $node->name === 'itemname') {
-			return B::text($name);
+			$flow->add(B::text($name), $style);
+		} elseif ($node->name === 'itemicon') {
+			$flow->add(B::text(B::icon($icon)), $style);
+		} else {
+			$flow->addItem(B::text(B::icon($icon), ' ', $name), $icon, B::text($name), $style);
 		}
-		return $node->name === 'itemicon' ? B::text(B::icon($icon)) : B::text(B::icon($icon), ' ', $name);
 	}
 }

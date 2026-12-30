@@ -64,12 +64,38 @@ class AOUConverterTest extends TestCase {
 				'<item id="2342/2343" ql="10" icon="41157" show="text">Screwdriver</item>'.
 				'<item id="2342/2343" ql="10" icon="41157" show="icon">Screwdriver</item>',
 		];
-		yield 'known item without a link' => ['[item nolink]2342[/item]', '<icon id="41157"/> Screwdriver'];
+		yield 'known item without a link' => ['[item nolink]2342[/item]', "<icon id=\"41157\"/>\nScrewdriver"];
 		yield 'unknown items' => [
 			'[item]1;5;A&#039;s;B[/item], [itemname]1;5;A[/itemname], [itemicon]1;5;A[/itemicon], [item]1[/item]',
 			'<icon id="5"/> A\'s;B, A, <icon id="5"/>, 1',
 		];
-		yield 'text right behind an item' => ['[item]1;5;A[/item]All pieces', "<icon id=\"5\"/> A\nAll pieces"];
+		yield 'text right behind an item' => ['[item]1;5;A[/item]All pieces', "<icon id=\"5\"/>\nA\nAll pieces"];
+		yield 'item on its own' => [
+			'[b][item]2342[/item][/b]',
+			"<icon id=\"41157\"/>\n<strong><item id=\"2342/2343\" ql=\"10\">Screwdriver</item></strong>",
+		];
+		yield 'item in a sentence' => [
+			'Use the [item]1;5;A[/item] now',
+			'Use the <icon id="5"/> A now',
+		];
+		yield 'several items in a line' => [
+			"a\n[item]1;5;A[/item] [item]2;6;B[/item]\nb",
+			"a\n\n<table>\n".
+				"\t<tr><td align=\"center\"><icon id=\"5\"/></td><td align=\"center\"><icon id=\"6\"/></td></tr>\n".
+				"\t<tr><td align=\"center\">A</td><td align=\"center\">B</td></tr>\n</table>\n\nb",
+		];
+		yield 'tradeskill with icons' => [
+			'[ts_t][item]1;5;A[/item][ts_ts][item]2;6;B[/item][ts_ts2][item]3;7;C[/item][/ts_t]',
+			"<table>\n".
+				"\t<tr><td align=\"center\"><icon id=\"5\"/></td><td></td><td align=\"center\"><icon id=\"6\"/></td>".
+				"<td></td><td align=\"center\"><icon id=\"7\"/></td></tr>\n".
+				"\t<tr><td align=\"center\">A</td><td><strong>+</strong></td><td align=\"center\">B</td>".
+				"<td><strong>=</strong></td><td align=\"center\">C</td></tr>\n</table>",
+		];
+		yield 'tradeskill in a cell' => [
+			'[ct][item]1;5;A[/item][ts_ts][item]2;6;B[/item][cttd]b[/ct]',
+			"<table>\n\t<tr><td><icon id=\"5\"/> A + <icon id=\"6\"/> B</td><td>b</td></tr>\n</table>",
+		];
 		yield 'tradeskill' => [
 			'[ts_t][item]1[/item][ts_ts][item]2[/item][ts_ts2][item]3[/item][/ts_t]',
 			'1 + 2 = 3',
