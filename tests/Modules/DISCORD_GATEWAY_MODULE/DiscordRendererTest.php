@@ -2,7 +2,7 @@
 
 namespace Nadybot\Tests\Modules\DISCORD_GATEWAY_MODULE;
 
-use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
 use DateTimeImmutable;
@@ -123,7 +123,7 @@ class DiscordRendererTest extends TestCase {
 			footer: new DiscordEmbedFooter('The team'),
 			fields: [new DiscordEmbedField('Fixed', 'Bugs')],
 		);
-		$xml = self::message(B::document('Hello'), [$embed]);
+		$xml = self::message(B::text('Hello'), [$embed]);
 		$this->assertMatchesRegularExpression('#Hello\n<popup[^>]*>Patch notes</popup>#', $xml);
 		$this->assertStringContainsString('Details <url href="https://example.com/?a=1&amp;b=2">here</url>', $xml);
 		$this->assertStringContainsString('All new', $xml);
@@ -171,12 +171,11 @@ class DiscordRendererTest extends TestCase {
 	}
 
 	/** @param list<DiscordEmbed> $embeds */
-	private static function message(?Document $text, array $embeds): string {
+	private static function message(?InlineContent $text, array $embeds): string {
 		$message = DiscordRenderer::message(
 			text: $text,
 			embeds: $embeds,
-			format: static fn (string $text): Document => B::document($text),
-			inline: static fn (string $text): InlineContent => B::text($text),
+			convert: static fn (string $text): InlineContent => B::text($text),
 			plain: static fn (string $text): string => $text,
 		);
 		return isset($message) ? self::render($message) : '';

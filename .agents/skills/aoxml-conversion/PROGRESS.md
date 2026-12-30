@@ -436,9 +436,9 @@ three are true.
 
 - [x] DISCORD_GATEWAY_MODULE — everything shown about Discord (servers, invites, events,
       embeds, slash-commands, the link request) is built in the static `DiscordRenderer`,
-      which needs no connection and has unit tests. What others write on Discord is still
-      converted to BBML by `DiscordRelayController::formatMessage()` and imported with
-      `Markup::importBbml()`: that is an importer, not output. The replies to Discord
+      which needs no connection and has unit tests. What others write on Discord is
+      read by `DiscordText`, without BBML in between (2026-12-30); emojis are `<emoji>` with
+      the smiley as `alt`. The replies to Discord
       (`Discord*CommandReply`, `DiscordRouting`) already take content. Fixed on the way: the
       server choice linked to `discord invite`, which does not exist. Most commands are
       `Untestable` without a Discord connection.

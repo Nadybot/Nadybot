@@ -14,7 +14,7 @@ use Amp\Http\Client\Interceptor\RemoveRequestHeader;
 use Amp\Socket\ConnectContext;
 use Amp\Websocket\Client\{Rfc6455Connector, WebsocketConnectException, WebsocketConnection, WebsocketHandshake};
 use Amp\Websocket\{WebsocketCloseCode, WebsocketClosedException, WebsocketCount};
-use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\{Build as B, Content};
 use AO\Markup\Builder\SectionBuilder;
 use AssertionError;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
@@ -545,12 +545,12 @@ class DiscordGatewayController extends ModuleInstance {
 		}
 
 		$guildId = $message->guild_id ?? null;
+		$discordText = $this->discordText($guildId);
 		$content = DiscordRenderer::message(
-			text: ($message->content !== '') ? $this->importDiscordText($message->content, $guildId) : null,
+			text: ($message->content !== '') ? $discordText->convert($message->content) : null,
 			embeds: $message->embeds ?? [],
-			format: fn (string $text): Document => $this->importDiscordText($text, $guildId),
-			inline: fn (string $text): InlineContent => $this->importLines($this->discordToBbml($text, $guildId)),
-			plain: fn (string $text): string => $this->markup->plain($this->importDiscordText($text, $guildId)),
+			convert: $discordText->convert(...),
+			plain: fn (string $text): string => $this->markup->plainWithoutEmoji($discordText->convert($text)),
 		);
 		if (!isset($content)) {
 			return;
@@ -583,33 +583,6 @@ class DiscordGatewayController extends ModuleInstance {
 		$senderDisplayName = trim($senderDisplayName);
 		$rMessage->setCharacter(new Character($senderDisplayName));
 		$this->messageHub->handle($rMessage);
-	}
-
-	/** Recursively resolve all mentions in $message and then return it */
-	public function resolveDiscordMentions(?string $guildId, string $message): string {
-		while (count($matches = Safe::pregMatch("/(?:<|&lt;)@!?(\d+)(?:>|&gt;)/", $message))) {
-			if (!isset($matches[1])) {
-				return $message;
-			}
-			$niceName = $this->discordGatewayCommandHandler->getNameForDiscordId($matches[1]);
-			if (isset($niceName)) {
-				/** @var string */
-				$message = Safe::pregReplace('/(?:<|&lt;)@!?' . preg_quote($matches[1], '/') . '(?:>|&gt;)/', "@{$niceName}", $message);
-				continue;
-			}
-			if (isset($guildId)) {
-				$member = $this->discordAPIClient->getGuildMember($guildId, $matches[1]);
-
-				/** @var string */
-				$message = Safe::pregReplace('/(?:<|&lt;)@!?' . ($member->user->id ?? '') . '(?:>|&gt;)/', '@' . $member->getName(), $message);
-				continue;
-			}
-			$user = $this->discordAPIClient->getUser($matches[1]);
-
-			/** @var string */
-			$message = Safe::pregReplace('/(?:<|&lt;)@!?' . $user->id . '(?:>|&gt;)/', "@{$user->username}", $message);
-		}
-		return $message;
 	}
 
 	/** (Un)register emojis from discord */
@@ -1595,27 +1568,24 @@ class DiscordGatewayController extends ModuleInstance {
 		return B::p(B::i(
 			($description === '')
 				? '<no description>'
-				: $this->importLines(DiscordRelayController::formatMessage($description))
+				: (new DiscordText(static fn (string $userId): ?string => null))->convert($description)
 		));
 	}
 
-	/** Convert a text with Discord's formatting to BBML, with the names of the mentioned users */
-	private function discordToBbml(string $text, ?string $guildId): string {
-		return $this->resolveDiscordMentions($guildId, DiscordRelayController::formatMessage($text));
+	/** Reads texts from Discord, with the names of the users of this server */
+	private function discordText(?string $guildId): DiscordText {
+		return new DiscordText(fn (string $userId): string => $this->getMentionedName($guildId, $userId));
 	}
 
-	private function importDiscordText(string $text, ?string $guildId): Document {
-		return $this->markup->importBbml($this->discordToBbml($text, $guildId));
-	}
-
-	/** Import BBML as inline content, line by line */
-	private function importLines(string $bbml): InlineContent {
-		$lines = array_map(
-			fn (string $line): InlineContent => $this->markup->inlineBbml($line)
-				?? B::text($this->markup->plain($line)),
-			explode("\n", $bbml)
-		);
-		return B::join($lines, B::br());
+	/** The character of a mentioned user, or their name on Discord if they are not linked to one */
+	private function getMentionedName(?string $guildId, string $userId): string {
+		$character = $this->discordGatewayCommandHandler->getNameForDiscordId($userId);
+		if (isset($character)) {
+			return $character;
+		}
+		return isset($guildId)
+			? $this->discordAPIClient->getGuildMember($guildId, $userId)->getName()
+			: $this->discordAPIClient->getUser($userId)->username;
 	}
 
 	/**

@@ -185,29 +185,29 @@ final class DiscordRenderer {
 	 *
 	 * An embed with a title is a link to a window.
 	 *
-	 * @param ?Document                      $text   The text of the message, null if there is none
+	 * @param ?InlineContent                 $text    The text of the message, null if there is none
 	 * @param iterable<DiscordEmbed>         $embeds
-	 * @param Closure(string): Document      $format Converts a text of Discord
-	 * @param Closure(string): InlineContent $inline Converts a text of Discord to inline content
-	 * @param Closure(string): string        $plain  Converts a text of Discord to plain text
+	 * @param Closure(string): InlineContent $convert Converts a text of Discord
+	 * @param Closure(string): string        $plain   Converts a text of Discord to plain text
 	 *
 	 * @return ?Document null if there is nothing to show
 	 */
-	public static function message(?Document $text, iterable $embeds, Closure $format, Closure $inline, Closure $plain): ?Document {
+	public static function message(?InlineContent $text, iterable $embeds, Closure $convert, Closure $plain): ?Document {
+		$message = isset($text) ? B::document($text) : null;
 		foreach ($embeds as $embed) {
 			$blocks = [];
 			if (isset($embed->description) && $embed->description !== '') {
-				$blocks []= $format($embed->description);
+				$blocks []= B::p($convert($embed->description));
 			}
 			foreach ($embed->fields ?? [] as $field) {
-				$blocks []= B::section($inline($field->name), $format($field->value));
+				$blocks []= B::section($convert($field->name), B::p($convert($field->value)));
 			}
 			if (isset($embed->footer) && $embed->footer->text !== '') {
-				$blocks []= B::footer($inline($embed->footer->text));
+				$blocks []= B::footer($convert($embed->footer->text));
 			}
 			if (!isset($embed->title) || $embed->title === '') {
 				if (count($blocks)) {
-					$text = B::document($text, ...$blocks);
+					$message = B::document($message, ...$blocks);
 				}
 				continue;
 			}
@@ -217,9 +217,9 @@ final class DiscordRenderer {
 				$window->add(B::p('Details ', B::url($embed->url, 'here')));
 			}
 			$link = $window->add(...$blocks)->link($title);
-			$text = isset($text) ? B::append($text, B::br(), $link) : B::document($link);
+			$message = isset($message) ? B::append($message, B::br(), $link) : B::document($link);
 		}
-		return $text;
+		return $message;
 	}
 
 	/** The question on Anarchy Online whether to link the character with a Discord user */

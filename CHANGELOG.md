@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Emojis in messages from Discord are only replaced by smileys where they cannot be shown. On the console, in other Discord channels and on Lost Eden, they stay emojis
 - The settings `no_member_error_msg` and `access_denied_error_msg` are AoXml templates now. Existing messages are converted
 - For developers: a `string` parameter of a command is now readable text. `&lt;` is `<`, and an item in it is only its name. Modules that read items from a `string` must use `PItem` or `InlineContent` instead, and modules that run a `string` as a command must use `PCommand`. Remove your own `html_entity_decode()`. See `.agents/skills/command-parameters/SKILL.md`.
 - Route filters, and templates in settings, are read as AoXml from the game as well: write `&lt;` for a visible `<`.
@@ -97,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Messages from Discord: escaped characters (`\*`), animated emojis and `*` in calculations are shown like on Discord, and code keeps its characters
 - `!gautrade` shows the names of the items where icons cannot be shown, e.g. on Discord, and links them with their real QL
 - Replies show commands with the symbol of the channel they are sent to (`!cmdmap`), and clicking a command works as well if tells have another symbol than the default one
 - Don't cache chars from other dimensions, overwriting our own id

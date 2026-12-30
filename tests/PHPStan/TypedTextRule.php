@@ -54,8 +54,6 @@ final class TypedTextRule implements Rule {
 		'Nadybot\Core\SettingHandlers\SettingHandler::inlineBbml' => 'colours and old templates in settings',
 		'Nadybot\Modules\AI_MODULE\AIController::formatReply' => 'the replies of commands',
 		'Nadybot\Modules\DEV_MODULE\HtmlDecodeController::htmldecodeCommand' => 'the purpose of this command for developers',
-		'Nadybot\Modules\DISCORD_GATEWAY_MODULE\DiscordGatewayController::importDiscordText' => 'messages from Discord, escaped and converted before',
-		'Nadybot\Modules\DISCORD_GATEWAY_MODULE\DiscordGatewayController::importLines' => 'messages from Discord, escaped and converted before',
 		'Nadybot\Modules\EVENTS_MODULE\EventsController::import' => 'BBML of an export file',
 		'Nadybot\Modules\FUN_MODULE\FunController::splitCondition' => 'a condition in stored AoXML',
 		'Nadybot\Modules\GUIDE_MODULE\AOUController::processLines' => 'guides of AO-Universe',

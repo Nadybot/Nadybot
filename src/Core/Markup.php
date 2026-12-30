@@ -19,7 +19,7 @@ use AO\Markup\Import\{BbmlImporter, Fidelity};
 use AO\Markup\Metric\AoFontMetric;
 use AO\Markup\Node\{Fragment, Paragraph, Preformatted};
 use AO\Markup\Parser\AoXmlParser;
-use AO\Markup\Transform\{Paginator, WidgetExpander};
+use AO\Markup\Transform\{EmojiResolver, Paginator, WidgetExpander};
 use AO\Markup\Widget\{AsWidget, Widget, WidgetRegistry};
 use DateTimeZone;
 use Nadybot\Core\{
@@ -494,6 +494,11 @@ final class Markup {
 	/** The text of a message, without any formatting */
 	public function plain(string|Content $message): string {
 		return trim((new PlainExporter())->export($this->shown($message), $this->context()));
+	}
+
+	/** The text of a message for places where the game cannot show emojis, e.g. the title of a window */
+	public function plainWithoutEmoji(string|Content $message): string {
+		return $this->plain((new EmojiResolver(false))->transform($this->document($message), $this->context()));
 	}
 
 	/**
