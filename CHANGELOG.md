@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clicking a command in the web chat uses the symbol of the web chat (`!cmdmap`), and no longer always `!`
 - The web UI uses the configured colors for enabled, disabled, and the factions
 - Items, nanos and icons in the web UI use the websites from the settings `item_website` (the same as on Discord) and `icon_website`, because aoitems.com no longer exists
+- Removed aoitems.com from the websites for items on Discord and the console. Bots that used it link to auno.org now
+- Added [TinkerItems](https://ao.tinkeringidiot.com) to the websites for items and icons
 - The web UI shows news with their colours and items, and can edit them again
 - **Breaking**: The API sends and expects AoXML instead of BBML and its own XML: messages of the web chat, replies to commands, news, help of settings, and examples of news tiles. Put it into a root element, and any XML parser can read it
 - Commands and messages from the web UI and the API are plain text, only links of items (`itemref://`) stay links

@@ -6,7 +6,7 @@ use Monolog\Handler\NullHandler;
 use Monolog\Logger;
 use Nadybot\Core\{BotRunner, CommandManager, Config\BotConfig, DB, Filesystem, LegacyLogger, Registry, Text, Types\SchemaMigration};
 use Nadybot\Core\Config\{Credentials, Database, General, Paths};
-use Nadybot\Core\Migrations\{MigrateErrorMessagesToAoXml, UnescapeHopFormats, UnescapeTextSettings};
+use Nadybot\Core\Migrations\{MigrateErrorMessagesToAoXml, ReplaceAoItemsLinks, UnescapeHopFormats, UnescapeTextSettings};
 use Nadybot\Core\Modules\ALTS\Migrations\UnescapeNicknames;
 use Nadybot\Core\DB\DBType;
 use Nadybot\Modules\COMMENT_MODULE\Migrations\UnescapeCategories;
@@ -109,6 +109,23 @@ final class UnescapeTextTest extends TestCase {
 		(new MigrateErrorMessagesToAoXml())->migrate(new NullLogger(), $db);
 		$this->assertSame(
 			['Only <strong>R&amp;D</strong>!', 'Error! Access denied.'],
+			$pdo->query('SELECT value FROM settings_nadybot')->fetchAll(\PDO::FETCH_COLUMN)
+		);
+	}
+
+	#[Test]
+	public function linksToAoItemsGoToAuno(): void {
+		$auno = 'https://auno.org/ao/db.php?id={id}{?ql:&ql={ql}}';
+		$aoGalaxy = 'https://www.aogalaxy.com/_items/item.php?aoid={id}{?ql:&ql={ql}}';
+		$db = $this->createDb();
+		$pdo = $this->openDb();
+		$pdo->exec("INSERT INTO settings_nadybot (name, mode, type, value) VALUES
+			('item_website', 'edit', 'template', 'https://aoitems.com/item/{id}{?ql:/{ql}}'),
+			('console_item_display', 'edit', 'template', '{$aoGalaxy}'),
+			('topic', 'noedit', 'text', 'https://aoitems.com/ is gone')");
+		(new ReplaceAoItemsLinks())->migrate(new NullLogger(), $db);
+		$this->assertSame(
+			[$auno, $aoGalaxy, 'https://aoitems.com/ is gone'],
 			$pdo->query('SELECT value FROM settings_nadybot')->fetchAll(\PDO::FETCH_COLUMN)
 		);
 	}

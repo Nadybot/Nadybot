@@ -19,6 +19,14 @@ final class LinkTemplatesTest extends TestCase {
 		$this->assertSame('https://u2.auno.org/res/aoicons/{icon}.gif', $links->icon);
 	}
 
+	/** The first "?" belongs to the placeholder, the second one to the URL */
+	#[Test]
+	public function theQlCanBeTheWholeQuery(): void {
+		$links = LinkTemplates::fromSettings('https://ao.tinkeringidiot.com/ao/items/{id}{?ql:?ql={ql}}', '');
+		$this->assertSame('https://ao.tinkeringidiot.com/ao/items/{id}?ql={ql}', $links->item);
+		$this->assertSame('https://ao.tinkeringidiot.com/ao/items/{id}', $links->nano);
+	}
+
 	#[Test]
 	public function emptySettingsGiveNoLinks(): void {
 		$this->assertSame(

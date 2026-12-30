@@ -109,8 +109,8 @@ class BestQLController extends ModuleInstance {
 		'<quote>The highest QL is <strong>82</strong> with a requirement of <strong>198</strong>.</quote>'.
 		'</section>'.
 		"Note: in order to get the best results, it's important to get the correct QLs of an item.\n".
-		'The <syntax>items</syntax> command should work in most cases, but '.
-		'<url href="https://aoitems.com/home/">AOItems</url> might be better.'
+		"The <syntax>items</syntax> command should work in most cases.\n".
+		'<i>Thanks to AOItems, which was the best place to look them up for many years.</i>'
 	)]
 	public function bestqlCommand(
 		CmdContext $context,

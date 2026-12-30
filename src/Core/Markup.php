@@ -64,6 +64,7 @@ final class Markup {
 		options: [
 			'auno' => 'https://u2.auno.org/res/aoicons/{icon}.gif',
 			'aogalaxy' => 'https://icons.aogalaxy.com/{icon}.png',
+			'tinkeritems' => 'https://cdn.tinkeringidiot.com/aoicons/{icon}.png',
 		]
 	)]
 	public string $iconWebsite = 'https://u2.auno.org/res/aoicons/{icon}.gif';
