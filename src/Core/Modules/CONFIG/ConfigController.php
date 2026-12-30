@@ -600,33 +600,45 @@ class ConfigController extends ModuleInstance {
 		));
 	}
 
-	/** The module's README as a document, with its URLs as links */
+	/**
+	 * The module's README as a document
+	 *
+	 * README.aoxml is AoXML. Modules of others can still have a README.txt, which is
+	 * BBML, and has no links, so its URLs are made some.
+	 */
 	public function getModuleDescriptionDocument(string $module): ?Document {
-		$description = $this->getModuleDescription($module);
-		if (!isset($description)) {
-			return null;
-		}
-		// The descriptions are the modules' README.txt, so they are BBML
-		return $this->markup->importBbml(Safe::pregReplaceCallback(
-			"/(https?:\/\/[^\s\n<]+)/s",
-			static fn (array $matches): string => "<a href='chatcmd:///start {$matches[1]}'>{$matches[1]}</a>",
-			$description,
-		));
-	}
-
-	public function getModuleDescription(string $module): ?string {
-		$module = strtoupper($module);
-		$path = $this->classLoader->getModulePath($module);
+		$path = $this->classLoader->getModulePath(strtoupper($module));
 		if (!isset($path)) {
 			return null;
 		}
-		$file = (new Collection($this->fs->listFiles($path)))->first(
-			static fn (string $file): bool => strtolower($file) === 'readme.txt'
-		);
-		if (!isset($file)) {
+		$files = [];
+		foreach ($this->fs->listFiles($path) as $file) {
+			$files[strtolower($file)] = $path . \DIRECTORY_SEPARATOR . $file;
+		}
+		if (isset($files['readme.aoxml'])) {
+			return $this->markup->parse(trim($this->fs->read($files['readme.aoxml'])));
+		}
+		if (!isset($files['readme.txt'])) {
 			return null;
 		}
-		return trim($this->fs->read($path . \DIRECTORY_SEPARATOR . $file));
+		return $this->markup->importBbml(Safe::pregReplaceCallback(
+			"/(https?:\/\/[^\s\n<]+)/s",
+			static fn (array $matches): string => "<a href='chatcmd:///start {$matches[1]}'>{$matches[1]}</a>",
+			trim($this->fs->read($files['readme.txt'])),
+		));
+	}
+
+	/**
+	 * The module's README for the web UI
+	 *
+	 * The UI inserts it as HTML and turns URLs into links by itself, so this is
+	 * text without any formatting, in which only the special characters are escaped.
+	 */
+	public function getModuleDescription(string $module): ?string {
+		$description = $this->getModuleDescriptionDocument($module);
+		return isset($description)
+			? htmlspecialchars($this->markup->plain($description), \ENT_NOQUOTES)
+			: null;
 	}
 
 	/** Show configuration and controls for a single module */

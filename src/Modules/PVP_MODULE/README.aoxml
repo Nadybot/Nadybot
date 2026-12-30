@@ -1,0 +1,8 @@
+The PVP module tracks tower stats, attacks and outcomes in real-time
+without the need of scouting. Every event creates a routable message
+in a <strong>pvp(*)</strong>-source that you can then route via
+<syntax>route add pvp(&lt;name&gt;) -&gt; aoorg</syntax> to your org chat, or anywhere else.
+It is meant as the successor to the TOWER_MODULE, but can be used alongside
+for a while to ease transition.
+
+For more information, see <url href="https://github.com/Nadybot/Nadybot/wiki/PVP">https://github.com/Nadybot/Nadybot/wiki/PVP</url>

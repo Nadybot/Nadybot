@@ -1,0 +1,7 @@
+The tradebot module lets your bot join one of the tradenet
+bots (Lightnet, Darknet) and instantly relay their messages
+into your org chat or private chat.
+To relay the messages, you have to set up message routing
+like <syntax>route add tradebot(*) -&gt; aoorg</syntax>
+
+For more information, see <url href="https://github.com/Nadybot/Nadybot/wiki/Routing">https://github.com/Nadybot/Nadybot/wiki/Routing</url>

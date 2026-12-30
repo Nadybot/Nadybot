@@ -1,0 +1,9 @@
+This module handles incoming Discord messages and provides a new
+source for routing them.
+You can configure if and how you want to relay messages from
+and to Discord/org/private chat with the <syntax>route</syntax> command
+(e.g. <syntax>route add discordpriv(*) &lt;-&gt; aoorg</syntax>,
+see <url href="https://github.com/Nadybot/Nadybot/wiki/Routing">https://github.com/Nadybot/Nadybot/wiki/Routing</url> for details).
+
+If you want your bot to react to commands from Discord, use
+the <syntax>cmdmap</syntax> command to assign a permission set.

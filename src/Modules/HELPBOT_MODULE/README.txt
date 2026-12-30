@@ -1,1 +1,0 @@
-This is a collection of commands originally found in the helpbot.

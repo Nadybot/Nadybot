@@ -82,7 +82,7 @@ load it (`@module-tests`) before running any bot tests.
 
 ## Conventions
 - Code, comments, docs and commit messages in English.
-- A module's `README.txt` is what players see with `!config <MODULE>`: write it for
+- A module's `README.aoxml` is what players see with `!config <MODULE>`: write it for
   players, never put developer notes there. Those go into docblocks or docs.
 - No commits, all commits are done by a real person
 - If a class gets a dependency injected (`#[NCA\Inject]`) at all, inject every

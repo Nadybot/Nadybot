@@ -42,7 +42,7 @@ final class TypedTextRule implements Rule {
 		'Nadybot\Core\Modules\BAN\BanController::processBanSyncEvent' => 'BBML that other bots sync',
 		'Nadybot\Core\Modules\BAN\BanController::import' => 'BBML of an export file',
 		'Nadybot\Core\Modules\CONFIG\ConfigApiController::apiConfigSettingsGetEndpoint' => 'descriptions of settings',
-		'Nadybot\Core\Modules\CONFIG\ConfigController::getModuleDescriptionDocument' => 'README files',
+		'Nadybot\Core\Modules\CONFIG\ConfigController::getModuleDescriptionDocument' => 'README.txt of modules of others',
 		'Nadybot\Core\Modules\CONFIG\SettingsController::saveCommand' => 'templates of an administrator are markup',
 		'Nadybot\Core\Modules\HELP\HelpController::helpListCommand' => 'descriptions of help files',
 		'Nadybot\Core\Modules\SYSTEM\UpdateNotificationController::handleEventFeedMessage' => 'messages of the developers',
