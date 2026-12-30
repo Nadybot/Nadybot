@@ -35,11 +35,16 @@ groups:
       - command: track add regolus
         name: Start tracking a dummy user
         expect: has been added
+      # The chat server now tells us that the dummy is offline. Without waiting
+      # for it, this could come at any time during the next tests
+      - command: test sleep 3
+        name: Wait for the online status of the dummy
+        expect: ^$
       - command: track
         name: Tracking list should now show the dummy
         expect:
           - <section title="Tracked players">
-          - <strong>Regolus</strong> \(<grey>None</grey>\)
+          - <strong>Regolus</strong> \(<off>logoff</off> <datetime
           - <cmd label="remove">track rem {uid}</cmd>
       - command: settings change tracker_logon
         name: The logon format is shown with example values
