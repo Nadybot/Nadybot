@@ -9,6 +9,7 @@ use AO\Markup\Export\{AoXmlSerializer, BbmlExporter, PlainExporter};
 use AO\Markup\Import\BbmlImporter;
 use AO\Markup\Parser\AoXmlParser;
 use Closure;
+use Nadybot\Core\DB\DBType;
 use Nadybot\Core\{DB, Markup, QueryBuilder, Safe};
 
 /**
@@ -88,6 +89,8 @@ final class StoredText {
 	 */
 	public static function migrateColumn(DB $db, string $table, string $column, array $where=[], ?Closure $convert=null): void {
 		$convert ??= self::fromBbml(...);
+
+		// No distinct(): for MySQL, "Raid" and "raid" are the same
 		$values = $db->table($table)
 			->where($where)
 			->where(static function (QueryBuilder $query) use ($column): void {
@@ -95,19 +98,56 @@ final class StoredText {
 					->orWhere($column, 'like', '%>%')
 					->orWhere($column, 'like', '%&%');
 			})
-			->select($column)
-			->distinct()
 			->pluckStrings($column)
+			->unique()
 			->toList();
+
+		/** @var array<string,string> The new values by the old ones */
+		$pending = [];
 		foreach ($values as $value) {
 			if (str_contains($value, '<item id=')) {
 				continue;
 			}
 			$converted = $convert($value);
 			if ($converted !== $value) {
-				$db->table($table)->where($where)->where($column, $value)->update([$column => $converted]);
+				$pending[$value] = $converted;
 			}
 		}
+		foreach (self::inSafeOrder($pending) as [$value, $converted]) {
+			$query = $db->table($table)->where($where);
+			if ($db->getType() === DBType::MySQL) {
+				$name = $query->getGrammar()->wrap($column);
+				$query->whereRaw("BINARY CONVERT({$name} USING utf8mb4) = ?", [$value]);
+			} else {
+				$query->where($column, $value);
+			}
+			$query->update([$column => $converted]);
+		}
+	}
+
+	/**
+	 * Order replacements, so that no result of one is replaced again by a later one
+	 *
+	 * With "&amp;lt;" → "&lt;" and "&lt;" → "<", the second one must come first.
+	 *
+	 * @param array<string,string> $replacements The new values by the old ones
+	 *
+	 * @return list<array{string,string}> The old and the new values
+	 */
+	private static function inSafeOrder(array $replacements): array {
+		$result = [];
+		while (count($replacements) > 0) {
+			$safe = array_filter(
+				$replacements,
+				static fn (string $new): bool => !array_key_exists($new, $replacements)
+			);
+			// Values that become each other have no safe order
+			foreach (count($safe) > 0 ? $safe : $replacements as $old => $new) {
+				$result []= [$old, $new];
+				unset($replacements[$old]);
+			}
+		}
+		return $result;
 	}
 
 	private static function serialize(Document $document): string {

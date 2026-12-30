@@ -16,16 +16,11 @@ use Psr\Log\LoggerInterface;
 class MigrateLinksToAoXml implements SchemaMigration {
 	public function migrate(LoggerInterface $logger, DB $db): void {
 		StoredText::migrateColumn($db, Link::getTable(), 'comments');
-		$websites = $db->table(Link::getTable())
-			->where('website', 'like', '%&%')
-			->select('website')
-			->distinct()
-			->pluckStrings('website')
-			->toList();
-		foreach ($websites as $website) {
-			$db->table(Link::getTable())
-				->where('website', $website)
-				->update(['website' => LinksController::url(LinksController::url($website))]);
-		}
+		StoredText::migrateColumn(
+			$db,
+			Link::getTable(),
+			'website',
+			convert: static fn (string $url): string => LinksController::url(LinksController::url($url))
+		);
 	}
 }
