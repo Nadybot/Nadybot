@@ -14,10 +14,10 @@ class RecipeDisplayPreferencesTest extends TestCase {
 	}
 
 	#[Test]
-	public function theDefaultsAreTheDisplayOfToday(): void {
+	public function theDefaultsAreTheOnesOfTheSettings(): void {
 		$display = new RecipeDisplay();
 		$this->assertSame(StepLayout::Horizontal, $display->layout);
-		$this->assertSame(ItemDisplay::TextOnly, $display->steps);
+		$this->assertSame(ItemDisplay::IconAbove, $display->steps);
 		$this->assertSame(ItemDisplay::TextOnly, $display->ingredients);
 		$this->assertTrue($display->limits);
 		$this->assertSame(SkillsDisplay::Detailed, $display->skills);
@@ -30,7 +30,7 @@ class RecipeDisplayPreferencesTest extends TestCase {
 	public function everyPreferenceIsRead(): void {
 		$values = [
 			RecipeDisplay::LAYOUT => 'vertical',
-			RecipeDisplay::STEPS => 'icon-above',
+			RecipeDisplay::STEPS => 'icon-left',
 			RecipeDisplay::INGREDIENTS => 'icon-only',
 			RecipeDisplay::LIMITS => 'hide',
 			RecipeDisplay::SKILLS => 'one-line',
@@ -42,7 +42,7 @@ class RecipeDisplayPreferencesTest extends TestCase {
 		$this->assertEquals(
 			new RecipeDisplay(
 				layout: StepLayout::Vertical,
-				steps: ItemDisplay::IconAbove,
+				steps: ItemDisplay::IconLeft,
 				ingredients: ItemDisplay::IconOnly,
 				limits: false,
 				skills: SkillsDisplay::OneLine,

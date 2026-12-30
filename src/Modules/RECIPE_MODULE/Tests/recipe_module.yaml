@@ -3,6 +3,16 @@ name: Recipe Module
 format: aoxml
 groups:
 
+  - name: Default display
+    tests:
+      - command: recipe 1484
+        name: The icons in the steps are above the items
+        expect:
+          - '<section title="Step 1">\s*<table>\s*<tr>\s*<td[^>]*><icon id="\d+"/></td>'
+      - command: settings save recipe_steps text-only
+        name: Show only text in the steps, which is easier to check
+        expect: saved
+
   - name: Recipe command
     tests:
       - command: recipe
@@ -780,3 +790,9 @@ groups:
         name: Import the recipe data again
         expect: 'Imported recipe data [^:]+: \d+ recipes \(\d+ meta\), \d+ items with sources'
         unexpected: Unable to update the recipe data
+
+  - name: Clean up
+    tests:
+      - command: settings save recipe_steps icon-above
+        name: Show the icons in the steps again
+        expect: saved

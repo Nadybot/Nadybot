@@ -38,7 +38,7 @@ final readonly class RecipeDisplay {
 
 	public function __construct(
 		public StepLayout $layout=StepLayout::Horizontal,
-		public ItemDisplay $steps=ItemDisplay::TextOnly,
+		public ItemDisplay $steps=ItemDisplay::IconAbove,
 		public ItemDisplay $ingredients=ItemDisplay::TextOnly,
 		public bool $limits=true,
 		public SkillsDisplay $skills=SkillsDisplay::Detailed,

@@ -41,14 +41,14 @@ the formats the content of the blocks is written in.
 
 ## Preferences
 
-The display depends on these preferences (see `Preferences`). Their defaults give the
-display described by the rules without a condition; a rule that starts with
-"With `{preference}` `{value}`" only applies then.
+The display depends on these preferences (see `Preferences`). A rule that starts with
+"With `{preference}` `{value}`" only applies then. The rules without a condition, and the
+examples, describe the display with the defaults, but with `recipe-steps` `text-only`.
 
 | Preference | Values | Default | Applies to |
 |---|---|---|---|
 | `recipe-layout` | `horizontal`, `vertical` | `horizontal` | the ways of a step |
-| `recipe-steps` | `text-only`, `icon-left`, `icon-above`, `icon-only` | `text-only` | the items in the Steps |
+| `recipe-steps` | `text-only`, `icon-left`, `icon-above`, `icon-only` | `icon-above` | the items in the Steps |
 | `recipe-ingredients` | as `recipe-steps` | `text-only` | the items in the Ingredients and in You also need |
 | `recipe-limits` | `show`, `hide` | `show` | the rules of relative limits |
 | `recipe-skills` | `detailed`, `one-line` | `detailed` | the skills of a way |

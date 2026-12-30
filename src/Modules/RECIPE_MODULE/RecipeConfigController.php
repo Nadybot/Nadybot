@@ -40,7 +40,7 @@ class RecipeConfigController extends ModuleInstance {
 		NCA\Setting\Options(options: ['text-only', 'icon-left', 'icon-above', 'icon-only']),
 		NCA\Preference(name: RecipeDisplay::STEPS, perCharacter: false),
 	]
-	public string $recipeSteps = 'text-only';
+	public string $recipeSteps = 'icon-above';
 
 	/** How items are shown in the ingredients of a recipe */
 	#[
