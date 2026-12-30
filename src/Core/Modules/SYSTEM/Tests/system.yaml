@@ -1,5 +1,6 @@
 ---
 name: System Module
+format: aoxml
 groups:
 
   - name: Access checking
@@ -19,7 +20,7 @@ groups:
         name: Check system info has good information
         expect:
           - System Info
-          - "Nadybot:"
+          - <dt>Nadybot</dt>
           - Event loop
           - Database
   - name: Macro-command
@@ -40,8 +41,8 @@ groups:
         expect:
           - <superadmin>
           - <Myname>
-          - '&quot;username&quot;: (&quot;\*{6}&quot;|null)'
-          - '&quot;password&quot;: (&quot;\*{6}&quot;|null)'
+          - '"username": ("\*{6}"|null)'
+          - '"password": ("\*{6}"|null)'
       - command: upgradeconfig
         name: Get a TOML version of our config
         expect:
@@ -99,20 +100,20 @@ groups:
       - command: whois Rikoltanto
         name: Cache someone's user data
         expect: Detailed Info for Rikoltanto
-        unexpected: "<highlight>999<end>"
+        unexpected: "<strong>999</strong>"
       - command: executesql UPDATE players SET level=999, last_update=2000000000 WHERE name='Rikoltanto'
         name: Change the dummy's level to 999, in data that stays cached
         expect: Query run successfully
       - command: whois Rikoltanto
         name: Check broken user data
-        expect: 'Level:\s+<highlight>999<end>'
+        expect: <dt>Level</dt><dd>999</dd>
       - command: executesql DELETE FROM players WHERE name='Rikoltanto'
         name: Delete the broken cache
         expect: Query run successfully
       - command: whois Rikoltanto
         name: Check the information is good again
         expect: Detailed Info for Rikoltanto
-        unexpected: "<highlight>999<end>"
+        unexpected: "<strong>999</strong>"
 
       - command: sendtell Rikoltanto Howdyyy
         name: Let the bot send a tell to someone
@@ -126,7 +127,7 @@ groups:
         expect: added to your wishlist as (?<typed_wish>[a-f0-9-]{36})
       - command: wish
         name: The wish has the item and the typed tag
-        expect: <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;red&gt;x&lt;/red&gt;
+        expect: <item id="246660/246661" ql="250">Belt Component Platform</item> &lt;red&gt;x&lt;/red&gt;
       - command: 'macro wish rem {typed_wish}|help &lt;red&gt;'
         name: Clean up, and an unknown help topic is shown as it was typed
         expect:

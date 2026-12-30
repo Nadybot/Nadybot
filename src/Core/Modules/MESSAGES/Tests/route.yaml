@@ -1,5 +1,6 @@
 ---
 name: Messages Module
+format: aoxml
 groups:
 
   - name: route-Command
@@ -133,13 +134,13 @@ groups:
         expect: Format saved
       - command: route format
         name: Check format
-        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [^']+route format rem aopriv'>clear</a>\\]\\s*<highlight>false<end>"
+        expect: '<strong>aopriv</strong> \[<cmd label="clear">route format rem aopriv</cmd>\]</td><td><strong>false</strong>'
       - command: route format render aopriv true
         name: Re-enable rendering of aopriv hop
         expect: Format saved
       - command: route format
         name: Check format
-        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [^']+route format rem aopriv'>clear</a>\\]\\s*<highlight>true<end>"
+        expect: '<strong>aopriv</strong> \[<cmd label="clear">route format rem aopriv</cmd>\]</td><td><strong>true</strong>'
       - command: route format display aopriv PRIV:%s
         name: Change the display format of our private channel
         expect: Display format saved

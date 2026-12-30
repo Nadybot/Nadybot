@@ -1,5 +1,6 @@
 ---
 name: Ban Module
+format: aoxml
 groups:
 
   - name: Adding and removing bans
@@ -26,7 +27,7 @@ groups:
 
       - command: ban Rikoltanto for being a dummy
         name: Permanently ban someone with a reason
-        expect: You have permanently banned <highlight>Rikoltanto<end> from this bot
+        expect: You have permanently banned <strong>Rikoltanto</strong> from this bot
         capture: aotell(Rikoltanto)
         expect-captured: You have been permanently banned from this bot.*being a dummy
       - command: runas rikoltanto checkaccess
@@ -37,7 +38,7 @@ groups:
         expect: You have unbanned
       - command: ban Rikoltanto 1d For being superdummy
         name: Temporarily ban someone with a reason
-        expect: You have banned <highlight>Rikoltanto<end> from this bot for 1 day
+        expect: You have banned <strong>Rikoltanto</strong> from this bot for <duration seconds="86400"/>
       - command: runas rikoltanto checkaccess
         name: Check that we are indeed banned
         expect: You are.*banned.*on this bot
@@ -52,7 +53,7 @@ groups:
         expect-captured: Reason. ninja-looting <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;3
       - command: banlist
         name: The banlist links the item
-        expect: ninja-looting <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;3
+        expect: ninja-looting <item id="246660/246661" ql="250">Belt Component Platform</item> &lt;3
       - command: unban Rikoltanto
         name: Lift the ban
         expect: You have unbanned
@@ -93,7 +94,7 @@ groups:
 
       - command: ban Rikoltanto 1d
         name: Temporarily ban someone
-        expect: You have banned.*for 1 day
+        expect: You have banned.*for <duration seconds="86400"/>
       - command: banlist error
         name: Search for a non-existing person on the banlist
         expect: No one matching
