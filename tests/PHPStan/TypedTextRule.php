@@ -71,7 +71,6 @@ final class TypedTextRule implements Rule {
 		'Nadybot\Modules\PRIVATE_CHANNEL_MODULE\CustomCmdController::loadFile' => 'files of an administrator',
 		'Nadybot\Modules\TRADEBOT_MODULE\TradebotController::processIncomingTradebotMessage' => 'messages of tradebots',
 		'Nadybot\Modules\TRADEBOT_MODULE\TradebotController::processIncomingTradeMessage' => 'messages of tradebots',
-		'Nadybot\Modules\WORLDBOSS_MODULE\GauntletTradeController::gautradeCommand' => 'a file of the bot',
 	];
 
 	private const array FUNCTIONS = ['html_entity_decode', 'htmlspecialchars_decode'];

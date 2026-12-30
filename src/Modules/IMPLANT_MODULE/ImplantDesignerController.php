@@ -331,7 +331,7 @@ class ImplantDesignerController extends ModuleInstance {
 	public function implantdesignerSlotQLCommand(CmdContext $context, #[ImplantSlotStr]
 		#[Str('all')] string $slot, int $ql): void {
 		if ($ql < 1 || $ql > 300) {
-			$context->reply('Invalid ql given. Allowed ranges are 1 to 300');
+			$context->reply(B::error('Invalid ql given. Allowed ranges are 1 to 300'));
 			return;
 		}
 		$design = $this->getDesign($context->char->name);

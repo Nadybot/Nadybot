@@ -97,6 +97,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `!gautrade` shows the names of the items where icons cannot be shown, e.g. on Discord, and links them with their real QL
 - Replies show commands with the symbol of the channel they are sent to (`!cmdmap`), and clicking a command works as well if tells have another symbol than the default one
 - Don't cache chars from other dimensions, overwriting our own id
 - Some specials recharge times were off. While the calculations are probably still not 100% correct, the new formulas by Conci, Keex-1, Keltias, TinkeringIdiot, and Tradias should improve things a lot.

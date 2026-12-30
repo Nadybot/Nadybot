@@ -138,7 +138,7 @@ class FormulaController extends ModuleInstance {
 		try {
 			$tree = $parser->parse($formula);
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::formatError('Invalid formula: {error}', error: $e->getMessage()));
 			return;
 		}
 		try {

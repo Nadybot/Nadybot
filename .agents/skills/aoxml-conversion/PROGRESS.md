@@ -325,9 +325,8 @@ three are true.
       (`?InlineContent` now, like `gaubuff`'s shared `gauntletBuffLine()` helper).
       `gaulist` is a window over a borderless table, one row per 4 items, the cell holds
       the icon-only `B::item(show: ItemShow::Icon)` and its `[ + | <green>have</green> |
-      <red>need</red> | - ]` control line (see decision); `gautrade` ships its BBML
-      `gautrade.html` through `Markup::importBbml()` like the file-based blobs of
-      PRIVATE_CHANNEL. Tests `format: aoxml`, 22/22 pass.
+      <red>need</red> | - ]` control line (see decision); `gautrade` parses
+      its `gautrade.aoxml`. Tests `format: aoxml`, 22/22 pass.
 
 - [x] RECIPE_MODULE — rewrite instead of conversion: recipes live as presentation-neutral
       JSON (`docs/RecipeFormat.md` of Nadybot/Recipes) and are rendered at display time

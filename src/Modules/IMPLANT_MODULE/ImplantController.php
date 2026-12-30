@@ -74,7 +74,7 @@ class ImplantController extends ModuleInstance {
 		$jobeQL = $this->findHighestEquippableImplant($attrib, $treatment, true);
 
 		if ($regularQL === 0) {
-			$context->reply('Your pathetic stats aren\'t even enough for a QL 1 implant.');
+			$context->reply(B::error('Your pathetic stats aren\'t even enough for a QL 1 implant.'));
 			return;
 		}
 
@@ -107,7 +107,7 @@ class ImplantController extends ModuleInstance {
 	#[NCA\HandlesCommand('implant')]
 	public function impQlCommand(CmdContext $context, int $ql): void {
 		if ($ql < 1 || $ql > 300) {
-			$context->reply('Implants only exist in QLs between 1 and 300.');
+			$context->reply(B::error('Implants only exist in QLs between 1 and 300.'));
 			return;
 		}
 
@@ -146,13 +146,13 @@ class ImplantController extends ModuleInstance {
 		#[NCA\Parameter\Str('jobe')] ?string $jobe,
 	): void {
 		if ($ql < 1 || $ql > 300) {
-			$msg = 'Implants only exist in QLs between 1 and 300.';
+			$msg = B::error('Implants only exist in QLs between 1 and 300.');
 			$context->reply($msg);
 			return;
 		}
 		$isJobe = isset($jobe);
 		if ($isJobe && $ql < Implant::JOBE_MIN_QL) {
-			$context->reply('Jobe clusters cannot be inserted into implants below QL ' . Implant::JOBE_MIN_QL . '.');
+			$context->reply(B::formatError('Jobe clusters cannot be inserted into implants below QL {ql}.', ql: Implant::JOBE_MIN_QL));
 			return;
 		}
 
@@ -164,7 +164,7 @@ class ImplantController extends ModuleInstance {
 			->orderBy('long_name')
 			->asObj(Cluster::class);
 		if ($clusters->isEmpty()) {
-			$context->reply('No cluster data found.');
+			$context->reply(B::error('No cluster data found.'));
 			return;
 		}
 

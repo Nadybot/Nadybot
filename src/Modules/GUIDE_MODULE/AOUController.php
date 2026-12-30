@@ -275,7 +275,7 @@ class AOUController extends ModuleInstance {
 		return $this->itemsController->findById($id);
 	}
 
-	private function searchAndGetAOUGuide(string $search, bool $searchGuideText): Document|string {
+	private function searchAndGetAOUGuide(string $search, bool $searchGuideText): Content {
 		$params = [
 			'mode' => 'search',
 			'search' => $search,
@@ -287,7 +287,7 @@ class AOUController extends ModuleInstance {
 		));
 		$body = $response->getBody()->buffer();
 		if ($response->getStatus() !== 200 || $body === '' || !$this->isValidXML($body)) {
-			return 'An error occurred while trying to search the AOU guides.';
+			return B::error('An error occurred while trying to search the AOU guides.');
 		}
 
 		/** @phpstan-var non-empty-string $body */

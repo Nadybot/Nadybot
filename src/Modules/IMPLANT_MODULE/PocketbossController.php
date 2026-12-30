@@ -52,7 +52,7 @@ class PocketbossController extends ModuleInstance {
 		$data = $this->pbSearchResults($search);
 		$numrows = count($data);
 		if ($numrows === 0) {
-			$context->reply('Could not find any pocket bosses that matched your search criteria.');
+			$context->reply(B::error('Could not find any pocket bosses that matched your search criteria.'));
 			return;
 		}
 		if ($numrows === 1) {
@@ -286,7 +286,7 @@ class PocketbossController extends ModuleInstance {
 		$data = $query->asObj(Pocketboss::class);
 		$numrows = count($data);
 		if ($numrows === 0) {
-			$context->reply('Could not find any symbiants that matched your search criteria.');
+			$context->reply(B::error('Could not find any symbiants that matched your search criteria.'));
 			return;
 		}
 

@@ -469,7 +469,7 @@ class WorldBossController extends ModuleInstance {
 				'error' => $e->getMessage(),
 				'exception' => $e,
 			]);
-			$context->reply('An error occurred when updating the timers. Please check the logs.');
+			$context->reply(B::error('An error occurred when updating the timers. Please check the logs.'));
 		}
 	}
 

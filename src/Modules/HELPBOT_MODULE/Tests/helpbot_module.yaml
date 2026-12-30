@@ -81,6 +81,10 @@ groups:
       - command: calc log 10
         name: Forget to use braces for function calls
         expect: Syntax error
+      - command: formula add broken 1 &lt;red&gt;x
+        name: An invalid formula is shown as it was typed
+        expect: 'Invalid formula: .*&lt;red&gt;x'
+        unexpected: <red>x
       - command: formula add binomic x^2 + 2xy + y^2
         expect: New formula.*added
       - command: formula

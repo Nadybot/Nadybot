@@ -51,7 +51,7 @@ class PremadeImplantController extends ModuleInstance {
 			$window = B::window("Implant Search Results for '{$searchTerms}'")->add(...$this->formatResults($results));
 			$context->reply($window->asDocument());
 		} else {
-			$context->reply('No results found.');
+			$context->reply(B::error('No results found.'));
 		}
 	}
 

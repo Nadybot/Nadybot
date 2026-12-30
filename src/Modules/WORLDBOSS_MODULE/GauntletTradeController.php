@@ -34,9 +34,9 @@ class GauntletTradeController extends ModuleInstance {
 	/** Show the Bastion trade-skill process for a single piece */
 	#[NCA\HandlesCommand('gautrade')]
 	public function gautradeCommand(CmdContext $context): void {
-		$info = $this->fs->read(__DIR__ . '/gautrade.html');
+		$info = $this->fs->read(__DIR__ . '/gautrade.aoxml');
 		$window = B::window('Gauntlet Tradeskills');
-		$window->add($this->markup->importBbml($info));
+		$window->add($this->markup->parse($info));
 		$context->reply($window->asDocument());
 	}
 }

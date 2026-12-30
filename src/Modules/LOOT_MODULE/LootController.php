@@ -847,12 +847,12 @@ class LootController extends ModuleInstance {
 	public function addCommand(CmdContext $context, int $slot): void {
 		$found = false;
 		if (count($this->loot) === 0) {
-			$this->chatBot->sendMassTell('No loot list available.', $context->char->name);
+			$this->chatBot->sendMassTell(B::error('No loot list available.'), $context->char->name);
 			return;
 		}
 		// Check if the slot exists
 		if (!isset($this->loot[$slot])) {
-			$msg = 'The slot you are trying to add in does not exist.';
+			$msg = B::error('The slot you are trying to add in does not exist.');
 			$this->chatBot->sendMassTell($msg, $context->char->name);
 			return;
 		}

@@ -110,13 +110,13 @@ class RandomController extends ModuleInstance {
 		}
 
 		if ($min >= $max) {
-			$msg = 'The first number cannot be higher than or equal to the second number.';
+			$msg = B::error('The first number cannot be higher than or equal to the second number.');
 			$context->reply($msg);
 			return;
 		}
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
-			$msg = "You can only roll once every {$timeBetweenRolls} seconds.";
+			$msg = B::formatError('You can only roll once every {seconds} seconds.', seconds: $timeBetweenRolls);
 			$context->reply($msg);
 			return;
 		}
@@ -148,7 +148,7 @@ class RandomController extends ModuleInstance {
 		$amount = (int)$amount;
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
-			$msg = "You can only roll once every {$timeBetweenRolls} seconds.";
+			$msg = B::formatError('You can only roll once every {seconds} seconds.', seconds: $timeBetweenRolls);
 			$context->reply($msg);
 			return;
 		}
@@ -168,7 +168,7 @@ class RandomController extends ModuleInstance {
 			Safe::pregSplit("/(,\s+|\s+|,)/", $listOfNames)
 		);
 		if ($amount > count($options)) {
-			$msg = 'Cannot pick more items than are on the list.';
+			$msg = B::error('Cannot pick more items than are on the list.');
 			$context->reply($msg);
 			return;
 		}
@@ -212,7 +212,7 @@ class RandomController extends ModuleInstance {
 	public function rollNamesCommand(CmdContext $context, PCommand $listOfNames): void {
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
-			$msg = "You can only roll once every {$timeBetweenRolls} seconds.";
+			$msg = B::formatError('You can only roll once every {seconds} seconds.', seconds: $timeBetweenRolls);
 			$context->reply($msg);
 			return;
 		}

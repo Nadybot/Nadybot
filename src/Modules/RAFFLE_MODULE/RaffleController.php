@@ -187,7 +187,7 @@ class RaffleController extends ModuleInstance {
 		PCommand $raffleString
 	): void {
 		if (isset($this->raffle)) {
-			$msg = 'There is already a raffle in progress.';
+			$msg = B::error('There is already a raffle in progress.');
 			$context->reply($msg);
 			return;
 		}
@@ -373,7 +373,7 @@ class RaffleController extends ModuleInstance {
 			($this->raffle->raffler !== $context->char->name)
 			&& !$this->accessManager->checkAccess($context->char->name, AccessLevel::Mod)
 		) {
-			$msg = 'Only the owner or a moderator may end the raffle.';
+			$msg = B::error('Only the owner or a moderator may end the raffle.');
 			$context->reply($msg);
 			return;
 		}
@@ -401,7 +401,7 @@ class RaffleController extends ModuleInstance {
 			($this->raffle->raffler !== $context->char->name)
 			&& !$this->accessManager->checkAccess($context->char->name, AccessLevel::Mod)
 		) {
-			$msg = 'Only the owner or a moderator may set or change the raffle timer.';
+			$msg = B::error('Only the owner or a moderator may set or change the raffle timer.');
 			$context->reply($msg);
 			return;
 		}
@@ -446,7 +446,7 @@ class RaffleController extends ModuleInstance {
 			($this->raffle->raffler !== $context->char->name)
 			&& !$this->accessManager->checkAccess($context->char->name, AccessLevel::Mod)
 		) {
-			$msg = 'Only the owner or a moderator may announce the raffle.';
+			$msg = B::error('Only the owner or a moderator may announce the raffle.');
 			$context->reply($msg);
 			return;
 		}

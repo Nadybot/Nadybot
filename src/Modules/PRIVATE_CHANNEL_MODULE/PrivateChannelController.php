@@ -682,7 +682,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			try {
 				$chars = $this->filterRaid($chars);
 			} catch (NoRaidException) {
-				$context->reply(RaidController::ERR_NO_RAID);
+				$context->reply(B::error(RaidController::ERR_NO_RAID));
 				return;
 			}
 		}
@@ -739,7 +739,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			try {
 				$chars = $this->filterRaid($chars);
 			} catch (NoRaidException) {
-				$context->reply(RaidController::ERR_NO_RAID);
+				$context->reply(B::error(RaidController::ERR_NO_RAID));
 				return;
 			}
 		}
@@ -783,7 +783,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			try {
 				$online = $this->filterRaid($online);
 			} catch (NoRaidException) {
-				$context->reply(RaidController::ERR_NO_RAID);
+				$context->reply(B::error(RaidController::ERR_NO_RAID));
 				return;
 			}
 		}
@@ -839,7 +839,10 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 		try {
 			$prof = Profession::fromName($profession);
 		} catch (Throwable) {
-			$msg = 'Please choose one of these professions: ' . Text::enumerateOr(...[...Profession::shortNames(), 'all']);
+			$msg = B::formatError(
+				'Please choose one of these professions: {professions}',
+				professions: Text::enumerateOr(...[...Profession::shortNames(), 'all']),
+			);
 			$context->reply($msg);
 			return;
 		}
@@ -850,7 +853,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 			try {
 				$data = $this->filterRaid($data->toArray());
 			} catch (NoRaidException) {
-				$context->reply(RaidController::ERR_NO_RAID);
+				$context->reply(B::error(RaidController::ERR_NO_RAID));
 				return;
 			}
 			$data = new Collection($data);

@@ -66,7 +66,7 @@ class SymbiantController extends ModuleInstance {
 		$symbs = $this->itemsController->addBuffs(...$items->toArray());
 
 		if ($symbs->count() < 2) {
-			$context->reply('You have to give at least 2 symbiants for a comparison.');
+			$context->reply(B::error('You have to give at least 2 symbiants for a comparison.'));
 			return;
 		}
 
@@ -268,11 +268,11 @@ class SymbiantController extends ModuleInstance {
 			->asObjArr(Symbiant::class);
 	}
 
-	private function findBestSymbiants(CmdContext $context, ?Profession $profession, ?int $level): string|Content {
+	private function findBestSymbiants(CmdContext $context, ?Profession $profession, ?int $level): Content {
 		if (!isset($level) || !isset($profession)) {
 			$whois = $this->playerManager->byName($context->char->name);
 			if (!isset($whois) || !isset($whois->profession) || !isset($whois->level)) {
-				return 'Could not retrieve whois info for you.';
+				return B::error('Could not retrieve whois info for you.');
 			}
 			return $this->getAndRenderBestSymbiants($whois->profession, $whois->level);
 		}
