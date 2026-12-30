@@ -628,7 +628,7 @@ final class RecipeRenderer {
 				isset($note) ? B::text(' ', B::i($note)) : null,
 			), null];
 		}
-		$list = B::dl();
+		$list = B::dl()->withoutColon();
 		foreach ($way->skills as $req) {
 			$list->addField($req->skill->fullName(), B::dd($this->skillValue($req, $way), note: $this->skillNote($req, $way)));
 		}

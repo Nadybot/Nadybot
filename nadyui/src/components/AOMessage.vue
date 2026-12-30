@@ -276,6 +276,7 @@ export default defineComponent({
             {
               "aom-dd-first": ddFirst,
               "aom-flow": horizontal,
+              "aom-no-colon": element.getAttribute("colon") == "false",
               "aom-numeric": numeric,
             },
           ],
@@ -480,6 +481,10 @@ section.aom-block > h6 {
     margin: 0;
   }
 
+  &.aom-no-colon dt::after {
+    content: "";
+  }
+
   &.aom-numeric {
     grid-template-columns: max-content max-content;
 
@@ -516,6 +521,10 @@ section.aom-block > h6 {
 
     dt::after {
       content: ": ";
+    }
+
+    &.aom-no-colon dt::after {
+      content: " ";
     }
 
     dd::after {

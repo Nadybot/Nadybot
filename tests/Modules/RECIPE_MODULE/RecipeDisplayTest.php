@@ -575,7 +575,7 @@ class RecipeDisplayTest extends TestCase {
 			['skillId' => 126, 'factor' => 4, 'of' => 'source'],
 		]]));
 		$this->assertMatchesRegularExpression(
-			'#\n\s*Skills:\n\s*\n\s*<indent>\s*<dl>\s*<dt>Weapon Smithing</dt><dd>1530</dd>\s*<dt>Electrical Engineering</dt><dd>40</dd>\s*</dl>\s*</indent>#',
+			'#\n\s*Skills:\n\s*\n\s*<indent>\s*<dl colon="false">\s*<dt>Weapon Smithing</dt><dd>1530</dd>\s*<dt>Electrical Engineering</dt><dd>40</dd>\s*</dl>\s*</indent>#',
 			$result,
 		);
 	}
@@ -1498,7 +1498,7 @@ class RecipeDisplayTest extends TestCase {
 		$skills = [['skillId' => 125, 'factor' => 3, 'of' => 'target'], ['skillId' => 126, 'value' => 5]];
 		$result = self::render(self::fromMinimum($skills), display: new RecipeDisplay(steps: ItemDisplay::TextOnly, skills: SkillsDisplay::OneLine));
 		$this->assertStringContainsString('Skills: ME <strong>3-600</strong> | EE <strong>5</strong>', $result);
-		$this->assertStringNotContainsString('<dl>', substr($result, (int)strpos($result, 'Step 1')));
+		$this->assertStringNotContainsString('<dl', substr($result, (int)strpos($result, 'Step 1')));
 		$this->assertStringNotContainsString('× the QL of', $result);
 	}
 

@@ -204,7 +204,7 @@ examples, describe the display with the defaults, but with `recipe-steps` `text-
 	…<br/>                          <!-- LIMIT-LINE -->
 	Skills:                         <!-- SKILLS -->
 </p>
-<indent><dl>…</dl></indent>         <!-- SKILLS -->
+<indent><dl colon="false">…</dl></indent>         <!-- SKILLS -->
 <p>Notes of the way</p>
 ```
 
@@ -389,7 +389,7 @@ a plain `or` only joins sources (F18).
 #### F9 – SKILLS
 
 The skills of a way are one line in the paragraph of the WAY, unless there are several:
-then the line only says `Skills:` and a `<dl>` follows the paragraph.
+then the line only says `Skills:` and a `<dl colon="false">` follows the paragraph.
 
 - **F9.1** A way whose recipe lists no skills (no `skills`) MUST NOT have SKILLS, unless
   the check is on (F9.2).
@@ -399,8 +399,8 @@ then the line only says `Skills:` and a `<dl>` follows the paragraph.
 - **F9.4** A way that needs one skill MUST have the line `Skill: `, the name of the skill
   (F17), a space and its value (F17), in `<strong>` unless it is `<red>???</red>`.
 - **F9.5** A way that needs several skills MUST have the line `Skills:`, and after the
-  paragraph an `<indent>` holding a `<dl>` with one field per skill in the order of the
-  recipe: the name (F17) as `<dt>`, the value (F17) as `<dd>`.
+  paragraph an `<indent>` holding a `<dl colon="false">` with one field per skill in the
+  order of the recipe: the name (F17) as `<dt>`, the value (F17) as `<dd>`.
 
 ```xml
 <p>…<br/>Skills: none</p>
@@ -408,7 +408,7 @@ then the line only says `Skills:` and a `<dl>` follows the paragraph.
 <p>…<br/>Skill: Agility <strong>375</strong></p>
 <p>…<br/>Skill: Agility <red>???</red></p>
 <p>…<br/>Skills:</p>
-<indent><dl>
+<indent><dl colon="false">
 	<dt>Weapon Smithing</dt><dd>1530</dd>
 	<dt>Electrical Engineering</dt><dd>4 × the QL of the target</dd>
 </dl></indent>
@@ -583,7 +583,7 @@ emphasises the value there.
 
 ```xml
 <p>…<br/><i>Source: QL at least 25% of the QL of the target</i><br/>Skill: Mechanical Engineering <strong>507</strong> <i>(3 × the QL of the target)</i></p>
-<indent><dl>
+<indent><dl colon="false">
 	<dt>Mechanical Engineering</dt><dd note="(4.25 × the QL of the target)">719</dd>
 	<dt>Quantum Physics</dt><dd note="(4.25 × the QL of the target)">719</dd>
 </dl></indent>
@@ -878,7 +878,7 @@ Without a given QL:
 	<pagebreak/>
 	<section title="Cut the gem">
 		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Almandine</item> @ QL …<strong> = </strong><item …>Perfectly Cut Almandine</item> @ QL …<br/>Skills:</p>
-		<indent><dl>
+		<indent><dl colon="false">
 			<dt>Mechanical Engineering</dt><dd note="(5 × the QL of the target)">5-2000</dd>
 			<dt>Agility</dt><dd note="(1.9 × the QL of the target)">2-760</dd>
 		</dl></indent>
@@ -904,10 +904,10 @@ With a given QL:
 	<pagebreak/>
 	<section title="Cut the gem">
 		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 200+<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 200+ for Silver and Gold<br/>Skills:</p>
-		<indent><dl>…</dl></indent>
+		<indent><dl colon="false">…</dl></indent>
 		<warning><item …>Perfectly Cut Black opal</item> is needed in QL 213, but only exists in QL 1-200.</warning>
 		<p><item …>Jensen Gem Cutter</item><strong> + </strong><item …>Black opal</item> @ QL 213+<strong> = </strong><item …>Perfectly Cut Black opal</item> @ QL 213+ for Platinum<br/>Skills:</p>
-		<indent><dl>…</dl></indent>
+		<indent><dl colon="false">…</dl></indent>
 	</section>
 	…
 </window>
