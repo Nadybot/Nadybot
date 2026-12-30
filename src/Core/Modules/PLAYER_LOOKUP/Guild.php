@@ -20,8 +20,4 @@ class Guild {
 		public ?DateTimeImmutable $last_update=null,
 	) {
 	}
-
-	public function getColorName(): string {
-		return $this->orgside->inColor($this->orgname);
-	}
 }

@@ -50,7 +50,6 @@ final class TypedTextRule implements Rule {
 		'Nadybot\Core\Nadybot::processPublicChannelMessage' => 'routes chat messages, commands do not use the result',
 		'Nadybot\Core\ParamClass\PItem::__construct' => 'takes an item link apart',
 		'Nadybot\Core\Routing\FilterConverter::convertLink' => 'converts filters of older versions',
-		'Nadybot\Core\SettingHandlers\SettingHandler::inlineBbml' => 'colours and old templates in settings',
 		'Nadybot\Modules\AI_MODULE\AIController::formatReply' => 'replies of commands that the AI repeated',
 		'Nadybot\Modules\DEV_MODULE\HtmlDecodeController::htmldecodeCommand' => 'the purpose of this command for developers',
 		'Nadybot\Modules\EVENTS_MODULE\EventsController::import' => 'BBML of an export file',

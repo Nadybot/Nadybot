@@ -22,12 +22,6 @@ enum Faction: string implements EnumParameterInterface {
 		return B::style($this->lower(), $text ?? $this->value);
 	}
 
-	/** Get a colorized version of the name of this faction, as BBML */
-	public function inColor(?string $text=null): string {
-		$text ??= $this->value;
-		return "<{$this->lower()}>{$text}<end>";
-	}
-
 	/** Create a new instance based on its name */
 	public static function fromName(string $name): self {
 		return match (strtolower($name)) {

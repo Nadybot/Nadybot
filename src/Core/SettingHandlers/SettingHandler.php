@@ -88,16 +88,6 @@ abstract class SettingHandler {
 	abstract public function getDescription(): Content;
 
 	/**
-	 * BBML that is stored in a setting (colours, templates), as inline content
-	 *
-	 * Line breaks become spaces, so the value fits on one line.
-	 */
-	protected function inlineBbml(string $bbml): InlineContent {
-		$bbml = str_replace("\n", ' ', $bbml);
-		return $this->markup->inlineBbml($bbml) ?? B::text(strip_tags($bbml));
-	}
-
-	/**
 	 * A choice that saves the chosen value, with the current value selected
 	 *
 	 * @param iterable<string|int,null|string|InlineContent> $labels The labels by value
