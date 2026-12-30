@@ -51,6 +51,28 @@ final class CommandTextTest extends TestCase {
 		$this->assertSame($aoxml, StoredText::fromContent(CommandText::toContent($command)));
 	}
 
+	/** @return iterable<string,array{string,string}> The text from the web UI, and the command */
+	public static function webTexts(): iterable {
+		yield 'plain text' => ["it's a \"raid\"", "it's a \"raid\""];
+		yield 'markup' => ['<red>a & b</red> &lt;', '&lt;red&gt;a &amp; b&lt;/red&gt; &amp;lt;'];
+		yield 'a command link' => ['<a href="chatcmd:///x">y</a>', '&lt;a href="chatcmd:///x"&gt;y&lt;/a&gt;'];
+		yield 'items between text' => [
+			'a <a href="itemref://1/2/3">T & P</a> < <a href=itemref://1/2/3>T &amp; P</a> > b',
+			'a <a href="itemref://1/2/3">T &amp; P</a> &lt; <a href="itemref://1/2/3">T &amp; P</a> &gt; b',
+		];
+		yield 'a tag in the name of an item' => [
+			'<a href="itemref://1/2/3"><red>X</a>',
+			'<a href="itemref://1/2/3">&lt;red&gt;X</a>',
+		];
+		yield 'nothing' => ['', ''];
+	}
+
+	#[Test]
+	#[DataProvider('webTexts')]
+	public function escapesTextFromTheWebUi(string $text, string $command): void {
+		$this->assertSame($command, CommandText::fromPlainWithItems($text));
+	}
+
 	/** @return iterable<string,array{string}> */
 	public static function plainTexts(): iterable {
 		yield 'markup' => ['<red>a & b</red>'];

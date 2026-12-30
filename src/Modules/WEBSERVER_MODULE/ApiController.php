@@ -15,6 +15,7 @@ use Nadybot\Core\{
 	CmdContext,
 	CommandHandler,
 	CommandManager,
+	CommandText,
 	DB,
 	ModuleInstance,
 	Modules\SYSTEM\SystemController,
@@ -452,18 +453,20 @@ class ApiController extends ModuleInstance {
 		Http\ApiResult(code: 422, desc: 'Unparsable data received')
 	]
 	public function apiExecuteCommand(Request $request, string $uuid): Response {
-		/** @var ?string */
 		$msg = $request->getAttribute(WebserverController::BODY);
+		if (!is_string($msg)) {
+			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
+		}
 
 		/** @var ?string */
 		$user = $request->getAttribute(WebserverController::USER);
-		if (isset($msg) && substr($msg, 0, 1) === $this->systemController->symbol) {
+		if (substr($msg, 0, 1) === $this->systemController->symbol) {
 			$msg = substr($msg, 1);
 		}
 		if ($this->websocketController->clientExists($uuid) === false) {
 			return new Response(status: HttpStatus::NOT_FOUND);
 		}
-		if (isset($msg, $user)) {
+		if (isset($user)) {
 			$set = $this->commandManager->getPermsetMapForSource('api');
 			$handler = new EventCommandReply($uuid);
 			Registry::injectDependencies($handler);
@@ -475,7 +478,7 @@ class ApiController extends ModuleInstance {
 					? $set->permission_set
 					: $this->commandManager->getPermissionSets()->firstOrFail()->name,
 				sendto: $handler,
-				message: $msg,
+				message: CommandText::fromPlainWithItems($msg),
 			);
 			EventLoop::queue(function () use ($context): void {
 				$uid = $this->chatBot->getUid($context->char->name);

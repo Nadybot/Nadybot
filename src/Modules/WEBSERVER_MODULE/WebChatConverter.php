@@ -173,7 +173,7 @@ class WebChatConverter extends ModuleInstance {
 			"/<a\s+href\s*=\s*(['\"])chatcmd:\/\/\/tell\s+<myname>\s+(.*?)\\1>(.*?)<\/a>/s",
 			/** @param string[] $matches */
 			static function (array $matches): string {
-				return '<ao:command cmd="' . htmlentities($matches[2]) . "\">{$matches[3]}</ao:command>";
+				return '<ao:command cmd="' . htmlentities($matches[2], double_encode: false) . "\">{$matches[3]}</ao:command>";
 			},
 			$message
 		);

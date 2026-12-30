@@ -23,6 +23,22 @@ final class CommandText {
 		return htmlspecialchars($text, \ENT_NOQUOTES | \ENT_SUBSTITUTE, 'UTF-8');
 	}
 
+	/** Plain text from the web UI, which makes `itemref://` links of the items in it */
+	public static function fromPlainWithItems(string $text): string {
+		$command = '';
+		$offset = 0;
+		while (count($match = Safe::pregMatch(self::ITEM, substr($text, $offset))) > 0) {
+			$start = strpos($text, $match[0], $offset);
+			if ($start === false) {
+				break;
+			}
+			$command .= self::fromPlain(substr($text, $offset, $start - $offset))
+				. self::item((int)$match[2], (int)$match[3], (int)$match[4], self::decode($match[5]));
+			$offset = $start + strlen($match[0]);
+		}
+		return $command . self::fromPlain(substr($text, $offset));
+	}
+
 	/**
 	 * The text of a command with real quotes
 	 *

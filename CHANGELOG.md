@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For developers: a `string` parameter of a command is now readable text. `&lt;` is `<`, and an item in it is only its name. Modules that read items from a `string` must use `PItem` or `InlineContent` instead, and modules that run a `string` as a command must use `PCommand`. Remove your own `html_entity_decode()`. See `.agents/skills/command-parameters/SKILL.md`.
 - Route filters, and templates in settings, are read as AoXml from the game as well: write `&lt;` for a visible `<`.
 - What players type never becomes markup or a link, except simple tags like `<red>` in logon and logoff messages
+- Commands and messages from the web UI and the API are plain text, only links of items (`itemref://`) stay links
 - Results of `!flatroll` are now using standard color theme and the text to show on items where no one added is configurable, defaulting to `-` in order to easier spot actual winners.
 - The default file format of the configuration file has changed from PHP to TOML.
 - Don't show links to `!config` if you cannot run it anyway.

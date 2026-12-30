@@ -9,6 +9,7 @@ use Nadybot\Core\{
 	Attributes\Http,
 	CmdContext,
 	CommandManager,
+	CommandText,
 	EventManager,
 	Markup,
 	MessageHub,
@@ -66,6 +67,8 @@ class WebchatApiController extends ModuleInstance {
 		if (!is_string($message) || !isset($user)) {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
+		$message = CommandText::fromPlainWithItems($message);
+		$content = CommandText::toContent($message);
 		$src = new WebSource(
 			type: Source::WEB,
 			name: 'Web',
@@ -83,7 +86,7 @@ class WebchatApiController extends ModuleInstance {
 		if (isset($color->text_color)) {
 			$eventColor = $color->text_color;
 		}
-		$eventMessage = $this->webChatConverter->convertMessage($message);
+		$eventMessage = $this->webChatConverter->convertMessage($this->markup->bbml($content)[0]);
 		$event = new AOWebChatEvent(
 			channel: 'web',
 			color: $eventColor,
@@ -95,7 +98,7 @@ class WebchatApiController extends ModuleInstance {
 		);
 		$this->eventManager->dispatch($event);
 
-		$rMessage = $this->markup->routableMessage($message);
+		$rMessage = $this->markup->routableMessage($content);
 		$rMessage->setCharacter(
 			new Character($user)
 		);
