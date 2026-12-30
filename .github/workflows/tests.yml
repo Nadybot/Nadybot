@@ -144,3 +144,25 @@ jobs:
             "https://nadyci.nadybot.org/return" \
             -H "Content-Type: application/json" \
             -d "{\"username\": \"$USERNAME\", \"password\": \"$PASSWORD\", \"character\": \"$CHARACTER\"}"
+
+      # The unit tests only use SQLite, but some errors in migrations only show on a real server.
+      # One run for each database is enough. The test drops all tables, so it gets its own database
+      - name: Test the migrations of stored texts
+        if: ${{ !cancelled() && matrix.db != 'sqlite' && matrix.libuv == '' && matrix.os == 'ubuntu-latest' }}
+        env:
+          NADYBOT_TEST_DB: ${{ (matrix.db == 'mariadb') && 'mysql' || 'postgresql' }}
+        run: |
+          composer install -q
+          php -r '
+            if (getenv("NADYBOT_TEST_DB") === "mysql") {
+              $db = new PDO("mysql:host=127.0.0.1", "root", "123456");
+              $db->exec("CREATE DATABASE nadybot_test");
+              $db->exec("CREATE USER nadybot_test IDENTIFIED BY \"nadybot_test\"");
+              $db->exec("GRANT ALL ON nadybot_test.* TO nadybot_test");
+            } else {
+              $db = new PDO("pgsql:host=127.0.0.1;dbname=nadybot", "nadybot", "123456");
+              $db->exec("CREATE USER nadybot_test PASSWORD \x27nadybot_test\x27");
+              $db->exec("CREATE DATABASE nadybot_test OWNER nadybot_test");
+            }
+          '
+          php -d memory_limit=1G vendor/bin/phpunit --no-coverage tests/Core/Migrations/StoredTextMigrationsTest.php
