@@ -32,6 +32,8 @@ export interface BasicSystemInformation {
   readonly endianness: string;
   // The symbol in front of commands in the web chat, null if it takes none
   readonly web_symbol: string | null;
+  // The configured colors of styles like on, off, omni, and clan
+  readonly colors: Record<string, string>;
   // Which database type (mysql/sqlite) are we using?
   readonly db_type: DatabaseType;
 }
@@ -140,6 +142,7 @@ const basicSystemInformationDecoderMapping = {
   os: JsonDecoder.string,
   endianness: JsonDecoder.string,
   web_symbol: JsonDecoder.nullable(JsonDecoder.string),
+  colors: JsonDecoder.dictionary(JsonDecoder.string, "Colors"),
   db_type: databaseTypeDecoder,
 };
 

@@ -555,7 +555,7 @@ section.aom-block > h6 {
   border-bottom: 1px dotted;
 }
 
-// The default colours of the bot
+// The default colours of the bot, applyColors() sets the ones of its settings
 @each $name,
   $color
     in (
@@ -582,7 +582,7 @@ section.aom-block > h6 {
     )
 {
   .aom-#{$name} {
-    color: $color;
+    color: var(--aom-#{$name}, #{$color});
   }
 }
 

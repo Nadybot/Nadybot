@@ -5,6 +5,7 @@ namespace Nadybot\Tests\Core\Markup;
 use AO\Markup\Build as B;
 use AO\Markup\Node\CommandDisplay;
 use Nadybot\Core\{CommandText, Markup, Markup\WebBinder};
+use Nadybot\Core\Modules\COLORS\ColorsController;
 use Nadybot\Tests\Core\CreatesMarkup;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
@@ -67,5 +68,20 @@ final class WebBinderTest extends TestCase {
 			'&lt;red&gt;x&lt;/red&gt; &lt;3 <item id="1/2" ql="3">A &amp; B</item>',
 			$this->markup->webAoXml($content)
 		);
+	}
+
+	#[Test]
+	public function theUiGetsTheConfiguredColors(): void {
+		$colors = new ColorsController();
+		$colors->defaultOmniColor = "<font color='#abcdef'>";
+		$this->setProperties($this->markup, ['colors' => $colors]);
+		$this->assertSame([
+			'on' => '#00DE42',
+			'off' => '#FF6666',
+			'neutral' => '#E6E1A6',
+			'omni' => '#ABCDEF',
+			'clan' => '#F79410',
+			'unknown' => '#FF0000',
+		], get_object_vars($this->markup->webColors()));
 	}
 }

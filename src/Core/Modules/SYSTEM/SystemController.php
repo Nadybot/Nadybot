@@ -26,6 +26,7 @@ use Nadybot\Core\{
 	Filesystem,
 	HelpManager,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\BAN\BanController,
@@ -159,6 +160,9 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 	private DB $db;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private CommandManager $commandManager;
 
 	#[NCA\Inject]
@@ -279,6 +283,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 			superadmins: $this->config->general->superAdmins,
 			endianness: (unpack('L', '1234') === unpack('V', '1234')) ? Endianness::LittleEndian : Endianness::BigEndian,
 			web_symbol: $this->commandManager->getPermsetMapForSource(Source::WEB)?->symbol,
+			colors: $this->markup->webColors(),
 		);
 		$memoryLimit = ini_get('memory_limit');
 		if (count($matches = Safe::pregMatch('/^(\d+)([kmg])$/i', $memoryLimit)) === 3) {

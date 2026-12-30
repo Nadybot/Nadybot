@@ -17,7 +17,7 @@ use AO\Markup\Export\{
 };
 use AO\Markup\Import\{BbmlImporter, Fidelity};
 use AO\Markup\Metric\AoFontMetric;
-use AO\Markup\Node\{Fragment, Paragraph, Preformatted};
+use AO\Markup\Node\{Fragment, Paragraph, Preformatted, StyleName};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Transform\{EmojiResolver, Paginator, WidgetExpander};
 use AO\Markup\Widget\{AsWidget, Widget, WidgetRegistry};
@@ -33,6 +33,7 @@ use Nadybot\Core\{
 	Markup\SettingTheme,
 	Markup\WebBinder,
 	Modules\COLORS\ColorsController,
+	Modules\SYSTEM\StyleColors,
 	Routing\RoutableMessage,
 	Types\Dimension,
 	Types\TemplateFormat,
@@ -352,6 +353,20 @@ final class Markup {
 		));
 		// XML does not allow these characters, not even escaped
 		return Safe::pregReplace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $aoxml);
+	}
+
+	/** The colours of the settings for the web UI, all other styles have colours of its own */
+	public function webColors(): StyleColors {
+		$theme = $this->context()->theme;
+		$color = static fn (StyleName $style): string => $theme->colorOf($style) ?? $theme->windowColor();
+		return new StyleColors(
+			on: $color(StyleName::On),
+			off: $color(StyleName::Off),
+			neutral: $color(StyleName::Neutral),
+			omni: $color(StyleName::Omni),
+			clan: $color(StyleName::Clan),
+			unknown: $color(StyleName::Unknown),
+		);
 	}
 
 	/**
