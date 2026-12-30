@@ -20,7 +20,7 @@ use PHPStan\Type\ObjectType;
  * a command, out of it. PHPStan cannot follow a text through the code, so
  * everything that reads markup or decodes entities is only allowed in the
  * places listed here, each for a reason. In a command, use an `InlineContent`
- * or `PCommand` parameter instead of adding it to the list, see the skill
+ * or `PCommandLine` parameter instead of adding it to the list, see the skill
  * `command-parameters`.
  *
  * @implements Rule<Node>
@@ -113,7 +113,7 @@ final class TypedTextRule implements Rule {
 		return [
 			RuleErrorBuilder::message("{$reader}() reads text as markup or decodes it, which is not allowed here.")
 				->identifier('nadybot.typedText')
-				->tip('Use an InlineContent or PCommand parameter for what players typed, see .agents/skills/command-parameters.')
+				->tip('Use an InlineContent or PCommandLine parameter for what players typed, see .agents/skills/command-parameters.')
 				->build(),
 		];
 	}

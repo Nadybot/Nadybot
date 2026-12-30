@@ -25,7 +25,7 @@ use Nadybot\Core\{
 	Types\Status,
 };
 use Nadybot\Core\CommandText;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 
 #[
 	NCA\Instance,
@@ -151,7 +151,7 @@ class SettingsController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('save')] string $action,
 		#[WordStr] string $setting,
-		PCommand $newValue
+		PCommandLine $newValue
 	): void {
 		$name = strtolower($setting);
 

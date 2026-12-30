@@ -27,7 +27,7 @@ final class TypedTextRuleTest extends RuleTestCase {
 				$errors []= [
 					"{$name}() reads text as markup or decodes it, which is not allowed here.",
 					$line,
-					'Use an InlineContent or PCommand parameter for what players typed, see .agents/skills/command-parameters.',
+					'Use an InlineContent or PCommandLine parameter for what players typed, see .agents/skills/command-parameters.',
 				];
 			}
 		}

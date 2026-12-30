@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The settings `no_member_error_msg` and `access_denied_error_msg` are AoXml templates now. Existing messages are converted
 - For developers: the descriptions of commands, settings and events are plain text, so write `<name>`, not `&lt;name&gt;`
 - For developers: the description of a module is read from `README.aoxml`. A `README.txt` still works, and is read as BBML
-- For developers: a `string` parameter of a command is now readable text. `&lt;` is `<`, and an item in it is only its name. Modules that read items from a `string` must use `PItem` or `InlineContent` instead, and modules that run a `string` as a command must use `PCommand`. Remove your own `html_entity_decode()`. See `.agents/skills/command-parameters/SKILL.md`.
+- For developers: a `string` parameter of a command is now readable text. `&lt;` is `<`, and an item in it is only its name. Modules that read items from a `string` must use `PItem` or `InlineContent` instead, and modules that run a `string` as a command must use `PCommandLine`. Remove your own `html_entity_decode()`. See `.agents/skills/command-parameters/SKILL.md`.
 - Route filters, and templates in settings, are read as AoXml from the game as well: write `&lt;` for a visible `<`.
 - What players type never becomes markup or a link, except simple tags like `<red>` in logon and logoff messages
 - The web UI shows AoXML: tables, lists and aligned values look like tables and lists, and clicking commands with items in them works

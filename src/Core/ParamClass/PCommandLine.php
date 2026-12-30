@@ -10,7 +10,7 @@ use Nadybot\Core\CommandText;
  * It keeps the text as it came in, so items in it survive. A `string` would be
  * readable text, in which they are only names.
  */
-class PCommand extends Base {
+class PCommandLine extends Base {
 	protected static string $regExp = '.+';
 
 	public function __construct(protected string $value) {

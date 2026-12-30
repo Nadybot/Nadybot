@@ -12,7 +12,7 @@ use Nadybot\Core\{
 	SettingManager,
 	Types\AccessLevel,
 };
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 
 #[
 	NCA\Instance,
@@ -40,7 +40,7 @@ class SameChannelResponseController extends ModuleInstance {
 	 * where the '<symbol>demo'-command was run. Only works in orgchat and private channels
 	 */
 	#[NCA\HandlesCommand('demo')]
-	public function demoCommand(CmdContext $context, PCommand $commandString): void {
+	public function demoCommand(CmdContext $context, PCommandLine $commandString): void {
 		if (!isset($context->source) || !isset($context->sendto)) {
 			return;
 		}

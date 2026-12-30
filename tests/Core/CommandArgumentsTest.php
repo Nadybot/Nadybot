@@ -4,7 +4,7 @@ namespace Nadybot\Tests\Core;
 
 use AO\Markup\InlineContent;
 use Nadybot\Core\{Attributes as NCA, CmdContext, CommandArguments, CommandManager, Markup\StoredText};
-use Nadybot\Core\ParamClass\{PCharacter, PCommand, PItem};
+use Nadybot\Core\ParamClass\{PCharacter, PCommandLine, PItem};
 use Nadybot\Core\Types\Faction;
 use PHPUnit\Framework\Attributes\{DataProvider, Test};
 use PHPUnit\Framework\TestCase;
@@ -39,7 +39,7 @@ final class CommandArgumentsTest extends TestCase {
 	}
 
 	#[NCA\HandlesCommand('runas')]
-	public function runas(CmdContext $context, PCharacter $character, PCommand $command): void {
+	public function runas(CmdContext $context, PCharacter $character, PCommandLine $command): void {
 	}
 
 	#[NCA\HandlesCommand('wish')]
@@ -104,7 +104,7 @@ final class CommandArgumentsTest extends TestCase {
 	#[Test]
 	public function commandsKeepTheirItems(): void {
 		$command = self::arguments('runas', 'runas nadyita wish add ' . self::RING)[1];
-		$this->assertInstanceOf(PCommand::class, $command);
+		$this->assertInstanceOf(PCommandLine::class, $command);
 		$this->assertSame('wish add ' . self::RING, $command());
 		$this->assertSame('wish add Tara & Pande', (string)$command);
 

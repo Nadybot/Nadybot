@@ -31,7 +31,7 @@ use Nadybot\Core\{
 	Types\Playfield,
 };
 use Nadybot\Core\Modules\MESSAGES\PSource;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Nadybot\Core\Routing\Source;
 use Nadybot\Core\Types\{AccessLevel, CommandReply, Faction};
 use Nadybot\Modules\DISCORD_GATEWAY_MODULE\DiscordMessageEvent;
@@ -76,7 +76,7 @@ class TestController extends ModuleInstance {
 
 	/** Run a command as if sent from another source */
 	#[NCA\HandlesCommand('runin')]
-	public function runinCommand(CmdContext $context, PSource $source, PCommand $command): void {
+	public function runinCommand(CmdContext $context, PSource $source, PCommandLine $command): void {
 		$newContext = clone $context;
 		$newContext->message = $command();
 		$source = $source();
@@ -274,7 +274,7 @@ class TestController extends ModuleInstance {
 	 * and how long it took to process the command
 	 */
 	#[NCA\HandlesCommand('msginfo')]
-	public function msgInfoCommand(CmdContext $context, PCommand $cmd): void {
+	public function msgInfoCommand(CmdContext $context, PCommandLine $cmd): void {
 		if (!isset($context->sendto)) {
 			return;
 		}

@@ -25,7 +25,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\CommandText;
 use Nadybot\Core\Markup\Widgets\{Frame, Gradient, GradientStyle};
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\RAFFLE_MODULE\RaffleItem;
 use Revolt\EventLoop;
@@ -190,7 +190,7 @@ class AuctionController extends ModuleInstance {
 	public function bidStartCommand(
 		CmdContext $context,
 		#[Str('start')] string $action,
-		PCommand $item
+		PCommandLine $item
 	): void {
 		if ($this->auctionsOnlyForRaid && !isset($this->raidController->raid)) {
 			$context->reply(B::error(RaidController::ERR_NO_RAID));

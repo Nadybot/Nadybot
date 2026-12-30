@@ -542,7 +542,7 @@ _Seed entries as: module — reason — what would unblock it._
   through, links always send the symbol of tells (`CommandSymbol`, `Markup::shown()`). The two
   access error messages are AoXml templates.
 - **2026-12-30** The type of a command's parameter decides how typed text is read: `string` is
-  readable text, `InlineContent` keeps items, `PCommand` (a preliminary name) keeps the
+  readable text, `InlineContent` keeps items, `PCommandLine` keeps the
   command as it came in. `StoredText::fromAoml()` is gone. Two PHPStan rules in
   `tests/PHPStan/` check it; see the `command-parameters` skill. The web UI and the API
   send plain text with `itemref://` links (`CommandText::fromPlainWithItems()`).

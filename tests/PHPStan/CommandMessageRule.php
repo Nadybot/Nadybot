@@ -2,7 +2,7 @@
 
 namespace Nadybot\Tests\PHPStan;
 
-use Nadybot\Core\{CmdContext, CommandText, ParamClass\PCommand};
+use Nadybot\Core\{CmdContext, CommandText, ParamClass\PCommandLine};
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\{Identifier, Name, Scalar};
@@ -15,7 +15,7 @@ use PHPStan\Type\ObjectType;
  *
  * It is escaped like the game client sends it. A `string` argument is already
  * readable, so running it as a command would lose its items. A command must
- * come from a `PCommand`, from `CommandText`, or be written in the code.
+ * come from a `PCommandLine`, from `CommandText`, or be written in the code.
  *
  * @implements Rule<Node>
  */
@@ -25,7 +25,7 @@ final class CommandMessageRule implements Rule {
 		'Nadybot\Core\CommandAlias::process' => 'the stored command, with the rest of the message',
 		'Nadybot\Core\CommandManager::couldRunCommand' => 'only checks commands that the bot built',
 		'Nadybot\Core\Modules\PROFILE\ProfileController::loadProfile' => 'uses the stored commands of aliases as they are',
-		'Nadybot\Core\Modules\SYSTEM\SystemController::macroCommand' => 'parts of a PCommand',
+		'Nadybot\Core\Modules\SYSTEM\SystemController::macroCommand' => 'parts of a PCommandLine',
 		'Nadybot\Core\Nadybot::processPrivateMessage' => 'what the game client sent',
 		'Nadybot\Core\Nadybot::processPrivateChannelMessage' => 'what the game client sent',
 		'Nadybot\Core\Nadybot::processPublicChannelMessage' => 'what the game client sent',
@@ -55,7 +55,7 @@ final class CommandMessageRule implements Rule {
 			return [];
 		}
 		return [
-			RuleErrorBuilder::message('The message of a CmdContext must come from a PCommand or from CommandText.')
+			RuleErrorBuilder::message('The message of a CmdContext must come from a PCommandLine or from CommandText.')
 				->identifier('nadybot.commandMessage')
 				->tip('See .agents/skills/command-parameters.')
 				->build(),
@@ -113,7 +113,7 @@ final class CommandMessageRule implements Rule {
 			if ($expr->name instanceof Name) {
 				return $expr->name->toLowerString() === 'substr' && $this->isCommand($expr->getArgs()[0]->value, $scope);
 			}
-			return (new ObjectType(PCommand::class))->isSuperTypeOf($scope->getType($expr->name))->yes();
+			return (new ObjectType(PCommandLine::class))->isSuperTypeOf($scope->getType($expr->name))->yes();
 		}
 		$type = $scope->getType($expr);
 		return $type->isInteger()->yes() || count($type->getConstantStrings()) > 0;

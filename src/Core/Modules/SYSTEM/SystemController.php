@@ -46,7 +46,7 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Attributes\Hydrator\Confidential;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Nadybot\Modules\WEBSERVER_MODULE\ApiResponse;
 use Nadylib\IMEX\{JSON, TOML};
 use Psr\Log\LoggerInterface;
@@ -507,7 +507,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		command: "macro cmd That's all!|raid stop|kickall"
 	)]
 	#[NCA\Help\Epilogue('This command works especially well with aliases')]
-	public function macroCommand(CmdContext $context, PCommand $command): void {
+	public function macroCommand(CmdContext $context, PCommandLine $command): void {
 		$commands = explode('|', $command());
 		foreach ($commands as $commandString) {
 			$context->message = $commandString;
@@ -554,7 +554,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		command: 'showcommand Tyrence online',
 		description: 'Show the online list to Tyrence'
 	)]
-	public function showCommandCommand(CmdContext $context, PCharacter $name, PCommand $cmd): void {
+	public function showCommandCommand(CmdContext $context, PCharacter $name, PCommandLine $cmd): void {
 		$name = $name();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {

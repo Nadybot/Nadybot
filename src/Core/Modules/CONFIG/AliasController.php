@@ -18,7 +18,7 @@ use Nadybot\Core\{
 	Types\Status,
 };
 use Nadybot\Core\CommandText;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 
 #[
 	NCA\Instance,
@@ -42,7 +42,7 @@ class AliasController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('add')] string $action,
 		#[Regexp('"[a-z 0-9]+"', example: '&lt;"alias with spaces"&gt;')] string $alias,
-		PCommand $command
+		PCommandLine $command
 	): void {
 		$this->aliasAddCommand($context, substr($alias, 1, -1), $command);
 	}
@@ -56,7 +56,7 @@ class AliasController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('add')] string $action,
 		#[Regexp("'[a-z 0-9]+'", example: "&lt;'alias with spaces'&gt;")] string $alias,
-		PCommand $command
+		PCommandLine $command
 	): void {
 		$this->aliasAddCommand($context, substr($alias, 1, -1), $command);
 	}
@@ -94,12 +94,12 @@ class AliasController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('add')] string $action,
 		#[WordStr] string $alias,
-		PCommand $command
+		PCommandLine $command
 	): void {
 		$this->aliasAddCommand($context, $alias, $command);
 	}
 
-	public function aliasAddCommand(CmdContext $context, string $alias, PCommand $cmd): void {
+	public function aliasAddCommand(CmdContext $context, string $alias, PCommandLine $cmd): void {
 		$alias = strtolower($alias);
 
 		$aliasObj = new CmdAlias(

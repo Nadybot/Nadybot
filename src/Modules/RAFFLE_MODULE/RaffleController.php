@@ -28,7 +28,7 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Markup\Widgets\Frame;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Nadybot\Modules\RAID_MODULE\RaidController;
 
 /**
@@ -184,7 +184,7 @@ class RaffleController extends ModuleInstance {
 	public function raffleStartCommand(
 		CmdContext $context,
 		#[Str('start')] string $action,
-		PCommand $raffleString
+		PCommandLine $raffleString
 	): void {
 		if (isset($this->raffle)) {
 			$msg = B::error('There is already a raffle in progress.');
@@ -248,7 +248,7 @@ class RaffleController extends ModuleInstance {
 	public function raffleAddCommand(
 		CmdContext $context,
 		#[Str('add')] string $action,
-		PCommand $raffleString
+		PCommandLine $raffleString
 	): void {
 		$currentRaffle = $this->raffle;
 		$duration = null;

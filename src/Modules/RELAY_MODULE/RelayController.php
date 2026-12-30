@@ -38,7 +38,7 @@ use Nadybot\Core\{
 use Nadybot\Core\Attributes\Parameter\{NonNumberStr, NonNumberWord, Regexp, Remove, Str, WordStr};
 use Nadybot\Core\DBSchema\RouteModifier;
 use Nadybot\Core\Markup\Widgets\Warning;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Nadybot\Core\Routing\{BbmlFilters, Character, Source};
 use Nadybot\Modules\{
 	RELAY_MODULE\RelayProtocol\RelayProtocolInterface,
@@ -814,7 +814,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	 */
 	#[NCA\HandlesCommand('sync')]
 	#[NCA\Untestable]
-	public function syncCommand(CmdContext $context, PCommand $command): void {
+	public function syncCommand(CmdContext $context, PCommandLine $command): void {
 		$context->message = $command();
 		$context->forceSync = true;
 		$this->commandManager->syncProcessCmd($context);

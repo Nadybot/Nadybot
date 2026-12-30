@@ -13,7 +13,7 @@ use Nadybot\Core\{
 	ParamClass\PCharacter,
 	Types\AccessLevel,
 };
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,7 +36,7 @@ class SendTellController extends ModuleInstance {
 
 	/** Have the bot send a tell to a character */
 	#[NCA\HandlesCommand('sendtell')]
-	public function sendtellCommand(CmdContext $context, PCharacter $character, PCommand $message): void {
+	public function sendtellCommand(CmdContext $context, PCharacter $character, PCommandLine $message): void {
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
 			$context->reply(B::formatError('The character <kbd>{name}</kbd> does not exist.', name: $character()));

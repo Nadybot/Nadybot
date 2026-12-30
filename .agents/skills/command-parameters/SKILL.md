@@ -22,7 +22,7 @@ parameter; a handler never decodes anything itself.**
 | `string` | readable text (`a < b`), an item is only its name | searches, names, ids, anything without items |
 | `InlineContent` | text with the pasted items, typed tags stay text | reasons, notes, news, announcements |
 | `PItem` | exactly one item | commands about an item |
-| `PCommand` | the text as it came in | running or storing a command (`!runas`, aliases), or taking a list with items apart (`!raffle`, `!poll`) |
+| `PCommandLine` | the text as it came in | running or storing a command (`!runas`, aliases), or taking a list with items apart (`!raffle`, `!poll`) |
 | `int`, `float`, `bool`, enums, other `Param` classes | the converted value | |
 
 ```php
@@ -32,7 +32,7 @@ public function searchCommand(CmdContext $context, string $search): void
 public function banCommand(CmdContext $context, PCharacter $who, InlineContent $reason): void
 // B::text('Reason: ', $reason), StoredText::fromContent($reason)
 
-public function runasCommand(CmdContext $context, PCharacter $character, PCommand $command): void
+public function runasCommand(CmdContext $context, PCharacter $character, PCommandLine $command): void
 // $context->message = $command();   shown to someone: (string)$command
 ```
 
@@ -49,7 +49,7 @@ A command that takes an item *or* text has two handlers, the one with `PItem` fi
   `CommandText::toTemplate()` (template settings).
 - `$context->message` and `new CmdContext(message: …)` need escaped text. For plain text (a
   console, Discord, a new source) use `CommandText::fromPlain()`, for an item
-  `CommandText::item()`, for a parameter `PCommand`.
+  `CommandText::item()`, for a parameter `PCommandLine`.
 - A class that extends `ParamClass\Base` gets the escaped text and reads it itself, with
   `CommandText::toPlain()` if it can have such characters.
 
@@ -69,7 +69,7 @@ A command that takes an item *or* text has two handlers, the one with `PItem` fi
 - `nadybot.typedText`: everything that reads markup or decodes entities (`inlineBbml()`,
   `importBbml()`, `StoredText::fromBbml()`, `html_entity_decode()`, …) is only allowed in the
   places listed in `TypedTextRule`.
-- `nadybot.commandMessage`: the message of a `CmdContext` must come from a `PCommand`, from
+- `nadybot.commandMessage`: the message of a `CmdContext` must come from a `PCommandLine`, from
   `CommandText`, or be written in the code (`CommandMessageRule`).
 
 If one of them reports a command, change the type of the parameter. Only extend the lists for

@@ -25,7 +25,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\Attributes\Parameter\{NoSpace,NumberStr,Quantity,Remove,SpaceOptional,Str,StrChoice};
 use Nadybot\Core\CommandText;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Nadybot\Modules\{
 	BASIC_CHAT_MODULE\ChatLeaderController,
 	ITEMS_MODULE\AODBEntry,
@@ -499,7 +499,7 @@ class LootController extends ModuleInstance {
 	/** Add an item to the loot roll by name or by pasting it */
 	#[NCA\HandlesCommand(self::CMD_LOOT_MANAGE)]
 	#[NCA\Help\Group('loot')]
-	public function lootAddCommand(CmdContext $context, #[Str('add')] string $action, PCommand $item): void {
+	public function lootAddCommand(CmdContext $context, #[Str('add')] string $action, PCommandLine $item): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
 			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
@@ -516,7 +516,7 @@ class LootController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('addmulti', 'multiadd')] string $action,
 		#[Quantity] int $amount,
-		PCommand $items
+		PCommandLine $items
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
 			$context->reply(B::error('You must be Raid Leader to use this command.'));

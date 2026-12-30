@@ -37,7 +37,7 @@ use Nadybot\Core\{
 	Text,
 	Types\AccessLevel,
 };
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
 use Throwable;
@@ -305,7 +305,7 @@ class LogsController extends ModuleInstance {
 	#[NCA\Untestable]
 	public function debugCommand(
 		CmdContext $context,
-		PCommand $command
+		PCommandLine $command
 	): void {
 		$newContext = clone $context;
 		$newContext->message = $command();

@@ -21,7 +21,7 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\CommandText;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 
 /**
  * @author Tyrence (RK2)
@@ -143,7 +143,7 @@ class RandomController extends ModuleInstance {
 	public function rollMultipleNamesCommand(
 		CmdContext $context,
 		#[NCA\Parameter\Regexp("(?:\d+)[x*]", example: '<param>amount</param>x')] string $amount,
-		PCommand $listOfNames
+		PCommandLine $listOfNames
 	): void {
 		$amount = (int)$amount;
 		$timeBetweenRolls = $this->timeBetweenRolls;
@@ -209,7 +209,7 @@ class RandomController extends ModuleInstance {
 
 	/** Roll a random value from a list of names */
 	#[NCA\HandlesCommand('roll')]
-	public function rollNamesCommand(CmdContext $context, PCommand $listOfNames): void {
+	public function rollNamesCommand(CmdContext $context, PCommandLine $listOfNames): void {
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
 			$msg = B::formatError('You can only roll once every {seconds} seconds.', seconds: $timeBetweenRolls);

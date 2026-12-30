@@ -29,7 +29,7 @@ use Nadybot\Core\{
 	Types\MessageEmitter,
 };
 use Nadybot\Core\CommandText;
-use Nadybot\Core\ParamClass\PCommand;
+use Nadybot\Core\ParamClass\PCommandLine;
 
 /**
  * @author Nadyita (RK5)
@@ -442,7 +442,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		CmdContext $context,
 		#[Str('add', 'create', 'new')] string $action,
 		PDuration $duration,
-		PCommand $definition
+		PCommandLine $definition
 	): void {
 		$answers = Safe::pregSplit("/\s*\Q" . self::DELIMITER . "\E\s*/", $definition());
 		$question = array_shift($answers);

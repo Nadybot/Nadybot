@@ -12,7 +12,7 @@ final class CommandMessageRuleTest extends RuleTestCase {
 	public function findsReadableTextUsedAsCommand(): void {
 		$this->analyse([__DIR__ . '/data/command-message.php'], array_map(
 			static fn (int $line): array => [
-				'The message of a CmdContext must come from a PCommand or from CommandText.',
+				'The message of a CmdContext must come from a PCommandLine or from CommandText.',
 				$line,
 				'See .agents/skills/command-parameters.',
 			],
