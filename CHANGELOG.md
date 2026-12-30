@@ -64,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nadybots relay AoXML instead of BBML to each other with `nadynative()` as soon as all bots in the relay are new enough, so every bot shows messages in its own style. This is negotiated automatically with highway and tell relays, `nadynative(version=1)` or `nadynative(version=2)` fixes the version. `!relay` shows the version, and who is holding the relay back
 - `max_blob_size` is 16,000 by default for new bots on Lost Eden. Existing bots keep their value
 - The settings `welcome_msg_string` and `startpage_startmsg` are AoXML templates now, stored ones are converted. `<myname>` is written `<myname/>`, and `<highlight>text<end>` is `<strong>text</strong>`
+- The formats of messages, e.g. `tracker_logon`, `tracker_logoff`, `org_logon_message`, or `tower_attack_format`, are AoXML templates now. Formats changed with `!settings` are converted, but **not** the ones in the `[settings]` of your configuration file: change these yourself, e.g. `<highlight>{name}<end>` to `<strong>{name}</strong>`
 - The names of online characters in `!alts` link to the character instead of opening a `/tell`, because Lost Eden does not show `/tell` links without a message
 
 ### Coding

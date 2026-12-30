@@ -1,2 +1,0 @@
-To start a new vote that lasts for 5 minutes with "yes", "no" and "maybe" options:
-<tab><symbol>vote add 5m|My vote question text|yes|no|maybe

@@ -33,14 +33,14 @@ php main.php --test-run --test-show-errors-only [--test-file=...] <config>
 - `--test-file` paths are relative to the repo root (`src/...`) and may be repeated;
   a typo aborts the run loudly, which is the point.
 
-## Derived config with a temporary database
+## Derived config with a temporary database and web UI
 
 Never reuse an existing config for this: their databases are live or shared state, and
 the test runner requires fresh state — after every test collection it aborts when the
 `members` or `alts` tables are not empty, and tests assume default settings and empty
 counters. So derive one yourself, if in doubt on every run:
 
-1. `TMP=$(mktemp -d)` and put both derived config and database into it.
+1. `TMP=$(mktemp -d)`, `mkdir "$TMP/html"`, and put derived config, database and web UI into it.
 2. Copy a working config there, e.g. `cp conf/configtest.php "$TMP/test.php"`. Keep
    `[main]` (login/password/character), the super admins and the module paths from the
    base config: before testing, the bot really logs into the AO chat server and executes
@@ -50,7 +50,10 @@ counters. So derive one yourself, if in doubt on every run:
    and `$vars['DB Name'] = 'nadybot-test.db';`
    TOML `[database]`: `type = "sqlite"`, `host = "$TMP"`, `name = "nadybot-test.db"`.
    The database must always be fresh, that is what the temp dir is for.
-4. Run it: `ls <module>/Tests/*.yaml` to find the files, then
+4. Point the directory of the web UI there, too: the tests of WEBSERVER_MODULE run
+   `!webui uninstall`, which deletes the installed UI from the configured directory.
+   PHP: `$vars['htmlfolder'] = "$TMP/html/";`, TOML `[paths]`: `html = "$TMP/html/"`.
+5. Run it: `ls <module>/Tests/*.yaml` to find the files, then
    `php main.php --test-run --test-show-errors-only \
      --test-file=src/Modules/RAID_MODULE/Tests/raid_module.yaml "$TMP/test.php"`
 
