@@ -30,6 +30,8 @@ export interface BasicSystemInformation {
   readonly os: string;
   // Which endianness are we running?
   readonly endianness: string;
+  // The symbol in front of commands in the web chat, null if it takes none
+  readonly web_symbol: string | null;
   // Which database type (mysql/sqlite) are we using?
   readonly db_type: DatabaseType;
 }
@@ -137,6 +139,7 @@ const basicSystemInformationDecoderMapping = {
   fs: JsonDecoder.string,
   os: JsonDecoder.string,
   endianness: JsonDecoder.string,
+  web_symbol: JsonDecoder.nullable(JsonDecoder.string),
   db_type: databaseTypeDecoder,
 };
 

@@ -278,6 +278,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 			fs: class_basename($fsClass),
 			superadmins: $this->config->general->superAdmins,
 			endianness: (unpack('L', '1234') === unpack('V', '1234')) ? Endianness::LittleEndian : Endianness::BigEndian,
+			web_symbol: $this->commandManager->getPermsetMapForSource(Source::WEB)?->symbol,
 		);
 		$memoryLimit = ini_get('memory_limit');
 		if (count($matches = Safe::pregMatch('/^(\d+)([kmg])$/i', $memoryLimit)) === 3) {

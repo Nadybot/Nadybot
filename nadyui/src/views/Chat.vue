@@ -139,18 +139,10 @@ export default defineComponent({
         scroll.scrollTop = scroll.scrollHeight;
       }
     },
-    runCommand: async function (text: string) {
-      if (this.systemInformation) {
-        text = text.replace(
-          `tell ${this.systemInformation.basic.bot_name}`,
-          ""
-        );
-      }
-      text = text.trim();
-      if (!text.startsWith("!")) {
-        text = `!${text}`;
-      }
-      await this.sendChatMessage(text);
+    runCommand: async function (command: string): Promise<void> {
+      // Commands in messages never have a symbol
+      const symbol = this.systemInformation?.basic.web_symbol ?? "!";
+      await this.sendChatMessage(symbol + command);
     },
     sendChatMessage: async function (text: string): Promise<void> {
       this.addChatHistoryEntry(text);

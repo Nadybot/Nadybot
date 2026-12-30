@@ -19,6 +19,7 @@ class BasicSystemInformation {
 	 * @param string     $os          Which operating system/kernel are we running?
 	 * @param DBType     $db_type     Which database type (mysql/sqlite) are we using?
 	 * @param Endianness $endianness  Which endianness (little-endian, big-endian) are we running on?
+	 * @param ?string    $web_symbol  The symbol in front of commands in the web chat, or null if it takes no commands
 	 *
 	 * @psalm-param list<string> $superadmins
 	 * @psalm-param list<string> $workers
@@ -36,6 +37,7 @@ class BasicSystemInformation {
 		public string $os,
 		public DBType $db_type,
 		public Endianness $endianness,
+		public ?string $web_symbol=null,
 	) {
 	}
 }
