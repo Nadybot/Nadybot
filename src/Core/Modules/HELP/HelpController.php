@@ -143,7 +143,7 @@ class HelpController extends ModuleInstance {
 			$modules[$row->module]->addItem(
 				B::cmd("help {$row->name}", $row->name),
 				': ',
-				$this->markup->inlineBbml($row->description) ?? $row->description,
+				str_replace("\n", ' ', $row->description),
 			);
 		}
 

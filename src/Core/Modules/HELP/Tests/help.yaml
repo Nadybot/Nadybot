@@ -38,6 +38,7 @@ groups:
           - Help \(main\)
           - ADMIN
           - SYSTEM
+        unexpected: '&amp;lt;|<symbol>'
       - command: adminhelp
         name: Introduction about bot administration
         expect: Nadybot WIKI

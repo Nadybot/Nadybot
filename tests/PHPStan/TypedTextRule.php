@@ -44,7 +44,6 @@ final class TypedTextRule implements Rule {
 		'Nadybot\Core\Modules\CONFIG\ConfigApiController::apiConfigSettingsGetEndpoint' => 'descriptions of settings',
 		'Nadybot\Core\Modules\CONFIG\ConfigController::getModuleDescriptionDocument' => 'README.txt of modules of others',
 		'Nadybot\Core\Modules\CONFIG\SettingsController::saveCommand' => 'templates of an administrator are markup',
-		'Nadybot\Core\Modules\HELP\HelpController::helpListCommand' => 'descriptions of help files',
 		'Nadybot\Core\Modules\SYSTEM\UpdateNotificationController::handleEventFeedMessage' => 'messages of the developers',
 		'Nadybot\Core\Nadybot::processPrivateMessage' => 'routes chat messages, commands do not use the result',
 		'Nadybot\Core\Nadybot::processPrivateChannelMessage' => 'routes chat messages, commands do not use the result',

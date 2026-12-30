@@ -341,7 +341,7 @@ class CommentController extends ModuleInstance {
 		$context->reply(B::formatSuccess('Access levels for category <kbd>{category}</kbd> successfully changed.', category: $category));
 	}
 
-	/** Add a new comment &lt;comment text&lt; about &lt;char&gt; in the category &lt;category&gt; */
+	/** Add a new comment &lt;comment text&gt; about &lt;char&gt; in the category &lt;category&gt; */
 	#[NCA\HandlesCommand('comment')]
 	#[NCA\Help\Epilogue(
 		'<section title="Customization">'.

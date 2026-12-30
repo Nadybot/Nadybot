@@ -29,7 +29,7 @@ class Debug implements EventModifier {
 
 	/**
 	 * @param string $sendTo The routing destination where to send debug information to.
-	 *                       Can be anything from "<symbol>route list dst", e.g. aopriv or aotell(Nady)
+	 *                       Can be anything from "route list dst", e.g. aopriv or aotell(Nady)
 	 */
 	public function __construct(
 		#[NCA\Param(name: 'to')] protected string $sendTo,

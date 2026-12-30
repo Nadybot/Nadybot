@@ -531,6 +531,8 @@ _Seed entries as: module — reason — what would unblock it._
 
 ## Decisions
 
+- **2026-12-30** Descriptions of commands, settings, events and help topics are plain text
+  everywhere; only the docblocks of command handlers (their help) are AoXml.
 - **2026-12-30** The READMEs of the modules are `README.aoxml`, `README.txt` is BBML for modules of
   others. The API gives the web UI their text, HTML-escaped (`ConfigController::getModuleDescription()`).
 - **2026-12-30** Replies show commands with the symbol of the permission set mapping they came

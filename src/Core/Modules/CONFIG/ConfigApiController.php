@@ -384,9 +384,7 @@ class ConfigApiController extends ModuleInstance {
 		foreach ($settings as $setting) {
 			$modSet = ModuleSetting::fromSetting($setting->getData());
 			if (strlen($modSet->description??'') > 0) {
-				$modSet->description = $this->webChatConverter->parseAOFormat(trim($modSet->description))->message;
-				$modSet->description = str_replace('<br />', ' ', $modSet->description);
-				$modSet->description = htmlspecialchars_decode($modSet->description);
+				$modSet->description = str_replace("\n", ' ', trim($modSet->description));
 			}
 			if (strlen($setting->getData()->help??'') > 0) {
 				$help = $this->helpManager->find($modSet->name, $user);

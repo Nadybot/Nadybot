@@ -164,7 +164,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	#[NCA\Setting\Boolean]
 	public bool $autoinviteDefault = true;
 
-	/** Show profs with 0 people in '<symbol>count profs' */
+	/** Show profs with 0 people in 'count profs' */
 	#[NCA\Setting\Boolean]
 	public bool $countEmptyProfs = true;
 

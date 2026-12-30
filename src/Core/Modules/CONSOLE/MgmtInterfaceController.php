@@ -39,7 +39,7 @@ class MgmtInterfaceController extends ModuleInstance {
 
 	/**
 	 * The type and path of the management interface.
-	 * Accepts unix://&lt;filename&gt; and tcp://&lt;ip&gt;:&lt;port&gt;
+	 * Accepts unix://<filename> and tcp://<ip>:<port>
 	 */
 	#[NCA\Setting\Text]
 	public string $mgmtInterface = self::TYPE_NONE;

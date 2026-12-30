@@ -39,6 +39,10 @@ groups:
       - command: config cmd enable guild
         name: Re-enable all guild-commands
         expect: Successfully.*enabled.*all guild commands
+      - command: config console
+        name: Descriptions of settings are plain text
+        expect: Accepts unix://&lt;filename&gt; and tcp://
+        unexpected: '&amp;lt;'
       - command: config cmd raid disable all
         name: Disable the !raid-command
         expect: to.*disabled

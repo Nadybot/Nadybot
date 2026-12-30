@@ -196,7 +196,7 @@ class MobController extends ModuleInstance {
 		}
 	}
 
-	/** Announce when a mob gets attacked as mob(&lt;type&gt;-&lt;key&gt;-attacked) */
+	/** Announce when a mob gets attacked as mob(<type>-<key>-attacked) */
 	#[NCA\HandlesEvent]
 	public function announceMobAttacked(MobAttackedEvent $event): void {
 		$mob = $event->mob;
@@ -210,7 +210,7 @@ class MobController extends ModuleInstance {
 		$this->msgHub->handle($rMsg);
 	}
 
-	/** Announce when a new mob spawns as mob(&lt;type&gt;-&lt;key&gt;-spawn) */
+	/** Announce when a new mob spawns as mob(<type>-<key>-spawn) */
 	#[NCA\HandlesEvent]
 	public function announceMobSpawn(MobSpawnEvent $event): void {
 		$mob = $event->mob;
@@ -224,7 +224,7 @@ class MobController extends ModuleInstance {
 		$this->msgHub->handle($rMsg);
 	}
 
-	/** Announce when a mob gets killed as mob(&lt;type&gt;-&lt;key&gt;-death) */
+	/** Announce when a mob gets killed as mob(<type>-<key>-death) */
 	#[NCA\HandlesEvent]
 	public function announceMobDeath(MobDeathEvent $event): void {
 		$mob = $event->mob;
