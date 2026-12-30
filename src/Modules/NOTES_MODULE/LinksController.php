@@ -97,18 +97,17 @@ class LinksController extends ModuleInstance implements ImporterInterface, Expor
 		CmdContext $context,
 		#[Par\Str('add')] string $action,
 		#[Par\WordStr] string $url,
-		string $comments
+		InlineContent $comments
 	): void {
-		$website = self::url($url);
-		if (filter_var($website, \FILTER_VALIDATE_URL) === false) {
-			$context->reply(B::formatError('<kbd>{url}</kbd> is not a valid URL.', url: $website));
+		if (filter_var($url, \FILTER_VALIDATE_URL) === false) {
+			$context->reply(B::formatError('<kbd>{url}</kbd> is not a valid URL.', url: $url));
 			return;
 		}
 
 		$this->db->insert(new Link(
 			name: $context->char->name,
-			website: $website,
-			comments: StoredText::fromAoml($comments),
+			website: $url,
+			comments: StoredText::fromContent($comments),
 			dt: time(),
 		));
 		$context->reply(B::success('Link added successfully.'));

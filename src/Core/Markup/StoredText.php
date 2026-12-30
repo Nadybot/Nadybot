@@ -20,22 +20,34 @@ use Nadybot\Core\{DB, Markup, QueryBuilder, Safe};
  */
 final class StoredText {
 	/**
-	 * Text the game client sent, as AoXML to store
+	 * Text of the game client in which players may use tags like <red>, as AoXML to store
 	 *
-	 * The client escapes "<", ">" and "&" as entities, the only tags in it
-	 * are the links of pasted items.
-	 */
-	public static function fromAoml(string $aoml): string {
-		return self::serialize((new BbmlImporter(literal: true))->import($aoml));
-	}
-
-	/**
-	 * Text the game client sent, in which players may use tags like <red>, as AoXML to store
-	 *
-	 * The client escapes these tags, so they are unescaped first.
+	 * The client escapes these tags, so they are unescaped first. This is only
+	 * for what older versions and other bots stored or exported, commands use
+	 * fromContentWithTags().
 	 */
 	public static function fromAomlWithTags(string $aoml): string {
 		return self::fromBbml(Safe::pregReplace('/&lt;(\/?[a-z]+)&gt;/', '<$1>', $aoml));
+	}
+
+	/**
+	 * Something typed in a command, as AoXML to store, in which players may use tags like <red>
+	 *
+	 * Only tags without attributes are read as tags, so nobody can type a link.
+	 * Colours can end with `</red>` or, as in BBML, with `<end>`.
+	 */
+	public static function fromContentWithTags(InlineContent $content): string {
+		$bbml = Safe::pregReplaceCallback(
+			'/&lt;(\/?)(?!a&gt;)(\w+)&gt;/i',
+			/** @param array<array-key,string> $match */
+			static fn (array $match): string => match (true) {
+				$match[1] === '' => "<{$match[2]}>",
+				in_array(strtolower($match[2]), ['i', 'u', 'b', 'center'], true) => "</{$match[2]}>",
+				default => '<end>',
+			},
+			self::toBbml(self::fromContent($content))
+		);
+		return self::fromBbml($bbml);
 	}
 
 	/** BBML that older versions stored or other bots exported, as AoXML to store */
@@ -43,7 +55,7 @@ final class StoredText {
 		return self::serialize((new BbmlImporter())->import($bbml));
 	}
 
-	/** Something the bot built itself, e.g. an item link, as AoXML to store */
+	/** Something the bot built itself, or an argument of a command, as AoXML to store */
 	public static function fromContent(Content $content): string {
 		return self::serialize(B::document($content));
 	}

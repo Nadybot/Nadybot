@@ -220,12 +220,13 @@ class GuildController extends ModuleInstance {
 
 	/** Set your new logon message. 'clear' to remove it */
 	#[NCA\HandlesCommand('logon')]
-	public function logonMessageSetCommand(CmdContext $context, string $logonMessage): void {
+	public function logonMessageSetCommand(CmdContext $context, InlineContent $logonMessage): void {
+		$logonMessage = StoredText::fromContentWithTags($logonMessage);
 		if ($logonMessage === 'clear') {
 			$this->preferences->save($context->char->name, 'logon-msg', '');
 			$msg = B::success('Your logon message has been cleared.');
 		} elseif (strlen($logonMessage) <= $this->maxLogonMsgSize) {
-			$this->preferences->save($context->char->name, 'logon-msg', StoredText::fromAomlWithTags($logonMessage));
+			$this->preferences->save($context->char->name, 'logon-msg', $logonMessage);
 			$msg = B::success('Your logon message has been set.');
 		} else {
 			$msg = B::formatError(
@@ -251,12 +252,13 @@ class GuildController extends ModuleInstance {
 
 	/** Set your new logoff message. 'clear' to remove it */
 	#[NCA\HandlesCommand('logoff')]
-	public function logoffMessageSetCommand(CmdContext $context, string $logoffMessage): void {
+	public function logoffMessageSetCommand(CmdContext $context, InlineContent $logoffMessage): void {
+		$logoffMessage = StoredText::fromContentWithTags($logoffMessage);
 		if ($logoffMessage === 'clear') {
 			$this->preferences->save($context->char->name, 'logoff-msg', '');
 			$msg = B::success('Your logoff message has been cleared.');
 		} elseif (strlen($logoffMessage) <= $this->maxLogoffMsgSize) {
-			$this->preferences->save($context->char->name, 'logoff-msg', StoredText::fromAomlWithTags($logoffMessage));
+			$this->preferences->save($context->char->name, 'logoff-msg', $logoffMessage);
 			$msg = B::success('Your logoff message has been set.');
 		} else {
 			$msg = B::formatError(

@@ -365,11 +365,11 @@ class DeathController extends ModuleInstance {
 	public function addDeathMessage(
 		CmdContext $context,
 		#[Str('add')] string $action,
-		string $deathMessage,
+		InlineContent $deathMessage,
 	): void {
 		$fun = new Fun(
 			type: 'death-custom',
-			content: StoredText::fromAoml($deathMessage),
+			content: StoredText::fromContent($deathMessage),
 		);
 		$this->db->insert($fun);
 		$context->reply(B::formatSuccess(

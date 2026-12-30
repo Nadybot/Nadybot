@@ -24,6 +24,8 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Attributes\Parameter\{NoSpace,NumberStr,Quantity,Remove,SpaceOptional,Str,StrChoice};
+use Nadybot\Core\CommandText;
+use Nadybot\Core\ParamClass\PCommand;
 use Nadybot\Modules\{
 	BASIC_CHAT_MODULE\ChatLeaderController,
 	ITEMS_MODULE\AODBEntry,
@@ -347,7 +349,7 @@ class LootController extends ModuleInstance {
 		}
 
 		$items = $this->db->table(LootHistory::getTable())
-			->whereIlike('display', "%{$search}%")
+			->whereIlike('display', '%' . CommandText::fromPlain($search) . '%')
 			->orderByDesc('dt')
 			->orderBy('pos')
 			->limit($this->lootHistoryMaxEntries)
@@ -469,13 +471,8 @@ class LootController extends ModuleInstance {
 			return;
 		}
 
-		// The auction command parses the item out of the message, so it stays a BBML link
-		$item = $loot->name;
-		if (isset($loot->item)) {
-			$item = $loot->item->getLink($loot->ql, $loot->name);
-		}
 		// We want this command to always use the same rights as the bid start
-		$context->message = "bid start {$loot->multiloot}x {$item}";
+		$context->message = "bid start {$loot->multiloot}x " . self::typedItem($loot);
 		$this->commandManager->syncProcessCmd($context);
 	}
 
@@ -494,26 +491,21 @@ class LootController extends ModuleInstance {
 			return;
 		}
 
-		// The raffle command parses the item out of the message, so it stays a BBML link
-		$item = $loot->name;
-		if (isset($loot->item)) {
-			$item = $loot->item->getLink($loot->ql, $loot->name);
-		}
 		// We want this command to always use the same rights as the bid start
-		$context->message = "raffle add {$loot->multiloot}x {$item}";
+		$context->message = "raffle add {$loot->multiloot}x " . self::typedItem($loot);
 		$this->commandManager->syncProcessCmd($context);
 	}
 
 	/** Add an item to the loot roll by name or by pasting it */
 	#[NCA\HandlesCommand(self::CMD_LOOT_MANAGE)]
 	#[NCA\Help\Group('loot')]
-	public function lootAddCommand(CmdContext $context, #[Str('add')] string $action, string $item): void {
+	public function lootAddCommand(CmdContext $context, #[Str('add')] string $action, PCommand $item): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
 			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
-		$this->addLootItem($item, 1, $context->char->name);
+		$this->addLootItem($item(), 1, $context->char->name);
 	}
 
 	/** Add multiple items to the loot roll */
@@ -524,14 +516,14 @@ class LootController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('addmulti', 'multiadd')] string $action,
 		#[Quantity] int $amount,
-		string $items
+		PCommand $items
 	): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
 			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
-		$this->addLootItem($items, $amount, $context->char->name);
+		$this->addLootItem($items(), $amount, $context->char->name);
 	}
 
 	/** Add one item to the loot roll */
@@ -554,7 +546,7 @@ class LootController extends ModuleInstance {
 		} else {
 			$itemName = $input;
 		}
-		$itemName = StoredText::plain(StoredText::fromAoml($itemName));
+		$itemName = CommandText::toPlain($itemName);
 
 		$row = $this->db->table(AODBEntry::getTable())
 			->whereIlike('name', $itemName)
@@ -1150,5 +1142,18 @@ class LootController extends ModuleInstance {
 			$lastPos = $item->pos;
 		}
 		return $compressedList;
+	}
+
+	/** An item of the loot list like someone would type it in a command */
+	private static function typedItem(RaidLoot $loot): string {
+		if (!isset($loot->item)) {
+			return CommandText::fromPlain($loot->name);
+		}
+		return CommandText::item(
+			$loot->item->getLowID(),
+			$loot->item->getHighID(),
+			$loot->ql,
+			$loot->name
+		);
 	}
 }

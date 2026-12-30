@@ -3,8 +3,8 @@
 namespace Nadybot\Core\Modules\SYSTEM;
 
 use function Amp\ByteStream\splitLines;
-
 use Amp\File\FilesystemException;
+
 use Amp\Http\Client\{
 	HttpClientBuilder,
 	Interceptor\SetRequestHeader,
@@ -37,6 +37,7 @@ use Nadybot\Core\{
 	Text,
 	Types\AccessLevel,
 };
+use Nadybot\Core\ParamClass\PCommand;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
 use Throwable;
@@ -304,10 +305,10 @@ class LogsController extends ModuleInstance {
 	#[NCA\Untestable]
 	public function debugCommand(
 		CmdContext $context,
-		string $command
+		PCommand $command
 	): void {
 		$newContext = clone $context;
-		$newContext->message = $command;
+		$newContext->message = $command();
 		$loggers = LegacyLogger::getLoggers();
 		$formatter = new JsonFormatter(JsonFormatter::BATCH_MODE_JSON, true, true);
 		$formatter->includeStacktraces(true);

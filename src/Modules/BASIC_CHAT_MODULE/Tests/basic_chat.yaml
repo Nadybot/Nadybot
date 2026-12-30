@@ -130,6 +130,11 @@ groups:
       - command: say priv some more stuff
         capture: aopriv
         expect-captured: some more stuff
+      - command: 'say priv <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;red&gt;x&lt;/red&gt; &lt;a href="chatcmd:///tell Bot !x"&gt;y&lt;/a&gt;'
+        name: Items are links, but nobody can type tags or command links
+        capture: aopriv
+        expect-captured: <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;red&gt;x&lt;/red&gt; &lt;a href=.*&gt;y&lt;/a&gt;
+        unexpected-captured: <a href=.chatcmd
       - command: say error some other stuff
         expect: Help \(say\)
       - command: cmd This is a big raid command

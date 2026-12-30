@@ -102,11 +102,11 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 	 * This is the ID you will use to change data regarding that event.
 	 */
 	#[NCA\HandlesCommand(self::CMD_EVENT_MANAGE)]
-	public function eventsAddCommand(CmdContext $context, #[Str('add')] string $action, string $eventName): void {
+	public function eventsAddCommand(CmdContext $context, #[Str('add')] string $action, InlineContent $eventName): void {
 		$event = new EventModel(
 			time_submitted: time(),
 			submitter_name: $context->char->name,
-			event_name: StoredText::fromAoml(trim($eventName)),
+			event_name: StoredText::fromContent($eventName),
 			event_date: null,
 		);
 		$this->db->insert($event);
@@ -140,7 +140,7 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		CmdContext $context,
 		#[Str('setdesc')] string $action,
 		PUuid $id,
-		string $description
+		InlineContent $description
 	): void {
 		$id = $id();
 		$row = $this->getEvent($id);
@@ -150,7 +150,7 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		}
 		$this->db->table(EventModel::getTable())
 			->where('id', $id)
-			->update(['event_desc' => StoredText::fromAoml(trim($description))]);
+			->update(['event_desc' => StoredText::fromContent($description)]);
 		$context->reply(B::formatSuccess(
 			'Description for event with id <strong>{id}</strong> has been updated.',
 			id: $id,

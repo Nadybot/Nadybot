@@ -132,56 +132,16 @@ class RecipeController extends ModuleInstance {
 		$context->reply($this->renderer($context->char->name)->render($row->id, $recipe, $this->parentOf($row), $qls));
 	}
 
-	/** Search for a recipe; an Instruction Disc, dragged or by its full name, shows what it turns into, like !disc */
+	/** Search for recipes with a dragged item; an Instruction Disc shows what it turns into, like !disc */
+	#[NCA\HandlesCommand('recipe')]
+	public function recipeItemCommand(CmdContext $context, PItem $item): void {
+		$this->searchRecipe($context, $item);
+	}
+
+	/** Search for a recipe; the full name of an Instruction Disc shows what it turns into, like !disc */
 	#[NCA\HandlesCommand('recipe')]
 	public function recipeSearchCommand(CmdContext $context, string $search): void {
-		$disc = $this->discOf($search);
-		if (isset($disc)) {
-			$this->discController->discCommand($context, $disc);
-			return;
-		}
-		$query = $this->db->table(Recipe::getTable())->orderBy('name');
-
-		/** @var array<int,string> */
-		$notes = [];
-		if (PItem::matches($search)) {
-			$item = new PItem($search);
-			$search = $item->name;
-			$notes = $this->addItemSearch($query, $item);
-		} else {
-			$this->addWordSearch($query, $search);
-		}
-
-		$data = $query->asObjArr(Recipe::class);
-
-		$count = count($data);
-
-		if ($count === 0) {
-			$context->reply(B::text('Could not find any recipes matching your search criteria.'));
-			return;
-		}
-		$results = $this->resultLinks($data, $context->char->name);
-		if ($count === 1) {
-			$hit = $data[0];
-			$window = $this->window($hit, $context->char->name);
-			$note = $notes[$hit->id] ?? null;
-			$context->reply(isset($window) ? B::document($window->link(), $note, $results[$hit->id] ?? null) : self::unreadable($hit->id));
-			return;
-		}
-		$list = B::ul();
-		foreach ($data as $row) {
-			$list->addItem(B::text(
-				B::cmd("recipe {$row->id}", $row->name),
-				$notes[$row->id] ?? null,
-				$results[$row->id] ?? null,
-				$this->isIncomplete($row) ? RecipeRenderer::incomplete() : null,
-			));
-		}
-		$context->reply(
-			B::window("Recipes matching '{$search}' ({$count})")
-				->add(B::section("Recipes containing \"{$search}\"")->add($list))
-				->asDocument()
-		);
+		$this->searchRecipe($context, $search);
 	}
 
 	/**
@@ -286,6 +246,56 @@ class RecipeController extends ModuleInstance {
 		}
 	}
 
+	private function searchRecipe(CmdContext $context, string|PItem $search): void {
+		$disc = $this->discOf($search);
+		if (isset($disc)) {
+			$this->discController->discCommand($context, $disc);
+			return;
+		}
+		$query = $this->db->table(Recipe::getTable())->orderBy('name');
+
+		/** @var array<int,string> */
+		$notes = [];
+		if ($search instanceof PItem) {
+			$item = $search;
+			$search = $item->name;
+			$notes = $this->addItemSearch($query, $item);
+		} else {
+			$this->addWordSearch($query, $search);
+		}
+
+		$data = $query->asObjArr(Recipe::class);
+
+		$count = count($data);
+
+		if ($count === 0) {
+			$context->reply(B::text('Could not find any recipes matching your search criteria.'));
+			return;
+		}
+		$results = $this->resultLinks($data, $context->char->name);
+		if ($count === 1) {
+			$hit = $data[0];
+			$window = $this->window($hit, $context->char->name);
+			$note = $notes[$hit->id] ?? null;
+			$context->reply(isset($window) ? B::document($window->link(), $note, $results[$hit->id] ?? null) : self::unreadable($hit->id));
+			return;
+		}
+		$list = B::ul();
+		foreach ($data as $row) {
+			$list->addItem(B::text(
+				B::cmd("recipe {$row->id}", $row->name),
+				$notes[$row->id] ?? null,
+				$results[$row->id] ?? null,
+				$this->isIncomplete($row) ? RecipeRenderer::incomplete() : null,
+			));
+		}
+		$context->reply(
+			B::window("Recipes matching '{$search}' ({$count})")
+				->add(B::section("Recipes containing \"{$search}\"")->add($list))
+				->asDocument()
+		);
+	}
+
 	/**
 	 * Find the recipes with an item of a dragged item's family (S1)
 	 *
@@ -377,9 +387,9 @@ class RecipeController extends ModuleInstance {
 	}
 
 	/** The Instruction Disc a search is: a dragged disc, or the full name of one */
-	private function discOf(string $search): ?Disc {
-		if (PItem::matches($search)) {
-			return $this->discController->getDiscById((new PItem($search))->lowID);
+	private function discOf(string|PItem $search): ?Disc {
+		if ($search instanceof PItem) {
+			return $this->discController->getDiscById($search->lowID);
 		}
 		foreach ($this->discController->getDiscsByName($search) as $disc) {
 			if (strcasecmp($disc->disc_name, trim($search)) === 0) {

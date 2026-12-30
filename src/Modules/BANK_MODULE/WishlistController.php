@@ -25,6 +25,7 @@ use Nadybot\Core\{
 	Safe,
 	Types\AccessLevel,
 };
+use Nadybot\Core\CommandText;
 use Nadybot\Core\Modules\ALTS\AltsController;
 use Nadybot\Core\ParamClass\{PCharacter, PDuration, PUuid};
 use Ramsey\Uuid\UuidInterface;
@@ -342,10 +343,10 @@ class WishlistController extends ModuleInstance {
 		#[Str('search')] string $action,
 		string $what,
 	): void {
-		$what = strip_tags($what);
 		$query = $this->db->table(Wish::getTable());
 
-		$tokens = Safe::pregSplit("/\s+/", $what);
+		// Wishes are stored as AoXML, so "&" is "&amp;" in them
+		$tokens = Safe::pregSplit("/\s+/", CommandText::fromPlain($what));
 		$this->db->addWhereFromParams($query, $tokens, 'item');
 		$items = $query->asObj(Wish::class);
 		$wishlistGrouped = $this->addFulfilments($items)
@@ -431,7 +432,7 @@ class WishlistController extends ModuleInstance {
 		#[Str('from')] string $action,
 		PCharacter $character,
 		#[Quantity] ?int $amount,
-		string $item,
+		InlineContent $item,
 	): void {
 		$uid = $this->chatBot->getUid($character());
 		if ($uid === null) {
@@ -442,7 +443,7 @@ class WishlistController extends ModuleInstance {
 		$entry = new Wish(
 			created_by: $context->char->name,
 			from: $character(),
-			item: StoredText::fromAoml($item),
+			item: StoredText::fromContent($item),
 			amount: $amount ?? 1,
 		);
 		$this->db->insert($entry);
@@ -461,7 +462,7 @@ class WishlistController extends ModuleInstance {
 		#[Str('add')] string $action,
 		?PDuration $expires,
 		#[Quantity] ?int $amount,
-		string $item,
+		InlineContent $item,
 	): void {
 		$expireDuration = isset($expires) ? $expires->toSecs() : null;
 		if (($this->maxWishLifetime > 0) && (!isset($expireDuration) || $this->maxWishLifetime < $expireDuration)) {
@@ -469,7 +470,7 @@ class WishlistController extends ModuleInstance {
 		}
 		$entry = new Wish(
 			created_by: $context->char->name,
-			item: StoredText::fromAoml($item),
+			item: StoredText::fromContent($item),
 			amount: $amount ?? 1,
 			expires_on: isset($expireDuration) ? time() + $expireDuration : null,
 		);

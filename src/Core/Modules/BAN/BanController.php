@@ -140,7 +140,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		PCharacter $who,
 		PDuration $duration,
 		#[Str('for', 'reason')] string $for,
-		string $reason
+		InlineContent $reason
 	): void {
 		$this->banAndReport($context, $who(), $duration->toSecs(), $reason);
 	}
@@ -154,7 +154,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		PCharacter $who,
 		PDuration $duration
 	): void {
-		$this->banAndReport($context, $who(), $duration->toSecs(), '');
+		$this->banAndReport($context, $who(), $duration->toSecs(), null);
 	}
 
 	/** Permanently ban a player from this bot */
@@ -165,7 +165,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		CmdContext $context,
 		PCharacter $who,
 		#[Str('for', 'reason')] string $for,
-		string $reason
+		InlineContent $reason
 	): void {
 		$this->banAndReport($context, $who(), null, $reason);
 	}
@@ -175,7 +175,7 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	#[NCA\Help\Group('ban')]
 	#[NCA\Help\Example('ban badplayer')]
 	public function banPlayerCommand(CmdContext $context, PCharacter $who): void {
-		$this->banAndReport($context, $who(), null, '');
+		$this->banAndReport($context, $who(), null, null);
 	}
 
 	/**
@@ -507,10 +507,10 @@ class BanController extends ModuleInstance implements ImporterInterface {
 		int $orgId,
 		?PDuration $duration,
 		#[Str('for', 'reason', 'because')] string $for,
-		string $reason
+		InlineContent $reason
 	): void {
 		try {
-			$msg = $this->banOrg($orgId, $duration ? $duration() : null, $context->char->name, StoredText::fromAoml($reason));
+			$msg = $this->banOrg($orgId, $duration ? $duration() : null, $context->char->name, StoredText::fromContent($reason));
 			$context->reply($msg ?? B::error('The system is currently not ready to process bans.'));
 		} catch (Throwable $e) {
 			$context->reply(B::error($e->getMessage()));
@@ -783,8 +783,8 @@ class BanController extends ModuleInstance implements ImporterInterface {
 	 * Ban $who for $length seconds (null: forever), and tell the sender and,
 	 * if the setting says so, $who what happened
 	 */
-	private function banAndReport(CmdContext $context, string $who, ?int $length, string $reason): void {
-		$reason = StoredText::fromAoml($reason);
+	private function banAndReport(CmdContext $context, string $who, ?int $length, ?InlineContent $reason): void {
+		$reason = isset($reason) ? StoredText::fromContent($reason) : '';
 		$banResult = $this->banPlayer($who, $context->char->name, $length, $reason, $context);
 		if (count($banResult->messages)) {
 			$context->reply(B::join($banResult->messages, separator: B::br()));

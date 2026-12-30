@@ -109,7 +109,7 @@ codespellCheck() {
 }
 
 phpUnitCheck() {
-  OUTPUT=$(XDEBUG_MODE=coverage "${PHP_BIN}" "${BINDIR}/phpunit" 2>&1)
+  OUTPUT=$(XDEBUG_MODE=coverage "${PHP_BIN}" -d memory_limit=1G "${BINDIR}/phpunit" 2>&1)
   if [ $? -ne 0 ]; then
     echo "$OUTPUT"
     exit 1

@@ -24,6 +24,8 @@ use Nadybot\Core\{
 	Types\SettingMode,
 	Types\Status,
 };
+use Nadybot\Core\CommandText;
+use Nadybot\Core\ParamClass\PCommand;
 
 #[
 	NCA\Instance,
@@ -149,7 +151,7 @@ class SettingsController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('save')] string $action,
 		#[WordStr] string $setting,
-		string $newValue
+		PCommand $newValue
 	): void {
 		$name = strtolower($setting);
 
@@ -174,7 +176,11 @@ class SettingsController extends ModuleInstance {
 			return;
 		}
 		try {
-			$newValueToSave = $settingHandler->save($newValue);
+			$newValueToSave = $settingHandler->save(
+				$settingHandler instanceof TemplateSettingHandler
+					? CommandText::toTemplate($newValue())
+					: (string)$newValue
+			);
 		} catch (UserException $e) {
 			$context->reply($this->markup->error($e->markup));
 			return;

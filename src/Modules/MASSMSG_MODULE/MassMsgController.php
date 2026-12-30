@@ -178,7 +178,7 @@ class MassMsgController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('massmsg')]
 	#[NCA\Help\Group('massmessaging')]
-	public function massMsgCommand(CmdContext $context, string $message): void {
+	public function massMsgCommand(CmdContext $context, InlineContent $message): void {
 		if (($cooldownMsg = $this->massMsgRateLimitCheck()) !== null) {
 			$context->reply($cooldownMsg);
 			return;
@@ -209,7 +209,7 @@ class MassMsgController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('massinv')]
 	#[NCA\Help\Group('massmessaging')]
-	public function massInvCommand(CmdContext $context, string $message): void {
+	public function massInvCommand(CmdContext $context, InlineContent $message): void {
 		if (($cooldownMsg = $this->massMsgRateLimitCheck()) !== null) {
 			$context->reply($cooldownMsg);
 			return;
@@ -448,9 +448,9 @@ class MassMsgController extends ModuleInstance {
 	 * The announcement of a mass message or -invite: the message in the mass message
 	 * colour, with `{kind} from {name}: ` in front of its first line
 	 */
-	private function buildAnnouncement(string $kind, string $name, string $message): Document {
+	private function buildAnnouncement(string $kind, string $name, InlineContent $message): Document {
 		return B::prepend(
-			B::tint($this->markup->importBbml($message), $this->massMessageColor()),
+			B::tint(B::document($message), $this->massMessageColor()),
 			B::strong("{$kind} from ", $name),
 			': ',
 		);

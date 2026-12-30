@@ -103,7 +103,7 @@ class ReputationController extends ModuleInstance {
 		CmdContext $context,
 		PCharacter $char,
 		#[NCA\Parameter\StrChoice('+1', '-1')] string $action,
-		string $comment
+		InlineContent $comment
 	): void {
 		/** @psalm-var non-empty-string */
 		$catName = $this->getReputationCategory()->name;
@@ -112,7 +112,7 @@ class ReputationController extends ModuleInstance {
 			'add',
 			$char,
 			$catName,
-			"{$action} {$comment}"
+			B::text("{$action} ", $comment)
 		);
 	}
 

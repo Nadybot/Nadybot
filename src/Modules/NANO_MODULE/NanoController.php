@@ -114,7 +114,6 @@ class NanoController extends ModuleInstance {
 	#[NCA\HandlesCommand('nano')]
 	#[NCA\Help\Group('nano')]
 	public function nanoCommand(CmdContext $context, string $search): void {
-		$search = htmlspecialchars_decode($search);
 		$query = $this->db->table(Nano::getTable())
 			->orderBy('strain')
 			->orderBy('sub_strain')
@@ -234,8 +233,6 @@ class NanoController extends ModuleInstance {
 	}
 
 	public function listNanolines(CmdContext $context, bool $froobOnly, string $arg): void {
-		$arg = html_entity_decode($arg);
-
 		/** @var non-empty-list<string> */
 		$nanoArgs = explode(' > ', $arg);
 		$profArg = array_shift($nanoArgs);
@@ -289,7 +286,6 @@ class NanoController extends ModuleInstance {
 	#[NCA\HandlesCommand('nanoloc')]
 	#[NCA\Help\Group('nano')]
 	public function nanolocViewCommand(CmdContext $context, string $location): void {
-		$location = htmlspecialchars_decode($location);
 		$nanos = $this->db->table(Nano::getTable())
 			->whereIlike('location', $location)
 			->orWhereIlike('location', "%/{$location}")

@@ -66,10 +66,14 @@ class FiligreeController extends ModuleInstance {
 		$context->reply($window->asDocument());
 	}
 
-	/**
-	 * Show how to make a Filigree Ring set with a gem, optionally for a QL of
-	 * the ring; the gem can also be a dragged ring or gem
-	 */
+	/** Show how to make the Filigree Ring of a dragged ring or gem, optionally for a QL of the ring */
+	#[NCA\HandlesCommand('filigree')]
+	public function filigreeItemCommand(CmdContext $context, PItem $item, ?int $ql): void {
+		[$gem, $isRing] = Filigree::gemOf($item->name);
+		$this->showFiligree($context, $gem, $ql ?? ($isRing ? $item->ql : null));
+	}
+
+	/** Show how to make a Filigree Ring set with a gem, optionally for a QL of the ring */
 	#[NCA\HandlesCommand('filigree')]
 	#[NCA\Help\Example('filigree almandine')]
 	#[NCA\Help\Example('filigree black opal 250')]
@@ -78,11 +82,11 @@ class FiligreeController extends ModuleInstance {
 		#[NCA\Parameter\NonGreedy] string $gem,
 		?int $ql,
 	): void {
-		if (PItem::matches($gem)) {
-			$item = new PItem($gem);
-			[$gem, $isRing] = Filigree::gemOf($item->name);
-			$ql ??= $isRing ? $item->ql : null;
-		}
+		$this->showFiligree($context, $gem, $ql);
+	}
+
+	/** Show how to make the ring of a gem, or let the user choose the gem */
+	private function showFiligree(CmdContext $context, string $gem, ?int $ql): void {
 		if (isset($ql) && ($ql < 1 || $ql > Filigree::MAX_QL)) {
 			$context->reply(B::format(
 				'Filigree Rings can be made in QL <strong>1</strong>-<strong>{max}</strong>, not in QL <strong>{ql}</strong>.',

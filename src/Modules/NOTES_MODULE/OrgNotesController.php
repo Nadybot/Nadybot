@@ -70,10 +70,10 @@ class OrgNotesController extends ModuleInstance {
 			->firstObj(OrgNote::class);
 	}
 
-	public function createOrgNote(string $creator, string $text, bool $forceSync=false): OrgNote {
+	public function createOrgNote(string $creator, InlineContent $text, bool $forceSync=false): OrgNote {
 		$note = new OrgNote(
 			added_by: $creator,
-			note: StoredText::fromAoml($text),
+			note: StoredText::fromContent($text),
 		);
 		$this->db->insert($note);
 
@@ -151,7 +151,7 @@ class OrgNotesController extends ModuleInstance {
 	public function cmdAddOrgNote(
 		CmdContext $context,
 		#[NCA\Parameter\Str('add', 'new', 'create')] string $action,
-		string $text
+		InlineContent $text
 	): void {
 		$note = $this->createOrgNote($context->char->name, $text, $context->forceSync);
 		$context->reply(B::formatSuccess('Note <strong>{id}</strong> created.', id: $note->id->toString()));

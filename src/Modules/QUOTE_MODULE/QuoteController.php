@@ -17,6 +17,7 @@ use Nadybot\Core\{
 	Safe,
 	Types\AccessLevel,
 };
+use Nadybot\Core\CommandText;
 
 /**
  * @author Lucier (RK1)
@@ -53,9 +54,9 @@ class QuoteController extends ModuleInstance {
 	public function quoteAddCommand(
 		CmdContext $context,
 		#[NCA\Parameter\Str('add')] string $action,
-		string $quote
+		InlineContent $quote
 	): void {
-		$quoteMsg = StoredText::fromAoml(trim($quote));
+		$quoteMsg = StoredText::fromContent($quote);
 		$row = $this->db->table(Quote::getTable())
 			->whereIlike('msg', $quoteMsg)
 			->firstObj(Quote::class);
@@ -122,7 +123,7 @@ class QuoteController extends ModuleInstance {
 			->asObj(Quote::class);
 		// Quotes are stored as AoXML, so "&" is "&amp;" in them
 		$byText = $this->db->table(Quote::getTable())
-			->whereIlike('msg', '%' . htmlspecialchars($search, \ENT_NOQUOTES | \ENT_XML1) . '%')
+			->whereIlike('msg', '%' . CommandText::fromPlain($search) . '%')
 			->asObj(Quote::class);
 		if ($byPoster->isEmpty() && $byText->isEmpty()) {
 			$context->reply(B::formatError('Could not find any matches for <kbd>{search}</kbd>.', search: $search));

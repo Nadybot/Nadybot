@@ -4,8 +4,8 @@ namespace Nadybot\Core\Modules\CONSOLE;
 
 use function Safe\{readline_add_history, readline_callback_handler_install, readline_read_history, readline_write_history, stream_isatty};
 use ErrorException;
-
 use Exception;
+
 use Nadybot\Core\{
 	Attributes as NCA,
 	BotRunner,
@@ -25,6 +25,7 @@ use Nadybot\Core\{
 	Safe,
 	Types\Status,
 };
+use Nadybot\Core\CommandText;
 use Nadybot\Core\Types\TemplateFormat;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
@@ -243,7 +244,7 @@ class ConsoleController extends ModuleInstance {
 		Registry::injectDependencies($sendto);
 		$context = new CmdContext(
 			charName: $this->config->general->superAdmins[0]??'<no superadmin set>',
-			message: $line,
+			message: CommandText::fromPlain($line),
 			source: Source::CONSOLE,
 			sendto: $sendto,
 		);

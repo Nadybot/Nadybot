@@ -167,13 +167,13 @@ class NotesController extends ModuleInstance {
 	}
 
 	/** Save a note into the database and return the id */
-	public function saveNote(string $noteText, string $sender, int $reminder=0): int {
+	public function saveNote(InlineContent $noteText, string $sender, int $reminder=0): int {
 		$altInfo = $this->altsController->getAltInfo($sender);
 		$main = $altInfo->getValidatedMain($sender);
 		$note = new Note(
 			added_by: $sender,
 			owner: $main,
-			note: StoredText::fromAoml($noteText),
+			note: StoredText::fromContent($noteText),
 			reminder: $reminder,
 		);
 
@@ -186,7 +186,7 @@ class NotesController extends ModuleInstance {
 	public function notesAddCommand(
 		CmdContext $context,
 		#[Par\Str('add')] string $action,
-		string $note
+		InlineContent $note
 	): void {
 		$this->saveNote($note, $context->char->name);
 		$context->reply(B::success('Note added successfully.'));
@@ -198,7 +198,7 @@ class NotesController extends ModuleInstance {
 	public function reminderAddCommand(
 		CmdContext $context,
 		#[Par\StrChoice('add', 'addall', 'addself')] string $action,
-		string $note
+		InlineContent $note
 	): void {
 		$reminder = Note::REMIND_ALL;
 		if ($action === 'addself') {

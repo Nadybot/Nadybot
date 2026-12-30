@@ -29,6 +29,7 @@ use Nadybot\Core\{
 	Safe,
 	Types\AccessLevel,
 };
+use Nadybot\Core\CommandText;
 use Nadybot\Core\Modules\DISCORD\{
 	ApplicationCommand,
 	ApplicationCommandOption,
@@ -365,7 +366,7 @@ class DiscordSlashCommandController extends ModuleInstance {
 		$context = new CmdContext(
 			charName: $discordUserId,
 			isDM: isset($interaction->user),
-			message: $cmd,
+			message: CommandText::fromPlain($cmd),
 		);
 		if (isset($interaction->channel_id)) {
 			$channel = $this->gw->getChannel($interaction->channel_id);
@@ -643,7 +644,7 @@ class DiscordSlashCommandController extends ModuleInstance {
 	 */
 	private function createAndRouteSlashCmdChannelMsg(DiscordChannel $channel, CmdContext $context, string $userId): RouteResult {
 		$this->logger->info('Create and route stub-message for slash-command');
-		$rMessage = $this->markup->routableMessage(B::text('/' . substr($context->message, 1)));
+		$rMessage = $this->markup->routableMessage(B::text('/' . CommandText::toPlain(substr($context->message, 1))));
 		$rMessage->setCharacter(
 			new Character($userId, null, null)
 		);

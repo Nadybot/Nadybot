@@ -1115,7 +1115,7 @@ class MessageHubController extends ModuleInstance {
 
 	protected function fixDiscordChannelName(string $name): string {
 		if (!count($matches = Safe::pregMatch("/^discordpriv\((\d+?)\)$/", $name))) {
-			return str_replace(['&lt;', '&gt;'], ['<', '>'], $name);
+			return $name;
 		}
 		$emitters = $this->messageHub->getEmitters();
 		foreach ($emitters as $emitter) {

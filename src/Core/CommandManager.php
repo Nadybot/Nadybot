@@ -3,7 +3,7 @@
 namespace Nadybot\Core;
 
 use Amp\Sync\KeyedMutex;
-use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use Exception;
 use Generator;
 use Nadybot\Core\{
@@ -46,7 +46,6 @@ use ReflectionException;
 use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
-use ReflectionType;
 use Revolt\EventLoop;
 use Throwable;
 
@@ -627,6 +626,7 @@ class CommandManager implements MessageEmitter {
 	}
 
 	public function syncProcessCmd(CmdContext $context): void {
+		$context->message = CommandText::unescapeQuotes($context->message);
 		$cmd = explode(' ', $context->message, 2)[0];
 		$cmd = strtolower($cmd);
 
@@ -835,61 +835,8 @@ class CommandManager implements MessageEmitter {
 			) {
 				continue;
 			}
-			$args = [];
 			try {
-				for ($i = 1; $i < count($params); $i++) {
-					$var = $params[$i]->getName();
-					if (!$params[$i]->hasType() || !isset($context->args[$var]) || ($context->args[$var] === '' && $params[$i]->allowsNull())) {
-						if (!$params[$i]->isVariadic()) {
-							$args []= null;
-						}
-						continue;
-					}
-					$type = $params[$i]->getType();
-					if (!$this->isValidParamType($type)) {
-						$args []= null;
-						continue;
-					}
-
-					/** @var ReflectionNamedType $type */
-					if (is_array($context->args[$var]) && !$params[$i]->isVariadic()) {
-						$context->args[$var] = $context->args[$var][0];
-					}
-					$className = $type->getName();
-					switch ($className) {
-						case 'int':
-							foreach ((array)$context->args[$var] as $val) {
-								$args []= (int)$val;
-							}
-							break;
-						case 'bool':
-							foreach ((array)$context->args[$var] as $val) {
-								$args []= in_array(strtolower($val), ['yes', 'true', '1', 'on', 'enable', 'enabled'], true);
-							}
-							break;
-						case 'float':
-							foreach ((array)$context->args[$var] as $val) {
-								$args []= (float)$val;
-							}
-							break;
-						default:
-							if (is_subclass_of($className, Base::class)) {
-								foreach ((array)$context->args[$var] as $val) {
-									/** @psalm-suppress UnsafeInstantiation */
-									$args []= new $className($val);
-								}
-							} elseif (is_subclass_of($className, EnumParameterInterface::class)) {
-								foreach ((array)$context->args[$var] as $val) {
-									$args []= $className::fromParam($val);
-								}
-							} else {
-								foreach ((array)$context->args[$var] as $val) {
-									$args []= $val;
-								}
-							}
-							break;
-					}
-				}
+				$args = CommandArguments::build($refMethod, $context->args);
 				$refAttr = $refMethod->getAttributes(NCA\HandlesCommand::class);
 				$lock = null;
 				if (count($refAttr)) {
@@ -1113,7 +1060,7 @@ class CommandManager implements MessageEmitter {
 			return null;
 		}
 		$type = $param->getType();
-		if (!$this->isValidParamType($type)) {
+		if (!CommandArguments::isValidType($type)) {
 			return null;
 		}
 
@@ -1127,7 +1074,7 @@ class CommandManager implements MessageEmitter {
 		);
 		$niceName = "<param>{$niceName}</param>";
 		$class = $type->getName();
-		if ($type->isBuiltin()) {
+		if ($type->isBuiltin() || $class === InlineContent::class) {
 			$attrs = $param->getAttributes(ParamAttribute::class, ReflectionAttribute::IS_INSTANCEOF);
 			if (count($attrs) > 0) {
 				return implode(
@@ -1632,25 +1579,6 @@ class CommandManager implements MessageEmitter {
 		}
 	}
 
-	/**
-	 * Check if a Command parameter has a valid type
-	 *
-	 * @psalm-assert-if-true ReflectionNamedType $type
-	 */
-	private function isValidParamType(ReflectionType $type): bool {
-		if (!($type instanceof ReflectionNamedType)) {
-			return false;
-		}
-		if ($type->isBuiltin()) {
-			return true;
-		}
-
-		if (is_subclass_of($type->getName(), Base::class)) {
-			return true;
-		}
-		return is_subclass_of($type->getName(), EnumParameterInterface::class);
-	}
-
 	/** Get the `ReflectionMethod` for a command call handler */
 	private function getRefMethodForHandler(CmdCallHandler $handler): ?ReflectionMethod {
 		$instance = Registry::tryGetInstance($handler->className);
@@ -1802,13 +1730,13 @@ class CommandManager implements MessageEmitter {
 			return null;
 		}
 		$type = $param->getType();
-		if (!$this->isValidParamType($type)) {
+		if (!CommandArguments::isValidType($type)) {
 			return null;
 		}
 
 		$varName = $param->getName();
 		$new = null;
-		if ($type->isBuiltin()) {
+		if ($type->isBuiltin() || $type->getName() === InlineContent::class) {
 			$mask = null;
 			$attrs = $param->getAttributes(ParamAttribute::class, ReflectionAttribute::IS_INSTANCEOF);
 			if (count($attrs) > 0) {
@@ -1823,6 +1751,7 @@ class CommandManager implements MessageEmitter {
 			}
 			switch ($type->getName()) {
 				case 'string':
+				case InlineContent::class:
 					$mask ??= '.+';
 					$new = "(?<{$varName}>{$mask})";
 					break;

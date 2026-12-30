@@ -357,7 +357,7 @@ class CommentController extends ModuleInstance {
 		#[Str('add', 'create', 'new')] string $action,
 		PCharacter $char,
 		#[WordStr] string $category,
-		string $commentText
+		InlineContent $commentText
 	): void {
 		$character = $char();
 
@@ -385,7 +385,7 @@ class CommentController extends ModuleInstance {
 		$comment = new Comment(
 			category: $cat->name,
 			character: $character,
-			comment: StoredText::fromAoml(trim($commentText)),
+			comment: StoredText::fromContent($commentText),
 			created_by: $context->char->name,
 		);
 		$cooldown = $this->saveComment($comment);

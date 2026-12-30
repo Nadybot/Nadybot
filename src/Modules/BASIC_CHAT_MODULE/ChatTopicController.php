@@ -102,13 +102,13 @@ class ChatTopicController extends ModuleInstance {
 
 	/** Set a new topic */
 	#[NCA\HandlesCommand(self::CMD_TOPIC_SET)]
-	public function topicSetCommand(CmdContext $context, string $topic): void {
+	public function topicSetCommand(CmdContext $context, InlineContent $topic): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
 			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
-		$topic = StoredText::fromAoml($topic);
+		$topic = StoredText::fromContent($topic);
 		$this->setTopic($context->char->name, $topic);
 		$context->reply(B::success('Topic has been updated.'));
 		$event = new TopicSetEvent(

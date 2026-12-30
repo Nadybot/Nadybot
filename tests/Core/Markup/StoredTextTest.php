@@ -3,7 +3,7 @@
 namespace Nadybot\Tests\Core\Markup;
 
 use AO\Markup\Build as B;
-use Nadybot\Core\Markup\StoredText;
+use Nadybot\Core\{CommandText, Markup\StoredText};
 use Nadybot\Tests\Core\CreatesMarkup;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
@@ -36,7 +36,7 @@ class StoredTextTest extends TestCase {
 	#[Test]
 	#[DataProvider('clientTexts')]
 	public function storesClientTextAsAoXml(string $aoml, string $expected): void {
-		$this->assertSame($expected, StoredText::fromAoml($aoml));
+		$this->assertSame($expected, StoredText::fromContent(CommandText::toContent($aoml)));
 	}
 
 	/** @return iterable<string,array{string,string}> */
@@ -78,7 +78,7 @@ class StoredTextTest extends TestCase {
 	#[Test]
 	#[DataProvider('clientTexts')]
 	public function survivesAnExport(string $aoml): void {
-		$stored = StoredText::fromAoml($aoml);
+		$stored = StoredText::fromContent(CommandText::toContent($aoml));
 		$this->assertSame($stored, StoredText::fromBbml(StoredText::toBbml($stored)));
 	}
 
@@ -103,6 +103,21 @@ class StoredTextTest extends TestCase {
 	#[DataProvider('textsWithTags')]
 	public function storesTagsThatPlayersTyped(string $aoml, string $expected): void {
 		$this->assertSame($expected, StoredText::fromAomlWithTags($aoml));
+	}
+
+	#[Test]
+	#[DataProvider('textsWithTags')]
+	public function readsTagsInArguments(string $aoml, string $expected): void {
+		$this->assertSame($expected, StoredText::fromContentWithTags(CommandText::toContent($aoml)));
+	}
+
+	/** Only tags without attributes are tags, so nobody can type a link */
+	#[Test]
+	public function neverReadsLinksInArguments(): void {
+		$stored = StoredText::fromContentWithTags(CommandText::toContent('<red>x</red> <a href="chatcmd:///tell Bot !x">y</a>'));
+		$this->assertStringStartsWith('<red>x</red>', $stored);
+		$this->assertStringNotContainsString('<client', $stored);
+		$this->assertStringContainsString('&lt;a href', $stored);
 	}
 
 	#[Test]

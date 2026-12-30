@@ -1,13 +1,21 @@
+rules:
+  - Nadybot\Tests\PHPStan\TypedTextRule
+  - Nadybot\Tests\PHPStan\CommandMessageRule
 parameters:
   reportMaybesInPropertyPhpDocTypes: false
   level: 7
   paths:
     - src
+    - tests/PHPStan
   excludePaths:
+    - tests/PHPStan/data/
     - src/websetup/
     - Stubs/
   phpVersion: 80300
   ignoreErrors:
+    -
+      identifier: phpstanApi.instanceofAssumption
+      path: tests/PHPStan/*
     - '#Property [a-zA-Z0-9\\_]+::\$.* is never written, only read.#'
     - '#Static property [a-zA-Z0-9\\_]+::\$.* is never written, only read.#'
     - '#Function array_combine is unsafe to use#'

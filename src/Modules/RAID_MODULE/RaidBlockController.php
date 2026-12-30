@@ -131,7 +131,7 @@ class RaidBlockController extends ModuleInstance {
 		#[NCA\Parameter\StrChoice('points', 'join', 'bid')] string $blockFrom,
 		PCharacter $character,
 		?PDuration $duration,
-		string $reason
+		InlineContent $reason
 	): void {
 		$character = $character();
 		$expiration = null;
@@ -154,7 +154,7 @@ class RaidBlockController extends ModuleInstance {
 			blocked_from: $blockFrom,
 			expiration: $expiration??null,
 			player: $character,
-			reason: StoredText::fromAoml($reason),
+			reason: StoredText::fromContent($reason),
 			time: time(),
 		);
 		$this->blocks[$character] ??= [];

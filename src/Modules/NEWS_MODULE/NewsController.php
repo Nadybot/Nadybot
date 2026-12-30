@@ -257,12 +257,12 @@ class NewsController extends ModuleInstance {
 	public function newsAddCommand(
 		CmdContext $context,
 		#[Str('add')] string $action,
-		string $news
+		InlineContent $news
 	): void {
 		$entry = new News(
 			time: time(),
 			name: $context->char->name,
-			news: StoredText::fromAoml($news),
+			news: StoredText::fromContent($news),
 			sticky: false,
 			deleted: false,
 		);

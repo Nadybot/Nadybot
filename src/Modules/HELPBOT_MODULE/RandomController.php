@@ -20,6 +20,8 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Util,
 };
+use Nadybot\Core\CommandText;
+use Nadybot\Core\ParamClass\PCommand;
 
 /**
  * @author Tyrence (RK2)
@@ -141,7 +143,7 @@ class RandomController extends ModuleInstance {
 	public function rollMultipleNamesCommand(
 		CmdContext $context,
 		#[NCA\Parameter\Regexp("(?:\d+)[x*]", example: '<param>amount</param>x')] string $amount,
-		string $listOfNames
+		PCommand $listOfNames
 	): void {
 		$amount = (int)$amount;
 		$timeBetweenRolls = $this->timeBetweenRolls;
@@ -152,6 +154,7 @@ class RandomController extends ModuleInstance {
 		}
 
 		$options = [];
+		$listOfNames = $listOfNames();
 		$itemRegexp = PItem::getRegexp();
 		$matches = Safe::pregMatchAll(chr(1) . $itemRegexp . chr(1), $listOfNames);
 		if (count($matches) > 0) {
@@ -169,6 +172,7 @@ class RandomController extends ModuleInstance {
 			$context->reply($msg);
 			return;
 		}
+		$options = array_map(CommandText::toPlain(...), $options);
 		$roll = $this->roll($context->char->name, $options, $amount);
 		assert(isset($roll->result));
 		$winners = $this->joinOptions(explode('|', $roll->result), 'highlight');
@@ -205,7 +209,7 @@ class RandomController extends ModuleInstance {
 
 	/** Roll a random value from a list of names */
 	#[NCA\HandlesCommand('roll')]
-	public function rollNamesCommand(CmdContext $context, string $listOfNames): void {
+	public function rollNamesCommand(CmdContext $context, PCommand $listOfNames): void {
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
 			$msg = "You can only roll once every {$timeBetweenRolls} seconds.";
@@ -214,6 +218,7 @@ class RandomController extends ModuleInstance {
 		}
 		$itemRegexp = PItem::getRegexp();
 		$options = [];
+		$listOfNames = $listOfNames();
 		$matches = Safe::pregMatchAll(chr(1) . $itemRegexp . chr(1), $listOfNames);
 		if (count($matches) > 0) {
 			$options = $matches[0];
@@ -225,6 +230,7 @@ class RandomController extends ModuleInstance {
 			$options,
 			Safe::pregSplit("/(,\s+|\s+|,)/", $listOfNames)
 		);
+		$options = array_map(CommandText::toPlain(...), $options);
 		$roll = $this->roll($context->char->name, $options);
 		assert(isset($roll->result));
 

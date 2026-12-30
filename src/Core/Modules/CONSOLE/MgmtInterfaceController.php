@@ -6,13 +6,13 @@ use function Amp\{
 	ByteStream\splitLines,
 	delay,
 };
-
 use Amp\{
 	File\FilesystemException,
 	Socket,
 	Socket\ResourceSocket,
 	Socket\ServerSocket,
 };
+
 use AO\Markup\Build as B;
 use Exception;
 use Nadybot\Core\{
@@ -29,6 +29,7 @@ use Nadybot\Core\{
 	Routing\Source,
 	Safe,
 };
+use Nadybot\Core\CommandText;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
 
@@ -199,7 +200,7 @@ class MgmtInterfaceController extends ModuleInstance {
 		$context = new CmdContext(
 			charName: $name,
 			charId: $uid,
-			message: $line,
+			message: CommandText::fromPlain($line),
 			source: Source::CONSOLE,
 			sendto: $replyTo,
 			isDM: true,

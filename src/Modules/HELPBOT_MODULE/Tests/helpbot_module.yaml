@@ -151,6 +151,12 @@ groups:
         expect:
           - The roll is.*-10.*out of the possible options
           - tell .* verify
+      - command: runas Nadyita roll 1x <a href="itemref://246660/246661/250">Belt Component Platform</a>, a&amp;b
+        name: Items and special characters can be rolled
+        expect:
+          - Belt Component Platform
+          - a&amp;b
+        unexpected: itemref|&amp;amp;
       - command: roll 0
         name: Roll a number between 0 and 0. Should not work
         expect: The first number cannot be higher

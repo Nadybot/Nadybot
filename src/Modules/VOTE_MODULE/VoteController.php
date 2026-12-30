@@ -3,9 +3,10 @@
 namespace Nadybot\Modules\VOTE_MODULE;
 
 use function Safe\json_encode;
-
 use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\InlineContent;
 use AO\Markup\Node\Align;
+
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -27,6 +28,8 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\MessageEmitter,
 };
+use Nadybot\Core\CommandText;
+use Nadybot\Core\ParamClass\PCommand;
 
 /**
  * @author Nadyita (RK5)
@@ -354,7 +357,7 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 	/** Vote for a poll */
 	#[NCA\HandlesCommand('vote')]
 	#[NCA\Help\Group('voting')]
-	public function voteCommand(CmdContext $context, PUuid $pollId, string $answer): void {
+	public function voteCommand(CmdContext $context, PUuid $pollId, InlineContent $answer): void {
 		$pollId = $pollId();
 		$topic = $this->getPoll($pollId);
 		if ($topic === null) {
@@ -439,15 +442,17 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 		CmdContext $context,
 		#[Str('add', 'create', 'new')] string $action,
 		PDuration $duration,
-		string $definition
+		PCommand $definition
 	): void {
-		$answers = Safe::pregSplit("/\s*\Q" . self::DELIMITER . "\E\s*/", $definition);
+		$answers = Safe::pregSplit("/\s*\Q" . self::DELIMITER . "\E\s*/", $definition());
 		$question = array_shift($answers);
 		$duration = $duration->toSecs();
 
-		// Everything typed is stored as AoXML
-		$question = StoredText::fromAoml($question);
-		$answers = array_map(StoredText::fromAoml(...), $answers);
+		$stored = static fn (string $part): string => StoredText::fromContent(CommandText::toContent($part));
+
+		// Everything typed is stored as AoXML, with the items in it
+		$question = $stored($question);
+		$answers = array_map($stored, $answers);
 
 		if ($duration === 0) {
 			$msg = B::formatError('Invalid duration entered. Time format should be: 1d2h3m4s');
@@ -488,8 +493,8 @@ class VoteController extends ModuleInstance implements MessageEmitter {
 	 * If it reads like one of the answers of the poll, it is that one, no matter
 	 * how it was written.
 	 */
-	public static function storedAnswer(Poll $poll, string $typed): string {
-		$answer = StoredText::fromAoml($typed);
+	public static function storedAnswer(Poll $poll, InlineContent $typed): string {
+		$answer = StoredText::fromContent($typed);
 		if (in_array($answer, $poll->answers, true)) {
 			return $answer;
 		}

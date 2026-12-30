@@ -28,6 +28,7 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Markup\Widgets\Frame;
+use Nadybot\Core\ParamClass\PCommand;
 use Nadybot\Modules\RAID_MODULE\RaidController;
 
 /**
@@ -183,7 +184,7 @@ class RaffleController extends ModuleInstance {
 	public function raffleStartCommand(
 		CmdContext $context,
 		#[Str('start')] string $action,
-		string $raffleString
+		PCommand $raffleString
 	): void {
 		if (isset($this->raffle)) {
 			$msg = 'There is already a raffle in progress.';
@@ -195,10 +196,11 @@ class RaffleController extends ModuleInstance {
 		if ($this->raffleEndsAutomatically) {
 			$duration = $this->defaultraffletime;
 		}
-		$maybeDuration = explode(' ', $raffleString)[0];
+		$items = $raffleString();
+		$maybeDuration = explode(' ', $items)[0];
 		if (($raffleTime = Util::parseTime($maybeDuration)) > 0) {
 			$duration = $raffleTime;
-			$raffleString = Safe::pregReplace('/^.+? /', '', $raffleString);
+			$items = Safe::pregReplace('/^.+? /', '', $items);
 		}
 		$start = time();
 		$raffle = $this->raffle = new Raffle(
@@ -209,7 +211,7 @@ class RaffleController extends ModuleInstance {
 			announceInterval: $this->raffleAnnounceFrequency,
 			allowMultiJoin: $this->raffleAllowMultiJoin,
 		);
-		$raffle->fromString($raffleString);
+		$raffle->fromString($items);
 		if ($context->isDM()) {
 			$raffle->sendto = new PrivateChannelCommandReply(
 				$this->chatBot,
@@ -246,17 +248,18 @@ class RaffleController extends ModuleInstance {
 	public function raffleAddCommand(
 		CmdContext $context,
 		#[Str('add')] string $action,
-		string $raffleString
+		PCommand $raffleString
 	): void {
 		$currentRaffle = $this->raffle;
 		$duration = null;
 		if ($this->raffleEndsAutomatically) {
 			$duration = $this->defaultraffletime;
 		}
-		$maybeDuration = explode(' ', $raffleString)[0];
+		$items = $raffleString();
+		$maybeDuration = explode(' ', $items)[0];
 		if (($raffleTime = Util::parseTime($maybeDuration)) > 0) {
 			$duration = $raffleTime;
-			$raffleString = Safe::pregReplace('/^.+? /', '', $raffleString);
+			$items = Safe::pregReplace('/^.+? /', '', $items);
 		}
 		$start = time();
 		$raffle = new Raffle(
@@ -267,7 +270,7 @@ class RaffleController extends ModuleInstance {
 			announceInterval: $this->raffleAnnounceFrequency,
 			allowMultiJoin: $this->raffleAllowMultiJoin,
 		);
-		$raffle->fromString($raffleString);
+		$raffle->fromString($items);
 		if ($context->isDM()) {
 			$raffle->sendto = new PrivateChannelCommandReply(
 				$this->chatBot,

@@ -240,11 +240,11 @@ class GreetController extends ModuleInstance {
 	public function addGreeting(
 		CmdContext $context,
 		#[Str('add')] string $action,
-		string $greeting,
+		InlineContent $greeting,
 	): void {
 		$fun = new Fun(
 			type: self::TYPE_CUSTOM,
-			content: StoredText::fromAoml($greeting),
+			content: StoredText::fromContent($greeting),
 		);
 		$this->db->insert($fun);
 		$context->reply(B::formatSuccess(

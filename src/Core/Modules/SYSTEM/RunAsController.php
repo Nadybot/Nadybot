@@ -14,6 +14,7 @@ use Nadybot\Core\{
 	Routing\Character,
 	Types\AccessLevel,
 };
+use Nadybot\Core\ParamClass\PCommand;
 
 /**
  * @author Tyrence (RK2)
@@ -38,8 +39,8 @@ class RunAsController extends ModuleInstance {
 
 	/** Run a command as another character */
 	#[NCA\HandlesCommand('runas')]
-	public function runasCommand(CmdContext $context, PCharacter $character, string $command): void {
-		$context->message = $command;
+	public function runasCommand(CmdContext $context, PCharacter $character, PCommand $command): void {
+		$context->message = $command();
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
 			$context->reply(B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $character()));

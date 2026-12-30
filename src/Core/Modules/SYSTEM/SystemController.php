@@ -3,8 +3,8 @@
 namespace Nadybot\Core\Modules\SYSTEM;
 
 use function Safe\{ini_get, unpack};
-
 use Amp\Http\Server\{Request, Response};
+
 use AO\Markup\Build as B;
 use Nadybot\Core\{
 	AccessManager,
@@ -46,6 +46,7 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Attributes\Hydrator\Confidential;
+use Nadybot\Core\ParamClass\PCommand;
 use Nadybot\Modules\WEBSERVER_MODULE\ApiResponse;
 use Nadylib\IMEX\{JSON, TOML};
 use Psr\Log\LoggerInterface;
@@ -505,8 +506,8 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		command: "macro cmd That's all!|raid stop|kickall"
 	)]
 	#[NCA\Help\Epilogue('This command works especially well with aliases')]
-	public function macroCommand(CmdContext $context, string $command): void {
-		$commands = explode('|', $command);
+	public function macroCommand(CmdContext $context, PCommand $command): void {
+		$commands = explode('|', $command());
 		foreach ($commands as $commandString) {
 			$context->message = $commandString;
 			$this->commandManager->syncProcessCmd($context);
@@ -552,7 +553,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 		command: 'showcommand Tyrence online',
 		description: 'Show the online list to Tyrence'
 	)]
-	public function showCommandCommand(CmdContext $context, PCharacter $name, string $cmd): void {
+	public function showCommandCommand(CmdContext $context, PCharacter $name, PCommand $cmd): void {
 		$name = $name();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
@@ -565,7 +566,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 			charName: $context->char->name,
 			charId: $context->char->id,
 			sendto: $showSendto,
-			message: $cmd,
+			message: $cmd(),
 			source: $context->source,
 			permissionSet: $context->permissionSet,
 		);
@@ -573,7 +574,7 @@ class SystemController extends ModuleInstance implements MessageEmitter {
 
 		$context->reply(B::formatSuccess(
 			'Command <strong>{cmd}</strong> has been sent to <strong>{name}</strong>.',
-			cmd: $cmd,
+			cmd: (string)$cmd,
 			name: $name,
 		));
 	}

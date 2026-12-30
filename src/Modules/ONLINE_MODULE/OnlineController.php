@@ -39,8 +39,7 @@ use Nadybot\Core\{
 	Util,
 };
 use Nadybot\Core\Attributes\ExposeToAI;
-use Nadybot\Core\Markup;
-use Nadybot\Core\Markup\StoredText;
+use Nadybot\Core\{CommandText, Markup};
 use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\{
 	DISCORD_GATEWAY_MODULE\DiscordGatewayController,
@@ -1005,7 +1004,7 @@ class OnlineController extends ModuleInstance {
 			return B::text(' ', $fancyColon, ' ', B::strong('AFK for ', $afkTime));
 		}
 		// The reason is stored like the client sent it: escaped, and with links to pasted items
-		$reason = StoredText::display($this->markup, StoredText::fromAoml($props[1]));
+		$reason = CommandText::toContent($props[1]);
 		return B::text(' ', $fancyColon, ' ', B::strong('AFK for ', $afkTime, ': ', $reason));
 	}
 

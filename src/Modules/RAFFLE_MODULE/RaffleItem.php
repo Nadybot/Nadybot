@@ -5,6 +5,7 @@ namespace Nadybot\Modules\RAFFLE_MODULE;
 use AO\Markup\{Build as B, InlineContent};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Export\AoXmlSerializer;
+use Nadybot\Core\CommandText;
 use Nadybot\Core\{Registry, Safe};
 use Nadybot\Modules\ITEMS_MODULE\ItemsController;
 use Nadybot\Modules\SPIRITS_MODULE\SpiritsController;
@@ -86,24 +87,19 @@ class RaffleItem {
 		// Without any item link, there are no matches at all
 		foreach ($anchors[0] ?? [] as $i => [$anchor, $offset]) {
 			if ($offset > $pos) {
-				$parts []= self::decode(substr($item, $pos, $offset - $pos));
+				$parts []= CommandText::toPlain(substr($item, $pos, $offset - $pos));
 			}
 			$parts []= self::displayFromIds(
 				(int)$anchors[1][$i][0],
 				(int)$anchors[2][$i][0],
 				(int)$anchors[3][$i][0],
-				self::decode($anchors[4][$i][0]),
+				CommandText::toPlain($anchors[4][$i][0]),
 			);
 			$pos = $offset + strlen($anchor);
 		}
 		if (strlen($rest = substr($item, $pos))) {
-			$parts []= self::decode($rest);
+			$parts []= CommandText::toPlain($rest);
 		}
 		return $parts;
-	}
-
-	/** The text of AOML the game client sent, which escapes "<", ">" and "&" as entities */
-	private static function decode(string $aoml): string {
-		return html_entity_decode($aoml, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
 	}
 }

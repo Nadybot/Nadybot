@@ -234,8 +234,6 @@ class ItemsController extends ModuleInstance {
 			}
 		}
 
-		$search = htmlspecialchars_decode($search);
-
 		$numReplaces = 0;
 		$search = Safe::pregReplace("/\s*\*\s*/", '', $search, 1, $numReplaces);
 		$dontExclude = $numReplaces > 0;

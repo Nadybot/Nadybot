@@ -198,7 +198,7 @@ three are true.
       the formatted time. Tests `format: aoxml`, 7/7, unit tests for the time, the waypoint
       and the section.
 - [x] QUOTE_MODULE — quotes are stored as AoXML like notes (`MigrateQuotesToAoXml`,
-      `StoredText::fromAoml()` when added, `toBbml()`/`fromBbml()` in the exporter); the
+      `StoredText::fromContent()` when added, `toBbml()`/`fromBbml()` in the exporter); the
       duplicate check and the length limit use the stored form, the text search escapes the
       search like the stored text. The quote is a window with a `<dl>` and the poster's
       other quotes as a section; the tile returns content. Tests `format: aoxml`, 17/17
@@ -510,7 +510,7 @@ above; those modules are not repeated here._
       in the topic events.
 - [x] BANK_MODULE: the items of wishes are stored as AoXML (`StoredText`, 2026-12-29).
 - [x] GUILD_MODULE: the logon and logoff messages (preferences `logon-msg` and
-      `logoff-msg`) are stored as AoXML (`StoredText::fromAomlWithTags()`, 2026-12-29);
+      `logoff-msg`) are stored as AoXML (`StoredText::fromContentWithTags()`);
       the export still uses BBML.
 - [x] FUN_MODULE: fun texts (CSV files, custom greetings, custom death messages) are
       AoXML (`StoredText`, `FunController::splitCondition()`, 2026-12-29).
@@ -530,6 +530,13 @@ _Seed entries as: module — reason — what would unblock it._
   the web UI. (`Blob` and the BBML helpers of `Text` are gone.)
 
 ## Decisions
+
+- **2026-12-30** The type of a command's parameter decides how typed text is read: `string` is
+  readable text, `InlineContent` keeps items, `PCommand` (a preliminary name) keeps the
+  command as it came in. `StoredText::fromAoml()` is gone. Two PHPStan rules in
+  `tests/PHPStan/` check it; see the `command-parameters` skill. Still open: web chat and API
+  do not escape their commands yet, `<symbol/>` ignores the symbol of a permission set
+  mapping, and "Unknown command" and the two access error messages are BBML.
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 
@@ -624,7 +631,7 @@ _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 - 2026-12-08 (RAID) — What users type and the bot stores (raid descriptions, auctioned
   items, points log and reward reasons) is stored as AoXML, like the timer alerts: the
   game client sends AOML (`<`, `>` and `&` as entities, pasted items as `itemref://`
-  links), `StoredText::fromAoml()` imports it at the command, `StoredText::display()`
+  links), `StoredText::fromContent()` imports it at the command, `StoredText::display()`
   shows it. The migration `MigrateStoredTextToAoXml` converts the stored BBML; the
   exporters convert to BBML on export and from BBML on import. Item links in reasons
   stay, so reasons are not forced to plain text.

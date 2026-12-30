@@ -3,8 +3,8 @@
 namespace Nadybot\Modules\RELAY_MODULE;
 
 use function Safe\{json_decode, json_encode};
-
 use Amp\Http\HttpStatus;
+
 use Amp\Http\Server\{Request, Response};
 use AO\Markup\{Build as B, Content, InlineContent};
 use AO\Markup\Builder\{DdBuilder, SectionBuilder};
@@ -38,6 +38,7 @@ use Nadybot\Core\{
 use Nadybot\Core\Attributes\Parameter\{NonNumberStr, NonNumberWord, Regexp, Remove, Str, WordStr};
 use Nadybot\Core\DBSchema\RouteModifier;
 use Nadybot\Core\Markup\Widgets\Warning;
+use Nadybot\Core\ParamClass\PCommand;
 use Nadybot\Core\Routing\{BbmlFilters, Character, Source};
 use Nadybot\Modules\{
 	RELAY_MODULE\RelayProtocol\RelayProtocolInterface,
@@ -813,8 +814,8 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	 */
 	#[NCA\HandlesCommand('sync')]
 	#[NCA\Untestable]
-	public function syncCommand(CmdContext $context, string $command): void {
-		$context->message = $command;
+	public function syncCommand(CmdContext $context, PCommand $command): void {
+		$context->message = $command();
 		$context->forceSync = true;
 		$this->commandManager->syncProcessCmd($context);
 	}

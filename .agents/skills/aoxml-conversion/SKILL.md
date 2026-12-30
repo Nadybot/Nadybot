@@ -105,14 +105,12 @@ instead.
 
 ## Persisted strings (DB)
 
-- Strings users typed (wishlist items, search terms) may be plain text or pasted game
-  markup (`<a href="itemref://…">…</a>`). Render them through a dual-parse helper like
-  LOOT's `inlineDisplay()`: starts with `<item` → `Markup::inlineAoXml()`, starts with
-  `<a ` → `Markup::inlineBbml()`, fallback `B::text(strip_tags($str))`. A raw string with
-  tags inside a Content document would escape into dead links.
+- What users typed is stored as AoXML with `StoredText::fromContent()` if it can have items,
+  and rendered with `StoredText::display()`; anything else is stored as readable text. Which
+  type a command's parameter needs for that is in the `command-parameters` skill.
 - Fields the *bot writes* (display columns) are written as AoXML now:
   `trim((new AoXmlSerializer())->export(B::document(B::item(...)), $this->markup->context()))`
-  (LOOT's `displayFromIds()`). Old BBML rows still render through the dual parse.
+  (LOOT's `displayFromIds()`).
 
 ## Widgets
 

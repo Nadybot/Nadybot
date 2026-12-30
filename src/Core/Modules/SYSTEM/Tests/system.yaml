@@ -118,3 +118,20 @@ groups:
         name: Let the bot send a tell to someone
         capture: aotell(Rikoltanto)
         expect-captured: Howdyyy
+
+  - name: Commands in commands
+    tests:
+      - command: 'runas <superadmin> wish add 2x <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;red&gt;x&lt;/red&gt;'
+        name: The item is still an item in the second command, and tags are text
+        expect: added to your wishlist as (?<typed_wish>[a-f0-9-]{36})
+      - command: wish
+        name: The wish has the item and the typed tag
+        expect: <a href=.itemref://246660/246661/250.>Belt Component Platform</a> &lt;red&gt;x&lt;/red&gt;
+      - command: 'macro wish rem {typed_wish}|help &lt;red&gt;'
+        name: Clean up, and an unknown help topic is shown as it was typed
+        expect:
+          - Removed
+          - No help for .*&lt;red&gt;
+      - command: items &lt;red&gt;x
+        name: A search is shown like it was typed, not as tag or with entities
+        unexpected: '&amp;lt;|<red>x'

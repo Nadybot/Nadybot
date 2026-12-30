@@ -21,6 +21,7 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\AccessLevelProvider,
 };
+use Nadybot\Core\CommandText;
 
 /**
  * @author Nadyita (RK5)
@@ -219,7 +220,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 		$context = new CmdContext(
 			charName: $discordUserId,
 			source: Source::DISCORD_MSG . "({$discordUserId})",
-			message: $event->message,
+			message: CommandText::fromPlain($event->message),
 		);
 		$this->processDiscordMessage($event, $context);
 	}
@@ -232,7 +233,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 		$context = new CmdContext(
 			charName: $discordUserId,
 			source: Source::DISCORD_PRIV . "({$event->discord_message->channel_id})",
-			message: $event->message,
+			message: CommandText::fromPlain($event->message),
 		);
 		$this->processDiscordMessage($event, $context);
 	}

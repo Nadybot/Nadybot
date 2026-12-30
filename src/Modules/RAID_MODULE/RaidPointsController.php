@@ -303,7 +303,7 @@ class RaidPointsController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('reward')] string $action,
 		int $points,
-		?string $reason
+		?InlineContent $reason
 	): void {
 		if ($this->raidRewardPredefinedOnly) {
 			$context->reply(B::error('You can only use predefined raid rewards on this bot.'));
@@ -313,7 +313,7 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::error('You are not allowed to give raid rewards this high.'));
 			return;
 		}
-		$this->giveRaidReward($context, $points, isset($reason) ? StoredText::fromAoml($reason) : null);
+		$this->giveRaidReward($context, $points, isset($reason) ? StoredText::fromContent($reason) : null);
 	}
 
 	/** Reward everyone in the raid a pre-defined reward for &lt;mob&gt; */
@@ -339,7 +339,7 @@ class RaidPointsController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('punish')] string $action,
 		int $points,
-		?string $reason
+		?InlineContent $reason
 	): void {
 		if ($this->raidRewardPredefinedOnly) {
 			$context->reply(B::error('You can only use predefined raid rewards on this bot.'));
@@ -349,7 +349,7 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::error('You are not allowed to give raid punishments this high.'));
 			return;
 		}
-		$this->raidPunish($context, $points, isset($reason) ? StoredText::fromAoml($reason) : null);
+		$this->raidPunish($context, $points, isset($reason) ? StoredText::fromContent($reason) : null);
 	}
 
 	/** Remove accidentally given raidpoints for a pre-defined reward for &lt;mob&gt; */
@@ -540,7 +540,7 @@ class RaidPointsController extends ModuleInstance {
 		#[Str('add')] string $action,
 		int $points,
 		PCharacter $char,
-		string $reason
+		InlineContent $reason
 	): void {
 		$this->pointsAddCommand($context, $action, $char, $points, $reason);
 	}
@@ -553,7 +553,7 @@ class RaidPointsController extends ModuleInstance {
 		#[Str('add')] string $action,
 		PCharacter $char,
 		int $points,
-		string $reason
+		InlineContent $reason
 	): void {
 		$receiver = $char();
 		$uid = $this->chatBot->getUid($receiver);
@@ -561,11 +561,11 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::formatError('The player <kbd>{name}</kbd> does not exist.', name: $receiver));
 			return;
 		}
-		if (strlen($reason) < $this->raidPointsReasonMinLength) {
+		$reason = StoredText::fromContent($reason);
+		if (strlen(StoredText::plain($reason)) < $this->raidPointsReasonMinLength) {
 			$context->reply(B::error('Please give a more detailed description.'));
 			return;
 		}
-		$reason = StoredText::fromAoml($reason);
 		$raid = $this->raidController->raid ?? null;
 		$this->modifyRaidPoints($receiver, $points, true, $reason, $context->char->name, $raid);
 		$this->routeMessage('points-modified', B::format(
@@ -597,7 +597,7 @@ class RaidPointsController extends ModuleInstance {
 		#[Remove] string $action,
 		int $points,
 		PCharacter $char,
-		string $reason
+		InlineContent $reason
 	): void {
 		$this->pointsRemCommand($context, $action, $char, $points, $reason);
 	}
@@ -610,7 +610,7 @@ class RaidPointsController extends ModuleInstance {
 		#[Remove] string $action,
 		PCharacter $char,
 		int $points,
-		string $reason
+		InlineContent $reason
 	): void {
 		$receiver = $char();
 		$uid = $this->chatBot->getUid($receiver);
@@ -618,11 +618,11 @@ class RaidPointsController extends ModuleInstance {
 			$context->reply(B::formatError('The player <kbd>{name}</kbd> does not exist.', name: $receiver));
 			return;
 		}
-		if (strlen($reason) < $this->raidPointsReasonMinLength) {
+		$reason = StoredText::fromContent($reason);
+		if (strlen(StoredText::plain($reason)) < $this->raidPointsReasonMinLength) {
 			$context->reply(B::error('Please give a more detailed description.'));
 			return;
 		}
-		$reason = StoredText::fromAoml($reason);
 		$raid = $this->raidController->raid ?? null;
 		$this->modifyRaidPoints($receiver, -1 * $points, true, $reason, $context->char->name, $raid);
 		$this->routeMessage('points-modified', B::format(
@@ -719,7 +719,7 @@ class RaidPointsController extends ModuleInstance {
 		#[Str('add')] string $action,
 		#[WordStr] string $name,
 		int $points,
-		string $reason
+		InlineContent $reason
 	): void {
 		if ($this->getRaidReward($name)) {
 			$context->reply(B::formatError('The raid reward <kbd>{name}</kbd> is already defined.', name: $name));
@@ -728,7 +728,7 @@ class RaidPointsController extends ModuleInstance {
 		$reward = new RaidReward(
 			name: $name,
 			points: $points,
-			reason: StoredText::fromAoml($reason),
+			reason: StoredText::fromContent($reason),
 		);
 		if (strlen($reward->name) > 20) {
 			$context->reply(B::error('The name of the reward is too long. Maximum is 20 characters.'));
@@ -781,7 +781,7 @@ class RaidPointsController extends ModuleInstance {
 		#[Str('change', 'edit', 'alter', 'mod', 'modify')] string $action,
 		#[WordStr] string $name,
 		int $points,
-		?string $reason
+		?InlineContent $reason
 	): void {
 		$reward = $this->getRaidReward($name);
 		if (!isset($reward)) {
@@ -790,7 +790,7 @@ class RaidPointsController extends ModuleInstance {
 		}
 		$reward->name = $name;
 		$reward->points = $points;
-		$reward->reason = isset($reason) ? StoredText::fromAoml($reason) : $reward->reason;
+		$reward->reason = isset($reason) ? StoredText::fromContent($reason) : $reward->reason;
 		if (strlen($reward->name) > 20) {
 			$context->reply(B::error('The name of the reward is too long. Maximum is 20 characters.'));
 			return;

@@ -39,7 +39,6 @@ class SQLController extends ModuleInstance {
 	#[NCA\HandlesCommand('executesql')]
 	#[NCA\Help\Group('sql')]
 	public function executesqlCommand(CmdContext $context, string $sql): void {
-		$sql = htmlspecialchars_decode($sql);
 		// I don't want to expose the API in any other way, so yeah...
 		$refDB = new ReflectionClass($this->db);
 		$refCap = $refDB->getProperty('capsule');
@@ -66,7 +65,6 @@ class SQLController extends ModuleInstance {
 
 		/** @var Capsule */
 		$capsule = $refCap->getValue($this->db);
-		$sql = htmlspecialchars_decode($sql);
 
 		try {
 			$data = $capsule->getConnection()->select($sql);

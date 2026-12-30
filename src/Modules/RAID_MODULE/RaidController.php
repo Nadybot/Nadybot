@@ -361,14 +361,14 @@ class RaidController extends ModuleInstance {
 	public function raidStartWithLimitsCommand(
 		CmdContext $context,
 		#[Str('start', 'run', 'create')] string $action,
-		#[NonGreedy] string $description,
+		#[NonGreedy] InlineContent $description,
 		#[Str('limit')] string $subAction,
 		int $maxMembers,
 	): void {
 		$raid = new Raid(
 			started_by: $context->char->name,
 			max_members: $maxMembers,
-			description: StoredText::fromAoml($description),
+			description: StoredText::fromContent($description),
 			announce_interval: $this->raidAnnouncement ? $this->raidAnnouncementInterval : 0,
 			seconds_per_point: ($this->raidPointsForTime) ? $this->raidPointsInterval : 0,
 			ticker_paused: $this->raidTickerStartPaused,
@@ -381,11 +381,11 @@ class RaidController extends ModuleInstance {
 	public function raidStartCommand(
 		CmdContext $context,
 		#[Str('start', 'run', 'create')] string $action,
-		string $description
+		InlineContent $description
 	): void {
 		$raid = new Raid(
 			started_by: $context->char->name,
-			description: StoredText::fromAoml($description),
+			description: StoredText::fromContent($description),
 			announce_interval: $this->raidAnnouncement ? $this->raidAnnouncementInterval : 0,
 			seconds_per_point: ($this->raidPointsForTime) ? $this->raidPointsInterval : 0,
 			ticker_paused: $this->raidTickerStartPaused,
@@ -411,14 +411,14 @@ class RaidController extends ModuleInstance {
 	public function raidChangeDescCommand(
 		CmdContext $context,
 		#[Regexp('description|descr?', example: 'description')] string $action,
-		string $description
+		InlineContent $description
 	): void {
 		$raid = $this->raid;
 		if (!isset($raid)) {
 			$context->reply(B::error(static::ERR_NO_RAID));
 			return;
 		}
-		$raid->description = StoredText::fromAoml($description);
+		$raid->description = StoredText::fromContent($description);
 		$this->logRaidChanges($raid);
 		$context->reply(B::success('Raid description changed.'));
 		$event = new RaidChangeEvent(
@@ -1066,7 +1066,7 @@ class RaidController extends ModuleInstance {
 		#[Regexp('notes?|comments?', example: 'note')] string $action,
 		#[Str('add', 'create', 'new')] string $subAction,
 		PCharacter $char,
-		string $note
+		InlineContent $note
 	): void {
 		/** @psalm-var non-empty-string */
 		$catName = $this->getRaidCategory()->name;

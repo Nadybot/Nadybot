@@ -58,7 +58,7 @@ class TemplateSettingHandler extends SettingHandler {
 		if (strlen($newValue) > 255) {
 			throw new UserException('Your text can not be longer than 255 characters.');
 		}
-		return html_entity_decode($newValue, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+		return $newValue;
 	}
 
 	/** A template with the example values of its placeholders */

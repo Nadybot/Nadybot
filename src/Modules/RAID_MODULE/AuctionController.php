@@ -23,7 +23,9 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\CommandReply,
 };
+use Nadybot\Core\CommandText;
 use Nadybot\Core\Markup\Widgets\{Frame, Gradient, GradientStyle};
+use Nadybot\Core\ParamClass\PCommand;
 use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\RAFFLE_MODULE\RaffleItem;
 use Revolt\EventLoop;
@@ -188,7 +190,7 @@ class AuctionController extends ModuleInstance {
 	public function bidStartCommand(
 		CmdContext $context,
 		#[Str('start')] string $action,
-		string $item
+		PCommand $item
 	): void {
 		if ($this->auctionsOnlyForRaid && !isset($this->raidController->raid)) {
 			$context->reply(B::error(RaidController::ERR_NO_RAID));
@@ -199,7 +201,7 @@ class AuctionController extends ModuleInstance {
 			return;
 		}
 		$auction = new Auction(
-			item: RaffleItem::fromString($item),
+			item: RaffleItem::fromString($item()),
 			auctioneer: $context->char->name,
 			end: time() + $this->auctionDuration,
 		);
@@ -451,7 +453,8 @@ class AuctionController extends ModuleInstance {
 		} else {
 			$this->db->addWhereFromParams(
 				$query,
-				Safe::pregSplit('/\s+/', $search),
+				// Items are stored as AoXML, so "&" is "&amp;" in them
+				Safe::pregSplit('/\s+/', CommandText::fromPlain($search)),
 				'item'
 			);
 		}

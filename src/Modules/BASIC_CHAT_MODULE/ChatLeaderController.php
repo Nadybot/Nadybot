@@ -19,7 +19,7 @@ use Nadybot\Core\{
 	Types\AccessLevelProvider,
 	Types\SettingMode,
 };
-use Nadybot\Core\Markup;
+use Nadybot\Core\{CommandText, Markup};
 use Nadybot\Core\Types\TemplateFormat;
 
 #[
@@ -169,8 +169,7 @@ class ChatLeaderController extends ModuleInstance implements AccessLevelProvider
 			|| $eventObj->message[0] === $this->settingManager->get('symbol')) {
 			return;
 		}
-		// The message comes from the game, so it is imported like other external messages
-		$message = $this->markup->inlineBbml($eventObj->message) ?? B::text(strip_tags($eventObj->message));
+		$message = CommandText::toContent($eventObj->message);
 		$this->chatBot->sendPrivate($this->markup->renderTemplate($this->leaderEchoFormat, TemplateFormat::AoXml, ['message' => $message]));
 	}
 

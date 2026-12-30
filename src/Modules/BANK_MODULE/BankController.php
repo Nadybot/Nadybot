@@ -168,7 +168,6 @@ class BankController extends ModuleInstance {
 		#[Regexp("\d+(?:(?:\s*-\s*|\s+)\d+)?", '&lt;ql range&gt;')] ?string $ql,
 		string $search
 	): void {
-		$search = htmlspecialchars_decode($search);
 		$words = explode(' ', $search);
 		$limit = $this->maxBankItems;
 		$query = $this->db->table(Bank::getTable())

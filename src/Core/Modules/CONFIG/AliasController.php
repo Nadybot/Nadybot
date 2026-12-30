@@ -17,6 +17,8 @@ use Nadybot\Core\{
 	Types\AccessLevel,
 	Types\Status,
 };
+use Nadybot\Core\CommandText;
+use Nadybot\Core\ParamClass\PCommand;
 
 #[
 	NCA\Instance,
@@ -40,7 +42,7 @@ class AliasController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('add')] string $action,
 		#[Regexp('"[a-z 0-9]+"', example: '&lt;"alias with spaces"&gt;')] string $alias,
-		string $command
+		PCommand $command
 	): void {
 		$this->aliasAddCommand($context, substr($alias, 1, -1), $command);
 	}
@@ -54,7 +56,7 @@ class AliasController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('add')] string $action,
 		#[Regexp("'[a-z 0-9]+'", example: "&lt;'alias with spaces'&gt;")] string $alias,
-		string $command
+		PCommand $command
 	): void {
 		$this->aliasAddCommand($context, substr($alias, 1, -1), $command);
 	}
@@ -92,17 +94,17 @@ class AliasController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('add')] string $action,
 		#[WordStr] string $alias,
-		string $command
+		PCommand $command
 	): void {
 		$this->aliasAddCommand($context, $alias, $command);
 	}
 
-	public function aliasAddCommand(CmdContext $context, string $alias, string $cmd): void {
+	public function aliasAddCommand(CmdContext $context, string $alias, PCommand $cmd): void {
 		$alias = strtolower($alias);
 
 		$aliasObj = new CmdAlias(
 			module: '',
-			cmd: $cmd,
+			cmd: $cmd(),
 			alias: $alias,
 			status: Status::Enabled,
 		);
@@ -125,7 +127,7 @@ class AliasController extends ModuleInstance {
 			));
 			return;
 		}
-		if ($row !== null && $row->status !== Status::Disabled && $row->cmd !== $cmd) {
+		if ($row !== null && $row->status !== Status::Disabled && $row->cmd !== $cmd()) {
 			$context->reply(B::formatError(
 				'Cannot add alias <strong>{alias}</strong> since an alias with that name already exists.',
 				alias: $alias,
@@ -137,11 +139,11 @@ class AliasController extends ModuleInstance {
 		} else {
 			$this->commandAlias->update($aliasObj);
 		}
-		$this->commandAlias->activate($cmd, $alias);
+		$this->commandAlias->activate($cmd(), $alias);
 		$context->reply(B::formatSuccess(
 			'Alias <strong>{alias}</strong> for command <strong>{cmd}</strong> added successfully.',
 			alias: $alias,
-			cmd: $cmd,
+			cmd: (string)$cmd,
 		));
 	}
 
@@ -169,7 +171,7 @@ class AliasController extends ModuleInstance {
 				} else {
 					$list->addItem(B::format(
 						'<strong>{args}</strong>: {alias} [{remove}]',
-						args: implode(' ', array_slice(explode(' ', $alias->cmd), 1)),
+						args: CommandText::toPlain(implode(' ', array_slice(explode(' ', $alias->cmd), 1))),
 						alias: $alias->alias,
 						remove: $removeLink,
 					));

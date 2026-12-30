@@ -3,8 +3,8 @@
 namespace Nadybot\Core\Modules\PROFILE;
 
 use function Safe\json_encode;
-
 use Amp\File\FilesystemException;
+
 use AO\Markup\{Build as B, Content, Document};
 use Exception;
 use Nadybot\Core\{
@@ -30,6 +30,7 @@ use Nadybot\Core\{
 	Types\Status,
 };
 use Nadybot\Core\Attributes\Parameter\{FilenameStr,Remove,Str};
+use Nadybot\Core\CommandText;
 use Nadybot\Core\DBSchema\{
 	CmdAlias,
 	CmdPermSetMapping,
@@ -466,7 +467,10 @@ class ProfileController extends ModuleInstance {
 				if (count($matches = Safe::pregMatch('/^!permissions (.+)$/', $line))) {
 					$this->loadPermissions($matches[1], $profileSendTo);
 				} elseif (($line[0] ?? '') === '!') {
-					$context->message = substr($line, 1);
+					// Aliases are stored as they were typed, everything else is plain text
+					$context->message = str_starts_with($line, '!alias ')
+						? substr($line, 1)
+						: CommandText::fromPlain(substr($line, 1));
 					$this->commandManager->syncProcessCmd($context);
 				} else {
 					$numSkipped++;

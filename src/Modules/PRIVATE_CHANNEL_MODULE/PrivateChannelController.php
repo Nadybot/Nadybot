@@ -592,7 +592,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	 */
 	#[NCA\HandlesCommand('kick')]
 	#[NCA\Help\Group('private-channel')]
-	public function kickCommand(CmdContext $context, PCharacter $char, ?string $reason): void {
+	public function kickCommand(CmdContext $context, PCharacter $char, ?InlineContent $reason): void {
 		$name = $char();
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
@@ -612,7 +612,7 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 					actor: $context->char->name,
 					actee: $name,
 					action: AuditAction::Kick,
-					value: $reason,
+					value: isset($reason) ? $this->markup->plain($reason) : null,
 				);
 				$this->accessManager->addAudit($audit);
 			} else {
@@ -950,17 +950,17 @@ class PrivateChannelController extends ModuleInstance implements AccessLevelProv
 	 */
 	#[NCA\HandlesCommand('lock')]
 	#[NCA\Help\Group('lock')]
-	public function lockCommand(CmdContext $context, string $reason): bool {
-		$reason = trim($reason);
+	public function lockCommand(CmdContext $context, InlineContent $reason): bool {
+		$reason = StoredText::fromContent($reason);
 		if (!strlen($reason)) {
 			return false;
 		}
 		if (strlen($this->lockReason)) {
-			$this->settingManager->save('lock_reason', StoredText::fromAoml($reason));
+			$this->settingManager->save('lock_reason', $reason);
 			$context->reply(B::formatSuccess('Lock reason changed.'));
 			return true;
 		}
-		$this->settingManager->save('lock_reason', StoredText::fromAoml($reason));
+		$this->settingManager->save('lock_reason', $reason);
 		$this->chatBot->sendPrivate(B::format(
 			'The private chat has been <off>locked</off> by {name}: {reason}',
 			name: B::strong($context->char->name),

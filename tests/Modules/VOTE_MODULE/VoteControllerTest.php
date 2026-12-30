@@ -2,6 +2,7 @@
 
 namespace Nadybot\Tests\Modules\VOTE_MODULE;
 
+use Nadybot\Core\CommandText;
 use Nadybot\Modules\VOTE_MODULE\Migrations\MigratePollsToAoXml;
 use Nadybot\Modules\VOTE_MODULE\{Poll, VoteController};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
@@ -37,7 +38,7 @@ class VoteControllerTest extends TestCase {
 			status: VoteController::STATUS_STARTED,
 			answers: ['Cake', 'Tom &amp; Jerry', self::PEN, 'two words', '10'],
 		);
-		$this->assertSame($expected, VoteController::storedAnswer($poll, $typed));
+		$this->assertSame($expected, VoteController::storedAnswer($poll, CommandText::toContent($typed)));
 	}
 
 	#[Test]

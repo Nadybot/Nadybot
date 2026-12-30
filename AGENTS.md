@@ -19,6 +19,9 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
 - Something the core elements only imitate (a meaning of its own, decoration, a look per
   target) becomes a widget of our own: when and how is in the `aoxml-widgets` skill
   (`.agents/skills/aoxml-widgets/`).
+- What players type is escaped; the type of a command's parameter decides what the handler
+  gets (`string` is readable text, `InlineContent` keeps items, `PCommand` is a command to run).
+  Never decode it yourself, and never read it as markup: see the `command-parameters` skill.
 - Migration status (converted, in progress, deferred — the canonical list, replacing any
   hand-written module lists) is tracked in `.agents/skills/aoxml-conversion/PROGRESS.md`.
   Use a module from "Done" there as conversion reference, and update the file whenever a
