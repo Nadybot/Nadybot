@@ -25,6 +25,7 @@ use DateTimeZone;
 use Nadybot\Core\{
 	Markup\AsNativeRenderer,
 	Markup\BotBinder,
+	Markup\CommandSymbol,
 	Markup\MessageStyles,
 	Markup\NativeRendererFormat,
 	Markup\ParserWarnings,
@@ -67,6 +68,12 @@ final class Markup {
 
 	/** The widgets modules can extend with #[AsWidget] */
 	public WidgetRegistry $widgetRegistry;
+
+	/**
+	 * The symbol of commands that are sent as a tell, like all links do,
+	 * or `null` if it is the one from the `symbol` setting
+	 */
+	public ?string $tellSymbol = null;
 
 	/**
 	 * The native renderers of one export format, by widget class
@@ -115,6 +122,19 @@ final class Markup {
 			return B::document($message);
 		}
 		return $this->importBbml($message);
+	}
+
+	/**
+	 * A message as a document that shows commands with the given symbol
+	 *
+	 * Whatever is shown gets fixed here: showing the result with another symbol changes nothing.
+	 *
+	 * @param null|string $symbol The symbol of the channel where the message is
+	 *                            shown, or `null` for the default symbol
+	 */
+	public function shown(string|Content $message, ?string $symbol=null): Document {
+		return (new CommandSymbol($symbol ?? $this->defaultSymbol()))
+			->transform($this->document($message), $this->context());
 	}
 
 	/**
@@ -311,7 +331,7 @@ final class Markup {
 	public function relayAoXml(string|Content $message): string {
 		$context = $this->context();
 		return trim((new AoXmlSerializer())->export(
-			(new BotBinder())->transform($this->document($message), $context),
+			(new BotBinder())->transform($this->shown($message), $context),
 			$context
 		));
 	}
@@ -409,7 +429,7 @@ final class Markup {
 			placeholders: new ArrayPlaceholderProvider([
 				PlaceholderProvider::MY_NAME => $this->config->main->character,
 				PlaceholderProvider::MY_GUILD => $this->config->general->orgName,
-				PlaceholderProvider::SYMBOL => $this->settingManager->getString('symbol') ?? '!',
+				PlaceholderProvider::SYMBOL => $this->tellSymbol ?? $this->defaultSymbol(),
 			]),
 			theme: new SettingTheme($this->colors, colorless: $colorless),
 			links: $links ?? new TemplateLinkResolver(),
@@ -473,7 +493,7 @@ final class Markup {
 
 	/** The text of a message, without any formatting */
 	public function plain(string|Content $message): string {
-		return trim((new PlainExporter())->export($this->document($message), $this->context()));
+		return trim((new PlainExporter())->export($this->shown($message), $this->context()));
 	}
 
 	/**
@@ -601,7 +621,12 @@ final class Markup {
 		return (new MessageStyles(
 			errorFormat: $this->colors->errorFormat,
 			successFormat: $this->colors->successFormat,
-		))->transform($this->document($message), $this->context());
+		))->transform($this->shown($message), $this->context());
+	}
+
+	/** The prefix of commands, unless a permission set mapping says otherwise */
+	private function defaultSymbol(): string {
+		return $this->settingManager->getString('symbol') ?? '!';
 	}
 
 	/** The size of a page in bytes, or 0 for no limit */
@@ -655,7 +680,7 @@ final class Markup {
 		return new BbmlImporter(
 			logger: $this->logger,
 			botName: $this->config->main->character,
-			symbol: $this->settingManager->getString('symbol') ?? '!',
+			symbol: $this->tellSymbol ?? $this->defaultSymbol(),
 			detectTables: $detectStructure,
 			detectLists: $detectStructure,
 			fidelity: $fidelity,

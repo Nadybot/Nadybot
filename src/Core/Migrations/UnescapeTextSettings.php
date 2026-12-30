@@ -11,7 +11,7 @@ use Psr\Log\LoggerInterface;
  * Text settings are stored as readable text, not escaped like the game client sends them
  *
  * Settings nobody can edit, e.g. the topic, are AoXml, and the two error
- * messages are still read as BBML, so these keep their entities.
+ * messages are markup, too, so these keep their entities.
  */
 #[NCA\Migration(order: 2026_12_30_20_00_05)]
 class UnescapeTextSettings implements SchemaMigration {

@@ -531,12 +531,14 @@ _Seed entries as: module — reason — what would unblock it._
 
 ## Decisions
 
+- **2026-12-30** Replies show commands with the symbol of the permission set mapping they came
+  through, links always send the symbol of tells (`CommandSymbol`, `Markup::shown()`). The two
+  access error messages are AoXml templates.
 - **2026-12-30** The type of a command's parameter decides how typed text is read: `string` is
   readable text, `InlineContent` keeps items, `PCommand` (a preliminary name) keeps the
   command as it came in. `StoredText::fromAoml()` is gone. Two PHPStan rules in
   `tests/PHPStan/` check it; see the `command-parameters` skill. Still open: web chat and API
-  do not escape their commands yet, `<symbol/>` ignores the symbol of a permission set
-  mapping, and "Unknown command" and the two access error messages are BBML.
+  do not escape their commands yet.
 
 _Log dated, newest first; only decisions not already covered by `SKILL.md`._
 

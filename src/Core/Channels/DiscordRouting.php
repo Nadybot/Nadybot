@@ -90,7 +90,7 @@ class DiscordRouting {
 	public function render(string|Content $message, ?Guild $guild): array {
 		$links = new PlaceholderLinkResolver($this->discordController->itemWebsite);
 		$document = (new DiscordEmojis($this->discordController, $guild))
-			->transform($this->markup->document($message), $this->markup->context($links));
+			->transform($this->markup->shown($message), $this->markup->context($links));
 		return $this->markup->discord($document, $links);
 	}
 

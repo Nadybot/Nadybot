@@ -44,7 +44,7 @@ groups:
         expect: to.*disabled
       - command: raid
         name: Calling the disabled command gives error
-        expect: Unknown command
+        expect: Unknown command '<highlight>raid<end>'
       - command: config cmd raid enable all
         name: Re-enable the !raid-command
         expect: Updated status.*to.*enabled

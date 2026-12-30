@@ -37,6 +37,7 @@ use Nadybot\Core\{
 	Types\MessageEmitter,
 	Types\ParamAttribute,
 	Types\Status,
+	Types\TemplateFormat,
 };
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
@@ -59,11 +60,11 @@ class CommandManager implements MessageEmitter {
 	public array $commands;
 
 	/** Reply to send when a non-member tries to access the bot */
-	#[NCA\Setting\Text]
+	#[NCA\Setting\Template(format: TemplateFormat::AoXml, exampleValues: [])]
 	public string $noMemberErrorMsg = 'I only listen to members of this bot.';
 
 	/** Reply to send when the access-level is too low for a command */
-	#[NCA\Setting\Text]
+	#[NCA\Setting\Template(format: TemplateFormat::AoXml, exampleValues: [])]
 	public string $accessDeniedErrorMsg = 'Error! Access denied.';
 
 	/** Give 'Unknown command'-message on disabled/non-existing commands */
@@ -150,6 +151,7 @@ class CommandManager implements MessageEmitter {
 		$query = $this->db->table(CmdPermSetMapping::getTable());
 		$this->permSetMappings = $query->orderByDesc($query->raw($query->colFunc('LENGTH', 'source')))
 			->asObjArr(CmdPermSetMapping::class);
+		$this->markup->tellSymbol = $this->getPermsetMapForSource(Source::TELL . '(*)')?->symbol;
 	}
 
 	/**
@@ -654,9 +656,13 @@ class CommandManager implements MessageEmitter {
 					->pluckStrings('cmd');
 			}
 
-			$msg = "Unknown command '{$cmd}'.";
+			$msg = B::formatError('Unknown command <kbd>{cmd}</kbd>.', cmd: CommandText::toPlain($cmd));
 			if ($cmdNames->isNotEmpty()) {
-				$msg .= ' Did you mean ' . $cmdNames->join(', ', ' or ') . '?';
+				$msg = B::formatError(
+					'Unknown command <kbd>{cmd}</kbd>. Did you mean {suggestions}?',
+					cmd: CommandText::toPlain($cmd),
+					suggestions: $cmdNames->join(', ', ' or '),
+				);
 			}
 			if (
 				$context->isDM() && (($this->errorOnUnknownCommand & self::DIRECT) === self::DIRECT)
@@ -790,9 +796,9 @@ class CommandManager implements MessageEmitter {
 
 		$charAL = $this->accessManager->getAccessLevelForCharacter($context->char->name);
 		if ($charAL === AccessLevel::All) {
-			$context->reply($this->noMemberErrorMsg);
+			$context->reply($this->markup->renderTemplate($this->noMemberErrorMsg, TemplateFormat::AoXml, []));
 		} else {
-			$context->reply($this->accessDeniedErrorMsg);
+			$context->reply($this->markup->renderTemplate($this->accessDeniedErrorMsg, TemplateFormat::AoXml, []));
 		}
 		return false;
 	}
@@ -1438,6 +1444,7 @@ class CommandManager implements MessageEmitter {
 
 		$context->permissionSet = $cmdMap->permission_set;
 		$context->mapping = $cmdMap;
+		$context->markup = $this->markup;
 		if (!isset($context->char->id)) {
 			$this->processCmd($context);
 			return true;

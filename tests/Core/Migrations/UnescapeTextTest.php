@@ -6,7 +6,7 @@ use Monolog\Handler\NullHandler;
 use Monolog\Logger;
 use Nadybot\Core\{BotRunner, CommandManager, Config\BotConfig, DB, Filesystem, LegacyLogger, Registry, Text, Types\SchemaMigration};
 use Nadybot\Core\Config\{Credentials, Database, General, Paths};
-use Nadybot\Core\Migrations\{UnescapeHopFormats, UnescapeTextSettings};
+use Nadybot\Core\Migrations\{MigrateErrorMessagesToAoXml, UnescapeHopFormats, UnescapeTextSettings};
 use Nadybot\Core\Modules\ALTS\Migrations\UnescapeNicknames;
 use Nadybot\Core\DB\DBType;
 use Nadybot\Modules\COMMENT_MODULE\Migrations\UnescapeCategories;
@@ -97,6 +97,20 @@ final class UnescapeTextTest extends TestCase {
 	/** A connection of our own to the file of the database, to look past the DB class */
 	private function openDb(): \PDO {
 		return new \PDO("sqlite:{$this->dir}/test.db");
+	}
+
+	#[Test]
+	public function errorMessagesBecomeAoXml(): void {
+		$db = $this->createDb();
+		$pdo = $this->openDb();
+		$pdo->exec("INSERT INTO settings_nadybot (name, mode, type, value) VALUES
+			('no_member_error_msg', 'edit', 'text', 'Only <highlight>R&amp;D<end>!'),
+			('access_denied_error_msg', 'edit', 'text', 'Error! Access denied.')");
+		(new MigrateErrorMessagesToAoXml())->migrate(new NullLogger(), $db);
+		$this->assertSame(
+			['Only <strong>R&amp;D</strong>!', 'Error! Access denied.'],
+			$pdo->query('SELECT value FROM settings_nadybot')->fetchAll(\PDO::FETCH_COLUMN)
+		);
 	}
 
 	private function createDb(): DB {

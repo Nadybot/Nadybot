@@ -2,7 +2,7 @@
 
 namespace Nadybot\Core;
 
-use AO\Markup\{Content};
+use AO\Markup\{Content, Document};
 use Closure;
 use Nadybot\Core\{
 	DBSchema\CmdPermSetMapping,
@@ -24,6 +24,9 @@ class CmdContext implements CommandReply {
 	public static array $cmdStats = [];
 
 	public Character $char;
+
+	/** Set together with the mapping, to show commands with its symbol */
+	public ?Markup $markup = null;
 
 	private float $started;
 
@@ -108,29 +111,24 @@ class CmdContext implements CommandReply {
 	}
 
 	/**
-	 * Replace `<symbol>` in all strings, keeping documents and content as they are
-	 *
-	 * A symbol inside markup is `<symbol/>` and gets resolved by the render context
-	 * of the target that renders the markup.
+	 * Show commands with the symbol of the channel this command came from
 	 *
 	 * @param string|Content|list<string|Content> $msg
 	 *
 	 * @return string|Content|list<string|Content>
 	 */
 	private function replaceSymbol(string|array|Content $msg): string|array|Content {
-		if (!isset($this->mapping) || $msg instanceof Content) {
+		$markup = $this->markup;
+		$symbol = $this->mapping->symbol ?? null;
+		if (!isset($markup, $symbol)) {
 			return $msg;
 		}
-		if (is_string($msg)) {
-			return str_replace('<symbol>', $this->mapping->symbol, $msg);
+		if (is_array($msg)) {
+			return array_map(
+				static fn (string|Content $part): Document => $markup->shown($part, $symbol),
+				$msg
+			);
 		}
-		$result = [];
-		foreach ($msg as $part) {
-			if (is_string($part)) {
-				$part = str_replace('<symbol>', $this->mapping->symbol, $part);
-			}
-			$result []= $part;
-		}
-		return $result;
+		return $markup->shown($msg, $symbol);
 	}
 }
