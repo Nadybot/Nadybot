@@ -10,7 +10,9 @@ use function Safe\json_encode;
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\Http\Client\{BufferedContent, HttpClientBuilder, Request, TimeoutException};
 use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Import\MarkdownImporter;
+use AO\Markup\Transform\WebImageResolver;
 use BackedEnum;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
@@ -299,7 +301,12 @@ class AIController extends ModuleInstance {
 			$title = trim($summary[1]);
 			$markdown = substr($markdown, strlen($summary[0]));
 		}
-		$content = [$importer->import($markdown)];
+		// The host of an image sees the IP address of everyone who views it in the web UI, and
+		// its URL can have anything in it that the AI knows, so images are only links
+		$content = [(new WebImageResolver())->transform(
+			$importer->import($markdown),
+			new RenderContext(new ArrayPlaceholderProvider([]))
+		)];
 		if (count($commandsUsed) > 0) {
 			$content []= B::p('Commands used: ', B::join(
 				array_map(static fn (string $command): InlineContent => B::cmd($command), $commandsUsed),

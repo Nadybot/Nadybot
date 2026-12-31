@@ -19,7 +19,7 @@ use AO\Markup\Import\{BbmlImporter, Fidelity};
 use AO\Markup\Metric\AoFontMetric;
 use AO\Markup\Node\{Fragment, Paragraph, Preformatted, StyleName};
 use AO\Markup\Parser\AoXmlParser;
-use AO\Markup\Transform\{EmojiResolver, Paginator, WidgetExpander};
+use AO\Markup\Transform\{EmojiResolver, Paginator, WebImageResolver, WidgetExpander};
 use AO\Markup\Widget\{AsWidget, Widget, WidgetRegistry};
 use DateTimeZone;
 use Nadybot\Core\{
@@ -330,11 +330,15 @@ final class Markup {
 	 *
 	 * Unlike in aoxml(), commands and the name of the bot are those of this bot,
 	 * no matter who shows the message, and the receiver styles errors on its own.
+	 * Images from the web are links: other bots don't show those of a relay.
 	 */
 	public function relayAoXml(string|Content $message): string {
 		$context = $this->context();
 		return trim((new AoXmlSerializer())->export(
-			(new BotBinder())->transform($this->shown($message), $context),
+			(new WebImageResolver())->transform(
+				(new BotBinder())->transform($this->shown($message), $context),
+				$context
+			),
 			$context
 		));
 	}

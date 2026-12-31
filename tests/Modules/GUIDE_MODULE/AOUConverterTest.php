@@ -50,12 +50,17 @@ class AOUConverterTest extends TestCase {
 
 		yield 'image' => [
 			'[img]/user/a.png[/img] text',
-			'[<url href="https://www.ao-universe.com/user/a.png">Image</url>] text',
+			'<img src="https://www.ao-universe.com/user/a.png" alt="Image"/> text',
 		];
 		yield 'image in a link' => [
 			'[url=https://example.com/big.png][img]/user/a.png[/img][/url]',
-			'[<url href="https://example.com/big.png">Image</url>]',
+			'<url href="https://example.com/big.png"><img src="https://www.ao-universe.com/user/a.png" alt="Image"/></url>',
 		];
+		yield 'image without https' => [
+			'[img]http://example.com/a.png[/img]',
+			'[<url href="http://example.com/a.png">Image</url>]',
+		];
+		yield 'image without a source' => ['[img][/img]', '[Image]'];
 		yield 'icon' => ['[img]https://u2.auno.org/res/aoicons/123.gif[/img]', '<icon id="123"/>'];
 
 		yield 'known items' => [
@@ -178,6 +183,13 @@ class AOUConverterTest extends TestCase {
 		$this->assertStringStartsWith("<table>\n", $table(114));
 		$this->assertStringStartsWith("<table>\n", $table(117));
 		$this->assertStringNotContainsString('<table', $table(118));
+	}
+
+	/** The game shows only the label of a link, no matter how long its URL is */
+	#[Test]
+	public function theUrlsOfLinksDoNotMakeATableWide(): void {
+		$image = '[img]/user/' . str_repeat('a', 100) . '.png[/img]';
+		$this->assertStringStartsWith('<table spacing="1">', $this->convert("[ct]{$image}[cttd]{$image}[/ct]"));
 	}
 
 	/** Bold rows everywhere are content, not only headers */

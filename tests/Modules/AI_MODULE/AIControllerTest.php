@@ -57,6 +57,14 @@ class AIControllerTest extends TestCase {
 		);
 	}
 
+	#[Test]
+	public function showsImagesFromTheWebAsLinks(): void {
+		$this->assertSame(
+			'See [<url href="https://example.com/a.png">Map</url>].',
+			$this->reply('See ![Map](https://example.com/a.png).'),
+		);
+	}
+
 	/** @param list<string> $commandsUsed */
 	private function reply(string $markdown, array $commandsUsed=[]): string {
 		$importer = new MarkdownImporter(botName: 'Nadybot', symbol: '!', sections: true);

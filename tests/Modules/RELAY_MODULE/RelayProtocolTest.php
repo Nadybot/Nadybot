@@ -241,6 +241,26 @@ class RelayProtocolTest extends TestCase {
 		$this->assertSame($data['data']['message'], $this->markup->filterText($event->data->message));
 	}
 
+	/** Other bots must not be able to collect the IP addresses of the users of the web UI */
+	#[Test]
+	public function nadyNativeNeverReceivesImagesFromTheWeb(): void {
+		[$sender] = $this->nadyNative(2);
+		[$json] = $sender->send($this->from($this->online(B::text('IMAGE'))));
+		$image = json_encode('<img src="https://example.com/a.png" alt="Map"/>', \JSON_THROW_ON_ERROR);
+		$json = str_replace('"IMAGE"', $image, $json, $count);
+		$this->assertSame(1, $count);
+
+		$receiver = $this->inject(new NadyNative());
+		$this->setProperties($receiver, ['onlineController' => $this->createStub(OnlineController::class)]);
+		$event = $this->receive($receiver, 'x', $json);
+		$this->assertInstanceOf(Online::class, $event?->data);
+		$this->assertNotNull($event->data->message);
+		$this->assertSame(
+			'[<url href="https://example.com/a.png">Map</url>]',
+			$this->markup->filterText($event->data->message)
+		);
+	}
+
 	#[Test]
 	public function nadyNativeTellsWhoHoldsTheRelayBack(): void {
 		[$protocol, $clients] = $this->nadyNative(syncOnline: true);

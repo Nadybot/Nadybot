@@ -5,6 +5,7 @@ namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 use function Safe\{json_decode, json_encode};
 
 use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Transform\WebImageResolver;
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -513,6 +514,8 @@ class NadyNative implements RelayProtocolInterface, VersionedProtocol {
 	}
 
 	private function decodeMarkup(string $message, int $version): Document {
-		return ($version > 1) ? $this->markup->parse($message) : $this->markup->importRelayed($message);
+		$document = ($version > 1) ? $this->markup->parse($message) : $this->markup->importRelayed($message);
+		// The host of an image sees the IP address of everyone who views it in the web UI
+		return (new WebImageResolver())->transform($document, $this->markup->context());
 	}
 }

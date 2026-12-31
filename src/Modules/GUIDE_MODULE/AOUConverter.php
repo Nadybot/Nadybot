@@ -373,6 +373,8 @@ class AOUConverter {
 				// The last cell of a short row spans the other columns
 				if ($cell->colspan === 1 && ($x < count($row) - 1 || $column === $numColumns - 1)) {
 					$text = $exporter->export(B::document(...$cell->content->blocks()), $context);
+					// The game only shows the label of a link
+					$text = Safe::pregReplace('~ \(https?://[^\s)]+\)~', '', $text);
 					$width = max(array_map(mb_strlen(...), explode("\n", $text)));
 					if ($cell->node->contains('itemicon')) {
 						$width += self::ICON_WIDTH;
@@ -423,15 +425,22 @@ class AOUConverter {
 		return $url === null ? B::text($label) : B::url($url, $label === '' ? $url : $label);
 	}
 
-	/** Icons of items are shown, all other pictures can only be opened in the browser */
+	/** Icons of items are shown everywhere, all other pictures are links where they cannot be shown */
 	private function image(string $source, ?string $target): InlineContent {
 		$source = trim($this->decode($source));
 		$icon = Safe::pregMatch('~/aoicons/(\d+)\.\w+$~', $source);
 		if ($icon !== []) {
 			return B::text(B::icon((int)$icon[1]));
 		}
-		$url = $this->absoluteUrl($target ?? '') ?? $this->absoluteUrl($source);
-		return $url === null ? B::text('[Image]') : B::text('[', B::url($url, 'Image'), ']');
+		$url = $this->absoluteUrl($source);
+		$link = $this->absoluteUrl($target ?? '');
+		$image = $url === null ? null : B::img($url, alt: 'Image');
+		if ($image !== null) {
+			return $link === null ? B::text($image) : B::text(B::url($link, $image));
+		}
+		// Only images with https can be shown
+		$link ??= $url;
+		return $link === null ? B::text('[Image]') : B::text('[', B::url($link, 'Image'), ']');
 	}
 
 	/** The full URL of a link that can be relative to the website, or null if it is none */

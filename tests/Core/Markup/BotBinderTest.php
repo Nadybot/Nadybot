@@ -63,6 +63,14 @@ class BotBinderTest extends TestCase {
 	}
 
 	#[Test]
+	public function imagesFromTheWebAreSentAsLinks(): void {
+		$this->assertSame(
+			'[<url href="https://example.com/a.png">Map</url>]',
+			$this->createMarkup()->relayAoXml(B::text(B::img('https://example.com/a.png', alt: 'Map')))
+		);
+	}
+
+	#[Test]
 	public function renderedPopupsOfOthersStayLiteral(): void {
 		$markup = $this->createMarkup();
 		$aoml = 'x <a href="text://<font color=#FFFF00>Title</font>' . "\n\ny" . '">pop</a>';

@@ -93,7 +93,16 @@ export default defineComponent({
         : h("img", { class: "aom-icon", src, alt: title, title });
     };
 
-    const image = (source: string | null): VNode | null => {
+    const image = (source: string | null, alt = ""): VNode | null => {
+      if (source && /^https:\/\//i.test(source)) {
+        return h("img", {
+          class: "aom-web-image",
+          loading: "lazy",
+          referrerpolicy: "no-referrer",
+          src: source,
+          alt: alt || "Image",
+        });
+      }
       const [kind, name] = (source ?? "").split(":", 2);
       if (kind == "rdb") {
         return icon(name);
@@ -187,7 +196,10 @@ export default defineComponent({
             emit("open-popup", element.getAttribute("window"))
           );
         case "img":
-          return image(element.getAttribute("src"));
+          return image(
+            element.getAttribute("src"),
+            element.getAttribute("alt") ?? ""
+          );
         case "icon":
           return icon(element.getAttribute("id"));
         case "emoji": {
@@ -570,6 +582,11 @@ section.aom-block > h6 {
 
 .aom-icon {
   max-height: 48px;
+}
+
+.aom-web-image {
+  max-width: 100%;
+  height: auto;
 }
 
 // It only keeps the space
