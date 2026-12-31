@@ -205,7 +205,7 @@ groups:
         expect:
           - Sealing Cell Kit</item>[^\n]* - sold in RK Store - Books
           - Small Titan Message Container</item>[^\n]* - drops from bosses and chests in Rubi-Ka or Pilots in Smuggler's Den
-      - command: recipe 45
+      - command: discrecipe maker touch
         name: Carbonrich Rocks are picked up at the rock fields
         expect:
           - Carbonrich Rock</item>[^\n]* - found at <waypoint x="1700" y="750" pf="505">AV</waypoint> \(QL 1-100\), [^\n]* or <waypoint x="840" y="1580" pf="760">4HO</waypoint> \(QL 1-60\), or found in Condemned Subways \(QL 20-60\)
@@ -535,12 +535,15 @@ groups:
           - '<i>Source: QL at least 90% of the QL of the target</i>'
           - 'Skill: Mechanical Engineering <strong>103-150</strong> <i>\(2.5 × the QL of the target\)</i>'
       - command: discrecipe maker touch
-        name: The nano of a disc is built like recipe 45, with the library of its school
+        name: The nano of a disc is built with the library of its school
         expect:
           - Recipe for Nano Crystal \(A Maker's Touch\)
           - Symbol Library - Medical
           - Crystal Reflection Pattern - Medical
           - Compiled Algorithm \(A Maker's Touch\)
+          - '@ QL 44\+'
+          - '@ QL 89\+'
+          - <dt>Nano Programming</dt><dd>716</dd>
         unexpected:
           - 'Use <syntax>discrecipe'
           - Recipe Id
@@ -570,7 +573,7 @@ groups:
         name: Only words of a disc name still search the recipes
         unexpected: will turn into
       - command: discrecipe Nano Repulsor
-        name: A disc without a Compiled Algorithm is built in the alternative process of recipe 1702
+        name: A disc without a Compiled Algorithm is built in the alternative process
         expect:
           - Recipe for Nano Crystal \(Nano Repulsor\)
           - '<item [^>]*>Prepared Program Crystal</item>'
@@ -585,10 +588,35 @@ groups:
           - Recipe for Nano Crystal \(Spirit Siphon\)
           - Instruction Disc \(Spirit Siphon\)</item>
       - command: recipe 1702
-        name: The alternative process is a recipe of its own
+        name: The alternative process is a meta recipe of its own
         expect:
-          - Building Nanoprograms, alternative process
+          - Building Nano Crystals from Instruction Discs, alternative process
           - Use <syntax>discrecipe &lt;disc&gt;</syntax>
+        unexpected:
+          - Nano Repulsor
+          - Choose a recipe
+      - command: recipe 45
+        name: The meta recipe of the Nano Crystals points to the command and is about no certain disc
+        expect:
+          - Building Nano Crystals from Instruction Discs
+          - Use <syntax>discrecipe &lt;disc&gt;</syntax>
+        unexpected:
+          - Maker's Touch
+          - Choose a recipe
+      - command: recipe <a href='itemref://149841/149840/80'>Symbol Library - PSI</a>
+        name: A dragged Symbol Library of any school and QL finds the meta recipe of the Nano Crystals
+        expect: Building Nano Crystals from Instruction Discs
+      - command: recipe symbol library protection
+        name: A Symbol Library is found by its name, too
+        expect: Building Nano Crystals from Instruction Discs
+      - command: recipe <a href='itemref://297358/297359/100'>Prepared Program Crystal</a>
+        name: The Prepared Program Crystal of no school finds the alternative process
+        expect: Building Nano Crystals from Instruction Discs, alternative process
+      - command: recipe carbonrich rock
+        name: The materials of both processes find both meta recipes
+        expect:
+          - <cmd [^>]*>recipe 45</cmd>
+          - <cmd [^>]*>recipe 1702</cmd>
       - command: discrecipe freedom
         name: Several discs matching present a choice of discrecipe commands
         expect: '>discrecipe Instruction Disc'
@@ -659,19 +687,17 @@ groups:
           - Sheet of Curved Carbonum Plating.* @ QL 200
           - Mechanical Engineering.*900
         unexpected: Cannot compute
-      - command: recipe 45
+      - command: recipe 134
         name: A result that exists in one QL only is computed for that QL, without it in the title
         expect:
-          - Recipe for Building Nanoprograms. Nano Crystal \(A Maker's Touch\)["<]
-          - '@ QL 44\+'
-          - '@ QL 89\+'
-          - <dt>Nano Programming</dt><dd>716</dd>
-          - Use <syntax>discrecipe &lt;disc&gt;</syntax> to see how to build the nano of an Instruction Disc\.
+          - Recipe for ANEX - Red Mathis M-E["<]
+          - '@ QL 180\+'
+          - 'Skill: Mechanical Engineering <strong>500</strong>'
           - <dt>Recipe Id</dt>
         unexpected:
           - '<dd>[0-9.]+ × the QL of'
           - '<strong>[0-9.]+ × the QL of'
-          - \(QL 179\)
+          - \(QL 200\)
       - command: recipe 1005 120
         name: A step whose QLs cannot be computed says so
         expect: <warning>Cannot compute the required QLs of this step due to missing dependencies.</warning>

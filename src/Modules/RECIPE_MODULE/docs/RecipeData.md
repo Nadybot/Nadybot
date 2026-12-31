@@ -125,7 +125,7 @@ the bot's secret config, so a push to Nadybot/Recipes alone does not run them.
   ("QL 179+"), because a later step takes it in that QL or higher, the side is only needed
   in that lowest QL, too: a higher side makes a higher result, and that is enough as well.
 
-  Example, recipe 45: the Prepared Program Crystal needs at least the QL of the Programmed
+  Example, `!discrecipe` for a nano of QL 179: the Prepared Program Crystal needs at least the QL of the Programmed
   Photon Particle Emitter, "QL 179+". It is made in the QL of the Program Crystal, so the
   Program Crystal is needed in "QL 179+", and the same goes back along the chain for the
   Pure Carbon Crystal, the Carbonrich Ore and the Mineral Rock.

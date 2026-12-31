@@ -8,8 +8,7 @@
 	- Show icons
 	- Steps below each other
 	- Show Skills needed under "Ingredients"
-- Force assumption of the result's QL if it only exists in that QL (!recipe 45)
-- Create separate `!discrecipe <instruction disc>` command?
+- Force assumption of the result's QL if it only exists in that QL
 - When Ingredients say X or Y, then the location after X is in brackets, otherwise not
 - Recipe import memory: the split's map of recipes by ID could go with a generator split
   and two passes, held until the item lookups need it for later

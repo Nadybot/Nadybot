@@ -87,7 +87,7 @@ final class RecipeRenderer {
 	 * The window of a recipe, or the answer that the given QL does not exist (W5)
 	 *
 	 * @param ?ResolvedQls $qls    The QLs of the items for the given QL of the result, see QlResolver
-	 * @param bool         $header Whether the window has the Header (B1); not for a recipe built from a template (B1.6)
+	 * @param bool         $header Whether the window has the Header (B1); not for a recipe a command builds itself (B1.6)
 	 */
 	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null, bool $header=true, ?InlineContent $results=null): Content {
 		$r = $this->for($id, $recipe, $qls);
@@ -102,7 +102,7 @@ final class RecipeRenderer {
 	/**
 	 * The window of a recipe without a given QL (W1-W4), for a message that has its link (S5)
 	 *
-	 * @param bool $header Whether the window has the Header (B1); not for a recipe built from a template (B1.6)
+	 * @param bool $header Whether the window has the Header (B1); not for a recipe a command builds itself (B1.6)
 	 */
 	public function renderWindow(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, bool $header=true): WindowBuilder {
 		return $this->for($id, $recipe, null)->window($parent, $header);

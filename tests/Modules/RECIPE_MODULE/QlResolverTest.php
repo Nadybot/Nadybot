@@ -169,7 +169,7 @@ class QlResolverTest extends TestCase {
 		JSON;
 
 	/**
-	 * The end of building a nano (recipe 45): rock + extractor = ore, ore + separator = carbon,
+	 * The end of building a nano (!discrecipe): rock + extractor = ore, ore + separator = carbon,
 	 * carbon + displacer = program, pattern + program = prepared, disc + library = emitter,
 	 * prepared (at least the emitter's QL) + emitter = nano, all in the QL of their target
 	 */
