@@ -1,3 +1,5 @@
+import logo from "@/assets/logo.png";
+
 export async function notify(title: string, content: string): Promise<void> {
   if (window.Notification) {
     // check if permission is already granted
@@ -5,7 +7,7 @@ export async function notify(title: string, content: string): Promise<void> {
       // show notification here
       new Notification(title, {
         body: content,
-        icon: require("../assets/logo.png"),
+        icon: logo,
       });
     } else if (Notification.permission != "denied") {
       // request permission from user
@@ -14,7 +16,7 @@ export async function notify(title: string, content: string): Promise<void> {
       if (p === "granted") {
         // show notification here
         new Notification(title, {
-          body: require("../assets/logo.png"),
+          body: logo,
         });
       }
     }

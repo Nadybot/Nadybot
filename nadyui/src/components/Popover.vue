@@ -1,6 +1,6 @@
-<note>
+<!--
 From https://github.com/cdmoro/bootstrap-vue-3/blob/main/src/components/BPopover.vue
-</note>
+-->
 
 <template>
   <div

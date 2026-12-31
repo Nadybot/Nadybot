@@ -7,64 +7,36 @@
   "repository": "github:Nadybot/nadyui",
   "license": "BSD-3-Clause",
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build-dev": "vue-cli-service build --mode development --no-clean --watch --dest ../html",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "serve": "vite",
+    "build-dev": "vite build --mode development --watch --outDir ../html --emptyOutDir false",
+    "build": "vue-tsc --noEmit && vite build",
+    "lint": "eslint . --fix",
+    "type-check": "vue-tsc --noEmit"
   },
+  "type": "module",
   "dependencies": {
-    "@types/bootstrap": "^5.2.6",
-    "bootstrap": "^5.2.3",
-    "ts.data.json": "^2.2.0",
-    "vue": "^3.3.4",
-    "vue-router": "^4.2.1",
-    "vuejs-smart-table": "git+https://github.com/Gelbpunkt/vuejs-smart-table.git",
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.9",
+    "ts.data.json": "^4.4.3",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7",
+    "vuejs-smart-table": "github:Gelbpunkt/vuejs-smart-table#86dc25cff6520357cb559c8d26aeee2ec911e3e5",
     "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^5.59.7",
-    "@typescript-eslint/parser": "^5.59.7",
-    "@vue/cli-plugin-eslint": "^5.0.8",
-    "@vue/cli-plugin-router": "^5.0.8",
-    "@vue/cli-plugin-typescript": "^5.0.8",
-    "@vue/cli-plugin-vuex": "^5.0.8",
-    "@vue/cli-service": "^5.0.8",
-    "@vue/compiler-sfc": "^3.3.4",
-    "@vue/eslint-config-typescript": "^11.0.3",
-    "eslint": "^8.41.0",
-    "eslint-config-prettier": "^8.8.0",
-    "eslint-plugin-prettier": "^4.2.1",
-    "eslint-plugin-vue": "^9.14.1",
-    "prettier": "^2.8.8",
-    "sass": "^1.62.1",
-    "sass-loader": "^13.3.0",
-    "typescript": "^5.0.4"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
-    },
-    "extends": [
-      "plugin:vue/vue3-essential",
-      "eslint:recommended",
-      "@vue/typescript/recommended",
-      "plugin:prettier/recommended"
-    ],
-    "parserOptions": {
-      "ecmaVersion": 2020
-    },
-    "rules": {
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        {
-          "argsIgnorePattern": "^_"
-        }
-      ],
-      "vue/multi-word-component-names": "off"
-    }
-  },
-  "browserslist": [
-    "last 2 years"
-  ]
+    "@eslint/js": "^10.0.1",
+    "@types/bootstrap": "^5.2.11",
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vue-tsc": "^3.4.5"
+  }
 }

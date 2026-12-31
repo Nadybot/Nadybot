@@ -1,4 +1,4 @@
-import { JsonDecoder } from "ts.data.json";
+import * as JsonDecoder from "ts.data.json";
 
 export interface ConfigModule {
   // Name of the module
@@ -97,134 +97,115 @@ export interface ModuleAccessLevel {
 }
 
 const configModuleDecoderMapping = {
-  name: JsonDecoder.string,
-  description: JsonDecoder.nullable(JsonDecoder.string),
-  num_commands_enabled: JsonDecoder.number,
-  num_commands_disabled: JsonDecoder.number,
-  num_events_enabled: JsonDecoder.number,
-  num_events_disabled: JsonDecoder.number,
-  num_settings: JsonDecoder.number,
+  name: JsonDecoder.string(),
+  description: JsonDecoder.nullable(JsonDecoder.string()),
+  num_commands_enabled: JsonDecoder.number(),
+  num_commands_disabled: JsonDecoder.number(),
+  num_events_enabled: JsonDecoder.number(),
+  num_events_disabled: JsonDecoder.number(),
+  num_settings: JsonDecoder.number(),
 };
 
 const configModuleDecoder = JsonDecoder.objectStrict<ConfigModule>(
-  configModuleDecoderMapping,
-  "ConfigModule"
+  configModuleDecoderMapping
 );
 
-export const configModuleArrayDecoder = JsonDecoder.array(
-  configModuleDecoder,
-  "ConfigModuleArray"
-);
+export const configModuleArrayDecoder = JsonDecoder.array(configModuleDecoder);
 
 const mixedDecoder = JsonDecoder.nullable(
-  JsonDecoder.oneOf<string | number | boolean>(
-    [JsonDecoder.string, JsonDecoder.number, JsonDecoder.boolean],
-    "mixed"
-  )
+  JsonDecoder.oneOf<string | number | boolean>([
+    JsonDecoder.string(),
+    JsonDecoder.number(),
+    JsonDecoder.boolean(),
+  ])
 );
 
 const settingOptionDecoderMapping = {
-  name: JsonDecoder.string,
+  name: JsonDecoder.string(),
   value: mixedDecoder,
 };
 
 const settingOptionDecoder = JsonDecoder.objectStrict<SettingOption>(
-  settingOptionDecoderMapping,
-  "SettingOption"
+  settingOptionDecoderMapping
 );
 
-const settingTypeDecoder = JsonDecoder.enumeration<SettingType>(
-  SettingType,
-  "SettingType"
-);
+const settingTypeDecoder = JsonDecoder.enumeration<SettingType>(SettingType);
 
 const moduleSettingDecoderMapping = {
   type: settingTypeDecoder,
-  name: JsonDecoder.string,
+  name: JsonDecoder.string(),
   value: mixedDecoder,
-  options: JsonDecoder.array(settingOptionDecoder, "options"),
-  editable: JsonDecoder.boolean,
-  description: JsonDecoder.string,
-  help: JsonDecoder.nullable(JsonDecoder.string),
+  options: JsonDecoder.array(settingOptionDecoder),
+  editable: JsonDecoder.boolean(),
+  description: JsonDecoder.string(),
+  help: JsonDecoder.nullable(JsonDecoder.string()),
 };
 
 const moduleSettingDecoder = JsonDecoder.objectStrict<ModuleSetting>(
-  moduleSettingDecoderMapping,
-  "ModuleSetting"
+  moduleSettingDecoderMapping
 );
 
-export const moduleSettingArrayDecoder = JsonDecoder.array(
-  moduleSettingDecoder,
-  "ModuleSettingArray"
-);
+export const moduleSettingArrayDecoder =
+  JsonDecoder.array(moduleSettingDecoder);
 
 const moduleEventConfigDecoderMapping = {
-  event: JsonDecoder.string,
-  handler: JsonDecoder.string,
-  description: JsonDecoder.string,
-  enabled: JsonDecoder.boolean,
+  event: JsonDecoder.string(),
+  handler: JsonDecoder.string(),
+  description: JsonDecoder.string(),
+  enabled: JsonDecoder.boolean(),
 };
 
 const moduleEventConfigDecoder = JsonDecoder.objectStrict<ModuleEventConfig>(
-  moduleEventConfigDecoderMapping,
-  "ModuleEventConfig"
+  moduleEventConfigDecoderMapping
 );
 
 export const moduleEventConfigArrayDecoder = JsonDecoder.array(
-  moduleEventConfigDecoder,
-  "ModuleEventConfigArray"
+  moduleEventConfigDecoder
 );
 
 const permissionSetDecoderMapping = {
-  permission_set: JsonDecoder.string,
-  access_level: JsonDecoder.string,
-  enabled: JsonDecoder.boolean,
+  permission_set: JsonDecoder.string(),
+  access_level: JsonDecoder.string(),
+  enabled: JsonDecoder.boolean(),
 };
 
 const permissionSetDecoder = JsonDecoder.objectStrict<PermissionSet>(
-  permissionSetDecoderMapping,
-  "PermissionSet"
+  permissionSetDecoderMapping
 );
 
 const moduleSubcommandDecoderMapping = {
-  cmd: JsonDecoder.string,
-  description: JsonDecoder.string,
-  permissions: JsonDecoder.array(permissionSetDecoder, "PermissionSetArray"),
+  cmd: JsonDecoder.string(),
+  description: JsonDecoder.string(),
+  permissions: JsonDecoder.array(permissionSetDecoder),
 };
 
 const moduleSubcommandDecoder = JsonDecoder.objectStrict<ModuleSubcommand>(
-  moduleSubcommandDecoderMapping,
-  "ModuleSubcommand"
+  moduleSubcommandDecoderMapping
 );
 
 const moduleCommandDecoderMapping = {
   ...moduleSubcommandDecoderMapping,
-  subcommands: JsonDecoder.array(moduleSubcommandDecoder, "subcommands"),
+  subcommands: JsonDecoder.array(moduleSubcommandDecoder),
 };
 
 const moduleCommandDecoder = JsonDecoder.objectStrict<ModuleCommand>(
-  moduleCommandDecoderMapping,
-  "ModuleCommand"
+  moduleCommandDecoderMapping
 );
 
-export const moduleCommandArrayDecoder = JsonDecoder.array(
-  moduleCommandDecoder,
-  "ModuleCommandArray"
-);
+export const moduleCommandArrayDecoder =
+  JsonDecoder.array(moduleCommandDecoder);
 
 const moduleAccessLevelDecoderMapping = {
-  name: JsonDecoder.string,
+  name: JsonDecoder.string(),
   value: mixedDecoder,
-  numeric_value: JsonDecoder.number,
-  enabled: JsonDecoder.boolean,
+  numeric_value: JsonDecoder.number(),
+  enabled: JsonDecoder.boolean(),
 };
 
 const moduleAccessLevelDecoder = JsonDecoder.objectStrict<ModuleAccessLevel>(
-  moduleAccessLevelDecoderMapping,
-  "ModuleAccessLevel"
+  moduleAccessLevelDecoderMapping
 );
 
 export const moduleAccessLevelArrayDecoder = JsonDecoder.array(
-  moduleAccessLevelDecoder,
-  "ModuleAccessLevelArray"
+  moduleAccessLevelDecoder
 );

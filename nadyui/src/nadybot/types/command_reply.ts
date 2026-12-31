@@ -1,4 +1,4 @@
-import { JsonDecoder } from "ts.data.json";
+import * as JsonDecoder from "ts.data.json";
 
 export interface MessageIncoming {
   message: string;
@@ -43,13 +43,12 @@ export interface CommandReply {
 }
 
 const CommandReplyDecoderMapping = {
-  class: JsonDecoder.string,
-  msgs: JsonDecoder.array(JsonDecoder.string, "MessageArray"),
-  type: JsonDecoder.string,
-  uuid: JsonDecoder.string,
+  class: JsonDecoder.string(),
+  msgs: JsonDecoder.array(JsonDecoder.string()),
+  type: JsonDecoder.string(),
+  uuid: JsonDecoder.string(),
 };
 
 export const commandReplyDecoder = JsonDecoder.objectStrict<CommandReply>(
-  CommandReplyDecoderMapping,
-  "CommandReply"
+  CommandReplyDecoderMapping
 );

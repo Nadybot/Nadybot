@@ -4,7 +4,7 @@
     :class="{ 'has-options': options.length > 0 }"
     :type="type"
     v-model="value"
-    @click="updateOptionPosition($event.target)"
+    @click="updateOptionPosition($event.target as Element)"
     @change="options_shown = false"
     @blur="options_shown = false"
   />

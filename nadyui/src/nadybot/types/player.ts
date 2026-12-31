@@ -1,4 +1,4 @@
-import { JsonDecoder } from "ts.data.json";
+import * as JsonDecoder from "ts.data.json";
 
 export enum Breed {
   Solitus = "Solitus",
@@ -104,47 +104,41 @@ export interface OnlinePlayers {
   private_channel: Array<OnlinePlayer>;
 }
 
-const breedDecoder = JsonDecoder.enumeration<Breed>(Breed, "Breed");
-const genderDecoder = JsonDecoder.enumeration<Gender>(Gender, "Gender");
-const factionDecoder = JsonDecoder.enumeration<Faction>(Faction, "Faction");
-const professionDecoder = JsonDecoder.enumeration<Profession>(
-  Profession,
-  "Profession"
-);
-const dimensionDecoder = JsonDecoder.enumeration<Dimension>(
-  Dimension,
-  "Dimension"
-);
+const breedDecoder = JsonDecoder.enumeration<Breed>(Breed);
+const genderDecoder = JsonDecoder.enumeration<Gender>(Gender);
+const factionDecoder = JsonDecoder.enumeration<Faction>(Faction);
+const professionDecoder = JsonDecoder.enumeration<Profession>(Profession);
+const dimensionDecoder = JsonDecoder.enumeration<Dimension>(Dimension);
 
 const playerBaseDecoderMapping = {
-  charid: JsonDecoder.number,
-  first_name: JsonDecoder.string,
-  nickname: JsonDecoder.nullable(JsonDecoder.string),
-  name: JsonDecoder.string,
-  last_name: JsonDecoder.string,
-  level: JsonDecoder.number,
+  charid: JsonDecoder.number(),
+  first_name: JsonDecoder.string(),
+  nickname: JsonDecoder.nullable(JsonDecoder.string()),
+  name: JsonDecoder.string(),
+  last_name: JsonDecoder.string(),
+  level: JsonDecoder.number(),
   breed: breedDecoder,
   gender: genderDecoder,
   faction: factionDecoder,
   profession: professionDecoder,
-  prof_title: JsonDecoder.string,
-  ai_rank: JsonDecoder.string,
-  ai_level: JsonDecoder.number,
-  org_id: JsonDecoder.nullable(JsonDecoder.number),
-  org: JsonDecoder.nullable(JsonDecoder.string),
-  org_rank: JsonDecoder.nullable(JsonDecoder.string),
-  org_rank_id: JsonDecoder.nullable(JsonDecoder.number),
+  prof_title: JsonDecoder.string(),
+  ai_rank: JsonDecoder.string(),
+  ai_level: JsonDecoder.number(),
+  org_id: JsonDecoder.nullable(JsonDecoder.number()),
+  org: JsonDecoder.nullable(JsonDecoder.string()),
+  org_rank: JsonDecoder.nullable(JsonDecoder.string()),
+  org_rank_id: JsonDecoder.nullable(JsonDecoder.number()),
   dimension: dimensionDecoder,
-  head_id: JsonDecoder.number,
-  pvp_rating: JsonDecoder.number,
-  pvp_title: JsonDecoder.nullable(JsonDecoder.string),
-  last_update: JsonDecoder.number,
+  head_id: JsonDecoder.number(),
+  pvp_rating: JsonDecoder.number(),
+  pvp_title: JsonDecoder.nullable(JsonDecoder.string()),
+  last_update: JsonDecoder.number(),
 };
 
 const onlinePlayerExtraKeysMapping = {
-  afk_message: JsonDecoder.string,
-  main_character: JsonDecoder.string,
-  online: JsonDecoder.boolean,
+  afk_message: JsonDecoder.string(),
+  main_character: JsonDecoder.string(),
+  online: JsonDecoder.boolean(),
 };
 
 const onlinePlayerMapping = {
@@ -157,20 +151,13 @@ const onlinePlayerMapping = {
 //   "PlayerBase"
 // );
 
-const onlinePlayerDecoder = JsonDecoder.object<OnlinePlayer>(
-  onlinePlayerMapping,
-  "OnlinePlayer"
-);
+const onlinePlayerDecoder =
+  JsonDecoder.object<OnlinePlayer>(onlinePlayerMapping);
 
-const onlinePlayerArrayDecoder = JsonDecoder.array<OnlinePlayer>(
-  onlinePlayerDecoder,
-  "OnlinePlayersArray"
-);
+const onlinePlayerArrayDecoder =
+  JsonDecoder.array<OnlinePlayer>(onlinePlayerDecoder);
 
-export const onlinePlayersDecoder = JsonDecoder.objectStrict<OnlinePlayers>(
-  {
-    org: onlinePlayerArrayDecoder,
-    private_channel: onlinePlayerArrayDecoder,
-  },
-  "OnlinePlayers"
-);
+export const onlinePlayersDecoder = JsonDecoder.objectStrict<OnlinePlayers>({
+  org: onlinePlayerArrayDecoder,
+  private_channel: onlinePlayerArrayDecoder,
+});

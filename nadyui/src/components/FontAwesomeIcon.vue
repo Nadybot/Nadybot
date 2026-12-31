@@ -1,6 +1,6 @@
 <template>
   <img
-    :src="require(`../assets/font-awesome-icons/${icon}.svg`)"
+    :src="iconUrl"
     :height="size"
     :width="size"
     :style="'filter: invert(' + invert + '%);'"
@@ -28,6 +28,15 @@ export default defineComponent({
       type: Number,
       default: 100,
       required: false,
+    },
+  },
+
+  computed: {
+    iconUrl(): string {
+      return new URL(
+        `../assets/font-awesome-icons/${this.icon}.svg`,
+        import.meta.url
+      ).href;
     },
   },
 });

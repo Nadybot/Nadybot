@@ -36,7 +36,7 @@
 
   <div
     v-for="item in news"
-    :key="item"
+    :key="item.id"
     class="card mb-2"
     :class="{ ly: item.sticky }"
   >

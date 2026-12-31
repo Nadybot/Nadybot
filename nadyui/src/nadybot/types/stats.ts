@@ -1,4 +1,5 @@
-import { JsonDecoder } from "ts.data.json";
+import * as JsonDecoder from "ts.data.json";
+import { dictionary, optional } from "@/nadybot/decoders";
 
 export enum DatabaseType {
   sqlite = "sqlite",
@@ -135,136 +136,123 @@ export interface SystemInformation {
   readonly channels: Array<ChannelInfo>;
 }
 
-const databaseTypeDecoder = JsonDecoder.enumeration<DatabaseType>(
-  DatabaseType,
-  "DatabaseType"
-);
+const databaseTypeDecoder = JsonDecoder.enumeration<DatabaseType>(DatabaseType);
 
-const linkTemplatesDecoder = JsonDecoder.object<LinkTemplates>(
-  {
-    item: JsonDecoder.nullable(JsonDecoder.string),
-    nano: JsonDecoder.nullable(JsonDecoder.string),
-    icon: JsonDecoder.nullable(JsonDecoder.string),
-  },
-  "LinkTemplates"
-);
+const linkTemplatesDecoder = JsonDecoder.object<LinkTemplates>({
+  item: JsonDecoder.nullable(JsonDecoder.string()),
+  nano: JsonDecoder.nullable(JsonDecoder.string()),
+  icon: JsonDecoder.nullable(JsonDecoder.string()),
+});
 const basicSystemInformationDecoderMapping = {
-  bot_name: JsonDecoder.string,
-  superadmins: JsonDecoder.array(JsonDecoder.string, "SuperAdminsArray"),
-  workers: JsonDecoder.array(JsonDecoder.string, "WorkersArray"),
-  org: JsonDecoder.nullable(JsonDecoder.string),
-  org_id: JsonDecoder.nullable(JsonDecoder.number),
-  bot_version: JsonDecoder.string,
-  php_version: JsonDecoder.string,
-  event_loop: JsonDecoder.string,
-  fs: JsonDecoder.string,
-  os: JsonDecoder.string,
-  endianness: JsonDecoder.string,
-  web_symbol: JsonDecoder.nullable(JsonDecoder.string),
-  colors: JsonDecoder.dictionary(JsonDecoder.string, "Colors"),
+  bot_name: JsonDecoder.string(),
+  superadmins: JsonDecoder.array(JsonDecoder.string()),
+  workers: JsonDecoder.array(JsonDecoder.string()),
+  org: JsonDecoder.nullable(JsonDecoder.string()),
+  org_id: JsonDecoder.nullable(JsonDecoder.number()),
+  bot_version: JsonDecoder.string(),
+  php_version: JsonDecoder.string(),
+  event_loop: JsonDecoder.string(),
+  fs: JsonDecoder.string(),
+  os: JsonDecoder.string(),
+  endianness: JsonDecoder.string(),
+  web_symbol: JsonDecoder.nullable(JsonDecoder.string()),
+  colors: dictionary(JsonDecoder.string()),
   links: linkTemplatesDecoder,
   db_type: databaseTypeDecoder,
 };
 
 const memoryInformationDecoderMapping = {
-  available: JsonDecoder.number,
-  current_usage: JsonDecoder.number,
-  current_usage_real: JsonDecoder.number,
-  peak_usage: JsonDecoder.number,
-  peak_usage_real: JsonDecoder.number,
+  available: JsonDecoder.number(),
+  current_usage: JsonDecoder.number(),
+  current_usage_real: JsonDecoder.number(),
+  peak_usage: JsonDecoder.number(),
+  peak_usage_real: JsonDecoder.number(),
 };
 
 const proxyCapabilitiesDecoderMapping = {
-  name: JsonDecoder.nullable(JsonDecoder.string),
-  version: JsonDecoder.nullable(JsonDecoder.string),
-  send_modes: JsonDecoder.array(JsonDecoder.string, "SendModeArray"),
-  default_mode: JsonDecoder.optional(JsonDecoder.string),
-  started_at: JsonDecoder.optional(JsonDecoder.number),
+  name: JsonDecoder.nullable(JsonDecoder.string()),
+  version: JsonDecoder.nullable(JsonDecoder.string()),
+  send_modes: {
+    fromKey: "send-modes",
+    decoder: JsonDecoder.array(JsonDecoder.string()),
+  },
+  default_mode: {
+    fromKey: "default-mode",
+    decoder: optional(JsonDecoder.string()),
+  },
+  started_at: {
+    fromKey: "started-at",
+    decoder: optional(JsonDecoder.number()),
+  },
 };
 
 const proxyCapabilitiesDecoder = JsonDecoder.object<ProxyCapabilities>(
-  proxyCapabilitiesDecoderMapping,
-  "ProxyCapabilites",
-  {
-    default_mode: "default-mode",
-    started_at: "started-at",
-    send_modes: "send-modes",
-  }
+  proxyCapabilitiesDecoderMapping
 );
 
 const miscSystemInformationDecoderMapping = {
-  using_chat_proxy: JsonDecoder.boolean,
-  uptime: JsonDecoder.number,
-  proxy_capabilities: JsonDecoder.optional(proxyCapabilitiesDecoder),
+  using_chat_proxy: JsonDecoder.boolean(),
+  uptime: JsonDecoder.number(),
+  proxy_capabilities: optional(proxyCapabilitiesDecoder),
 };
 
 const activeCommandStatisticsDecoderMapping = {
-  name: JsonDecoder.string,
-  active_commands: JsonDecoder.number,
+  name: JsonDecoder.string(),
+  active_commands: JsonDecoder.number(),
 };
 
 const activeCommandStatisticsDecoder =
   JsonDecoder.objectStrict<ActiveCommandStatistics>(
-    activeCommandStatisticsDecoderMapping,
-    "ActiveCommandStatistics"
+    activeCommandStatisticsDecoderMapping
   );
 
 const configStatisticsDecoderMapping = {
-  active_commands: JsonDecoder.array(
-    activeCommandStatisticsDecoder,
-    "ActiveCommandStatisticsArray"
-  ),
-  active_subcommands: JsonDecoder.number,
-  active_aliases: JsonDecoder.number,
-  active_events: JsonDecoder.number,
-  active_help_commands: JsonDecoder.number,
+  active_commands: JsonDecoder.array(activeCommandStatisticsDecoder),
+  active_subcommands: JsonDecoder.number(),
+  active_aliases: JsonDecoder.number(),
+  active_events: JsonDecoder.number(),
+  active_help_commands: JsonDecoder.number(),
 };
 
 const systemStatsDecoderMapping = {
-  buddy_list_size: JsonDecoder.number,
-  max_buddy_list_size: JsonDecoder.number,
-  priv_channel_size: JsonDecoder.number,
-  org_size: JsonDecoder.number,
-  charinfo_cache_size: JsonDecoder.number,
-  chatqueue_length: JsonDecoder.number,
+  buddy_list_size: JsonDecoder.number(),
+  max_buddy_list_size: JsonDecoder.number(),
+  priv_channel_size: JsonDecoder.number(),
+  org_size: JsonDecoder.number(),
+  charinfo_cache_size: JsonDecoder.number(),
+  chatqueue_length: JsonDecoder.number(),
 };
 
 const channelInfoDecoderMapping = {
-  name: JsonDecoder.string,
-  id: JsonDecoder.number,
-  class: JsonDecoder.number,
+  name: JsonDecoder.string(),
+  id: JsonDecoder.number(),
+  class: JsonDecoder.number(),
 };
 
 const basicSystemInformationDecoder =
   JsonDecoder.objectStrict<BasicSystemInformation>(
-    basicSystemInformationDecoderMapping,
-    "BasicSystemInformation"
+    basicSystemInformationDecoderMapping
   );
 
 const memoryInformationDecoder = JsonDecoder.objectStrict<MemoryInformation>(
-  memoryInformationDecoderMapping,
-  "MemoryInformation"
+  memoryInformationDecoderMapping
 );
 
 const miscSystemInformationDecoder =
   JsonDecoder.objectStrict<MiscSystemInformation>(
-    miscSystemInformationDecoderMapping,
-    "MiscSystemInformation"
+    miscSystemInformationDecoderMapping
   );
 
 const configStatisticsDecoder = JsonDecoder.objectStrict<ConfigStatistics>(
-  configStatisticsDecoderMapping,
-  "ConfigStatistics"
+  configStatisticsDecoderMapping
 );
 
 const systemStatsDecoder = JsonDecoder.objectStrict<SystemStats>(
-  systemStatsDecoderMapping,
-  "SystemStats"
+  systemStatsDecoderMapping
 );
 
 const channelInfoDecoder = JsonDecoder.objectStrict<ChannelInfo>(
-  channelInfoDecoderMapping,
-  "ChannelInfo"
+  channelInfoDecoderMapping
 );
 
 const systemInformationDecoderMapping = {
@@ -273,11 +261,8 @@ const systemInformationDecoderMapping = {
   misc: miscSystemInformationDecoder,
   config: configStatisticsDecoder,
   stats: systemStatsDecoder,
-  channels: JsonDecoder.array(channelInfoDecoder, "channels"),
+  channels: JsonDecoder.array(channelInfoDecoder),
 };
 
 export const systemInformationDecoder =
-  JsonDecoder.objectStrict<SystemInformation>(
-    systemInformationDecoderMapping,
-    "SystemInformation"
-  );
+  JsonDecoder.objectStrict<SystemInformation>(systemInformationDecoderMapping);

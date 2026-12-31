@@ -58,7 +58,7 @@
 </style>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent, PropType } from "vue";
 import SidebarItem from "@/components/SidebarItem.vue";
 
 export default defineComponent({
@@ -70,7 +70,7 @@ export default defineComponent({
 
   props: {
     items: {
-      type: Array,
+      type: Array as PropType<Array<Record<string, string>>>,
       required: true,
     },
   },

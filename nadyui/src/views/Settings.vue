@@ -157,9 +157,12 @@
                     v-if="setting.type == 'color'"
                     type="color"
                     class="form-control form-control-sm color-input"
-                    :value="findColorFromTag(setting.value)"
+                    :value="findColorFromTag(setting.value as string)"
                     :list="setting.name + '-datalist'"
-                    @input="(e) => (setting.value = e.target.value)"
+                    @input="
+                      (e) =>
+                        (setting.value = (e.target as HTMLInputElement).value)
+                    "
                     @change="changeSetting(setting)"
                   />
                   <datalist :id="setting.name + '-datalist'">
@@ -219,7 +222,7 @@
               <th scope="col" class="desc">Description</th>
               <th
                 v-for="permission_set in selected_commands[0].permissions"
-                :key="permission_set.name"
+                :key="permission_set.permission_set"
               >
                 {{ titleCase(permission_set.permission_set) }}
               </th>
@@ -249,7 +252,7 @@
                 <td>{{ command.description }}</td>
                 <td
                   v-for="permission_set in command.permissions"
-                  :key="permission_set.name"
+                  :key="permission_set.permission_set"
                 >
                   <div class="input-group">
                     <div class="input-group-text">
@@ -294,7 +297,7 @@
                   <td>{{ subcommand.description }}</td>
                   <td
                     v-for="permission_set in subcommand.permissions"
-                    :key="permission_set.name"
+                    :key="permission_set.permission_set"
                   >
                     <div class="input-group">
                       <div class="input-group-text">
@@ -338,9 +341,11 @@
 </template>
 
 <style lang="scss" scoped>
+@use "sass:color";
+
 .custom-muted {
   display: none;
-  color: lighten(#6c757d, 20%);
+  color: color.adjust(#6c757d, $lightness: 20%);
 }
 
 .setting-item .fa-icon {
@@ -444,6 +449,7 @@ import {
   ConfigModule,
   ModuleAccessLevel,
   ModuleCommand,
+  ModuleSubcommand,
   ModuleEventConfig,
   ModuleSetting,
   PermissionSet,
@@ -546,7 +552,7 @@ export default defineComponent({
       }
     },
     toggleCommand: async function (
-      command: ModuleCommand,
+      command: ModuleSubcommand,
       config: PermissionSet
     ): Promise<void> {
       if (this.selected) {

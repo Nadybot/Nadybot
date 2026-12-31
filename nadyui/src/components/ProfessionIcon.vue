@@ -1,5 +1,5 @@
 <template>
-  <img :src="require(`@/assets/${profession}.svg`)" class="prof-icon" />
+  <img :src="iconUrl" class="prof-icon" />
 </template>
 
 <style lang="scss">
@@ -19,6 +19,12 @@ export default defineComponent({
     profession: {
       type: String,
       required: true,
+    },
+  },
+
+  computed: {
+    iconUrl(): string {
+      return new URL(`../assets/${this.profession}.svg`, import.meta.url).href;
     },
   },
 });

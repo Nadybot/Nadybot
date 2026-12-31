@@ -11,30 +11,27 @@ const routes: Array<RouteRecordRaw> = [
     path: "/users",
     name: "Users",
     // Lazy-loaded component
-    component: () =>
-      import(/* webpackChunkName: "users" */ "../views/Users.vue"),
+    component: () => import("../views/Users.vue"),
   },
   {
     path: "/settings",
     name: "Settings",
-    component: () =>
-      import(/* webpackChunkName: "settings" */ "../views/Settings.vue"),
+    component: () => import("../views/Settings.vue"),
   },
   {
     path: "/console",
     name: "Console",
-    component: () =>
-      import(/* webpackChunkName: "console" */ "../views/Console.vue"),
+    component: () => import("../views/Console.vue"),
   },
   {
     path: "/chat",
     name: "Chat",
-    component: () => import(/* webpackChunkName: "chat" */ "../views/Chat.vue"),
+    component: () => import("../views/Chat.vue"),
   },
   {
     path: "/news",
     name: "News",
-    component: () => import(/* webpackChunkName: "news" */ "../views/News.vue"),
+    component: () => import("../views/News.vue"),
   },
 ];
 
