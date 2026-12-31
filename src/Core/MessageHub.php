@@ -5,6 +5,7 @@ namespace Nadybot\Core;
 use function Amp\async;
 use function Amp\Future\awaitAll;
 
+use AO\Markup\{Build as B, InlineContent};
 use Exception;
 use JsonException;
 use Monolog\Logger;
@@ -16,6 +17,7 @@ use Nadybot\Core\{
 	DBSchema\RouteHopFormat,
 	DBSchema\RouteModifier,
 	DBSchema\RouteModifierArgument,
+	Exceptions\UserException,
 	Modules\ALTS\AltsController,
 	Modules\ALTS\NickController,
 	Modules\MESSAGES\MessageHubController,
@@ -224,7 +226,7 @@ class MessageHub {
 	 * @param string                        $name   Name of the modifier
 	 * @param array<string,string|string[]> $params The parameters of the modifier
 	 *
-	 * @throws Exception on errors creating the class instance
+	 * @throws Exception on errors creating the class instance, a UserException on invalid arguments
 	 */
 	public function getEventModifier(string $name, array $params): ?EventModifier {
 		$name = strtolower($name);
@@ -242,22 +244,26 @@ class MessageHub {
 				switch ($parameter->type) {
 					case ParamType::Bool:
 						if (!is_string($value) || !in_array($value, ['true', 'false'], true)) {
-							throw new Exception(
-								"Argument <highlight>{$parameter->name}<end> to ".
-								"<highlight>{$name}<end> must be 'true' or 'false', ".
-								"<highlight>'" . implode(', ', (array)$value) . "'<end> given."
-							);
+							throw new UserException(B::format(
+								"Argument <strong>{param}</strong> to <strong>{name}</strong> must be 'true' or 'false', ".
+								'<kbd>{value}</kbd> given.',
+								param: $parameter->name,
+								name: $name,
+								value: implode(', ', (array)$value),
+							));
 						}
 						$arguments []= $value === 'true';
 						unset($params[$parameter->name]);
 						break;
 					case ParamType::Int:
 						if (!is_string($value) || !Safe::pregMatches("/^[+-]?\d+/", $value)) {
-							throw new Exception(
-								"Argument <highlight>{$parameter->name}<end> to ".
-								"<highlight>{$name}<end> must be a number, ".
-								"<highlight>'" . implode(', ', (array)$value) . "'<end> given."
-							);
+							throw new UserException(B::format(
+								'Argument <strong>{param}</strong> to <strong>{name}</strong> must be a number, '.
+								'<kbd>{value}</kbd> given.',
+								param: $parameter->name,
+								name: $name,
+								value: implode(', ', (array)$value),
+							));
 						}
 						$arguments []= (int)$value;
 						unset($params[$parameter->name]);
@@ -273,10 +279,11 @@ class MessageHub {
 						unset($params[$parameter->name]);
 				}
 			} elseif ($parameter->required) {
-				throw new Exception(
-					"Missing required argument <highlight>{$parameter->name}<end> ".
-					"to <highlight>{$name}<end>."
-				);
+				throw new UserException(B::format(
+					'Missing required argument <strong>{param}</strong> to <strong>{name}</strong>.',
+					param: $parameter->name,
+					name: $name,
+				));
 			} else {
 				try {
 					$ref = new ReflectionMethod($spec->class, '__construct');
@@ -294,13 +301,12 @@ class MessageHub {
 			$paramPos++;
 		}
 		if (count($params) > 0) {
-			throw new Exception(
-				'Unknown parameter' . (count($params) > 1 ? 's' : '').
-				' <highlight>'.
-				(new Collection(array_keys($params)))
-					->join('<end>, <highlight>', '<end> and <highlight>').
-				"<end> to <highlight>{$name}<end>."
-			);
+			throw new UserException(B::format(
+				'Unknown {parameters} {names} to <strong>{name}</strong>.',
+				parameters: count($params) > 1 ? 'parameters' : 'parameter',
+				names: B::join(array_map(B::strong(...), array_keys($params)), last: ' and '),
+				name: $name,
+			));
 		}
 		$class = $spec->class;
 		if (!is_subclass_of($class, EventModifier::class)) {
@@ -569,58 +575,84 @@ class MessageHub {
 	}
 
 	/**
-	 * Get the text to prepend to a message to denote its source path
+	 * Get what to prepend to a message to denote its source path and sender
 	 *
 	 * @param RoutableEvent $event        The event to which the path shall be rendered
 	 * @param string        $where        Name of the channel where to render to his to
 	 * @param bool          $withColor    Use color for the rendering
 	 * @param bool          $withUserLink Turn character names into clickable links
+	 *
+	 * @return ?InlineContent `[Org] Name:` without a space at the end, or `null` if there is nothing to show
 	 */
-	public function renderPath(RoutableEvent $event, string $where, bool $withColor=true, bool $withUserLink=true): string {
+	public function renderPath(RoutableEvent $event, string $where, bool $withColor=true, bool $withUserLink=true): ?InlineContent {
+		$parts = [];
+		$hops = $this->renderHops($event, $where, $withColor);
+		if (isset($hops)) {
+			$parts []= $hops;
+		}
+		$sender = $this->getSenderName($event);
+		$char = $event->getCharacter();
+		if (isset($sender, $char)) {
+			$path = $event->getPath();
+			$lastHop = end($path);
+			$isLinked = $withUserLink
+				&& $this->config->main->dimension === $char->dimension
+				&& $lastHop instanceof Source
+				&& in_array($lastHop->type, [Source::ORG, Source::PRIV, Source::PUB, Source::TELL], true)
+				&& ($char->id === null || $this->chatBot->isRealCharacter($char->id));
+			$name = $isLinked ? B::char($char->name, ($sender === $char->name) ? null : $sender) : $sender;
+			$parts []= B::text($name, ':');
+		}
+		return count($parts) ? B::join($parts, ' ') : null;
+	}
+
+	/**
+	 * Render all hops an event has passed, like `[Org] [Guest]`
+	 *
+	 * @param RoutableEvent $event     The event whose hops to render
+	 * @param string        $where     The channel to which they are rendered
+	 * @param bool          $withColor Render with colors
+	 *
+	 * @return ?InlineContent The hops, or `null` if none is shown
+	 */
+	public function renderHops(RoutableEvent $event, string $where, bool $withColor=true): ?InlineContent {
 		$hops = [];
-		$lastHop = null;
 		foreach ($event->getPath() as $hop) {
 			$renderedHop = $this->renderSource($hop, $event, $where, $withColor);
 			if (isset($renderedHop)) {
 				$hops []= $renderedHop;
 			}
-			$lastHop = $hop;
 		}
-		$charLink = '';
-		$hopText = '';
+		return count($hops) ? B::join($hops, ' ') : null;
+	}
+
+	/**
+	 * Get the name of an event's sender in the configured format, e.g. with their nickname
+	 *
+	 * @return ?string The name, or `null` if there is no sender, or if it is part of
+	 *                 the path already, because we render `[Name]` for tells
+	 */
+	public function getSenderName(RoutableEvent $event): ?string {
 		$char = $event->getCharacter();
-		// Render "[Name]" instead of "[Name] Name: "
-		$isTell = isset($lastHop) && $lastHop->type === Source::TELL;
-		if (isset($char) && !$isTell) {
-			$aoSources = [Source::ORG, Source::PRIV, Source::PUB, Source::TELL];
-			$nickName = $this->nickController->getNickname($char->name);
-			$mainChar = $this->altsController->getMainOf($char->name);
-			$routedName = Text::renderPlaceholders(
-				$this->msgHubCtrl->routedSenderFormat,
-				[
-					'char' => $char->name,
-					'nick' => $nickName,
-					'main' => ($char->name === $mainChar) ? null : $mainChar,
-				]
-			);
-			$routedName = Safe::pregReplace('/^(.+) \(\1\)$/', '$1', $routedName);
-			if ($char->dimension !== $this->config->main->dimension) {
-				$routedName .= '@' . $this->dimensionToSuffix($char->dimension);
-			}
-			$charLink = $routedName . ': ';
-			if (
-				$this->config->main->dimension === $char->dimension
-				&& in_array($lastHop->type??null, $aoSources, true)
-				&& $withUserLink
-				&& ($char->id === null || $this->chatBot->isRealCharacter($char->id))
-			) {
-				$charLink = "<a href=user://{$char->name}>{$routedName}</a>: ";
-			}
+		$path = $event->getPath();
+		$lastHop = end($path);
+		if (!isset($char) || ($lastHop instanceof Source && $lastHop->type === Source::TELL)) {
+			return null;
 		}
-		if (count($hops) > 0) {
-			$hopText = implode(' ', $hops) . ' ';
+		$mainChar = $this->altsController->getMainOf($char->name);
+		$name = Text::renderPlaceholders(
+			$this->msgHubCtrl->routedSenderFormat,
+			[
+				'char' => $char->name,
+				'nick' => $this->nickController->getNickname($char->name),
+				'main' => ($char->name === $mainChar) ? null : $mainChar,
+			]
+		);
+		$name = Safe::pregReplace('/^(.+) \(\1\)$/', '$1', $name);
+		if ($char->dimension !== $this->config->main->dimension) {
+			$name .= '@' . $this->dimensionToSuffix($char->dimension);
 		}
-		return $hopText.$charLink;
+		return $name;
 	}
 
 	/**
@@ -631,10 +663,9 @@ class MessageHub {
 	 * @param string        $where     The channel to which this is rendered
 	 * @param bool          $withColor Render with colors
 	 *
-	 * @return null|string A rendered hop, or `null` if the hop is not in the event's path
+	 * @return ?InlineContent A rendered hop, or `null` if the hop is not shown or not in the event's path
 	 */
-	public function renderSource(Source $source, RoutableEvent $event, string $where, bool $withColor): ?string {
-		$lastHop = null;
+	public function renderSource(Source $source, RoutableEvent $event, string $where, bool $withColor): ?InlineContent {
 		$hops = $event->getPath();
 		$hopPos = array_search($source, $hops, true);
 		if ($hopPos === false) {
@@ -645,14 +676,8 @@ class MessageHub {
 		if (!isset($name)) {
 			return null;
 		}
-		if (!$withColor) {
-			return "[{$name}]";
-		}
-		$color = $this->getHopColor($hops, $where, $source, HopColorType::TagColor);
-		if (!isset($color)) {
-			return "[{$name}]";
-		}
-		return "<font color=#{$color->tag_color}>[{$name}]<end>";
+		$color = $withColor ? $this->getHopColor($hops, $where, $source, HopColorType::TagColor)?->tag_color : null;
+		return isset($color) ? B::color("#{$color}", "[{$name}]") : B::text("[{$name}]");
 	}
 
 	/** Get the character name of a tell source/destination, or `null` if not such */
@@ -804,7 +829,8 @@ class MessageHub {
 	 *
 	 * @return MessageRoute The actual message route
 	 *
-	 * @throws Exception whenever this is impossible
+	 * @throws Exception whenever this is impossible, a UserException if a modifier
+	 *                   does not exist or has invalid arguments
 	 */
 	public function createMessageRoute(Route $route): MessageRoute {
 		$msgRoute = new MessageRoute($route);
@@ -815,7 +841,7 @@ class MessageHub {
 				$modifier->getKVArguments()
 			);
 			if (!isset($modObj)) {
-				throw new Exception("There is no modifier <highlight>{$modifier->modifier}<end>.");
+				throw new UserException(B::format('There is no modifier <kbd>{name}</kbd>.', name: $modifier->modifier));
 			}
 			$msgRoute->addModifier($modObj);
 		}
@@ -875,35 +901,33 @@ class MessageHub {
 	}
 
 	/**
-	 * Get a font tag for the text of a routable message
+	 * Get the color for the text of a routable message
 	 *
 	 * @param RoutableEvent $event The event to render
 	 * @param string        $where The name of the hop to render this on
 	 *
-	 * @return string A font tag like `<font color=#123456>`
+	 * @return ?string A color like `#123456`, or `null` if the text has none
 	 */
-	public function getTextColor(RoutableEvent $event, string $where): string {
+	public function getTextColor(RoutableEvent $event, string $where): ?string {
 		$path = $event->path;
 		if (!count($path)) {
-			return '';
+			return null;
 		}
 
 		/** @var ?Source */
 		$hop = $path[count($path)-1] ?? null;
 		if (!isset($event->char) || $event->char->id === $this->chatBot->char?->id) {
 			if (!isset($hop) || $hop->type !== Source::SYSTEM) {
+				// The setting is stored as a font tag
 				$sysColor = $this->settingManager->getString('default_routed_sys_color')??'';
-				return $sysColor;
+				return Safe::pregMatch('/#[0-9A-Fa-f]{6}/', $sysColor)[0] ?? null;
 			}
 		}
 		if (!isset($hop)) {
-			return '';
+			return null;
 		}
 		$color = $this->getHopColor($path, $where, $hop, HopColorType::TextColor);
-		if (!isset($color) || !isset($color->text_color)) {
-			return '';
-		}
-		return "<font color=#{$color->text_color}>";
+		return isset($color->text_color) ? "#{$color->text_color}" : null;
 	}
 
 	/**

@@ -7,6 +7,8 @@ use Exception;
 
 use Nadybot\Core\{
 	Attributes as NCA,
+	Markup,
+	Routing\FilteredMessage,
 	Routing\RoutableEvent,
 	Safe,
 	Types\EventModifier,
@@ -15,10 +17,15 @@ use Nadybot\Core\{
 
 /**
  * This modifier will only route messages if they contain
- * a certain text.
+ * a certain text. The text of a message is AoXml, so you can also check
+ * for formatting: <strong>text</strong> is highlighted text, and
+ * <clan>text</clan> has the color of the clans.
  */
 #[NCA\EventModifier(name: 'if-matches')]
 class IfMatches implements EventModifier {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/**
 	 * @param list<string> $text          The text that needs to be in the message.
 	 *                                    If more than one is given, any of the texts must match, not all.
@@ -57,11 +64,11 @@ class IfMatches implements EventModifier {
 		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
 			return $event;
 		}
-		$message = $event->getData();
-		if (!isset($message) || !is_string($message)) {
+		$message = FilteredMessage::of($event, $this->markup);
+		if (!isset($message)) {
 			return $event;
 		}
-		$matches = $this->matches($message);
+		$matches = $this->matches($message->text);
 		if ($matches === $this->inverse) {
 			return null;
 		}
@@ -73,7 +80,7 @@ class IfMatches implements EventModifier {
 		foreach ($this->text as $text) {
 			if ($this->isRegexp) {
 				$modifier = 's';
-				if ($this->caseSensitive) {
+				if (!$this->caseSensitive) {
 					$modifier .= 'i';
 				}
 				if (Safe::pregMatches(chr(1) . $text . chr(1) . "{$modifier}", $message)) {

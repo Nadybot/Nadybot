@@ -49,7 +49,10 @@ class MigratePollsTouuids implements SchemaMigration {
 		/** @return array<string,mixed> */
 		$entries = $entries->map(static function (\stdClass $entry) use ($idToUuid): array {
 			$entry->poll_id = $idToUuid[(int)$entry->poll_id]->toString();
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table($table)->chunkInsert($entries);
 	}

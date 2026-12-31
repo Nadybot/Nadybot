@@ -10,9 +10,10 @@ class ArrayOfText extends ArraySetting {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param null|int|float|string|bool|list<mixed> $defaultValue
-	 * @param array<string|int,int|string>           $options      An optional list of values that the setting can be, semi-colon delimited.
-	 *                                                             Alternatively, use an associative array [label => value], where label is optional.
+	 * @param null|int|float|string|bool|list<mixed>       $defaultValue
+	 * @param array<string|int,int|string>                 $options           An optional list of values that the setting can be, semi-colon delimited.
+	 *                                                                        Alternatively, use an associative array [label => value], where label is optional.
+	 * @param array<int,int|float|string|bool|list<mixed>> $dimensionDefaults Defaults that differ on some servers, by dimension
 	 */
 	public function __construct(
 		string $type='text[]',
@@ -24,6 +25,7 @@ class ArrayOfText extends ArraySetting {
 		?string $help=null,
 		?bool $confidential=false,
 		public ?string $delimiter='|',
+		array $dimensionDefaults=[],
 	) {
 		parent::__construct(
 			type: $type,
@@ -34,6 +36,7 @@ class ArrayOfText extends ArraySetting {
 			accessLevel: $accessLevel,
 			help: $help,
 			confidential: $confidential,
+			dimensionDefaults: $dimensionDefaults,
 		);
 		$this->type = 'text[]';
 	}

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -17,10 +18,10 @@ use Nadybot\Core\{
 	Registry,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\AccessLevelProvider,
 };
+use Nadybot\Core\CommandText;
 
 /**
  * @author Nadyita (RK5)
@@ -103,8 +104,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 			->whereNotNull('confirmed')
 			->firstObj(DiscordMapping::class);
 		if ($data !== null) {
-			$msg = "You have already linked your account with <highlight>{$data->discord_id}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('You have already linked your account with <strong>{id}</strong>.', id: $data->discord_id));
 			return;
 		}
 
@@ -113,8 +113,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 			->where('token', $uid)
 			->firstObj(DiscordMapping::class);
 		if ($data === null) {
-			$msg = 'There is currently no request to link with this token.';
-			$context->reply($msg);
+			$context->reply(B::formatError('There is currently no request to link with this token.'));
 			return;
 		}
 		$this->db->table(DiscordMapping::getTable())
@@ -129,8 +128,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 		if (isset($guild)) {
 			$this->discordGatewayController->handleAccountLinking($guild->id, $data->discord_id, $context->char->name);
 		}
-		$msg = 'You have linked your accounts successfully.';
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('You have linked your accounts successfully.'));
 	}
 
 	/** Reject to be linked with a Discord account */
@@ -145,8 +143,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 			->where('token', $uid)
 			->where('name', $context->char->name)
 			->delete();
-		$msg = 'The request has been rejected.';
-		$context->reply($msg);
+		$context->reply(B::formatSuccess('The request has been rejected.'));
 	}
 
 	/**
@@ -156,7 +153,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 	 */
 	#[NCA\HandlesCommand('extauth')]
 	#[NCA\Help\Epilogue(
-		"<header2>Be careful:<end>\n\n".
+		'<h2>Be careful:</h2>'.
 		"Linking your Discord user with an AO character effectively\n".
 		'gives the Discord user the same rights!'
 	)]
@@ -167,16 +164,14 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 	): void {
 		$discordUserId = $context->char->name;
 		if (($authedAs = $this->getNameForDiscordId($discordUserId)) !== null) {
-			$msg = "You are already linked to <highlight>{$authedAs}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('You are already linked to <strong>{name}</strong>.', name: $authedAs));
 			return;
 		}
 		$name = $char();
 
 		$uid = $this->chatBot->getUid($name);
 		if (!isset($uid)) {
-			$msg = "Character <highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		}
 
@@ -185,8 +180,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 			->whereNotNull('confirmed')
 			->firstObj(DiscordMapping::class);
 		if ($data !== null) {
-			$msg = "<highlight>{$name}<end> is already linked with a different Discord user.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is already linked with a different Discord user.', name: $name));
 			return;
 		}
 
@@ -204,31 +198,18 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 				created: time(),
 			));
 		} else {
-			$uid = $data->token;
+			$uid = $data->token ?? '';
 		}
 
 		$user = $this->discordAPIClient->getUser($discordUserId);
 		$context->char->name = $user->getName();
-		$blob = "The Discord user <highlight>{$context->char->name}<end> has requested to be linked with your ".
-			'game account. If you confirm the link, that discord user will be linked '.
-			'with this account, be able to run the same commands and have the same rights '.
-			"as you.\n".
-			"If you haven't requested this link, then <red>reject<end> it!\n".
-			"\n".
-			'['.
-				Text::makeChatcmd('Accept', "/tell <myname> extauth accept {$uid}").
-			']    '.
-			'['.
-				Text::makeChatcmd('Reject', "/tell <myname> extauth reject {$uid}").
-			']';
-		$msg = Text::makeBlob("Request to link your account with {$context->char->name}", $blob);
-		$msg = "You have received a {$msg}.";
-		$this->chatBot->sendMassTell($msg, $name);
+		$this->chatBot->sendMassTell(DiscordRenderer::linkRequest($context->char->name, $uid), $name);
 
-		$context->reply(
-			"I sent a tell to {$name} on Anarchy Online. ".
-			'Follow the instructions there to finish linking these 2 accounts.'
-		);
+		$context->reply(B::formatSuccess(
+			'I sent a tell to {name} on Anarchy Online. '.
+			'Follow the instructions there to finish linking these 2 accounts.',
+			name: $name,
+		));
 	}
 
 	/** Handle an incoming discord private message */
@@ -239,7 +220,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 		$context = new CmdContext(
 			charName: $discordUserId,
 			source: Source::DISCORD_MSG . "({$discordUserId})",
-			message: $event->message,
+			message: CommandText::fromPlain($event->message),
 		);
 		$this->processDiscordMessage($event, $context);
 	}
@@ -252,7 +233,7 @@ class DiscordGatewayCommandHandler extends ModuleInstance implements AccessLevel
 		$context = new CmdContext(
 			charName: $discordUserId,
 			source: Source::DISCORD_PRIV . "({$event->discord_message->channel_id})",
-			message: $event->message,
+			message: CommandText::fromPlain($event->message),
 		);
 		$this->processDiscordMessage($event, $context);
 	}

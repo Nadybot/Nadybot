@@ -1,5 +1,6 @@
 ---
 name: Notes Module
+format: aoxml
 groups:
 
   - name: Notes-Command
@@ -109,10 +110,10 @@ groups:
         expect: Query run successfully
       - command: reminderformat
         name: Show the current reminder format
-        expect: <header2>grouped.* reminderformat grouped
+        expect: grouped \[<cmd label="use this">reminderformat grouped</cmd>\]
       - command: reminderformat grouped
         name: Change to the grouped format
-        expect: Your reminder format has been set to <highlight>grouped<end>
+        expect: Your reminder format has been set to <strong>grouped</strong>
 
   - name: Org Notes
     tests:

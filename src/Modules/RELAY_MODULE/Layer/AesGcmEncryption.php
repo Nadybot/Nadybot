@@ -24,7 +24,7 @@ use Psr\Log\LoggerInterface;
 #[NCA\RelayStackMember(name: 'aes-gcm-encryption')]
 class AesGcmEncryption implements RelayLayerInterface {
 	/** @var string */
-	public const CIPHER = 'aes-256-gcm';
+	public const string CIPHER = 'aes-256-gcm';
 	protected string $password;
 	protected int $ivLength;
 
@@ -35,7 +35,7 @@ class AesGcmEncryption implements RelayLayerInterface {
 
 	/** @param string $password The password to derive our encryption key from */
 	public function __construct(
-		#[NCA\Param(type: ParamType::Secret)] string $password
+		#[NCA\Param(type: ParamType::Secret), \SensitiveParameter] string $password
 	) {
 		$this->password = openssl_digest($password, 'SHA256', true);
 		$ivLength = openssl_cipher_iv_length(static::CIPHER);
@@ -97,7 +97,9 @@ class AesGcmEncryption implements RelayLayerInterface {
 			$ciphertextRaw = substr($enc, 0, -16);
 			$tag = substr($enc, -16);
 
-			$encrypted = sodium_bin2base64($iv . $tag . $ciphertextRaw, \SODIUM_BASE64_VARIANT_ORIGINAL);
+			/** @var int $variant */
+			$variant = \SODIUM_BASE64_VARIANT_ORIGINAL;
+			$encrypted = sodium_bin2base64($iv . $tag . $ciphertextRaw, $variant);
 		} else {
 			$tag = '';
 			$ciphertextRaw = openssl_encrypt($text, static::CIPHER, $this->password, \OPENSSL_RAW_DATA, $iv, $tag);
@@ -124,7 +126,9 @@ class AesGcmEncryption implements RelayLayerInterface {
 			&& sodium_crypto_aead_aes256gcm_is_available()
 			&& defined('SODIUM_BASE64_VARIANT_ORIGINAL')
 		) {
-			$rawString = sodium_base642bin($text, \SODIUM_BASE64_VARIANT_ORIGINAL);
+			/** @var int $variant */
+			$variant = \SODIUM_BASE64_VARIANT_ORIGINAL;
+			$rawString = sodium_base642bin($text, $variant);
 		} else {
 			$rawString = base64_decode($text);
 		}

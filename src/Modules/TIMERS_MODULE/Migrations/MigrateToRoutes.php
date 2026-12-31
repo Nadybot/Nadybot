@@ -72,7 +72,7 @@ class MigrateToRoutes implements SchemaMigration {
 	/**
 	 * @param list<string> $defaultMode
 	 *
-	 * @mago-ignore analysis:ambiguous-object-property-access,invalid-docblock
+	 * @mago-ignore analysis:ambiguous-object-property-access
 	 */
 	private function rewriteTimerMode(DB $db, string $table, array $defaultMode, ?string $discord=null): void {
 		sort($defaultMode);

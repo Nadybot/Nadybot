@@ -1,5 +1,6 @@
 ---
 name: Online Module
+format: aoxml
 groups:
 
   - name: Online-Command

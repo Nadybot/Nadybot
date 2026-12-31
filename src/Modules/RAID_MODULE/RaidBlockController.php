@@ -2,20 +2,21 @@
 
 namespace Nadybot\Modules\RAID_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use AO\Utils;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Nadybot,
 	ParamClass\PCharacter,
 	ParamClass\PDuration,
-	Text,
 	Types\AccessLevel,
-	Util,
 };
 
 /**
@@ -37,15 +38,15 @@ use Nadybot\Core\{
 ]
 class RaidBlockController extends ModuleInstance {
 	/** @var string */
-	public const POINTS_GAIN = 'points';
+	public const string POINTS_GAIN = 'points';
 
 	/** @var string */
-	public const JOIN_RAIDS = 'join';
+	public const string JOIN_RAIDS = 'join';
 
 	/** @var string */
-	public const AUCTION_BIDS = 'bid';
+	public const string AUCTION_BIDS = 'bid';
 
-	public const CMD_RAIDBLOCK_EDIT = 'raidblock add/remove';
+	public const string CMD_RAIDBLOCK_EDIT = 'raidblock add/remove';
 
 	public int $lastExpiration = 0;
 
@@ -54,6 +55,9 @@ class RaidBlockController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -127,15 +131,16 @@ class RaidBlockController extends ModuleInstance {
 		#[NCA\Parameter\StrChoice('points', 'join', 'bid')] string $blockFrom,
 		PCharacter $character,
 		?PDuration $duration,
-		string $reason
+		InlineContent $reason
 	): void {
 		$character = $character();
 		$expiration = null;
 		if (null === $this->chatBot->getUid($character)) {
-			$context->reply("<highlight>{$character}<end> doesn't exist.");
+			$context->reply(B::formatError("<kbd>{character}</kbd> doesn't exist.", character: $character));
+			return;
 		}
 		if ($this->isBlocked($character, $blockFrom)) {
-			$context->reply("<highlight>{$character}<end> is already blocked on <highlight>{$blockFrom}<end>.");
+			$context->reply(self::alreadyBlocked($character, $blockFrom));
 			return;
 		}
 		$character = $this->altsController->getMainOf($character);
@@ -149,7 +154,7 @@ class RaidBlockController extends ModuleInstance {
 			blocked_from: $blockFrom,
 			expiration: $expiration??null,
 			player: $character,
-			reason: $reason,
+			reason: StoredText::fromContent($reason),
 			time: time(),
 		);
 		$this->blocks[$character] ??= [];
@@ -161,7 +166,7 @@ class RaidBlockController extends ModuleInstance {
 			$this->db->insert($block);
 		} catch (UniqueConstraintViolationException) {
 			$this->db->rollback();
-			$context->reply("<highlight>{$character}<end> is already blocked on <highlight>{$blockFrom}<end>.");
+			$context->reply(self::alreadyBlocked($character, $blockFrom));
 			return;
 		} catch (\Throwable $e) {
 			$this->db->rollback();
@@ -169,14 +174,14 @@ class RaidBlockController extends ModuleInstance {
 		}
 		$this->blocks[$character][$blockFrom] = $block;
 		$this->db->commit();
-		$msg = "<highlight>{$character}<end> is now blocked from <highlight>".
-			$this->blockToString($blockFrom) . '<end> ';
-		if (is_int($duration) && $duration > 0) {
-			$msg .= 'for <highlight>' . Util::unixtimeToReadable($duration) . '<end>.';
-		} else {
-			$msg .= 'until someone removes the block.';
-		}
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'<strong>{character}</strong> is now blocked from <strong>{activity}</strong> {until}',
+			character: $character,
+			activity: $this->blockToString($blockFrom),
+			until: (is_int($duration) && $duration > 0)
+				? B::format('for <strong>{duration}</strong>.', duration: B::duration($duration))
+				: 'until someone removes the block.',
+		));
 	}
 
 	/** Check if you are blocked from some raid aspects and for how long */
@@ -185,20 +190,18 @@ class RaidBlockController extends ModuleInstance {
 		$this->expireBans();
 		$player = $this->altsController->getMainOf($context->char->name);
 		if (!isset($this->blocks[$player])) {
-			$context->reply('You are currently not blocked from any part of raiding.');
+			$context->reply(B::text('You are currently not blocked from any part of raiding.'));
 			return;
 		}
 		$blocks = $this->blocks[$player];
-		$msg = 'You are blocked from the following raid part' . ((count($blocks) > 1) ? 's' : '') . ':';
+		$list = B::ul();
 		foreach ($blocks as $name => $block) {
-			$msg .= "\n<tab><highlight>" . $this->blockToString($name) . '<end>: ';
-			if (isset($block->expiration) && $block->expiration > 0) {
-				$msg .= 'until ' . Util::date($block->expiration);
-			} else {
-				$msg .= 'until block is lifted';
-			}
+			$list->addItem($this->blockLine($name, $block));
 		}
-		$context->reply($msg);
+		$context->reply(B::document(
+			B::p('You are blocked from the following raid part' . ((count($blocks) > 1) ? 's' : '') . ':'),
+			$list,
+		));
 	}
 
 	/** Check another character's blocks */
@@ -208,22 +211,22 @@ class RaidBlockController extends ModuleInstance {
 		$player = $this->altsController->getMainOf($player);
 		$this->expireBans();
 		if (!isset($this->blocks[$player])) {
-			$context->reply("<highlight>{$player}<end> is currently not blocked from any part of raiding.");
+			$context->reply(self::notBlocked($player));
 			return;
 		}
 		$blocks = $this->blocks[$player];
-		$blob = "<header2>Active blocks for {$player}<end>\n";
-		$msg = 'Active raid blocks (' . count($blocks) . ')';
+		$list = B::ul();
 		foreach ($blocks as $name => $block) {
-			$blob .= "\n<tab><highlight>" . $this->blockToString($name) . '<end>: ';
-			if (isset($block->expiration) && $block->expiration > 0) {
-				$blob .= 'until ' . Util::date($block->expiration);
-			} else {
-				$blob .= 'until block is lifted';
-			}
-			$blob .= " (by <highlight>{$block->blocked_by}<end>: {$block->reason})";
+			$list->addItem(
+				$this->blockLine($name, $block),
+				B::format(' (by <strong>{by}</strong>: {reason})', by: $block->blocked_by, reason: StoredText::display($this->markup, $block->reason)),
+			);
 		}
-		$context->reply(Text::makeBlob($msg, $blob));
+		$context->reply(
+			B::window("Active blocks for {$player}")
+				->add(B::section("Active blocks for {$player}", $list))
+				->asDocument('Active raid blocks (' . count($blocks) . ')')
+		);
 	}
 
 	/** Lift all or just one raid block from a character */
@@ -238,13 +241,15 @@ class RaidBlockController extends ModuleInstance {
 		$player = $this->altsController->getMainOf($player);
 		$this->expireBans();
 		if (!isset($this->blocks[$player])) {
-			$context->reply("<highlight>{$player}<end> is currently not blocked from any part of raiding.");
+			$context->reply(self::notBlocked($player));
 			return;
 		}
 		if (isset($blockFrom) && !isset($this->blocks[$player][$blockFrom])) {
-			$context->reply(
-				"<highlight>{$player}<end> is currently not blocked from " . $this->blockToString($blockFrom) . '.'
-			);
+			$context->reply(B::formatError(
+				'<strong>{player}</strong> is currently not blocked from {activity}.',
+				player: $player,
+				activity: $this->blockToString($blockFrom),
+			));
 			return;
 		}
 		$query = $this->db->table(RaidBlock::getTable())
@@ -259,6 +264,27 @@ class RaidBlockController extends ModuleInstance {
 			unset($this->blocks[$player]);
 		}
 		$query->update(['expiration' => time()]);
-		$context->reply("Raidblock removed from <highlight>{$player}<end>.");
+		$context->reply(B::formatSuccess('Raidblock removed from <strong>{player}</strong>.', player: $player));
+	}
+
+	/** What a block blocks, and until when */
+	private function blockLine(string $name, RaidBlock $block): InlineContent {
+		return B::text(
+			B::strong($this->blockToString($name)),
+			': until ',
+			(isset($block->expiration) && $block->expiration > 0) ? B::datetime($block->expiration) : 'block is lifted',
+		);
+	}
+
+	private static function alreadyBlocked(string $character, string $blockFrom): InlineContent {
+		return B::formatError(
+			'<strong>{character}</strong> is already blocked on <strong>{from}</strong>.',
+			character: $character,
+			from: $blockFrom,
+		);
+	}
+
+	private static function notBlocked(string $player): InlineContent {
+		return B::formatError('<strong>{player}</strong> is currently not blocked from any part of raiding.', player: $player);
 	}
 }

@@ -3,6 +3,7 @@
 namespace Nadybot\Modules\GUIDE_MODULE;
 
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\{Build as B, Content, Document};
 use DateInterval;
 use DOMDocument;
 use DOMElement;
@@ -11,14 +12,11 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
-	Safe,
-	Text,
-	Types\AOIcon,
-	Types\AOItemSpec,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Modules\ITEMS_MODULE\{
+	AODBEntry,
 	ItemsController,
 };
 use Psr\SimpleCache\CacheInterface;
@@ -36,7 +34,9 @@ use Throwable;
 	)
 ]
 class AOUController extends ModuleInstance {
-	public const AOU_URL = 'https://www.ao-universe.com/mobile/parser.php?bot=nadybot';
+	public const string AOU_URL = 'https://www.ao-universe.com/mobile/parser.php?bot=nadybot';
+	public const string AOU_HOMEPAGE = AOUConverter::HOMEPAGE;
+
 	#[NCA\Inject]
 	private HttpClientBuilder $builder;
 
@@ -66,9 +66,11 @@ class AOUController extends ModuleInstance {
 		$params = [
 			'mode' => 'view',
 			'id' => $guideId,
+			// Name and icon of the items, for those we don't know
+			'fullitem' => 'true',
 		];
 
-		$cacheKey = (string)$guideId;
+		$cacheKey = "full-{$guideId}";
 		$body = $this->cache->get($cacheKey);
 
 		if ($body === null) {
@@ -79,8 +81,11 @@ class AOUController extends ModuleInstance {
 			));
 			$body = $response->getBody()->buffer();
 			if ($response->getStatus() !== 200 || $body === '' || !$this->isValidXML($body)) {
-				$msg = "An error occurred while trying to retrieve AOU guide with id <highlight>{$guideId}<end>.";
-				$context->reply($msg);
+				$context->reply(B::formatError(
+					'An error occurred while trying to retrieve AOU guide with id <kbd>{id}</kbd>.',
+					id: $guideId
+				));
+				return;
 			}
 			$this->cache->set($cacheKey, $body, new DateInterval('PT24H'));
 		}
@@ -88,15 +93,18 @@ class AOUController extends ModuleInstance {
 			/** @phpstan-var non-empty-string $body */
 			$msg = $this->renderAOUGuide($body, $guideId);
 		} catch (Exception $e) {
-			$context->reply("Error with AOU guide <highlight>{$guideId}<end>: ".
-				$e->getMessage());
+			$context->reply(B::formatError(
+				'Error with AOU guide <kbd>{id}</kbd>: {error}',
+				id: $guideId,
+				error: $e->getMessage()
+			));
 			return;
 		}
 		$context->reply($msg);
 	}
 
 	/** @phpstan-param non-empty-string $body */
-	public function renderAOUGuide(string $body, int $guideId): string {
+	public function renderAOUGuide(string $body, int $guideId): Document {
 		$dom = new DOMDocument();
 		$dom->loadXML($body);
 
@@ -112,20 +120,25 @@ class AOUController extends ModuleInstance {
 		}
 		$title = $content->getElementsByTagName('name')->item(0)->nodeValue ?? 'No Title';
 
-		$blob = Text::makeChatcmd('Guide on AO-Universe', "/start https://www.ao-universe.com/main.php?site=knowledge&id={$guideId}") . "\n\n";
+		$converter = new AOUConverter($this->itemAt(...));
 
-		$blob .= 'Updated: <highlight>' . ($content->getElementsByTagName('update')->item(0)->nodeValue ?? '-') . "<end>\n";
-		$blob .= 'Profession: <highlight>' . ($content->getElementsByTagName('class')->item(0)->nodeValue ?? '-') . "<end>\n";
-		$blob .= 'Faction: <highlight>' . ($content->getElementsByTagName('faction')->item(0)->nodeValue ?? '-') . "<end>\n";
-		$blob .= 'Level: <highlight>' . ($content->getElementsByTagName('level')->item(0)->nodeValue ?? '-') . "<end>\n";
-		$blob .= 'Author: <highlight>' . $this->processInput($content->getElementsByTagName('author')->item(0)->nodeValue ?? '-') . "<end>\n\n";
+		$blocks = [
+			B::p(B::url(
+				$this->nodeValue($dom, 'url') ?? self::AOU_HOMEPAGE . "/guides/{$guideId}",
+				'Guide on AO-Universe'
+			)),
+			B::dl()
+				->addField('Updated', $this->nodeValue($content, 'update') ?? '-')
+				->addField('Profession', $this->nodeValue($content, 'class') ?? '-')
+				->addField('Faction', $this->nodeValue($content, 'faction') ?? '-')
+				->addField('Level', $this->nodeValue($content, 'level') ?? '-')
+				->addField('Author', $converter->convertInline($this->nodeValue($content, 'author') ?? '-')),
+		];
+		$text = $this->nodeValue($content, 'text') ?? 'No content';
+		array_push($blocks, ...$converter->convert($text));
+		$blocks []= B::footer('Powered by ', B::url(self::AOU_HOMEPAGE, 'AO-Universe'));
 
-		$blob .= $this->processInput($content->getElementsByTagName('text')->item(0)->nodeValue ?? 'No content');
-
-		$blob .= "\n\n<i>Powered by " . Text::makeChatcmd('AO-Universe', '/start https://www.ao-universe.com') . '</i>';
-
-		$msg = Text::makeBlob($title, $blob);
-		return $msg;
+		return B::window($title)->add(...$blocks)->asDocument();
 	}
 
 	/**
@@ -154,7 +167,75 @@ class AOUController extends ModuleInstance {
 		$context->reply($msg);
 	}
 
-	private function searchAndGetAOUGuide(string $search, bool $searchGuideText): string {
+	/** @phpstan-param non-empty-string $body */
+	public function renderAOUGuideList(string $body, bool $searchGuideText, string $search): Document {
+		$searchTerms = explode(' ', $search);
+
+		$dom = new DOMDocument();
+		$dom->loadXML($body);
+
+		$sections = $dom->getElementsByTagName('section');
+		$blocks = [];
+		$count = 0;
+		foreach ($sections as $section) {
+			$category = $this->getSearchResultCategory($section);
+
+			$guides = $section->getElementsByTagName('guide');
+			$list = B::ul();
+			$found = false;
+			foreach ($guides as $guide) {
+				$guideObj = $this->getGuideObject($guide);
+				// since aou returns guides that have keywords in the guide body, we filter the results again
+				// to only include guides that contain the keywords in the category, name, or description
+				if ($searchGuideText || $this->striposarray($category . ' ' . $guideObj->name . ' ' . $guideObj->description, $searchTerms)) {
+					$count++;
+					$list->addItem(B::p(
+						B::cmd("aou {$guideObj->id}", $guideObj->name),
+						' - ',
+						$guideObj->description,
+					));
+					$found = true;
+				}
+			}
+
+			if ($found) {
+				if ($blocks !== []) {
+					$blocks []= B::pagebreak();
+				}
+				$blocks []= B::section(title: $category)->add($list);
+			}
+		}
+
+		$blocks []= B::footer('Powered by ', B::url(self::AOU_HOMEPAGE, 'AO-Universe.com'));
+
+		if ($count > 0) {
+			if ($searchGuideText) {
+				$title = "All AO-Universe Guides containing '{$search}' ({$count})";
+			} else {
+				$title = "AO-Universe Guides containing '{$search}' ({$count})";
+			}
+			return B::window($title)->add(...$blocks)->asDocument();
+		}
+		if ($searchGuideText) {
+			return B::document(B::formatError(
+				'Could not find any guides containing: {search}.',
+				search: B::kbd($search)
+			));
+		}
+		return B::document(B::formatError(
+			'Could not find any guides containing: {search}. '.
+				'Try including all results with <strong>!aou all {raw}</strong>.',
+			search: B::kbd($search),
+			raw: $search
+		));
+	}
+
+	/** Look an item id up in the item database; a seam for tests */
+	protected function itemAt(int $id): ?AODBEntry {
+		return $this->itemsController->findById($id);
+	}
+
+	private function searchAndGetAOUGuide(string $search, bool $searchGuideText): Content {
 		$params = [
 			'mode' => 'search',
 			'search' => $search,
@@ -166,63 +247,11 @@ class AOUController extends ModuleInstance {
 		));
 		$body = $response->getBody()->buffer();
 		if ($response->getStatus() !== 200 || $body === '' || !$this->isValidXML($body)) {
-			return 'An error occurred while trying to search the AOU guides.';
+			return B::error('An error occurred while trying to search the AOU guides.');
 		}
 
 		/** @phpstan-var non-empty-string $body */
 		return $this->renderAOUGuideList($body, $searchGuideText, $search);
-	}
-
-	/** @phpstan-param non-empty-string $body */
-	private function renderAOUGuideList(string $body, bool $searchGuideText, string $search): string {
-		$searchTerms = explode(' ', $search);
-
-		$dom = new DOMDocument();
-		$dom->loadXML($body);
-
-		$sections = $dom->getElementsByTagName('section');
-		$blob = '';
-		$count = 0;
-		foreach ($sections as $section) {
-			$category = $this->getSearchResultCategory($section);
-
-			$guides = $section->getElementsByTagName('guide');
-			$tempBlob = '';
-			$found = false;
-			foreach ($guides as $guide) {
-				$guideObj = $this->getGuideObject($guide);
-				// since aou returns guides that have keywords in the guide body, we filter the results again
-				// to only include guides that contain the keywords in the category, name, or description
-				if ($searchGuideText || $this->striposarray($category . ' ' . $guideObj->name . ' ' . $guideObj->description, $searchTerms)) {
-					$count++;
-					$tempBlob .= '  ' . Text::makeChatcmd("{$guideObj->name}", "/tell <myname> aou {$guideObj->id}") . ' - ' . $guideObj->description . "\n";
-					$found = true;
-				}
-			}
-
-			if ($found) {
-				$blob .= '<pagebreak><header2>' . $category . "<end>\n";
-				$blob .= $tempBlob;
-				$blob .= "\n";
-			}
-		}
-
-		$blob .= "\n<i>Powered by " . Text::makeChatcmd('AO-Universe.com', '/start https://www.ao-universe.com') . '</i>';
-
-		if ($count > 0) {
-			if ($searchGuideText) {
-				$title = "All AO-Universe Guides containing '{$search}' ({$count})";
-			} else {
-				$title = "AO-Universe Guides containing '{$search}' ({$count})";
-			}
-			$msg = Text::makeBlob($title, $blob);
-		} else {
-			$msg = "Could not find any guides containing: '{$search}'.";
-			if (!$searchGuideText) {
-				$msg .= " Try including all results with <highlight>!aou all {$search}<end>.";
-			}
-		}
-		return $msg;
 	}
 
 	/** @param iterable<string> $needles */
@@ -254,113 +283,8 @@ class AOUController extends ModuleInstance {
 		throw new UserException('Unable to parse AOU page');
 	}
 
-	/**
-	 * @param string[] $arr
-	 *
-	 * @psalm-assert list{string,string,string,numeric-string,string} $arr
-	 */
-	private function replaceItem(array $arr): string {
-		$type = $arr[1];
-		$id = (int)$arr[3];
-
-		$output = '';
-
-		$row = $this->itemsController->findById($id);
-		if ($row !== null) {
-			$output = $this->generateItemMarkup($type, $row);
-		} else {
-			$output = (string)$id;
-		}
-		return $output;
-	}
-
-	/**
-	 * @param string[] $arr
-	 *
-	 * @psalm-assert list{string,string,string} $arr
-	 */
-	private function replaceWaypoint(array $arr): string {
-		$label = $arr[2];
-		$params = explode(' ', $arr[1]);
-		$wp = [];
-		foreach ($params as $param) {
-			[$name, $value] = explode('=', $param);
-			$wp[$name] = $value;
-		}
-
-		return Text::makeChatcmd($label . " ({$wp['x']}x{$wp['y']})", "/waypoint {$wp['x']} {$wp['y']} {$wp['pf']}");
-	}
-
-	/**
-	 * @param string[] $arr
-	 *
-	 * @psalm-assert list{string,string,string,string} $arr
-	 */
-	private function replaceGuideLinks(array $arr): string {
-		$url = $arr[2];
-		$label = $arr[3];
-
-		if (count($idArray = Safe::pregMatch('/pid=(\\d+)/', $url))) {
-			return Text::makeChatcmd($label, '/tell <myname> aou ' . $idArray[1]);
-		}
-		return Text::makeChatcmd($label, "/start {$url}");
-	}
-
-	private function processInput(string $input): string {
-		$input = Safe::pregReplace("/(\[size.+?\])\[b\]/i", '[b]$1', $input);
-		$input = Safe::pregReplace("/(\[color.+?\])\[b\]/i", '[b]$1', $input);
-		$input = Safe::pregReplaceCallback("/\[(item|itemname|itemicon)( nolink)?\](\d+)\[\/(item|itemname|itemicon)\]/i", $this->replaceItem(...), $input);
-		$input = Safe::pregReplaceCallback("/\[waypoint ([^\]]+)\]([^\]]*)\[\/waypoint\]/", $this->replaceWaypoint(...), $input);
-		$input = Safe::pregReplaceCallback("/\[(localurl|url)=([^ \]]+)\]([^\[]+)\[\/(localurl|url)\]/", $this->replaceGuideLinks(...), $input);
-		$input = Safe::pregReplace("/\[img\](.*?)\[\/img\]/", '-image-', $input);
-		$input = Safe::pregReplace("/\[color=#([0-9A-F]+)\]/", '<font color=#$1>', $input);
-		$input = Safe::pregReplace("/\[color=(.+?)\]/", '<$1>', $input);
-		$input = Safe::pregReplace("/\[\/color\]/", '<end>', $input);
-		$input = str_replace(['[center]', '[/center]'], ['<center>', '</center>'], $input);
-		$input = str_replace(['[i]', '[/i]'], ['<i>', '</i>'], $input);
-		$input = str_replace(['[b]', '[/b]'], ['<highlight>', '<end>'], $input);
-
-		$pattern = "/(\[.+?\])/";
-		$matches = Safe::pregSplitNonEmpty($pattern, $input, -1, true);
-
-		$output = '';
-		foreach ($matches as $match) {
-			$output .= $this->processTag($match);
-		}
-
-		return $output;
-	}
-
-	private function processTag(string $tag): string {
-		switch ($tag) {
-			case '[ts_ts]':
-				return ' + ';
-			case '[ts_ts2]':
-				return ' = ';
-			case '[cttd]':
-				return ' | ';
-			case '[cttr]':
-			case '[br]':
-				return "\n";
-		}
-
-		if ($tag[0] === '[') {
-			return '';
-		}
-
-		return $tag;
-	}
-
-	private function generateItemMarkup(string $type, AOItemSpec&AOIcon $obj): string {
-		$output = '';
-		if ($type === 'item' || $type === 'itemicon') {
-			$output .= $obj->getIcon();
-		}
-
-		if ($type === 'item' || $type === 'itemname') {
-			$output .= $obj->getLink($obj->getHighQL());
-		}
-
-		return $output;
+	/** The value of the first element with the given tag name, or null */
+	private function nodeValue(DOMDocument|DOMElement $element, string $name): ?string {
+		return $element->getElementsByTagName($name)->item(0)?->nodeValue;
 	}
 }

@@ -2,12 +2,13 @@
 
 namespace Nadybot\Core;
 
+use AO\Markup\Build as B;
 use AO\Utils;
-use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Config\BotConfig,
 	DBSchema\Audit,
+	Exceptions\UserException,
 	Modules\ALTS\AltsController,
 	Modules\SECURITY\AuditController,
 	Types\AccessLevel,
@@ -77,7 +78,11 @@ class AccessManager {
 		$this->providers = new SplObjectStorage();
 	}
 
-	/** Prevent configurable rank names to be identical */
+	/**
+	 * Prevent configurable rank names to be identical
+	 *
+	 * @throws UserException if the name is already used
+	 */
 	#[
 		NCA\SettingChangeHandler('rank_name_superadmin'),
 		NCA\SettingChangeHandler('rank_name_admin'),
@@ -97,7 +102,7 @@ class AccessManager {
 			|| strtolower($this->rankNameGuest) === $new
 			|| strtolower($this->rankNameRL) === $new
 		) {
-			throw new Exception("The display name <highlight>{$new}<end> is already used for another rank.");
+			throw new UserException(B::format('The display name <kbd>{name}</kbd> is already used for another rank.', name: $new));
 		}
 	}
 

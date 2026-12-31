@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\PLAYER_LOOKUP;
 
+use AO\Markup\InlineContent;
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -28,7 +29,7 @@ use Revolt\EventLoop;
 #[NCA\Instance]
 class PlayerManager extends ModuleInstance {
 	/** @var int */
-	public const CACHE_GRACE_TIME = 87_000;
+	public const int CACHE_GRACE_TIME = 87_000;
 
 	/** How many jobs in parallel to run to lookup missing character data */
 	#[NCA\Setting\Options(options: ['Off' => 0, 1, 2, 3, 4, 5, 10])]
@@ -226,7 +227,8 @@ class PlayerManager extends ModuleInstance {
 		$this->db->upsert($save);
 	}
 
-	public function getInfo(Player $whois, bool $showFirstAndLastName=true): string {
+	/** A one-liner with information about the character */
+	public function getInfo(Player $whois, bool $showFirstAndLastName=true): InlineContent {
 		return $whois->getInfo($showFirstAndLastName);
 	}
 

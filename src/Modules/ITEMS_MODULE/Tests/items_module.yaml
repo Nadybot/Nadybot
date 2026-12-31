@@ -1,5 +1,6 @@
 ---
 name: Items Module
+format: aoxml
 groups:
 
   - name: Bossloot
@@ -10,8 +11,8 @@ groups:
           - Hezak The Immortal
           - Aztur The Immortal
           - The Immortal Summoner
-          - "Location: Inner Sanctum"
-          - "Location: Temple Of The Three Winds"
+          - '<dt>Location</dt><dd>Inner Sanctum'
+          - '<dt>Location</dt><dd>Temple Of The Three Winds'
       - command: boss hezak
         name: Single match with items
         expect:
@@ -23,10 +24,10 @@ groups:
 
       - command: boss xxxerror
         name: Information about non-existing boss
-        expect: no matches for your search
+        expect: No bosses found
       - command: bossloot xxxerror
         name: Boss for non-existing item
-        expect: no matches for your search
+        expect: No bosses found
       - command: bossloot stygian
         name: Search boss that drops an item
         expect:

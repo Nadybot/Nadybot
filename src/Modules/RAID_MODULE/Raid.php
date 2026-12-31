@@ -83,23 +83,6 @@ class Raid extends DBTable {
 		return $numRaiders;
 	}
 
-	public function getAnnounceMessage(?string $joinMessage=null): string {
-		$numRaiders = $this->numActiveRaiders();
-		$countMsg = '';
-		if (isset($this->max_members) && $this->max_members > 0) {
-			$countMsg = " ({$numRaiders}/{$this->max_members} slots)";
-		}
-		$msg = "Raid is running: <highlight>{$this->description}<end>{$countMsg} :: ";
-		if ($this->locked) {
-			$msg .= '<off>raid is locked<end>';
-		} elseif (isset($this->max_members) && $this->max_members > 0 && $this->max_members <= $numRaiders) {
-			$msg .= "<off>raid is full<end>{$countMsg}";
-		} elseif ($joinMessage !== null) {
-			$msg .= $joinMessage;
-		}
-		return $msg;
-	}
-
 	/**
 	 * Update a raid by incorporating all changes from a RaidLog entry
 	 *

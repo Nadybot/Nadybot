@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Exception;
 use Nadybot\Core\{Attributes as NCA, Util};
 
@@ -11,16 +12,18 @@ use Nadybot\Core\{Attributes as NCA, Util};
 #[NCA\SettingHandler('time')]
 class TimeSettingHandler extends SettingHandler {
 	/** {@inheritDoc} */
-	public function displayValue(string $sender): string {
-		return '<highlight>' . Util::unixtimeToReadable((int)$this->row->value) . '<end>';
+	public function displayValue(string $sender): InlineContent {
+		return B::strong(Util::unixtimeToReadable((int)$this->row->value));
 	}
 
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you must enter a time value. See <a href='chatcmd:///tell <myname> help budatime'>budatime</a> for info on the format of the 'time' parameter.\n\n";
-		$msg .= "To change this setting:\n\n";
-		$msg .= "<highlight>/tell <myname> settings save {$this->row->name} <i>time</i><end>\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you must enter a time value. See {budatime} for info on the format of the 'time' parameter.\n\n".
+			"To change this setting:\n\n{syntax}",
+			budatime: B::cmd('help budatime', 'budatime'),
+			syntax: $this->saveSyntax('time'),
+		);
 	}
 
 	/**

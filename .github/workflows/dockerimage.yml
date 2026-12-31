@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
         - name: Checkout sources
-          uses: actions/checkout@v4
+          uses: actions/checkout@v7
           with:
             fetch-depth: 0
         - name: Setup node
@@ -55,7 +55,7 @@ jobs:
             echo ::set-output name=tag::$(echo ${TAG})
             echo ::set-output name=version::$(echo ${VERSION})
             echo ::set-output name=branch::$(echo ${BRANCH})
-        - name: Build and push the tagged Docker PHP 8.2 image
+        - name: Build and push the tagged Docker PHP 8.3 image
           shell: bash
           run: |
             docker buildx build --push --platform linux/amd64,linux/arm64 --file Dockerfile --build-arg VERSION="${{steps.vars.outputs.version}}" \
@@ -65,4 +65,3 @@ jobs:
               --tag "ghcr.io/nadybot/nadybot:${{steps.vars.outputs.branch}}" \
               --tag "ghcr.io/nadybot/nadybot:${{steps.vars.outputs.branch}}-$(date +'%Y%m%d-%H%M%S')" \
               .
-

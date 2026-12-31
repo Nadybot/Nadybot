@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
+use AO\Markup\{Build as B, Content};
 use Exception;
 use Nadybot\Core\Attributes as NCA;
 
@@ -9,11 +10,12 @@ use Nadybot\Core\Attributes as NCA;
 #[NCA\SettingHandler('number')]
 class NumberSettingHandler extends SettingHandler {
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you can set any positive integer.\n";
-		$msg .= "To change this setting: \n\n";
-		$msg .= "<highlight>/tell <myname> settings save {$this->row->name} <i>number</i><end>\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you can set any positive integer.\n".
+			"To change this setting:\n\n{syntax}",
+			syntax: $this->saveSyntax('number'),
+		);
 	}
 
 	/**

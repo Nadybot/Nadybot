@@ -4,12 +4,11 @@ namespace Nadybot\Core\Channels;
 
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	EventManager,
+	Markup,
 	MessageHub,
 	Routing\RoutableEvent,
 	Routing\Source,
-	Safe,
 	Types\MessageReceiver,
 };
 
@@ -17,6 +16,11 @@ use Nadybot\Modules\WEBSERVER_MODULE\{AOWebChatEvent, WebChatConverter};
 
 /** This is the routing endpoint for messages sent to the web chat */
 class WebChannel implements MessageReceiver {
+	use RoutedMessage;
+
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Inject]
 	private WebChatConverter $webChatConverter;
 
@@ -36,24 +40,20 @@ class WebChannel implements MessageReceiver {
 		}
 		$path = $this->webChatConverter->convertPath($event->getPath());
 		$color = $this->messageHub->getTextColor($event, $this->getChannelName());
-		if (count($matches = Safe::pregMatch('/#([A-Fa-f0-9]{6})/', $color)) === 2) {
-			$color = $matches[1];
-		}
 		$eventChar = $event->getCharacter();
 		if (!isset($eventChar)) {
 			return false;
 		}
-		$eventData = $event->getData();
-		if (!is_string($eventData)) {
+		$routed = $this->routedMessage($event);
+		if (!isset($routed)) {
 			return false;
 		}
-		$eventData = Blob::create($eventData)->getText();
 		$webEvent = new AOWebChatEvent(
 			channel: 'web',
 			path: $path,
-			color: $color,
+			color: ltrim($color ?? '', '#'),
 			sender: $eventChar->name,
-			message: $this->webChatConverter->convertMessage($eventData),
+			message: $this->markup->webAoXml($routed[0]),
 		);
 
 		$this->eventManager->dispatch($webEvent);

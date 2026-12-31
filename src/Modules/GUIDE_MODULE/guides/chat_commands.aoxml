@@ -1,0 +1,41 @@
+<h1>Chat Commands</h1>
+
+Here you can find an overview of some commands with samples.
+
+<section title="Playtime">
+<strong>/played</strong>    [<client command="/played">try it</client>]
+
+Tells you for how long you have played this character. Also gives you the local time, both in-game and real-time.
+</section>
+
+<section title="Date of Birth">
+<strong>/born</strong>    [<client command="/born">try it</client>]
+
+Tells you when character was created.
+</section>
+
+<section title="Stuck">
+<strong>/stuck</strong>    [<client command="/stuck">try it</client>]
+
+When you are stuck, sit down and use this command and you will be moved after 30s.
+</section>
+
+<section title="Tip of the Day Infowindow">
+<strong>/TipOfTheDay</strong>    [<client command="/tipoftheday">try it</client>]
+
+Will bring up the next tip.
+</section>
+
+<section title="Messagebox">
+<strong>/messagebox [text]</strong>    [<client command="/messagebox YAY u have done it">try it</client>]
+
+Opens a messagebox with [text] in it and a OK button to close it.
+</section>
+
+<section title="Credits">
+
+Source: <url href="http://wiki.aodb.us/wiki/Chat_command"></url>
+
+</section>
+
+<footer>by longsdale</footer>

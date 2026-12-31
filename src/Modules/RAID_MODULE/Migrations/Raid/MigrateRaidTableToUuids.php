@@ -64,7 +64,10 @@ class MigrateRaidTableToUuids implements SchemaMigration {
 			if (is_int($entry->raid_id)) {
 				$entry->raid_id = $idToUuid[$entry->raid_id];
 			}
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table(RaidLog::getTable())->chunkInsert($raidLogs);
 	}
@@ -92,7 +95,10 @@ class MigrateRaidTableToUuids implements SchemaMigration {
 				$entry->raid_id = $idToUuid[$entry->raid_id];
 			}
 			$entry->id = Uuid::uuid7((new DateTimeImmutable())->setTimestamp((int)$entry->end));
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table(DBAuction::getTable())->chunkInsert($auctions);
 	}
@@ -115,7 +121,10 @@ class MigrateRaidTableToUuids implements SchemaMigration {
 			if (is_int($entry->raid_id)) {
 				$entry->raid_id = $idToUuid[$entry->raid_id];
 			}
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table(RaidMember::getTable())->chunkInsert($members);
 	}
@@ -148,7 +157,10 @@ class MigrateRaidTableToUuids implements SchemaMigration {
 			}
 			$dt = (new DateTimeImmutable())->setTimestamp((int)$entry->time);
 			$entry->id = Uuid::uuid7($dt);
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table(RaidPointsLog::getTable())->chunkInsert($logs);
 	}

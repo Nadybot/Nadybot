@@ -13,6 +13,6 @@ use ReflectionParameter;
 class StrChoice extends Str {
 	/** {@inheritDoc} */
 	public function renderParameter(ReflectionParameter $param): string {
-		return implode('|', $this->values);
+		return implode('|', array_map(static fn (string $value): string => htmlspecialchars($value, \ENT_QUOTES | \ENT_XML1), $this->values));
 	}
 }

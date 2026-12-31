@@ -14,7 +14,10 @@ import {
   ChatMessageIncoming,
   ChatMessage,
 } from "@/nadybot/types/command_reply";
-import { parseXml, replaceItemRefs } from "@/nadybot/message";
+import { escapeAoXml, parseAoXml, plainText } from "@/nadybot/aoxml";
+import { replaceItemRefs } from "@/nadybot/message";
+import { applyColors } from "@/utils/colors";
+import { applyLinks } from "@/utils/links";
 import { notify } from "@/utils/notify";
 import { SystemInformation } from "@/nadybot/types/stats";
 
@@ -114,6 +117,8 @@ export default createStore({
     async websocketUuidUpdate(context, uuid: string): Promise<void> {
       context.state.uuid = uuid;
       context.state.system_information = await getSystemInformation();
+      applyColors(context.state.system_information.basic.colors);
+      applyLinks(context.state.system_information.basic.links);
       console.log(
         "Successfully set UUID for outgoing commands and fetched system information"
       );
@@ -139,53 +144,42 @@ export default createStore({
     HandleCommandReply(context, data: CommandReply): void {
       data.msgs.forEach(function (msg) {
         const new_message: Message = {
-          message: parseXml(msg),
+          message: parseAoXml(msg),
           from_user: false,
         };
         context.state.console_messages.push(new_message);
       });
     },
     async HandleChatMessage(context, msg: ChatMessageIncoming): Promise<void> {
-      const xml = parseXml(msg.message);
-      // Display the <text> note content as notification
+      const xml = parseAoXml(msg.message);
+      const text = plainText(xml);
+      // Display the text of the message as notification
       // if chat is not currently focused
       if (
         (!window.document.hasFocus() ||
           router.currentRoute.value.name != "Chat") &&
-        xml.firstElementChild &&
-        xml.firstElementChild.firstElementChild &&
-        xml.firstElementChild.firstElementChild.nodeName == "text" &&
-        xml.firstElementChild.firstElementChild.textContent &&
+        text != "" &&
         this.state.system_information &&
         (!this.state.system_information.basic.org ||
           this.state.system_information.basic.bot_name != msg.channel)
       ) {
         if (msg.sender) {
-          await notify(
-            `Message from ${msg.sender}`,
-            xml.firstElementChild.firstElementChild.textContent
-          );
+          await notify(`Message from ${msg.sender}`, text);
         } else {
-          await notify(
-            "New Message",
-            xml.firstElementChild.firstElementChild.textContent
-          );
+          await notify("New Message", text);
         }
       }
       const new_message: ChatMessage = {
         message: xml,
         path: msg.path,
         sender: msg.sender,
+        color: msg.color,
       };
       context.state.chat_messages.push(new_message);
     },
     async executeCommand(context, command: string): Promise<void> {
       const message: Message = {
-        message: parseXml(
-          `<message><text>${command
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")}</text></message>`
-        ),
+        message: parseAoXml(escapeAoXml(command)),
         from_user: true,
       };
       context.state.console_messages.push(message);

@@ -1,5 +1,6 @@
 ---
 name: Dev Module
+format: aoxml
 groups:
 
   - name: Commands
@@ -16,6 +17,15 @@ groups:
       - command: raid
         name: Test silenced "!raid"-command
         expect: Help \(raid\)
+      - command: silence raid msg
+        name: A command can only be silenced once
+        expect: <strong>raid</strong> for channel <strong>msg</strong> has already been silenced
+      - command: silence errrror msg
+        name: Silence an unknown command
+        expect: Could not find command <kbd>errrror</kbd> for channel <kbd>msg</kbd>
+      - command: silence
+        name: List the silenced commands
+        expect: '<strong>raid</strong> \(msg\) - <cmd label="Unsilence">unsilence raid msg</cmd>'
       - command: unsilence raid msg
         name: Unsilence "!raid"-command
         expect: has been unsilenced.
@@ -44,16 +54,16 @@ groups:
 
       - command: makeitem 1 2 3 Test name
         name: Create an item with "!makeitem"
-        expect: itemref://1/2/3.*Test name
+        expect: '<item id="1/2" ql="3">Test name</item>'
       - command: makeitem 85738 21793 100
         name: Create an item link with the name at QL 100
-        expect: itemref://85738/21793/100'>Basic Nano Armor Sleeves<
+        expect: '<item id="85738/21793" ql="100">Basic Nano Armor Sleeves<'
       - command: makeitem 85738 21793 101
         name: Create an item link with the name at QL 101
-        expect: itemref://85738/21793/101'>Augmented Nano Armor Sleeves<
+        expect: '<item id="85738/21793" ql="101">Augmented Nano Armor Sleeves<'
       - command: makeitem 1 2 3
         name: Create an item link for an unknown item without a name
-        expect: There is no item 1/2 at QL 3 in the item database
+        expect: There is no item <kbd>1/2</kbd> at QL <kbd>3</kbd> in the item database
       - command: createblob error
         name: Call "!createblob" with invalid argument
         expect: Help \(createblob\)
@@ -105,15 +115,15 @@ groups:
         name: The !demo doesn't change anything via msg
         expect:
           - '20000'
-          - '/tell'
-        unexpected: '/g <Myname>'
+          - '<cmd label="20000">mdb 20000</cmd>'
+        unexpected: 'demo'
 
       - command: runin aopriv demo mdb
         name: Force links of a command to open in the channel they were sent
         capture: aopriv
         expect-captured:
           - '20000'
-          - '/g [<]myname[>]'
+          - '/g [<]?\w+[>]? .*demo mdb 20000'
         unexpected-captured: /tell
 
       - command: time
@@ -128,7 +138,10 @@ groups:
 
       - command: unixtime 0
         name: Translate a UNIX timestamp into a readable time
-        expect: 0 is <highlight>01-Jan-1970
+        expect: 0 is <strong>01-Jan-1970
+      - command: unixtime 86400
+        name: A time is not only text
+        expect: 86400 is <strong><datetime value="1970-01-02
 
       - command: test orgjoin Darknet
         condition: orgbot
@@ -245,18 +258,21 @@ groups:
           - Europe/Madrid
           - Europe/Sofia
           - Europe/Zagreb
+      - command: timezone Error
+        name: Showing the timezones of an unknown area gives an error
+        expect: <kbd>Error</kbd> is not a valid area
       - command: timezone set XXX
         name: Setting an invalid time zone gives an error
         expect: not a valid timezone
       - command: timezone set Europe/Berlin
         name: Setting an valid time zone
-        expect: Timezone has been set to <highlight>Europe/Berlin<end>
+        expect: Timezone has been set to <strong>Europe/Berlin</strong>
       - command: unixtime 0
         name: Check the timezone is active
         expect: 01-Jan-1970 01:00 CET
       - command: timezone set UTC
         name: Set the time zone back to UTC
-        expect: Timezone has been set to <highlight>UTC<end>
+        expect: Timezone has been set to <strong>UTC</strong>
 
   - name: Presence commands
     tests:
@@ -276,12 +292,11 @@ groups:
         expect: ^$
       - command: buddylist
         name: Check our online-status on the buddy list
-        expect: <superadmin> \[[^\]]+\] <on>Online<end>
+        expect: <superadmin> \[[^\]]+\] <on>Online</on>
       - command: test logoff <superadmin>
         name: Pretend we're offline now
         expect: ^$
       - command: buddylist
         name: Check our offline-status on the buddy list
         expect: <superadmin> \[[^\]]+\]
-        unexpected: <superadmin> \[[^\]]+\] <on>Online<end>
-
+        unexpected: <superadmin> \[[^\]]+\] <on>Online</on>

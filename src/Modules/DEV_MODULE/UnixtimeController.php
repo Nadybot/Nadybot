@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -25,7 +26,12 @@ class UnixtimeController extends ModuleInstance {
 	/** Show the date and time for a unix time stamp */
 	#[NCA\HandlesCommand('unixtime')]
 	public function reloadinstanceAllCommand(CmdContext $context, int $time): void {
-		$msg = "{$time} is <highlight>" . Util::date($time) . '<end>.';
-		$context->reply($msg);
+		$context->reply(B::text(
+			$time,
+			' is ',
+			// Without $else, the time 0 counts as not set
+			B::strong(B::datetime($time, else: Util::date($time))),
+			'.',
+		));
 	}
 }

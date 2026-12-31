@@ -2,32 +2,35 @@
 
 namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	Channels\DiscordChannel as ChannelsDiscordChannel,
+	Channels\DiscordRouting,
 	Config\BotConfig,
+	Markup,
 	MessageHub,
 	Modules\DISCORD\DiscordAPIClient,
 	Modules\DISCORD\DiscordChannel,
-	Modules\DISCORD\DiscordController,
 	Modules\DISCORD\DiscordMessageIn,
 	Nadybot,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Types\CommandReply,
 	Types\MessageEmitter,
 };
-use Nadybot\Core\Modules\DISCORD\DiscordMessageReference;
+use Nadybot\Core\Modules\DISCORD\{Guild};
 use Revolt\EventLoop;
 
 class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 	#[NCA\Inject]
-	private DiscordAPIClient $discordAPIClient;
+	private DiscordRouting $discordRouting;
 
 	#[NCA\Inject]
-	private DiscordController $discordController;
+	private Markup $markup;
+
+	#[NCA\Inject]
+	private DiscordAPIClient $discordAPIClient;
 
 	#[NCA\Inject]
 	private DiscordGatewayController $discordGatewayController;
@@ -64,10 +67,8 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array $msg): void {
-		if (!is_array($msg)) {
-			$msg = [$msg];
-		}
+	public function reply(string|array|Content $msg): void {
+		$msg = is_array($msg) ? $msg : [$msg];
 		if (!$this->isDirectMsg) {
 			$channel = $this->discordGatewayController->lookupChannel($this->channelId);
 			if (isset($channel)) {
@@ -76,33 +77,30 @@ class DiscordMessageCommandReply implements CommandReply, MessageEmitter {
 				}
 			}
 		}
-		// @TODO: Move the logic of paging to formatMessage instead of hard-coding 3k
-		$msg = (array)Blob::renderMulti(text: $msg, pageSize: 3_000, formatMessage: false);
+
+		/** @var null|Guild */
+		$guild = $this->discordGatewayController->getChannelGuild($this->channelId)
+			?? array_values($this->discordGatewayController->getGuilds())[0]
+			?? null;
 		foreach ($msg as $msgPack) {
-			$messageObj = $this->discordController->formatMessage(
-				Blob::create($msgPack)->getText(),
-				$this->discordGatewayController->getChannelGuild($this->channelId)
-					?? array_values($this->discordGatewayController->getGuilds())[0]
-					?? null
-			);
-			if (isset($this->message)) {
-				$messageObj->message_reference = new DiscordMessageReference(
-					message_id: $this->message->id,
-					channel_id: $this->channelId,
-				);
-			}
-			foreach ($messageObj->split() as $msgPart) {
+			foreach ($this->discordRouting->render($msgPack, $guild) as $message) {
+				if (isset($this->message)) {
+					$message['message_reference'] = [
+						'message_id' => $this->message->id,
+						'channel_id' => $this->channelId,
+					];
+				}
 				EventLoop::queue(
 					$this->discordAPIClient->queueToChannel(...),
 					$this->channelId,
-					$msgPart->toJSON()
+					DiscordAPIClient::encode($message)
 				);
 			}
 		}
 	}
 
-	protected function routeToHub(DiscordChannel $channel, string $message): void {
-		$rMessage = new RoutableMessage($message);
+	protected function routeToHub(DiscordChannel $channel, string|Content $message): void {
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->setCharacter(
 			new Character($this->config->main->character, $this->chatBot->char?->id)
 		);

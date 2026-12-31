@@ -3,6 +3,7 @@
 namespace Nadybot\Modules\AI_MODULE;
 
 use Amp\Sync\{LocalMutex, Lock};
+use AO\Markup\Content;
 use DateTimeInterface;
 use Nadybot\Modules\AI_MODULE\Models\Role;
 use Safe\DateTimeImmutable;
@@ -48,11 +49,12 @@ class Conversation implements \Countable {
 	/**
 	 * Append a new API message with an optional timestamp.
 	 *
-	 * @param stdClass           $message   The API message to store.
-	 * @param ?DateTimeInterface $timestamp The creation timestamp (default: now).
+	 * @param stdClass             $message   The API message to store.
+	 * @param ?DateTimeInterface   $timestamp The creation timestamp (default: now).
+	 * @param list<string|Content> $replies   The replies of the command, if this is the result of one
 	 */
-	public function push(stdClass $message, ?DateTimeInterface $timestamp=null): void {
-		$this->entries []= new HistoryEntry($message, $timestamp ?? new DateTimeImmutable());
+	public function push(stdClass $message, ?DateTimeInterface $timestamp=null, array $replies=[]): void {
+		$this->entries []= new HistoryEntry($message, $timestamp ?? new DateTimeImmutable(), $replies);
 	}
 
 	/**
@@ -69,6 +71,25 @@ class Conversation implements \Countable {
 	public static function msg(Role $role, string $content): stdClass {
 		return (object)[
 			'role' => $role->value,
+			'content' => $content,
+		];
+	}
+
+	/**
+	 * Create an API message with the result of a tool.
+	 *
+	 * @param string $callId  The ID of the call that this is the result of.
+	 * @param string $content The result for the AI.
+	 *
+	 * @psalm-suppress MoreSpecificReturnType
+	 * @psalm-suppress LessSpecificReturnStatement
+	 *
+	 * @psalm-pure
+	 */
+	public static function toolResult(string $callId, string $content): stdClass {
+		return (object)[
+			'role' => Role::TOOL->value,
+			'tool_call_id' => $callId,
 			'content' => $content,
 		];
 	}
@@ -244,10 +265,23 @@ class Conversation implements \Countable {
 	 * @return ?string The content, or null if no tool result exists.
 	 */
 	public function getLastToolResult(): ?string {
-		for ($i = count($this->entries) - 1; $i >= 0; $i--) {
-			if (isset($this->entries[$i]->message->role) && $this->entries[$i]->message->role === Role::TOOL->value) {
-				$content = $this->entries[$i]->message->content ?? null;
-				return is_string($content) ? $content : null;
+		$content = $this->findLastToolEntry()?->message->content ?? null;
+		return is_string($content) ? $content : null;
+	}
+
+	/**
+	 * Get the replies of the command that was the most recent tool.
+	 *
+	 * @return list<string|Content> Nothing if the most recent tool was no command.
+	 */
+	public function getLastToolReplies(): array {
+		return $this->findLastToolEntry()->replies ?? [];
+	}
+
+	private function findLastToolEntry(): ?HistoryEntry {
+		foreach (array_reverse($this->entries) as $entry) {
+			if (isset($entry->message->role) && $entry->message->role === Role::TOOL->value) {
+				return $entry;
 			}
 		}
 		return null;

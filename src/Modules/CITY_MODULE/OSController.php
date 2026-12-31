@@ -39,8 +39,7 @@ class OSController extends ModuleInstance {
 				$name = "{$this->config->general->orgName} OS/AS {$i}";
 				if ($this->timerController->get($name) === null) {
 					$runTime = 15 * 60; // set timer for 15 minutes
-					$msg = $this->timerController->addTimer($launcher, $name, $runTime, 'guild');
-					$this->chatBot->sendGuild($msg);
+					$this->chatBot->sendGuild($this->timerController->addTimer($launcher, $name, $runTime, 'guild'));
 					break;
 				}
 			}

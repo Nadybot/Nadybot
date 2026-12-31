@@ -3,11 +3,13 @@
 namespace Nadybot\Modules\ALIEN_MODULE;
 
 use Nadybot\Core\Attributes\DB\{Shared, Table};
-use Nadybot\Core\{DBTable, Types\AOItemSpec, Types\Profession, Types\WearSlot};
+use Nadybot\Core\{DBTable, Types\AOItemSpec, Types\ItemLinkTrait, Types\Profession, Types\WearSlot};
 use Nadybot\Modules\ITEMS_MODULE\{AODBItem, AodbType};
 
 #[Table(name: 'ofabarmor', shared: Shared::Yes)]
 class OfabArmor extends DBTable implements AOItemSpec {
+	use ItemLinkTrait;
+
 	public function __construct(
 		public Profession $profession,
 		public string $name,

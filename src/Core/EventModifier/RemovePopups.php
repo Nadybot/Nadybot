@@ -4,9 +4,10 @@ namespace Nadybot\Core\EventModifier;
 
 use Nadybot\Core\{
 	Attributes as NCA,
-	Routing\Events\Base,
+	Markup,
+	Markup\PopupRemover,
+	Routing\FilteredMessage,
 	Routing\RoutableEvent,
-	Text,
 	Types\EventModifier,
 };
 
@@ -16,6 +17,9 @@ use Nadybot\Core\{
  */
 #[NCA\EventModifier(name: 'remove-popups')]
 class RemovePopups implements EventModifier {
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/** @param bool $removeLinks Also try to remove the text of the link to the popup */
 	public function __construct(
 		#[NCA\Param(name: 'remove-links')] protected bool $removeLinks=false
@@ -27,29 +31,12 @@ class RemovePopups implements EventModifier {
 		if (!isset($event)) {
 			return $event;
 		}
-		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
-			$data = $event->getData();
-			if (!is_object($data) || !property_exists($data, 'message')) {
-				return $event;
-			}
-			$message = $data->message;
-			if (!isset($message) || !is_string($message)) {
-				return $event;
-			}
-			$message = Text::removePopups($message, $this->removeLinks);
-			$modifiedEvent = clone $event;
-			if (isset($modifiedEvent->data) && ($modifiedEvent->data instanceof Base)) {
-				$modifiedEvent->data->message = $message;
-			}
-			return $modifiedEvent;
+		$message = FilteredMessage::of($event, $this->markup);
+		if (!isset($message)) {
+			return $event;
 		}
-		$message = $event->getData();
-		if (!isset($message) || !is_string($message)) {
-			return null;
-		}
-		$message = Text::removePopups($message, $this->removeLinks);
-		$modifiedEvent = clone $event;
-		$modifiedEvent->setData($message);
-		return $modifiedEvent;
+		return $message->withDocument(
+			(new PopupRemover($this->removeLinks))->transform($message->document(), $this->markup->context())
+		);
 	}
 }

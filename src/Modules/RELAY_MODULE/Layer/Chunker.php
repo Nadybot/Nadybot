@@ -96,7 +96,7 @@ class Chunker implements RelayLayerInterface {
 			}
 			if (!isset($this->timerHandler)) {
 				$this->logger->debug('Setup new cleanup call');
-				$this->timerHandler = EventLoop::delay(10, function (string $token): void {
+				$this->timerHandler = EventLoop::delay(10, function (string $callbackId): void {
 					$this->cleanStaleChunks();
 				});
 			}
@@ -132,7 +132,6 @@ class Chunker implements RelayLayerInterface {
 			$data = '';
 			for ($i = 1; $i <= $chunk->count; $i++) {
 				$block = $this->queue[$chunk->id][$i]->data ?? null;
-				// @mago-ignore analysis:impossible-condition
 				if (!isset($block)) {
 					unset($this->queue[$chunk->id]);
 					$this->logger->error('Invalid data received.');
@@ -162,7 +161,7 @@ class Chunker implements RelayLayerInterface {
 		}
 		if (count($this->queue)) {
 			$this->logger->debug('Calling cleanup in 10');
-			$this->timerHandler = EventLoop::delay(10, function (string $token): void {
+			$this->timerHandler = EventLoop::delay(10, function (string $callbackId): void {
 				$this->cleanStaleChunks();
 			});
 		} else {

@@ -6,6 +6,7 @@ use function Amp\async;
 use function Amp\Future\await;
 use Amp\File\FilesystemException;
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Regexp,
@@ -18,7 +19,6 @@ use Nadybot\Core\{
 	ModuleInstance,
 	ParamClass\PCharacter,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\RAFFLE_MODULE\RaffleItem;
@@ -73,17 +73,15 @@ class BankController extends ModuleInstance {
 			->select('player')->distinct()
 			->pluckStrings('player');
 		if ($characters->isEmpty()) {
-			$context->reply('No bank characters found.');
+			$context->reply(B::text('No bank characters found.'));
 			return;
 		}
-		$blob = "<header2>Available characters<end>\n";
-		foreach ($characters as $character) {
-			$characterLink = Text::makeChatcmd($character, "/tell <myname> bank browse {$character}");
-			$blob .= "<tab>{$characterLink}\n";
-		}
-
-		$msg = Text::makeBlob('Bank Characters', $blob);
-		$context->reply($msg);
+		$links = $characters->map(static fn (string $character): InlineContent => B::cmd("bank browse {$character}", $character));
+		$context->reply(
+			B::window('Bank Characters')
+				->add(B::section('Available characters', B::p(B::join($links->toList(), B::br()))))
+				->asDocument()
+		);
 	}
 
 	/** List the containers of a given bank character: */
@@ -101,19 +99,24 @@ class BankController extends ModuleInstance {
 			->asObj(Bank::class)
 			->groupByString('container');
 		if ($data->count() === 0) {
-			$msg = "Could not find bank character <highlight>{$name}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find bank character <kbd>{name}</kbd>.', name: $name));
 			return;
 		}
-		$blob = "<header2>Containers on {$name}<end>\n";
+		$lines = [];
 		foreach ($data as $container => $items) {
 			$firstItem = $items->firstOrFail();
-			$containerLink = Text::makeChatcmd($container, "/tell <myname> bank browse {$name} {$firstItem->container_id}");
-			$blob .= "<tab>{$containerLink} (" . $items->count() . " items)\n";
+			$lines []= B::text(
+				B::cmd("bank browse {$name} {$firstItem->container_id}", $container),
+				' (',
+				B::count($items->count(), 'item'),
+				')',
+			);
 		}
-
-		$msg = Text::makeBlob("Containers for {$name}", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Containers for {$name}")
+				->add(B::section("Containers on {$name}", B::p(B::join($lines, B::br()))))
+				->asDocument()
+		);
 	}
 
 	/** See the contents of a container on a bank character */
@@ -136,37 +139,35 @@ class BankController extends ModuleInstance {
 			->asObj(Bank::class);
 
 		if ($data->count() === 0) {
-			$msg = "Could not find container with id <highlight>{$containerId}</highlight> on bank character <highlight>{$name}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Could not find container with id <kbd>{id}</kbd> on bank character <kbd>{name}</kbd>.',
+				id: $containerId,
+				name: $name,
+			));
 			return;
 		}
-		$blob = '<header2>Items in ' . ($data[0]->container ?? 'Bag') . "<end>\n";
+		$lines = [];
 		foreach ($data as $row) {
-			/** @var Bank $row */
-			$itemLink = $row->getLink();
-			$item = RaffleItem::fromString($itemLink);
-			$itemLink = $item->toString();
-			$compactItemLink = str_replace("'", '', $itemLink);
-			$askLink = Text::makeChatcmd('ask', "/tell <myname> wish from {$name} {$compactItemLink} from {$data[0]->container}");
-			$blob .= "<tab>{$itemLink} [{$askLink}]\n";
+			$lines []= B::text(self::itemDisplay($row), ' [', $this->askLink($row), ']');
 		}
-
-		$msg = Text::makeBlob("Contents of {$data[0]->container}", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Contents of {$data[0]->container}")
+				->add(B::section('Items in ' . ($data[0]->container ?? 'Bag'), B::p(B::join($lines, B::br()))))
+				->asDocument()
+		);
 	}
 
 	/** Search for an item on all bank characters */
 	#[NCA\HandlesCommand('bank')]
-	#[NCA\Help\Example('<symbol>bank search operative')]
-	#[NCA\Help\Example('<symbol>bank search 225 sharpshooter')]
-	#[NCA\Help\Example('<symbol>bank search 10-200 symbiant')]
+	#[NCA\Help\Example('bank search operative')]
+	#[NCA\Help\Example('bank search 225 sharpshooter')]
+	#[NCA\Help\Example('bank search 10-200 symbiant')]
 	public function bankSearchCommand(
 		CmdContext $context,
 		#[Str('search')] string $action,
 		#[Regexp("\d+(?:(?:\s*-\s*|\s+)\d+)?", '&lt;ql range&gt;')] ?string $ql,
 		string $search
 	): void {
-		$search = htmlspecialchars_decode($search);
 		$words = explode(' ', $search);
 		$limit = $this->maxBankItems;
 		$query = $this->db->table(Bank::getTable())
@@ -174,8 +175,9 @@ class BankController extends ModuleInstance {
 			->orderBy('ql')
 			->limit($limit);
 		if (isset($ql)) {
-			[$low, $high] = Safe::pregSplit("/(\s*-\s*|\s+)/", $ql);
-			// @phpstan-ignore isset.variable
+			$parts = Safe::pregSplit("/(\s*-\s*|\s+)/", $ql);
+			$low = $parts[0];
+			$high = $parts[1] ?? null;
 			if (isset($high)) {
 				$query->where('ql', '>=', min((int)$low, (int)$high));
 				$query->where('ql', '<=', max((int)$low, (int)$high));
@@ -187,27 +189,29 @@ class BankController extends ModuleInstance {
 
 		$foundItems = $query->asObj(Bank::class);
 
-		$blob = '';
 		if ($foundItems->count() === 0) {
-			$msg = "Could not find any search results for <highlight>{$search}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find any search results for <kbd>{search}</kbd>.', search: $search));
 			return;
 		}
+		$lines = [];
 		foreach ($foundItems as $item) {
-			/** @var Bank $item */
-			$itemLink = $item->getLink();
-			$item2 = RaffleItem::fromString($itemLink);
-			$itemLink = $item2->toString();
-			$compactItemLink = str_replace("'", '', $itemLink);
-			$askLink = Text::makeChatcmd('ask', "/tell <myname> wish from {$item->player} {$compactItemLink} from {$item->container}");
-			$blob .= "{$itemLink} in <highlight>{$item->player} &gt; {$item->container}<end> [{$askLink}]\n";
+			$lines []= B::text(
+				self::itemDisplay($item),
+				' in ',
+				B::strong("{$item->player} > {$item->container}"),
+				' [',
+				$this->askLink($item),
+				']',
+			);
 		}
-
-		$msg = Text::makeBlob("Bank Search Results for {$search}", $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window("Bank Search Results for {$search}")
+				->add(B::p(B::join($lines, B::br())))
+				->asDocument()
+		);
 	}
 
-	/** Reload the bank database from the file specified with the <a href='chatcmd:///tell <myname> settings change bank_file_location'>bank_file_location</a> setting */
+	/** Reload the bank database from the file specified with the <cmd label="bank_file_location">settings change bank_file_location</cmd> setting */
 	#[NCA\HandlesCommand('bank update')]
 	public function bankUpdateCommand(CmdContext $context, #[Str('update')] string $action): void {
 		$procs = [];
@@ -226,7 +230,7 @@ class BankController extends ModuleInstance {
 			)
 		);
 		$this->bankUpdate($lines);
-		$context->reply('The bank database has been updated.');
+		$context->reply(B::formatSuccess('The bank database has been updated.'));
 	}
 
 	/**
@@ -244,11 +248,11 @@ class BankController extends ModuleInstance {
 
 			$response = $client->request(new Request($location));
 			if ($response->getStatus() !== 200) {
-				throw new UserException(
-					'Received code <highlight>' . $response->getStatus() . '<end> ' .
-					'when trying to download the bank '.
-					"CSV file <highlight>{$location}<end>."
-				);
+				throw new UserException(B::format(
+					'Received code <strong>{code}</strong> when trying to download the bank CSV file <strong>{location}</strong>.',
+					code: $response->getStatus(),
+					location: $location,
+				));
 			}
 			return $response->getBody()->buffer();
 		}
@@ -261,6 +265,19 @@ class BankController extends ModuleInstance {
 			$msg = "Could not open file '{$location}': " . $e->getMessage();
 			throw new UserException($msg, 0, $e);
 		}
+	}
+
+	/** The item of a bank row, with its QL where the name alone is ambiguous */
+	private static function itemDisplay(Bank $row): InlineContent {
+		return RaffleItem::displayFromIds($row->getLowID(), $row->getHighID(), $row->getQL(), $row->getName());
+	}
+
+	/** The link to wish the item of a bank row from its bank character */
+	private function askLink(Bank $row): InlineContent {
+		return B::cmd(
+			B::text('wish from ', $row->player, ' ', self::itemDisplay($row), ' from ', $row->container),
+			'ask',
+		);
 	}
 
 	/** @param iterable<array-key,string> $lines */

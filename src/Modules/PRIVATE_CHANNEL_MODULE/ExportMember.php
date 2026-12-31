@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
+use Nadybot\Core\Attributes\Hydrator\ParseBool;
 use Nadybot\Core\ExportCharacter;
 
 class ExportMember {
@@ -21,8 +22,8 @@ class ExportMember {
 		public ?bool $autoInvite=null,
 		public ?string $logonMessage=null,
 		public ?string $logoffMessage=null,
-		public ?bool $receiveMassMessages=null,
-		public ?bool $receiveMassInvites=null,
+		#[ParseBool] public ?bool $receiveMassMessages=null,
+		#[ParseBool] public ?bool $receiveMassInvites=null,
 		public ?int $joinedTime=null,
 	) {
 	}

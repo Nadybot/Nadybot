@@ -101,7 +101,7 @@ id,name,answer,keywords,playfield_id,xcoord,ycoord
 100,"Captain Lewison","Reet retreat, Stret West Bank",,790,1206,2807
 101,"Cardboard Palm",Clondyke,"Bronto Zamia Furfuracea",670,1684,1516
 102,"Carillon Thunder","Upper Stret East Bank. North of Fixer Grid exit 7M","dreadlochs dreads dread",650,1799,2207
-103,"Catervauling Minx","Elysium, Near Ergo & Fallen Forest",,0,0,0
+103,"Catervauling Minx","Elysium, Near Ergo &amp; Fallen Forest",,0,0,0
 104,"Cenobite Shadow","Crypt of Home, Broken Shores",,0,0,0
 105,"Central Artery Valley","in the mideastern part of the world. No grid or whompa. North of Central Artery Valley is Varmint Woods, south is Southern Artery Valley, east is Deep Artery Valley, west is Upper Stret East Bank. NE corner is Greater Tir Cnty and SW corner is Stret East Bank.","Cav Base Central Art Valley Centralarteryvalley",590,0,0
 106,"Cerubin The Rejected","Crypt of Home, Broken Shores",,0,0,0
@@ -280,7 +280,7 @@ id,name,answer,keywords,playfield_id,xcoord,ycoord
 279,"Hollow Island Weed","Hollow Island",,605,0,0
 280,Hope,"a neutral city in Mort. It has whompas to Stret West Bank and Newland Desert at 2888 x 1909",,560,2888,1909
 281,"Horatio Campbell","Omni Trade",,710,300,200
-282,"Howling Minx","Elysium, Near Ergo & Fallen Forest",,0,0,0
+282,"Howling Minx","Elysium, Near Ergo &amp; Fallen Forest",,0,0,0
 283,"Howling Predator","Elysium, South of Remnans",,0,0,0
 284,ICC,"Andromeda. Whompas to ICC come from Newland, Omni Trade and Tir.",,655,3250,900
 285,"Ian Warr","Eastern Fouls Plain",,620,720,1380
@@ -443,8 +443,8 @@ id,name,answer,keywords,playfield_id,xcoord,ycoord
 442,"Peal Thunder","Upper Stret East Bank, NW of Fixer Grid exit 7L","dreadlochs dreads",650,687,1347
 443,"Pendpod Trapper","Pleasant Meadows (within a fairly large area of)",Bronto,630,890,1689
 444,"Penelopez Magistrale","Newland Desert. Multi-grip Soles AI Quest Social Clothing","AI Quest Social Clothing Combined Armor Multi-grip Soles",565,790,2310
-445,"Peristaltic Abomination","Adonis, Abyss East & West",,4873,0,0
-446,"Peristaltic Aversion","Adonis, Abyss East & West",,4873,0,0
+445,"Peristaltic Abomination","Adonis, Abyss East &amp; West",,4873,0,0
+446,"Peristaltic Aversion","Adonis, Abyss East &amp; West",,4873,0,0
 447,"Perpetual Wastelands","in the northeast part of the world. It has no grid access point and no whompa. To the west is Mort and there are currently no zones available to the east, north or south.","Perpetual Wasetlands Perpetual Waste Lands",570,0,0
 448,"Peter Lee","Ace Camp, Eastern Fouls Plain",,620,720,1380
 449,Phatmos,"Inferno, West of Razors Lair",,4605,1516,2807
@@ -489,7 +489,7 @@ id,name,answer,keywords,playfield_id,xcoord,ycoord
 488,Richelieu,"Southern Artery Valley",,610,1850,2550
 489,"Ris Lee","Ace Camp, Eastern Fouls Plain",,620,720,1380
 490,"Rising Sun","Aegean, south of Wartorn Valley",Risingsun,585,0,0
-491,"Robin Raag","Smuggler's Den, behind Ash at 21 x 217",,123,1749,869
+491,"Robin Raag","Smuggler's Den, behind Ash at 21 x 217",,125,1749,869
 492,"Rome Blue","in the southwest part of the world. Out the west gates is Rome Red where the whompas are. Out the east gate is Galway Shire.","Omni Blue",735,647,315
 493,"Rome Green","in the southwest part of the world. Out the east gate is Rome Red where the whompas are.  From SL there is a portal that is located very near some shops.",Romegreen,740,0,0
 494,"Rome Red Grid","",rrg,730,251,318
@@ -586,7 +586,7 @@ id,name,answer,keywords,playfield_id,xcoord,ycoord
 585,"The Eremite Statue","Deep Artery Valley",,595,1300,2300
 586,"The Essence Of Primal Understanding","Inferno, Burning Marshes",,4005,1975,1115
 587,"The Fixer Grid","accessable from any grid post. You must first complete the Fixer quest, or get a L100+ fixer to help you get inside.",,4107,0,0
-588,"The Fixer Shop","Borealis. It looks like a pile of junk and you need 180 B&E to use it as well as being a fixer :)",Fixershop,800,440,400
+588,"The Fixer Shop","Borealis. It looks like a pile of junk and you need 180 B&amp;E to use it as well as being a fixer :)",Fixershop,800,440,400
 589,"The Forestwatch Trees","Southern Fouls Hills",,615,1650,1650
 590,"The Happy Rebel","Tir City",,640,550,550
 591,"The Hollow Island Suzerain","Hollow Island",,605,0,0
@@ -597,7 +597,7 @@ id,name,answer,keywords,playfield_id,xcoord,ycoord
 596,"The Obediency Enforcer","Eastern Fouls Plain, at the lake","Obediency Inspector OE",620,1225,2800
 597,"The One (Babyface)","Southern Fouls Hills",,615,2250,1810
 598,"The One Who Sees Dead People","","",4005,1176,672
-599,"The Outzone (AKA APF)","is a raid zone for L180+ characters. To enter the Outzone, board the Unicorn Transport Shuttle found in Andromeda outside the ICC. Or use a <a href='itemref://260424/260424/1'>Decrypted Kyr'Ozch Data Core</a> when you're near the ICC or Unicorn Shuttle Boarding Zone.","Apf Icc",655,3440,1300
+599,"The Outzone (AKA APF)","is a raid zone for L180+ characters. To enter the Outzone, board the Unicorn Transport Shuttle found in Andromeda outside the ICC. Or use a <item id=""260424"" ql=""1"">Decrypted Kyr'Ozch Data Core</item> when you're near the ICC or Unicorn Shuttle Boarding Zone.","Apf Icc",655,3440,1300
 600,"The Pest","Deep Artery Valley",,595,1360,2300
 601,"The Re-animator","Temple Of The Three Winds, Greater Tir County",,647,0,0
 602,"The Retainer Of Ergo","","",4605,2807,3377

@@ -1,0 +1,6 @@
+The relay module allows you to setup relays between two or more bots,
+so members of different orgs and bots can chat with each other.
+See <url href="https://github.com/Nadybot/Nadybot/wiki/Relaying-(from-5.2-onward)">https://github.com/Nadybot/Nadybot/wiki/Relaying-(from-5.2-onward)</url>
+for a detailed description on how to setup a relay and what the different
+types are.
+Use <syntax>quickrelay</syntax> to find out how to set up a relay easily.

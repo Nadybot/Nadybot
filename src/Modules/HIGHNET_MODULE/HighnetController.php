@@ -6,7 +6,8 @@ namespace Nadybot\Modules\HIGHNET_MODULE;
 
 use function Safe\json_decode;
 
-use Closure;
+use AO\Markup\{Build as B, Content};
+use AO\Markup\Builder\{DdBuilder, LiBuilder, WindowBuilder};
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
@@ -24,15 +25,14 @@ use Nadybot\Core\{
 	EventManager,
 	Highway,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	Registry,
-	Text,
 	Types\AccessLevel,
 	Types\Dimension,
 	Types\EventFeedHandler,
-	Util,
 };
 use Nadybot\Core\DBSchema\{Route, RouteHopColor, RouteHopFormat};
 use Nadybot\Core\Events\EventFeed\{JoinPackageEvent, LeavePackageEvent, MessagePackageEvent, RoomInfoPackageEvent};
@@ -80,11 +80,11 @@ use Safe\Exceptions\JsonException;
 	),
 ]
 class HighnetController extends ModuleInstance implements EventFeedHandler {
-	public const FILTERS = 'highnet list filters';
-	public const PERM_FILTERS = 'highnet manage permanent filters';
-	public const TEMP_FILTERS = 'highnet manage temporary filters';
+	public const string FILTERS = 'highnet list filters';
+	public const string PERM_FILTERS = 'highnet manage permanent filters';
+	public const string TEMP_FILTERS = 'highnet manage temporary filters';
 
-	public const CHANNELS = [
+	public const array CHANNELS = [
 		'PVM',
 		'PVP',
 		'Chat',
@@ -118,6 +118,9 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -313,21 +316,11 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 			]);
 			return;
 		}
-		$popup = $this->getInfoPopup($message);
-		$msg = $message->message . ' ['.
-			Text::makeBlob('details', $popup, 'Message details').
-			']';
-		$rMsg = new RoutableMessage($msg);
-		$rMsg->setCharacter(new Character(
-			name: $message->sender_name,
-			id: $message->sender_uid,
-			dimension: $message->dimension,
-		));
-		$rMsg->prependPath(new Source(
-			type: 'highnet',
-			name: strtolower($message->channel),
-			label: $message->channel,
-			dimension: $message->dimension,
+		$rMsg = $this->nnMessageToRoutableMessage($message, B::append(
+			$this->markup->importExternal($message->message),
+			' [',
+			$this->getInfoPopup($message)->link('details'),
+			']',
 		));
 		$this->msgHub->handle($rMsg);
 	}
@@ -338,75 +331,115 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		CmdContext $context,
 	): void {
 		if ($this->highnetEnabled === false) {
-			$context->reply('Highnet is disabled on this bot.');
+			$context->reply(B::formatError('Highnet is disabled on this bot.'));
 			return;
 		}
 		if (!$this->eventFeed->isConnected()) {
-			$context->reply('Not connected to a any feed at all.');
+			$context->reply(B::formatError('Not connected to any feed at all.'));
 			return;
 		}
 		if ($this->feedSupportsHighnet === false) {
-			$context->reply('Not connected to a Highnet-capable feed.');
+			$context->reply(B::formatError('Not connected to a Highnet-capable feed.'));
 			return;
 		}
-		$numClients = "{$this->numClients} ".
-				Text::pluralize('client', $this->numClients);
-		$popup = "<header2>How to talk on Highnet<end>\n".
-			"In order to talk to other bots on a Highnet channel, use\n".
-			"<tab><highlight>{$this->highnetPrefix}&lt;channel&gt; &lt;message&gt;<end> - ".
-			"for example <highlight>@chat Good morning, Rubi-Ka!<end>\n".
-			"\n".
-			"You can also use abbreviations of channels, as long as they are unique:\n".
-			"<tab>@c, @ch, or @cha for @chat, but not @p, since that could be @pvp or @pvm.\n".
-			"\n".
-			"This, of course, only works if the channel you're talking to is routed to\n".
-			"Highnet. By default, the main channel (org-chat or private-chat) of the bot are\n".
-			"set up for relaying these messages, and silently discarding those that don't\n".
-			"match a channel.\n".
-			"\n".
-			"<header2>Who can read me?<end>\n".
-			'There ' . (($this->numClients === 1) ? 'is' : 'are') . ' '.
-			"currently <highlight>{$numClients}<end> other than this bot connected to Highnet.\n".
-			"Each of these clients can read your messages - if they have proper routing\n".
-			"in place. How many people there are on each client is not exposed.\n".
-			"\n".
-			"<header2>What can I read?<end>\n".
-			'The following Highnet channels are seen on this bot:';
+		$receivers = [];
 		foreach ($this->channels as $channel) {
-			$recs = $this->msgHub->getReceiversFor("highnet({$channel})");
-			$visMsg = 'Not seen on this bot';
-			if (count($recs)) {
-				$visMsg = 'On ' . Text::enumerate(...$recs);
-			}
-			$popup .= "\n<tab><highlight>{$channel}<end>: {$visMsg}";
+			$receivers[$channel] = $this->msgHub->getReceiversFor("highnet({$channel})");
 		}
-		$popup .= "\n\n<header2>A word about security<end>\n".
-			"Highnet uses an encrypted connection to the central server, but messages\n".
-			"sent through it can be accessed by anyone connected. It is a public service\n".
-			"available to all bots, regardless of their dimension. In fact, clients don't even\n".
-			"need to be on Anarchy Online, so it is theoretically possible to impersonate\n".
-			"someone else's account by sending fabricated information to the server.\n".
-			"Hence, it is crucial to exercise caution when permanently banning people's\n".
-			"messages.\n".
-			"\n".
-			"This service operates without moderation, as temporary bans provide sufficient\n".
-			"authority for self-regulation. Both the server and this bot enforce rate limits\n".
-			"on messages per client. Therefore, attempting to overwhelm others with excessive\n".
-			"spamming will not be effective.\n".
-			"\n".
-			'Be excellent to each other!';
-		$channelMsg = 'Connected to the following Highnet channels: '.
-			(count($this->channels)
-			? (
-				Text::enumerate(
-					...Text::arraySprintf('<highlight>%s<end>', ...$this->channels)
-				) . " with <highlight>{$numClients}<end> attached"
-			)
-			: '&lt;none&gt;');
-		$msg = $channelMsg . ' ['.
-			Text::makeBlob('instructions', $popup, 'Instructions how to use Highnet').
-			']';
-		$context->reply($msg);
+		$context->reply(self::renderInfo($this->numClients, $this->highnetPrefix, $receivers));
+	}
+
+	/**
+	 * The reply of !highnet
+	 *
+	 * @param int                        $numClients The number of other clients
+	 * @param string                     $prefix     The prefix in front of the name of a channel
+	 * @param array<string,list<string>> $receivers  Where the messages of each channel are routed to
+	 */
+	public static function renderInfo(int $numClients, string $prefix, array $receivers): Content {
+		$clients = B::strong(B::count($numClients, 'client'));
+		$channels = B::dl();
+		foreach ($receivers as $channel => $destinations) {
+			$channels->addField(
+				$channel,
+				count($destinations)
+					? B::text('On ', B::join($destinations, last: ' and '))
+					: 'Not seen on this bot'
+			);
+		}
+		$window = B::window('Instructions how to use Highnet')->add(
+			B::section(
+				'How to talk on Highnet',
+				B::p('In order to talk to other bots on a Highnet channel, use'),
+				B::indent(B::p(
+					B::strong("{$prefix}<channel> <message>"),
+					' - for example ',
+					B::strong("{$prefix}chat Good morning, Rubi-Ka!"),
+				)),
+				B::p('You can also use abbreviations of channels, as long as they are unique:'),
+				B::indent(B::p(
+					"{$prefix}c, {$prefix}ch, or {$prefix}cha for {$prefix}chat, ".
+					"but not {$prefix}p, since that could be {$prefix}pvp or {$prefix}pvm."
+				)),
+				B::p(
+					"This, of course, only works if the channel you're talking to is routed to ".
+					'Highnet. By default, the main channel (org-chat or private-chat) of the bot is '.
+					"set up for relaying these messages, and silently discarding those that don't ".
+					'match a channel.'
+				),
+			),
+			B::section(
+				'Who can read me?',
+				B::p(
+					'There ',
+					($numClients === 1) ? 'is' : 'are',
+					' currently ',
+					$clients,
+					' other than this bot connected to Highnet. '.
+					'Each of these clients can read your messages - if they have proper routing '.
+					'in place. How many people there are on each client is not exposed.'
+				),
+			),
+			count($receivers)
+				? B::section(
+					'What can I read?',
+					B::p('The following Highnet channels are seen on this bot:'),
+					$channels,
+				)
+				: null,
+			B::section(
+				'A word about security',
+				B::p(
+					'Highnet uses an encrypted connection to the central server, but messages '.
+					'sent through it can be accessed by anyone connected. It is a public service '.
+					"available to all bots, regardless of their dimension. In fact, clients don't even ".
+					'need to be on Anarchy Online, so it is theoretically possible to impersonate '.
+					"someone else's account by sending fabricated information to the server. ".
+					"Hence, it is crucial to exercise caution when permanently banning people's messages."
+				),
+				B::p(
+					'This service operates without moderation, as temporary bans provide sufficient '.
+					'authority for self-regulation. Both the server and this bot enforce rate limits '.
+					'on messages per client. Therefore, attempting to overwhelm others with excessive '.
+					'spamming will not be effective.'
+				),
+				B::p('Be excellent to each other!'),
+			),
+		);
+		return B::p(
+			'Connected to the following Highnet channels: ',
+			count($receivers)
+				? B::text(
+					B::join(array_map(B::strong(...), array_keys($receivers)), last: ' and '),
+					' with ',
+					$clients,
+					' attached',
+				)
+				: '<none>',
+			' [',
+			$window->link('instructions'),
+			']',
+		);
 	}
 
 	/** Reset the whole Highnet configuration and setup default routes and colors */
@@ -491,7 +524,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 			}
 		} catch (Exception $e) {
 			$this->db->rollback();
-			$context->reply($e->getMessage());
+			$context->reply(B::formatError('{error}', error: $e->getMessage()));
 			return;
 		}
 		$this->db->commit();
@@ -501,7 +534,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		$this->msgHub->loadTagColor();
 		$this->msgHub->loadTagFormat();
 
-		$context->reply('Routing for Highnet initialized.');
+		$context->reply(B::formatSuccess('Routing for Highnet initialized.'));
 	}
 
 	/** Show the currently active filters */
@@ -516,15 +549,15 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 			$context->reply('No Highnet filters are currently active.');
 			return;
 		}
-		$blob = "<header2>Currently active filters<end>\n".
-			$this->filters
-				->map(Closure::fromCallable($this->renderFilter(...)))
-				->join("\n");
-		$msg = Text::makeBlob(
-			'Highnet filters (' . $this->filters->count() . ')',
-			$blob
+		$list = B::ul();
+		foreach ($this->filters as $filter) {
+			$list->add($this->renderFilter($filter));
+		}
+		$context->reply(
+			B::window('Highnet filters (' . $this->filters->count() . ')')
+				->add(B::section('Currently active filters', $list))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Permanently block Highnet-messages */
@@ -641,7 +674,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 			->where('id', $id)
 			->firstObj(FilterEntry::class);
 		if (!isset($filter)) {
-			$context->reply("Highnet filter <highlight>{$id}<end> does not exist.");
+			$context->reply(B::formatError('Highnet filter <kbd>{id}</kbd> does not exist.', id: $id));
 			return;
 		}
 		if (!isset($filter->expires)) {
@@ -650,99 +683,79 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 				'highnet filter permanent dimension 5'
 			);
 			if (!$hasPermPrivs) {
-				$context->reply("You don't have the required rights to delete permanent filters.");
+				$context->reply(B::formatError("You don't have the required rights to delete permanent filters."));
 				return;
 			}
 		}
 		if ($this->db->table(FilterEntry::getTable())->delete($filter->id) === 0) {
-			$context->reply('There was an unknown error deleting this filter.');
+			$context->reply(B::formatError('There was an unknown error deleting this filter.'));
 			return;
 		}
 		$this->reloadFilters();
-		$context->reply(
-			"Filter <highlight>#{$filter->id}<end> ".
-			'(' . $this->getFilterDescr($filter) . ') '.
-			'successfully deleted.'
-		);
+		$context->reply(B::formatSuccess(
+			'Filter <strong>#{id}</strong> ({filter}) successfully deleted.',
+			id: $filter->id->toString(),
+			filter: $this->getFilterDescr($filter),
+		));
 	}
 
 	public function dimensionToName(int $dimension): string {
 		return Dimension::nameOf($dimension);
 	}
 
-	public function getInfoPopup(Message $message): string {
-		$blob = '<header2>Information about this message<end>';
-		$blob .= "\n<tab>Sent: <highlight>" . Util::date($message->sent) . '<end>';
-
-		$blockTempLink = Text::makeChatcmd(
-			'block 15min',
-			"/tell <myname> highnet filter 15m dimension {$message->dimension}"
+	/** The window with the details of a message and the commands to block messages like it */
+	public function getInfoPopup(Message $message): WindowBuilder {
+		$withUid = static fn (string $name, ?int $uid): string => isset($uid) ? "{$name} (UID {$uid})" : $name;
+		// Only the value itself is emphasised, not the commands behind it
+		$value = static fn (string $value, string $filter): DdBuilder => B::dd(
+			B::text(
+				B::strong($value),
+				' [',
+				B::cmd("highnet filter 15m {$filter}", 'block 15min'),
+				'] [',
+				B::cmd("highnet filter permanent {$filter}", 'block'),
+				']',
+			),
+			emphasised: false,
 		);
-		$blockPermLink = Text::makeChatcmd(
-			'block',
-			"/tell <myname> highnet filter permanent dimension {$message->dimension}"
+		return B::window('Message details')->add(
+			B::section(
+				'Information about this message',
+				B::dl()
+					->addField('Sent', B::datetime($message->sent))
+					->addField('Dimension', $value(
+						"{$message->dimension} (" . $this->dimensionToName($message->dimension) . ')',
+						"dimension {$message->dimension}",
+					))
+					->addField('Channel', $value(
+						$this->getPrettyChannelName($message->channel) ?? $message->channel,
+						"channel {$message->channel}",
+					))
+					->addField('Sender', $value(
+						$withUid($message->sender_name, $message->sender_uid),
+						"sender {$message->sender_name} {$message->dimension}",
+					))
+					->addField('Via Bot', $value(
+						$withUid($message->bot_name, $message->bot_uid),
+						"bot {$message->bot_name} {$message->dimension}",
+					)),
+			),
+			B::footer(
+				'Blocks on your bot have no impact on other bots.',
+				B::br(),
+				'Take a moment to consider before permanently blocking players or bots; '.
+				'most problems resolve themselves within 15 minutes once tempers have cooled down.',
+				B::br(),
+				B::br(),
+				'To list all currently active filters, use ',
+				B::cmd('highnet filters'),
+				'.',
+				B::br(),
+				'For information about Highnet, use ',
+				B::cmd('highnet'),
+				'.',
+			),
 		);
-		$blob .= "\n<tab>Dimension: ".
-			"<highlight>{$message->dimension} ".
-			'(' . $this->dimensionToName($message->dimension) . ')'.
-			"<end> [{$blockTempLink}] [{$blockPermLink}]";
-
-		$blockTempLink = Text::makeChatcmd(
-			'block 15min',
-			"/tell <myname> highnet filter 15m channel {$message->channel}"
-		);
-		$blockPermLink = Text::makeChatcmd(
-			'block',
-			"/tell <myname> highnet filter permanent channel {$message->channel}"
-		);
-		$blob .= "\n<tab>Channel: ".
-			'<highlight>' . ($this->getPrettyChannelName($message->channel) ?? $message->channel) .'<end> '.
-			"[{$blockTempLink}] [{$blockPermLink}]";
-
-		$senderName = $message->sender_name;
-		if (isset($message->sender_uid)) {
-			$senderName .= " (UID {$message->sender_uid})";
-		}
-		$blockTempLink = Text::makeChatcmd(
-			'block 15min',
-			"/tell <myname> highnet filter 15m sender {$message->sender_name} {$message->dimension}"
-		);
-		$blockPermLink = Text::makeChatcmd(
-			'block',
-			"/tell <myname> highnet filter permanent sender {$message->sender_name} {$message->dimension}"
-		);
-		$blob .= "\n<tab>Sender: <highlight>{$senderName}<end> [{$blockTempLink}] [{$blockPermLink}]";
-
-		$botName = $message->bot_name;
-		if (isset($message->bot_uid)) {
-			$botName .= " (UID {$message->bot_uid})";
-		}
-		$blockTempLink = Text::makeChatcmd(
-			'block 15min',
-			"/tell <myname> highnet filter 15m bot {$message->bot_name} {$message->dimension}"
-		);
-		$blockPermLink = Text::makeChatcmd(
-			'block',
-			"/tell <myname> highnet filter permanent bot {$message->bot_name} {$message->dimension}"
-		);
-		$blob .= "\n<tab>Via Bot: <highlight>{$botName}<end> [{$blockTempLink}] [{$blockPermLink}]";
-
-		$filtersCmd = Text::makeChatcmd(
-			'<symbol>highnet filters',
-			'/tell <myname> highnet filters'
-		);
-		$highnetCmd = Text::makeChatcmd(
-			'<symbol>highnet',
-			'/tell <myname> highnet'
-		);
-		$blob .= "\n\n".
-			"<i>Blocks on your bot have no impact on other bots.</i>\n".
-			"<i>Take a moment to consider before permanently blocking players or bots;</i>\n".
-			"<i>most problems resolve themselves within 15 minutes once tempers have cooled down.</i>\n\n".
-			"<i>To list all currently active filters, use {$filtersCmd}.</i>\n".
-			"<i>For information about Highnet, use {$highnetCmd}.</i>";
-
-		return $blob;
 	}
 
 	/** Get a string representation of the filter */
@@ -775,6 +788,24 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 			$parts []= "Channel={$displayChannel}";
 		}
 		return implode(' AND ', $parts);
+	}
+
+	/** A line of the list of filters */
+	public function renderFilter(FilterEntry $entry): LiBuilder {
+		$remaining = isset($entry->expires) ? $entry->expires - time() : 0;
+		if ($remaining >= 60) {
+			// The seconds do not matter for longer durations
+			$remaining -= $remaining % 60;
+		}
+		return B::li(B::text(
+			'[',
+			B::cmd("highnet filter del {$entry->id}", 'del'),
+			'] ',
+			B::strong("#{$entry->id}"),
+			' ',
+			$this->getFilterDescr($entry),
+			($remaining > 0) ? B::text(' - expires in ', B::duration($remaining)) : null,
+		));
 	}
 
 	/**
@@ -856,7 +887,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 			]);
 		}
 
-		$rMsg = $this->nnMessageToRoutableMessage($message);
+		$rMsg = $this->nnMessageToRoutableMessage($message, $this->markup->importExternal($message->message));
 		foreach ($missingReceivers as $missingReceiver) {
 			$handler = $this->msgHub->getReceiver($missingReceiver);
 			if (isset($handler)) {
@@ -865,9 +896,9 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		}
 	}
 
-	/** Create a RoutableMessage from a Highnet message for internal routing only */
-	private function nnMessageToRoutableMessage(Message $message): RoutableMessage {
-		$rMsg = new RoutableMessage($message->message);
+	/** Create a RoutableMessage with the text $content from a Highnet message */
+	private function nnMessageToRoutableMessage(Message $message, Content $content): RoutableMessage {
+		$rMsg = new RoutableMessage($content);
 		$rMsg->setCharacter(new Character(
 			name: $message->sender_name,
 			id: $message->sender_uid,
@@ -997,27 +1028,14 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		if (isset($duration)) {
 			$secDuration = $duration->toSecs();
 			if ($secDuration > 3_600 * 24) {
-				$context->reply('You cannot issue a temporary block for over 24h');
+				$context->reply(B::formatError('You cannot issue a temporary block for over 24h.'));
 				return;
 			}
 			$entry->expires = time() + $secDuration;
 		}
 		$this->db->insert($entry);
 		$this->reloadFilters();
-		$context->reply('Filter ' . $this->getFilterDescr($entry) . ' added.');
-	}
-
-	private function renderFilter(FilterEntry $entry): string {
-		$line = $this->getFilterDescr($entry);
-		if (isset($entry->expires) && $entry->expires > time()) {
-			$remaining = $entry->expires - time();
-			$line .= ' - expires in ' . Util::unixtimeToReadable($remaining, false);
-		}
-		$deleteLink = Text::makeChatcmd(
-			'del',
-			"/tell <myname> highnet filter del {$entry->id}"
-		);
-		return "<tab>* [{$deleteLink}] <highlight>#{$entry->id}<end> {$line}";
+		$context->reply(B::formatSuccess('Filter {filter} added.', filter: $this->getFilterDescr($entry)));
 	}
 
 	private function isWantedMessage(Message $message): bool {
@@ -1040,7 +1058,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		if (isset($duration)) {
 			$secDuration = $duration->toSecs();
 			if ($secDuration > 3_600 * 24) {
-				$context->reply('You cannot issue a temporary block for over 24h');
+				$context->reply(B::formatError('You cannot issue a temporary block for over 24h.'));
 				return;
 			}
 			$entry->expires = time() + $secDuration;
@@ -1049,7 +1067,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		if ($dimension === $this->config->main->dimension) {
 			$uid = $this->chatBot->getUid($name());
 			if ($uid === null) {
-				$context->reply("The character {$name} does not exist");
+				$context->reply(B::formatError('The character <kbd>{name}</kbd> does not exist.', name: $name()));
 				return;
 			}
 		}
@@ -1062,7 +1080,7 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		}
 		$this->db->insert($entry);
 		$this->reloadFilters();
-		$context->reply('Filter ' . $this->getFilterDescr($entry) . ' added.');
+		$context->reply(B::formatSuccess('Filter {filter} added.', filter: $this->getFilterDescr($entry)));
 	}
 
 	private function highnetAddChannelFilter(
@@ -1078,19 +1096,19 @@ class HighnetController extends ModuleInstance implements EventFeedHandler {
 		if (isset($duration)) {
 			$secDuration = $duration->toSecs();
 			if ($secDuration > 3_600 * 24) {
-				$context->reply('You cannot issue a temporary block for over 24h');
+				$context->reply(B::formatError('You cannot issue a temporary block for over 24h.'));
 				return;
 			}
 			$entry->expires = time() + $secDuration;
 		}
 		if ($this->getPrettyChannelName($channel) === null) {
-			$context->reply("The channel {$channel} does not exist.");
+			$context->reply(B::formatError('The channel <kbd>{channel}</kbd> does not exist.', channel: $channel));
 			return;
 		}
 		$entry->channel = strtolower($channel);
 		$this->db->insert($entry);
 		$this->reloadFilters();
-		$context->reply('Filter ' . $this->getFilterDescr($entry) . ' added.');
+		$context->reply(B::formatSuccess('Filter {filter} added.', filter: $this->getFilterDescr($entry)));
 	}
 
 	/** Check if 2 routing destinations are identical */

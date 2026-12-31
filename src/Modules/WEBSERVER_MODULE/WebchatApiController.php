@@ -9,13 +9,14 @@ use Nadybot\Core\{
 	Attributes\Http,
 	CmdContext,
 	CommandManager,
+	CommandText,
 	EventManager,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	Registry,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 };
 use Nadybot\Core\Types\{AccessLevel, HopColorType};
@@ -27,6 +28,9 @@ use Revolt\EventLoop;
 #[NCA\Instance]
 class WebchatApiController extends ModuleInstance {
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
@@ -37,9 +41,6 @@ class WebchatApiController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private MessageHub $messageHub;
-
-	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
 
 	#[NCA\Setup]
 	public function setup(): void {
@@ -63,6 +64,8 @@ class WebchatApiController extends ModuleInstance {
 		if (!is_string($message) || !isset($user)) {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
+		$message = CommandText::fromPlainWithItems($message);
+		$content = CommandText::toContent($message);
 		$src = new WebSource(
 			type: Source::WEB,
 			name: 'Web',
@@ -80,7 +83,7 @@ class WebchatApiController extends ModuleInstance {
 		if (isset($color->text_color)) {
 			$eventColor = $color->text_color;
 		}
-		$eventMessage = $this->webChatConverter->convertMessage($message);
+		$eventMessage = $this->markup->webAoXml($content);
 		$event = new AOWebChatEvent(
 			channel: 'web',
 			color: $eventColor,
@@ -92,7 +95,7 @@ class WebchatApiController extends ModuleInstance {
 		);
 		$this->eventManager->dispatch($event);
 
-		$rMessage = new RoutableMessage($message);
+		$rMessage = $this->markup->routableMessage($content);
 		$rMessage->setCharacter(
 			new Character($user)
 		);

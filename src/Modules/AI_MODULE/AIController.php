@@ -9,14 +9,18 @@ namespace Nadybot\Modules\AI_MODULE;
 use function Safe\json_encode;
 use Amp\{CancelledException, TimeoutCancellation};
 use Amp\Http\Client\{BufferedContent, HttpClientBuilder, Request, TimeoutException};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
+use AO\Markup\Import\MarkdownImporter;
+use AO\Markup\Transform\WebImageResolver;
 use BackedEnum;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
-use Nadybot\Core\{Attributes as NCA, CmdContext, CommandManager, Hydrator, ModuleInstance, Registry, Safe, Text};
+use Nadybot\Core\{Attributes as NCA, CmdContext, CommandManager, Hydrator, Markup, ModuleInstance, Registry, Safe, SettingManager};
 use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\Exceptions\{StopExecutionException, UserException};
 use Nadybot\Core\Routing\Source;
-use Nadybot\Core\Types\{AccessLevel, CommandReply};
+use Nadybot\Core\Types\AccessLevel;
 use Nadybot\Modules\AI_MODULE\Models\{FunctionCall, ReplyFormat, Role, ToolCallChoice};
 use Nadylib\Type;
 use Nadylib\Type\Exception\AssertException;
@@ -36,36 +40,36 @@ use Throwable;
 	)
 ]
 class AIController extends ModuleInstance {
-	private const GROQ = 'https://api.groq.com/openai/v1';
-	private const OPEN_ROUTER = 'https://openrouter.ai/api/v1';
-	private const CHATGPT = 'https://api.openai.com/v1';
-	private const LOCAL = 'http://127.0.0.1:11434/v1';
-	private const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai';
+	private const string GROQ = 'https://api.groq.com/openai/v1';
+	private const string OPEN_ROUTER = 'https://openrouter.ai/api/v1';
+	private const string CHATGPT = 'https://api.openai.com/v1';
+	private const string LOCAL = 'http://127.0.0.1:11434/v1';
+	private const string GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai';
 
 	/** Drop old turns when the history exceeds this size */
-	private const MAX_HISTORY_EXPIRE = 20;
+	private const int MAX_HISTORY_EXPIRE = 20;
 
 	/** Maximum history size before triggering a summary compaction */
-	private const MAX_HISTORY_COMPACT = 25;
+	private const int MAX_HISTORY_COMPACT = 25;
 
 	/** Number of recent messages to preserve during compaction */
-	private const COMPACT_KEEP_MESSAGES = 5;
+	private const int COMPACT_KEEP_MESSAGES = 5;
 
 	/** Mode identifier: silently drop old turns */
-	private const HISTORY_MODE_EXPIRE = 'expire';
+	private const string HISTORY_MODE_EXPIRE = 'expire';
 
 	/** Mode identifier: replace old turns with a generated summary */
-	private const HISTORY_MODE_COMPACT = 'compact';
+	private const string HISTORY_MODE_COMPACT = 'compact';
 
 	/** Prompt sent to the LLM to produce a conversation summary */
-	private const COMPACT_SUMMARY_PROMPT = 'Summarize our conversation so far. '.
+	private const string COMPACT_SUMMARY_PROMPT = 'Summarize our conversation so far. '.
 		'Keep all important facts, decisions, context and open questions. '.
 		'Be concise but complete enough to continue the conversation.';
 
 	/** Special LLM response that forwards the result of the last tool call */
-	private const FORWARD_LAST_TOOL_OUTPUT = 'FORWARD_LAST_TOOL_OUTPUT';
+	private const string FORWARD_LAST_TOOL_OUTPUT = 'FORWARD_LAST_TOOL_OUTPUT';
 
-	private const ADDED_SYSTEM_PROMPT = 'Every incoming message to you will be prefixed '.
+	private const string ADDED_SYSTEM_PROMPT = 'Every incoming message to you will be prefixed '.
 		"with the sender's name in the format [Username] Message. ".
 		'Please use this information to track who said what during the conversation, '.
 		'but don\'t add any prefix yourself. '.
@@ -149,6 +153,9 @@ class AIController extends ModuleInstance {
 	public int $aiHistoryMaxAge = 0;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private HttpClientBuilder $http;
 
 	#[NCA\Inject]
@@ -156,6 +163,9 @@ class AIController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private CommandManager $commandManager;
+
+	#[NCA\Inject]
+	private SettingManager $settingManager;
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
@@ -211,7 +221,7 @@ class AIController extends ModuleInstance {
 	): void {
 		$key = $this->getHistoryKey($context);
 		if (!isset($key)) {
-			$context->reply('AI chat is not available in this context.');
+			$context->reply(B::error('AI chat is not available in this context.'));
 			return;
 		}
 		$conversation = $this->conversationStore->getOrCreate($key);
@@ -240,24 +250,23 @@ class AIController extends ModuleInstance {
 				if ($result->content === '' || $result->content === '""') {
 					return;
 				}
-				$result = $this->addCommandsFooter($result);
-				$result = $this->formatContentForBot($result);
+				$reply = $this->formatReply($result);
 			} catch (UserException $e) {
-				$context->reply($e->getMessage());
+				$context->reply($this->markup->error($e->markup));
 				return;
 			} catch (Exception $e) {
 				$this->logger->error('Error during AI command execution: {error}', [
 					'error' => $e->getMessage(),
 					'exception' => $e,
 				]);
-				$context->reply('An error occurred while processing your request. Please check the logs for more details.');
+				$context->reply(B::error('An error occurred while processing your request. Please check the logs for more details.'));
 				return;
 			}
 			$conversation->push(Conversation::msg(
 				Role::ASSISTANT,
 				$result->content,
 			));
-			$context->reply($result->content);
+			$context->reply($reply);
 			if ($this->aiHistoryMode === self::HISTORY_MODE_COMPACT) {
 				try {
 					$this->compactWithSummary($conversation);
@@ -273,10 +282,40 @@ class AIController extends ModuleInstance {
 		}
 	}
 
-	/** Format the AI reply to support some basic markdown */
-	public function formatAiReply(string $reply): string {
-		$formatter = new Botml\Formatter($this->logger);
-		return trim($formatter->format($reply));
+	/**
+	 * Turn the Markdown answer of an AI into a reply: a short answer as it is, a longer one
+	 * (more than two lines or 300 characters) or one with commands in a window, titled with
+	 * the answer's leading "[[summary]]"
+	 *
+	 * @param list<string> $commandsUsed Bot commands the AI ran for this answer, without prefix
+	 */
+	public static function markdownReply(MarkdownImporter $importer, string $markdown, array $commandsUsed=[]): Document {
+		$markdown = trim(str_replace(
+			["\u{2011}", "\u{202F}", "\u{2013}", "\u{2192}", "\u{AD}"],
+			['-', ' ', '-', '->', ''],
+			$markdown
+		));
+		$title = 'AI reply';
+		$summary = Safe::pregMatch('/^\[\[(.*?)\]\]\s*/s', $markdown);
+		if (count($summary) > 0) {
+			$title = trim($summary[1]);
+			$markdown = substr($markdown, strlen($summary[0]));
+		}
+		// The host of an image sees the IP address of everyone who views it in the web UI, and
+		// its URL can have anything in it that the AI knows, so images are only links
+		$content = [(new WebImageResolver())->transform(
+			$importer->import($markdown),
+			new RenderContext(new ArrayPlaceholderProvider([]))
+		)];
+		if (count($commandsUsed) > 0) {
+			$content []= B::p('Commands used: ', B::join(
+				array_map(static fn (string $command): InlineContent => B::cmd($command), $commandsUsed),
+			));
+		}
+		if (count($commandsUsed) > 0 || substr_count($markdown, "\n") > 1 || strlen($markdown) > 300) {
+			return B::window($title)->add(...$content)->asDocument();
+		}
+		return B::document(...$content);
 	}
 
 	/**
@@ -293,7 +332,7 @@ class AIController extends ModuleInstance {
 		if ($completion->choices[0] instanceof ToolCallChoice) {
 			$decoded = Safe::jsonDecodeObj($body);
 			if (
-				// @mago-expect analysis:redundant-type-comparison,redundant-type-comparison,redundant-type-comparison,redundant-type-comparison,redundant-type-comparison
+				// @mago-expect analysis:redundant-type-comparison
 				!property_exists($decoded, 'choices')
 				|| !is_array($decoded->choices)
 				|| count($decoded->choices) === 0
@@ -319,14 +358,24 @@ class AIController extends ModuleInstance {
 				}
 				$commandsUsed []= $this->formatToolCallDisplay($call->function);
 			}
-			foreach ($this->processToolCallChoice($context, $toolCallChoice) as $result) {
-				$conversation->push($result);
+			foreach ($toolCallChoice->message->tool_calls as $call) {
+				$result = $this->processFunctionCall($context, $call->function);
+				$conversation->push(
+					Conversation::toolResult(
+						$call->id,
+						($result instanceof CommandOutput)
+							? json_encode($result->forModel($this->markup), \JSON_UNESCAPED_SLASHES)
+							: $result,
+					),
+					replies: ($result instanceof CommandOutput) ? $result->getReplies() : [],
+				);
 			}
 			$nextResult = $this->sendCommand($context, $model, $historyKey, $apiURL);
 			return new Models\SendCommandResult(
 				$nextResult->content,
 				$nextResult->format,
 				array_merge($commandsUsed, $nextResult->commandsUsed),
+				$nextResult->replies,
 			);
 		}
 		$content = $completion->getContent();
@@ -336,11 +385,16 @@ class AIController extends ModuleInstance {
 		if ($content === self::FORWARD_LAST_TOOL_OUTPUT) {
 			$lastToolResult = $conversation->getLastToolResult();
 			if ($lastToolResult !== null) {
-				return new Models\SendCommandResult($lastToolResult, ReplyFormat::AOML);
+				return new Models\SendCommandResult(
+					self::decodeToolResult($lastToolResult),
+					ReplyFormat::TEXT,
+					replies: $conversation->getLastToolReplies(),
+				);
 			}
 		}
 		if (count(Safe::pregMatch('/<a href=[\'"]?text:\/\//s', $content))) {
-			return new Models\SendCommandResult($content, ReplyFormat::AOML);
+			// The AI repeated a whole popup of a command
+			return new Models\SendCommandResult($content, ReplyFormat::BBML);
 		}
 		return new Models\SendCommandResult($content);
 	}
@@ -464,77 +518,43 @@ class AIController extends ModuleInstance {
 	 *
 	 * @param string $command The command and all its parameters as string
 	 *
-	 * @return string The command output
+	 * @return CommandOutput The command output
 	 *
 	 * @throws StopExecutionException
 	 */
 	#[NCA\ExposeToAI('run_command')]
-	public function executeCommand(CmdContext $context, string $command): string {
+	public function executeCommand(CmdContext $context, string $command): CommandOutput {
 		$newContext = clone $context;
 		$newContext->message = $command;
 		$this->logger->notice('LLM runs !{command}', ['command' => $command]);
-		$sendTo = new class ($context->sendto) implements CommandReply {
-			public string $output = '';
-
-			public function __construct(private ?CommandReply $orig) {
-			}
-
-			/** @param string|list<string> $msg */
-			public function reply(string|array $msg): void {
-				if (isset($this->orig)) {
-					// $this->orig->reply($msg);
-				}
-				foreach ((array)$msg as $chunk) {
-					$this->output .= $chunk . "\n";
-				}
-			}
-		};
-		$newContext->sendto = $sendTo;
+		$output = new CommandOutput();
+		$newContext->sendto = $output;
 		$this->commandManager->syncProcessCmd($newContext);
-		return $sendTo->output;
+		return $output;
 	}
 
 	/**
-	 * Append a footer listing all commands used during tool calls.
+	 * The reply to an AI result: the output of a command as it is, the AI's own answer from Markdown
 	 *
-	 * Only affects MARKDOWN results; AOML results are returned unchanged.
+	 * @return list<string|Content>
 	 */
-	private function addCommandsFooter(Models\SendCommandResult $result): Models\SendCommandResult {
-		if ($result->format !== ReplyFormat::MARKDOWN || count($result->commandsUsed) === 0) {
-			return $result;
+	private function formatReply(Models\SendCommandResult $result): array {
+		if (count($result->replies) > 0) {
+			return $result->replies;
 		}
-		$commands = array_map(
-			static fn (string $command): string => Text::makeChatcmd("<symbol>{$command}", "/tell <myname> {$command}"),
-			$result->commandsUsed
+		if ($result->format === ReplyFormat::TEXT) {
+			return [B::join(explode("\n", $result->content), B::br())];
+		}
+		if ($result->format === ReplyFormat::BBML) {
+			return [$this->markup->importBbml($result->content)];
+		}
+		$importer = new MarkdownImporter(
+			$this->logger,
+			botName: $this->config->main->character,
+			symbol: $this->markup->tellSymbol ?? $this->settingManager->getString('symbol') ?? '!',
+			sections: true,
 		);
-		$footer = "\n\nCommands used: " . implode(', ', $commands);
-		return new Models\SendCommandResult(
-			$result->content . $footer,
-			$result->format,
-			$result->commandsUsed,
-		);
-	}
-
-	/** Convert a SendCommandResult to bot-ready AOML format. */
-	private function formatContentForBot(Models\SendCommandResult $result): Models\SendCommandResult {
-		return match ($result->format) {
-			ReplyFormat::AOML => $result,
-			ReplyFormat::MARKDOWN => $this->formatMarkdownForBot($result),
-		};
-	}
-
-	/** Run the full markdown-to-AOML formatting pipeline. */
-	private function formatMarkdownForBot(Models\SendCommandResult $result): Models\SendCommandResult {
-		$formatted = $this->formatAiReply($result->content);
-		$summaries = Safe::pregMatch('/^\[\[(.*?)\]\]\s*/s', $formatted);
-		if (count($summaries) > 0) {
-			$formatted = substr($formatted, strlen($summaries[0]));
-		}
-		if (substr_count($formatted, "\n") > 1 || strlen($formatted) > 300) {
-			$summary = count($summaries) > 0 ? $summaries[1] : 'AI reply';
-			$formatted = Text::makeBlob($summary, $formatted);
-		}
-		return new Models\SendCommandResult($formatted, ReplyFormat::AOML);
+		return [self::markdownReply($importer, $result->content, $result->commandsUsed)];
 	}
 
 	/**
@@ -793,28 +813,14 @@ class AIController extends ModuleInstance {
 		}
 	}
 
-	/**
-	 * This function is used to process the tool call choices from the OpenAI API response.
-	 *
-	 * @param ToolCallChoice $choice The choice object containing the tool call message.
-	 *
-	 * @return list<stdClass>
-	 *
-	 * @psalm-suppress MoreSpecificReturnType
-	 * @psalm-suppress LessSpecificReturnStatement
-	 */
-	private function processToolCallChoice(CmdContext $context, ToolCallChoice $choice): array {
-		/** @var list<stdClass> */
-		$result = [];
-		$calls = $choice->message->tool_calls;
-		foreach ($calls as $call) {
-			$result []= (object)[
-				'role' => Role::TOOL->value,
-				'tool_call_id' => $call->id,
-				'content' => $this->processFunctionCall($context, $call->function),
-			];
+	/** The result of a tool as text: results are JSON for the AI, and a string is shown without its quotes */
+	private static function decodeToolResult(string $result): string {
+		try {
+			$decoded = Safe::jsonDecode($result, Type\mixed());
+		} catch (JsonException) {
+			return $result;
 		}
-		return $result;
+		return is_string($decoded) ? $decoded : $result;
 	}
 
 	/**
@@ -826,9 +832,9 @@ class AIController extends ModuleInstance {
 	 * @param CmdContext   $context The command context for injection.
 	 * @param FunctionCall $call    The function name and arguments from the AI.
 	 *
-	 * @return string The JSON-encoded result, or an error message.
+	 * @return string|CommandOutput The JSON-encoded result, an error message, or the output of a command
 	 */
-	private function processFunctionCall(CmdContext $context, FunctionCall $call): string {
+	private function processFunctionCall(CmdContext $context, FunctionCall $call): string|CommandOutput {
 		$arguments = Safe::jsonDecode($call->arguments, Type\dict(Type\string(), Type\mixed()));
 		if (!array_key_exists($call->name, $this->toolFunctions)) {
 			return "Unknown function \"{$call->name}\"";
@@ -852,6 +858,9 @@ class AIController extends ModuleInstance {
 			}
 		}
 		$result = call_user_func($functionSpec->function, ...$arguments);
+		if ($result instanceof CommandOutput) {
+			return $result;
+		}
 		if (is_object($result) && !($result instanceof stdClass)) {
 			return json_encode(Hydrator::serialize($result), \JSON_UNESCAPED_SLASHES);
 		}

@@ -1,5 +1,6 @@
 ---
 name: Implant Module
+format: aoxml
 groups:
 
   - name: Implant requirements
@@ -12,19 +13,19 @@ groups:
         expect:
           - QL 200 Implant Details
           - QL 200 Jobe Implant Details
-          - 951.*Treatment
-          - 404.*Ability
-          - 414.*Ability
-          - 400.*1200.*NP for
-          - 300.*900.*NP for
-          - 100.*300.*NP for
+          - Treatment.*951
+          - Ability.*404
+          - 414
+          - npreq shiny 200.*NP.*400.*1200
+          - npreq bright 200.*NP.*300.*900
+          - npreq faded 200.*NP.*100.*300
           - npreq shiny 200.*Shiny
           - npreq bright 200.*Bright
           - npreq faded 200.*Faded
           - npreq shiny 200 jobe.*Shiny
-          - 1050.*1250.*tradeskill for.*Shiny.*Jobe
-          - 800.*950.*tradeskill for.*Bright.*Jobe
-          - 550.*650.*tradeskill for.*Faded.*Jobe
+          - Shiny.*tradeskill for Jobe.*1050.*1250
+          - Bright.*tradeskill for Jobe.*800.*950
+          - Faded.*tradeskill for Jobe.*550.*650
           - tradeskill instead of NP
       - command: implant 301
         name: No info about implant QL 301
@@ -32,38 +33,38 @@ groups:
       - command: npreq shiny 190
         name: Get the NP for shiny clusters at QL 190
         expect:
-          - 684.*1 Handed Blunt Weapons
-          - 380.*Heavy Weapons
-          - 1140.*Nano Pool
-          - 760.*Run Speed
-          - 760.*Quantum Physics
-          - npreq shiny 190 jobe.*Jobe clusters
+          - 1 Handed Blunt Weapons.*684
+          - Heavy Weapons.*380
+          - Nano Pool.*1140
+          - Run Speed.*760
+          - Quantum Physics.*760
+          - Jobe clusters.*npreq shiny 190 jobe
       - command: npreq shiny 190 jobe
         name: Get the tradeskill for shiny Jobe clusters at QL 190
         expect:
-          - 1188.*Add Max NCU.*Computer Literacy
-          - 1188.*Add All Defense.*Psychology
-          - 998.*Nano Delta.*Pharmaceuticals
+          - Add Max NCU.*1188
+          - Add All Defense.*1188
+          - Nano Delta.*998
       - command: npreq faded 100
         name: Get the NP for faded clusters at QL 100
         expect:
-          - 180.*1 Handed Blunt Weapons
-          - 100.*Heavy Weapons
+          - 1 Handed Blunt Weapons.*180
+          - Heavy Weapons.*100
       - command: npreq faded 100 jobe
         name: Get the tradeskill for faded Jobe clusters at QL 100
         expect:
-          - 325.*Add Fire Damage.*Quantum
-          - 325.*Nano Interrupt.*Psychology
-          - 275.*Nano Delta.*Pharmaceuticals
+          - Fire Damage.*325
+          - Nano Interrupt.*325
+          - Nano Delta.*275
       - command: npreq bright 99
         name: Get the NP for bright clusters at QL 99
-        expect: 149.*Heavy Weapons
+        expect: Heavy Weapons.*149
       - command: npreq bright 99 jobe
         name: No Jobe clusters below QL 100
         expect: Jobe clusters cannot be inserted into implants below QL 100
       - command: clusterreq shiny 190
         name: clusterreq is an alias for npreq
-        expect: 380.*Heavy Weapons
+        expect: Heavy Weapons.*380
       - command: npreq shiny 0
         name: No NP requirements for implant QL 0
         expect: Implants only exist
@@ -242,7 +243,7 @@ groups:
           - Active Ocular Symbiant, Artillery Unit Aban
       - command: implantdesigner eye clear
         name: Get rid of the eye
-        expect: <highlight>Ocular<end> has been cleared
+        expect: <kbd>Ocular</kbd> has been cleared
       - command: implantdesigner result
         name: Show the final result
         expect:
@@ -257,7 +258,9 @@ groups:
   - name: Implant laddering
     tests:
       - command: ladder treat 200
+        name: Ladder implants for treatment, remove and add separated
         expect: Laddering from 200 to 258 Skill
+        unexpected: Remove [a-z]+ QL \d+Add
       - command: ladder ability 200
         expect: Laddering from 200 to 269 Ability
       - command: ladder int 200

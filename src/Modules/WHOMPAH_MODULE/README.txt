@@ -1,1 +1,0 @@
-Calculates the fastest travel-route via whompahs between two points.

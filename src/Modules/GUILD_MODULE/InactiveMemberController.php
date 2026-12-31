@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\GUILD_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -9,9 +10,7 @@ use Nadybot\Core\{
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	ParamClass\PDuration,
-	Text,
 	Types\AccessLevel,
-	Util,
 };
 
 /**
@@ -38,12 +37,11 @@ class InactiveMemberController extends ModuleInstance {
 	public function inactivememCommand(CmdContext $context, PDuration $duration): void {
 		$time = $duration->toSecs();
 		if ($time < 1) {
-			$msg = 'You must enter a valid time parameter.';
-			$context->reply($msg);
+			$context->reply(B::error('You must enter a valid time parameter.'));
 			return;
 		}
 
-		$timeString = Util::unixtimeToReadable($time, false);
+		$duration = $time;
 		$time = time() - $time;
 
 		$members = $this->db->table(OrgMember::getTable())
@@ -61,15 +59,12 @@ class InactiveMemberController extends ModuleInstance {
 			->groupByString('main')
 			->ksort();
 		if (count($members) === 0) {
-			$context->reply('There are no members in the org roster.');
+			$context->reply(B::text('There are no members in the org roster.'));
 			return;
 		}
 
 		$numInactive = 0;
-
-		$blob = 'Org members who have not logged off since '.
-			"<highlight>{$timeString}<end> ago.\n\n".
-			"<header2>Inactive org members<end>\n";
+		$list = B::ul();
 
 		foreach ($members as $mainName => $altsLink) {
 			$alt = $altsLink->firstOrFail();
@@ -79,21 +74,23 @@ class InactiveMemberController extends ModuleInstance {
 			}
 			$alt->logged_off ??= 0;
 			$numInactive++;
-			$altsLink = Text::makeChatcmd(
-				'alts',
-				"/tell <myname> alts {$alt->main}"
+			$list->addItem(
+				'[',
+				B::cmd("alts {$alt->main}", 'alts'),
+				"] {$alt->main}: ",
+				$alt->logged_off
+					? B::text("Last seen on [{$alt->name}] on ", B::datetime($alt->logged_off))
+					: 'Never seen',
 			);
-
-			$player = "<pagebreak><tab>[{$altsLink}] {$alt->main}";
-			if ($alt->logged_off) {
-				$lastseen = Util::date($alt->logged_off);
-				$player .= ": Last seen on [{$alt->name}] on {$lastseen}\n";
-			} else {
-				$player .= ": Never seen\n";
-			}
-			$blob .= $player;
 		}
-		$msg = Text::makeBlob("{$numInactive} Inactive Org Members", $blob);
-		$context->reply($msg);
+		$window = B::window("{$numInactive} Inactive Org Members")->add(
+			B::p(
+				'Org members who have not logged off since ',
+				B::strong(B::duration($duration)),
+				' ago.',
+			),
+			B::section('Inactive org members', $list),
+		);
+		$context->reply($window->asDocument());
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Routing\Events;
 
+use AO\Markup\Document;
 use Nadybot\Core\Attributes\Event;
 use Nadybot\Core\Routing\Character;
 use Nadybot\Core\StringableTrait;
@@ -14,7 +15,7 @@ use Nadybot\Core\StringableTrait;
 class Online extends Base {
 	use StringableTrait;
 
-	public const TYPE = 'online';
+	public const string TYPE = 'online';
 
 	/**
 	 * @param null|Character $char       The character
@@ -22,7 +23,7 @@ class Online extends Base {
 	 * @param bool           $online     Is the character coming online/joining (`true`),
 	 *                                   or going offline/leaving (`false`)
 	 * @param bool           $renderPath Shell we render the path of this event?
-	 * @param null|string    $message    The optional message that comes with the event
+	 * @param null|Document  $message    The optional message that comes with the event
 	 *                                   ("XXX has left the private channel"), or  `null` if none
 	 */
 	public function __construct(
@@ -30,7 +31,7 @@ class Online extends Base {
 		public ?string $main=null,
 		public bool $online=true,
 		bool $renderPath=false,
-		?string $message=null,
+		?Document $message=null,
 	) {
 		parent::__construct(
 			type: self::TYPE,

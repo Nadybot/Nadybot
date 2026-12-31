@@ -1,0 +1,29 @@
+<h1>Inferno Key Patterns</h1>
+
+<section title="Redeemed (Clan)">
+	<ol>
+		<li>[<cmd label="drops">pb The Indomitable Chimera</cmd>] <item id="234280" ql="220">The Indomitable Chimera</item></li>
+		<li>[<cmd label="drops">pb Ahpta</cmd>] <item id="234170" ql="220">Ahpta</item></li>
+		<li>[<cmd label="drops">pb Relief Teals</cmd>] <item id="234125" ql="220">Relief Teals</item></li>
+		<li>[<cmd label="drops">pb Taille Frees</cmd>] <item id="234197" ql="220">Taille Frees</item></li>
+		<li>[<cmd label="drops">pb Lya</cmd>] <item id="234224" ql="220">Lya</item></li>
+		<li>[<cmd label="drops">pb Fester Leila</cmd>] <item id="234152" ql="220">Fester Leila</item></li>
+		<li>[<cmd label="drops">pb Pazuzu</cmd>] <item id="234251" ql="220">Pazuzu</item></li>
+		<li><cmd label="[drops]" unavailable="true"/> <item id="239489" ql="255">Nyame</item> (AoE nukes, Nanoshutdown helps)</li>
+		<li><cmd label="[drops]" unavailable="true"/> <item id="234327" ql="255">Arch Bigot Aliel</item> (AoE, Nanoshutdown helps)</li>
+	</ol>
+</section>
+
+<section title="Unredeemed (Omni)">
+	<ol>
+		<li>[<cmd label="drops">pb Odqan</cmd>] <item id="234386" ql="220">Odqan</item></li>
+		<li>[<cmd label="drops">pbThe Indomitable Chimera</cmd>] <item id="234280" ql="220">The Indomitable Chimera</item></li>
+		<li>[<cmd label="drops">pb Ahpta</cmd>] <item id="234170" ql="220">Ahpta</item></li>
+		<li>[<cmd label="drops">pb Ushqa</cmd>] <item id="234179" ql="220">Ushqa</item></li>
+		<li>[<cmd label="drops">pb Ho</cmd>] <item id="239678" ql="220">Ho</item></li>
+		<li>[<cmd label="drops">pb Haqa</cmd>] <item id="234188" ql="220">Haqa</item></li>
+		<li>[<cmd label="drops">pb Arch Bigot Biap</cmd>] <item id="234271" ql="220">Arch Bigot Biap</item></li>
+		<li>[<cmd label="drops">pb Asase Ya</cmd>] <item id="234318" ql="255">Asase Ya</item></li>
+		<li><cmd label="[drops]" unavailable="true"/> <item id="234309" ql="255">Arch Bigot Lohel</item> (AoE, Nanoshutdown helps)</li>
+	</ol>
+</section>

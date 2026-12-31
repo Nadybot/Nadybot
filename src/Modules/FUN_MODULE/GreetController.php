@@ -4,6 +4,7 @@ namespace Nadybot\Modules\FUN_MODULE;
 
 use function Amp\delay;
 
+use AO\Markup\{Build as B, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -12,11 +13,11 @@ use Nadybot\Core\{
 	DB,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Markup\StoredText,
 	ModuleInstance,
 	MyOrg,
 	Nadybot,
 	ParamClass\PUuid,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Modules\{
@@ -44,18 +45,18 @@ use Psr\Log\LoggerInterface;
 	),
 ]
 class GreetController extends ModuleInstance {
-	public const PER_CHARACTER = 'per-character';
-	public const PER_MAIN = 'per-main';
-	public const PER_JOIN = 'per-join';
+	public const string PER_CHARACTER = 'per-character';
+	public const string PER_MAIN = 'per-main';
+	public const string PER_JOIN = 'per-join';
 
-	public const TELL = 'tell';
-	public const SOURCE_CHANNEL = 'source';
+	public const string TELL = 'tell';
+	public const string SOURCE_CHANNEL = 'source';
 
-	public const TYPE = 'greeting';
-	public const TYPE_CUSTOM = 'greeting-custom';
-	public const PREF = 'greeting';
-	public const PREF_ON = 'on';
-	public const PREF_OFF = 'off';
+	public const string TYPE = 'greeting';
+	public const string TYPE_CUSTOM = 'greeting-custom';
+	public const string PREF = 'greeting';
+	public const string PREF_ON = 'on';
+	public const string PREF_OFF = 'off';
 
 	/** How often to consider the greet probability when someone joins */
 	#[NCA\Setting\Number(
@@ -185,39 +186,45 @@ class GreetController extends ModuleInstance {
 			return;
 		}
 		delay($this->greetDelay);
-		$greeting = $this->fun->getFunItem($this->greetSource, $sender);
+		$greeting = $this->getMatchingGreeting($sender);
+		if (!isset($greeting)) {
+			return;
+		}
+		$msg = $this->fun->renderPlaceholders($greeting, $sender);
 		if ($this->greetLocation === self::SOURCE_CHANNEL) {
-			$this->chatBot->sendGuild($greeting);
+			$this->chatBot->sendGuild($msg);
 		} elseif ($this->greetLocation === self::TELL) {
-			$this->chatBot->sendTell($greeting, $sender);
+			$this->chatBot->sendTell($msg, $sender);
 		}
 	}
 
 	#[NCA\HandlesCommand('greeting')]
 	/** List all custom-greetings */
 	public function listGreetings(CmdContext $context): void {
-		$lines = $this->db->table(Fun::getTable())
+		$greetings = $this->db->table(Fun::getTable())
 			->where('type', self::TYPE_CUSTOM)
 			->asObj(Fun::class)
-			->map(static function (Fun $entry) use ($context): string {
-				$delLink = Text::makeChatcmd(
-					'remove',
-					'/tell <myname> ' . $context->getCommand() . ' rem ' . (string)$entry->id
+			->map(function (Fun $entry) use ($context): InlineContent {
+				$remLink = B::cmd(
+					$context->getCommand() . ' rem ' . (string)$entry->id,
+					'remove'
 				);
-				return "<tab>- [{$delLink}] {$entry->content}";
+				return B::text('[', $remLink, '] ', $this->fun->inlineFunContent($entry->content));
 			});
-		if ($lines->isEmpty()) {
-			$context->reply(
-				'No custom greeting defined. Use <highlight><symbol>'.
-				$context->getCommand() . ' add &lt;greeting&gt;<end> to add one.'
-			);
+		if ($greetings->isEmpty()) {
+			$context->reply(B::formatError(
+				'No custom greeting defined. Use {syntax} to add one.',
+				syntax: B::strong(B::symbol(), $context->getCommand() . ' add <greeting>'),
+			));
 			return;
 		}
-		$msg = Text::makeBlob(
-			'Defined custom greetings',
-			"<header2>Greetings<end>\n" . $lines->join("\n")
-		);
-		$context->reply($msg);
+		$list = B::ul();
+		foreach ($greetings as $greeting) {
+			$list->addItem($greeting);
+		}
+		$window = B::window('Defined custom greetings');
+		$window->add(B::section('Greetings', $list));
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -233,14 +240,17 @@ class GreetController extends ModuleInstance {
 	public function addGreeting(
 		CmdContext $context,
 		#[Str('add')] string $action,
-		string $greeting,
+		InlineContent $greeting,
 	): void {
 		$fun = new Fun(
 			type: self::TYPE_CUSTOM,
-			content: $greeting,
+			content: StoredText::fromContent($greeting),
 		);
 		$this->db->insert($fun);
-		$context->reply("New greeting added as <highlight>{$fun->id}<end>.");
+		$context->reply(B::formatSuccess(
+			'New greeting added as <strong>{id}</strong>.',
+			id: (string)$fun->id,
+		));
 	}
 
 	#[NCA\HandlesCommand('greeting')]
@@ -256,10 +266,16 @@ class GreetController extends ModuleInstance {
 			->where('id', $id)
 			->delete();
 		if (!$deleted) {
-			$context->reply("The greeting <highlight>{$id}<end> doesn't exist.");
+			$context->reply(B::formatError(
+				"The greeting <strong>{id}</strong> doesn't exist.",
+				id: $id,
+			));
 			return;
 		}
-		$context->reply("Greeting <highlight>{$id}<end> deleted successfully.");
+		$context->reply(B::formatSuccess(
+			'Greeting <strong>{id}</strong> deleted successfully.',
+			id: $id,
+		));
 	}
 
 	#[NCA\HandlesCommand('greeting on/off')]
@@ -270,7 +286,10 @@ class GreetController extends ModuleInstance {
 	): void {
 		$main = $this->altsController->getMainOf($context->char->name);
 		$this->prefs->save($main, self::PREF, self::PREF_ON);
-		$context->reply('Receiving greetings is now <on>enabled<end>.');
+		$context->reply(B::formatSuccess(
+			'Receiving greetings is now {state}.',
+			state: B::on('enabled'),
+		));
 	}
 
 	#[NCA\HandlesCommand('greeting on/off')]
@@ -281,7 +300,10 @@ class GreetController extends ModuleInstance {
 	): void {
 		$main = $this->altsController->getMainOf($context->char->name);
 		$this->prefs->save($main, self::PREF, self::PREF_OFF);
-		$context->reply('Receiving greetings is now <off>disabled<end>.');
+		$context->reply(B::formatSuccess(
+			'Receiving greetings is now {state}.',
+			state: B::off('disabled'),
+		));
 	}
 
 	/** Move greeting preferences to new main */
@@ -303,12 +325,12 @@ class GreetController extends ModuleInstance {
 	/**
 	 * Check if the given greeting-check applies to the player
 	 *
-	 * @param string $token  The token to check (main, name, prof)
+	 * @param string $field  The field to check (main, name, prof)
 	 * @param string $value  The value to check against
 	 * @param string $target The name of the character to check against
 	 */
-	protected function matchesGreetingCheck(string $token, string $value, string $target): bool {
-		switch ($token) {
+	protected function matchesGreetingCheck(string $field, string $value, string $target): bool {
+		switch ($field) {
 			case 'main':
 				return $this->altsController->getMainOf($target) === Utils::normalizeCharacter($value);
 			case 'name':
@@ -322,7 +344,7 @@ class GreetController extends ModuleInstance {
 		if (!isset($player)) {
 			return false;
 		}
-		return match ($token) {
+		return match ($field) {
 			'prof','profession' => $player->profession?->is($value) ?? false,
 			'faction','side' => strtolower($player->faction->value) === strtolower($value),
 			'gender','sex' => strtolower($player->gender) === strtolower($value),
@@ -340,20 +362,11 @@ class GreetController extends ModuleInstance {
 	 * @return ?string Either the greeting, or null if it doesn't apply
 	 */
 	private function greetingFits(string $target, Fun $greeting): ?string {
-		$parts = explode(' ', $greeting->content, 2);
-		if (count($parts) < 2) {
+		[$condition, $text] = FunController::splitCondition($greeting->content);
+		if (!isset($condition) || $condition[1] !== '=') {
 			return $greeting->content;
 		}
-		$tokens = explode('=', $parts[0], 2);
-		if (count($tokens) < 2) {
-			return $greeting->content;
-		}
-
-		$matches = $this->matchesGreetingCheck($tokens[0], $tokens[1], $target);
-		if ($matches) {
-			return $parts[1];
-		}
-		return null;
+		return $this->matchesGreetingCheck($condition[0], $condition[2], $target) ? $text : null;
 	}
 
 	/**

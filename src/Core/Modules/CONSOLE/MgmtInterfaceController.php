@@ -6,13 +6,14 @@ use function Amp\{
 	ByteStream\splitLines,
 	delay,
 };
-
 use Amp\{
 	File\FilesystemException,
 	Socket,
 	Socket\ResourceSocket,
 	Socket\ServerSocket,
 };
+
+use AO\Markup\Build as B;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -28,16 +29,17 @@ use Nadybot\Core\{
 	Routing\Source,
 	Safe,
 };
+use Nadybot\Core\CommandText;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
 
 #[NCA\Instance]
 class MgmtInterfaceController extends ModuleInstance {
-	public const TYPE_NONE = 'None';
+	public const string TYPE_NONE = 'None';
 
 	/**
 	 * The type and path of the management interface.
-	 * Accepts unix://&lt;filename&gt; and tcp://&lt;ip&gt;:&lt;port&gt;
+	 * Accepts unix://<filename> and tcp://<ip>:<port>
 	 */
 	#[NCA\Setting\Text]
 	public string $mgmtInterface = self::TYPE_NONE;
@@ -82,11 +84,13 @@ class MgmtInterfaceController extends ModuleInstance {
 			return;
 		}
 		if (!Safe::pregMatches('#^(unix|tcp)://.#', $new)) {
-			throw new UserException(
-				"<highlight>{$new}<end> is neither a UNIX domain socket ".
-				'(format: unix://&lt;file&gt;), nor a tcp-socket '.
-				'(format: tcp://&lt;ip address to listen to&gt;:&lt;port&gt;).'
-			);
+			throw new UserException(B::format(
+				'<kbd>{value}</kbd> is neither a UNIX domain socket (format: {unix}), '.
+				'nor a TCP socket (format: {tcp}).',
+				value: $new,
+				unix: B::strong('unix://<file>'),
+				tcp: B::strong('tcp://<ip address to listen to>:<port>'),
+			));
 		}
 		$scheme = strstr($new, '://', true);
 		if (!in_array($scheme, stream_get_transports(), true)) {
@@ -196,9 +200,9 @@ class MgmtInterfaceController extends ModuleInstance {
 		$context = new CmdContext(
 			charName: $name,
 			charId: $uid,
-			message: $line,
+			message: CommandText::fromPlain($line),
 			source: Source::CONSOLE,
-			sendto: new SocketCommandReply($socket),
+			sendto: $replyTo,
 			isDM: true,
 		);
 		$this->commandManager->checkAndHandleCmd($context);

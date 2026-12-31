@@ -4,15 +4,20 @@ namespace Nadybot\Modules\NOTES_MODULE;
 
 use Nadybot\Core\Attributes\Event;
 use Nadybot\Core\Events\SyncEvent;
+use Nadybot\Core\Markup\StoredText;
 use Ramsey\Uuid\Uuid;
 
-/** Triggered whenever someone creates an org note */
+/**
+ * Triggered whenever someone creates an org note
+ *
+ * Other bots get the note as BBML, like in the exports.
+ */
 #[Event(mask: 'sync(orgnote)')]
 class SyncOrgNoteEvent extends SyncEvent {
 	/**
 	 * @param int    $time Unix timestamp when this was created
 	 * @param string $name Name of the character who created the entry
-	 * @param string $note Text of this note
+	 * @param string $note Text of this note, as BBML
 	 * @param string $uuid UUID of this note
 	 */
 	public function __construct(
@@ -31,7 +36,7 @@ class SyncOrgNoteEvent extends SyncEvent {
 		return new self(
 			time: $note->added_on,
 			name: $note->added_by,
-			note: $note->note,
+			note: StoredText::toBbml($note->note),
 			uuid: $note->id->toString(),
 		);
 	}
@@ -41,7 +46,7 @@ class SyncOrgNoteEvent extends SyncEvent {
 			added_by: $this->name,
 			added_on: $this->time,
 			id: Uuid::fromString($this->uuid),
-			note: $this->note,
+			note: StoredText::fromBbml($this->note),
 		);
 		return $note;
 	}

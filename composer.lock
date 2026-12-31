@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c823cf853cf265a06fd09e7dfbf939c9",
+    "content-hash": "7eb4826682fb6f2fb0bd15248d9368d4",
     "packages": [
         {
             "name": "amphp/amp",
@@ -3580,6 +3580,83 @@
             "time": "2026-11-13T07:10:34+00:00"
         },
         {
+            "name": "nadybot/aomarkup",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Nadybot/AOMarkup.git",
+                "reference": "11274fcbadbbeeceb5b11df89cccec388c00b695"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Nadybot/AOMarkup/zipball/11274fcbadbbeeceb5b11df89cccec388c00b695",
+                "reference": "11274fcbadbbeeceb5b11df89cccec388c00b695",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": ">=8.3",
+                "psr/log": "^1|^2|^3",
+                "thecodingmachine/safe": "^2.0|^3.0"
+            },
+            "require-dev": {
+                "beste/psr-testlogger": "^1.0",
+                "composer-phar/php-cs-fixer": "^3.51.0",
+                "league/commonmark": "^2.8",
+                "nadybot/nadystyle": "^1.0.0",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^10.0",
+                "squizlabs/php_codesniffer": "^3.8",
+                "thecodingmachine/phpstan-safe-rule": "^1.4"
+            },
+            "suggest": {
+                "league/commonmark": "Required for the Markdown importer"
+            },
+            "default-branch": true,
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "AO\\Markup\\": "src"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "AO\\Markup\\Tests\\": "tests"
+                }
+            },
+            "scripts": {
+                "tests": [
+                    "phpunit -c phpunit.xml",
+                    "phpstan analyse --memory-limit 512M --no-progress --no-ansi",
+                    "phpcs --no-colors --report=checkstyle -q src tests",
+                    "(command -v mago && mago lint) || true"
+                ]
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Nadyita",
+                    "email": "nadyita@hodorraid.org",
+                    "homepage": "https://nadybot.org",
+                    "role": "Developer"
+                }
+            ],
+            "description": "AoXML: a structured markup language for Anarchy Online bots, with importers and exporters for AOML, lepanel, ANSI, plain text, HTML and Discord",
+            "keywords": [
+                "anarchy-online",
+                "aoml",
+                "bot",
+                "markup"
+            ],
+            "support": {
+                "source": "https://github.com/Nadybot/AOMarkup/tree/main",
+                "issues": "https://github.com/Nadybot/AOMarkup/issues"
+            },
+            "time": "2026-12-31T07:46:51+00:00"
+        },
+        {
             "name": "nadybot/math-parser",
             "version": "v1.4.2",
             "source": {
@@ -4737,16 +4814,16 @@
         },
         {
             "name": "revolt/event-loop",
-            "version": "v1.0.8",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/revoltphp/event-loop.git",
-                "reference": "b6fc06dce8e9b523c9946138fa5e62181934f91c"
+                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/revoltphp/event-loop/zipball/b6fc06dce8e9b523c9946138fa5e62181934f91c",
-                "reference": "b6fc06dce8e9b523c9946138fa5e62181934f91c",
+                "url": "https://api.github.com/repos/revoltphp/event-loop/zipball/93999a4ffca70aaa3890c553001e9f8313a1895c",
+                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c",
                 "shasum": ""
             },
             "require": {
@@ -4756,7 +4833,7 @@
                 "ext-json": "*",
                 "jetbrains/phpstorm-stubs": "^2019.3",
                 "phpunit/phpunit": "^9",
-                "psalm/phar": "^5.15"
+                "psalm/phar": "6.20.*"
             },
             "type": "library",
             "extra": {
@@ -4803,9 +4880,10 @@
             ],
             "support": {
                 "issues": "https://github.com/revoltphp/event-loop/issues",
-                "source": "https://github.com/revoltphp/event-loop/tree/v1.0.8"
+                "source": "https://github.com/revoltphp/event-loop/tree/v1.1.0"
             },
-            "time": "2025-08-27T21:33:23+00:00"
+            "time": "2026-11-14T19:05:53+00:00",
+            "published-time": "2026-11-19T18:36:08+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -5555,20 +5633,25 @@
     "packages-dev": [
         {
             "name": "carthage-software/mago",
-            "version": "1.29.0",
+            "version": "1.62.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/carthage-software/mago.git",
-                "reference": "8aab53f6d004f9a6e85128c365d3d28737fdb272"
+                "reference": "a3b664d613131d9df140c51977c1e3fc633d3baa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/carthage-software/mago/zipball/8aab53f6d004f9a6e85128c365d3d28737fdb272",
-                "reference": "8aab53f6d004f9a6e85128c365d3d28737fdb272",
+                "url": "https://api.github.com/repos/carthage-software/mago/zipball/a3b664d613131d9df140c51977c1e3fc633d3baa",
+                "reference": "a3b664d613131d9df140c51977c1e3fc633d3baa",
                 "shasum": ""
             },
             "require": {
-                "php": "~8.1 || ~8.2 || ~8.3 || ~8.4 || ~8.5 || ~8.6"
+                "php": "~8.1 || ~8.2 || ~8.3 || ~8.4 || ~8.5 || ~8.6",
+                "revolt/event-loop": "^1.0.9"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5",
+                "twig/twig": "^3.30"
             },
             "suggest": {
                 "ext-curl": "To show binary download progress"
@@ -5592,7 +5675,7 @@
             ],
             "authors": [
                 {
-                    "name": "Saif Eddin Gmati",
+                    "name": "Seifeddine Gmati",
                     "email": "azjezz@carthage.software"
                 }
             ],
@@ -5602,7 +5685,7 @@
             ],
             "support": {
                 "issues": "https://github.com/carthage-software/mago/issues",
-                "source": "https://github.com/carthage-software/mago/tree/1.29.0"
+                "source": "https://github.com/carthage-software/mago/tree/1.62.0"
             },
             "funding": [
                 {
@@ -5610,7 +5693,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-05-23T18:53:33+00:00"
+            "time": "2026-11-30T00:57:28+00:00",
+            "published-time": "2026-11-30T00:57:47+00:00"
         },
         {
             "name": "composer-phar/php-cs-fixer",
@@ -6682,16 +6766,16 @@
         },
         {
             "name": "nadybot/nadystyle",
-            "version": "1.0.4",
+            "version": "1.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nadybot/Nadystyle.git",
-                "reference": "b4e8d377f5e4267a376125dab459cfbc0ce69695"
+                "reference": "c7e59a5f810b14ee0064e8e8f545a285edcbc3fe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Nadybot/Nadystyle/zipball/b4e8d377f5e4267a376125dab459cfbc0ce69695",
-                "reference": "b4e8d377f5e4267a376125dab459cfbc0ce69695",
+                "url": "https://api.github.com/repos/Nadybot/Nadystyle/zipball/c7e59a5f810b14ee0064e8e8f545a285edcbc3fe",
+                "reference": "c7e59a5f810b14ee0064e8e8f545a285edcbc3fe",
                 "shasum": ""
             },
             "require": {
@@ -6722,9 +6806,10 @@
             "description": "Code style configuration for all Nadybot PHP projects",
             "support": {
                 "issues": "https://github.com/Nadybot/Nadystyle/issues",
-                "source": "https://github.com/Nadybot/Nadystyle/tree/1.0.4"
+                "source": "https://github.com/Nadybot/Nadystyle/tree/1.0.5"
             },
-            "time": "2025-03-16T20:53:57+00:00"
+            "time": "2026-12-03T07:58:36+00:00",
+            "published-time": "2026-12-03T07:59:42+00:00"
         },
         {
             "name": "nadyita/phpstan-amp-file-rule",
@@ -10594,12 +10679,13 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "amphp/http-tunnel": 10
+        "amphp/http-tunnel": 10,
+        "nadybot/aomarkup": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.1.17",
+        "php": ">=8.3",
         "ext-sqlite3": "*",
         "ext-curl": "*",
         "ext-sockets": "*",
@@ -10618,5 +10704,5 @@
         "ext-dom": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

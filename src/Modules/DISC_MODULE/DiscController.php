@@ -2,16 +2,17 @@
 
 namespace Nadybot\Modules\DISC_MODULE;
 
+use AO\Markup\{Build as B, Document};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	ModuleInstance,
 	ParamClass\PItem,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\NANO_MODULE\Nano;
+use Nadybot\Modules\RECIPE_MODULE\DiscRecipeController;
 
 /**
  * @author Nadyita (RK5) <nadyita@hodorraid.org>
@@ -29,6 +30,9 @@ use Nadybot\Modules\NANO_MODULE\Nano;
 class DiscController extends ModuleInstance {
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private DiscRecipeController $discRecipeController;
 
 	#[NCA\Setup]
 	public function setup(): void {
@@ -56,13 +60,14 @@ class DiscController extends ModuleInstance {
 
 	/** Show what nano a disc will turn into */
 	#[NCA\HandlesCommand('disc')]
-	#[NCA\Help\Example('<symbol>disc <a href=itemref://163410/163410/139>Instruction Disc (Tranquility of the Vale)</a>')]
+	#[NCA\Help\Example('disc <a href=itemref://163410/163410/139>Instruction Disc (Tranquility of the Vale)</a>')]
 	public function discByItemCommand(CmdContext $context, PItem $item): void {
 		$disc = $this->getDiscById($item->lowID);
 		if (!isset($disc)) {
-			$msg = "Either <highlight>{$item}<end> is not an instruction disc, or it ".
-				'cannot be turned into a nano anymore.';
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Either {disc} is not an instruction disc, or it cannot be turned into a nano anymore.',
+				disc: $item->itemLink(),
+			));
 			return;
 		}
 		$this->discCommand($context, $disc);
@@ -70,14 +75,16 @@ class DiscController extends ModuleInstance {
 
 	/** Show what nano a disc will turn into */
 	#[NCA\HandlesCommand('disc')]
-	#[NCA\Help\Example('<symbol>disc tranquility vale')]
+	#[NCA\Help\Example('disc tranquility vale')]
 	public function discByNameCommand(CmdContext $context, string $search): void {
 		// If only a name was given, lookup the disc's ID
 		$discs = $this->getDiscsByName($search);
 		// Not found? Cannot be made into a nano anymore or simply mistyped
 		if (!count($discs)) {
-			$msg = "Either <highlight>{$search}<end> was mistyped or it cannot be turned into a nano anymore.";
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'Either <kbd>{search}</kbd> was mistyped or it cannot be turned into a nano anymore.',
+				search: $search,
+			));
 			return;
 		}
 		// If there are multiple matches, present a list of discs to choose from
@@ -91,25 +98,32 @@ class DiscController extends ModuleInstance {
 	}
 
 	public function discCommand(CmdContext $context, Disc $disc): void {
-		$discLink = $disc->getLink();
-		$nanoLink = $disc->getCrystalLink();
 		$nanoDetails = $this->getNanoDetails($disc);
 		if (!isset($nanoDetails)) {
-			$context->reply("Cannot find the nano details for {$disc->disc_name}.");
+			$context->reply(B::formatError(
+				'Cannot find the nano details for {disc}.',
+				disc: $disc->disc_name,
+			));
 			return;
 		}
-		$msg = sprintf(
-			'%s will turn into %s (%s, %s, <highlight>%s<end>).',
-			$discLink,
-			$nanoLink,
-			implode(', ', explode(':', $nanoDetails->professions)),
-			$nanoDetails->nanoline_name,
-			$nanoDetails->location
-		);
-		if (strlen($disc->comment ?? '')) {
-			$msg .= ' <red>' . ($disc->comment??'') . '!<end>';
+		$window = $this->discRecipeController->window($disc, $context->char->name);
+		$format = '{disc} will turn into {crystal} ({profs}, {nanoline}, <strong>{location}</strong>)'
+			. (isset($window) ? ' [{recipe}]' : '.');
+		$args = [
+			'disc' => $disc->itemLink(),
+			'crystal' => $disc->crystalLink(),
+			'profs' => implode(', ', explode(':', $nanoDetails->professions)),
+			'nanoline' => $nanoDetails->nanoline_name,
+			'location' => $nanoDetails->location,
+		];
+		if (isset($window)) {
+			$args['recipe'] = $window->link('recipe');
 		}
-		$context->reply($msg);
+		if (strlen($disc->comment ?? '')) {
+			$format .= ' <red>{comment}!</red>';
+			$args['comment'] = $disc->comment;
+		}
+		$context->reply(B::format($format, ...$args));
 	}
 
 	/** Get additional information about the nano of a disc */
@@ -123,19 +137,25 @@ class DiscController extends ModuleInstance {
 	/**
 	 * Generate a choice dialogue if multiple discs match the search criteria
 	 *
-	 * @param iterable<Disc> $discs The discs that matched the search
+	 * @param iterable<Disc> $discs   The discs that matched the search
+	 * @param string         $command The command each choice runs with the name of the disc
 	 */
-	public function getDiscChoiceDialogue(iterable $discs): string {
-		$blob = [];
+	public function getDiscChoiceDialogue(iterable $discs, string $command='disc'): Document {
+		$window = B::window('Multiple matches, please choose one');
+		$first = true;
+		$count = 0;
 		foreach ($discs as $disc) {
-			$text = Text::makeChatcmd($disc->disc_name, '/tell <myname> disc '.$disc->disc_name);
-			$blob []= $text;
+			if (!$first) {
+				$window->add(B::pagebreak());
+			}
+			$window->add(B::p(B::cmd("{$command} {$disc->disc_name}", $disc->disc_name)));
+			$first = false;
+			$count++;
 		}
-		$msg = Text::makeBlob(
-			count($blob). ' matches matching your search',
-			implode("\n<pagebreak>", $blob),
-			'Multiple matches, please choose one'
+		return B::document(
+			B::text('Found '),
+			$window->link("{$count} matches matching your search"),
+			'.',
 		);
-		return "Found {$msg}.";
 	}
 }

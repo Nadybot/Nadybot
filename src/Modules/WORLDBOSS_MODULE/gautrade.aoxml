@@ -1,0 +1,48 @@
+<section title="SSC Bastion tradeskill for 1 piece of armor">
+	<item id="291931" ql="1" icon="291371" show="icon">SSC "Bastion" Right Shoulder Armor - Collatz</item> <item id="292194" ql="250" icon="291379" show="icon">SSC "Bastion" Back Armor - Collatz</item> <item id="291932" ql="1" icon="293723" show="icon">SSC "Bastion" Left Shoulder Armor - Collatz</item>
+
+	<violet>Note: Fatou upgrades inactive armor to 1st Tier, Mandelbrot 1st to 2nd and Collatz 2nd to 3rd (and last).</violet>
+
+	<ul>
+		<li><green>Bacteriophage M73 = Fatou (Red)</green></li>
+		<li><green>Bacteriophage Phi X 3957 = Mandelbrot (Blue)</green></li>
+		<li><green>Bacteriophage F9 = Collatz (Green)</green></li>
+	</ul>
+</section>
+<section title="Do this for each colour">
+	<ol>
+		<li><item id="292507" ql="1" icon="292793" show="icon">Inert Bacteriophage</item> + <item id="292509" ql="1" icon="292775" show="icon">Virus Programming: Bacteriophage M73</item> = <item id="292512" ql="1" icon="292802" show="icon">Suppressed Bacteriophage M73</item></li>
+		<li><item id="292512" ql="1" icon="292802" show="icon">Suppressed Bacteriophage M73</item> + <item id="292514" ql="1" icon="292764" show="icon">Red Data Crystal</item> = <item id="292518" ql="1" icon="292794" show="icon">Contained Fatou Pattern</item></li>
+		<li><item id="292518" ql="1" icon="292794" show="icon">Contained Fatou Pattern</item> + <item id="292517" ql="1" icon="292762" show="icon">Pattern Conversion Device</item> = <item id="292521" ql="1" icon="292789" show="icon">Fatou Pattern Programming Utility Device</item></li>
+	</ol>
+</section>
+<section title="Do this 3 times">
+	<ol>
+		<li><item id="292532" ql="1" icon="292760" show="icon">Nickel-Cobalt Ferrous Alloy</item> + <item id="292533" ql="1" icon="292788" show="icon">Dacite Fiber</item> = <item id="292534" ql="1" icon="292791" show="icon">Ferrous Dacite Fiber</item></li>
+		<li><item id="292529" ql="1" icon="292779" show="icon">Sealed Packet of Bilayer Graphene Sheets</item> + <item id="292530" ql="1" icon="292759" show="icon">Mu-Negative Novictum Enriched Metamaterial</item> = <item id="292531" ql="1" icon="292761" show="icon">Novictum-Enriched Graphene Metamaterial</item></li>
+		<li><item id="292534" ql="1" icon="292791" show="icon">Ferrous Dacite Fiber</item> + <item id="292531" ql="1" icon="292761" show="icon">Novictum-Enriched Graphene Metamaterial</item> = <item id="292527" ql="1" icon="292783" show="icon">Compressed Composite Weave</item></li>
+	</ol>
+</section>
+<section title="Do this 3 times">
+	<ol>
+		<li><item id="292524" ql="1" icon="292784" show="icon">Compressed Silane</item> + <item id="292538" ql="1" icon="292772" show="icon">Synchotronic Recombinator - Pocket Edition (Empty)</item> = <item id="292539" ql="1" icon="292768" show="icon">Synchotronic Recombinator - Pocket Edition (One of Five)</item></li>
+		<li><item id="292525" ql="1" icon="292763" show="icon">Potassium Nitrate</item> + <item id="292539" ql="1" icon="292768" show="icon">Synchotronic Recombinator - Pocket Edition (One of Five)</item> = <item id="292540" ql="1" icon="292769" show="icon">Synchotronic Recombinator - Pocket Edition (Two of Five)</item></li>
+		<li><item id="292526" ql="1" icon="292777" show="icon">VLS Synthesis Catalyst</item> + <item id="292540" ql="1" icon="292769" show="icon">Synchotronic Recombinator - Pocket Edition (Two of Five)</item> = <item id="292541" ql="1" icon="292770" show="icon">Synchotronic Recombinator - Pocket Edition (Three of Five)</item></li>
+		<li><item id="292527" ql="1" icon="292783" show="icon">Compressed Composite Weave</item> + <item id="292541" ql="1" icon="292770" show="icon">Synchotronic Recombinator - Pocket Edition (Three of Five)</item> = <item id="292542" ql="1" icon="292771" show="icon">Synchotronic Recombinator - Pocket Edition (Four of Five)</item></li>
+		<li><item id="292528" ql="1" icon="292778" show="icon">Bi-Isotropic Nano Media</item> + <item id="292542" ql="1" icon="292771" show="icon">Synchotronic Recombinator - Pocket Edition (Four of Five)</item> = <item id="292543" ql="1" icon="292773" show="icon">Synchotronic Recombinator - Pocket Edition (Filled)</item></li>
+	</ol>
+</section>
+<section title="Make one upgrade plate of each colour">
+	<ul>
+		<li><item id="292543" ql="1" icon="292773" show="icon">Synchotronic Recombinator - Pocket Edition (Filled)</item> + <item id="292521" ql="1" icon="292789" show="icon">Fatou Pattern Programming Utility Device</item> = <item id="292535" ql="1" icon="292790" show="icon">Fatou Upgrade Plate</item></li>
+		<li><item id="292543" ql="1" icon="292773" show="icon">Synchotronic Recombinator - Pocket Edition (Filled)</item> + <item id="292522" ql="1" icon="292757" show="icon">Mandelbrot Pattern Programming Utility Device</item> = <item id="292536" ql="1" icon="292758" show="icon">Mandelbrot Upgrade Plate</item></li>
+		<li><item id="292543" ql="1" icon="292773" show="icon">Synchotronic Recombinator - Pocket Edition (Filled)</item> + <item id="292523" ql="1" icon="292781" show="icon">Collatz Pattern Programming Utility Device</item> = <item id="292537" ql="1" icon="292782" show="icon">Collatz Upgrade Plate</item></li>
+	</ul>
+</section>
+<section title="Upgrade the armor">
+	<ol>
+		<li><item id="292535" ql="1" icon="292790" show="icon">Fatou Upgrade Plate</item> + <item id="293638" ql="1" icon="291379" show="icon">SSC "Bastion" Back Armor - Inactive</item> = <item id="293634" ql="1" icon="291379" show="icon">SSC "Bastion" Back Armor - Fatou</item></li>
+		<li><item id="292536" ql="1" icon="292758" show="icon">Mandelbrot Upgrade Plate</item> + Fatou armor = Mandelbrot armor</li>
+		<li><item id="292537" ql="1" icon="292782" show="icon">Collatz Upgrade Plate</item> + Mandelbrot armor = Collatz armor</li>
+	</ol>
+</section>

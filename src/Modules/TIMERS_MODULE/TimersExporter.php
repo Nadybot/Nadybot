@@ -2,12 +2,14 @@
 
 namespace Nadybot\Modules\TIMERS_MODULE;
 
+use AO\Markup\Build as B;
 use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
 	ExportChannel,
 	ExportCharacter,
+	Markup,
 	ModuleInstance,
 	Types\ExporterInterface,
 	Types\ImporterInterface
@@ -31,6 +33,9 @@ class TimersExporter extends ModuleInstance implements ExporterInterface, Import
 
 	#[Inject]
 	private TimerController $timerController;
+
+	#[Inject]
+	private Markup $markup;
 
 	/** @return list<ExportTimer> */
 	public function export(DB $db, LoggerInterface $logger): array {
@@ -58,9 +63,10 @@ class TimersExporter extends ModuleInstance implements ExporterInterface, Import
 				$data->repeatInterval = (int)$timer->data;
 			}
 			foreach ($timer->alerts as $alert) {
+				// The export format keeps alert messages as BBML for other bots
 				$data->alerts []= new ExportAlert(
 					time: $alert->time,
-					message: $alert->message,
+					message: $this->markup->bbml($this->markup->parse($alert->message))[0],
 				);
 			}
 			$result []= $data;
@@ -111,15 +117,17 @@ class TimersExporter extends ModuleInstance implements ExporterInterface, Import
 			alerts: [],
 			settime: $timer->startTime ?? time(),
 		);
+		$goneOff = $this->markup->aoxml(B::format('Timer <strong>{name}</strong> has gone off.', name: $entry->name));
 		foreach ($timer->alerts??[] as $alert) {
 			$entry->alerts []= new Alert(
-				message: $alert->message ?? "Timer <highlight>{$entry->name}<end> has gone off.",
+				// Exported alert messages are BBML
+				message: isset($alert->message) ? $this->markup->aoxml($alert->message) : $goneOff,
 				time: $alert->time,
 			);
 		}
 		if (!count($entry->alerts)) {
 			$entry->alerts []= new Alert(
-				message: "Timer <highlight>{$entry->name}<end> has gone off.",
+				message: $goneOff,
 				time: $timer->endTime,
 			);
 		}

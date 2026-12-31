@@ -2,12 +2,12 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\ONLINE_MODULE\Online;
@@ -21,7 +21,7 @@ use Nadybot\Modules\ONLINE_MODULE\Online;
 	)
 ]
 class ChatCheckController extends ModuleInstance {
-	public const CHANNEL_TYPE = 'priv';
+	public const string CHANNEL_TYPE = 'priv';
 	#[NCA\Inject]
 	private DB $db;
 
@@ -35,16 +35,15 @@ class ChatCheckController extends ModuleInstance {
 			->pluckStrings('name');
 		$content = '';
 		if ($data->count() === 0) {
-			$msg = "There's no one to check online.";
-			$context->reply($msg);
+			$context->reply(B::text("There's no one to check online."));
 			return;
 		}
 		foreach ($data as $name) {
 			$content .= " \\n /assist {$name}";
 		}
 
-		$list = Text::makeChatcmd('Check Players', "/text Assisting All: {$content}");
-		$msg = Text::makeBlob('Check Players In Vicinity', $list);
-		$context->reply($msg);
+		$window = B::window('Check Players In Vicinity')
+			->add(B::p(B::client("/text Assisting All: {$content}", 'Check Players')));
+		$context->reply($window->asDocument());
 	}
 }

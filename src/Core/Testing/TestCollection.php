@@ -10,6 +10,7 @@ class TestCollection {
 		public readonly string $name,
 		#[CastListToType(TestGroup::class)] public readonly array $groups,
 		public readonly ?string $condition=null,
+		public readonly TestFormat $format=TestFormat::Bbml,
 	) {
 	}
 

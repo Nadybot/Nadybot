@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Exception;
 use Nadybot\Core\Attributes as NCA;
 
@@ -11,11 +12,12 @@ use Nadybot\Core\Attributes as NCA;
 #[NCA\SettingHandler('text')]
 class TextSettingHandler extends SettingHandler {
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you can enter any text you want (max. 255 characters).\n";
-		$msg .= "To change this setting:\n\n";
-		$msg .= "<highlight>/tell <myname> settings save {$this->row->name} <i>text</i><end>\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you can enter any text you want (max. 255 characters).\n".
+			"To change this setting:\n\n{syntax}",
+			syntax: $this->saveSyntax('text'),
+		);
 	}
 
 	/**
@@ -31,11 +33,10 @@ class TextSettingHandler extends SettingHandler {
 	}
 
 	/** {@inheritDoc} */
-	public function displayValue(string $sender): string {
-		$displayValue = parent::displayValue($sender);
-		if ($displayValue === '<highlight><end>') {
-			$displayValue = '<grey>&lt;empty&gt;<end>';
+	public function displayValue(string $sender): InlineContent {
+		if (($this->row->value ?? '') === '') {
+			return self::emptyValue();
 		}
-		return $displayValue;
+		return parent::displayValue($sender);
 	}
 }

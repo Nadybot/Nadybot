@@ -8,6 +8,7 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	DB,
 	ExportCharacter,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\AccessLevel,
 	Types\ExporterInterface,
@@ -37,7 +38,7 @@ class CommentExporter extends ModuleInstance implements ExporterInterface, Impor
 			->asObj(Comment::class)
 			->map(static function (Comment $comment): ExportComment {
 				return new ExportComment(
-					comment: $comment->comment,
+					comment: StoredText::toBbml($comment->comment),
 					targetCharacter: new ExportCharacter(name: $comment->character),
 					createdBy: new ExportCharacter(name: $comment->created_by),
 					createdAt: $comment->created_at,
@@ -64,7 +65,7 @@ class CommentExporter extends ModuleInstance implements ExporterInterface, Impor
 				}
 				$createdBy = $comment->createdBy?->tryGetName();
 				$entry = new Comment(
-					comment: $comment->comment,
+					comment: StoredText::fromBbml($comment->comment),
 					character: $name,
 					created_by: $createdBy ?? $this->config->main->character,
 					created_at: $comment->createdAt ?? time(),

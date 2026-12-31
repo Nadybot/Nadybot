@@ -3,9 +3,9 @@
 namespace Nadybot\Core\Modules\CONSOLE;
 
 use function Safe\{readline_add_history, readline_callback_handler_install, readline_read_history, readline_write_history, stream_isatty};
-
 use ErrorException;
 use Exception;
+
 use Nadybot\Core\{
 	Attributes as NCA,
 	BotRunner,
@@ -15,23 +15,25 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	Events\ConnectEvent,
 	Filesystem,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	Registry,
 	RouteResult,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Types\Status,
 };
+use Nadybot\Core\CommandText;
+use Nadybot\Core\Types\TemplateFormat;
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
 use Safe\Exceptions\{ReadlineException, StreamException};
 
 #[NCA\Instance]
 class ConsoleController extends ModuleInstance {
-	public const PLACEHOLDERS = 'placeholders';
+	public const string PLACEHOLDERS = 'placeholders';
 
 	/** Use ANSI colors */
 	#[NCA\Setting\Boolean] public bool $consoleColor = false;
@@ -41,15 +43,16 @@ class ConsoleController extends ModuleInstance {
 
 	/** How to display items and nanos */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::Text,
 		exampleValues: [
 			'id' => 12_345,
 			'ql' => 200,
 		],
 		options: [
 			'placeholders' => self::PLACEHOLDERS,
-			'aoitems' => 'https://aoitems.com/item/{id}{?ql:/{ql}}',
 			'auno' => 'https://auno.org/ao/db.php?id={id}{?ql:&ql={ql}}',
 			'aogalaxy' => 'https://www.aogalaxy.com/_items/item.php?aoid={id}{?ql:&ql={ql}}',
+			'tinkeritems' => 'https://ao.tinkeringidiot.com/ao/items/{id}{?ql:?ql={ql}}',
 		]
 	)]
 	public string $consoleItemDisplay = 'https://auno.org/ao/db.php?id={id}{?ql:&ql={ql}}';
@@ -65,6 +68,9 @@ class ConsoleController extends ModuleInstance {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private CommandManager $commandManager;
@@ -238,7 +244,7 @@ class ConsoleController extends ModuleInstance {
 		Registry::injectDependencies($sendto);
 		$context = new CmdContext(
 			charName: $this->config->general->superAdmins[0]??'<no superadmin set>',
-			message: $line,
+			message: CommandText::fromPlain($line),
 			source: Source::CONSOLE,
 			sendto: $sendto,
 		);
@@ -248,7 +254,7 @@ class ConsoleController extends ModuleInstance {
 	private function processContext(CmdContext $context): void {
 		$uid = $this->chatBot->getUid($context->char->name);
 		$context->char->id = $uid;
-		$rMessage = new RoutableMessage($context->message);
+		$rMessage = $this->markup->routableMessage($context->message);
 		$rMessage->setCharacter($context->char);
 		$rMessage->prependPath(new Source(Source::CONSOLE, 'Console'));
 		if ($this->messageHub->handle($rMessage) !== RouteResult::Delivered) {

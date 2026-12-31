@@ -1,5 +1,6 @@
 ---
 name: Spirits Module
+format: aoxml
 groups:
 
   - name: Spirits-command
@@ -22,7 +23,7 @@ groups:
         name: Search for a specific spirit
         expect:
           - Bitter Spirit of Feet Strength
-          - Minimum Level=1\s+Slot=Feet\s+Agility/Sense Needed=3
+          - Minimum Level=1, Slot=Feet, Agility/Sense Needed=3
       - command: spirits error bitter
         name: Search for a different non-existing spirit type
         expect: no matches found

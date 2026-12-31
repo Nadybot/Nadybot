@@ -1,5 +1,6 @@
 ---
 name: Mob Module
+format: aoxml
 groups:
 
   - name: Commands

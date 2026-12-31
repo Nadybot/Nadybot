@@ -3,6 +3,7 @@
 namespace Nadybot\Modules\NOTES_MODULE;
 
 use InvalidArgumentException;
+
 use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
@@ -11,6 +12,7 @@ use Nadybot\Core\{
 	Types\ExporterInterface,
 	Types\ImporterInterface
 };
+use Nadybot\Core\Markup\StoredText;
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
 use Throwable;
@@ -32,7 +34,7 @@ class OrgNotesExporter extends ModuleInstance implements ExporterInterface, Impo
 				return new ExportOrgNote(
 					author: new ExportCharacter(name: $note->added_by),
 					creationTime: $note->added_on,
-					text: $note->note,
+					text: StoredText::toBbml($note->note),
 					uuid: $note->id->toString(),
 				);
 			})->toList();
@@ -56,7 +58,7 @@ class OrgNotesExporter extends ModuleInstance implements ExporterInterface, Impo
 				}
 				$db->insert(new OrgNote(
 					added_by: $owner,
-					note: $note->text,
+					note: StoredText::fromBbml($note->text),
 					added_on: $note->creationTime ?? null,
 					id: isset($note->uuid) ? Uuid::fromString($note->uuid) : null,
 				));

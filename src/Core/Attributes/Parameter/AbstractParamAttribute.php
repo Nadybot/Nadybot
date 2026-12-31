@@ -13,7 +13,7 @@ use ReflectionParameter;
  * `getRegexp()` function.
  */
 abstract class AbstractParamAttribute implements ParamAttribute {
-	/** @param null|string $example If set, don't use <paramName> as name, but this string */
+	/** @param null|string $example If set, use this AoXml instead of <param>param name</param> */
 	public function __construct(
 		protected readonly ?string $example=null
 	) {
@@ -24,13 +24,13 @@ abstract class AbstractParamAttribute implements ParamAttribute {
 		if (isset($this->example)) {
 			return $this->example;
 		}
-		return '&lt;' . Safe::pregReplaceCallback(
+		return '<param>' . Safe::pregReplaceCallback(
 			'/([A-Z]+)/',
 			static function (array $matches): string {
 				return ' ' . strtolower($matches[1]);
 			},
 			$param->getName(),
-		) . '&gt;';
+		) . '</param>';
 	}
 
 	/** {@inheritDoc} */

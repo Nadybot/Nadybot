@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Exception;
 use Nadybot\Core\Safe;
 use Nadylib\Type;
@@ -54,7 +55,6 @@ class TrackerArgumentParser {
 
 			/** @var string[] */
 			$errorMsgs = $this->parser->generalizeErrors($error['expected']);
-			$expected = implode('<end> or <highlight>', $errorMsgs);
 			$foundLength = 20;
 			$found = substr($input, $error['index']);
 			if (strlen($found) > $foundLength) {
@@ -62,15 +62,18 @@ class TrackerArgumentParser {
 			}
 
 			$char = substr($input, $posData['char']-1, 1);
-			if ($found !== '') {
-				$found = ", found: <highlight>\"{$found}\"<end>";
-			}
-			throw new TrackerArgumentParserException(
-				substr($input, 0, $posData['char']-1).
-				'<red>' . (strlen($char) ? $char : '_') . '<end>'.
-				substr($input, $posData['char']) . "\n".
-				"expected: <highlight>{$expected}<end>{$found}."
-			);
+			throw new TrackerArgumentParserException(B::text(
+				B::kbd(
+					substr($input, 0, $posData['char']-1),
+					B::red(strlen($char) ? $char : '_'),
+					substr($input, $posData['char']),
+				),
+				B::br(),
+				'expected: ',
+				B::join(array_map(static fn (string $expected): InlineContent => B::strong($expected), array_values($errorMsgs)), ' or '),
+				($found !== '') ? B::text(', found: ', B::kbd("\"{$found}\"")) : null,
+				'.',
+			));
 		}
 		$config = new TrackerConfig();
 

@@ -12,6 +12,7 @@ use Nadybot\Core\{
 };
 use Nadybot\Core\Attributes\Inject;
 use Nadybot\Core\DBSchema\BanEntry;
+use Nadybot\Core\Markup\StoredText;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,7 +35,7 @@ class BanExporter extends ModuleInstance implements ExporterInterface {
 				$ban = new ExportedBan(
 					character: new ExportCharacter(name: $name, id: $banEntry->charid),
 					bannedBy: new ExportCharacter(name: $banEntry->admin),
-					banReason: $banEntry->reason,
+					banReason: isset($banEntry->reason) ? StoredText::toBbml($banEntry->reason) : null,
 					banStart: $banEntry->time,
 				);
 				if (isset($banEntry->banend) && $banEntry->banend > 0) {

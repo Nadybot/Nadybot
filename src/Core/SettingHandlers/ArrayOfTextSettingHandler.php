@@ -2,21 +2,22 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{Attributes as NCA, Text};
 
 /** Class to represent a setting with a text value for NadyBot */
 #[NCA\SettingHandler('text[]')]
 class ArrayOfTextSettingHandler extends SettingHandler {
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you can enter any amount of text values you want, separated by a pipe (|)\n";
-		$msg .= "To change this setting:\n\n";
-		$msg .= "<highlight>/tell <myname> settings save {$this->row->name} <i>text</i><end>\n\n";
-		$msg .= "To set an empty value:\n\n";
-		$msg .= "<highlight>/tell <myname> settings save {$this->row->name} ---<end> [".
-			Text::makeChatcmd('clear', "/tell <myname> settings save {$this->row->name} ---").
-			"]\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you can enter any amount of text values you want, separated by a pipe (|)\n".
+			"To change this setting:\n\n{syntax}\n\n".
+			"To set an empty value:\n\n{clear} [{link}]",
+			syntax: $this->saveSyntax('text'),
+			clear: B::format('<strong>/tell <myname/> settings save {name} ---</strong>', name: $this->row->name),
+			link: B::cmd("settings save {$this->row->name} ---", 'clear'),
+		);
 	}
 
 	/** {@inheritDoc} */
@@ -28,16 +29,14 @@ class ArrayOfTextSettingHandler extends SettingHandler {
 	}
 
 	/** Get a displayable representation of the setting */
-	public function displayValue(string $sender): string {
+	public function displayValue(string $sender): InlineContent {
 		if (strlen($this->row->value??'') === 0) {
-			return '<grey>&lt;empty&gt;<end>';
+			return self::emptyValue();
 		}
-		$values = array_map(
-			static fn (string $str): string => htmlspecialchars($str),
-			explode('|', $this->row->value ?? '<empty>')
-		);
-		return Text::enumerate(
-			...Text::arraySprintf('<highlight>%s<end>', ...$values)
+		return B::join(
+			array_map(B::strong(...), explode('|', $this->row->value ?? '')),
+			separator: ', ',
+			last: ' and ',
 		);
 	}
 }

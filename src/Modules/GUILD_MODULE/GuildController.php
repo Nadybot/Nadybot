@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\GUILD_MODULE;
 
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Node\Align;
 use AO\Utils;
 use Nadybot\Core\{
 	AccessManager,
@@ -17,6 +19,8 @@ use Nadybot\Core\{
 	Events\LogoffEvent,
 	Events\LogonEvent,
 	Events\OrgMsgChannelMsgEvent,
+	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	Modules\ALTS\AltInfo,
@@ -36,12 +40,12 @@ use Nadybot\Core\{
 	Routing\Source,
 	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\SettingMode,
 	Types\TitleLevel,
-	Util,
 };
+use Nadybot\Core\SettingHandlers\ColorSettingHandler;
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\ONLINE_MODULE\{Online as DBOnline, OnlineController};
 use Psr\Log\LoggerInterface;
 use Revolt\EventLoop;
@@ -54,6 +58,8 @@ use Throwable;
  */
 #[
 	NCA\Instance,
+	NCA\Preference(name: 'logon-msg', perCharacter: true),
+	NCA\Preference(name: 'logoff-msg', perCharacter: true),
 	NCA\HasTests,
 	NCA\HasMigrations('Migrations/Base'),
 	NCA\DefineCommand(
@@ -93,7 +99,7 @@ use Throwable;
 	),
 ]
 class GuildController extends ModuleInstance {
-	private const CONSECUTIVE_BAD_UPDATES = 2;
+	private const int CONSECUTIVE_BAD_UPDATES = 2;
 
 	/** Maximum characters a logon message can have */
 	#[NCA\Setting\Number(options: [100, 200, 300, 400])]
@@ -111,25 +117,27 @@ class GuildController extends ModuleInstance {
 
 	/** Message when an org member logs off */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-name} logged off{?logoff-msg: - {logoff-msg}}{!logoff-msg:.}',
 		],
-		help: 'org_logon_message.txt'
+		help: 'org_logon_message.aoxml'
 	)]
 	public string $orgLogoffMessage = '{c-name} logged off{?logoff-msg: - {logoff-msg}}{!logoff-msg:.}';
 
 	/** Message when an org member logs on */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{whois} logged on{?main:. {alt-of}}{?logon-msg: - {logon-msg}}',
 			'{whois} logged on{?alt-list:. {alt-list}}{?logon-msg: - {logon-msg}}',
 			'{c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}} logged on{?logon-msg: - {logon-msg}}{!logon-msg:.}',
 			'{c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}} logged on{?logon-msg: - {logon-msg}}{!logon-msg:.}',
-			'<on>+<end> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
-			'<on>+<end> {c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
+			'<on>+</on> {c-name}{?main: ({main})}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
+			'<on>+</on> {c-name}{?nick: ({c-nick})}{!nick:{?main: ({main})}}{?level: - {c-level}/{c-ai-level} {short-prof}}{?org: - {org-rank} of {c-org}}{?admin-level: :: {c-admin-level}}',
 			'{name}{?level: :: {c-level}/{c-ai-level} {short-prof}}{?org: :: {c-org}} logged on{?admin-level: :: {c-admin-level}}{?main: :: {c-main}}{?logon-msg: :: {logon-msg}}',
 		],
-		help: 'org_logon_message.txt'
+		help: 'org_logon_message.aoxml'
 	)]
 	public string $orgLogonMessage = '{whois} logged on{?alt-list:. {alt-list}}{?logon-msg: - {logon-msg}}';
 
@@ -152,6 +160,9 @@ class GuildController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -197,29 +208,31 @@ class GuildController extends ModuleInstance {
 	/** See your current logon message */
 	#[NCA\HandlesCommand('logon')]
 	public function logonMessageShowCommand(CmdContext $context): void {
-		$logonMessage = $this->preferences->get($context->char->name, 'logon_msg');
+		$logonMessage = $this->preferences->get($context->char->name, 'logon-msg');
 
-		if ($logonMessage === null || $logonMessage === '') {
-			$msg = 'Your logon message has not been set.';
-		} else {
-			$msg = "{$context->char->name} logon: {$logonMessage}";
+		$message = $this->userMessage($logonMessage);
+		if ($message === null) {
+			$context->reply(B::text('Your logon message has not been set.'));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(B::text("{$context->char->name} logon: ", $message));
 	}
 
 	/** Set your new logon message. 'clear' to remove it */
 	#[NCA\HandlesCommand('logon')]
-	public function logonMessageSetCommand(CmdContext $context, string $logonMessage): void {
+	public function logonMessageSetCommand(CmdContext $context, InlineContent $logonMessage): void {
+		$logonMessage = StoredText::fromContentWithTags($logonMessage);
 		if ($logonMessage === 'clear') {
-			$this->preferences->save($context->char->name, 'logon_msg', '');
-			$msg = 'Your logon message has been cleared.';
+			$this->preferences->save($context->char->name, 'logon-msg', '');
+			$msg = B::success('Your logon message has been cleared.');
 		} elseif (strlen($logonMessage) <= $this->maxLogonMsgSize) {
-			$this->preferences->save($context->char->name, 'logon_msg', $logonMessage);
-			$msg = 'Your logon message has been set.';
+			$this->preferences->save($context->char->name, 'logon-msg', $logonMessage);
+			$msg = B::success('Your logon message has been set.');
 		} else {
-			$msg = 'Your logon message is too large. '.
-				'Your logon message may contain a maximum of '.
-				"{$this->maxLogonMsgSize} characters.";
+			$msg = B::formatError(
+				'Your logon message is too large. Your logon message may contain a maximum of <strong>{max}</strong> characters.',
+				max: $this->maxLogonMsgSize,
+			);
 		}
 		$context->reply($msg);
 	}
@@ -227,29 +240,31 @@ class GuildController extends ModuleInstance {
 	/** See your current logon message */
 	#[NCA\HandlesCommand('logoff')]
 	public function logoffMessageShowCommand(CmdContext $context): void {
-		$logoffMessage = $this->preferences->get($context->char->name, 'logoff_msg');
+		$logoffMessage = $this->preferences->get($context->char->name, 'logoff-msg');
 
-		if ($logoffMessage === null || $logoffMessage === '') {
-			$msg = 'Your logoff message has not been set.';
-		} else {
-			$msg = "{$context->char->name} logoff: {$logoffMessage}";
+		$message = $this->userMessage($logoffMessage);
+		if ($message === null) {
+			$context->reply(B::text('Your logoff message has not been set.'));
+			return;
 		}
-		$context->reply($msg);
+		$context->reply(B::text("{$context->char->name} logoff: ", $message));
 	}
 
 	/** Set your new logoff message. 'clear' to remove it */
 	#[NCA\HandlesCommand('logoff')]
-	public function logoffMessageSetCommand(CmdContext $context, string $logoffMessage): void {
+	public function logoffMessageSetCommand(CmdContext $context, InlineContent $logoffMessage): void {
+		$logoffMessage = StoredText::fromContentWithTags($logoffMessage);
 		if ($logoffMessage === 'clear') {
-			$this->preferences->save($context->char->name, 'logoff_msg', '');
-			$msg = 'Your logoff message has been cleared.';
+			$this->preferences->save($context->char->name, 'logoff-msg', '');
+			$msg = B::success('Your logoff message has been cleared.');
 		} elseif (strlen($logoffMessage) <= $this->maxLogoffMsgSize) {
-			$this->preferences->save($context->char->name, 'logoff_msg', $logoffMessage);
-			$msg = 'Your logoff message has been set.';
+			$this->preferences->save($context->char->name, 'logoff-msg', $logoffMessage);
+			$msg = B::success('Your logoff message has been set.');
 		} else {
-			$msg = 'Your logoff message is too large. '.
-				'Your logoff message may contain a maximum of '.
-				"{$this->maxLogoffMsgSize} characters.";
+			$msg = B::formatError(
+				'Your logoff message is too large. Your logoff message may contain a maximum of <strong>{max}</strong> characters.',
+				max: $this->maxLogoffMsgSize,
+			);
 		}
 		$context->reply($msg);
 	}
@@ -259,16 +274,15 @@ class GuildController extends ModuleInstance {
 	public function lastSeenCommand(CmdContext $context, PCharacter $name): void {
 		$uid = $this->chatBot->getUid($name());
 		if ($uid === null) {
-			$msg = "Character <highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> does not exist.', name: $name()));
 			return;
 		}
 		$altInfo = $this->altsController->getAltInfo($name());
 		$onlineAlts = $altInfo->getOnlineAlts();
 
-		$blob = '';
+		$list = B::ul();
 		foreach ($onlineAlts as $onlineAlt) {
-			$blob .= "<highlight>{$onlineAlt}<end> is currently online.\n";
+			$list->addItem(B::strong($onlineAlt), ' is currently online.');
 		}
 
 		$alts = $altInfo->getAllAlts();
@@ -284,18 +298,17 @@ class GuildController extends ModuleInstance {
 				// skip
 				continue;
 			} elseif (!isset($row->logged_off) || $row->logged_off === 0) {
-				$blob .= "<highlight>{$row->name}<end> has never logged on.\n";
+				$list->addItem(B::strong($row->name), ' has never logged on.');
 			} else {
-				$blob .= "<highlight>{$row->name}<end> last seen at " . Util::date($row->logged_off) . ".\n";
+				$list->addItem(B::strong($row->name), ' last seen at ', B::datetime($row->logged_off), '.');
 			}
 		}
 
-		$msg = "Character <highlight>{$name}<end> is not a member of the org.";
-		if ($data->count() !== 0) {
-			$msg = Text::makeBlob("Last Seen Info for {$altInfo->main}", $blob);
+		if ($data->count() === 0) {
+			$context->reply(B::formatError('Character <kbd>{name}</kbd> is not a member of the org.', name: $name()));
+			return;
 		}
-
-		$context->reply($msg);
+		$context->reply(B::window("Last Seen Info for {$altInfo->main}")->add($list)->asDocument());
 	}
 
 	/**
@@ -305,23 +318,22 @@ class GuildController extends ModuleInstance {
 	 */
 	#[NCA\HandlesCommand('recentseen')]
 	#[NCA\Help\Example(
-		command: '<symbol>recentseen 1d',
+		command: 'recentseen 1d',
 		description: 'List all org members who logged on within 1 day'
 	)]
 	public function recentSeenCommand(CmdContext $context, PDuration $duration): void {
 		if (!$this->isGuildBot()) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 
 		$time = $duration->toSecs();
 		if ($time < 1) {
-			$msg = 'You must enter a valid time parameter.';
-			$context->reply($msg);
+			$context->reply(B::error('You must enter a valid time parameter.'));
 			return;
 		}
 
-		$timeString = Util::unixtimeToReadable($time, false);
+		$duration = $time;
 		$time = time() - $time;
 
 		$members = $this->db->table(OrgMember::getTable())
@@ -339,16 +351,14 @@ class GuildController extends ModuleInstance {
 			});
 
 		if ($members->count() === 0) {
-			$context->reply('No members recorded.');
+			$context->reply(B::text('No members recorded.'));
 			return;
 		}
 
 		$members = $members->groupByString('main');
 
 		$numRecentCount = 0;
-		$highlight = false;
-
-		$blob = "Org members who have logged off within the last <highlight>{$timeString}<end>.\n\n";
+		$list = B::ul();
 
 		$prevToon = '';
 		foreach ($members as $main => $memberAlts) {
@@ -359,23 +369,25 @@ class GuildController extends ModuleInstance {
 			}
 			$prevToon = $member->main;
 			$numRecentCount++;
-			$alts = Text::makeChatcmd('alts', "/tell <myname> alts {$member->main}");
-			$logged = $member->logged_off??time();
-			$lastToon = $member->name;
-
-			$character = "<pagebreak><highlight>{$member->main}<end> [{$alts}]\n".
-				"<tab>Last seen as {$lastToon} on ".
-				Util::date($logged) . "\n\n";
-			if ($highlight === true) {
-				$blob .= "<highlight>{$character}<end>";
-				$highlight = false;
-			} else {
-				$blob .= $character;
-				$highlight = true;
-			}
+			$list->addItem(
+				B::strong($member->main),
+				' [',
+				B::cmd("alts {$member->main}", 'alts'),
+				']',
+				B::br(),
+				"Last seen as {$member->name} on ",
+				B::datetime($member->logged_off ?? time()),
+			);
 		}
-		$msg = Text::makeBlob("{$numRecentCount} recently seen org members", $blob);
-		$context->reply($msg);
+		$window = B::window("{$numRecentCount} recently seen org members")->add(
+			B::p(
+				'Org members who have logged off within the last ',
+				B::strong(B::duration($duration)),
+				'.',
+			),
+			$list,
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -393,8 +405,7 @@ class GuildController extends ModuleInstance {
 		$uid = $this->chatBot->getUid($name);
 
 		if ($uid === null) {
-			$msg = "<highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		}
 
@@ -404,8 +415,7 @@ class GuildController extends ModuleInstance {
 			->pluckStrings('mode')->first();
 
 		if ($mode !== null && $mode !== 'del') {
-			$msg = "<highlight>{$name}<end> is already on the Notify list.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> is already on the Notify list.', name: $name));
 			return;
 		}
 		$this->db->upsert(new OrgMember(
@@ -424,7 +434,7 @@ class GuildController extends ModuleInstance {
 		}
 		$this->buddylistManager->addName($name, 'org');
 		$this->myOrg->setMemberLevel($name, 6);
-		$msg = "<highlight>{$name}<end> has been added to the Notify list.";
+		$msg = B::formatSuccess('<kbd>{name}</kbd> has been added to the Notify list.', name: $name);
 
 		$context->reply($msg);
 	}
@@ -440,8 +450,7 @@ class GuildController extends ModuleInstance {
 		$uid = $this->chatBot->getUid($name);
 
 		if ($uid === null) {
-			$msg = "<highlight>{$name}<end> does not exist.";
-			$context->reply($msg);
+			$context->reply(B::formatError('<kbd>{name}</kbd> does not exist.', name: $name));
 			return;
 		}
 
@@ -451,9 +460,9 @@ class GuildController extends ModuleInstance {
 			->pluckStrings('mode')->first();
 
 		if ($mode === null) {
-			$msg = "<highlight>{$name}<end> is not on the guild roster.";
+			$msg = B::formatError('<kbd>{name}</kbd> is not on the guild roster.', name: $name);
 		} elseif ($mode === 'del') {
-			$msg = "<highlight>{$name}<end> has already been removed from the Notify list.";
+			$msg = B::formatError('<kbd>{name}</kbd> has already been removed from the Notify list.', name: $name);
 		} else {
 			$this->db->table(OrgMember::getTable())
 				->where('name', $name)
@@ -461,7 +470,7 @@ class GuildController extends ModuleInstance {
 			$this->delMemberFromOnline($name);
 			$this->buddylistManager->remove($name, 'org');
 			$this->myOrg->delMember($name);
-			$msg = "Removed <highlight>{$name}<end> from the Notify list.";
+			$msg = B::formatSuccess('Removed <kbd>{name}</kbd> from the Notify list.', name: $name);
 		}
 
 		$context->reply($msg);
@@ -471,15 +480,14 @@ class GuildController extends ModuleInstance {
 	#[NCA\HandlesCommand('updateorg')]
 	#[NCA\Untestable]
 	public function updateorgCommand(CmdContext $context): void {
-		$context->reply('Starting Roster update');
+		$context->reply(B::text('Starting Roster update'));
 		try {
 			$this->updateMyOrgRoster(true);
 		} catch (Throwable $e) {
-			$context->reply('There was an error during the roster update: '.
-				$e->getMessage());
+			$context->reply(B::error('There was an error during the roster update: ', $e->getMessage()));
 			return;
 		}
-		$context->reply('Finished Roster update');
+		$context->reply(B::success('Finished Roster update'));
 	}
 
 	public function updateMyOrgRoster(bool $forceUpdate=false): void {
@@ -512,7 +520,7 @@ class GuildController extends ModuleInstance {
 		#[NCA\Parameter\Str('online')] ?string $onlineOnly,
 	): void {
 		if (!$this->isGuildBot() || !isset($this->config->orgId)) {
-			$context->reply('The bot must be in an org.');
+			$context->reply(B::error('The bot must be in an org.'));
 			return;
 		}
 
@@ -522,7 +530,7 @@ class GuildController extends ModuleInstance {
 			->select('p.*')
 			->asObj(Player::class);
 		if ($members->isEmpty()) {
-			$context->reply("I don't have data for any of our fellow org members.");
+			$context->reply(B::text("I don't have data for any of our fellow org members."));
 			return;
 		}
 		if (isset($onlineOnly)) {
@@ -530,53 +538,14 @@ class GuildController extends ModuleInstance {
 				return $this->buddylistManager->isOnline($player->name) ?? false;
 			});
 			if ($members->isEmpty()) {
-				$context->reply("There's no one online but me right now.");
+				$context->reply(B::text("There's no one online but me right now."));
 				return;
 			}
 		}
 
-		/** @param Collection<int,Player> $players */
-		$statsFunc = static function (Collection $players, string $key) use ($members): string {
-			/** @var Collection<array-key, Player> $players */
-			$count = $players->count();
-			$percentage = Text::alignNumber(
-				(int)round($count * 100 / $members->count(), 0),
-				3
-			);
-			return "\n<tab>{$percentage} % <highlight>{$key}<end>: {$count} ".
-				Text::pluralize('member', $count).
-				', level ' . (int)$players->min('level') . ' / <highlight>'.
-				round($players->avg('level') ?? 0, 0) . '<end> / '.
-				(int)$players->max('level');
-		};
-		$tlFunc = static function (Player $p): string {
-			return 'TL ' . TitleLevel::fromLevel($p->level ?? 1)->value;
-		};
-
-		$blob = '<header2>' . ($org->orgname ?? $this->config->general->orgName) . "<end>\n";
-		if (isset($org)) {
-			$blob .= '<tab><highlight>Faction<end>: ' . $org->orgside->inColor() . "\n".
-			"<tab><highlight>Government<end>: {$org->governing_form->value}\n";
-		}
-
-		$blob .= '<tab><highlight>Members<end>: ' . $members->count() . "\n".
-			'<tab><highlight>Min level<end>: ' . (string)$members->min('level') . "\n".
-			'<tab><highlight>Avg level<end>: ' . round($members->avg('level') ?? 0, 0) . "\n".
-			'<tab><highlight>Max level<end>: ' . (string)$members->max('level') . "\n\n".
-			'<header2>Numbers by breed<end>'.
-			$members->sortBy('breed')->groupByString('breed')
-			->map($statsFunc)->join('').
-			"\n\n<header2>Numbers by profession<end>".
-			$members->sortBy('profession')->groupByString('profession')
-			->map($statsFunc)->join('').
-			"\n\n<header2>Numbers by gender<end>".
-			$members->sortBy('gender')->groupByString('gender')
-			->map($statsFunc)->join('').
-			"\n\n<header2>Numbers by title level<end>".
-			$members->sortBy('level')->groupByString($tlFunc)
-			->map($statsFunc)->join('');
-		$msg = Text::makeBlob('Org statistics', $blob);
-		$context->reply($msg);
+		$window = B::window('Org statistics')
+			->add(...self::orgStats($org, $org->orgname ?? $this->config->general->orgName, $members));
+		$context->reply($window->asDocument());
 	}
 
 	/** Download guild roster XML and update guild members */
@@ -619,7 +588,7 @@ class GuildController extends ModuleInstance {
 		return $lastLogonMsgTooRecent === false;
 	}
 
-	public function getLogonMessage(string $player): ?string {
+	public function getLogonMessage(string $player): ?InlineContent {
 		if (!$this->canShowLogonMessageForChar($player)) {
 			return null;
 		}
@@ -627,16 +596,9 @@ class GuildController extends ModuleInstance {
 		return $this->getLogonMessageForPlayer($whois, $player);
 	}
 
-	public function getLogonMessageForPlayer(?Player $whois, string $player): string {
+	public function getLogonMessageForPlayer(?Player $whois, string $player): InlineContent {
 		$tokens = $this->getTokensForLogonLogoff($player, $whois, null);
-		$logonMessage = Text::renderPlaceholders($this->orgLogonMessage, $tokens);
-		$logonMessage = Safe::pregReplace(
-			'/&lt;([a-z]+)&gt;/',
-			'<$1>',
-			$logonMessage
-		);
-
-		return $logonMessage;
+		return $this->markup->renderTemplate($this->orgLogonMessage, TemplateFormat::AoXml, $tokens);
 	}
 
 	/** Shows an org member logon in chat */
@@ -655,7 +617,7 @@ class GuildController extends ModuleInstance {
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: true,
-			message: $msg,
+			message: isset($msg) ? B::document($msg) : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		if (isset($msg)) {
@@ -678,7 +640,7 @@ class GuildController extends ModuleInstance {
 		return $lastLogoffMsgTooRecent === false;
 	}
 
-	public function getLogoffMessage(string $player): ?string {
+	public function getLogoffMessage(string $player): ?InlineContent {
 		if (!$this->canShowLogoffMessageForChar($player)) {
 			return null;
 		}
@@ -686,14 +648,7 @@ class GuildController extends ModuleInstance {
 		$whois = $this->playerManager->byName($player);
 
 		$tokens = $this->getTokensForLogonLogoff($player, $whois, $altInfo);
-		$logoffMessage = Text::renderPlaceholders($this->orgLogoffMessage, $tokens);
-		$logoffMessage = Safe::pregReplace(
-			'/&lt;([a-z]+)&gt;/',
-			'<$1>',
-			$logoffMessage
-		);
-
-		return $logoffMessage;
+		return $this->markup->renderTemplate($this->orgLogoffMessage, TemplateFormat::AoXml, $tokens);
 	}
 
 	/** Shows an org member logoff in chat */
@@ -714,7 +669,7 @@ class GuildController extends ModuleInstance {
 			char: new Character($sender, $uid),
 			main: $eMain,
 			online: false,
-			message: $msg,
+			message: isset($msg) ? B::document($msg) : null,
 		);
 		$this->dispatchRoutableEvent($e);
 		$this->lastLogoffMsgs[$eMain] = time();
@@ -765,7 +720,15 @@ class GuildController extends ModuleInstance {
 		}
 	}
 
-	/** @return array{"admin-level": ?string, "c-admin-level": ?string, "access-level": ?string} */
+	/** A logon or logoff message a player set for themselves, stored as AoXML, or null if none */
+	public function userMessage(?string $message): ?InlineContent {
+		if (!isset($message) || $message === '') {
+			return null;
+		}
+		return StoredText::display($this->markup, $message);
+	}
+
+	/** @return array{"admin-level": ?string, "c-admin-level": ?InlineContent, "access-level": ?string} */
 	protected function getRankTokens(string $player): array {
 		$tokens = [
 			'access-level' => null,
@@ -775,87 +738,70 @@ class GuildController extends ModuleInstance {
 		$alRank = $this->accessManager->getAccessLevelForCharacter($player);
 		$alName = $alRank->displayName();
 		$colors = $this->onlineController;
-		switch ($alRank) {
-			case AccessLevel::Superadmin:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorSuperadmin}{$alName}<end>";
-				break;
-			case AccessLevel::Admin:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorAdmin}{$alName}<end>";
-				break;
-			case AccessLevel::Mod:
-				$tokens['admin-level'] = $alName;
-				$tokens['c-admin-level'] = "{$colors->rankColorMod}{$alName}<end>";
-				break;
+		$color = null;
+		if ($alRank === AccessLevel::Superadmin) {
+			$color = $colors->rankColorSuperadmin;
+		} elseif ($alRank === AccessLevel::Admin) {
+			$color = $colors->rankColorAdmin;
+		} elseif ($alRank === AccessLevel::Mod) {
+			$color = $colors->rankColorMod;
+		}
+		if (isset($color)) {
+			$tokens['admin-level'] = $alName;
+			$tokens['c-admin-level'] = B::color(ColorSettingHandler::hexOf($color) ?? '#FFFFFF', $alName);
 		}
 		$tokens['access-level'] = $alName;
 		return $tokens;
 	}
 
-	/** @return array<string,null|string|int> */
+	/** @return array<string,null|string|int|InlineContent> */
 	protected function getTokensForLogonLogoff(string $player, ?Player $whois, ?AltInfo $altInfo): array {
 		$altInfo ??= $this->altsController->getAltInfo($player);
 		$tokens = [
 			'name' => $player,
-			'c-name' => "<highlight>{$player}<end>",
-			'first-name' => $whois?->firstname,
-			'last-name' => $whois?->lastname,
-			'level' => $whois?->level,
-			'c-level' => $whois ? "<highlight>{$whois->level}<end>" : null,
-			'ai-level' => $whois?->ai_level,
-			'c-ai-level' => $whois ? "<green>{$whois->ai_level}<end>" : null,
-			'prof' => $whois?->profession?->value,
-			'c-prof' => $whois?->profession?->inColor(),
-			'profession' => $whois?->profession?->value,
-			'c-profession' => $whois?->profession?->inColor(),
-			'org' => $whois?->guild,
-			'c-org' => $whois?->faction->inColor($whois?->guild),
-			'org-rank' => $whois?->guild_rank,
-			'breed' => $whois?->breed,
-			'faction' => $whois?->faction->value,
-			'c-faction' => $whois?->faction->inColor(),
-			'gender' => $whois?->gender,
-			'channel-name' => 'the private channel',
+			'c-name' => B::strong($player),
+			'first-name' => null,
+			'last-name' => null,
+			'level' => null,
+			'c-level' => null,
+			'ai-level' => null,
+			'c-ai-level' => null,
+			'prof' => null,
+			'c-prof' => null,
+			'profession' => null,
+			'c-profession' => null,
+			'org' => null,
+			'c-org' => null,
+			'org-rank' => null,
+			'breed' => null,
+			'faction' => null,
+			'c-faction' => null,
+			'gender' => null,
 			'whois' => $player,
 			'short-prof' => null,
 			'c-short-prof' => null,
-			'main' => null,
-			'c-main' => null,
-			'nick' => $altInfo->getNick(),
-			'c-nick' => $altInfo->getDisplayNick(),
-			'alt-of' => null,
-			'alt-list' => null,
-			'logon-msg' => $this->preferences->get($player, 'logon_msg'),
-			'logoff-msg' => $this->preferences->get($player, 'logoff_msg'),
 		];
-		if (!isset($tokens['logon-msg']) || !strlen($tokens['logon-msg'])) {
-			$tokens['logon-msg'] = null;
-		}
-		if (!isset($tokens['logoff-msg']) || !strlen($tokens['logoff-msg'])) {
-			$tokens['logoff-msg'] = null;
-		}
-		$ranks = $this->getRankTokens($player);
-		$tokens = array_merge($tokens, $ranks);
-
 		if (isset($whois)) {
-			$tokens['whois'] = $this->playerManager->getInfo($whois);
-			if (isset($whois->profession)) {
-				$tokens['short-prof'] = $whois->profession->short();
-				$tokens['c-short-prof'] = "<highlight>{$tokens['short-prof']}<end>";
-			}
+			$tokens = array_merge($tokens, $whois->getTokens(), ['name' => $player, 'c-name' => B::strong($player)]);
 		}
-		if ($this->chatBot->guildChannelStatus === false) {
-			$tokens['channel-name'] = '<myname>';
-		}
+		$tokens['channel-name'] = ($this->chatBot->guildChannelStatus === false) ? B::myname() : 'the private channel';
+		$tokens['nick'] = $altInfo->getNick();
+		$tokens['c-nick'] = $altInfo->getDisplayNick();
+		$tokens['main'] = null;
+		$tokens['c-main'] = null;
+		$tokens['alt-of'] = null;
+		$tokens['alt-list'] = null;
+		$tokens['logon-msg'] = $this->userMessage($this->preferences->get($player, 'logon-msg'));
+		$tokens['logoff-msg'] = $this->userMessage($this->preferences->get($player, 'logoff-msg'));
+		$tokens = array_merge($tokens, $this->getRankTokens($player));
+
 		if ($altInfo->main !== $player) {
 			$tokens['main'] = $altInfo->main;
-			$tokens['c-main'] = "<highlight>{$altInfo->main}<end>";
-			$tokens['alt-of'] = "Alt of <highlight>{$tokens['c-nick']}<end>";
+			$tokens['c-main'] = B::strong($altInfo->main);
+			$tokens['alt-of'] = B::format('Alt of <strong>{main}</strong>', main: $tokens['c-nick'] ?? $altInfo->main);
 		}
 		if (count($altInfo->getAllValidatedAlts()) > 0) {
-			$blob = $altInfo->getAltsBlob(true);
-			$tokens['alt-list'] = ((array)$blob)[0];
+			$tokens['alt-list'] = $altInfo->getAltsLink(compact: true);
 		}
 		return $tokens;
 	}
@@ -867,6 +813,60 @@ class GuildController extends ModuleInstance {
 			->where('channel_type', 'guild')
 			->where('added_by', $this->db->getBotname())
 			->delete();
+	}
+
+	/**
+	 * The sections of the org statistics: the org, then the members by breed,
+	 * profession, gender and title level
+	 *
+	 * @param Collection<int,Player> $members
+	 *
+	 * @return list<Content>
+	 */
+	private static function orgStats(?Guild $org, string $orgName, Collection $members): array {
+		$info = B::dl();
+		if (isset($org)) {
+			$info->addField('Faction', $org->orgside->styled())
+				->addField('Government', $org->governing_form->value);
+		}
+		$info->addField('Members', $members->count())
+			->addField('Min level', (int)$members->min('level'))
+			->addField('Avg level', round($members->avg('level') ?? 0, 0))
+			->addField('Max level', (int)$members->max('level'));
+		$sections = [B::section($orgName, $info)];
+
+		$groups = [
+			'breed' => $members->sortBy('breed')->groupByString('breed'),
+			'profession' => $members
+				->sortUsing(static fn (Player $p): string => $p->profession->value ?? '')
+				->groupByString('profession'),
+			'gender' => $members->sortBy('gender')->groupByString('gender'),
+			'title level' => $members->sortBy('level')->groupByString(
+				static fn (Player $p): string => 'TL ' . TitleLevel::fromLevel($p->level ?? 1)->value
+			),
+		];
+		foreach ($groups as $name => $group) {
+			$table = B::table();
+			foreach ($group as $key => $players) {
+				$count = $players->count();
+				$table->addRow(
+					B::td((int)round($count * 100 / $members->count(), 0) . ' %', align: Align::Right),
+					B::text(
+						B::strong($key),
+						': ',
+						B::count($count, 'member'),
+						', level ',
+						(int)$players->min('level'),
+						' / ',
+						B::strong(round($players->avg('level') ?? 0, 0)),
+						' / ',
+						(int)$players->max('level'),
+					),
+				);
+			}
+			$sections []= B::section("Numbers by {$name}", $table);
+		}
+		return $sections;
 	}
 
 	/** Someone was kicked from/has left our org */

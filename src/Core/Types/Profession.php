@@ -108,11 +108,6 @@ enum Profession: string implements EnumParameterInterface {
 		return $titles[$titleLevel->value - 1] ?? '';
 	}
 
-	/** Get the colorized string for this profession */
-	public function inColor(): string {
-		return "<highlight>{$this->value}<end>";
-	}
-
 	/** Get a HTML <img> tag this displays this profession's icon */
 	public function toIcon(): string {
 		return '<img src=tdb://id:GFX_GUI_ICON_PROFESSION_'.$this->toNumber().'>';

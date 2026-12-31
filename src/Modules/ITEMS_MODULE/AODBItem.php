@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\ITEMS_MODULE;
 
+use AO\Markup\InlineContent;
 use Nadybot\Core\Types\AOItem;
 
 class AODBItem extends AODBEntry implements AOItem {
@@ -49,6 +50,10 @@ class AODBItem extends AODBEntry implements AOItem {
 	public function setQL(int $ql): static {
 		$this->ql = $ql;
 		return $this;
+	}
+
+	public function itemLink(?int $ql=null, null|string|InlineContent $label=null): InlineContent {
+		return parent::itemLink($ql ?? $this->getQL(), $label);
 	}
 
 	public function getLink(?int $ql=null, ?string $text=null): string {

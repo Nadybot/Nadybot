@@ -2,9 +2,12 @@
 
 namespace Nadybot\Modules\BANK_MODULE;
 
+use AO\Markup\Content;
+
 class RenderedWishlist {
+	/** @param list<Content> $sections One section per character */
 	public function __construct(
-		public string $blob,
+		public array $sections,
 		public int $numItems,
 	) {
 	}

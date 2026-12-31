@@ -11,53 +11,42 @@ jobs:
         db: [sqlite, mariadb, postgres]
         libuv: ['', 'uv']
         os: [ubuntu-latest, ubuntu-24.04-arm]
-        # Windows and macOS only run with SQLite
-        include:
-          - db: sqlite
-            libuv: ''
-            os: windows-latest
-            php: auto
-          - db: sqlite
-            libuv: 'uv'
-            os: windows-latest
-            php: auto
-          - db: sqlite
-            libuv: ''
-            os: macos-latest
-            php: auto
-          - db: sqlite
-            libuv: 'uv'
-            os: macos-latest
-            php: auto
-          # FreeBSD: currently no self-hosted runner available
-          # - db: sqlite
-          #   libuv: 'uv'
-          #   os: ['freebsd', 'libuv', 'php81']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['freebsd', 'nouv', 'php81']
-          #   php: system
-          # - db: sqlite
-          #   libuv: 'uv'
-          #   os: ['freebsd', 'libuv', 'php84']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['freebsd', 'nouv', 'php84']
-          #   php: system
-          # - db: sqlite
-          #   libuv: 'ev'
-          #   os: ['freebsd', 'libev', 'php84']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['linux', 'nouv', 'ppc64', 'php83']
-          #   php: system
-          # - db: sqlite
-          #   libuv: ''
-          #   os: ['linux', 'nouv', 'ppc64le', 'php84']
-          #   php: system
+        # FreeBSD: currently no self-hosted runner available
+        # - db: sqlite
+        #   libuv: 'uv'
+        #   os: ['freebsd', 'libuv', 'php81']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['freebsd', 'nouv', 'php81']
+        #   php: system
+        # - db: sqlite
+        #   libuv: 'uv'
+        #   os: ['freebsd', 'libuv', 'php84']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['freebsd', 'nouv', 'php84']
+        #   php: system
+        # - db: sqlite
+        #   libuv: 'ev'
+        #   os: ['freebsd', 'libev', 'php84']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['linux', 'nouv', 'ppc64', 'php83']
+        #   php: system
+        # - db: sqlite
+        #   libuv: ''
+        #   os: ['linux', 'nouv', 'ppc64le', 'php84']
+        #   php: system
+        # Windows and macOS only run with SQLite. macOS only runs for tags: its runners
+        # are often not available, and GitHub then fails the whole run
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"db":"sqlite","libuv":"","os":"windows-latest","php":"auto"},{"db":"sqlite","libuv":"uv","os":"windows-latest","php":"auto"}',
+            startsWith(github.ref, 'refs/tags/') && ',{"db":"sqlite","libuv":"","os":"macos-latest","php":"auto"},{"db":"sqlite","libuv":"uv","os":"macos-latest","php":"auto"}' || ''
+          )) }}
 
     name: "Run tests on ${{ join(matrix.os, '+') }} (db: ${{ matrix.db }}, event loop: ${{ (matrix.libuv == '') && 'none' || matrix.libuv }})"
     runs-on: ${{ matrix.os }}
@@ -86,7 +75,7 @@ jobs:
           POSTGRES_USER: nadybot
           POSTGRES_DB: nadybot
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U nadybot"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -95,15 +84,25 @@ jobs:
 
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Checkout the recipe data
+        uses: actions/checkout@v7
+        with:
+          repository: Nadybot/Recipes
+          path: Recipes
+
+      - name: Install libuv headers
+        if: ${{ runner.os == 'Linux' && matrix.libuv == 'uv' }}
+        run: sudo apt-get update && sudo apt-get install -y libuv1-dev
 
       - name: Setup PHP with PECL extension
         uses: shivammathur/setup-php@v2
-        if: ${{ matrix.php == 'auto' }}
+        if: ${{ matrix.php != 'system' }}
         with:
           php-version: '8.3'
           coverage: none
-          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, openssl, fileinfo, yaml ${{ (matrix.libuv == 'uv') && ', uv' || '' }}
+          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, pdo_pgsql, openssl, fileinfo, yaml ${{ (matrix.libuv == 'uv') && ((runner.os == 'Linux') && ', uv-beta' || ', uv') || '' }}
 
       - name: Print PHP version
         run: |
@@ -117,11 +116,18 @@ jobs:
         run: |
           composer install -q --no-dev
 
+      - name: Build the recipe data the tests run against
+        run: |
+          composer install -q --working-dir=Recipes
+          php Recipes/bin/build.php --dimension 5
+
       - name: Fetch config
         run: |
           curl -s -S -q --user "github:${{ secrets.CONFIG_PASSWORD }}" "https://nadyci.nadybot.org/config?db=${{ matrix.db }}" -o conf/config.toml
 
       - name: Run tests
+        env:
+          NADYBOT_RECIPE_DATA: Recipes/dist/rk5-recipes.json
         run: |
           php main.php --test-run --test-show-errors-only conf/config.toml
 
@@ -138,3 +144,25 @@ jobs:
             "https://nadyci.nadybot.org/return" \
             -H "Content-Type: application/json" \
             -d "{\"username\": \"$USERNAME\", \"password\": \"$PASSWORD\", \"character\": \"$CHARACTER\"}"
+
+      # The unit tests only use SQLite, but some errors in migrations only show on a real server.
+      # One run for each database is enough. The test drops all tables, so it gets its own database
+      - name: Test the migrations of stored texts
+        if: ${{ !cancelled() && matrix.db != 'sqlite' && matrix.libuv == '' && matrix.os == 'ubuntu-latest' }}
+        env:
+          NADYBOT_TEST_DB: ${{ (matrix.db == 'mariadb') && 'mysql' || 'postgresql' }}
+        run: |
+          composer install -q
+          php -r '
+            if (getenv("NADYBOT_TEST_DB") === "mysql") {
+              $db = new PDO("mysql:host=127.0.0.1", "root", "123456");
+              $db->exec("CREATE DATABASE nadybot_test");
+              $db->exec("CREATE USER nadybot_test IDENTIFIED BY \"nadybot_test\"");
+              $db->exec("GRANT ALL ON nadybot_test.* TO nadybot_test");
+            } else {
+              $db = new PDO("pgsql:host=127.0.0.1;dbname=nadybot", "nadybot", "123456");
+              $db->exec("CREATE USER nadybot_test PASSWORD \x27nadybot_test\x27");
+              $db->exec("CREATE DATABASE nadybot_test OWNER nadybot_test");
+            }
+          '
+          php -d memory_limit=1G vendor/bin/phpunit --no-coverage tests/Core/Migrations/StoredTextMigrationsTest.php

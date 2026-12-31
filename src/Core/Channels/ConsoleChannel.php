@@ -4,7 +4,6 @@ namespace Nadybot\Core\Channels;
 
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	MessageHub,
 	Modules\CONSOLE\ConsoleCommandReply,
 	Routing\RoutableEvent,
@@ -26,11 +25,11 @@ class ConsoleChannel extends AbstractChannel {
 	}
 
 	public function receive(RoutableEvent $event, string $destination): bool {
-		$message = $this->getEventMessage($event, $this->messageHub);
+		$message = $this->getEventDocument($event, $this->messageHub);
 		if (!isset($message)) {
 			return false;
 		}
-		$this->sendto->replyOnly(Blob::create($message)->getText());
+		$this->sendto->replyOnly($message);
 		return true;
 	}
 }

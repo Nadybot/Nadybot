@@ -2,10 +2,11 @@
 
 namespace Nadybot\Modules\MASSMSG_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
+	Channels\RoutedMessage,
 	Nadybot,
-	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\Source,
 	Types\MessageReceiver,
@@ -16,6 +17,8 @@ use Revolt\EventLoop;
  * This class accepts incoming messages and sends them out as mass messages
  */
 class MassMsgReceiver implements MessageReceiver {
+	use RoutedMessage;
+
 	#[NCA\Inject]
 	private Nadybot $chatBot;
 
@@ -27,27 +30,25 @@ class MassMsgReceiver implements MessageReceiver {
 	}
 
 	public function receive(RoutableEvent $event, string $destination): bool {
-		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
-			$baseEvent = $event->data??null;
-			if (!isset($baseEvent) || !($baseEvent instanceof Base) || !isset($baseEvent->message)) {
-				return false;
-			}
-			$msg = $baseEvent->message;
-		} else {
-			$msg = (string)$event->getData();
+		$routed = $this->routedMessage($event);
+		if (!isset($routed)) {
+			return false;
 		}
 		$ctrl = $this->massMsgCtrl;
 		if (($ctrl->massMsgRateLimitCheck()) !== null) {
 			return false;
 		}
-		$message = "{$ctrl->massmsgColor}{$msg}<end>".
-			' :: ' . $ctrl->getMassMsgOptInOutBlob();
+		$tell = B::append(
+			B::tint($routed[0], $ctrl->massMessageColor()),
+			' :: ',
+			$ctrl->getMassMsgOptInOutLink(),
+		);
 
 		EventLoop::queue(
 			$ctrl->massCallback(...),
 			[
-				MassMsgController::PREF_MSGS => function (string $name) use ($message): void {
-					$this->chatBot->sendMassTell($message, $name);
+				MassMsgController::PREF_MSGS => function (string $name) use ($tell): void {
+					$this->chatBot->sendMassTell($tell, $name);
 				},
 			]
 		);

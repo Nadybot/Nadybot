@@ -2,20 +2,22 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	EventManager,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	MyOrg,
 	Nadybot,
+	SettingHandlers\ColorSettingHandler,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\SettingMode,
-	Util,
 };
 
 #[
@@ -32,9 +34,9 @@ use Nadybot\Core\{
 	),
 ]
 class ChatTopicController extends ModuleInstance {
-	public const CMD_TOPIC_SET = 'topic set/clear';
+	public const string CMD_TOPIC_SET = 'topic set/clear';
 
-	/** Topic for Private Channel */
+	/** Topic for Private Channel, stored as AoXML */
 	#[NCA\Setting\Text(mode: SettingMode::NoEdit)]
 	public string $topic = '';
 
@@ -52,6 +54,9 @@ class ChatTopicController extends ModuleInstance {
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private SettingManager $settingManager;
@@ -72,19 +77,17 @@ class ChatTopicController extends ModuleInstance {
 	#[NCA\HandlesCommand('topic')]
 	public function topicCommand(CmdContext $context): void {
 		if ($this->topic === '') {
-			$msg = 'No topic set.';
-		} else {
-			$msg = $this->buildTopicMessage();
+			$context->reply(B::text('No topic set.'));
+			return;
 		}
-
-		$context->reply($msg);
+		$context->reply($this->buildTopicMessage());
 	}
 
 	/** Clear the topic */
 	#[NCA\HandlesCommand(self::CMD_TOPIC_SET)]
 	public function topicClearCommand(CmdContext $context, #[NCA\Parameter\Str('clear')] string $action): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
@@ -93,22 +96,21 @@ class ChatTopicController extends ModuleInstance {
 			topic: $this->topic,
 		);
 		$this->setTopic($context->char->name, '');
-		$msg = 'Topic has been cleared.';
-		$context->reply($msg);
+		$context->reply(B::success('Topic has been cleared.'));
 		$this->eventManager->dispatch($event);
 	}
 
 	/** Set a new topic */
 	#[NCA\HandlesCommand(self::CMD_TOPIC_SET)]
-	public function topicSetCommand(CmdContext $context, string $topic): void {
+	public function topicSetCommand(CmdContext $context, InlineContent $topic): void {
 		if (!$this->chatLeaderController->checkLeaderAccess($context->char->name)) {
-			$context->reply('You must be Raid Leader to use this command.');
+			$context->reply(B::error('You must be Raid Leader to use this command.'));
 			return;
 		}
 
+		$topic = StoredText::fromContent($topic);
 		$this->setTopic($context->char->name, $topic);
-		$msg = 'Topic has been updated.';
-		$context->reply($msg);
+		$context->reply(B::success('Topic has been updated.'));
 		$event = new TopicSetEvent(
 			topic: $topic,
 			player: $context->char->name,
@@ -140,6 +142,12 @@ class ChatTopicController extends ModuleInstance {
 		$this->chatBot->sendMassTell($msg, $eventObj->sender);
 	}
 
+	/**
+	 * Set the topic, or clear it if $msg is empty
+	 *
+	 * @param string $name Who set it
+	 * @param string $msg  The topic, as AoXML
+	 */
 	public function setTopic(string $name, string $msg): void {
 		$this->settingManager->save('topic_time', (string)time());
 		$this->settingManager->save('topic_setby', $name);
@@ -151,13 +159,16 @@ class ChatTopicController extends ModuleInstance {
 	}
 
 	/** Builds current topic information message and returns it. */
-	public function buildTopicMessage(): string {
-		$topicAge = Util::unixtimeToReadable(time() - $this->topicTime, false);
-		$topic = $this->topic;
-		$topicCreator = $this->topicSetby;
-		$msg = "Topic: {$this->topicColor}{$topic}<end> (set by ".
-			Text::makeUserlink($topicCreator).
-			", <highlight>{$topicAge} ago<end>)";
-		return $msg;
+	public function buildTopicMessage(): InlineContent {
+		$topic = StoredText::display($this->markup, $this->topic);
+		return B::text(
+			'Topic: ',
+			B::color(ColorSettingHandler::hexOf($this->topicColor) ?? '#FF0000', $topic),
+			' (set by ',
+			B::char($this->topicSetby, $this->topicSetby),
+			', ',
+			B::strong(B::duration(time() - $this->topicTime), ' ago'),
+			')',
+		);
 	}
 }

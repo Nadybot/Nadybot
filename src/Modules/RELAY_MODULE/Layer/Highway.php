@@ -3,9 +3,10 @@
 namespace Nadybot\Modules\RELAY_MODULE\Layer;
 
 use function Safe\json_encode;
+use AO\Markup\Build as B;
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
-use Exception;
 use Nadybot\Core\{Attributes as NCA, Hydrator, Safe};
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Highway\{In, Out, Parser, ParserHighwayException, ParserJsonException};
 use Nadybot\Core\Types\ParamType;
 use Nadybot\Modules\RELAY_MODULE\{
@@ -31,14 +32,14 @@ use Safe\Exceptions\JsonException;
  */
 #[NCA\RelayStackMember(name: 'highway')]
 class Highway implements RelayLayerInterface, StatusProvider {
-	public const TYPE_MESSAGE = 'message';
-	public const TYPE_JOIN = 'join';
-	public const TYPE_LEAVE = 'leave';
-	public const TYPE_ROOM_INFO_0_1 = 'room-info';
-	public const TYPE_ROOM_INFO = 'room_info';
-	public const TYPE_SUCCESS = 'success';
-	public const TYPE_ERROR = 'error';
-	public const TYPE_HELLO = 'hello';
+	public const string TYPE_MESSAGE = 'message';
+	public const string TYPE_JOIN = 'join';
+	public const string TYPE_LEAVE = 'leave';
+	public const string TYPE_ROOM_INFO_0_1 = 'room-info';
+	public const string TYPE_ROOM_INFO = 'room_info';
+	public const string TYPE_SUCCESS = 'success';
+	public const string TYPE_ERROR = 'error';
+	public const string TYPE_HELLO = 'hello';
 
 	/** @var list<string> */
 	protected array $rooms = [];
@@ -62,7 +63,7 @@ class Highway implements RelayLayerInterface, StatusProvider {
 	) {
 		foreach ($rooms as $room) {
 			if (strlen($room) < 32) {
-				throw new Exception('<highlight>room<end> must be at least 32 characters long.');
+				throw new UserException(B::format('<strong>room</strong> must be at least 32 characters long.'));
 			}
 		}
 		$this->rooms = $rooms;
@@ -78,6 +79,7 @@ class Highway implements RelayLayerInterface, StatusProvider {
 
 	public function init(callable $callback): array {
 		$cmd = [];
+		$this->relay->clients->expect(...$this->rooms);
 		foreach ($this->rooms as $room) {
 			$joinMsg = new Out\Join(room: $room);
 			try {
@@ -204,6 +206,10 @@ class Highway implements RelayLayerInterface, StatusProvider {
 				$data = null;
 				continue;
 			}
+			if ($package instanceof In\RoomInfo) {
+				// We are not in this list ourselves
+				$this->relay->clients->setRoom($package->room, ...$package->users);
+			}
 			if (($package instanceof In\RoomInfo) && isset($this->initCallback)) {
 				$this->status = new RelayStatus(RelayStatusType::READY, 'ready');
 				$callback = $this->initCallback;
@@ -234,6 +240,12 @@ class Highway implements RelayLayerInterface, StatusProvider {
 			if ($package instanceof In\Leave) {
 				// Set all reported users of this bot offline
 				$this->relay->setClientOffline($package->user);
+				$this->relay->clients->leave($package->user, $package->room);
+				$data = null;
+				continue;
+			}
+			if ($package instanceof In\Join) {
+				$this->relay->clients->join($package->user, $package->room);
 				$data = null;
 				continue;
 			}

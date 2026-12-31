@@ -1,0 +1,5 @@
+The <strong>gaubuff_times</strong> setting takes a list of budatime (see <cmd>help budatime</cmd>) values to indicate when Gauntlet buff alerts should be displayed.
+
+For example: <strong>30m 10m</strong> (the default value) indicates that the alert for the first announcement is 30m before the Gauntlet buff runs out, then 10m before it runs out and finally when it expires.
+
+The times must be valid budatime values and must be separated by a single space.

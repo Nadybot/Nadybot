@@ -4,6 +4,8 @@ namespace Nadybot\Modules\NEWS_MODULE;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Builder\WindowBuilder;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -17,13 +19,14 @@ use Nadybot\Core\{
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
 	Hydrator,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	MyOrg,
 	Nadybot,
 	ParamClass\PUuid,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Util,
 };
@@ -51,7 +54,7 @@ use Throwable;
 	),
 ]
 class NewsController extends ModuleInstance {
-	public const CMD_NEWS_MANAGE = 'news add/change/delete';
+	public const string CMD_NEWS_MANAGE = 'news add/change/delete';
 
 	/** Maximum number of news items shown */
 	#[NCA\Setting\Number(options: [5, 10, 15, 20])]
@@ -83,6 +86,9 @@ class NewsController extends ModuleInstance {
 	#[NCA\Inject]
 	private MyOrg $myOrg;
 
+	#[NCA\Inject]
+	private Markup $markup;
+
 	#[NCA\Logger]
 	private LoggerInterface $logger;
 
@@ -107,7 +113,7 @@ class NewsController extends ModuleInstance {
 		return $query->asObj(INews::class);
 	}
 
-	public function getNews(string $player, bool $onlyUnread=true): ?string {
+	public function getNews(string $player, bool $onlyUnread=true): ?Document {
 		$news = $this->getNewsItems($player);
 		if ($onlyUnread) {
 			$news = $news->where('confirmed', false);
@@ -118,62 +124,48 @@ class NewsController extends ModuleInstance {
 
 		/** @var INews */
 		$latestNews = $news->firstOrFail();
-		$msg = '';
-		$blob = '';
-		$sticky = '';
+		$sticky = null;
 
+		/** @var list<Content> */
+		$items = [];
 		foreach ($news as $item) {
 			/** @var INews $item */
 			if ($item->time > $latestNews->time) {
 				$latestNews = $item;
 			}
-			if ($sticky !== '') {
-				if ($sticky !== $item->sticky) {
-					$blob .= "_____________________________________________\n\n";
-				} else {
-					$blob .= "\n";
-				}
+			if (isset($sticky) && $sticky !== $item->sticky) {
+				$items []= B::hr();
 			}
-
-			if ($item->sticky) {
-				$blob .= '<img src=tdb://id:GFX_GUI_PINBUTTON_PRESSED> ';
-			}
-			$blob .= ($item->confirmed ? '<grey>' : '<highlight>').
-				"{$item->news}<end>\n";
-			$blob .= "By {$item->name} " . Util::date($item->time) . ' ';
-			$blob .= '[' . Text::makeChatcmd('remove', "/tell <myname> news rem {$item->id}") . '] ';
-			if ($item->sticky) {
-				$blob .= '[' . Text::makeChatcmd('unpin', "/tell <myname> news unpin {$item->id}") . '] ';
-			} else {
-				$blob .= '[' . Text::makeChatcmd('pin', "/tell <myname> news pin {$item->id}") . '] ';
-			}
-			if (!$item->confirmed) {
-				$blob .= '[' . Text::makeChatcmd('confirm', "/tell <myname> news confirm {$item->id}") . '] ';
-			}
-			$blob .= "\n";
+			$items []= $this->renderNewsItem($item);
 			$sticky = $item->sticky;
 		}
 
-		$item = $this->db->table(News::getTable())
+		$latest = $this->db->table(News::getTable())
 			->where('deleted', 0)
 			->orderByDesc('time')
 			->firstObj(News::class);
-		if (!isset($item)) {
+		if (!isset($latest)) {
 			return null;
 		}
 		$layout = $this->newsAnnouncementLayout;
 		if ($layout === 1) {
-			$msg = Text::makeBlob(
-				'News [Last updated at ' . Util::date($item->time) . ']',
-				$blob
-			);
-		} elseif ($layout === 2) {
-			$msg = "<yellow>NEWS:<end> <highlight>{$latestNews->news}<end>\n".
-				"By {$latestNews->name} (".
-				Util::date($latestNews->time) . ') '.
-				Text::makeBlob('more', $blob, 'News');
+			$window = $this->newsWindow('News [Last updated at ' . Util::date($latest->time) . ']', $items);
+			return $window->asDocument();
 		}
-		return $msg;
+		if ($layout === 2) {
+			$window = $this->newsWindow('News', $items);
+			return B::document(
+				B::format(
+					'<yellow>NEWS:</yellow> <strong>{news}</strong><br/>By {name} ({date})',
+					news: StoredText::display($this->markup, $latestNews->news),
+					name: $latestNews->name,
+					date: B::datetime($latestNews->time),
+				),
+				' ',
+				$window->link('more'),
+			);
+		}
+		return null;
 	}
 
 	/** Sends news to org members logging in */
@@ -223,7 +215,7 @@ class NewsController extends ModuleInstance {
 	public function newsCommand(CmdContext $context): void {
 		$msg = $this->getNews($context->char->name, false);
 
-		$context->reply($msg ?? 'No News recorded yet.');
+		$context->reply($msg ?? B::text('No News recorded yet.'));
 	}
 
 	/** Confirm having read a news entry */
@@ -236,8 +228,7 @@ class NewsController extends ModuleInstance {
 		$id = $id();
 		$row = $this->getNewsItem($id);
 		if ($row === null) {
-			$msg = "No news entry found with the ID <highlight>{$id}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('No news entry found with the ID <strong>{id}</strong>.', id: $id));
 			return;
 		}
 		$sender = $context->char->name;
@@ -250,8 +241,7 @@ class NewsController extends ModuleInstance {
 			->where('player', $sender)
 			->exists()
 		) {
-			$msg = "You've already confirmed these news.";
-			$context->reply($msg);
+			$context->reply(B::formatError("You've already confirmed these news."));
 			return;
 		}
 		$this->db->insert(new NewsConfirmed(
@@ -259,8 +249,7 @@ class NewsController extends ModuleInstance {
 			player: $sender,
 			time: time(),
 		));
-		$msg = "News confirmed, it won't be shown to you again.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess("News confirmed, it won't be shown to you again."));
 	}
 
 	/** Add a news entry */
@@ -268,25 +257,18 @@ class NewsController extends ModuleInstance {
 	public function newsAddCommand(
 		CmdContext $context,
 		#[Str('add')] string $action,
-		string $news
+		InlineContent $news
 	): void {
 		$entry = new News(
 			time: time(),
 			name: $context->char->name,
-			news: $news,
+			news: StoredText::fromContent($news),
 			sticky: false,
 			deleted: false,
 		);
 		$this->db->insert($entry);
-		$msg = 'News has been added successfully.';
-		$event = new SyncNewsEvent(
-			time: $entry->time,
-			name: $entry->name,
-			news: $entry->news,
-			uuid: $entry->id->toString(),
-			sticky: $entry->sticky,
-			forceSync: $context->forceSync,
-		);
+		$msg = B::formatSuccess('News has been added successfully.');
+		$event = SyncNewsEvent::fromNews($entry, $context->forceSync);
 		$this->eventManager->dispatch($event);
 
 		$context->reply($msg);
@@ -302,12 +284,12 @@ class NewsController extends ModuleInstance {
 		$id = $id();
 		$row = $this->getNewsItem($id);
 		if ($row === null) {
-			$msg = "No news entry found with the ID <highlight>{$id}<end>.";
+			$msg = B::formatError('No news entry found with the ID <strong>{id}</strong>.', id: $id);
 		} else {
 			$this->db->table(News::getTable())
 				->where('id', $id)
 				->update(['deleted' => 1]);
-			$msg = "News entry <highlight>{$id}<end> was deleted successfully.";
+			$msg = B::formatSuccess('News entry <strong>{id}</strong> was deleted successfully.', id: $id);
 			$event = new SyncNewsDeleteEvent(
 				uuid: $row->id->toString(),
 				forceSync: $context->forceSync,
@@ -329,22 +311,16 @@ class NewsController extends ModuleInstance {
 		$row = $this->getNewsItem($id);
 
 		if (!isset($row)) {
-			$msg = "No news entry found with the ID <highlight>{$id}<end>.";
+			$msg = B::formatError('No news entry found with the ID <strong>{id}</strong>.', id: $id);
 		} elseif ($row->sticky) {
-			$msg = "News ID {$id} is already pinned.";
+			$msg = B::formatError('News ID <strong>{id}</strong> is already pinned.', id: $id);
 		} else {
 			$this->db->table(News::getTable())
 				->where('id', $id)
 				->update(['sticky' => 1]);
-			$msg = "News ID {$id} successfully pinned.";
-			$event = new SyncNewsEvent(
-				time: $row->time,
-				name: $row->name,
-				news: $row->news,
-				uuid: $row->id->toString(),
-				sticky: true,
-				forceSync: $context->forceSync,
-			);
+			$msg = B::formatSuccess('News ID <strong>{id}</strong> successfully pinned.', id: $id);
+			$row->sticky = true;
+			$event = SyncNewsEvent::fromNews($row, $context->forceSync);
 			$this->eventManager->dispatch($event);
 		}
 		$context->reply($msg);
@@ -361,22 +337,16 @@ class NewsController extends ModuleInstance {
 		$row = $this->getNewsItem($id);
 
 		if (!isset($row)) {
-			$msg = "No news entry found with the ID <highlight>{$id}<end>.";
+			$msg = B::formatError('No news entry found with the ID <strong>{id}</strong>.', id: $id);
 		} elseif (!$row->sticky) {
-			$msg = "News ID {$id} is not pinned.";
+			$msg = B::formatError('News ID <strong>{id}</strong> is not pinned.', id: $id);
 		} else {
 			$this->db->table(News::getTable())
 				->where('id', $id)
 				->update(['sticky' => 0]);
-			$msg = "News ID {$id} successfully unpinned.";
-			$event = new SyncNewsEvent(
-				time: $row->time,
-				name: $row->name,
-				news: $row->news,
-				uuid: $row->id->toString(),
-				sticky: false,
-				forceSync: $context->forceSync,
-			);
+			$msg = B::formatSuccess('News ID <strong>{id}</strong> successfully unpinned.', id: $id);
+			$row->sticky = false;
+			$event = SyncNewsEvent::fromNews($row, $context->forceSync);
 			$this->eventManager->dispatch($event);
 		}
 		$context->reply($msg);
@@ -399,7 +369,8 @@ class NewsController extends ModuleInstance {
 	public function apiNewsEndpoint(Request $request): Response {
 		$result = $this->db->table(News::getTable())
 			->where('deleted', 0)
-			->asObjArr(News::class);
+			->asObj(News::class)
+			->toList();
 		return ApiResponse::create($result);
 	}
 
@@ -455,6 +426,7 @@ class NewsController extends ModuleInstance {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
 
+		$news->news = StoredText::fromContent($this->markup->parse($news->news));
 		if ($this->db->insert($news) === 0) {
 			return new Response(status: HttpStatus::INTERNAL_SERVER_ERROR);
 		}
@@ -498,22 +470,25 @@ class NewsController extends ModuleInstance {
 			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
 		}
 		$news->name = $user;
+		$news->news = StoredText::fromContent($this->markup->parse($news->news));
 		if ($this->db->update($news) === 0) {
 			return new Response(status: HttpStatus::INTERNAL_SERVER_ERROR);
 		}
 		$this->eventManager->dispatch(SyncNewsEvent::fromNews($news));
-		return ApiResponse::create($this->getNewsItem($id));
+		return ApiResponse::create($news);
 	}
 
 	#[
 		NCA\NewsTile(
 			name: 'news',
 			description: 'Show excerpts of unread news',
-			example: "<header2>News [<u>see more</u>]<end>\n".
-				'<tab><highlight>2021-Oct-18<end>: We have a new tower site...'
+			example: '<section>'.
+				'<h2>News [<u>see more</u>]</h2>'.
+				'<strong>2021-Oct-18</strong>: We have a new tower site...'.
+				'</section>'
 		)
 	]
-	public function newsTile(string $sender): ?string {
+	public function newsTile(string $sender): ?Content {
 		$thirtyDays = time() - (86_400 * 30);
 
 		/** @var Collection<int,INews> */
@@ -523,17 +498,21 @@ class NewsController extends ModuleInstance {
 		if ($unreadNews->isEmpty()) {
 			return null;
 		}
-		$blob = '<header2>News ['.
-			Text::makeChatcmd('see all', '/tell <myname> news') . "]<end>\n";
-		$blobLines = [];
+		$lines = [];
 		foreach ($unreadNews as $news) {
-			$firstLine = explode("\n", $news->news)[0];
+			$firstLine = explode("\n", StoredText::plain($news->news))[0];
 			$firstWords = array_slice(Safe::pregSplit("/\s+/", $firstLine), 0, 5);
-			$blobLines []= '<tab><highlight>' . Util::date($news->time).
-				'<end>: ' . implode(' ', $firstWords) . '...';
+			$lines []= B::text(
+				B::strong(B::datetime($news->time)),
+				': ',
+				implode(' ', $firstWords),
+				'...',
+			);
 		}
-		$blob .= implode("\n", $blobLines);
-		return $blob;
+		return B::section(
+			B::text('News [', B::cmd('news', 'see all'), ']'),
+			B::p(B::join($lines, B::br())),
+		);
 	}
 
 	/** Sync external news created or modified */
@@ -543,14 +522,47 @@ class NewsController extends ModuleInstance {
 			return;
 		}
 		$this->db->table(News::getTable())
-			->upsert($event->toData(), 'uuid', $event->toData());
+			->upsert($event->toData(), 'id', $event->toData());
 	}
 
 	/** Sync external news being deleted */
 	#[NCA\HandlesEvent]
 	public function processNewsDeleteSyncEvent(SyncNewsDeleteEvent $event): void {
 		if (!$event->isLocal()) {
-			$this->db->table(News::getTable())->where('uuid', $event->uuid)->update(['deleted' => 1]);
+			$this->db->table(News::getTable())->where('id', $event->uuid)->update(['deleted' => 1]);
 		}
+	}
+
+	/**
+	 * A window with all the given news items
+	 *
+	 * @param list<Content> $items
+	 */
+	private function newsWindow(string $title, array $items): WindowBuilder {
+		$window = B::window($title);
+		foreach ($items as $item) {
+			$window->add($item);
+		}
+		return $window;
+	}
+
+	/** The pin icon (if pinned), the text, the by-line and the action links of one news item */
+	private function renderNewsItem(INews $item): InlineContent {
+		$line = [];
+		if ($item->sticky) {
+			$line []= B::img('tdb:GFX_GUI_PINBUTTON_PRESSED');
+			$line []= ' ';
+		}
+		$news = StoredText::display($this->markup, $item->news);
+		$line []= $item->confirmed ? B::grey($news) : B::strong($news);
+		$line []= B::br();
+		$line []= B::text('By ', $item->name, ' ', B::datetime($item->time));
+		$line []= B::text(' [', B::cmd("news rem {$item->id}", 'remove'), ']');
+		$pinAction = $item->sticky ? 'unpin' : 'pin';
+		$line []= B::text(' [', B::cmd("news {$pinAction} {$item->id}", $pinAction), ']');
+		if (!$item->confirmed) {
+			$line []= B::text(' [', B::cmd("news confirm {$item->id}", 'confirm'), ']');
+		}
+		return B::text(...$line);
 	}
 }

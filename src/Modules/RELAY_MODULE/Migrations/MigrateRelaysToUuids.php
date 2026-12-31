@@ -72,7 +72,10 @@ class MigrateRelaysToUuids implements SchemaMigration {
 			if (is_int($relayId) && array_key_exists($relayId, $relayIdToUuid)) {
 				$entry->relay_id = $relayIdToUuid[$relayId]->toString();
 			}
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table($table)->chunkInsert($entries);
 		return $result;
@@ -110,7 +113,10 @@ class MigrateRelaysToUuids implements SchemaMigration {
 			if (is_int($layerId) && array_key_exists($layerId, $relayLayerIdToUuid)) {
 				$entry->layer_id = $relayLayerIdToUuid[$layerId]->toString();
 			}
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table($table)->chunkInsert($entries);
 	}
@@ -146,7 +152,10 @@ class MigrateRelaysToUuids implements SchemaMigration {
 			if (is_int($relayId) && array_key_exists($relayId, $relayIdToUuid)) {
 				$entry->relay_id = $relayIdToUuid[$relayId]->toString();
 			}
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table($table)->chunkInsert($entries);
 	}
@@ -178,7 +187,10 @@ class MigrateRelaysToUuids implements SchemaMigration {
 			if (is_int($id) && array_key_exists($id, $relayIdToUuid)) {
 				$entry->relay_id = $relayIdToUuid[$id]->toString();
 			}
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		})->toList();
 		$db->table($table)->chunkInsert($entries);
 	}

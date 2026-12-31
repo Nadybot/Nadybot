@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\NEWS_MODULE;
 
+use AO\Markup\Content;
 use Closure;
 use InvalidArgumentException;
 use Nadybot\Core\Attributes\JSON;
@@ -14,9 +15,9 @@ use RuntimeException;
 class NewsTile {
 	/**
 	 * @param string  $name        The name of this news tile
-	 * @param Closure $callback    A description what this news tile shows
-	 * @param string  $description An example what this could look like if there was data
-	 * @param ?string $example     The callback that returns the news tile data
+	 * @param Closure $callback    The callback that returns the news tile data
+	 * @param string  $description A description what this news tile shows
+	 * @param ?string $example     An example what this could look like if there was data, as AoXML
 	 */
 	public function __construct(
 		public string $name,
@@ -71,10 +72,10 @@ class NewsTile {
 		}
 	}
 
-	public function call(string $sender): ?string {
+	public function call(string $sender): null|string|Content {
 		$func = $this->callback;
 		$result = $func($sender);
-		if (isset($result) && !is_string($result)) {
+		if (isset($result) && !is_string($result) && !($result instanceof Content)) {
 			throw new RuntimeException("The news tile {$this->name} didn't return proper data");
 		}
 		return $result;

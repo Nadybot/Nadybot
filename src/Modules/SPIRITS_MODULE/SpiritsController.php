@@ -2,12 +2,13 @@
 
 namespace Nadybot\Modules\SPIRITS_MODULE;
 
+use AO\Markup\{Build as B, Content, Document};
+use AO\Markup\Builder\LiBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\ImplantSlot,
 };
@@ -42,11 +43,11 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits head 60-70')]
+	#[NCA\Help\Example('spirits head 60-70')]
 	public function spiritsSlotAndRangeCommand(
 		CmdContext $context,
 		ImplantSlot $slot,
-		#[Regexp('\d+)(?:\s*-', example: '&lt;ql range&gt;')] int $lowQL,
+		#[Regexp('\d+)(?:\s*-', example: '<param>ql range</param>')] int $lowQL,
 		#[NoSpace, Regexp('\s*\d+', example: '')] int $highQL,
 	): void {
 		$this->spiritsRangeAndSlotCommand($context, $lowQL, $highQL, $slot);
@@ -54,17 +55,16 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 60-70 feet')]
+	#[NCA\Help\Example('spirits 60-70 feet')]
 	public function spiritsRangeAndSlotCommand(
 		CmdContext $context,
-		#[Regexp('\d+)(?:\s*-', example: '&lt;ql range&gt;')] int $lowQL,
+		#[Regexp('\d+)(?:\s*-', example: '<param>ql range</param>')] int $lowQL,
 		#[NoSpace, Regexp('\s*\d+', example: '')] int $highQL,
 		ImplantSlot $slot,
 	): void {
 		$title = "{$slot->longName()} Spirits QL {$lowQL} to {$highQL}";
 		if ($lowQL < 1 or $highQL > 300 or $lowQL >= $highQL) {
-			$msg = 'Invalid QL range specified.';
-			$context->reply($msg);
+			$context->reply(B::error('Invalid QL range specified.'));
 			return;
 		}
 
@@ -75,17 +75,15 @@ class SpiritsController extends ModuleInstance {
 			->orderBy('ql')
 			->asObj(Spirit::class);
 		if ($data->isEmpty()) {
-			$context->reply("No {$slot->longName()} spirits found in ql {$lowQL} to {$highQL}.");
+			$context->reply(B::error("No {$slot->longName()} spirits found in ql {$lowQL} to {$highQL}."));
 			return;
 		}
-		$spirits = $this->formatSpiritOutput($data);
-		$spirits = Text::makeBlob('Spirits', $spirits, $title);
-		$context->reply($spirits);
+		$context->reply($this->spiritsWindow($title, 'Spirits', $data));
 	}
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits grave feet')]
+	#[NCA\Help\Example('spirits grave feet')]
 	public function spiritsCommandTypeAndSlot(
 		CmdContext $context,
 		#[NonNumberStr] string $name,
@@ -96,7 +94,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits feet grave')]
+	#[NCA\Help\Example('spirits feet grave')]
 	public function spiritsCommandSlotAndType(
 		CmdContext $context,
 		ImplantSlot $slot,
@@ -111,21 +109,22 @@ class SpiritsController extends ModuleInstance {
 			->orderBy('level')
 			->asObj(Spirit::class);
 		if ($data->isEmpty()) {
-			$context->reply("No {$slot->longName()} implants found matching '<highlight>{$name}<end>'.");
+			$context->reply(B::formatError(
+				'No {slot} implants found matching <kbd>{name}</kbd>.',
+				slot: $slot->longName(),
+				name: $name,
+			));
 			return;
 		}
-		$spirits = $this->formatSpiritOutput($data);
-		$spirits = Text::makeBlob("Spirits ({$data->count()})", $spirits, $title);
-		$context->reply($spirits);
+		$context->reply($this->spiritsWindow($title, "Spirits ({$data->count()})", $data));
 	}
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 220')]
+	#[NCA\Help\Example('spirits 220')]
 	public function spiritsQLCommand(CmdContext $context, int $ql): void {
 		if ($ql < 1 or $ql > 300) {
-			$msg = 'Invalid QL specified.';
-			$context->reply($msg);
+			$context->reply(B::error('Invalid QL specified.'));
 			return;
 		}
 		$title = "Spirits QL {$ql}";
@@ -134,26 +133,22 @@ class SpiritsController extends ModuleInstance {
 			->where('ql', $ql)
 			->asObj(Spirit::class);
 		if ($data->isEmpty()) {
-			$context->reply("No spirits found in ql {$ql}.");
+			$context->reply(B::error("No spirits found in ql {$ql}."));
 			return;
 		}
-		$spirits = $this->formatSpiritOutput($data);
-		$spirits = Text::makeBlob("Spirits ({$data->count()})", $spirits, $title);
-		$context->reply($spirits);
+		$context->reply($this->spiritsWindow($title, "Spirits ({$data->count()})", $data));
 	}
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 210-230')]
+	#[NCA\Help\Example('spirits 210-230')]
 	public function spiritsCommandQLRange(
 		CmdContext $context,
-		#[Regexp('\d+)(?:\s*-', example: '&lt;ql range&gt;')] int $lowQL,
+		#[Regexp('\d+)(?:\s*-', example: '<param>ql range</param>')] int $lowQL,
 		#[NoSpace, Regexp('\s*\d+', example: '')] int $highQL,
 	): void {
-		$spirits = '';
 		if ($lowQL < 1 or $highQL > 300 or $lowQL >= $highQL) {
-			$msg = 'Invalid QL range specified.';
-			$context->reply($msg);
+			$context->reply(B::error('Invalid QL range specified.'));
 			return;
 		}
 		$title = "Spirits QL {$lowQL} to {$highQL}";
@@ -164,17 +159,15 @@ class SpiritsController extends ModuleInstance {
 			->orderBy('ql')
 			->asObj(Spirit::class);
 		if ($data->isEmpty()) {
-			$context->reply("No spirits found in ql {$lowQL} to {$highQL}.");
+			$context->reply(B::error("No spirits found in ql {$lowQL} to {$highQL}."));
 			return;
 		}
-		$spirits .= $this->formatSpiritOutput($data);
-		$spirits = Text::makeBlob("Spirits ({$data->count()})", $spirits, $title);
-		$context->reply($spirits);
+		$context->reply($this->spiritsWindow($title, "Spirits ({$data->count()})", $data));
 	}
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits chest 210')]
+	#[NCA\Help\Example('spirits chest 210')]
 	public function spiritsTypeAndQlCommand(
 		CmdContext $context,
 		ImplantSlot $slot,
@@ -185,7 +178,7 @@ class SpiritsController extends ModuleInstance {
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits 210 chest')]
+	#[NCA\Help\Example('spirits 210 chest')]
 	public function spiritsQlAndTypeCommand(
 		CmdContext $context,
 		int $ql,
@@ -193,8 +186,7 @@ class SpiritsController extends ModuleInstance {
 	): void {
 		$title = "{$slot->longName()} Spirits QL {$ql}";
 		if ($ql < 1 or $ql > 300) {
-			$msg = 'Invalid Ql specified.';
-			$context->reply($msg);
+			$context->reply(B::error('Invalid QL specified.'));
 			return;
 		}
 
@@ -203,17 +195,15 @@ class SpiritsController extends ModuleInstance {
 			->where('ql', $ql)
 			->asObj(Spirit::class);
 		if ($data->isEmpty()) {
-			$context->reply("No {$slot->longName()} spirits found in ql {$ql}.");
+			$context->reply(B::error("No {$slot->longName()} spirits found in ql {$ql}."));
 			return;
 		}
-		$spirits = $this->formatSpiritOutput($data);
-		$spirits = Text::makeBlob("Spirits ({$data->count()})", $spirits, $title);
-		$context->reply($spirits);
+		$context->reply($this->spiritsWindow($title, "Spirits ({$data->count()})", $data));
 	}
 
 	/** Search for spirits by a variety of attributes */
 	#[NCA\HandlesCommand('spirits')]
-	#[NCA\Help\Example('<symbol>spirits beta')]
+	#[NCA\Help\Example('spirits beta')]
 	public function spiritsCommandSearch(
 		CmdContext $context,
 		#[NonNumberStr()] string $search
@@ -228,20 +218,34 @@ class SpiritsController extends ModuleInstance {
 			->orderBy('level')
 			->asObj(Spirit::class);
 		if ($data->isEmpty()) {
-			$msg = "There were no matches found for <highlight>{$name}<end>. ".
-				'Try putting a comma between search values. '.
-				$this->getValidSlotTypes();
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'There were no matches found for <kbd>{search}</kbd>. '.
+					'Try putting a comma between search values. {slots}',
+				search: $search,
+				slots: $this->getValidSlotTypes(),
+			));
 			return;
 		}
-		$spirits = $this->formatSpiritOutput($data);
-		$spirits = Text::makeBlob("Spirits ({$data->count()})", $spirits, $title);
-		$context->reply($spirits);
+		$context->reply($this->spiritsWindow($title, "Spirits ({$data->count()})", $data));
 	}
 
-	/** @param iterable<Spirit> $spirits */
-	public function formatSpiritOutput(iterable $spirits): string {
-		$msg = '';
+	/**
+	 * A popup with the spirits, opened by a link with $label
+	 *
+	 * @param iterable<Spirit> $spirits
+	 */
+	public function spiritsWindow(string $title, string $label, iterable $spirits): Document {
+		return B::window($title)->add(...$this->formatSpiritOutput($spirits))->asDocument($label);
+	}
+
+	/**
+	 * @param iterable<Spirit> $spirits
+	 *
+	 * @return list<Content>
+	 */
+	public function formatSpiritOutput(iterable $spirits): array {
+		$list = B::ul();
+		$found = false;
 		foreach ($spirits as $spirit) {
 			$dbSpirit = $this->db->table(AODBEntry::getTable())
 				->where('lowid', $spirit->id)
@@ -250,15 +254,28 @@ class SpiritsController extends ModuleInstance {
 						->where('highid', $spirit->id)
 				)->firstObj(AODBEntry::class);
 			if ($dbSpirit) {
-				$msg .= Text::makeImage($dbSpirit->icon) . ' ';
-				$msg .= $dbSpirit->getLink(ql: $dbSpirit->highql) . "\n";
-				$msg .= "Minimum Level={$spirit->level}   Slot={$spirit->spot->longName()}   Agility/Sense Needed={$spirit->agility}\n\n";
+				$list->add(self::renderSpirit($spirit, $dbSpirit));
+				$found = true;
 			}
 		}
-		if ($msg === '') {
-			return 'No matches found.';
+		if (!$found) {
+			return [B::p('No matches found.')];
 		}
-		return $msg;
+		return [$list];
+	}
+
+	/** A spirit with its icon, link and requirements */
+	public static function renderSpirit(Spirit $spirit, AODBEntry $item): LiBuilder {
+		return B::li(
+			B::p(
+				$item->iconImage(),
+				' ',
+				$item->itemLink($item->highql),
+				B::br(),
+				"Minimum Level={$spirit->level}, Slot={$spirit->spot->longName()}, ".
+					"Agility/Sense Needed={$spirit->agility}",
+			),
+		);
 	}
 
 	public function getValidSlotTypes(): string {

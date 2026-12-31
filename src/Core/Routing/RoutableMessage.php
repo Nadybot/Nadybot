@@ -2,7 +2,8 @@
 
 namespace Nadybot\Core\Routing;
 
-use Nadybot\Core\Attributes\Event;
+use AO\Markup\{Build as B, Content};
+use Nadybot\Core\{Attributes\Event, Markup, Registry};
 
 /**
  * A routable message is a message that can be routed via the message hub
@@ -10,7 +11,9 @@ use Nadybot\Core\Attributes\Event;
 #[Event(mask: 'message')]
 class RoutableMessage extends RoutableEvent {
 	/**
-	 * @param string         $message       The message in text form
+	 * @param Content        $message       The message: a document, or inline markup
+	 *                                      to be built. Use Markup::routableMessage()
+	 *                                      for BBML strings.
 	 * @param list<Source>   $path          The hops this message has travelled so far
 	 * @param bool           $routeSilently Whether to route the event
 	 *                                      without displaying anything
@@ -18,7 +21,7 @@ class RoutableMessage extends RoutableEvent {
 	 *                                      or `null` for system events
 	 */
 	public function __construct(
-		string $message,
+		Content $message,
 		array $path=[],
 		bool $routeSilently=false,
 		?Character $char=null,
@@ -32,8 +35,18 @@ class RoutableMessage extends RoutableEvent {
 		);
 	}
 
-	/** Get the routed message string */
-	public function getData(): string {
-		return (string)parent::getData();
+	/**
+	 * Get the routed message
+	 *
+	 * Receivers export it to what their target needs, e.g. with Markup::bbml().
+	 * A string that was set as data is imported as BBML.
+	 */
+	public function getData(): Content {
+		$data = parent::getData();
+		return match (true) {
+			$data instanceof Content => $data,
+			is_string($data) => Registry::getInstance(Markup::class)->document($data),
+			default => B::document(),
+		};
 	}
 }

@@ -2,17 +2,17 @@
 
 namespace Nadybot\Modules\DISCORD_GATEWAY_MODULE;
 
+use AO\Markup\{Content};
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
+	Channels\DiscordRouting,
 	Config\BotConfig,
+	Markup,
 	MessageHub,
 	Modules\DISCORD\DiscordAPIClient,
 	Modules\DISCORD\DiscordChannel,
-	Modules\DISCORD\DiscordController,
 	Nadybot,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Types\CommandReply,
 };
@@ -25,10 +25,13 @@ use Revolt\EventLoop;
 
 class DiscordSlashCommandReply implements CommandReply {
 	#[NCA\Inject]
-	private DiscordAPIClient $discordAPIClient;
+	private DiscordRouting $discordRouting;
 
 	#[NCA\Inject]
-	private DiscordController $discordController;
+	private Markup $markup;
+
+	#[NCA\Inject]
+	private DiscordAPIClient $discordAPIClient;
 
 	#[NCA\Inject]
 	private DiscordGatewayController $gw;
@@ -48,7 +51,7 @@ class DiscordSlashCommandReply implements CommandReply {
 	public function __construct(
 		public string $applicationId,
 		public string $interactionId,
-		public string $interactionToken,
+		#[\SensitiveParameter] public string $interactionToken,
 		public ?string $channelId,
 		public bool $isDirectMsg=false,
 	) {
@@ -79,10 +82,8 @@ class DiscordSlashCommandReply implements CommandReply {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array $msg): void {
-		if (!is_array($msg)) {
-			$msg = [$msg];
-		}
+	public function reply(string|array|Content $msg): void {
+		$msg = is_array($msg) ? $msg : [$msg];
 		if (!count($msg)) {
 			return;
 		}
@@ -102,8 +103,8 @@ class DiscordSlashCommandReply implements CommandReply {
 	}
 
 	/** Route the message to the MessageHub */
-	protected function routeToHub(DiscordChannel $channel, string $message): void {
-		$rMessage = new RoutableMessage($message);
+	protected function routeToHub(DiscordChannel $channel, string|Content $message): void {
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->setCharacter(
 			new Character($this->config->main->character, $this->chatBot->char?->id)
 		);
@@ -118,22 +119,19 @@ class DiscordSlashCommandReply implements CommandReply {
 		$this->messageHub->handle($rMessage);
 	}
 
-	/** Send the given message-chunks to Discord via Webhook */
-	private function sendReplyToDiscord(string ...$msg): void {
-		for ($i = 0; $i < count($msg); $i++) {
-			$msgPack = $msg[$i];
-			$messageObj = $this->discordController->formatMessage(
-				Blob::create($msgPack)->getText(),
-				$this->gw->getChannelGuild($this->channelId)
-			);
-			$messageObj->flags = $this->slashCtrl->discordSlashCommands === $this->slashCtrl::SLASH_EPHEMERAL
-				? InteractionCallbackData::EPHEMERAL
-				: null;
-			foreach ($messageObj->split() as $msgPart) {
+	/** Send the given messages to Discord via Webhook */
+	private function sendReplyToDiscord(string|Content ...$msg): void {
+		$guild = $this->gw->getChannelGuild($this->channelId);
+		$ephemeral = $this->slashCtrl->discordSlashCommands === $this->slashCtrl::SLASH_EPHEMERAL;
+		foreach ($msg as $msgPack) {
+			foreach ($this->discordRouting->render($msgPack, $guild) as $message) {
+				if ($ephemeral) {
+					$message['flags'] = InteractionCallbackData::EPHEMERAL;
+				}
 				$this->discordAPIClient->queueToWebhook(
 					$this->applicationId,
 					$this->interactionToken,
-					$this->discordAPIClient::encode($msgPart),
+					DiscordAPIClient::encode($message),
 				);
 			}
 		}

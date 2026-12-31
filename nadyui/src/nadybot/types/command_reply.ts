@@ -11,6 +11,7 @@ export interface ChatMessagePath {
   label: string | null;
   type: string;
   color: string;
+  renderAs: string | null;
 }
 
 export interface ChatMessageIncoming {
@@ -24,12 +25,13 @@ export interface ChatMessageIncoming {
 
 export interface ChatMessage {
   path: Array<ChatMessagePath> | null;
-  message: XMLDocument;
+  message: Element;
   sender: string | null;
+  color: string;
 }
 
 export interface Message {
-  message: XMLDocument;
+  message: Element;
   from_user: boolean;
 }
 

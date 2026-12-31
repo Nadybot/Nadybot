@@ -4,12 +4,15 @@ namespace Nadybot\Modules\PVP_MODULE;
 
 use Amp\Http\Client\{HttpClientBuilder, Request};
 use Amp\TimeoutCancellation;
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Node\Align;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
 	Attributes\Parameter\StrChoice,
+	BotRunner,
 	CmdContext,
 	Collection,
 	Config\BotConfig,
@@ -17,23 +20,21 @@ use Nadybot\Core\{
 	EventManager,
 	Events\ConnectEvent,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	ParamClass\PDuration,
 	ParamClass\PTowerSite,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Dimension,
 	Types\Faction,
-	Types\Playfield,
-	Util
+	Types\Playfield
 };
 use Nadybot\Core\Modules\PLAYER_LOOKUP\PlayerManager;
-use Nadybot\Core\Types\TitleLevel;
+use Nadybot\Core\Types\{TemplateFormat, TitleLevel};
 use Nadybot\Modules\LEVEL_MODULE\LevelController;
 use Nadybot\Modules\PVP_MODULE\FeedMessage\{TowerAttack, TowerOutcome};
 use Nadybot\Modules\TIMERS_MODULE\{Alert, Timer, TimerController};
@@ -117,16 +118,14 @@ use Safe\Exceptions\JsonException;
 	),
 ]*/
 class NotumWarsController extends ModuleInstance {
-	public const TOWER_API = 'https://towers.aobots.org/api/sites/';
-	public const ATTACKS_API = 'https://towers.aobots.org/api/attacks/';
-	public const OUTCOMES_API = 'https://towers.aobots.org/api/outcomes/';
+	public const string TOWER_API = 'https://towers.aobots.org/api/sites/';
 
 	/**
 	 * Breakpoints of QLs that start a new tower type
 	 *
 	 * @var array<int,int>
 	 */
-	public const TOWER_TYPE_QLS = [
+	public const array TOWER_TYPE_QLS = [
 		34 => 2,
 		82 => 3,
 		129 => 4,
@@ -134,6 +133,20 @@ class NotumWarsController extends ModuleInstance {
 		201 => 6,
 		226 => 7,
 	];
+
+	/** Fixed attack history for test runs, so the tests don't depend on the live tower wars */
+	private const string TEST_ATTACKS_URL = 'https://confs.nadybot.org/attacks.json';
+
+	/** Fixed victory history for test runs, so the tests don't depend on the live tower wars */
+	private const string TEST_OUTCOMES_URL = 'https://confs.nadybot.org/outcomes.json';
+
+	/** URL of the tower attack history API */
+	#[NCA\Setting\Text(accessLevel: AccessLevel::Admin)]
+	public string $towerAttacksApiUrl = 'https://towers.aobots.org/api/attacks/';
+
+	/** URL of the tower victory history API */
+	#[NCA\Setting\Text(accessLevel: AccessLevel::Admin)]
+	public string $towerOutcomesApiUrl = 'https://towers.aobots.org/api/outcomes/';
 
 	/** @var array<int,PlayfieldState> */
 	public array $state = [];
@@ -187,175 +200,172 @@ class NotumWarsController extends ModuleInstance {
 
 	/** Format of gas-change-messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
 			'gas-old' => '5%',
-			'c-gas-old' => '<green>5%<end>',
+			'c-gas-old' => '<green>5%</green>',
 			'gas-new' => '75%',
-			'c-gas-new' => '<red>75%<end>',
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-gas-new' => '<red>75%</red>',
+			'details' => '<item id="301560" ql="30">details</item>',
+			'site-short' => 'WW 6',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new} [{details}]',
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}',
-			'{c-site-short} {site-min-ql}{?site-ct-ql:/<highlight>{site-ct-ql}<end>}/{site-max-ql} {?gas-old:{c-gas-old} -> }{c-gas-new}',
-			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <highlight>{site-ct-ql}<end>) }{?gas-old:{c-gas-old} -> }{c-gas-new}',
-			'<highlight>{site-short}<end> {?gas-old:{c-gas-old} -> }{c-gas-new}{?site-org-name: ({c-site-org-name}, QL <highlight>{site-ct-ql}<end>)}',
+			'{c-site-short} {site-min-ql}{?site-ct-ql:/<strong>{site-ct-ql}</strong>}/{site-max-ql} {?gas-old:{c-gas-old} -> }{c-gas-new}',
+			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <strong>{site-ct-ql}</strong>) }{?gas-old:{c-gas-old} -> }{c-gas-new}',
+			'<strong>{site-short}</strong> {?gas-old:{c-gas-old} -> }{c-gas-new}{?site-org-name: ({c-site-org-name}, QL <strong>{site-ct-ql}</strong>)}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 		],
-		help: 'gas_change_format.txt',
+		help: 'gas_change_format.aoxml',
 	)]
 	public string $gasChangeFormat = '{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}';
 
 	/** Format of site-cold messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
 			'gas-old' => '5%',
-			'c-gas-old' => '<green>5%<end>',
+			'c-gas-old' => '<green>5%</green>',
 			'gas-new' => '75%',
-			'c-gas-new' => '<red>75%<end>',
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-gas-new' => '<red>75%</red>',
+			'details' => '<item id="301560" ql="30">details</item>',
+			'site-short' => 'WW 6',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}',
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new} [{details}]',
-			'{c-site-short} is now <red>cold<end>',
-			'{c-site-short} is now <red>cold<end> [{details}]',
+			'{c-site-short} is now <red>cold</red>',
+			'{c-site-short} is now <red>cold</red> [{details}]',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 		],
-		help: 'site_goes_cold_format.txt',
+		help: 'site_goes_cold_format.aoxml',
 	)]
-	public string $siteGoesColdFormat = '{c-site-short} is now <red>cold<end> [{details}]';
+	public string $siteGoesColdFormat = '{c-site-short} is now <red>cold</red> [{details}]';
 
 	/** Format of site-hot messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
 			'gas-old' => '75%',
-			'c-gas-old' => '<red>75%<end>',
+			'c-gas-old' => '<red>75%</red>',
 			'gas-new' => '25%',
-			'c-gas-new' => '<green>25%<end>',
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'c-gas-new' => '<green>25%</green>',
+			'details' => '<item id="301560" ql="30">details</item>',
+			'site-short' => 'WW 6',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new}',
 			'{c-site-short} {?gas-old:{c-gas-old} -> }{c-gas-new} [{details}]',
-			'{c-site-short} is now <green>hot<end>',
-			'{c-site-short} is now <green>hot<end> [{details}]',
-			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <highlight>{site-ct-ql}<end>) }is now <green>hot<end>',
-			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <highlight>{site-ct-ql}<end>) }is now <green>hot<end> [{details}]',
-			'{c-site-short} {site-min-ql}{?site-ct-ql:/<highlight>{site-ct-ql}<end>}/{site-max-ql} is now <green>hot<end>',
-			'{c-site-short} {site-min-ql}{?site-ct-ql:/<highlight>{site-ct-ql}<end>}/{site-max-ql} is now <green>hot<end> [{details}]',
+			'{c-site-short} is now <green>hot</green>',
+			'{c-site-short} is now <green>hot</green> [{details}]',
+			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <strong>{site-ct-ql}</strong>) }is now <green>hot</green>',
+			'{c-site-short} {?site-org-name:({c-site-org-name}, QL <strong>{site-ct-ql}</strong>) }is now <green>hot</green> [{details}]',
+			'{c-site-short} {site-min-ql}{?site-ct-ql:/<strong>{site-ct-ql}</strong>}/{site-max-ql} is now <green>hot</green>',
+			'{c-site-short} {site-min-ql}{?site-ct-ql:/<strong>{site-ct-ql}</strong>}/{site-max-ql} is now <green>hot</green> [{details}]',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new}',
 			'{c-site-short} went {?gas-old:from {c-gas-old} }to {c-gas-new} [{details}]',
 		],
-		help: 'site_goes_cold_format.txt',
+		help: 'site_goes_cold_format.aoxml',
 	)]
-	public string $siteGoesHotFormat = '{c-site-short} is now <green>hot<end> [{details}]';
+	public string $siteGoesHotFormat = '{c-site-short} is now <green>hot</green> [{details}]';
 
 	/** Format of site-planted messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'details' => '<item id="301560" ql="30">details</item>',
+			'site-short' => 'WW 6',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) planted [{details}]',
-			'<highlight>{site-short}<end> (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) planted [{details}]',
-			'{c-site-short} (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
-			'<highlight>{site-short}<end> (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
-			'{c-site-short} @ QL <highlight>{site-ct-ql}<end> planted by {c-site-org-name} [{details}]',
-			'<highlight>{site-short}<end> @ QL <highlight>{site-ct-ql}<end> planted by {c-site-org-name} [{details}]',
-			'{c-site-short} {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} planted by {c-site-org-name} [{details}]',
-			'<highlight>{site-short}<end> {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} planted by {c-site-org-name} [{details}]',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) planted [{details}]',
+			'<strong>{site-short}</strong> (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) planted [{details}]',
+			'{c-site-short} (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
+			'<strong>{site-short}</strong> (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) planted [{details}]',
+			'{c-site-short} @ QL <strong>{site-ct-ql}</strong> planted by {c-site-org-name} [{details}]',
+			'<strong>{site-short}</strong> @ QL <strong>{site-ct-ql}</strong> planted by {c-site-org-name} [{details}]',
+			'{c-site-short} {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} planted by {c-site-org-name} [{details}]',
+			'<strong>{site-short}</strong> {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} planted by {c-site-org-name} [{details}]',
 		],
-		help: 'site_planted_format.txt',
+		help: 'site_planted_format.aoxml',
 	)]
-	public string $sitePlantedFormat = '{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) planted [{details}]';
+	public string $sitePlantedFormat = '{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) planted [{details}]';
 
 	/** Format of site-destroyed messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'details' => '<item id="301560" ql="30">details</item>',
+			'site-short' => 'WW 6',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 		],
 		options: [
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) destroyed [{details}]',
-			'<highlight>{site-short}<end> (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) destroyed [{details}]',
-			'{c-site-short} @ QL <highlight>{site-ct-ql}<end> destroyed [{details}]',
-			'<highlight>{site-short}<end> @ QL <highlight>{site-ct-ql}<end> destroyed [{details}]',
-			'{c-site-short} {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} destroyed [{details}]',
-			'<highlight>{site-short}<end> {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql} destroyed [{details}]',
-			'{c-site-short} (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
-			'<highlight>{site-short}<end> (QL {site-min-ql}/<highlight>{site-ct-ql}<end>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) destroyed [{details}]',
+			'<strong>{site-short}</strong> (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) destroyed [{details}]',
+			'{c-site-short} @ QL <strong>{site-ct-ql}</strong> destroyed [{details}]',
+			'<strong>{site-short}</strong> @ QL <strong>{site-ct-ql}</strong> destroyed [{details}]',
+			'{c-site-short} {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} destroyed [{details}]',
+			'<strong>{site-short}</strong> {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql} destroyed [{details}]',
+			'{c-site-short} (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
+			'<strong>{site-short}</strong> (QL {site-min-ql}/<strong>{site-ct-ql}</strong>/{site-max-ql}, {c-site-org-name}) was destroyed [{details}]',
 		],
-		help: 'site_destroyed_format.txt',
+		help: 'site_destroyed_format.aoxml',
 	)]
-	public string $siteDestroyedFormat = '{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) destroyed [{details}]';
+	public string $siteDestroyedFormat = '{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) destroyed [{details}]';
 
 	/** Format of tower-destroyed/tower-planted messages */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		exampleValues: [
 			...FeedMessage\SiteUpdate::EXAMPLE_TOKENS,
 			...Playfield::EXAMPLE_TOKENS,
 
-			'details' => "<a href='itemref://301560/301560/30'>details</a>",
-			'site-short' => Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'],
-			'c-site-short' => '<' . FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-faction'] . '>'.
-				Playfield::EXAMPLE_TOKENS['pf-short'] . ' ' .FeedMessage\SiteUpdate::EXAMPLE_TOKENS['site-id'].
-				'<end>',
+			'details' => '<item id="301560" ql="30">details</item>',
+			'site-short' => 'WW 6',
+			'c-site-short' => '<neutral>WW 6</neutral>',
 			'tower-action' => 'plant',
 			'tower-type' => 'turret',
 			'tower-delta' => '+1',
-			'c-tower-delta' => '<green>+1<end>',
-			'c-site-num-turrets' => '<green>5 turrets<end>',
+			'c-tower-delta' => '<green>+1</green>',
+			'c-site-num-turrets' => '<green>5 turrets</green>',
 			'c-site-num-conductors' => '0 conductors',
 		],
 		options: [
 			'{c-site-short} {tower-type}s {c-tower-delta} [{details}]',
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {tower-action}ed 1 {tower-type}',
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {c-tower-delta} {tower-type}',
-			'{c-site-short} (QL <highlight>{site-ct-ql}<end>, {c-site-org-name}) {c-site-num-turrets}, {c-site-num-conductors}',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) {tower-action}ed 1 {tower-type}',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) {c-tower-delta} {tower-type}',
+			'{c-site-short} (QL <strong>{site-ct-ql}</strong>, {c-site-org-name}) {c-site-num-turrets}, {c-site-num-conductors}',
 		],
-		help: 'site_tower_change_format.txt',
+		help: 'site_tower_change_format.aoxml',
 	)]
 	public string $siteTowerChangeFormat = '{c-site-short} {tower-type}s {c-tower-delta} [{details}]';
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private HttpClientBuilder $http;
@@ -394,19 +404,13 @@ class NotumWarsController extends ModuleInstance {
 		if (!count($unplantedSites)) {
 			return;
 		}
-		$announcementPre = 'There is ';
-		$announcement = '1 unplanted site';
-		if (count($unplantedSites) > 1) {
-			$announcementPre = 'There are ';
-			$announcement = count($unplantedSites) . ' unplanted sites';
-		}
-
-		$msg = $announcementPre.
-			Text::makeBlob(
-				$announcement,
-				implode("\n\n", $unplantedSites),
-			) . ' for grab';
-		$rMsg = new RoutableMessage($msg);
+		$label = B::count(count($unplantedSites), 'unplanted site');
+		$msg = B::document(B::p(
+			(count($unplantedSites) > 1) ? 'There are ' : 'There is ',
+			B::window($label)->add(...$unplantedSites)->link($label),
+			' for grab',
+		));
+		$rMsg = $this->markup->routableMessage($msg);
 		$rMsg->prependPath(new Source('pvp', 'unplanted-sites'));
 		$this->msgHub->handle($rMsg);
 	}
@@ -477,18 +481,19 @@ class NotumWarsController extends ModuleInstance {
 	/** Load all attacks from the API */
 	#[NCA\HandlesEvent]
 	public function initAttacksFromApi(?ConnectEvent $event=null): void {
-		if (!$this->supportsTowerAPI($this->config->main->dimension)) {
+		$testRun = BotRunner::getArguments()->testRun;
+		if (!$testRun && !$this->supportsTowerAPI($this->config->main->dimension)) {
 			return;
 		}
-
-		/** @var ?int */
-		$maxTS = $this->db->table(DBTowerAttack::getTable())->max('timestamp');
 		$client = $this->http->build();
-		$uri = self::ATTACKS_API;
-		if (!isset($maxTS)) {
-			$maxTS = time() - 31*3_600*24;
+		if ($testRun) {
+			$uri = self::TEST_ATTACKS_URL;
+		} else {
+			/** @var ?int */
+			$maxTS = $this->db->table(DBTowerAttack::getTable())->max('timestamp');
+			$maxTS ??= time() - 31*3_600*24;
+			$uri = $this->towerAttacksApiUrl . '?' . http_build_query(['since' => $maxTS+1]);
 		}
-		$uri .= '?' . http_build_query(['since' => $maxTS+1]);
 
 		$response = $client->request(new Request($uri));
 		if ($response->getStatus() !== 200) {
@@ -544,18 +549,19 @@ class NotumWarsController extends ModuleInstance {
 	/** Load all tower outcomes from the API */
 	#[NCA\HandlesEvent]
 	public function initOutcomesFromApi(?ConnectEvent $event=null): void {
-		if (!$this->supportsTowerAPI($this->config->main->dimension)) {
+		$testRun = BotRunner::getArguments()->testRun;
+		if (!$testRun && !$this->supportsTowerAPI($this->config->main->dimension)) {
 			return;
 		}
-
-		/** @var ?int */
-		$maxTS = $this->db->table(DBOutcome::getTable())->max('timestamp');
 		$client = $this->http->build();
-		$uri = self::OUTCOMES_API;
-		if (!isset($maxTS)) {
-			$maxTS = time() - 31*3_600*24;
+		if ($testRun) {
+			$uri = self::TEST_OUTCOMES_URL;
+		} else {
+			/** @var ?int */
+			$maxTS = $this->db->table(DBOutcome::getTable())->max('timestamp');
+			$maxTS ??= time() - 31*3_600*24;
+			$uri = $this->towerOutcomesApiUrl . '?' . http_build_query(['since' => $maxTS+1]);
 		}
-		$uri .= '?' . http_build_query(['since' => $maxTS+1]);
 
 		$response = $client->request(new Request($uri));
 		if ($response->getStatus() !== 200) {
@@ -715,41 +721,37 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'gas-old' => isset($oldGas) ? "{$oldGas->gas}%" : null,
 				'gas-new' => "{$event->gas->gas}%",
-				'c-gas-new' => $newGas->colored(),
-				'c-gas-old' => isset($oldGas) ? $oldGas->colored() : null,
+				'c-gas-new' => $newGas->styled(),
+				'c-gas-old' => isset($oldGas) ? $oldGas->styled() : null,
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($site->org_faction)
-					? $site->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $site->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
+		$tokens['details'] = $this->detailsLink($site, $pf);
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->gasChangeFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$msg = $this->markup->renderTemplate($this->gasChangeFormat, TemplateFormat::AoXml, $tokens);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "gas-change-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'gas-change');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'gas-change');
 
 		if ($newGas->gas === 75 && $oldGas?->gas !== 75 && isset($site->org_faction)) {
 			$source = "site-cold-{$site->org_faction->lower()}";
 			$trackerSource = 'site-cold';
-			$msg = Text::renderPlaceholders($this->siteGoesColdFormat, $tokens);
+			$msg = $this->markup->renderTemplate($this->siteGoesColdFormat, TemplateFormat::AoXml, $tokens);
 		} elseif ($newGas->gas !== 75 && $oldGas?->gas === 75 && isset($site->org_faction)) {
 			$source = "site-hot-{$site->org_faction->lower()}";
 			$trackerSource = 'site-hot';
-			$msg = Text::renderPlaceholders($this->siteGoesHotFormat, $tokens);
+			$msg = $this->markup->renderTemplate($this->siteGoesHotFormat, TemplateFormat::AoXml, $tokens);
 		} else {
 			return;
 		}
-		$rMessage = new RoutableMessage($msg);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', $source));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, $trackerSource);
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, $trackerSource);
 	}
 
 	/** Get the current gas for a site and information */
@@ -768,139 +770,114 @@ class NotumWarsController extends ModuleInstance {
 		return 7;
 	}
 
-	/** Render the Popup-block for a single given site */
+	/** Render the popup section for a single given site */
 	public function renderSite(
 		FeedMessage\SiteUpdate $site,
 		bool $showOrgLinks=true,
 		bool $showPlantInfo=true,
 		?FeedMessage\TowerOutcome $outcome=null,
-	): string {
+	): Content {
 		$pf = $site->playfield;
 		$lastOutcome = $outcome ?? $this->getLastSiteOutcome($site);
-		$centerWaypointLink = Text::makeChatcmd(
-			'Center',
-			"/waypoint {$site->center->x} {$site->center->y} {$pf->value}"
-		);
-		if (isset($site->ct_pos)) {
-			$ctWaypointLink = Text::makeChatcmd(
-				'CT',
-				"/waypoint {$site->ct_pos->x} {$site->ct_pos->y} {$pf->value}"
-			);
-		}
-
-		$blob = "<header2>{$pf->short()} {$site->site_id} ({$site->name})<end>\n";
+		$title = "{$pf->short()} {$site->site_id} ({$site->name})";
 		if ($site->enabled === false) {
-			$blob .= "<tab><grey><i>disabled</i><end>\n";
-			return $blob;
+			return B::section($title, B::p(B::grey(B::i('disabled'))));
 		}
-		$blob .= "<tab>Level range: <highlight>{$site->min_ql}<end>-<highlight>{$site->max_ql}<end>\n";
+		$fields = B::dl()
+			->addField('Level range', B::text(B::strong($site->min_ql), '-', B::strong($site->max_ql)));
 		if (isset($site->plant_time, $site->ql, $site->org_faction, $site->org_name, $site->org_id)) {
-			$blob .= '<tab>Planted: <highlight>'.
-				$site->plant_time->format(Util::DATETIME) . "<end>\n";
+			$fields->addField('Planted', B::strong(B::datetime($site->plant_time)));
 		}
 		if (isset($site->ql, $site->org_faction, $site->org_name, $site->org_id)) {
 			// If the site is planted, show gas information
-			$blob .= "<tab>CT: QL <highlight>{$site->ql}<end>, Type " . $this->qlToSiteType($site->ql) . ' '.
-				'(' . $site->org_faction->inColor($site->org_name) . ')';
-			if ($showOrgLinks) {
-				$orgLink = Text::makeChatcmd(
-					'show sites',
-					"/tell <myname> nw sites {$site->org_id}"
-				);
-				$blob .= " [{$orgLink}]";
-			}
-			$blob .= "\n";
+			$fields->addField('CT', B::text(
+				'QL ',
+				B::strong($site->ql),
+				', Type ',
+				$this->qlToSiteType($site->ql),
+				' (',
+				$site->org_faction->styled($site->org_name),
+				')',
+				$showOrgLinks ? B::text(' [', B::cmd("nw sites {$site->org_id}", 'show sites'), ']') : null,
+			));
 			$gasInfo = $this->getSiteGasInfo($site);
 			$gas = $gasInfo->currentGas();
 			if (isset($gas) && $gas->gas === 75) {
-				$secsToHot = ($gasInfo->goesHot()??time()) - time();
-				$blob .= '<tab>Gas: ' . $gas->colored() . ', opens in '.
-					Util::unixtimeToReadable($secsToHot) . "\n";
+				$gasText = B::text($gas->styled(), ', opens in ', B::duration(($gasInfo->goesHot() ?? time()) - time()));
 			} elseif (isset($gas)) {
-				$secsToCold = ($gasInfo->goesCold()??time()) - time();
-				$coldIn = ($secsToCold > 0)
-					? 'in ' . Util::unixtimeToReadable($secsToCold)
-					: 'any time now';
-				$blob .= '<tab>Gas: ' . $gas->colored() . ", closes {$coldIn}\n";
+				$secsToCold = ($gasInfo->goesCold() ?? time()) - time();
+				$gasText = B::text(
+					$gas->styled(),
+					', closes ',
+					($secsToCold > 0) ? B::text('in ', B::duration($secsToCold)) : 'any time now',
+				);
 			} else {
-				$blob .= "<tab>Gas: N/A\n";
+				$gasText = 'N/A';
 			}
-			$blob .= '<tab>Towers: 1 CT'.
-				", {$site->num_turrets} ".
-				Text::pluralize('turret', $site->num_turrets).
-				", {$site->num_conductors} ".
-				Text::pluralize('conductor', $site->num_conductors).
-				"\n";
+			$fields->addField('Gas', $gasText);
+			$fields->addField(
+				'Towers',
+				'1 CT, ' . B::count($site->num_turrets, 'turret') . ', ' . B::count($site->num_conductors, 'conductor'),
+			);
 		} else {
 			// If the site is unplanted, show destruction information and links to plant
-			$blob .= "<tab>Planted: <highlight>No<end>\n";
+			$fields->addField('Planted', B::strong('No'));
 			// If the site was destroyed less than 1 hour ago, show by who
 			if (isset($lastOutcome) && $lastOutcome->timestamp + 3_600 > time()) {
+				$when = $showPlantInfo
+					? B::text(' ', B::duration(time() - $lastOutcome->timestamp), ' ago')
+					: B::text(' on ', B::datetime($lastOutcome->timestamp));
 				if (isset($lastOutcome->attacker_org, $lastOutcome->attacker_faction)) {
-					$blob .= '<tab>Destroyed by: '.
-						$lastOutcome->attacker_faction->inColor($lastOutcome->attacker_org);
+					$fields->addField('Destroyed by', B::text($lastOutcome->attacker_faction->styled($lastOutcome->attacker_org), $when));
 				} else {
-					$blob .= '<tab>Abandoned by: '.
-						$lastOutcome->losing_faction->inColor($lastOutcome->losing_org);
-				}
-				if ($showPlantInfo) {
-					$blob .= ' ' . Util::unixtimeToReadable(time() - $lastOutcome->timestamp).
-						" ago\n";
-				} else {
-					$blob .= ' on ' . Util::date($lastOutcome->timestamp) . "\n";
+					$fields->addField('Abandoned by', B::text($lastOutcome->losing_faction->styled($lastOutcome->losing_org), $when));
 				}
 				if ($showPlantInfo) {
 					$plantTs = $lastOutcome->timestamp + 20 * 60;
-					$blob .= '<tab>Plantable: ';
-					$plantIn = ($plantTs <= time())
-						? 'Now'
-						: Util::unixtimeToReadable($plantTs - time());
-					$blob .= "<highlight>{$plantIn}<end>";
-					if (!$this->autoPlantTimer && $plantTs > time()) {
-						$blob .= ' [' . Text::makeChatcmd(
-							'timer',
-							"/tell <myname> <symbol>nw timer {$pf->short()} {$site->site_id} {$plantTs}",
-						) . ']';
-					}
-					$blob .= "\n";
+					$fields->addField('Plantable', B::text(
+						B::strong(($plantTs <= time()) ? 'Now' : B::duration($plantTs - time())),
+						(!$this->autoPlantTimer && $plantTs > time())
+							? B::text(' [', B::cmd("nw timer {$pf->short()} {$site->site_id} {$plantTs}", 'timer'), ']')
+							: null,
+					));
 				}
 			} elseif ($showPlantInfo) {
-				$blob .= "<tab>Plantable: <highlight>Now<end>\n";
+				$fields->addField('Plantable', B::strong('Now'));
 			}
 		}
-		$blob .= "<tab>Coordinates: [{$centerWaypointLink}]";
-		if (isset($ctWaypointLink)) {
-			$blob .= " [{$ctWaypointLink}]";
+		$coordinates = [B::text('[', B::waypoint($site->center->x, $site->center->y, $pf->value, 'Center'), ']')];
+		if (isset($site->ct_pos)) {
+			$coordinates []= B::text('[', B::waypoint($site->ct_pos->x, $site->ct_pos->y, $pf->value, 'CT'), ']');
 		}
+		$fields->addField('Coordinates', B::join($coordinates, ' '));
+
 		$links = [];
 		$numRecentAttacks = $this->countRecentAttacks($site);
 		if ($numRecentAttacks > 0) {
-			$links []= Text::makeChatcmd(
-				"{$numRecentAttacks} ".
-				(($this->mostRecentAttacksAge > 0) ? 'recent ' : '').
-				Text::pluralize('attack', $numRecentAttacks),
-				"/tell <myname> nw attacks {$pf->short()} {$site->site_id}"
-			);
+			$label = ($this->mostRecentAttacksAge > 0) ? 'recent attack' : 'attack';
+			$links []= B::text('[', B::cmd(
+				"nw attacks {$pf->short()} {$site->site_id}",
+				B::count($numRecentAttacks, $label),
+			), ']');
 		}
 		$numRecentOutcomes = $this->countRecentOutcomes($site);
 		if ($numRecentOutcomes > 0) {
-			$links []= Text::makeChatcmd(
-				"{$numRecentOutcomes} ".
-				(($this->mostRecentOutcomesAge > 0) ? 'recent ' : '').
-				Text::pluralize('victory', $numRecentOutcomes),
-				"/tell <myname> nw victory {$pf->short()} {$site->site_id}"
-			);
+			$label = ($this->mostRecentOutcomesAge > 0) ? 'recent victory' : 'victory';
+			$plural = ($this->mostRecentOutcomesAge > 0) ? 'recent victories' : 'victories';
+			$links []= B::text('[', B::cmd(
+				"nw victory {$pf->short()} {$site->site_id}",
+				B::count($numRecentOutcomes, $label, $plural),
+			), ']');
 		}
 		if (count($links) > 0) {
-			$blob .= "\n<tab>Stats: [" . implode('] [', $links) . ']';
+			$fields->addField('Stats', B::join($links, ' '));
 		}
-
-		return $blob;
+		return B::section($title, $fields);
 	}
 
 	#[NCA\HandlesCommand('nw')]
 	public function overviewCommand(CmdContext $context): void {
-		$context->reply('Try <highlight><symbol>help nw<end> for a list of commands.');
+		$context->reply(B::text('Try ', B::strong(B::symbol(), 'help nw'), ' for a list of commands.'));
 	}
 
 	/** Start a plant timer for a given site */
@@ -914,11 +891,11 @@ class NotumWarsController extends ModuleInstance {
 	): void {
 		$towerSite = $this->state[$site->pf->value][$site->site] ?? null;
 		if (!isset($towerSite)) {
-			$context->reply("No tower field {$site->pf->short()} {$site->site} found.");
+			$context->reply(B::formatError('No tower field <strong>{site}</strong> found.', site: "{$site->pf->short()} {$site->site}"));
 			return;
 		}
 		if ($timestamp <= time()) {
-			$context->reply("Plant {$site->pf->short()} {$site->site} <highlight>NOW<end>!");
+			$context->reply(B::text("Plant {$site->pf->short()} {$site->site} ", B::strong('NOW'), '!'));
 			return;
 		}
 		$timer = $this->getPlantTimer($towerSite, $timestamp);
@@ -944,14 +921,14 @@ class NotumWarsController extends ModuleInstance {
 	): void {
 		$unplantedSites = $this->getUnplantedSites();
 		if (!count($unplantedSites)) {
-			$context->reply('No unplanted sites.');
+			$context->reply(B::text('No unplanted sites.'));
 			return;
 		}
-		$msg = Text::makeBlob(
-			'Unplanted sites (' . count($unplantedSites) . ')',
-			implode("\n\n", $unplantedSites)
+		$context->reply(
+			B::window('Unplanted sites (' . count($unplantedSites) . ')')
+				->add(...$unplantedSites)
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** See which orgs have the highest contract points. */
@@ -977,25 +954,22 @@ class NotumWarsController extends ModuleInstance {
 			});
 		uasort($orgQls, static fn (int $a, int $b): int => $b <=> $a);
 		$top = array_slice($orgQls, 0, 20, true);
-		$blob = "<header2>Top contract points<end>\n";
+		$table = B::table();
 		$rank = 1;
 		foreach ($top as $orgName => $points) {
-			$sitesLink = Text::makeChatcmd(
-				'sites',
-				"/tell <myname> <symbol>nw sites {$orgName}"
-			);
 			$faction = $orgFaction[$orgName] ?? Faction::Unknown;
-			$blob .= "\n<tab>" . Text::alignNumber($rank, 2).
-				'. ' . Text::alignNumber($points, 4, 'highlight', true).
-				' ' . $faction->inColor($orgName).
-				" [{$sitesLink}]";
+			$table->addRow(
+				B::td("{$rank}.", align: Align::Right),
+				B::td(B::strong($points), align: Align::Right),
+				B::td(B::text($faction->styled($orgName), ' [', B::cmd("nw sites {$orgName}", 'sites'), ']')),
+			);
 			$rank++;
 		}
-		$msg = Text::makeBlob(
-			'Top ' . count($top) . ' contracts',
-			$blob
+		$context->reply(
+			B::window('Top ' . count($top) . ' contracts')
+				->add(B::section('Top contract points', $table))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/**
@@ -1004,13 +978,13 @@ class NotumWarsController extends ModuleInstance {
 	 * faction, playfield, ql, penalty, level range and "soon"
 	 */
 	#[NCA\HandlesCommand('nw hot')]
-	#[NCA\Help\Example('<symbol>nw hot clan')]
-	#[NCA\Help\Example('<symbol>nw hot pw')]
-	#[NCA\Help\Example('<symbol>nw hot 60', 'Only those in PvP-range for a level 60 char')]
-	#[NCA\Help\Example('<symbol>nw hot 99-110', 'Only where the CT is between QL 99 and 110')]
-	#[NCA\Help\Example('<symbol>nw hot omni pw 180-300')]
-	#[NCA\Help\Example('<symbol>nw hot soon')]
-	#[NCA\Help\Example('<symbol>nw hot penalty')]
+	#[NCA\Help\Example('nw hot clan')]
+	#[NCA\Help\Example('nw hot pw')]
+	#[NCA\Help\Example('nw hot 60', 'Only those in PvP-range for a level 60 char')]
+	#[NCA\Help\Example('nw hot 99-110', 'Only where the CT is between QL 99 and 110')]
+	#[NCA\Help\Example('nw hot omni pw 180-300')]
+	#[NCA\Help\Example('nw hot soon')]
+	#[NCA\Help\Example('nw hot penalty')]
 	public function hotSitesCommand(
 		CmdContext $context,
 		#[Str('hot')] string $action,
@@ -1092,7 +1066,7 @@ class NotumWarsController extends ModuleInstance {
 			]);
 			$lvlInfo = $this->lvlCtrl->getLevelInfo((int)$matches[1]);
 			if (!isset($lvlInfo)) {
-				$context->reply("<highlight>{$matches[1]}<end> is an invalid level.");
+				$context->reply(B::formatError('<kbd>{level}</kbd> is an invalid level.', level: $matches[1]));
 				return;
 			}
 			$hotSites = $hotSites->where('ql', '>=', $lvlInfo->pvpMin);
@@ -1105,7 +1079,7 @@ class NotumWarsController extends ModuleInstance {
 			]);
 			$pf = Playfield::tryFromName($matches[1]);
 			if (!isset($pf)) {
-				$context->reply("Unable to find playfield <highlight>{$matches[1]}<end>.");
+				$context->reply(B::formatError('Unable to find playfield <kbd>{playfield}</kbd>.', playfield: $matches[1]));
 				return;
 			}
 			$hotSites = $hotSites->where('playfield', $pf);
@@ -1114,25 +1088,27 @@ class NotumWarsController extends ModuleInstance {
 		$search = trim($search);
 		if ($hotSites->isEmpty()) {
 			if ($soon > 0) {
-				$context->reply('No sites are going hot soon.');
+				$context->reply(B::text('No sites are going hot soon.'));
 			} elseif ($penalty > 0) {
-				$context->reply('No sites are currently in penalty.');
+				$context->reply(B::text('No sites are currently in penalty.'));
 			} else {
-				$context->reply('No sites are currently hot.');
+				$context->reply(B::text('No sites are currently hot.'));
 			}
 			return;
 		}
-		$blob = $this->renderHotSites($time, ...$hotSites->toArray());
 		if ($soon > 0) {
 			$sitesLabel = isset($faction) ? $faction->value . ' sites' : 'Sites';
-			$msg = Text::makeBlob("{$sitesLabel} going hot soon ({$hotSites->count()})", $blob);
+			$title = "{$sitesLabel} going hot soon ({$hotSites->count()})";
 		} else {
 			$faction = isset($faction) ? ' ' . strtolower($faction->value) : '';
 			$inPenalty = ($penalty > 0) ? ' in penalty' : '';
-			$msg = Text::makeBlob("Hot{$faction} sites{$inPenalty} ({$hotSites->count()})", $blob);
+			$title = "Hot{$faction} sites{$inPenalty} ({$hotSites->count()})";
 		}
-
-		$context->reply($msg);
+		$context->reply(
+			B::window($title)
+				->add(...$this->renderHotSites($time, ...$hotSites->toArray()))
+				->asDocument()
+		);
 	}
 
 	/** List all your org's tower sites */
@@ -1143,21 +1119,20 @@ class NotumWarsController extends ModuleInstance {
 	): void {
 		$player = $this->playerManager->byName($context->char->name);
 		if (!isset($player) || !isset($player->guild_id)) {
-			$context->reply('You are currently not in an org.');
+			$context->reply(B::error('You are currently not in an org.'));
 			return;
 		}
 		assert(isset($player->guild));
 		$matches = $this->getEnabledSites()->whereStrict('org_id', $player->guild_id);
 		if ($matches->isEmpty()) {
-			$context->reply($player->faction->inColor($player->guild) . " currently don't have any tower fields.");
+			$context->reply(B::text($player->faction->styled($player->guild), " currently don't have any tower fields."));
 			return;
 		}
-		$blob = $this->renderOrgSites(...$matches->toArray());
-		$msg = Text::makeBlob(
-			"All tower sites of {$player->guild}",
-			$blob
+		$context->reply(
+			B::window("All tower sites of {$player->guild}")
+				->add(...$this->renderOrgSites(...$matches->toArray()))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** List all tower sites matching an org ID */
@@ -1169,15 +1144,14 @@ class NotumWarsController extends ModuleInstance {
 	): void {
 		$matches = $this->getEnabledSites()->whereStrict('org_id', $orgID);
 		if ($matches->isEmpty()) {
-			$context->reply('No tower sites match your search criteria.');
+			$context->reply(B::error('No tower sites match your search criteria.'));
 			return;
 		}
-		$blob = $this->renderOrgSites(...$matches->toArray());
-		$msg = Text::makeBlob(
-			'All tower sites of ' . ($matches->firstOrFail()->org_name ?? 'Unknown Org'),
-			$blob
+		$context->reply(
+			B::window('All tower sites of ' . ($matches->firstOrFail()->org_name ?? 'Unknown Org'))
+				->add(...$this->renderOrgSites(...$matches->toArray()))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/**
@@ -1187,10 +1161,10 @@ class NotumWarsController extends ModuleInstance {
 	 * You can put "org" in front of an org name to search in org names only
 	 */
 	#[NCA\HandlesCommand('nw sites')]
-	#[NCA\Help\Example('<symbol>nw sites troet')]
-	#[NCA\Help\Example('<symbol>nw sites org goblinz')]
-	#[NCA\Help\Example('<symbol>nw sites angel*')]
-	#[NCA\Help\Example('<symbol>nw sites nady')]
+	#[NCA\Help\Example('nw sites troet')]
+	#[NCA\Help\Example('nw sites org goblinz')]
+	#[NCA\Help\Example('nw sites angel*')]
+	#[NCA\Help\Example('nw sites nady')]
 	public function listOrgSitesCommand(
 		CmdContext $context,
 		#[Str('sites')] string $action,
@@ -1219,15 +1193,14 @@ class NotumWarsController extends ModuleInstance {
 				return fnmatch($search, $site->org_name, \FNM_CASEFOLD);
 			});
 		if ($matches->isEmpty()) {
-			$context->reply('No tower sites match your search criteria.');
+			$context->reply(B::error('No tower sites match your search criteria.'));
 			return;
 		}
-		$blob = $this->renderOrgSites(...$matches->toArray());
-		$msg = Text::makeBlob(
-			"All tower sites of '{$searchTerm}'",
-			$blob
+		$context->reply(
+			B::window("All tower sites of '{$searchTerm}'")
+				->add(...$this->renderOrgSites(...$matches->toArray()))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
 	/** Show how many towers you are allowed to plant. Add 'all' to show it generally */
@@ -1237,32 +1210,28 @@ class NotumWarsController extends ModuleInstance {
 		#[Str('towerqty')] string $action,
 		#[Str('all')] ?string $all,
 	): void {
-		if (isset($all)) {
-			$msg = Text::makeBlob('Allowed number of towers', $this->getAllTowerQuantitiesBlob());
-			$context->reply($msg);
-			return;
-		}
-
-		$player = $this->playerManager->byName($context->char->name);
-		$blob = $this->getAllTowerQuantitiesBlob();
+		$quantities = $this->towerQuantities();
+		$player = isset($all) ? null : $this->playerManager->byName($context->char->name);
 		if (!isset($player)) {
-			$msg = Text::makeBlob('Allowed number of towers', $blob);
-			$context->reply($msg);
+			$context->reply(B::window('Allowed number of towers')->add($quantities)->asDocument());
 			return;
 		}
-		if (!isset($player->level) || $player->level < 15) {
-			$msg = 'Your level is too low to have any towers.';
-		} elseif ($player->level < 75) {
-			$msg = "Your level ({$player->level}) allows you to have <highlight>1<end> tower.";
-		} elseif ($player->level < 150) {
-			$msg = "Your level ({$player->level}) allows you to have <highlight>2<end> towers.";
-		} elseif ($player->level < 200) {
-			$msg = "Your level ({$player->level}) allows you to have <highlight>3<end> towers.";
-		} else {
-			$msg = "Your level ({$player->level}) allows you to have <highlight>4<end> towers.";
-		}
-		$msg .= ' ' . Text::makeBlob('See full list', $blob, 'Towers by level');
-		$context->reply($msg);
+		$level = $player->level ?? 0;
+		$towers = match (true) {
+			$level < 15 => 0,
+			$level < 75 => 1,
+			$level < 150 => 2,
+			$level < 200 => 3,
+			default => 4,
+		};
+		$msg = ($towers === 0)
+			? B::text('Your level is too low to have any towers.')
+			: B::text("Your level ({$level}) allows you to have ", B::strong($towers), ($towers === 1) ? ' tower.' : ' towers.');
+		$context->reply(B::document(B::p(
+			$msg,
+			' ',
+			B::window('Towers by level')->add($quantities)->link('See full list'),
+		)));
 	}
 
 	/** Show the tower types by QL of the tower */
@@ -1271,21 +1240,25 @@ class NotumWarsController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('types', 'towertype', 'towertypes', 'towers')] string $action,
 	): void {
-		$blob = '<header2>Tower types by QL<end>';
+		$table = B::table();
 		$minQL = 1;
 		$roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 		$qls = static::TOWER_TYPE_QLS;
 		$qls[301] = 8;
 		foreach ($qls as $ql => $type) {
-			$maxQL = $ql - 1;
-			$blob .= "\n<tab>" . Text::alignNumber($minQL, 3).
-				' - '.
-				Text::alignNumber($maxQL, 3).
-				': Type ' . $roman[$type-2];
+			$table->addRow(
+				B::td($minQL, align: Align::Right),
+				B::td('-'),
+				B::td($ql - 1, align: Align::Right),
+				B::td('Type ' . $roman[$type-2]),
+			);
 			$minQL = $ql;
 		}
-		$msg = Text::makeBlob('Tower types by QL', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Tower types by QL')
+				->add(B::section('Tower types by QL', $table))
+				->asDocument()
+		);
 	}
 
 	/** Run some tests to test the hot/cold/penalty logic */
@@ -1295,7 +1268,7 @@ class NotumWarsController extends ModuleInstance {
 			CmdContext $context,
 			#[Str("test", "tests")] string $action,
 		): void {
-			$blobs = [];
+			$window = B::window('Test results');
 			$site = new FeedMessage\SiteUpdate(
 				playfield_id: 585,
 				site_id: 6,
@@ -1320,8 +1293,7 @@ class NotumWarsController extends ModuleInstance {
 				lastAttack: null,
 				time: 1679782194,
 			);
-			$blobs []= "<highlight>Going hot too early<end>".
-				$gasTest1->dump();
+			$window->add(B::p(B::strong('Going hot too early')), $gasTest1->dump());
 
 			// Case 2: Going hot 2s too late
 			$gasTest2 = new GasInfo(
@@ -1329,8 +1301,7 @@ class NotumWarsController extends ModuleInstance {
 				lastAttack: null,
 				time: 1679782202,
 			);
-			$blobs []= "<highlight>Going hot 2s too late<end>".
-				$gasTest2->dump();
+			$window->add(B::p(B::strong('Going hot 2s too late')), $gasTest2->dump());
 
 			$attack = new TowerAttack(
 				playfield_id: 110,
@@ -1367,8 +1338,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 - 3600*3,
 				lastAttack: $attack,
 			);
-			$blobs []= "<highlight>Site in 25% because of penalty<end>".
-				$gasTest3->dump();
+			$window->add(B::p(B::strong('Site in 25% because of penalty')), $gasTest3->dump());
 
 			// Case 4: Site 25% in penalty which needs to be prolonged
 			$gasTest4 = new GasInfo(
@@ -1376,8 +1346,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 - 15,
 				lastAttack: $attack,
 			);
-			$blobs []= "<highlight>Site in 25% and penalty needs to be prolonged<end>".
-				$gasTest4->dump();
+			$window->add(B::p(B::strong('Site in 25% and penalty needs to be prolonged')), $gasTest4->dump());
 
 			$attack->timestamp -= 3600;
 			$attack->penalizing_ended = $attack->timestamp + 3900;
@@ -1387,8 +1356,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 + 14,
 				lastAttack: $attack,
 			);
-			$blobs []= "<highlight>Site in 25%, but penalty not affecting site anymore<end>".
-				$gasTest5->dump();
+			$window->add(B::p(B::strong('Site in 25%, but penalty not affecting site anymore')), $gasTest5->dump());
 
 			$site->gas = 75;
 			// Case 6: Site at 75%, all in time
@@ -1397,8 +1365,7 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 + 8*3600,
 				lastAttack: null,
 			);
-			$blobs []= "<highlight>Site at 75%, all in time<end>".
-				$gasTest6->dump();
+			$window->add(B::p(B::strong('Site at 75%, all in time')), $gasTest6->dump());
 
 			// Case 7: Site at 75%, too early
 			$gasTest7 = new GasInfo(
@@ -1406,16 +1373,18 @@ class NotumWarsController extends ModuleInstance {
 				time: 1679782200 + 6*3600-1000,
 				lastAttack: null,
 			);
-			$blobs []= "<highlight>Site at 75%, too early<end>".
-				$gasTest7->dump();
+			$window->add(B::p(B::strong('Site at 75%, too early')), $gasTest7->dump());
 
-			$msg = Text::makeBlob("Test results", join("\n\n", $blobs));
-			$context->reply($msg);
+			$context->reply($window->asDocument());
 		}
 	*/
 
-	/** Render a bunch of sites, all hot, for the !hot-command */
-	public function renderHotSites(?int $time, FeedMessage\SiteUpdate ...$sites): string {
+	/**
+	 * Render a bunch of sites, all hot, for the !hot-command
+	 *
+	 * @return list<Content> One section per group
+	 */
+	public function renderHotSites(?int $time, FeedMessage\SiteUpdate ...$sites): array {
 		$hotSites = new Collection($sites);
 
 		$grouping = $this->groupHotTowers;
@@ -1441,16 +1410,20 @@ class NotumWarsController extends ModuleInstance {
 
 		$grouped = $grouped->ksort();
 
-		$blob = $grouped->map(
-			/** @param Collection<int,FeedMessage\SiteUpdate> $hotSites */
-			function (Collection $hotSites, string $short) use ($time): string {
-				return "<pagebreak><header2>{$short}<end>\n".
-					$hotSites->map(function (FeedMessage\SiteUpdate $site) use ($time): string {
-						return $this->renderHotSite($site, $time);
-					})->join("\n");
+		$blocks = [];
+
+		/** @var Collection<int,FeedMessage\SiteUpdate> $groupSites */
+		foreach ($grouped as $short => $groupSites) {
+			$list = B::ul();
+			foreach ($groupSites as $site) {
+				$list->addItem($this->renderHotSite($site, $time));
 			}
-		)->join("\n\n");
-		return $blob;
+			if (count($blocks) > 0) {
+				$blocks []= B::pagebreak();
+			}
+			$blocks []= B::section($short, $list);
+		}
+		return $blocks;
 	}
 
 	/**
@@ -1478,17 +1451,22 @@ class NotumWarsController extends ModuleInstance {
 			->update(['penalizing_ended' => time()]);
 	}
 
-	/** Get a full overview, how many towers you can have at which level */
-	private function getAllTowerQuantitiesBlob(): string {
-		return "<header2>Number of towers by level<end>\n".
-			"<tab>Level <black>00<end>1 - <black>0<end>14: <highlight>0<end> towers\n".
-			"<tab>Level <black>0<end>15 - <black>0<end>74: <highlight>1<end> tower\n".
-			"<tab>Level <black>0<end>75 - 149: <highlight>2<end> towers\n".
-			"<tab>Level 150 - 199: <highlight>3<end> towers\n".
-			"<tab>Level 200 - 220: <highlight>4<end> towers\n";
+	/** A full overview, how many towers you can have at which level */
+	private function towerQuantities(): Content {
+		$table = B::table();
+		foreach ([[1, 14, 0], [15, 74, 1], [75, 149, 2], [150, 199, 3], [200, 220, 4]] as [$from, $to, $towers]) {
+			$table->addRow(
+				B::td('Level'),
+				B::td($from, align: Align::Right),
+				B::td('-'),
+				B::td($to, align: Align::Right),
+				B::td(B::text(B::strong($towers), ($towers === 1) ? ' tower' : ' towers')),
+			);
+		}
+		return B::section('Number of towers by level', $table);
 	}
 
-	/** @return list<string> */
+	/** @return list<Content> */
 	private function getUnplantedSites(): array {
 		$unplantedSites = [];
 		foreach ($this->state as $pfId => $sites) {
@@ -1539,21 +1517,17 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($site->org_faction)
-					? $site->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $site->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
+		$tokens['details'] = $this->detailsLink($site, $pf);
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->sitePlantedFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$msg = $this->markup->renderTemplate($this->sitePlantedFormat, TemplateFormat::AoXml, $tokens);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "site-planted-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'site-planted');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'site-planted');
 	}
 
 	/** Handle whatever is necessary when a site gets destroyed */
@@ -1581,21 +1555,17 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($oldSite->org_faction)
-					? $oldSite->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $oldSite->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
+		$tokens['details'] = $this->detailsLink($site, $pf);
 		$color = ($oldSite->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->siteDestroyedFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$msg = $this->markup->renderTemplate($this->siteDestroyedFormat, TemplateFormat::AoXml, $tokens);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "site-destroyed-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, 'site-destroyed');
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, 'site-destroyed');
 	}
 
 	/** Handle whatever is necessary when a site gets or loses a non-CT-tower */
@@ -1607,43 +1577,39 @@ class NotumWarsController extends ModuleInstance {
 			[
 				'site-short' => "{$pf->short()} {$site->site_id}",
 				'c-site-short' => isset($site->org_faction)
-					? $site->org_faction->inColor("{$pf->short()} {$site->site_id}")
-					: "<highlight>{$pf->short()} {$site->site_id}<end>",
+					? $site->org_faction->styled("{$pf->short()} {$site->site_id}")
+					: B::strong("{$pf->short()} {$site->site_id}"),
 			]
 		);
-		$tokens['details'] = Text::makeBlob(
-			'details',
-			$this->renderSite($site),
-			"{$pf->short()} {$site->site_id} ({$site->name})",
-		);
-		$tokens['c-site-num-turrets'] = $site->num_turrets . ' '.
-			Text::pluralize('turret', $site->num_turrets);
-		$tokens['c-site-num-conductors'] = $site->num_conductors . ' '.
-			Text::pluralize('conductor', $site->num_conductors);
+		$tokens['details'] = $this->detailsLink($site, $pf);
+		$turrets = B::count($site->num_turrets, 'turret');
+		$conductors = B::count($site->num_conductors, 'conductor');
+		$tokens['c-site-num-turrets'] = B::text($turrets);
+		$tokens['c-site-num-conductors'] = B::text($conductors);
 		if ($oldSite->num_conductors < $site->num_conductors) {
 			$tokens['tower-delta'] = '+1';
-			$tokens['c-tower-delta'] = '<green>+1<end>';
+			$tokens['c-tower-delta'] = B::green('+1');
 			$tokens['tower-action'] = 'plant';
 			$tokens['tower-type'] = 'conductor';
-			$tokens['c-site-num-conductors'] = '<green>' . $tokens['c-site-num-conductors'] . '<end>';
+			$tokens['c-site-num-conductors'] = B::green($conductors);
 		} elseif ($oldSite->num_turrets < $site->num_turrets) {
 			$tokens['tower-delta'] = '+1';
-			$tokens['c-tower-delta'] = '<green>+1<end>';
+			$tokens['c-tower-delta'] = B::green('+1');
 			$tokens['tower-action'] = 'plant';
 			$tokens['tower-type'] = 'turret';
-			$tokens['c-site-num-turrets'] = '<green>' . $tokens['c-site-num-turrets'] . '<end>';
+			$tokens['c-site-num-turrets'] = B::green($turrets);
 		} elseif ($oldSite->num_conductors > $site->num_conductors) {
 			$tokens['tower-delta'] = '-1';
-			$tokens['c-tower-delta'] = '<red>-1<end>';
+			$tokens['c-tower-delta'] = B::red('-1');
 			$tokens['tower-action'] = 'destroy';
 			$tokens['tower-type'] = 'conductor';
-			$tokens['c-site-num-conductors'] = '<red>' . $tokens['c-site-num-conductors'] . '<end>';
+			$tokens['c-site-num-conductors'] = B::red($conductors);
 		} elseif ($oldSite->num_turrets > $site->num_turrets) {
 			$tokens['tower-delta'] = '-1';
-			$tokens['c-tower-delta'] = '<red>-1<end>';
+			$tokens['c-tower-delta'] = B::red('-1');
 			$tokens['tower-action'] = 'destroy';
 			$tokens['tower-type'] = 'turret';
-			$tokens['c-site-num-turrets'] = '<red>' . $tokens['c-site-num-turrets'] . '<end>';
+			$tokens['c-site-num-turrets'] = B::red($turrets);
 		} else {
 			return;
 		}
@@ -1651,11 +1617,11 @@ class NotumWarsController extends ModuleInstance {
 		$subType = $tokens['tower-action'] . 'ed';
 		// Send "WW 6 conductors ±1 [details]"-message
 		$color = ($site->org_faction ?? Faction::Neutral)->lower();
-		$msg = Text::renderPlaceholders($this->siteTowerChangeFormat, $tokens);
-		$rMessage = new RoutableMessage($msg);
+		$msg = $this->markup->renderTemplate($this->siteTowerChangeFormat, TemplateFormat::AoXml, $tokens);
+		$rMessage = $this->markup->routableMessage($msg);
 		$rMessage->prependPath(new Source('pvp', "tower-{$subType}-{$color}"));
 		$this->msgHub->handle($rMessage);
-		$this->siteTracker->fireEvent(new RoutableMessage($msg), $site, "tower-{$subType}");
+		$this->siteTracker->fireEvent($this->markup->routableMessage($msg), $site, "tower-{$subType}");
 	}
 
 	/** Get the name of the plant timer for the given site */
@@ -1667,27 +1633,24 @@ class NotumWarsController extends ModuleInstance {
 	/** Get the plant timer for a given site and time */
 	private function getPlantTimer(FeedMessage\SiteUpdate $site, int $timestamp): Timer {
 		$pf = $site->playfield;
+		$aoxml = fn (null|string|int|float|\Stringable|InlineContent ...$parts): string => $this->markup->aoxml(B::p(...$parts));
 
 		/** @var list<Alert> */
 		$alerts = [];
 
-		$siteDetails = $this->renderSite($site, false, false);
 		$siteShort = "{$pf->short()} {$site->site_id}";
-		$siteLink = Text::makeBlob(
-			$siteShort,
-			$siteDetails,
-			"{$siteShort} ({$site->name})",
-		);
-		$duration = Util::unixtimeToReadable($timestamp - time());
+		$siteLink = B::window("{$siteShort} ({$site->name})")
+			->add($this->renderSite($site, false, false))
+			->link($siteShort);
 		$alerts []= new Alert(
-			message: "Started {$duration} countdown for planting {$siteLink}",
+			message: $aoxml('Started ', B::duration($timestamp - time()), ' countdown for planting ', $siteLink),
 			time: time(),
 		);
 
 		if ($timestamp - 60 > time()) {
 			$alerts []= new Alert(
 				time: $timestamp - 60,
-				message: "<highlight>1 minute<end> remaining to plant {$siteLink}",
+				message: $aoxml(B::strong('1 minute'), ' remaining to plant ', $siteLink),
 			);
 		}
 
@@ -1695,13 +1658,13 @@ class NotumWarsController extends ModuleInstance {
 		foreach ($countdown as $remaining) {
 			$alerts []= new Alert(
 				time: $timestamp - $remaining,
-				message: "Plant {$siteShort} in <highlight>{$remaining}s<end>",
+				message: $aoxml("Plant {$siteShort} in ", B::strong("{$remaining}s")),
 			);
 		}
 
 		$alerts []= new Alert(
 			time: $timestamp,
-			message: "Plant {$siteShort} <highlight>NOW<end>!",
+			message: $aoxml("Plant {$siteShort} ", B::strong('NOW'), '!'),
 		);
 
 		$modes = [];
@@ -1739,44 +1702,43 @@ class NotumWarsController extends ModuleInstance {
 		return null;
 	}
 
-	/** Render a list of tower sites and group by owning org name */
-	private function renderOrgSites(FeedMessage\SiteUpdate ...$sites): string {
+	/**
+	 * Render a list of tower sites and group by owning org name
+	 *
+	 * @return list<Content> Per org a line with its contract points, then its sites
+	 */
+	private function renderOrgSites(FeedMessage\SiteUpdate ...$sites): array {
 		$matches = (new Collection($sites))
 			->sortBy('ql')
 			->sortBy('org_name')
 			->groupByString('org_name');
 
-		/** @param Collection<int,FeedMessage\SiteUpdate> $sites */
-		$blob = $matches->map(function (Collection $sites, string $orgName): string {
-			$faction = strtolower($sites->first()->org_faction->value ?? 'unknown');
-
+		$blocks = [];
+		foreach ($matches as $orgName => $orgSites) {
 			/** @var int */
-			$ctPts = $sites->pluckInts('ql')->sum();
+			$ctPts = $orgSites->pluckInts('ql')->sum();
 			$ctPts *= 2;
-			return "<{$faction}>{$orgName}<end> (QL {$ctPts} contracts)\n\n".
-				$sites->map(function (FeedMessage\SiteUpdate $site): string {
-					return $this->renderSite($site, false);
-				})->join("\n\n");
-		})->join("\n");
-		return trim($blob);
+			$faction = $orgSites->first()->org_faction ?? Faction::Unknown;
+			$blocks []= B::p($faction->styled($orgName), " (QL {$ctPts} contracts)");
+			foreach ($orgSites as $site) {
+				$blocks []= $this->renderSite($site, false);
+			}
+		}
+		return $blocks;
 	}
 
 	/** Render the line of a single site for the !hot-command */
-	private function renderHotSite(FeedMessage\SiteUpdate $site, ?int $time=null): string {
+	private function renderHotSite(FeedMessage\SiteUpdate $site, ?int $time=null): InlineContent {
 		$pf = $site->playfield;
 		assert(isset($site->gas));
 		$shortName = "{$pf->short()} {$site->site_id}";
-		$line = '<tab>'.
-			Text::makeChatcmd(
-				$shortName,
-				"/tell <myname> <symbol>nw lc {$shortName}"
-			);
-		$line .= " QL {$site->min_ql}/<highlight>{$site->ql}<end>/{$site->max_ql} -";
-		if (isset($site->org_faction)) {
-			$line .= ' ' . $site->org_faction->inColor($site->org_name);
-		} else {
-			$line .= ' &lt;Free or unknown planter&gt;';
-		}
+		$parts = [
+			B::cmd("nw lc {$shortName}", $shortName),
+			" QL {$site->min_ql}/",
+			B::strong($site->ql),
+			"/{$site->max_ql} - ",
+			isset($site->org_faction) ? $site->org_faction->styled($site->org_name) : '<Free or unknown planter>',
+		];
 		$gas = $this->getSiteGasInfo($site, $time);
 		if (isset($time)) {
 			$currentGas = $gas->gasAt($time);
@@ -1784,10 +1746,10 @@ class NotumWarsController extends ModuleInstance {
 			$currentGas = $gas->currentGas();
 		}
 		assert(isset($currentGas));
-		$line .= ' ' . $currentGas->colored();
+		$parts []= ' ';
+		$parts []= $currentGas->styled();
 		if (isset($site->ct_pos)) {
-			$numTowers = $site->num_conductors + $site->num_turrets + 1;
-			$line .= ", {$numTowers} " . Text::pluralize('tower', $numTowers);
+			$parts []= ', ' . B::count($site->num_conductors + $site->num_turrets + 1, 'tower');
 		}
 		$goesHot = $gas->goesHot($time);
 		$goesCold = $gas->goesCold($time);
@@ -1797,22 +1759,22 @@ class NotumWarsController extends ModuleInstance {
 		}
 		if (isset($goesHot)) {
 			if (!isset($time)) {
-				$line .= ', opens in ' . Util::unixtimeToReadable($goesHot - time());
+				$parts []= B::text(', opens in ', B::duration($goesHot - time()));
 			} elseif ($time > $goesHot) {
-				$line .= ', opens in ' . Util::unixtimeToReadable($goesHot - $time);
+				$parts []= B::text(', opens in ', B::duration($goesHot - $time));
 			}
 		} elseif (isset($goesCold)) {
 			if (!isset($time)) {
-				$goesColdText = ($goesCold <= time())
-					? 'any time now'
-					: 'in ' . Util::unixtimeToReadable($goesCold - time());
-				$line .= ", closes {$goesColdText}{$note}";
+				$parts []= B::text(
+					', closes ',
+					($goesCold <= time()) ? 'any time now' : B::text('in ', B::duration($goesCold - time())),
+					$note,
+				);
 			} elseif ($goesCold && $goesCold > $time) {
-				$goesColdText = 'in ' . Util::unixtimeToReadable($goesCold - $time);
-				$line .= ", closes {$goesColdText}{$note}";
+				$parts []= B::text(', closes in ', B::duration($goesCold - $time), $note);
 			}
 		}
-		return $line;
+		return B::text(...$parts);
 	}
 
 	/** Get the last attack that was made from the org owning this site */
@@ -1843,5 +1805,12 @@ class NotumWarsController extends ModuleInstance {
 			}
 		}
 		return $lastAttack;
+	}
+
+	/** A link "details" to a window with the details of a site */
+	private function detailsLink(FeedMessage\SiteUpdate $site, Playfield $pf): InlineContent {
+		return B::window("{$pf->short()} {$site->site_id} ({$site->name})")
+			->add($this->renderSite($site))
+			->link('details');
 	}
 }

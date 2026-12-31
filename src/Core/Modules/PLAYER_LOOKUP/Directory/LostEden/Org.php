@@ -14,7 +14,7 @@ class Org {
 	public function __construct(
 		public int $id,
 		public string $name,
-		public string $updatedAt,
+		public string $updatedAt='',
 		public ?string $faction=null,
 		public ?string $governingForm=null,
 		public int $memberCount=0,

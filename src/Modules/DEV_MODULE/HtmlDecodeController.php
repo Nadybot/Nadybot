@@ -9,6 +9,7 @@ use Nadybot\Core\{
 	ModuleInstance,
 	Types\AccessLevel,
 };
+use Nadybot\Core\ParamClass\PCommandLine;
 
 /**
  * @author Tyrence (RK2)
@@ -32,8 +33,8 @@ class HtmlDecodeController extends ModuleInstance {
 	 * otherwise can't because the client is encoding them.
 	 */
 	#[NCA\HandlesCommand('htmldecode')]
-	public function htmldecodeCommand(CmdContext $context, string $command): void {
-		$context->message = html_entity_decode($command, \ENT_QUOTES);
+	public function htmldecodeCommand(CmdContext $context, PCommandLine $command): void {
+		$context->message = html_entity_decode($command(), \ENT_QUOTES);
 		$this->commandManager->syncProcessCmd($context);
 	}
 }

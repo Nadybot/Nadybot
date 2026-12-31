@@ -4,6 +4,7 @@ namespace Nadybot\Modules\WEBSERVER_MODULE;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\Build as B;
 use Closure;
 use Nadybot\Core\{
 	AccessManager,
@@ -12,9 +13,9 @@ use Nadybot\Core\{
 	Attributes\Parameter\Remove,
 	Attributes\Parameter\Str,
 	CmdContext,
-	Collection,
 	CommandHandler,
 	CommandManager,
+	CommandText,
 	DB,
 	ModuleInstance,
 	Modules\SYSTEM\SystemController,
@@ -22,7 +23,6 @@ use Nadybot\Core\{
 	Registry,
 	Safe,
 	SubcommandManager,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Modules\WEBSOCKET_MODULE\WebsocketController;
@@ -95,40 +95,32 @@ class ApiController extends ModuleInstance {
 			->orderBy('created')
 			->asObj(ApiKey::class);
 		if ($keys->isEmpty()) {
-			$context->reply('There are currently no active API tokens');
+			$context->reply(B::text('There are currently no active API tokens'));
 			return;
 		}
 
-		/** @var Collection<string,Collection<int,ApiKey>> */
-		$grouped = $keys->groupByString('character');
-		$blocks = $grouped
-			->map(static function (Collection $keys, string $character): string {
-				return "<header2>{$character}<end>\n".
-					$keys->map(static function (ApiKey $key): string {
-						$resetLink = Text::makeChatcmd(
-							'reset',
-							"/tell <myname> apiauth reset {$key->token}"
-						);
-						$delLink = Text::makeChatcmd(
-							'remove',
-							"/tell <myname> apiauth rem {$key->token}"
-						);
-						return "<tab><highlight>{$key->token}<end> - ".
-							"sequence {$key->last_sequence_nr} [{$resetLink}], ".
-							'created ' . $key->created->format('Y-m-d H:i e').
-							" [{$delLink}]";
-					})->join("\n");
-			});
-		$blob = $blocks->join("\n\n");
-		$msg = 'All active API tokens (' . $keys->count() . ')';
-		$msg = Text::makeBlob($msg, $blob);
-		$context->reply($msg);
+		$window = B::window("All active API tokens ({$keys->count()})");
+		foreach ($keys->groupByString('character') as $character => $charKeys) {
+			$list = B::ul();
+			foreach ($charKeys as $key) {
+				$list->addItem(B::format(
+					'<strong>{token}</strong> - sequence {sequence} [{reset}], created {created} [{remove}]',
+					token: $key->token,
+					sequence: $key->last_sequence_nr,
+					reset: B::cmd("apiauth reset {$key->token}", 'reset'),
+					created: B::datetime($key->created),
+					remove: B::cmd("apiauth rem {$key->token}", 'remove'),
+				));
+			}
+			$window->add(B::pagebreak(), B::section($character, $list));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Create a new token for yourself */
 	#[NCA\HandlesCommand('apiauth')]
 	#[NCA\Help\Epilogue(
-		"The <a href='chatcmd:///start https://github.com/Nadybot/Nadybot/wiki/REST-API#signed-requests'>full API documentation</a> ".
+		'The <url href="https://github.com/Nadybot/Nadybot/wiki/REST-API#signed-requests">full API documentation</url> '.
 		'in on the Nadybot WIKI.'
 	)]
 	public function apiauthCreateCommand(
@@ -138,24 +130,24 @@ class ApiController extends ModuleInstance {
 		// @phpstan-ignore-next-line
 		$key = openssl_pkey_new(['private_key_type' => \OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
 		if ($key === false) {
-			$context->reply("Your PHP installation doesn't support the required cryptographic algorithms.");
+			$context->reply(B::error("Your PHP installation doesn't support the required cryptographic algorithms."));
 			return;
 		}
 
 		/** @var array{bits:int,key:string,type:int}|false */
 		$keyDetails = openssl_pkey_get_details($key);
 		if ($keyDetails === false) {
-			$context->reply('There was an error creating the public/private key pair');
+			$context->reply(B::error('There was an error creating the public/private key pair'));
 			return;
 		}
 		$pubKeyPem = $keyDetails['key'];
 		$privKeyPem = '';
 		// @phpstan-ignore-next-line
 		if (openssl_pkey_export($key, $privKeyPem) === false) {
-			$context->reply(
+			$context->reply(B::error(
 				'There was an error extracting the private key from the generated '.
 				'public/private key pair'
-			);
+			));
 			return;
 		}
 		$apiKey = new ApiKey(
@@ -173,19 +165,21 @@ class ApiController extends ModuleInstance {
 			}
 		} while (!$success);
 
-		$blob = "<header2>Your private key<end>\n".
-			'<tab>' . implode("\n<tab>", explode("\n", trim($privKeyPem))) . "\n\n".
-			"<header2>Your API token<end>\n".
-			"<tab>{$apiKey->token}\n\n".
-			"<header2>What to do with this?<end>\n".
-			"<tab>Store both of these safely, they cannot be retrieved later.\n".
-			'<tab>See '.
-			Text::makeChatcmd(
-				'the Nadybot WIKI',
-				'/start https://github.com/Nadybot/Nadybot/wiki/REST-API#signed-requests'
-			) . ' for a documentation on how to use them.';
-		$msg = Text::makeBlob('Your API key and token', $blob);
-		$context->reply($msg);
+		$window = B::window('Your API key and token')->add(
+			B::section('Your private key', B::p(B::join(explode("\n", trim($privKeyPem)), B::br()))),
+			B::section('Your API token', B::p($apiKey->token)),
+			B::section(
+				'What to do with this?',
+				B::p(
+					'Store both of these safely, they cannot be retrieved later.',
+					B::br(),
+					'See ',
+					B::url('https://github.com/Nadybot/Nadybot/wiki/REST-API#signed-requests', 'the Nadybot WIKI'),
+					' for a documentation on how to use them.',
+				),
+			),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/** Delete one of your tokens */
@@ -193,25 +187,25 @@ class ApiController extends ModuleInstance {
 	public function apiauthDeleteCommand(
 		CmdContext $context,
 		#[Remove] string $action,
-		string $token
+		#[\SensitiveParameter] string $token
 	): void {
 		$key = $this->db->table(ApiKey::getTable())
 			->where('token', $token)
 			->firstObj(ApiKey::class);
 		if (!isset($key)) {
-			$context->reply("The API token <highlight>{$token}<end> was not found.");
+			$context->reply(B::formatError('The API token <kbd>{token}</kbd> was not found.', token: $token));
 			return;
 		}
 		$alDiff = $this->accessManager->compareCharacterAccessLevels($context->char->name, $key->character);
 		if ($alDiff !== 1 && $context->char->name !== $key->character) {
-			$context->reply(
+			$context->reply(B::error(
 				"Your access level must be higher than the token owner's ".
 				'in order to delete their token.'
-			);
+			));
 			return;
 		}
 		$this->db->table(ApiKey::getTable())->delete($key->id);
-		$context->reply("API token <highlight>{$token}<end> deleted.");
+		$context->reply(B::formatSuccess('API token <kbd>{token}</kbd> deleted.', token: $token));
 	}
 
 	/** Reset the last used sequence for one of your tokens */
@@ -219,26 +213,26 @@ class ApiController extends ModuleInstance {
 	public function apiauthResetCommand(
 		CmdContext $context,
 		#[Str('reset')] string $action,
-		string $token
+		#[\SensitiveParameter] string $token
 	): void {
 		$key = $this->db->table(ApiKey::getTable())
 			->where('token', $token)
 			->firstObj(ApiKey::class);
 		if (!isset($key)) {
-			$context->reply("The API token <highlight>{$token}<end> was not found.");
+			$context->reply(B::formatError('The API token <kbd>{token}</kbd> was not found.', token: $token));
 			return;
 		}
 		$alDiff = $this->accessManager->compareCharacterAccessLevels($context->char->name, $key->character);
 		if ($alDiff !== 1 && $context->char->name !== $key->character) {
-			$context->reply(
+			$context->reply(B::error(
 				"Your access level must be higher than the token owner's ".
 				'in order to delete their token.'
-			);
+			));
 			return;
 		}
 		$key->last_sequence_nr = 0;
 		$this->db->update($key);
-		$context->reply("API token <highlight>{$token}<end> reset.");
+		$context->reply(B::formatSuccess('API token <kbd>{token}</kbd> reset.', token: $token));
 	}
 
 	/** Scan all Instances for #[HttpGet] or #[HttpPost] attributes and register them */
@@ -354,6 +348,7 @@ class ApiController extends ModuleInstance {
 			$params = $ref->getParameters();
 			// Convert any parameter to int if requested by the endpoint
 			for ($i = 1; $i < count($params); $i++) {
+				// @mago-expect analysis:impossible-condition
 				if (!$params[$i]->hasType()) {
 					continue;
 				}
@@ -458,18 +453,20 @@ class ApiController extends ModuleInstance {
 		Http\ApiResult(code: 422, desc: 'Unparsable data received')
 	]
 	public function apiExecuteCommand(Request $request, string $uuid): Response {
-		/** @var ?string */
 		$msg = $request->getAttribute(WebserverController::BODY);
+		if (!is_string($msg)) {
+			return new Response(status: HttpStatus::UNPROCESSABLE_ENTITY);
+		}
 
 		/** @var ?string */
 		$user = $request->getAttribute(WebserverController::USER);
-		if (isset($msg) && substr($msg, 0, 1) === $this->systemController->symbol) {
+		if (substr($msg, 0, 1) === $this->systemController->symbol) {
 			$msg = substr($msg, 1);
 		}
 		if ($this->websocketController->clientExists($uuid) === false) {
 			return new Response(status: HttpStatus::NOT_FOUND);
 		}
-		if (isset($msg, $user)) {
+		if (isset($user)) {
 			$set = $this->commandManager->getPermsetMapForSource('api');
 			$handler = new EventCommandReply($uuid);
 			Registry::injectDependencies($handler);
@@ -481,7 +478,7 @@ class ApiController extends ModuleInstance {
 					? $set->permission_set
 					: $this->commandManager->getPermissionSets()->firstOrFail()->name,
 				sendto: $handler,
-				message: $msg,
+				message: CommandText::fromPlainWithItems($msg),
 			);
 			EventLoop::queue(function () use ($context): void {
 				$uid = $this->chatBot->getUid($context->char->name);

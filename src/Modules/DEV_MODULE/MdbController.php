@@ -2,12 +2,12 @@
 
 namespace Nadybot\Modules\DEV_MODULE;
 
+use AO\Markup\Build as B;
 use AO\MMDB\AsyncMMDBClient;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -30,18 +30,15 @@ class MdbController extends ModuleInstance {
 		$client = AsyncMMDBClient::createDefault();
 		$categories = $client->getCategories();
 		if (!isset($categories)) {
-			$context->reply('Cannot find any categories.');
+			$context->reply(B::formatError('Cannot find any categories.'));
 			return;
 		}
 
-		$blob = '';
+		$list = B::ul();
 		foreach ($categories as $category) {
-			$blob .= Text::makeChatcmd((string)$category->id, '/tell <myname> mdb ' . $category->id) . "\n";
+			$list->add(B::li(B::cmd("mdb {$category->id}", $category->id)));
 		}
-
-		$msg = Text::makeBlob('MDB Categories', $blob);
-
-		$context->reply($msg);
+		$context->reply(B::window('MDB Categories')->add($list)->asDocument());
 	}
 
 	/** Get a list of instances for an MDB category */
@@ -50,18 +47,15 @@ class MdbController extends ModuleInstance {
 		$client = AsyncMMDBClient::createDefault();
 		$instances = $client->findAllInstancesInCategory($categoryId);
 		if (!isset($instances)) {
-			$context->reply("Cannot find category <highlight>{$categoryId}<end>.");
+			$context->reply(B::formatError('Cannot find category <kbd>{id}</kbd>.', id: $categoryId));
 			return;
 		}
 
-		$blob = '';
+		$list = B::ul();
 		foreach ($instances as $instance) {
-			$blob .= Text::makeChatcmd((string)$instance->id, "/tell <myname> mdb {$categoryId} " . $instance->id) . "\n";
+			$list->add(B::li(B::cmd("mdb {$categoryId} {$instance->id}", $instance->id)));
 		}
-
-		$msg = Text::makeBlob("MDB Instances for Category {$categoryId}", $blob);
-
-		$context->reply($msg);
+		$context->reply(B::window("MDB Instances for Category {$categoryId}")->add($list)->asDocument());
 	}
 
 	/** See an MDB by category and instance */
@@ -69,7 +63,6 @@ class MdbController extends ModuleInstance {
 	public function mdbInstanceCommand(CmdContext $context, int $categoryId, int $instanceId): void {
 		$client = AsyncMMDBClient::createDefault();
 		$messageString = $client->getMessageString($categoryId, $instanceId) ?? '- not found -';
-		$msg = "[{$categoryId} : {$instanceId}] {$messageString}";
-		$context->reply($msg);
+		$context->reply(B::text("[{$categoryId} : {$instanceId}] {$messageString}"));
 	}
 }

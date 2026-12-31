@@ -1,0 +1,19 @@
+[
+	{
+		"item": {"lowId": 150922, "highId": 150922},
+		"sources": [
+			{"type": "shop", "name": "Basic Tradeskill Store", "minQl": 1, "maxQl": 200}
+		]
+	},
+	{
+		"item": {"lowId": 136624, "highId": 136625},
+		"sources": [
+			{"type": "drop", "mob": "Many mobs"},
+			{"type": "vendor", "npc": "Antonio Stacklund", "notes": "Only for newbies."},
+			{"type": "quest", "name": "Guarding the Source", "location": "Inferno", "notes": "Ask <strong>Ergo</strong>."},
+			{"type": "dungeon", "name": "Temple of the Three Winds", "location": {"pfId": 647, "x": 1200, "y": 3000}},
+			{"type": "other", "text": "Get them from <cmd>recipe 102</cmd>."},
+			{"type": "location", "name": "CAV", "location": {"pfId": 590, "x": 1220, "y": 1000}, "notes": "QL 1-250"}
+		]
+	}
+]

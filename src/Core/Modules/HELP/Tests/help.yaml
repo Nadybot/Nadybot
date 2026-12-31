@@ -1,5 +1,6 @@
 ---
 name: Help Module
+format: aoxml
 groups:
 
   - name: Help commands
@@ -38,6 +39,7 @@ groups:
           - Help \(main\)
           - ADMIN
           - SYSTEM
+        unexpected: '&amp;lt;|&lt;symbol&gt;'
       - command: adminhelp
         name: Introduction about bot administration
         expect: Nadybot WIKI
@@ -53,7 +55,7 @@ groups:
       - command: help modules
         name: Get a list of all modules with their short description
         expect:
-          - <header2>HELP<end>
+          - <section title="HELP">
           -  The help module provides the generic
 
       - command: help disable legend

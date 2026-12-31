@@ -2,11 +2,12 @@
 
 namespace Nadybot\Modules\LEVEL_MODULE;
 
+use AO\Markup\Build as B;
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\AlienRank,
 };
@@ -36,17 +37,16 @@ class AXPController extends ModuleInstance {
 	#[NCA\HandlesCommand('axp')]
 	#[NCA\Help\Group('xp')]
 	public function axpListCommand(CmdContext $context): void {
-		$blob = "<u>AI Lvl | Lvl Req |          AXP  |  Rank         </u>\n";
-		for ($aiRank = 0; $aiRank < count($this->aiRanks); $aiRank++) {
-			$rankInfo = $this->aiRanks[$aiRank];
-			$blob .= Text::alignNumber($aiRank+1, 2).
-				'     |     ' . Text::alignNumber($rankInfo[1], 3).
-				'  |  ' . Text::alignNumber($rankInfo[0], 7, 'highlight', true).
-				'  |  ' . $rankInfo[2] . "\n";
+		$table = B::table()->addHeaderRow(
+			B::th('AI Lvl', Align::Right),
+			B::th('Lvl Req', Align::Right),
+			B::th('AXP', Align::Right),
+			B::th('Rank'),
+		);
+		foreach (array_values($this->aiRanks) as $aiRank => [$axp, $levelReq, $rank]) {
+			$table->addRow($aiRank + 1, $levelReq, B::strong(number_format($axp)), $rank);
 		}
-
-		$msg = Text::makeBlob('Alien Experience', $blob);
-
+		$msg = B::window('Alien Experience')->add($table)->asDocument();
 		$context->reply($msg);
 	}
 
@@ -55,11 +55,14 @@ class AXPController extends ModuleInstance {
 	#[NCA\Help\Group('xp')]
 	public function axpSingleCommand(CmdContext $context, int $level): void {
 		if ($level > 30) {
-			$msg = 'AI level must be between 0 and 30.';
-			$context->reply($msg);
+			$context->reply(B::formatError('AI level must be between <strong>0</strong> and <strong>30</strong>.'));
 			return;
 		}
-		$msg = "At AI level <highlight>{$level}<end> you need <highlight>".number_format($this->aiRanks[$level][0]).'<end> AXP to level up.';
+		$msg = B::format(
+			'At AI level <strong>{level}</strong> you need <strong>{axp}</strong> AXP to level up.',
+			level: $level,
+			axp: number_format($this->aiRanks[$level][0]),
+		);
 
 		$context->reply($msg);
 	}
@@ -69,13 +72,11 @@ class AXPController extends ModuleInstance {
 	#[NCA\Help\Group('xp')]
 	public function axpDoubleCommand(CmdContext $context, int $startLevel, int $endLevel): void {
 		if ($startLevel > 30 || $endLevel > 30) {
-			$msg = 'AI level must be between 0 and 30.';
-			$context->reply($msg);
+			$context->reply(B::formatError('AI level must be between <strong>0</strong> and <strong>30</strong>.'));
 			return;
 		}
 		if ($startLevel > $endLevel) {
-			$msg = 'The start level cannot be higher than the end level.';
-			$context->reply($msg);
+			$context->reply(B::error('The start level cannot be higher than the end level.'));
 			return;
 		}
 
@@ -84,7 +85,13 @@ class AXPController extends ModuleInstance {
 			$axpComp += $this->aiRanks[$i][0];
 		}
 
-		$msg = "From the beginning of AI level <highlight>{$startLevel}<end> you need <highlight>".number_format($axpComp)."<end> AXP to reach AI level <highlight>{$endLevel}<end>.";
+		$msg = B::format(
+			'From the beginning of AI level <strong>{start}</strong> you need <strong>{axp}</strong> AXP '.
+			'to reach AI level <strong>{end}</strong>.',
+			start: $startLevel,
+			axp: number_format($axpComp),
+			end: $endLevel,
+		);
 
 		$context->reply($msg);
 	}

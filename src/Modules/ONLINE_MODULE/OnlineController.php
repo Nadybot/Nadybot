@@ -3,6 +3,7 @@
 namespace Nadybot\Modules\ONLINE_MODULE;
 
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\{Build as B, Content, InlineContent, Node\Image};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -31,13 +32,15 @@ use Nadybot\Core\{
 	QueryBuilder,
 	Registry,
 	Safe,
+	SettingHandlers\ColorSettingHandler,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\Profession,
 	Util,
 };
 use Nadybot\Core\Attributes\ExposeToAI;
+use Nadybot\Core\{CommandText, Markup};
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\{
 	DISCORD_GATEWAY_MODULE\DiscordGatewayController,
 	RAID_MODULE\RaidController,
@@ -72,49 +75,49 @@ use Psr\Log\LoggerInterface;
 	),
 ]
 class OnlineController extends ModuleInstance {
-	public const CMD_MANAGE_HIDDEN = 'online manage hidden users';
+	public const string CMD_MANAGE_HIDDEN = 'online manage hidden users';
 
 	/** @var int */
-	protected const GROUP_OFF = 0;
+	protected const int GROUP_OFF = 0;
 
 	/** @var int */
-	protected const GROUP_BY_PLAYER = 1;
+	protected const int GROUP_BY_PLAYER = 1;
 
 	/** @var int */
-	protected const GROUP_BY_ORG = 1;
+	protected const int GROUP_BY_ORG = 1;
 
 	/** @var int */
-	protected const GROUP_BY_PROFESSION = 2;
+	protected const int GROUP_BY_PROFESSION = 2;
 
 	/** @var int */
-	protected const GROUP_BY_FACTION = 3;
+	protected const int GROUP_BY_FACTION = 3;
 
 	/** @var int */
-	protected const GROUP_BY_MAIN = 4;
+	protected const int GROUP_BY_MAIN = 4;
 
 	/** @var int */
-	protected const GROUP_BY_ORG_THEN_MAIN = 5;
+	protected const int GROUP_BY_ORG_THEN_MAIN = 5;
 
 	/** @var int */
-	protected const RELAY_OFF = 0;
+	protected const int RELAY_OFF = 0;
 
 	/** @var int */
-	protected const RELAY_YES = 1;
+	protected const int RELAY_YES = 1;
 
 	/** @var int */
-	protected const RELAY_SEPARATE = 2;
+	protected const int RELAY_SEPARATE = 2;
 
 	/** @var int */
-	protected const RAID_OFF = 0;
+	protected const int RAID_OFF = 0;
 
 	/** @var int */
-	protected const RAID_IN = 1;
+	protected const int RAID_IN = 1;
 
 	/** @var int */
-	protected const RAID_NOT_IN = 2;
+	protected const int RAID_NOT_IN = 2;
 
 	/** @var int */
-	protected const RAID_COMPACT = 4;
+	protected const int RAID_COMPACT = 4;
 
 	/** How long to wait before clearing online list */
 	#[NCA\Setting\Time(options: ['2m', '5m', '10m', '15m', '20m'])]
@@ -227,6 +230,9 @@ class OnlineController extends ModuleInstance {
 	private DB $db;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
@@ -300,29 +306,27 @@ class OnlineController extends ModuleInstance {
 	): void {
 		$masks = new Collection($this->getHiddenPlayerMasks());
 		$masks = $masks->sortBy('mask');
-
-		/** @var list<string> */
-		$blobs = [];
-		foreach ($masks as $mask) {
-			$delLink = Text::makeChatcmd('remove', "/tell <myname> online hide del {$mask->id}");
-			$dateAdded = $mask->created_on->format('d-M-Y');
-			$blob = "<tab><highlight>{$mask->mask}<end> ".
-				"(added by {$mask->created_by} on {$dateAdded})".
-				" [{$delLink}]";
-			$blobs []= $blob;
-		}
-		if (!count($blobs)) {
+		if (!count($masks)) {
 			$context->reply('Currently, no characters are hidden.');
 			return;
 		}
-		$blob = "<header2>Hidden characters<end>\n".
-			implode("\n", $blobs);
-		$context->reply(
-			Text::makeBlob(
-				'Hidden characters (' . count($blobs) . ')',
-				$blob
-			)
-		);
+		$list = B::ul();
+		foreach ($masks as $mask) {
+			$list->addItem(
+				B::strong($mask->mask),
+				' (added by ',
+				$mask->created_by,
+				' on ',
+				B::date($mask->created_on->getTimestamp()),
+				') ',
+				B::cmd("online hide del {$mask->id}", '[remove]'),
+			);
+		}
+		$window = B::window('Hidden characters (' . count($masks) . ')')
+			->add(
+				B::section('Hidden characters')->add($list),
+			);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -331,10 +335,10 @@ class OnlineController extends ModuleInstance {
 	 * if you only want to match a character in a specific org/private chat.
 	 */
 	#[NCA\HandlesCommand(self::CMD_MANAGE_HIDDEN)]
-	#[NCA\Help\Example('<symbol>online hide nady')]
-	#[NCA\Help\Example('<symbol>online hide nady*', 'Hide all characters starting with nady')]
-	#[NCA\Help\Example('<symbol>online hide troet.nady', "Hide Nady when he's on Troet")]
-	#[NCA\Help\Example('<symbol>online hide nbt guest.*', 'Hide the whole NBT Guest channel')]
+	#[NCA\Help\Example('online hide nady')]
+	#[NCA\Help\Example('online hide nady*', 'Hide all characters starting with nady')]
+	#[NCA\Help\Example('online hide troet.nady', "Hide Nady when he's on Troet")]
+	#[NCA\Help\Example('online hide nbt guest.*', 'Hide the whole NBT Guest channel')]
 	public function onlineAddHiddenCommand(
 		CmdContext $context,
 		#[Str('hide')] string $action,
@@ -344,11 +348,11 @@ class OnlineController extends ModuleInstance {
 
 		$masks = new Collection($this->getHiddenPlayerMasks());
 		if ($masks->where('mask', $mask)->isNotEmpty()) {
-			$context->reply("The mask <highlight>{$mask}<end> is already hidden.");
+			$context->reply(B::formatError('The mask <kbd>{mask}</kbd> is already hidden.', mask: $mask));
 			return;
 		}
 		if (strlen($mask) > 100) {
-			$context->reply("The mask <highlight>{$mask}<end> is too long.");
+			$context->reply(B::formatError('The mask <kbd>{mask}</kbd> is too long.', mask: $mask));
 			return;
 		}
 		$hidden = new OnlineHide(
@@ -356,7 +360,12 @@ class OnlineController extends ModuleInstance {
 			created_by: $context->char->name,
 		);
 		$this->db->insert($hidden);
-		$context->reply("<highlight>{$mask}<end> added to the online hidden mask list.");
+		$context->reply(
+			B::formatSuccess(
+				'<kbd>{mask}</kbd> added to the online hidden mask list.',
+				mask: $mask,
+			)
+		);
 	}
 
 	/** Remove a character/character mask from the list of hidden characters */
@@ -368,9 +377,11 @@ class OnlineController extends ModuleInstance {
 	): void {
 		$id = $id();
 		if ($this->db->table(OnlineHide::getTable())->delete($id) === 0) {
-			$context->reply("The mask <highlight>{$id}<end> is not hidden.");
+			$context->reply(B::formatError('The mask <kbd>{mask}</kbd> is not hidden.', mask: $id));
 		} else {
-			$context->reply("<highlight>{$id}<end> removed from the online hidden mask list.");
+			$context->reply(
+				B::formatSuccess('<kbd>{mask}</kbd> removed from the online hidden mask list.', mask: $id)
+			);
 		}
 	}
 
@@ -386,9 +397,11 @@ class OnlineController extends ModuleInstance {
 			->where('mask', $mask)
 			->delete() === 0
 		) {
-			$context->reply("The mask <highlight>{$mask}<end> is not hidden.");
+			$context->reply(B::formatError('The mask <kbd>{mask}</kbd> is not hidden.', mask: $mask));
 		} else {
-			$context->reply("<highlight>{$mask}<end> removed from the online hidden mask list.");
+			$context->reply(
+				B::formatSuccess('<kbd>{mask}</kbd> removed from the online hidden mask list.', mask: $mask)
+			);
 		}
 	}
 
@@ -411,8 +424,9 @@ class OnlineController extends ModuleInstance {
 	public function onlineProfCommand(CmdContext $context, string $profName): void {
 		$profession = Profession::tryFromName($profName);
 		if (!isset($profession)) {
-			$msg = "<highlight>{$profName}<end> is not a recognized profession.";
-			$context->reply($msg);
+			$context->reply(
+				B::formatError('<kbd>{prof}</kbd> is not a recognized profession.', prof: $profName)
+			);
 			return;
 		}
 
@@ -444,44 +458,65 @@ class OnlineController extends ModuleInstance {
 				return strtolower($op->nick ?? $op->pmain);
 			});
 
-		$count = $players->count();
-		$mainCount = 0;
-		$currentMain = '';
-		$blob = '';
-
-		if ($count === 0) {
-			$msg = "{$profession->value} Search Results (0)";
-			$context->reply($msg);
+		if ($players->count() === 0) {
+			$context->reply("{$profession->value} Search Results (0)");
 			return;
 		}
+
+		$mainCount = 0;
+		$currentMain = '';
+
+		/** @var list<InlineContent> */
+		$rows = [];
+
+		/** @var list<Content> */
+		$sections = [];
 		foreach ($players as $player) {
 			/** @var OnlinePlayer $player */
 			if ($currentMain !== $player->pmain) {
 				$mainCount++;
-				$blob .= "\n<highlight>{$player->pmain}<end> has\n";
+				if (count($rows)) {
+					$sections []= B::pagebreak();
+					$sections []= B::section($currentMain . ' has')
+						->add(B::p(B::join($rows, B::br())));
+					$rows = [];
+				}
 				$currentMain = $player->pmain;
 			}
 
-			$playerName = $player->name;
-			if ($player->online) {
-				$playerName = Text::makeChatcmd($player->name, "/tell {$player->name}");
-			}
+			$playerName = $player->online
+				? B::client('/tell ' . $player->name, $player->name)
+				: $player->name;
 			if ($player->profession === null) {
-				$blob .= "<tab>({$playerName})\n";
+				$row = B::text('(', $playerName, ')');
 			} else {
-				$prof = $player->profession->short();
-				$profIcon = $player->profession->toIcon();
-				$blob.= "<tab>{$profIcon} {$playerName} - {$player->level}/<green>{$player->ai_level}<end> {$prof}";
+				$row = B::text(
+					$this->profIcon($player->profession),
+					' ',
+					$playerName,
+					' - ',
+					$player->level,
+					'/',
+					B::green($player->ai_level),
+					' ',
+					$player->profession->short(),
+				);
 			}
 			if ($player->online) {
-				$blob .= ' <on>Online<end>';
+				$row = B::text($row, ' ', B::on('Online'));
 			}
-			$blob .= "\n";
+			$rows []= $row;
 		}
-		$blob .= "\nWritten by Naturarum (RK2)";
-		$msg = Text::makeBlob("{$profession->value} Search Results ({$mainCount})", $blob);
+		if (count($rows)) {
+			$sections []= B::pagebreak();
+			$sections []= B::section($currentMain . ' has')
+				->add(B::p(B::join($rows, B::br())));
+		}
 
-		$context->reply($msg);
+		$window = B::window("{$profession->value} Search Results ({$mainCount})")
+			->add(...$sections)
+			->add(B::footer('Originally written by Naturarum (RK2)'));
+		$context->reply($window->asDocument());
 	}
 
 	/** Records an org member login in db */
@@ -648,11 +683,15 @@ class OnlineController extends ModuleInstance {
 			return;
 		}
 		$time = explode('|', $afk)[0];
-		$timeString = Util::unixtimeToReadable(time() - (int)$time);
 		// $sender is back
 		$this->buildOnlineQuery($sender, $type)
 			->update(['afk' => '']);
-		$msg = "<highlight>{$sender}<end> is back after {$timeString}.";
+		$msg = B::text(
+			B::strong($sender),
+			' is back after ',
+			B::duration(time() - (int)$time),
+			'.',
+		);
 
 		if ('priv' === $type) {
 			$this->chatBot->sendPrivate($msg);
@@ -671,14 +710,14 @@ class OnlineController extends ModuleInstance {
 		if (Safe::pregMatches("/^\Q{$symbol}\E{$symbolModifier}afk$/i", $message)) {
 			$reason = (string)time();
 			$this->buildOnlineQuery($sender, $type)->update(['afk' => $reason]);
-			$msg = "<highlight>{$sender}<end> is now AFK.";
+			$msg = B::text(B::strong($sender), ' is now AFK.');
 		} elseif (count($arr = Safe::pregMatch("/^\Q{$symbol}\E{$symbolModifier}brb(.*)$/i", $message))) {
 			$reason = time() . '|brb ' . trim($arr[1]);
 			$this->buildOnlineQuery($sender, $type)->update(['afk' => $reason]);
 		} elseif (count($arr = Safe::pregMatch("/^\Q{$symbol}\E{$symbolModifier}afk[, ]+(.*)$/i", $message))) {
 			$reason = time() . '|' . $arr[1];
 			$this->buildOnlineQuery($sender, $type)->update(['afk' => $reason]);
-			$msg = "<highlight>{$sender}<end> is now AFK.";
+			$msg = B::text(B::strong($sender), ' is now AFK.');
 		}
 
 		if ($msg !== null) {
@@ -752,7 +791,7 @@ class OnlineController extends ModuleInstance {
 	/**
 	 * Get a page or multiple pages with the online list
 	 *
-	 * @return list<string>
+	 * @return list<Content|string>
 	 */
 	public function getOnlineList(?int $includeRelay=null): array {
 		$includeRelay ??= $this->onlineShowRelay;
@@ -762,18 +801,16 @@ class OnlineController extends ModuleInstance {
 		$privData = $this->filterHiddenCharacters($this->getPlayers('priv'), $this->config->main->character);
 		$privList = $this->formatData($privData, $this->onlineShowOrgPriv);
 
-		$relayGrouped = $this->groupRelayList($this->relayController->relays);
-
-		/** @var array<string,OnlineList> */
-		$relayList = [];
+		$relayGroups = $this->groupRelayList($this->relayController->relays);
 		$relayOrgInfo = $this->onlineShowOrgGuildRelay;
-		foreach ($relayGrouped as $group => $chars) {
-			$chars = $this->filterHiddenCharacters($chars, $group);
+		$relayList = [];
+		foreach ($relayGroups as $group) {
 			$groupBy = static::GROUP_OFF;
 			if ($this->onlineRelayGroupBy === self::GROUP_BY_ORG_THEN_MAIN) {
 				$groupBy = static::GROUP_BY_PLAYER;
 			}
-			$relayList[$group] = $this->formatData($chars, $relayOrgInfo, $groupBy);
+			$chars = $this->filterHiddenCharacters($group->chars, $group->label);
+			$relayList []= [$group, $this->formatData($chars, $relayOrgInfo, $groupBy)];
 		}
 
 		$discData = [];
@@ -781,72 +818,79 @@ class OnlineController extends ModuleInstance {
 			$discData = $this->discordGatewayController->getPlayersInVoiceChannels();
 		}
 
+		/** @var list<Content> */
+		$blocks = [];
+
+		/** @var list<Content> */
+		$allianceBlocks = [];
 		$totalCount = $orgList->count + $privList->count;
 		$totalMain = $orgList->countMains + $privList->countMains;
 		$mains = [...$orgList->mains, ...$privList->mains];
 
-		$blob = "\n";
 		if ($orgList->count > 0) {
-			$blob .= "<header2>Org Channel ({$orgList->countMains})<end>\n";
-			$blob .= $orgList->blob;
-			$blob .= "\n\n";
+			$blocks []= B::section(
+				'Org Channel (' . $orgList->countMains . ')'
+			)->add(...$orgList->blocks);
 		}
 		if ($privList->count > 0) {
-			$blob .= "<header2>Private Channel ({$privList->countMains})<end>\n";
-			$blob .= $privList->blob;
-			$blob .= "\n\n";
+			$blocks []= B::section(
+				'Private Channel (' . $privList->countMains . ')'
+			)->add(...$privList->blocks);
 		}
 		foreach ($discData as $serverName => $channels) {
 			$guildCount = 0;
-			$guildUsers = '';
+			$serverBlocks = [];
 			foreach ($channels as $channel => $users) {
-				$guildUsers .= "\n<highlight>{$channel}<end>\n";
+				$channelBlocks = [];
 				foreach ($users as $user) {
-					$guildUsers .= "<tab>{$user}\n";
+					$channelBlocks []= $user;
 					$guildCount++;
 					$totalCount++;
 					$totalMain++;
 					$mains []= $user;
 				}
+				if (count($channelBlocks)) {
+					$serverBlocks []= B::section($channel)->add(B::p(B::join($channelBlocks, B::br())));
+				}
 			}
-			$blob .= "<header2>{$serverName} ({$guildCount})<end>\n".
-				$guildUsers;
-			$blob .= "\n\n";
+			$blocks []= B::section("{$serverName} ({$guildCount})")->add(...$serverBlocks);
 		}
 
-		$blob2 = '';
 		$allianceTotalCount = 0;
 		$allianceTotalMain = 0;
 		$allianceMains = [];
 		if ($includeRelay !== self::RELAY_OFF) {
-			foreach ($relayList as $chanName => $chanList) {
-				if ($chanList->count > 0) {
-					if ($this->onlineRelayGroupBy === self::GROUP_BY_MAIN) {
-						$part = "<highlight>{$chanName}<end> on\n".
-							$chanList->blob ."\n";
-						$allianceMains []= $chanName;
-					} else {
-						$part = "<header2>{$chanName} ({$chanList->count})<end>\n".
-							$chanList->blob ."\n";
-						$allianceMains = [...$allianceMains, ...$chanList->mains];
-					}
-					if ($this->onlineRelayGroupBy === self::GROUP_BY_MAIN) {
-						$blob2 .= $part;
-					} elseif ($includeRelay === self::RELAY_YES) {
-						$blob .= $part;
-					} elseif ($includeRelay === self::RELAY_SEPARATE) {
-						$blob2 .= $part;
-					}
-					$allianceTotalCount += $chanList->count;
-					$allianceTotalMain += $chanList->countMains;
+			foreach ($relayList as $group) {
+				[$relayGroup, $chanList] = $group;
+				if ($chanList->count === 0) {
+					continue;
 				}
+				if ($this->onlineRelayGroupBy === self::GROUP_BY_MAIN) {
+					$part = B::section(
+						B::text(B::strong($relayGroup->label), ' on')
+					)->add(...$chanList->blocks);
+					$allianceMains []= $relayGroup->label;
+					$allianceBlocks []= $part;
+				} else {
+					$part = B::section(
+						...$this->relayTitle($relayGroup, $chanList->count)
+					)->add(...$chanList->blocks);
+					$allianceMains = [...$allianceMains, ...$chanList->mains];
+					if ($includeRelay === self::RELAY_YES) {
+						$blocks []= $part;
+					} elseif ($includeRelay === self::RELAY_SEPARATE) {
+						$allianceBlocks []= $part;
+					}
+				}
+				$allianceTotalCount += $chanList->count;
+				$allianceTotalMain += $chanList->countMains;
 			}
 		}
 		if ($this->onlineRelayGroupBy === self::GROUP_BY_MAIN
 			&& $includeRelay === self::RELAY_YES
 			&& $allianceTotalMain > 0
 		) {
-			$blob .= "<header2>Alliance ({$allianceTotalMain})<end>\n\n" . $blob2;
+			$blocks []= B::section('Alliance (' . $allianceTotalMain . ')')->add(...$allianceBlocks);
 		}
 		if ($includeRelay !== self::RELAY_SEPARATE) {
 			$totalCount += $allianceTotalCount;
@@ -854,71 +898,73 @@ class OnlineController extends ModuleInstance {
 			$mains = [...$mains, ...$allianceMains];
 		}
 
+		/** @var list<Content|string> */
 		$msg = [];
 		if ($this->onlineGroupBy === self::GROUP_BY_PLAYER) {
 			$totalMain = count(array_unique($mains));
 		}
 		if ($totalCount > 0) {
-			$blob .= 'Originally written by Naturarum (RK2)';
-			$msg = (array)Text::makeBlob("Players Online ({$totalMain})", $blob);
+			$msg []= B::window('Players Online (' . $totalMain . ')')
+				->add(...$blocks)
+				->add(B::footer('Originally written by Naturarum (RK2)'))
+				->asDocument();
 		}
 		if ($allianceTotalCount > 0 && $includeRelay === self::RELAY_SEPARATE) {
-			$allianceMsg = (array)Text::makeBlob("Players Online in alliance ({$allianceTotalMain})", $blob2);
-			$msg = array_merge($msg, $allianceMsg);
+			$msg []= B::window('Players Online in alliance (' . $allianceTotalMain . ')')
+				->add(...$allianceBlocks)
+				->asDocument();
 		}
 		if (!count($msg)) {
 			$msg = ['Players Online (0)'];
 		}
 
-		/** @psalm-suppress RedundantFunctionCall */
-		return array_values($msg); // @phpstan-ignore-line
+		/** @var list<Content|string> $msg */
+		return $msg;
 	}
 
-	public function getOrgInfo(int $showOrgInfo, string $fancyColon, string $guild, string $guild_rank): string {
-		switch ($showOrgInfo) {
-			case 3:
-				return $guild !== '' ? " {$fancyColon} {$guild}" : " {$fancyColon} Not in an org";
-			case 2:
-				return $guild !== '' ? " {$fancyColon} {$guild} ({$guild_rank})" : " {$fancyColon} Not in an org";
-			case 1:
-				return $guild !== '' ? " {$fancyColon} {$guild_rank}" : '';
-			default:
-				return '';
-		}
+	public function getOrgInfo(int $showOrgInfo, string $fancyColon, string $guild, string $guild_rank): ?InlineContent {
+		return match ($showOrgInfo) {
+			3 => B::text(' ', $fancyColon, ' ', $guild !== '' ? $guild : 'Not in an org'),
+			2 => $guild !== ''
+				? B::text(' ', $fancyColon, ' ', $guild, ' (', $guild_rank, ')')
+				: B::text(' ', $fancyColon, ' ', 'Not in an org'),
+			1 => $guild !== '' ? B::text(' ', $fancyColon, ' ', $guild_rank) : null,
+			default => null,
+		};
 	}
 
 	/**
 	 * Get a colourful representation of the given character's access level,
 	 * if the bot is configured to do so.
 	 *
-	 * Something like `" :: <red>Superadmin<end>"`
+	 * Something like `" - Superadmin"` in the Superadmin rank colour
 	 *
 	 * @param string $name       Character name to get info on
 	 * @param string $fancyColon Separator to display in front of the rank color
 	 *                           if ranks shall be shown
 	 */
-	public function getRankInfo(string $name, string $fancyColon): string {
+	public function getRankInfo(string $name, string $fancyColon): ?InlineContent {
 		if (!$this->onlineAdmin) {
-			return '';
+			return null;
 		}
 
 		$accessLevel = $this->accessManager->getAccessLevelForCharacter($name);
 		$displayName = $accessLevel->displayNameUC();
 		switch ($accessLevel) {
 			case AccessLevel::Superadmin:
-				return " {$fancyColon} {$this->rankColorSuperadmin}{$displayName}<end>";
+				return $this->getRankPiece($this->rankColorSuperadmin, $fancyColon, $displayName);
 			case AccessLevel::Admin:
-				return " {$fancyColon} {$this->rankColorAdmin}{$displayName}<end>";
+				return $this->getRankPiece($this->rankColorAdmin, $fancyColon, $displayName);
 			case AccessLevel::Mod:
-				return " {$fancyColon} {$this->rankColorMod}{$displayName}<end>";
+				return $this->getRankPiece($this->rankColorMod, $fancyColon, $displayName);
 			case AccessLevel::RaidLeader:
-				return " {$fancyColon} {$this->rankColorRL}{$displayName}<end>";
+				return $this->getRankPiece($this->rankColorRL, $fancyColon, $displayName);
 		}
 		$raidRank = $this->raidRankController->getSingleAccessLevel($name);
 		if (isset($raidRank)) {
-			return " {$fancyColon} {$this->rankColorRaid}{$raidRank->displayNameUC()}<end>";
+			return $this->getRankPiece($this->rankColorRaid, $fancyColon, $raidRank->displayNameUC());
 		}
-		return '';
+		return null;
 	}
 
 	public function getRaidInfo(string $name, string $fancyColon): RaidInfo {
@@ -934,85 +980,115 @@ class OnlineController extends ModuleInstance {
 
 		if (($mode & static::RAID_IN) && $inRaid) {
 			if ($mode & static::RAID_COMPACT) {
-				return new RaidInfo(pre: '[<on>R<end>] ');
+				return new RaidInfo(pre: B::text('[', B::on('R'), '] '));
 			}
-			return new RaidInfo(post: " {$fancyColon} <on>in raid<end>");
+			return new RaidInfo(post: B::text(' ', $fancyColon, ' ', B::on('in raid')));
 		} elseif (($mode & static::RAID_NOT_IN) && !$inRaid) {
 			if ($mode & static::RAID_COMPACT) {
-				return new RaidInfo(pre: '[<off>R<end>] ');
+				return new RaidInfo(pre: B::text('[', B::off('R'), '] '));
 			}
-			return new RaidInfo(post: " {$fancyColon} <off>not in raid<end>");
+			return new RaidInfo(post: B::text(' ', $fancyColon, ' ', B::off('not in raid')));
 		}
 		return new RaidInfo();
 	}
 
-	public function getAfkInfo(string $afk, string $fancyColon): string {
+	public function getAfkInfo(string $afk, string $fancyColon): ?InlineContent {
 		if ($afk === '') {
-			return '';
+			return null;
 		}
 		$props = explode('|', $afk, 2);
+		// unixtimeToReadable() without seconds: sub-minute remainders are dropped
+		$seconds = time() - (int)$props[0];
+		$afkTime = B::duration($seconds < 60 ? $seconds : $seconds - $seconds % 60);
 		if (!isset($props[1]) || !strlen($props[1])) {
-			$timeString = Util::unixtimeToReadable(time() - (int)$props[0], false);
-			return " {$fancyColon} <highlight>AFK for {$timeString}<end>";
+			return B::text(' ', $fancyColon, ' ', B::strong('AFK for ', $afkTime));
 		}
-
-		$timeString = Util::unixtimeToReadable(time() - (int)$props[0], false);
-		return " {$fancyColon} <highlight>AFK for {$timeString}: {$props[1]}<end>";
+		// The reason is stored like the client sent it: escaped, and with links to pasted items
+		$reason = CommandText::toContent($props[1]);
+		return B::text(' ', $fancyColon, ' ', B::strong('AFK for ', $afkTime, ': ', $reason));
 	}
 
 	/** @param iterable<array-key,OnlinePlayer> $players */
 	public function formatData(iterable $players, int $showOrgInfo, ?int $groupBy=null): OnlineList {
 		/** @var Collection<array-key,OnlinePlayer> */
 		$players = new Collection($players);
-		$currentGroup = '';
+		// false: no group yet, null: the group of the characters without a profession
+		$currentGroup = false;
 		$separator = '-';
 		$list = new OnlineList(
 			count: count($players),
 			countMains: 0,
+			blocks: [],
 			mains: [],
-			blob: '',
 		);
 
+		/** @var array<string,int> $factions */
+		$factions = [];
 		if ($list->count === 0) {
 			return $list;
 		}
 		$groupBy ??= $this->onlineGroupBy;
-		$factions = [];
 		if ($groupBy === static::GROUP_BY_FACTION) {
 			foreach ($players as $player) {
 				$factions[$player->faction->value] ??= 0;
 				$factions[$player->faction->value]++;
 			}
 		}
+
+		/** @var list<Content> */
+		$blocks = [];
+
+		/** @var list<InlineContent> */
+		$rows = [];
+
+		/** @var null|string|InlineContent $title The rich title of the current group, or null for flat rows */
+		$title = null;
+		$flushGroup = static function () use (&$blocks, &$rows, &$title): void {
+			if (!count($rows)) {
+				return;
+			}
+			$paragraph = B::p(B::join($rows, B::br()));
+			if (isset($title)) {
+				$blocks []= B::pagebreak();
+				$blocks []= B::section($title)->add($paragraph);
+				$title = null;
+			} else {
+				$blocks []= $paragraph;
+			}
+			$rows = [];
+		};
 		foreach ($players as $player) {
 			if ($groupBy === static::GROUP_BY_PLAYER) {
 				if ($currentGroup !== $player->pmain) {
+					$flushGroup();
 					$list->mains []= $player->pmain;
 					$list->countMains++;
 					if (isset($player->nick)) {
-						$displayNick = Text::renderPlaceholders(
+						$nick = $this->markup->renderTemplate(
 							$this->nickController->nickFormat,
+							TemplateFormat::AoXml,
 							['nick' => $player->nick, 'main' => $player->pmain]
 						);
-						$list->blob .= "\n<pagebreak><highlight>{$displayNick}<end> on\n";
+						$title = B::text($nick, ' on');
 					} else {
-						$list->blob .= "\n<pagebreak><highlight>{$player->pmain}<end> on\n";
+						$title = B::text($player->pmain, ' on');
 					}
 					$currentGroup = $player->pmain;
 				}
 			} elseif ($groupBy === static::GROUP_BY_PROFESSION) {
 				$list->countMains++;
 				if ($currentGroup !== $player->profession?->value) {
-					$profIcon = $player->profession?->toIcon() ?? '?';
-					$list->blob .= "\n<pagebreak>{$profIcon}{$player->profession?->inColor()}\n";
+					$flushGroup();
+					$profIcon = $this->profIcon($player->profession) ?? '? ';
+					$title = B::text($profIcon, B::strong($player->profession->value ?? 'Unknown'));
 					$currentGroup = $player->profession?->value;
 				}
 			} elseif ($groupBy === static::GROUP_BY_FACTION) {
 				$list->countMains++;
 				if ($currentGroup !== $player->faction->value) {
-					$list->blob .= "\n<pagebreak>" . $player->faction->inColor(
-						$player->faction->value . ' (' . ($factions[$player->faction->value]??1) . ')'
-					) . "\n";
+					$flushGroup();
+					$factionName = $player->faction->value . ' (' . ($factions[$player->faction->value] ?? 1) . ')';
+					$title = B::text(B::style($player->faction->lower(), $factionName));
 					$currentGroup = $player->faction->value;
 				}
 			} else {
@@ -1022,24 +1098,35 @@ class OnlineController extends ModuleInstance {
 
 			$rankInfo = $this->getRankInfo($player->name, $separator);
 			$raidInfo = $this->getRaidInfo($player->name, $separator);
-			$afk = $this->getAfkInfo($player->afk??'', $separator);
+			$afk = $this->getAfkInfo($player->afk ?? '', $separator);
 
+			/** @var list<null|string|InlineContent> */
+			$row = [];
 			if ($player->profession === null) {
-				$list->blob .= "<tab>? {$raidInfo->pre}{$player->name}{$rankInfo}{$raidInfo->post}{$afk}\n";
+				$row = ['? ', $raidInfo->pre, $player->name];
 			} else {
-				$prof = $player->profession->short();
-				$orgRank = '';
+				$orgRank = null;
 				if (isset($player->guild, $player->guild_rank)) {
 					$orgRank = $this->getOrgInfo($showOrgInfo, $separator, $player->guild, $player->guild_rank);
 				}
-				$profIcon = '';
 				if ($groupBy !== static::GROUP_BY_PROFESSION) {
-					$profIcon = $player->profession->toIcon() . ' ';
+					$row []= $this->profIcon($player->profession);
+					$row []= ' ';
 				}
-				$list->blob.= "<tab>{$profIcon}{$raidInfo->pre}{$player->name} - {$player->level}/<green>{$player->ai_level}<end> {$prof}{$orgRank}{$rankInfo}{$raidInfo->post}{$afk}\n";
+				$row []= $raidInfo->pre;
+				$row []= $player->name;
+				$row []= " - {$player->level}/";
+				$row []= B::green($player->ai_level);
+				$row []= ' ';
+				$row []= $player->profession->short();
+				$row []= $orgRank;
 			}
+			$row = [...$row, $rankInfo, $raidInfo->post, $afk];
+			$rows []= B::text(...$row);
 		}
+		$flushGroup();
 
+		$list->blocks = $blocks;
 		return $list;
 	}
 
@@ -1106,18 +1193,39 @@ class OnlineController extends ModuleInstance {
 		);
 	}
 
+	/** The piece showing the access level with its rank colour, or null if the colour is invalid */
+	protected function getRankPiece(string $rankColor, string $fancyColon, string $displayName): ?InlineContent {
+		$color = ColorSettingHandler::hexOf($rankColor);
+		if (!isset($color)) {
+			return null;
+		}
+		return B::text(' ', $fancyColon, ' ', B::color($color, $displayName));
+	}
+
+	/**
+	 * The icon for a player's profession as a semantic image, or null
+	 * if the profession is unknown
+	 */
+	protected function profIcon(?Profession $profession): ?Image {
+		$number = $profession?->toNumber();
+		if (!isset($number)) {
+			return null;
+		}
+		return B::img('tdb:GFX_GUI_ICON_PROFESSION_' . $number);
+	}
+
 	/**
 	 * Group the relay online list as configured
 	 *
 	 * @param array<string,Relay> $relays
 	 *
-	 * @return array<string,list<OnlinePlayer>>
+	 * @return list<OnlineRelayGroup>
 	 */
 	protected function groupRelayList(array $relays): array {
 		$groupBy = $this->onlineRelayGroupBy;
 
-		/** @var array<string,array<string,OnlinePlayer>> */
-		$byKeyAndName = [];
+		/** @var array<string,array{icon:?Image,chars:array<string,OnlinePlayer>}> */
+		$byLabel = [];
 		foreach ($relays as $relayKey => $relay) {
 			$this->logger->info('Getting online list for relay {relay}', [
 				'relay' => $relay->getName(),
@@ -1137,41 +1245,63 @@ class OnlineController extends ModuleInstance {
 					'numOnline' => count($onlineChars),
 					'characters' => $onlineChars,
 				]);
-				$key = '';
-				if ($groupBy === self::GROUP_OFF) {
-					$key = 'Alliance';
-				} elseif ($groupBy === self::GROUP_BY_ORG || $groupBy === self::GROUP_BY_ORG_THEN_MAIN) {
-					$key = $chanName;
+				$label = 'Alliance';
+				$icon = null;
+				if ($groupBy === self::GROUP_BY_ORG || $groupBy === self::GROUP_BY_ORG_THEN_MAIN) {
+					$label = $chanName;
 				}
 				$chars = array_values($onlineChars);
 				foreach ($chars as $char) {
 					if ($groupBy === self::GROUP_BY_PROFESSION) {
-						$key = $char->profession->value ?? 'Unknown';
-						$profIcon = $char->profession?->toIcon() ?? '?';
-						$key = "{$profIcon} {$key}";
+						$label = $char->profession->value ?? 'Unknown';
+						$icon = $this->profIcon($char->profession);
 					} elseif ($groupBy === self::GROUP_BY_MAIN) {
 						/** @var string */
-						$key = $char->nick ?? $char->pmain ?? $char->name;
+						$label = $char->nick ?? $char->pmain ?? $char->name;
 					}
-					$byKeyAndName[$key] ??= [];
-					$byKeyAndName[$key][$char->name] = $char;
+					$byLabel[$label] ??= ['icon' => $icon, 'chars' => []];
+					if (!isset($byLabel[$label]['icon'])) {
+						$byLabel[$label]['icon'] = $icon;
+					}
+					$byLabel[$label]['chars'][$char->name] = $char;
 				}
 			}
 		}
 
-		/** @var array<string,list<OnlinePlayer>> */
+		/** @var list<OnlineRelayGroup> */
 		$result = [];
-		foreach ($byKeyAndName as $key => $chars) {
-			$result[$key] = array_values($chars);
-			usort($result[$key], static function (OnlinePlayer $a, OnlinePlayer $b): int {
+		foreach ($byLabel as $label => ['icon' => $icon, 'chars' => $chars]) {
+			$groupChars = array_values($chars);
+			usort($groupChars, static function (OnlinePlayer $a, OnlinePlayer $b): int {
 				return strcasecmp($a->name, $b->name);
 			});
+			$result []= new OnlineRelayGroup(icon: $icon, label: $label, chars: $groupChars);
 		}
-		uksort($result, static function (string $a, string $b): int {
-			return strcasecmp(strip_tags($a), strip_tags($b));
+		uasort($result, static function (OnlineRelayGroup $a, OnlineRelayGroup $b): int {
+			return strcasecmp($a->label, $b->label);
 		});
 
-		return $result;
+		return array_values($result);
+	}
+
+	/**
+	 * The title pieces of a relay group's section
+	 *
+	 * @return list<string|InlineContent>
+	 */
+	private function relayTitle(OnlineRelayGroup $group, int $count): array {
+		$pieces = [];
+		if (isset($group->icon)) {
+			$pieces []= $group->icon;
+			$pieces []= ' ';
+		} elseif ($this->onlineRelayGroupBy === self::GROUP_BY_PROFESSION) {
+			// characters without a known profession had a literal "?" icon
+			$pieces []= '?';
+			$pieces []= ' ';
+		}
+		$pieces []= $group->label;
+		$pieces []= ' (' . $count . ')';
+		return $pieces;
 	}
 
 	/**

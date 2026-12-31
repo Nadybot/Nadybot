@@ -76,6 +76,7 @@ class JsonImporter {
 				if (is_array($value)) {
 					$match = true;
 					foreach ($value as $arrayValue) {
+						// @mago-expect analysis:no-value
 						if (!self::matchesType($matches[1], $arrayValue)) {
 							$match = false;
 							break;

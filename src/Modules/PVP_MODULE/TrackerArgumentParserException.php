@@ -2,7 +2,8 @@
 
 namespace Nadybot\Modules\PVP_MODULE;
 
-use Exception;
+use Nadybot\Core\Exceptions\UserException;
 
-class TrackerArgumentParserException extends Exception {
+/** The expression of a site tracker can't be parsed; the message shows where and why */
+class TrackerArgumentParserException extends UserException {
 }

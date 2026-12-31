@@ -5,7 +5,14 @@ namespace Nadybot\Modules\PACKAGE_MODULE;
 use Amp\File\FilesystemException;
 use Amp\Http\Client\{HttpClientBuilder, Request};
 use Amp\TimeoutCancellation;
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Builder\SectionBuilder;
+use AO\Markup\Node\LineBreak;
 use DateInterval;
+use DOMDocument;
+use DOMElement;
+use DOMNode;
+use DOMText;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
@@ -22,7 +29,6 @@ use Nadybot\Core\{
 	ModuleInstance,
 	Safe,
 	SemanticVersion,
-	Text,
 	Types\AccessLevel,
 };
 use Nadylib\Type;
@@ -52,16 +58,21 @@ use ZipArchive;
 ]
 class PackageController extends ModuleInstance {
 	/** @var int */
-	public const EXTRA = 2;
+	public const int EXTRA = 2;
 
 	/** @var int */
-	public const BUILT_INT = 1;
+	public const int BUILT_INT = 1;
 
 	/** @var int */
-	public const UNINST = 0;
+	public const int UNINST = 0;
 
 	/** @var string */
-	public const API = 'https://pkg.aobots.org/api';
+	public const string API = 'https://pkg.aobots.org/api';
+
+	/** HTML elements that are blocks in a package description */
+	private const array HTML_BLOCKS = [
+		'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'pre', 'blockquote', 'table', 'section',
+	];
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
@@ -116,13 +127,13 @@ class PackageController extends ModuleInstance {
 	}
 
 	/** @param iterable<array-key,Package> $packages */
-	public function renderPackageList(iterable $packages): string {
+	public function renderPackageList(iterable $packages): Document {
 		/** @var array<string,PackageGroup> */
 		$groupedPackages = [];
 
 		$packages = new Collection($packages);
 		if (!count($packages)) {
-			return 'There are currently no packages available for Nadybot.';
+			return B::document('There are currently no packages available for Nadybot.');
 		}
 		foreach ($packages as $package) {
 			$pGroup = $groupedPackages[$package->name] ?? null;
@@ -135,70 +146,21 @@ class PackageController extends ModuleInstance {
 				$pGroup->highest_supported ??= $package;
 			}
 		}
-		$blobs = [];
+		$window = B::window('Available Packages (' . count($groupedPackages) . ')');
 		ksort($groupedPackages);
-		foreach ($groupedPackages as $pName => $pGroup) {
+		$isFirst = true;
+		foreach ($groupedPackages as $pGroup) {
 			$package = $pGroup->highest;
 			if (!isset($package)) {
 				continue;
 			}
-			$infoLink = Text::makeChatcmd('details', "/tell <myname> package info {$package->name}");
-			$installLink = '';
-			$installedVersion = null;
-			if ($package->state === static::EXTRA) {
-				$installedVersion = (string)$this->db->table(PackageFile::getTable())
-					->where('module', $package->name)
-					->max('version');
+			if (!$isFirst) {
+				$window->add(B::pagebreak());
 			}
-			if (in_array($package->name, ClassLoader::INTEGRATED_MODULES, true)) {
-				$installLink = '<i>Included in Nadybot now</i>';
-			} elseif (isset($pGroup->highest_supported) && $package->state !== static::BUILT_INT) {
-				if (isset($installedVersion) && $installedVersion !== '') {
-					if (SemanticVersion::compareUsing($installedVersion, $pGroup->highest_supported->version, '<')) {
-						$installLink = '[' . Text::makeChatcmd(
-							'update',
-							"/tell <myname> package update {$pGroup->highest_supported->name} {$pGroup->highest_supported->version}"
-						) . ']';
-					}
-				} else {
-					$installLink = '[' . Text::makeChatcmd(
-						'install',
-						"/tell <myname> package install {$pGroup->highest_supported->name} {$pGroup->highest_supported->version}"
-					) . ']';
-				}
-			} elseif ($package->state === static::BUILT_INT) {
-				$installLink = '<i>Included in Nadybot now</i>';
-			}
-			$blob = "<pagebreak><header2>{$package->name}<end>\n".
-				"<tab>Description: <highlight>{$package->short_description}<end>\n".
-				"<tab>Newest version: <highlight>{$package->version}<end> [{$infoLink}]";
-			if (is_object($pGroup->highest_supported) && $pGroup->highest_supported->version === $package->version) {
-				$blob .= " {$installLink}";
-			} elseif (isset($pGroup->highest)) {
-				$blob .= "\n<tab>Highest compatible version: ".
-					(
-						$pGroup->highest_supported
-						? "<highlight>{$pGroup->highest_supported->version}"
-						: '<red>none (needs Nadybot ' . htmlspecialchars($pGroup->highest->bot_version) . ')'
-					).
-					"<end> {$installLink}";
-			}
-			$blob .= "\n";
-			if (isset($installedVersion)) {
-				$blob .= "<tab>Installed: <highlight>{$installedVersion}<end>".
-					' ['.
-					Text::makeChatcmd(
-						'uninstall',
-						"/tell <myname> package uninstall {$package->name}"
-					) . "]\n";
-			}
-			$blobs []= $blob;
+			$isFirst = false;
+			$window->add($this->renderPackageGroup($package, $pGroup));
 		}
-		$msg = Text::makeBlob(
-			'Available Packages (' . count($groupedPackages) . ')',
-			implode("\n", $blobs)
-		);
-		return $msg;
+		return $window->asDocument();
 	}
 
 	/** Get information about a specific package */
@@ -213,129 +175,29 @@ class PackageController extends ModuleInstance {
 		$context->reply($msg);
 	}
 
-	/** @param ?iterable<int,Package> $packages */
-	public function displayPackageDetail(?iterable $packages, string $packageName, CmdContext $context): void {
-		if (!isset($packages)) {
-			$context->reply("There was an error retrieving information about {$packageName}.");
-			return;
+	/**
+	 * Render the package server's HTML description as an AoXML document
+	 *
+	 * `<h1>` opens a section, paragraphs, lists, pre-formatted text, block
+	 * quotes and inline styles (em, code, strong, u, links) become their
+	 * AoXML counterparts; unknown tags are treated as containers whose text
+	 * is kept.
+	 */
+	public function renderHTML(string $html): Document {
+		if (trim($html) === '') {
+			return B::document();
 		}
-		$installedVersion = null;
-		$packages = new Collection($packages);
-		$firstPackage = $packages->first();
-		if (!isset($firstPackage)) {
-			$context->reply("{$packageName} is not compatible with Nadybot.");
-			return;
+		$dom = new DOMDocument();
+		$useInternalErrors = libxml_use_internal_errors(true);
+		try {
+			/** @phpstan-ignore-next-line */
+			$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+		} finally {
+			libxml_clear_errors();
+			libxml_use_internal_errors($useInternalErrors);
 		}
-		if ($firstPackage->state === static::EXTRA) {
-			$installedVersion = (string)$this->db->table(PackageFile::getTable())
-				->where('module', $packages[0]->name)
-				->max('version');
-		}
-		$blob = trim($this->renderHTML($packages[0]->description));
-		$blob .= "\n\n<header2>Details<end>\n".
-			"<tab>Name: <highlight>{$packages[0]->name}<end>\n".
-			"<tab>Author: <highlight>{$packages[0]->author}<end>\n";
-		if ($firstPackage->state === static::BUILT_INT) {
-			$blob .= "<tab>Status: <highlight>Included in Nadybot now<end>\n";
-		} elseif (isset($installedVersion)) {
-			$blob .= '<tab>Installed: <highlight>'.
-				($installedVersion !== '' ? $installedVersion : 'yes, unknown version').
-				'<end> ['.
-				Text::makeChatcmd(
-					'uninstall',
-					"/tell <myname> package uninstall {$firstPackage->name}"
-				) . "]\n";
-		}
-		$blob .= "\n<header2>Available versions<end>\n";
-		foreach ($packages as $package) {
-			$blob .= "<tab><highlight>{$package->version}<end>";
-			if ($package->compatible) {
-				if ($package->state === static::EXTRA) {
-					$installLink = Text::makeChatcmd(
-						'install',
-						"/tell <myname> package install {$package->name} {$package->version}"
-					);
-					$updateLink = Text::makeChatcmd(
-						'update',
-						"/tell <myname> package update {$package->name} {$package->version}"
-					);
-					$installedVersion ??= '';
-
-					if ($installedVersion !== '' && SemanticVersion::compareUsing($installedVersion, $package->version, '<')) {
-						$blob .= " [{$updateLink}]";
-					} elseif ($installedVersion !== '' && SemanticVersion::compareUsing($installedVersion, $package->version, '==')) {
-						$blob .= ' <i>Installed</i>';
-					} elseif ($installedVersion === '') {
-						$blob .= " [{$installLink}]";
-					}
-				}
-				$blob .= "\n";
-			} else {
-				$blob .= " <i>incompatible with your version</i>\n";
-			}
-		}
-		$msg = Text::makeBlob("Details for {$packageName}", $blob);
-		$context->reply($msg);
-	}
-
-	/** Try to render the API's HTML into AOML */
-	public function renderHTML(string $html): string {
-		$html = Safe::pregReplaceCallback(
-			"/<code.*?>(.+?)<\/code>/is",
-			/** @param string[] $matches */
-			static function (array $matches): string {
-				return '<highlight>' . str_replace("\n", '<br />', $matches[1]) . '<end>';
-			},
-			$html
-		);
-		$html = Safe::pregReplace("/\n/", '', $html);
-		$html = Safe::pregReplace("/<br \/>/", "\n", $html);
-		$html = Safe::pregReplace('/<h1.*?>/', '<header2>', $html);
-		$html = Safe::pregReplace("/<\/h1>/", "<end>\n", $html);
-		$html = Safe::pregReplace('/<blockquote>/', '&gt;&gt; ', $html);
-		$html = Safe::pregReplace("/<\/blockquote>/", '', $html);
-		$html = Safe::pregReplace('/<h2.*?>/', '<u>', $html);
-		$html = Safe::pregReplace("/<\/h2>/", "</u>\n", $html);
-		$html = Safe::pregReplace('/<em.*?>/', '<i>', $html);
-		$html = Safe::pregReplace("/<\/em>/", '</i>', $html);
-		$html = Safe::pregReplace('/<p>/', '', $html);
-		$html = Safe::pregReplace("/<\/p>/", "\n\n", $html);
-		$html = Safe::pregReplace('/<a.*?>/', '<u><blue>', $html);
-		$html = Safe::pregReplace("/<\/a>/", '<end></u>', $html);
-		$html = Safe::pregReplace('/<pre.*?>/', '', $html);
-		$html = Safe::pregReplace("/<\/pre>/", '', $html);
-		$html = Safe::pregReplace('/<(code|strong)>/', '<highlight>', $html);
-		$html = Safe::pregReplace("/<\/(code|strong)>/", '<end>', $html);
-		$html = str_replace('&nbsp;', ' ', $html);
-		$html = Safe::pregReplaceCallback(
-			"/<ol.*?>(.*?)<\/ol>/is",
-			/** @param string[] $matches */
-			static function (array $matches): string {
-				$num = 0;
-				return Safe::pregReplaceCallback(
-					"/<li>(.*?)<\/li>/is",
-					static function (array $matches) use (&$num): string {
-						$num++;
-						return "<tab>{$num}. {$matches[1]}\n";
-					},
-					$matches[1]
-				);
-			},
-			$html
-		);
-		$html = Safe::pregReplaceCallback(
-			"/<ul.*?>(.*?)<\/ul>/is",
-			/** @param string[] $matches */
-			static function (array $matches): string {
-				return Safe::pregReplace(
-					"/<li>(.*?)<\/li>/is",
-					"<tab>* $1\n",
-					$matches[1]
-				) . "\n";
-			},
-			$html
-		);
-		return $html;
+		$body = $dom->getElementsByTagName('body')->item(0);
+		return B::document(...$this->convertHtmlBody($body === null ? [] : $body->childNodes));
 	}
 
 	/**
@@ -372,11 +234,11 @@ class PackageController extends ModuleInstance {
 		?string $version
 	): void {
 		if (!$this->config->general->enablePackageModule) {
-			$context->reply(
+			$context->reply(B::formatError(
 				'In order to be allowed to install modules from within Nadybot, '.
-				"you have to set <highlight>\$vars['enable_package_module'] = 1;<end> in your ".
+				"you have to set <strong>\$vars['enable_package_module'] = 1;</strong> in your ".
 				"bot's config file."
-			);
+			));
 			return;
 		}
 		$cmd = new PackageAction(
@@ -388,7 +250,7 @@ class PackageController extends ModuleInstance {
 		);
 		$packages = $this->getPackage($package);
 		if (!count($packages)) {
-			$context->reply("{$package} is not compatible with Nadybot.");
+			$context->reply(B::formatError('<kbd>{package}</kbd> is not compatible with Nadybot.', package: $package));
 			return;
 		}
 		$cmd->version = $this->getHighestCompatibleVersion($packages, $cmd);
@@ -407,11 +269,11 @@ class PackageController extends ModuleInstance {
 		?string $version
 	): void {
 		if (!$this->config->general->enablePackageModule) {
-			$context->reply(
+			$context->reply(B::formatError(
 				'In order to be allowed to update modules from within Nadybot, '.
-				"you have to set <highlight>\$vars['enable_package_module'] = 1;<end> in your ".
+				"you have to set <strong>\$vars['enable_package_module'] = 1;</strong> in your ".
 				"bot's config file."
-			);
+			));
 			return;
 		}
 		$cmd = new PackageAction(
@@ -423,7 +285,7 @@ class PackageController extends ModuleInstance {
 		);
 		$packages = $this->getPackage($package);
 		if (!count($packages)) {
-			$context->reply("{$package} is not compatible with Nadybot.");
+			$context->reply(B::formatError('<kbd>{package}</kbd> is not compatible with Nadybot.', package: $package));
 			return;
 		}
 		$cmd->version = $this->getHighestCompatibleVersion($packages, $cmd);
@@ -441,24 +303,24 @@ class PackageController extends ModuleInstance {
 		string $package
 	): void {
 		if (!$this->config->general->enablePackageModule) {
-			$context->reply(
+			$context->reply(B::formatError(
 				'In order to be allowed to uninstall modules from within Nadybot, '.
-				"you have to set <highlight>\$vars['enable_package_module'] = 1;<end> in your ".
+				"you have to set <strong>\$vars['enable_package_module'] = 1;</strong> in your ".
 				"bot's config file."
-			);
+			));
 			return;
 		}
 		$module = strtoupper($package);
 		$instType = $this->getInstalledModuleType($module);
 		if ($instType === static::UNINST) {
-			$context->reply("<highlight>{$module}<end> is not installed.");
+			$context->reply(B::formatError('<kbd>{module}</kbd> is not installed.', module: $module));
 			return;
 		}
 		if ($instType === static::BUILT_INT) {
-			$context->reply(
-				"<highlight>{$module}<end> is a built-in Nadybot module and ".
-				'cannot be uninstalled.'
-			);
+			$context->reply(B::formatError(
+				'<kbd>{module}</kbd> is a built-in Nadybot module and cannot be uninstalled.',
+				module: $module
+			));
 			return;
 		}
 		$modulePath = $this->classLoader->getModulePath($module);
@@ -470,7 +332,7 @@ class PackageController extends ModuleInstance {
 				'module_path' => $modulePath,
 				'exception' => $e,
 			]);
-			$context->reply('Something is wrong with the path of this module.');
+			$context->reply(B::formatError('Something is wrong with the path of this module.'));
 			return;
 		}
 		$this->logger->info('Removing {module_path} ({path}) recursively', [
@@ -530,9 +392,11 @@ class PackageController extends ModuleInstance {
 				try {
 					$this->fs->deleteFile($file);
 				} catch (\Exception $e) {
-					$context->reply(
-						"Error deleting directory {$relFile}: " . $e->getMessage()
-					);
+					$context->reply(B::formatError(
+						'Error deleting directory {file}: {error}',
+						file: $relFile,
+						error: $e->getMessage()
+					));
 					return;
 				}
 			} else {
@@ -540,16 +404,20 @@ class PackageController extends ModuleInstance {
 				try {
 					$this->fs->deleteFile($file);
 				} catch (\Exception $e) {
-					$context->reply("Error deleting {$relFile}: " . $e->getMessage());
+					$context->reply(B::formatError(
+						'Error deleting {file}: {error}',
+						file: $relFile,
+						error: $e->getMessage()
+					));
 					return;
 				}
 			}
 		}
 		$this->logger->info('Deleting done');
-		$context->reply(
-			"<highlight>{$package}<end> uninstalled. Restart the bot ".
-			'for the changes to take effect.'
-		);
+		$context->reply(B::formatSuccess(
+			'<kbd>{package}</kbd> uninstalled. Restart the bot for the changes to take effect.',
+			package: $package
+		));
 		$this->classLoader->unregisterModule($module);
 	}
 
@@ -635,6 +503,346 @@ class PackageController extends ModuleInstance {
 			$subdir = substr($name, 0, $slashPos+1);
 		}
 		return $subdir;
+	}
+
+	/**
+	 * Render one package entry of the package list as a section of
+	 * description, newest version, compatible version and installed state
+	 */
+	private function renderPackageGroup(Package $package, PackageGroup $pGroup): SectionBuilder {
+		$installedVersion = null;
+		if ($package->state === static::EXTRA) {
+			$installedVersion = (string)$this->db->table(PackageFile::getTable())
+				->where('module', $package->name)
+				->max('version');
+		}
+		$installLink = null;
+		if (in_array($package->name, ClassLoader::INTEGRATED_MODULES, true)) {
+			$installLink = B::i('Included in Nadybot now');
+		} elseif (isset($pGroup->highest_supported) && $package->state !== static::BUILT_INT) {
+			if (isset($installedVersion) && $installedVersion !== '') {
+				if (SemanticVersion::compareUsing($installedVersion, $pGroup->highest_supported->version, '<')) {
+					$installLink = B::text(
+						'[',
+						B::cmd("package update {$pGroup->highest_supported->name} {$pGroup->highest_supported->version}", 'update'),
+						']'
+					);
+				}
+			} else {
+				$installLink = B::text(
+					'[',
+					B::cmd("package install {$pGroup->highest_supported->name} {$pGroup->highest_supported->version}", 'install'),
+					']'
+				);
+			}
+		} elseif ($package->state === static::BUILT_INT) {
+			$installLink = B::i('Included in Nadybot now');
+		}
+		$isSame = is_object($pGroup->highest_supported)
+			&& $pGroup->highest_supported->version === $package->version;
+		$newestLine = [
+			'Newest version: ',
+			B::strong($package->version),
+			' [', B::cmd("package info {$package->name}", 'details'), ']',
+		];
+		if ($isSame && isset($installLink)) {
+			$newestLine []= ' ';
+			$newestLine []= $installLink;
+		}
+
+		/** @var list<InlineContent> $lines */
+		$lines = [
+			B::text('Description: ', B::strong($package->short_description)),
+			B::text(...$newestLine),
+		];
+		if (!$isSame && isset($pGroup->highest)) {
+			$lines []= B::text(
+				'Highest compatible version: ',
+				isset($pGroup->highest_supported)
+					? B::strong($pGroup->highest_supported->version)
+					: B::red('none (needs Nadybot ' . $pGroup->highest->bot_version . ')'),
+				isset($installLink) ? B::text(' ', $installLink) : null
+			);
+		}
+		if (isset($installedVersion)) {
+			$lines []= B::text(
+				'Installed: ',
+				$installedVersion !== '' ? B::strong($installedVersion) : null,
+				' [',
+				B::cmd("package uninstall {$package->name}", 'uninstall'),
+				']'
+			);
+		}
+		return B::section($package->name, B::p(B::join($lines, B::br())));
+	}
+
+	/**
+	 * Convert the body nodes of the description HTML into AoXML blocks
+	 *
+	 * @param iterable<int,DOMNode> $nodes
+	 *
+	 * @return list<Content>
+	 */
+	private function convertHtmlBody(iterable $nodes): array {
+		/** @var list<Content> */
+		$blocks = [];
+
+		/** @var ?SectionBuilder */
+		$section = null;
+
+		/** @var list<string|InlineContent> */
+		$inline = [];
+
+		$pushBlock = static function (Content $block) use (&$blocks, &$section): void {
+			if (isset($section)) {
+				$section->add($block);
+			} else {
+				$blocks []= $block;
+			}
+		};
+		$flushParagraph = function () use (&$inline, $pushBlock): void {
+			$this->trimTextPieces($inline);
+			if (!count($inline)) {
+				return;
+			}
+			$pushBlock(B::p(...$inline));
+			$inline = [];
+		};
+
+		foreach ($nodes as $node) {
+			if ($node instanceof DOMText) {
+				$this->pushText($inline, $node->textContent);
+				continue;
+			}
+			if (!$node instanceof DOMElement) {
+				continue;
+			}
+
+			/** @var list<string|InlineContent> */
+			$pieces = [];
+			switch (strtolower($node->nodeName)) {
+				case 'br':
+					$this->pushLineBreak($inline);
+					break;
+				case 'h1':
+					$flushParagraph();
+					$this->collectInline($node->childNodes, $pieces);
+					$this->trimTextPieces($pieces);
+					$newSection = count($pieces)
+						? B::section(B::text(...$pieces))
+						: B::section();
+					$blocks []= $newSection;
+					$section = $newSection;
+					break;
+				case 'h2':
+				case 'h3':
+				case 'h4':
+				case 'h5':
+				case 'h6':
+					$flushParagraph();
+					$this->collectInline($node->childNodes, $pieces);
+					$this->trimTextPieces($pieces);
+					if (count($pieces)) {
+						$pushBlock(B::p(B::u(...$pieces)));
+					}
+					break;
+				case 'p':
+					$flushParagraph();
+					$this->collectInline($node->childNodes, $pieces);
+					$this->trimTextPieces($pieces);
+					if (count($pieces)) {
+						$pushBlock(B::p(...$pieces));
+					}
+					break;
+				case 'blockquote':
+					$flushParagraph();
+					$pieces = [];
+					$this->collectInline($node->childNodes, $pieces);
+					$this->trimTextPieces($pieces);
+					if (count($pieces)) {
+						$pushBlock(B::p('>> ', ...$pieces));
+					}
+					break;
+				case 'pre':
+					$flushParagraph();
+					$pushBlock(B::pre(B::text(trim($node->textContent, "\n"))));
+					break;
+				case 'ul':
+				case 'ol':
+					$flushParagraph();
+					$list = strtolower($node->nodeName) === 'ol' ? B::ol() : B::ul();
+					foreach ($node->childNodes as $li) {
+						if (!$li instanceof DOMElement || strtolower($li->nodeName) !== 'li') {
+							continue;
+						}
+						// An item can hold paragraphs and lists of its own
+						$itemBlocks = $this->convertHtmlBody($li->childNodes);
+						if (count($itemBlocks)) {
+							$list->add(B::li()->add(...$itemBlocks));
+						}
+					}
+					$pushBlock($list);
+					break;
+				default:
+					if (!self::hasBlockElements($node)) {
+						$this->collectInline([$node], $inline);
+						break;
+					}
+					// A container like <div> with blocks inside
+					$flushParagraph();
+					foreach ($this->convertHtmlBody($node->childNodes) as $block) {
+						$pushBlock($block);
+					}
+			}
+		}
+		$flushParagraph();
+		return $blocks;
+	}
+
+	/** Whether $element has elements inside that are blocks, not inline content */
+	private static function hasBlockElements(DOMElement $element): bool {
+		foreach ($element->getElementsByTagName('*') as $child) {
+			if (in_array(strtolower($child->nodeName), self::HTML_BLOCKS, true)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Collect the inline pieces of $nodes into $inline, recursing into
+	 * containers and dropping tags unknown to AoXML
+	 *
+	 * @param iterable<int,DOMNode>      $nodes
+	 * @param list<InlineContent|string> $inline
+	 * @param bool                       $keepLines Keep the line breaks of
+	 *                                              the text, like in <code>
+	 *
+	 * @param-out list<InlineContent|string>         $inline
+	 */
+	private function collectInline(iterable $nodes, array &$inline, bool $keepLines=false): void {
+		foreach ($nodes as $node) {
+			if ($node instanceof DOMText) {
+				if (!$keepLines) {
+					$this->pushText($inline, $node->textContent);
+					continue;
+				}
+				foreach (explode("\n", $node->textContent) as $i => $line) {
+					if ($i > 0) {
+						$this->pushLineBreak($inline);
+					}
+					$this->pushText($inline, $line);
+				}
+				continue;
+			}
+			if (!$node instanceof DOMElement) {
+				continue;
+			}
+
+			/** @var list<InlineContent|string> */
+			$pieces = [];
+			switch (strtolower($node->nodeName)) {
+				case 'br':
+					$this->pushLineBreak($inline);
+					break;
+				case 'em':
+					$this->collectInline($node->childNodes, $pieces, $keepLines);
+					if (count($pieces)) {
+						$inline []= B::i(...$pieces);
+					}
+					break;
+				case 'code':
+					$this->collectInline($node->childNodes, $pieces, true);
+					$this->trimTextPieces($pieces);
+					if (count($pieces)) {
+						$inline []= B::strong(...$pieces);
+					}
+					break;
+				case 'strong':
+					$this->collectInline($node->childNodes, $pieces, $keepLines);
+					if (count($pieces)) {
+						$inline []= B::strong(...$pieces);
+					}
+					break;
+				case 'a':
+					$this->collectInline($node->childNodes, $pieces);
+					if (count($pieces)) {
+						$inline []= B::u(B::blue(...$pieces));
+					}
+					break;
+				case 'u':
+					$this->collectInline($node->childNodes, $pieces);
+					if (count($pieces)) {
+						$inline []= B::u(...$pieces);
+					}
+					break;
+				default:
+					$this->collectInline($node->childNodes, $inline, $keepLines);
+			}
+		}
+	}
+
+	/**
+	 * Add a text run to $inline, collapsing all whitespace to single spaces
+	 *
+	 * @param list<InlineContent|string> $inline
+	 *
+	 * @param-out list<InlineContent|string> $inline
+	 */
+	private function pushText(array &$inline, string $text): void {
+		$inline []= Safe::pregReplace('/\s+/u', ' ', $text);
+	}
+
+	/**
+	 * Add a line break to $inline, dropping trailing spaces of the last text
+	 *
+	 * @param list<InlineContent|string> $inline
+	 *
+	 * @param-out list<InlineContent|string> $inline
+	 */
+	private function pushLineBreak(array &$inline): void {
+		$last = count($inline) - 1;
+		$lastPiece = ($inline[$last] ?? null);
+		if ($last < 0 || !is_string($lastPiece)) {
+			$inline []= B::br();
+			return;
+		}
+		$trimmed = rtrim($lastPiece);
+
+		/** @var list<InlineContent|string> */
+		$newInline = $trimmed === ''
+			? [...array_slice($inline, 0, $last), B::br()]
+			: [...$inline, B::br()];
+		$inline = $newInline;
+	}
+
+	/**
+	 * Trim whitespace at the edges and around the line breaks of $inline,
+	 * dropping text pieces that become empty
+	 *
+	 * @param list<InlineContent|string> $inline
+	 *
+	 * @param-out list<InlineContent|string> $inline
+	 */
+	private function trimTextPieces(array &$inline): void {
+		$last = count($inline) - 1;
+
+		/** @var list<InlineContent|string> */
+		$trimmed = [];
+		for ($i = 0; $i <= $last; $i++) {
+			$piece = $inline[$i];
+			if (is_string($piece)) {
+				$trimStart = $i === 0 || ($inline[$i - 1] ?? null) instanceof LineBreak;
+				$trimEnd = $i === $last || ($inline[$i + 1] ?? null) instanceof LineBreak;
+				$piece = $trimStart ? ltrim($piece) : $piece;
+				$piece = $trimEnd ? rtrim($piece) : $piece;
+				if ($piece === '') {
+					continue;
+				}
+			}
+			$trimmed []= $piece;
+		}
+		$inline = $trimmed;
 	}
 
 	/** Scan for and add all unregistered extra modules into the database */
@@ -727,7 +935,7 @@ class PackageController extends ModuleInstance {
 
 		$response = $client->request(new Request(static::API . "/packages/{$package}"));
 		if ($response->getStatus() === 404) {
-			throw new UserException("No such module <highlight>{$package}<end>.");
+			throw new UserException(B::format('No such module <kbd>{package}</kbd>.', package: $package));
 		} elseif ($response->getStatus() !== 200) {
 			throw new UserException("HTTP error retrieving the data for {$package}.");
 		}
@@ -762,62 +970,69 @@ class PackageController extends ModuleInstance {
 	}
 
 	/** @param iterable<array-key,Package> $packages */
-	private function getPackageDetail(iterable $packages): string {
+	private function getPackageDetail(iterable $packages): Document {
 		$installedVersion = null;
 		$packages = new Collection($packages);
 		$firstPackage = $packages->first();
 		if (!isset($firstPackage)) {
-			return 'This package is not compatible with Nadybot.';
+			return B::document('This package is not compatible with Nadybot.');
 		}
 		if ($firstPackage->state === static::EXTRA) {
 			$installedVersion = (string)$this->db->table(PackageFile::getTable())
 				->where('module', $firstPackage->name)
 				->max('version');
 		}
-		$blob = trim($this->renderHTML($firstPackage->description));
-		$blob .= "\n\n<header2>Details<end>\n".
-			"<tab>Name: <highlight>{$firstPackage->name}<end>\n".
-			"<tab>Author: <highlight>{$firstPackage->author}<end>\n";
+		$window = B::window("Details for {$firstPackage->name}");
+		$window->add($this->renderHTML($firstPackage->description));
+		$details = B::dl()
+			->addField('Name', $firstPackage->name)
+			->addField('Author', $firstPackage->author);
 		if ($firstPackage->state === static::BUILT_INT) {
-			$blob .= "<tab>Status: <highlight>Included in Nadybot now<end>\n";
+			$details->addField('Status', 'Included in Nadybot now');
 		} elseif (isset($installedVersion)) {
-			$blob .= '<tab>Installed: <highlight>'.
-				($installedVersion !== '' ? $installedVersion : 'yes, unknown version').
-				'<end> ['.
-				Text::makeChatcmd(
-					'uninstall',
-					"/tell <myname> package uninstall {$firstPackage->name}"
-				) . "]\n";
+			$details->addField(
+				'Installed',
+				B::text(
+					$installedVersion !== '' ? $installedVersion : 'yes, unknown version',
+					' [',
+					B::cmd("package uninstall {$firstPackage->name}", 'uninstall'),
+					']'
+				)
+			);
 		}
-		$blob .= "\n<header2>Available versions<end>\n";
+		$window->add(B::section('Details', $details));
+
+		/** @var list<string|InlineContent> $pieces */
+		$pieces = [];
+
+		/** @var list<InlineContent> $lines */
+		$lines = [];
 		foreach ($packages as $package) {
-			$blob .= "<tab><highlight>{$package->version}<end>";
+			$pieces = [B::strong($package->version)];
 			if ($package->compatible) {
 				if ($package->state === static::EXTRA) {
-					$installLink = Text::makeChatcmd(
-						'install',
-						"/tell <myname> package install {$package->name} {$package->version}"
-					);
-					$updateLink = Text::makeChatcmd(
-						'update',
-						"/tell <myname> package update {$package->name} {$package->version}"
-					);
 					$installedVersion ??= '';
-
 					if ($installedVersion !== '' && SemanticVersion::compareUsing($installedVersion, $package->version, '<')) {
-						$blob .= " [{$updateLink}]";
+						$pieces []= ' [';
+						$pieces []= B::cmd("package update {$package->name} {$package->version}", 'update');
+						$pieces []= ']';
 					} elseif ($installedVersion !== '' && SemanticVersion::compareUsing($installedVersion, $package->version, '==')) {
-						$blob .= ' <i>Installed</i>';
+						$pieces []= ' ';
+						$pieces []= B::i('Installed');
 					} elseif ($installedVersion === '') {
-						$blob .= " [{$installLink}]";
+						$pieces []= ' [';
+						$pieces []= B::cmd("package install {$package->name} {$package->version}", 'install');
+						$pieces []= ']';
 					}
 				}
-				$blob .= "\n";
 			} else {
-				$blob .= " <i>incompatible with your version</i>\n";
+				$pieces []= ' ';
+				$pieces []= B::i('incompatible with your version');
 			}
+			$lines []= B::text(...$pieces);
 		}
-		return Text::makeBlob("Details for {$packages[0]->name}", $blob);
+		$window->add(B::section('Available versions', B::p(B::join($lines, B::br()))));
+		return $window->asDocument();
 	}
 
 	/**
@@ -829,11 +1044,11 @@ class PackageController extends ModuleInstance {
 		$packages = new Collection($packages);
 		$package = $packages->firstOrFail();
 		if ($package->state === static::BUILT_INT) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> is a built-in module in ".
-				'Nadybot ' . BotRunner::getVersion() .' and cannot be managed '.
-				'with this command.'
-			);
+			throw new UserException(B::format(
+				'<kbd>{package}</kbd> is a built-in module in Nadybot {version} and cannot be managed with this command.',
+				package: $cmd->package,
+				version: BotRunner::getVersion(),
+			));
 		}
 		$missingExtensions = [];
 		foreach ($packages[0]->requires as $requirement) {
@@ -848,30 +1063,31 @@ class PackageController extends ModuleInstance {
 			}
 		}
 		if (count($missingExtensions)) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> needs the following missing PHP ".
-				'extension' . ((count($missingExtensions) > 1) ? 's' : '') . ' '.
-				'<highlight>' . implode(', ', array_keys($missingExtensions)) . '<end>.'
-			);
+			throw new UserException(B::format(
+				'<kbd>{package}</kbd> needs the following missing PHP {extension}: <strong>{extensions}</strong>.',
+				package: $cmd->package,
+				extension: (count($missingExtensions) > 1) ? 'extensions' : 'extension',
+				extensions: implode(', ', array_keys($missingExtensions)),
+			));
 		}
 		if (isset($cmd->version)) {
+			$version = $cmd->version;
 			$packages = $packages->filter(
-				static function (Package $package) use ($cmd): bool {
-					return $cmd->version->cmp($package->version) === 0;
+				static function (Package $package) use ($version): bool {
+					return $version->cmp($package->version) === 0;
 				}
 			)->values();
 
 			if (!count($packages)) {
-				throw new UserException(
-					"<highlight>{$cmd->package}<end> does not exist in ".
-					"version <highlight>{$cmd->version}<end>."
-				);
+				throw new UserException(B::format(
+					'<kbd>{package}</kbd> does not exist in version <kbd>{version}</kbd>.',
+					package: $cmd->package,
+					version: (string)$cmd->version,
+				));
 			}
 			if (!$packages->firstOrFail()->compatible) {
-				// return new Failure(new UserException(
-				// 	"<highlight>{$cmd->package} {$cmd->version}<end> ".
-				// 	"is not compatible with Nadybot " . BotRunner::getVersion()
-				// ));
+				// The requested version exists, but not for this bot; installing
+				// it is still allowed, so no exception is raised here
 			}
 			return $cmd->version;
 		}
@@ -883,10 +1099,11 @@ class PackageController extends ModuleInstance {
 
 		$newestPackage = $packages->first();
 		if (!isset($newestPackage)) {
-			throw new UserException(
-				"No version of <highlight>{$cmd->package}<end> found that ".
-				'is compatible with Nadybot ' . BotRunner::getVersion() . '.'
-			);
+			throw new UserException(B::format(
+				'No version of <kbd>{package}</kbd> found that is compatible with Nadybot {version}.',
+				package: $cmd->package,
+				version: BotRunner::getVersion(),
+			));
 		}
 		return new SemanticVersion($newestPackage->version);
 	}
@@ -897,9 +1114,11 @@ class PackageController extends ModuleInstance {
 
 		$response = $client->request(new Request($url));
 		if ($response->getStatus() === 404) {
-			throw new UserException(
-				"No package <highlight>{$package}<end> found in version <highlight>{$version}<end>."
-			);
+			throw new UserException(B::format(
+				'No package <kbd>{package}</kbd> found in version <kbd>{version}</kbd>.',
+				package: $package,
+				version: $version,
+			));
 		} elseif ($response->getStatus() !== 200) {
 			throw new UserException('Error downloading the package.');
 		}
@@ -938,7 +1157,7 @@ class PackageController extends ModuleInstance {
 	}
 
 	/** Install a requested package that comes as a callback */
-	private function installPackage(string $data, PackageAction $cmd): string {
+	private function installPackage(string $data, PackageAction $cmd): InlineContent {
 		if (!extension_loaded('zip')) {
 			throw new UserException(
 				'Your PHP version does not have the "zip" extension installed. '.
@@ -974,8 +1193,7 @@ class PackageController extends ModuleInstance {
 					'exception' => $e,
 				]);
 				throw new UserException(
-					'There was an error creating '.
-					"<highlight>{$targetDir}/{$cmd->package}<end>.",
+					B::format('There was an error creating <strong>{dir}</strong>.', dir: "{$targetDir}/{$cmd->package}"),
 					0,
 					$e
 				);
@@ -990,13 +1208,20 @@ class PackageController extends ModuleInstance {
 
 		$this->classLoader->setModulePath($cmd->package, $targetDir . '/' . $cmd->package);
 		if ($cmd->action === $cmd::INSTALL) {
-			return "<highlight>{$cmd->package} {$cmd->version}<end> installed successfully. ".
-				'Restart the bot for the changes to take effect.';
+			return B::formatSuccess(
+				'<kbd>{package}</kbd> <strong>{version}</strong> installed successfully. '.
+				'Restart the bot for the changes to take effect.',
+				package: $cmd->package,
+				version: (string)$cmd->version,
+			);
 		}
-		return "<highlight>{$cmd->package}<end> successfully upgraded ".
-				($cmd->oldVersion ? "from {$cmd->oldVersion} " : '').
-				"to {$cmd->version}. ".
-				'Restart the bot for the changes to take effect.';
+		return B::formatSuccess(
+			'<kbd>{package}</kbd> successfully upgraded {upgrade}to {version}. '.
+			'Restart the bot for the changes to take effect.',
+			package: $cmd->package,
+			version: (string)$cmd->version,
+			upgrade: (string)$cmd->oldVersion === '' ? null : "from {$cmd->oldVersion} ",
+		);
 	}
 
 	/**
@@ -1023,7 +1248,7 @@ class PackageController extends ModuleInstance {
 						'exception' => $e,
 					]);
 					throw new UserException(
-						"There was an error creating <highlight>{$targetFile}<end>.",
+						B::format('There was an error creating <strong>{file}</strong>.', file: $targetFile),
 						0,
 						$e
 					);
@@ -1042,7 +1267,7 @@ class PackageController extends ModuleInstance {
 						'exception' => $e,
 					]);
 					throw new UserException(
-						"There was an error extracting <highlight>{$targetFile}<end>.",
+						B::format('There was an error extracting <strong>{file}</strong>.', file: $targetFile),
 						0,
 						$e
 					);
@@ -1062,16 +1287,18 @@ class PackageController extends ModuleInstance {
 	}
 
 	/** Check if the action in $cmd can be done version-wise */
-	private function checkCanInstallVersion(PackageAction $cmd): bool {
+	private function checkCanInstallVersion(PackageAction $cmd): true {
 		if (!isset($cmd->version)) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> is not installed and doesn't provide proper version info."
-			);
+			throw new UserException(B::format(
+				"<kbd>{package}</kbd> is not installed and doesn't provide proper version info.",
+				package: $cmd->package,
+			));
 		}
 		if (!isset($cmd->oldVersion) && $cmd->action === $cmd::UPGRADE) {
-			throw new UserException(
-				"<highlight>{$cmd->package}<end> is not installed, nothing to upgrade."
-			);
+			throw new UserException(B::format(
+				'<kbd>{package}</kbd> is not installed, nothing to upgrade.',
+				package: $cmd->package,
+			));
 		}
 		if (!isset($cmd->oldVersion)) {
 			return true;
@@ -1082,19 +1309,24 @@ class PackageController extends ModuleInstance {
 		}
 		$cmp = $cmd->oldVersion->cmp($cmd->version);
 		if ($cmp < 0 && $cmd->action !== $cmd::UPGRADE) {
-			throw new UserException(
-				"You have <highlight>{$cmd->package} {$cmd->oldVersion}<end> ".
-				"installed. Use <highlight><symbol>package update {$cmd->package} {$cmd->version}<end> ".
-				'to update this installation.'
-			);
+			throw new UserException(B::format(
+				'You have <kbd>{package}</kbd> <strong>{old}</strong> installed. Use {update} to update this installation.',
+				package: $cmd->package,
+				old: (string)$cmd->oldVersion,
+				update: B::syntax("package update {$cmd->package} {$cmd->version}"),
+			));
 		} elseif ($cmp === 0) {
-			throw new UserException(
-				"<highlight>{$cmd->package} {$cmd->oldVersion}<end> is already installed."
-			);
+			throw new UserException(B::format(
+				'<kbd>{package}</kbd> <strong>{old}</strong> is already installed.',
+				package: $cmd->package,
+				old: (string)$cmd->oldVersion,
+			));
 		} elseif ($cmp > 0) {
-			throw new UserException(
-				"You cannot downgrade to <highlight>{$cmd->package} {$cmd->version}<end>."
-			);
+			throw new UserException(B::format(
+				'You cannot downgrade to <kbd>{package} {version}</kbd>.',
+				package: $cmd->package,
+				version: (string)$cmd->version,
+			));
 		}
 		return true;
 	}

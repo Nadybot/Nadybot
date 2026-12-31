@@ -1,5 +1,6 @@
 ---
 name: Whompah Module
+format: aoxml
 groups:
 
   - name: Whompah-Command

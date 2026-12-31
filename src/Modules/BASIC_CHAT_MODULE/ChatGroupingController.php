@@ -2,13 +2,13 @@
 
 namespace Nadybot\Modules\BASIC_CHAT_MODULE;
 
+use AO\Markup\{Build as B, Content};
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
 	CmdContext,
 	Events\LeaveMyPrivEvent,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -43,7 +43,7 @@ class ChatGroupingController extends ModuleInstance {
 	): void {
 		$this->joined = [];
 		$this->grouped = [];
-		$context->reply('All grouping cleared.');
+		$context->reply(B::success('All grouping cleared.'));
 	}
 
 	/** Show current groups */
@@ -53,20 +53,17 @@ class ChatGroupingController extends ModuleInstance {
 	): void {
 		if (!count($this->grouped)) {
 			if (!count($this->joined)) {
-				$context->reply('No current groups, no players joined.');
+				$context->reply(B::text('No current groups, no players joined.'));
 				return;
 			}
-			$blob = "<header2>Joined players<end>\n<tab>- ".
-				implode("\n<tab>- ", $this->joined) . "\n\n".
-				'<i>Use <highlight><symbol>group divide &lt;number of groups&gt;<end> to divide into groups.</i>';
-			$msg = Text::makeBlob(count($this->joined) . ' players joined', $blob);
-			$msg = "No current groups, {$msg}.";
-			$context->reply($msg);
+			$window = B::window(count($this->joined) . ' players joined')->add(
+				B::section('Joined players', self::nameList($this->joined)),
+				B::p(B::i('Use ', B::strong(B::symbol(), 'group divide <number of groups>'), ' to divide into groups.')),
+			);
+			$context->reply(B::text('No current groups, ', $window->link(count($this->joined) . ' players joined'), '.'));
 			return;
 		}
-		$blob = $this->renderGroups($this->grouped);
-		$msg = Text::makeBlob('Current groups', $blob);
-		$context->reply($msg);
+		$context->reply(B::window('Current groups')->add(...self::renderGroups($this->grouped))->asDocument());
 	}
 
 	/** Divide joined people into equally-sized groups */
@@ -77,11 +74,11 @@ class ChatGroupingController extends ModuleInstance {
 		int $numGroups,
 	): void {
 		if (!count($this->joined)) {
-			$context->reply('No one has joined yet.');
+			$context->reply(B::error('No one has joined yet.'));
 			return;
 		}
 		if (count($this->joined) < $numGroups) {
-			$context->reply('You cannot divide ' . count($this->joined) . " by {$numGroups}.");
+			$context->reply(B::error('You cannot divide ' . count($this->joined) . " by {$numGroups}."));
 			return;
 		}
 		$this->grouped = [];
@@ -93,9 +90,9 @@ class ChatGroupingController extends ModuleInstance {
 			$this->grouped[$i % $numGroups] []= $queue[$entry];
 			unset($queue[$entry]);
 		}
-		$blob = $this->renderGroups($this->grouped);
-		$msg = Text::makeBlob('Divided ' . count($this->joined) . ' players', $blob);
-		$context->reply($msg);
+		$window = B::window('Divided ' . count($this->joined) . ' players')
+			->add(...self::renderGroups($this->grouped));
+		$context->reply($window->asDocument());
 	}
 
 	/** Join the currently rolled groups */
@@ -105,11 +102,11 @@ class ChatGroupingController extends ModuleInstance {
 		#[Str('join')] string $action,
 	): void {
 		if (in_array($context->char->name, $this->joined, true)) {
-			$context->reply("You've already joined.");
+			$context->reply(B::error("You've already joined."));
 			return;
 		}
 		$this->joined []= $context->char->name;
-		$context->reply('You joined the grouping.');
+		$context->reply(B::success('You joined the grouping.'));
 	}
 
 	/** Leave the currently rolled groups */
@@ -119,11 +116,11 @@ class ChatGroupingController extends ModuleInstance {
 		#[Str('leave')] string $action,
 	): void {
 		if (!in_array($context->char->name, $this->joined, true)) {
-			$context->reply("You're not in the grouping.");
+			$context->reply(B::error("You're not in the grouping."));
 			return;
 		}
 		$this->joined = array_values(array_diff($this->joined, [$context->char->name]));
-		$context->reply('You left the grouping.');
+		$context->reply(B::success('You left the grouping.'));
 	}
 
 	/** Removes people from the grouping when they leave the channel */
@@ -135,16 +132,27 @@ class ChatGroupingController extends ModuleInstance {
 		$this->joined = array_values(array_diff($this->joined, [$eventObj->sender]));
 	}
 
-	/** @param iterable<int,iterable<string>> $groups */
-	private function renderGroups(iterable $groups): string {
-		$lines = [];
+	/**
+	 * One section per group
+	 *
+	 * @param iterable<int,iterable<string>> $groups
+	 *
+	 * @return list<Content>
+	 */
+	private static function renderGroups(iterable $groups): array {
+		$sections = [];
 		foreach ($groups as $groupId => $members) {
-			$group = ['<header2>Group ' . ($groupId +1) . '<end>'];
-			foreach ($members as $member) {
-				$group []= "<tab>- {$member}";
-			}
-			$lines []= implode("\n", $group);
+			$sections []= B::section('Group ' . ($groupId + 1), self::nameList($members));
 		}
-		return implode("\n\n", $lines);
+		return $sections;
+	}
+
+	/** @param iterable<string> $names */
+	private static function nameList(iterable $names): Content {
+		$list = B::ul();
+		foreach ($names as $name) {
+			$list->addItem($name);
+		}
+		return $list;
 	}
 }

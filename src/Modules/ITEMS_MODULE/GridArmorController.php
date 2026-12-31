@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\ITEMS_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -9,7 +10,6 @@ use Nadybot\Core\{
 	DB,
 	ModuleInstance,
 	QueryBuilder,
-	Text,
 	Types\CommandReply,
 };
 use Nadybot\Core\Types\{
@@ -37,6 +37,8 @@ use ValueError;
 	),
 ]
 class GridArmorController extends ModuleInstance {
+	private const string CREDITS = 'Item Extraction Info provided by AOIA+';
+
 	#[NCA\Inject]
 	private DB $db;
 
@@ -55,13 +57,6 @@ class GridArmorController extends ModuleInstance {
 	/** Show the player a list of slots and how many items they can wear in that slot */
 	public function showSlotChoice(CommandReply $sendto, bool $froobFriendly): void {
 		$command = 'gridarmor' . ($froobFriendly ? 'froob' : '');
-		$blob = "<header2>What is Social Armor?<end>\n".
-			"<tab>* Grid Armor Mk I-IV\n".
-			"<tab>* Hellfyre Magma Suit\n".
-			"<tab>* Charred Abaddon Chassis\n".
-			"<tab>* All Battle Suits\n\n".
-			"<header2>Choose a slot<end>\n";
-
 		$query = $this->db->table(AODBEntry::getTable())
 			->select('slot')
 			->where('in_game', true)
@@ -92,21 +87,30 @@ class GridArmorController extends ModuleInstance {
 				}
 			}
 		}
+		$links = [];
 		foreach (WearSlot::cases() as $slot) {
 			if ($slot === WearSlot::Back) {
 				// GridArmor is on the back, no point even listing it…
 				continue;
 			}
 			$count = $counts[$slot->name] ?? 0;
-			$blob .= '<tab>' . Text::makeChatcmd($slot->longName(), "/tell <myname> {$command} {$slot->longName()}") . " ({$count})\n";
+			$links []= B::text(B::cmd("{$command} {$slot->longName()}", $slot->longName()), " ({$count})");
 		}
-		$blob .= "\nItem Extraction Info provided by AOIA+";
-		if ($froobFriendly) {
-			$msg = Text::makeBlob('Items wearable for froobs with Social Armor - Choose Slot', $blob);
-		} else {
-			$msg = Text::makeBlob('Items wearable with Social Armor - Choose Slot', $blob);
-		}
-		$sendto->reply($msg);
+		$title = $froobFriendly
+			? 'Items wearable for froobs with Social Armor - Choose Slot'
+			: 'Items wearable with Social Armor - Choose Slot';
+		$window = B::window($title)->add(
+			B::section('What is Social Armor?')->add(
+				B::ul()
+					->addItem('Grid Armor Mk I-IV')
+					->addItem('Hellfyre Magma Suit')
+					->addItem('Charred Abaddon Chassis')
+					->addItem('All Battle Suits')
+			),
+			B::section('Choose a slot')->add(B::p(B::join($links, B::br()))),
+			B::footer(self::CREDITS),
+		);
+		$sendto->reply($window->asDocument());
 	}
 
 	/** Show a list of items that you can wear with GA in a given slot */
@@ -122,7 +126,7 @@ class GridArmorController extends ModuleInstance {
 		try {
 			$slotBits = WearSlot::fromName($slot);
 		} catch (ValueError) {
-			$context->reply("Unknown slot <highlight>'{$slot}'<end>");
+			$context->reply(B::formatError('Unknown slot <kbd>{slot}</kbd>.', slot: $slot));
 			return;
 		}
 
@@ -156,13 +160,12 @@ class GridArmorController extends ModuleInstance {
 		if ($froobFriendly) {
 			$title = "Items wearable for froobs with Social Armor in {$slotNames} ({$count})";
 		}
-		$blob = "<header2>{$title}<end>\n";
-		foreach ($items as $item) {
-			$blob .= "\t" . $this->formatItem($item, $slotBits)."\n";
-		}
-		$blob .= "\nItem Extraction Info provided by AOIA+";
-		$msg = Text::makeBlob($title, $blob);
-		$context->reply($msg);
+		$lines = $items->map(fn (AODBEntry $item): InlineContent => $this->formatItem($item, $slotBits))->toList();
+		$window = B::window($title)->add(
+			B::section($title)->add(B::p(B::join($lines, B::br()))),
+			B::footer(self::CREDITS),
+		);
+		$context->reply($window->asDocument());
 	}
 
 	/**
@@ -171,21 +174,20 @@ class GridArmorController extends ModuleInstance {
 	 * @param AODBEntry              $item  The item to render
 	 * @param EnumBitfield<WearSlot> $slots The slots being shown
 	 *
-	 * @return string The line listing the item
+	 * @return InlineContent The line listing the item
 	 */
-	public function formatItem(AODBEntry $item, EnumBitfield $slots): string {
+	public function formatItem(AODBEntry $item, EnumBitfield $slots): InlineContent {
 		$wbc = $this->whatBuffsController;
 		$showUniques = $wbc->whatbuffsShowUnique;
 		$showNodrops = $wbc->whatbuffsShowNodrop;
-		$blob = $this->getSlotPrefix($item, $slots);
-		$blob .= $item->getLink();
+		$marks = [];
 		if ($item->flags->has(ItemFlag::UNIQUE) && $showUniques) {
-			$blob .= $showUniques === 1 ? ' U' : ' Unique';
+			$marks []= $showUniques === 1 ? 'U' : 'Unique';
 		}
 		if ($item->flags->has(ItemFlag::NO_DROP) && $showNodrops) {
-			$blob .= $showNodrops === 1 ? ' ND' : ' Nodrop';
+			$marks []= $showNodrops === 1 ? 'ND' : 'Nodrop';
 		}
-		return $blob;
+		return B::join([$this->getSlotPrefix($item, $slots), $item->itemLink(), ...$marks], ' ');
 	}
 
 	private function filterNonsense(QueryBuilder $query): QueryBuilder {
@@ -200,9 +202,9 @@ class GridArmorController extends ModuleInstance {
 	 * @param AODBEntry              $item  The item to render
 	 * @param EnumBitfield<WearSlot> $slots The slots to show
 	 */
-	private function getSlotPrefix(AODBEntry $item, EnumBitfield $slots): string {
+	private function getSlotPrefix(AODBEntry $item, EnumBitfield $slots): ?string {
 		if (!($item->slot instanceof EnumBitfield)) {
-			return '';
+			return null;
 		}
 		$wbc = $this->whatBuffsController;
 		$markSetting = $wbc->whatbuffsDisplay;
@@ -210,40 +212,43 @@ class GridArmorController extends ModuleInstance {
 		if ($slots->hasAll(WearSlot::LeftArm, WearSlot::RightArm)) {
 			if ($item->slot->hasAll(WearSlot::LeftArm, WearSlot::RightArm)) {
 			} elseif ($item->slot->has(WearSlot::LeftArm)) {
-				$result = 'L-Arm ';
+				$result = 'L-Arm';
 			} elseif ($item->slot->has(WearSlot::RightArm)) {
-				$result = 'R-Arm ';
+				$result = 'R-Arm';
 			}
 		}
 		if ($slots->hasAll(WearSlot::LeftWrist, WearSlot::RightWrist)) {
 			if ($item->slot->hasAll(WearSlot::LeftWrist, WearSlot::RightWrist)) {
 			} elseif ($item->slot->has(WearSlot::LeftWrist)) {
-				$result = 'L-Wrist ';
+				$result = 'L-Wrist';
 			} elseif ($item->slot->has(WearSlot::RightWrist)) {
-				$result = 'R-Wrist ';
+				$result = 'R-Wrist';
 			}
 		}
 		if ($slots->hasAll(WearSlot::LeftFinger, WearSlot::RightFinger)) {
 			if ($item->slot->hasAll(WearSlot::LeftFinger, WearSlot::RightFinger)) {
 			} elseif ($item->slot->has(WearSlot::LeftFinger)) {
-				$result = 'L-Finger ';
+				$result = 'L-Finger';
 			} elseif ($item->slot->has(WearSlot::RightFinger)) {
-				$result = 'R-Finger ';
+				$result = 'R-Finger';
 			}
 		}
 		if ($slots->hasAll(WearSlot::LeftShoulder, WearSlot::RightShoulder)) {
 			if ($item->slot->hasAll(WearSlot::LeftShoulder, WearSlot::RightShoulder)) {
 			} elseif ($item->slot->has(WearSlot::LeftShoulder)) {
-				$result = 'L-Shoulder ';
+				$result = 'L-Shoulder';
 			} elseif ($item->slot->has(WearSlot::RightShoulder)) {
-				$result = 'R-Shoulder ';
+				$result = 'R-Shoulder';
 			}
 		}
 		if ($markSetting === 0) {
-			return '';
+			return null;
 		}
-		if ($markSetting === 1 && strlen($result) > 1) {
-			return substr($result, 0, 1) . ' ';
+		if ($result === '') {
+			return null;
+		}
+		if ($markSetting === 1) {
+			return substr($result, 0, 1);
 		}
 		return $result;
 	}

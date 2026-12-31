@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\ParamClass;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Safe;
 
@@ -22,7 +23,7 @@ class PUuid extends Base {
 
 	public function __toString(): string {
 		if (!Safe::pregMatches('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $this->value)) {
-			throw new UserException("<highlight>{$this->value}<end> is not a valid UUID.");
+			throw new UserException(B::format('<kbd>{value}</kbd> is not a valid UUID.', value: $this->value));
 		}
 		return $this->value;
 	}

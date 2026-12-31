@@ -3,15 +3,17 @@
 namespace Nadybot\Core\EventModifier;
 
 use ErrorException;
-use Exception;
 
+use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
-	Routing\Events\Base,
+	Markup,
+	Routing\FilteredMessage,
 	Routing\RoutableEvent,
 	Safe,
 	Types\EventModifier,
 };
+use Psr\Log\LoggerInterface;
 
 /**
  * This modifier allows you to modify the message of an
@@ -19,6 +21,12 @@ use Nadybot\Core\{
  */
 #[NCA\EventModifier(name: 'change-message')]
 class ChangeMessage implements EventModifier {
+	#[NCA\Logger]
+	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
+
 	/**
 	 * @param null|string $addPrefix If set, prefix the message with the given string. Note that it will
 	 *                               not automatically add a space between prefix and message
@@ -54,48 +62,49 @@ class ChangeMessage implements EventModifier {
 		if (!isset($event)) {
 			return $event;
 		}
-		if ($event->getEvent() !== $event::TYPE_MESSAGE) {
-			$baseEvent = $event->data??null;
-			if (!isset($baseEvent) || !($baseEvent instanceof Base) || !isset($baseEvent->message)) {
-				return $event;
-			}
-			$message = $baseEvent->message;
-			$message = $this->alterMessage($message);
-			$modifiedEvent = clone $event;
-			if (!isset($modifiedEvent->data) || !is_object($modifiedEvent->data)) {
-				return $event;
-			}
-			if (isset($modifiedEvent->data) && ($modifiedEvent->data instanceof Base)) {
-				$modifiedEvent->data->message = $message;
-			}
-			return $modifiedEvent;
+		$message = FilteredMessage::of($event, $this->markup);
+		if (!isset($message)) {
+			return $event;
 		}
-		$message = $event->getData();
-		if (!isset($message) || !is_string($message)) {
-			return null;
+		$text = $this->replaceText($message->text);
+		if ($text !== $message->text) {
+			$changed = $message->withText($text);
+			if (!isset($changed)) {
+				$this->logger->warning('Replacing {search} leaves broken AoXml, so the message is not changed: {text}', [
+					'search' => $this->search,
+					'text' => $text,
+				]);
+			}
+			$event = $changed ?? $event;
 		}
-		$message = $this->alterMessage($message);
-		$modifiedEvent = clone $event;
-		$modifiedEvent->setData($message);
-		return $modifiedEvent;
+		return $this->prependPrefix($event);
 	}
 
-	/** Change the given message as configured */
-	protected function alterMessage(string $message): string {
-		if (isset($this->search, $this->replace)) {
-			if ($this->isRegExp) {
-				$message = Safe::pregReplace(
-					chr(1) . $this->search . chr(1) . 's',
-					$this->replace,
-					$message
-				);
-			} else {
-				$message = str_replace($this->search, $this->replace, $message);
-			}
+	private function replaceText(string $text): string {
+		if (!isset($this->search, $this->replace)) {
+			return $text;
 		}
-		if (isset($this->addPrefix)) {
-			$message = "{$this->addPrefix}{$message}";
+		if ($this->isRegExp) {
+			return Safe::pregReplace(chr(1) . $this->search . chr(1) . 's', $this->replace, $text);
 		}
-		return $message;
+		return str_replace($this->search, $this->replace, $text);
+	}
+
+	private function prependPrefix(RoutableEvent $event): RoutableEvent {
+		if (!isset($this->addPrefix) || $this->addPrefix === '') {
+			return $event;
+		}
+		$document = $this->markup->parseValid($this->addPrefix);
+		$prefix = isset($document) ? $this->markup->inlineAoXml($this->addPrefix) : null;
+		if (!isset($prefix)) {
+			$this->logger->warning('The prefix {prefix} is not a line of valid AoXml, so it is not added', [
+				'prefix' => $this->addPrefix,
+			]);
+			return $event;
+		}
+		return FilteredMessage::of($event, $this->markup)?->withPrefix(
+			$prefix,
+			rtrim($this->addPrefix) !== $this->addPrefix
+		) ?? $event;
 	}
 }

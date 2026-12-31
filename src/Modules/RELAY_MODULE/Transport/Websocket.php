@@ -20,13 +20,14 @@ use Amp\Websocket\{
 	Client\WebsocketConnection,
 	Client\WebsocketHandshake,
 };
-use Exception;
+use AO\Markup\Build as B;
 use League\Uri\Uri;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Nadybot,
 	Types\LogWrapInterface,
 };
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Types\ParamType;
 use Nadybot\Modules\RELAY_MODULE\{
 	Relay,
@@ -83,10 +84,10 @@ class Websocket implements TransportInterface, StatusProvider, LogWrapInterface 
 		$urlParts = Uri::new($uri);
 		$scheme = $urlParts->getScheme();
 		if ($scheme === null || $urlParts->getHost() === null) {
-			throw new Exception("Invalid URI <highlight>{$uri}<end>.");
+			throw new UserException(B::format('Invalid URI <kbd>{uri}</kbd>.', uri: $uri));
 		}
 		if (!in_array($scheme, ['ws', 'wss'], true)) {
-			throw new Exception("<highlight>{$scheme}<end> is not a valid schema. Valid are ws and wss.");
+			throw new UserException(B::format('<kbd>{scheme}</kbd> is not a valid schema. Valid are ws and wss.', scheme: $scheme));
 		}
 		$this->authorization = $authorization;
 	}
@@ -164,14 +165,14 @@ class Websocket implements TransportInterface, StatusProvider, LogWrapInterface 
 							$reconnect = true;
 						} else {
 							$this->client = null;
-							$this->retryHandler = EventLoop::delay(10, function (string $token): void {
+							$this->retryHandler = EventLoop::delay(10, function (string $callbackId): void {
 								$this->relay->init();
 							});
 							return;
 						}
 					} else {
 						$this->client = null;
-						$this->retryHandler = EventLoop::delay(10, function (string $token): void {
+						$this->retryHandler = EventLoop::delay(10, function (string $callbackId): void {
 							$this->relay->init();
 						});
 						return;
@@ -234,7 +235,7 @@ class Websocket implements TransportInterface, StatusProvider, LogWrapInterface 
 			]);
 			$this->status = new RelayStatus(RelayStatusType::INIT, $e->getMessage());
 			$this->client = null;
-			$this->retryHandler = EventLoop::delay(10, function (string $token): void {
+			$this->retryHandler = EventLoop::delay(10, function (string $callbackId): void {
 				$this->relay->init();
 			});
 			return;
@@ -245,7 +246,7 @@ class Websocket implements TransportInterface, StatusProvider, LogWrapInterface 
 		}
 		$this->client = null;
 		$this->logger->notice('Reconnecting.');
-		$this->retryHandler = EventLoop::defer(function (string $token): void {
+		$this->retryHandler = EventLoop::defer(function (string $callbackId): void {
 			$this->relay->init();
 		});
 	}

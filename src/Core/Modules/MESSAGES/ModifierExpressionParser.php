@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\MESSAGES;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\DBSchema\{Route, RouteModifier, RouteModifierArgument};
 use Nadybot\Core\Safe;
 use Nadylib\Type;
@@ -57,7 +58,6 @@ class ModifierExpressionParser {
 
 			/** @var string[] */
 			$parserErrors = $parser->generalizeErrors($error['expected']);
-			$expected = implode('<end> or <highlight>', $parserErrors);
 			$foundLength = 20;
 			$found = substr($input, $error['index']);
 			if (strlen($found) > $foundLength) {
@@ -65,15 +65,14 @@ class ModifierExpressionParser {
 			}
 
 			$char = substr($input, $posData['char']-1, 1);
-			if ($found !== '') {
-				$found = ", found: <highlight>\"{$found}\"<end>";
-			}
-			throw new ModifierParserException(
-				substr($input, 0, $posData['char']-1).
-				'<red>' . (strlen($char) ? $char : '_') . '<end>'.
-				substr($input, $posData['char']) . "\n".
-				"expected: <highlight>{$expected}<end>{$found}."
-			);
+			throw new ModifierParserException(B::format(
+				'{before}<red>{char}</red>{after}<br/>expected: {expected}{found}.',
+				before: substr($input, 0, $posData['char']-1),
+				char: strlen($char) ? $char : '_',
+				after: substr($input, $posData['char']),
+				expected: B::join(array_map(B::strong(...), $parserErrors), separator: ' or '),
+				found: ($found !== '') ? B::format(', found: <kbd>{found}</kbd>', found: $found) : null,
+			));
 		}
 		$modifiers = $expr->findAll('modifier');
 		$result = [];

@@ -2,18 +2,20 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
+use AO\Markup\{Build as B, Content, InlineContent};
 use Exception;
-use Nadybot\Core\{Attributes as NCA, Util};
+use Nadybot\Core\{Attributes as NCA};
 
 /** This setting represents a Unix time stamp integer value */
 #[NCA\SettingHandler('timestamp')]
 class TimestampSettingHandler extends SettingHandler {
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you can set any positive integer.\n";
-		$msg .= "To change this setting: \n\n";
-		$msg .= "<highlight>/tell <myname> settings save {$this->row->name} <i>number</i><end>\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you can set any positive integer.\n".
+			"To change this setting:\n\n{syntax}",
+			syntax: $this->saveSyntax('number'),
+		);
 	}
 
 	/**
@@ -29,11 +31,11 @@ class TimestampSettingHandler extends SettingHandler {
 	}
 
 	/** {@inheritDoc} */
-	public function displayValue(string $sender): string {
+	public function displayValue(string $sender): InlineContent {
 		$unixTime = (int)($this->getData()->value??'0');
 		if ($unixTime === 0) {
-			return '<grey>&lt;empty&gt;<end>';
+			return self::emptyValue();
 		}
-		return '<highlight>' . Util::date($unixTime) . '<end>';
+		return B::strong(B::datetime($unixTime));
 	}
 }

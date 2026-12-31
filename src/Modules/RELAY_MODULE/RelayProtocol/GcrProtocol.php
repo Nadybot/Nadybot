@@ -5,8 +5,8 @@ namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 use Closure;
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
 	DBSchema\Player,
+	Markup,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Routing\Character,
 	Routing\Events\Online,
@@ -37,6 +37,8 @@ class GcrProtocol implements RelayProtocolInterface {
 	protected static int $supportedFeatures = self::F_ONLINE_SYNC;
 
 	protected Relay $relay;
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private SettingManager $settingManager;
@@ -94,7 +96,11 @@ class GcrProtocol implements RelayProtocolInterface {
 		if (isset($character) && Util::isValidSender($character->name)) {
 			$senderLink = "##relay_name##{$character->name}:##end##";
 		}
-		$pages = (array)Blob::create((string)$event->getData())->render(formatMessage: true);
+		$data = BbmlWire::message($event);
+		if (!isset($data)) {
+			return [];
+		}
+		$pages = $this->markup->aoml($data, maxPageSize: BbmlWire::MAX_PAGE_SIZE);
 		return array_map(
 			fn (string $page): string => $this->prefix.$this->command . ' '.
 				implode(' ', $hops) . " {$senderLink} ". '##relay_message##'.
@@ -153,28 +159,30 @@ class GcrProtocol implements RelayProtocolInterface {
 			return $this->handleLogonSpam($message->sender, $data);
 		}
 		$data = $matches[1];
-		$r = new RoutableMessage(Blob::LITERAL . $data);
+		$text = $data;
+		$path = [];
+		$char = null;
 		while (count($matches = Safe::pregMatch("/^\s*\[##relay_channel##(.*?)##end##\]\s*/s", $data))) {
 			if (Safe::pregMatches('/ Guest$/', $matches[1])) {
 				$source = new Source(
 					Source::ORG,
 					substr($matches[1], 0, -6)
 				);
-				$r->appendPath($source);
+				$path []= $source;
 				if (isset($message->sender)) {
 					$source = new Source(
 						Source::PRIV,
 						$message->sender,
 						'Guest'
 					);
-					$r->appendPath($source);
+					$path []= $source;
 				}
 			} else {
 				$source = new Source(
-					count($r->path) ? Source::PRIV : Source::ORG,
+					count($path) ? Source::PRIV : Source::ORG,
 					$matches[1]
 				);
-				$r->appendPath($source);
+				$path []= $source;
 			}
 			$data = Safe::pregReplace("/^\s*\[##relay_channel##(.*?)##end##\]\s*/s", '', $data);
 		}
@@ -184,31 +192,32 @@ class GcrProtocol implements RelayProtocolInterface {
 					Source::ORG,
 					substr($matches[1], 0, -6)
 				);
-				$r->appendPath($source);
+				$path []= $source;
 				if (isset($message->sender)) {
 					$source = new Source(
 						Source::PRIV,
 						$message->sender,
 						'Guest'
 					);
-					$r->appendPath($source);
+					$path []= $source;
 				}
 			} else {
 				$source = new Source(
-					count($r->path) ? Source::PRIV : Source::ORG,
+					count($path) ? Source::PRIV : Source::ORG,
 					$matches[1]
 				);
-				$r->appendPath($source);
+				$path []= $source;
 			}
 			$data = Safe::pregReplace("/^\s*##relay_channel##\[(.*?)\]##end##\s*/s", '', $data);
 		}
 		if (count($matches = Safe::pregMatch("/\s*##relay_name##([a-zA-Z0-9_-]+)(.*?)##end##\s*/s", $data))) {
-			$r->setCharacter(new Character($matches[1]));
+			$char = new Character($matches[1]);
 			$data = Safe::pregReplace("/\s*##relay_name##([a-zA-Z0-9_-]+)(.*?)##end##\s*/", '', $data);
 		}
 		if (count($matches = Safe::pregMatch("/\s*##relay_message##(.*)##end##$/s", $data))) {
-			$r->setData(Blob::LITERAL . $this->replaceBeBotColors($matches[1]));
+			$text = $this->replaceBeBotColors($matches[1]);
 		}
+		$r = new RoutableMessage($this->markup->importExternal($text), path: $path, char: $char);
 		return $r;
 	}
 
@@ -218,7 +227,7 @@ class GcrProtocol implements RelayProtocolInterface {
 		}
 		$online = new Online(
 			online: $matches[1] === 'on',
-			message: Blob::LITERAL . $this->replaceBeBotColors($matches[2]),
+			message: $this->markup->importExternal($this->replaceBeBotColors($matches[2])),
 			renderPath: false,
 		);
 		$r = new RoutableEvent(

@@ -4,10 +4,9 @@ namespace Nadybot\Modules\RELAY_MODULE\RelayProtocol;
 
 use Nadybot\Core\{
 	Attributes as NCA,
-	Blob,
+	Markup,
 	MessageHub,
 	Routing\Character,
-	Routing\Events\Base,
 	Routing\RoutableEvent,
 	Routing\RoutableMessage,
 	Routing\Source,
@@ -29,6 +28,8 @@ class GrcV1Protocol implements RelayProtocolInterface {
 	protected static int $supportedFeatures = self::F_NONE;
 
 	protected Relay $relay;
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private MessageHub $messageHub;
@@ -45,21 +46,21 @@ class GrcV1Protocol implements RelayProtocolInterface {
 
 	public function send(RoutableEvent $event): array {
 		if ($event->getEvent() !== RoutableEvent::TYPE_MESSAGE) {
-			if (!isset($event->data) || !($event->data instanceof Base) || !strlen($event->data->message??'')) {
+			$event2 = BbmlWire::eventAsMessage($event, $this->markup);
+			if (!isset($event2)) {
 				return [];
 			}
-			$event2 = clone $event;
-			$event2->setData($event->data->message);
 			$event = $event2;
 		}
-		$data = $event->getData();
-		if (!is_string($data)) {
+		$data = BbmlWire::message($event);
+		if (!isset($data)) {
 			return [];
 		}
-		$pages = (array)Blob::create($data)->render(formatMessage: true);
+		$path = BbmlWire::path($this->messageHub->renderPath($event, '*', false), $this->markup);
+		$pages = $this->markup->aoml($data, maxPageSize: BbmlWire::MAX_PAGE_SIZE);
 		return array_map(
 			fn (string $page): string => "{$this->prefix}{$this->command} ".
-				$this->messageHub->renderPath($event, '*', false).$page,
+				$path . $page,
 			$pages
 		);
 	}
@@ -74,27 +75,28 @@ class GrcV1Protocol implements RelayProtocolInterface {
 			return null;
 		}
 		$data = $matches[1];
-		$message = new RoutableMessage($data);
+		$path = [];
+		$char = null;
 		if (count($matches = Safe::pregMatch("/^\[(.*?)\]\s*(.*)/s", $data))) {
 			if (strlen($matches[1])) {
-				$message->appendPath(new Source(Source::ORG, $matches[1]));
+				$path []= new Source(Source::ORG, $matches[1]);
 			}
 			$data = $matches[2];
 		}
 		if (count($matches = Safe::pregMatch("/^\[(.*?)\]\s*(.*)/s", $data))) {
 			if (strlen($matches[1])) {
-				$message->appendPath(new Source(Source::PRIV, $matches[1]));
+				$path []= new Source(Source::PRIV, $matches[1]);
 			}
 			$data = $matches[2];
 		}
 		if (count($matches = Safe::pregMatch("/^<a href=user:\/\/(.+?)>.*?<\/a>\s*:?\s*(.*)/s", $data))) {
-			$message->setCharacter(new Character($matches[1]));
+			$char = new Character($matches[1]);
 			$data = $matches[2];
 		} elseif (count($matches = Safe::pregMatch("/^([^ :]+):\s*(.*)/s", $data))) {
-			$message->setCharacter(new Character($matches[1]));
+			$char = new Character($matches[1]);
 			$data = $matches[2];
 		}
-		$message->setData(Blob::LITERAL . $data);
+		$message = new RoutableMessage($this->markup->importExternal($data), path: $path, char: $char);
 		return $message;
 	}
 

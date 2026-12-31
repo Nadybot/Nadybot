@@ -1,5 +1,6 @@
 ---
 name: Config Module
+format: aoxml
 groups:
 
   - name: Configuration
@@ -39,12 +40,16 @@ groups:
       - command: config cmd enable guild
         name: Re-enable all guild-commands
         expect: Successfully.*enabled.*all guild commands
+      - command: config console
+        name: Descriptions of settings are plain text
+        expect: Accepts unix://&lt;filename&gt; and tcp://
+        unexpected: '&amp;lt;'
       - command: config cmd raid disable all
         name: Disable the !raid-command
         expect: to.*disabled
       - command: raid
         name: Calling the disabled command gives error
-        expect: Unknown command
+        expect: Unknown command <kbd>raid</kbd>
       - command: config cmd raid enable all
         name: Re-enable the !raid-command
         expect: Updated status.*to.*enabled
@@ -100,16 +105,16 @@ groups:
         expect: has been saved with new value
       - command: config setting alts_require_confirmation
         name: Check the access level required to change that setting
-        expect: The current access level to change the setting <highlight>alts_require_confirmation<end> is <highlight>Moderator<end>
+        expect: The current access level to change the setting <strong>alts_require_confirmation</strong> is <strong>Moderator</strong>
       - command: config setting alts_require_confirmation admin admin
         name: Alter the access level required to change that setting
-        expect: Required access level to change setting <highlight>alts_require_confirmation<end> changed to <highlight>Administrator<end>
+        expect: Required access level to change setting <strong>alts_require_confirmation</strong> changed to <strong>Administrator</strong>
       - command: config setting alts_require_confirmation
         name: Check the changes apply
-        expect: The current access level to change the setting <highlight>alts_require_confirmation<end> is <highlight>Administrator<end>
+        expect: The current access level to change the setting <strong>alts_require_confirmation</strong> is <strong>Administrator</strong>
       - command: config setting alts_require_confirmation admin mod
         name: Reset the access level required to change that setting
-        expect: Required access level to change setting <highlight>alts_require_confirmation<end> changed to <highlight>Moderator<end>
+        expect: Required access level to change setting <strong>alts_require_confirmation</strong> changed to <strong>Moderator</strong>
 
   - name: Aliases
     tests:
@@ -175,8 +180,8 @@ groups:
         expect: has been added as a member
       - command: runas regolus cmdsearch admin
         name: Only commands that the searcher has access to will be shown
-        expect: <header2>adminlist<end>
-        unexpected: <header2>admin<end>
+        expect: <section title="adminlist">
+        unexpected: <section title="admin">
       - command: members rem Regolus
         name: Remove the dummy member from the bot
         expect: has been removed as a member
@@ -190,9 +195,9 @@ groups:
         name: List all permission sets
         expect:
           - Permission sets \(\d+\)
-          - <header2>msg<end>
-          - <header2>priv<end>
-          - <header2>guild<end>
+          - <section title="msg">
+          - <section title="priv">
+          - <section title="guild">
       - command: permset new test x
         name: Create a new permission sets
         expect: Permission set.*test.*successfully created
@@ -200,10 +205,10 @@ groups:
         name: See that it shows up
         expect:
           - Permission sets \(\d+\)
-          - <header2>msg<end>
-          - <header2>priv<end>
-          - <header2>guild<end>
-          - <header2>test<end>
+          - <section title="msg">
+          - <section title="priv">
+          - <section title="guild">
+          - <section title="test">
           - permset rem test
       - command: permset rename test joan
         name: Rename the new permission set
@@ -215,11 +220,11 @@ groups:
         name: See the changes are there
         expect:
           - Permission sets \(\d+\)
-          - '<header2>joan<end>\s*<tab>\s*Letter:\s*<highlight>J<end>'
+          - '<section title="joan">\s*<dl>\s*<dt>Letter</dt><dd>J</dd>'
           - permset rem joan
       - command: config cmd settings
         name: Check that the permission set appears in the access levels
-        expect: <header2>Joan<end> <on>Enabled<end>
+        expect: <section title="Joan">\s*<on>Enabled</on>
       - command: permset rem test
         name: Remove the new permission set by its old name and get an error
         expect: permission set.*does not exist
@@ -236,8 +241,8 @@ groups:
       - command: config cmd arbiter
         name: See that our cloned permission set has this command disabled as well
         expect:
-          - <header2>Guild<end> <off>Disabled<end>
-          - <header2>Terra<end> <off>Disabled<end>
+          - <section title="Guild">\s*<off>Disabled</off>
+          - <section title="Terra">\s*<off>Disabled</off>
       - command: permset rem terra
         name: Remove the new permission set
         expect: Permission set.*terra.*successfully deleted
@@ -261,14 +266,14 @@ groups:
         name: Create a new mapping for api
         expect:
           - Mapping from api to msg created
-          - 'Symbol optional: <highlight>no<end>'
+          - 'Symbol optional: <strong>no</strong>'
       - command: cmdmap permset pick api
         name: Get a list of permission sets to pick from
         expect:
           - Choose a permission set for api
-          - '>msg<'
-          - '>priv<'
-          - '>guild<'
+          - '<cmd label="msg">cmdmap permset set api msg</cmd>'
+          - '<cmd label="priv">cmdmap permset set api priv</cmd>'
+          - '<cmd label="guild">cmdmap permset set api guild</cmd>'
       - command: cmdmap prefixopt set api yes
         name: Make the symbol optional
         expect: Setting changed
@@ -278,25 +283,25 @@ groups:
       - command: cmdmap prefix pick api
         name: Get a list of prefixes to pick from
         expect:
-          - <highlight>#<end>
-          - <highlight>!<end>
-          - <highlight>\*<end>
-          - <highlight>\+<end>
+          - <strong>#</strong>
+          - <strong>!</strong>
+          - <strong>\*</strong>
+          - <strong>\+</strong>
       - command: 'cmdmap prefix set api #'
         name: Change the prefix
         expect: Setting changed
       - command: cmdmap
         name: Check the applied setting
-        expect: <header2>api<end>.*Permission set.*msg.*Symbol.*#.*Symbol optional.*yes.*Feedback.*no
+        expect: <section title="api">.*Permission set.*msg.*Symbol.*#.*Symbol optional.*yes.*Feedback.*no
       - command: cmdmap permset set api guild
         name: Set a different permission set to be used
         expect: Setting changed
       - command: cmdmap
         name: Check the applied setting
-        expect: <header2>api<end>.*Permission set.*guild.*Symbol.*#.*Symbol optional.*yes.*Feedback.*no
+        expect: <section title="api">.*Permission set.*guild.*Symbol.*#.*Symbol optional.*yes.*Feedback.*no
       - command: cmdmap permset set api msg
         name: Set the correct permission set to be used
         expect: Setting changed
       - command: cmdmap
         name: Check the settings are all good now
-        expect: <header2>api<end>.*Permission set.*msg.*Symbol.*#.*Symbol optional.*yes.*Feedback.*no
+        expect: <section title="api">.*Permission set.*msg.*Symbol.*#.*Symbol optional.*yes.*Feedback.*no

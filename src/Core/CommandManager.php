@@ -3,9 +3,9 @@
 namespace Nadybot\Core;
 
 use Amp\Sync\KeyedMutex;
+use AO\Markup\{Build as B, Content, Document, InlineContent};
 use Exception;
 use Generator;
-use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Config\BotConfig,
@@ -30,7 +30,6 @@ use Nadybot\Core\{
 	Modules\PREFERENCES\Preferences,
 	Modules\USAGE\UsageController,
 	ParamClass\Base,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Types\AccessLevel,
 	Types\EnumExampleInterface,
@@ -38,6 +37,7 @@ use Nadybot\Core\{
 	Types\MessageEmitter,
 	Types\ParamAttribute,
 	Types\Status,
+	Types\TemplateFormat,
 };
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
@@ -47,25 +47,24 @@ use ReflectionException;
 use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
-use ReflectionType;
 use Revolt\EventLoop;
 use Throwable;
 
 /** The management class for handling commands, adding and removing them */
 #[NCA\Instance]
 class CommandManager implements MessageEmitter {
-	private const DIRECT = 1;
-	private const PUBLIC = 2;
+	private const int DIRECT = 1;
+	private const int PUBLIC = 2;
 
 	/** @var array<string,array<string,CommandHandler>> */
 	public array $commands;
 
 	/** Reply to send when a non-member tries to access the bot */
-	#[NCA\Setting\Text]
+	#[NCA\Setting\Template(format: TemplateFormat::AoXml, exampleValues: [])]
 	public string $noMemberErrorMsg = 'I only listen to members of this bot.';
 
 	/** Reply to send when the access-level is too low for a command */
-	#[NCA\Setting\Text]
+	#[NCA\Setting\Template(format: TemplateFormat::AoXml, exampleValues: [])]
 	public string $accessDeniedErrorMsg = 'Error! Access denied.';
 
 	/** Give 'Unknown command'-message on disabled/non-existing commands */
@@ -84,6 +83,9 @@ class CommandManager implements MessageEmitter {
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -149,6 +151,7 @@ class CommandManager implements MessageEmitter {
 		$query = $this->db->table(CmdPermSetMapping::getTable());
 		$this->permSetMappings = $query->orderByDesc($query->raw($query->colFunc('LENGTH', 'source')))
 			->asObjArr(CmdPermSetMapping::class);
+		$this->markup->tellSymbol = $this->getPermsetMapForSource(Source::TELL . '(*)')?->symbol;
 	}
 
 	/**
@@ -484,10 +487,6 @@ class CommandManager implements MessageEmitter {
 
 	/** Get command config for a command */
 	public function get(string $command, ?string $permissionSet=null): ?CmdCfg {
-		$subCmd = $this->subcommandManager->subcommands[$command][$permissionSet]??null;
-		if (isset($subCmd)) {
-			return $subCmd;
-		}
 		$query = $this->db->table(CmdCfg::getTable())
 			->where('cmd', strtolower($command));
 
@@ -629,6 +628,7 @@ class CommandManager implements MessageEmitter {
 	}
 
 	public function syncProcessCmd(CmdContext $context): void {
+		$context->message = CommandText::unescapeQuotes($context->message);
 		$cmd = explode(' ', $context->message, 2)[0];
 		$cmd = strtolower($cmd);
 
@@ -656,9 +656,13 @@ class CommandManager implements MessageEmitter {
 					->pluckStrings('cmd');
 			}
 
-			$msg = "Unknown command '{$cmd}'.";
+			$msg = B::formatError('Unknown command <kbd>{cmd}</kbd>.', cmd: CommandText::toPlain($cmd));
 			if ($cmdNames->isNotEmpty()) {
-				$msg .= ' Did you mean ' . $cmdNames->join(', ', ' or ') . '?';
+				$msg = B::formatError(
+					'Unknown command <kbd>{cmd}</kbd>. Did you mean {suggestions}?',
+					cmd: CommandText::toPlain($cmd),
+					suggestions: $cmdNames->join(', ', ' or '),
+				);
 			}
 			if (
 				$context->isDM() && (($this->errorOnUnknownCommand & self::DIRECT) === self::DIRECT)
@@ -724,7 +728,7 @@ class CommandManager implements MessageEmitter {
 				'error' => $e->getMessage(),
 				'exception' => $e,
 			]);
-			$context->reply('There was an SQL error executing your command.');
+			$context->reply(B::error('There was an SQL error executing your command.'));
 			$event = new ErrorCmdEvent(
 				channel: $context->permissionSet,
 				cmd: $cmd,
@@ -739,7 +743,7 @@ class CommandManager implements MessageEmitter {
 					'exception' => $e,
 				]);
 			}
-			$context->reply('There was an error executing your command: ' . $e->getMessage());
+			$context->reply(B::formatError('There was an error executing your command: {error}', error: $e->getMessage()));
 			$event = new ErrorCmdEvent(
 				channel: $context->permissionSet,
 				cmd: $cmd,
@@ -776,7 +780,11 @@ class CommandManager implements MessageEmitter {
 			return true;
 		}
 		if ($context->isDM()) {
-			$r = new RoutableMessage("Player <highlight>{$context->char->name}<end> was denied access to command <highlight>{$cmd}<end>.");
+			$r = $this->markup->routableMessage(B::format(
+				'Player <strong>{name}</strong> was denied access to command <strong>{cmd}</strong>.',
+				name: $context->char->name,
+				cmd: $cmd,
+			));
 			$r->appendPath(new Source(Source::SYSTEM, 'access-denied'));
 			$this->messageHub->handle($r);
 		}
@@ -788,9 +796,9 @@ class CommandManager implements MessageEmitter {
 
 		$charAL = $this->accessManager->getAccessLevelForCharacter($context->char->name);
 		if ($charAL === AccessLevel::All) {
-			$context->reply($this->noMemberErrorMsg);
+			$context->reply($this->markup->renderTemplate($this->noMemberErrorMsg, TemplateFormat::AoXml, []));
 		} else {
-			$context->reply($this->accessDeniedErrorMsg);
+			$context->reply($this->markup->renderTemplate($this->accessDeniedErrorMsg, TemplateFormat::AoXml, []));
 		}
 		return false;
 	}
@@ -833,61 +841,8 @@ class CommandManager implements MessageEmitter {
 			) {
 				continue;
 			}
-			$args = [];
 			try {
-				for ($i = 1; $i < count($params); $i++) {
-					$var = $params[$i]->getName();
-					if (!$params[$i]->hasType() || !isset($context->args[$var]) || ($context->args[$var] === '' && $params[$i]->allowsNull())) {
-						if (!$params[$i]->isVariadic()) {
-							$args []= null;
-						}
-						continue;
-					}
-					$type = $params[$i]->getType();
-					if (!$this->isValidParamType($type)) {
-						$args []= null;
-						continue;
-					}
-
-					/** @var ReflectionNamedType $type */
-					if (is_array($context->args[$var]) && !$params[$i]->isVariadic()) {
-						$context->args[$var] = $context->args[$var][0];
-					}
-					$className = $type->getName();
-					switch ($className) {
-						case 'int':
-							foreach ((array)$context->args[$var] as $val) {
-								$args []= (int)$val;
-							}
-							break;
-						case 'bool':
-							foreach ((array)$context->args[$var] as $val) {
-								$args []= in_array(strtolower($val), ['yes', 'true', '1', 'on', 'enable', 'enabled'], true);
-							}
-							break;
-						case 'float':
-							foreach ((array)$context->args[$var] as $val) {
-								$args []= (float)$val;
-							}
-							break;
-						default:
-							if (is_subclass_of($className, Base::class)) {
-								foreach ((array)$context->args[$var] as $val) {
-									/** @psalm-suppress UnsafeInstantiation */
-									$args []= new $className($val);
-								}
-							} elseif (is_subclass_of($className, EnumParameterInterface::class)) {
-								foreach ((array)$context->args[$var] as $val) {
-									$args []= $className::fromParam($val);
-								}
-							} else {
-								foreach ((array)$context->args[$var] as $val) {
-									$args []= $val;
-								}
-							}
-							break;
-					}
-				}
+				$args = CommandArguments::build($refMethod, $context->args);
 				$refAttr = $refMethod->getAttributes(NCA\HandlesCommand::class);
 				$lock = null;
 				if (count($refAttr)) {
@@ -905,7 +860,7 @@ class CommandManager implements MessageEmitter {
 					}
 				}
 			} catch (UserException $e) {
-				$context->reply($e->getMessage());
+				$context->reply($this->markup->error($e->markup));
 				return $handler;
 			}
 			if ($methodResult !== false) {
@@ -988,26 +943,34 @@ class CommandManager implements MessageEmitter {
 		return false;
 	}
 
-	/**
-	 * Get the help text for a command
-	 *
-	 * @return string The help text or `"Unknown command '$cmd'"` if none found
-	 */
-	public function getHelpForCommand(string $cmd, CmdContext $context): string {
+	/** The help for a command, or that the command is unknown */
+	public function getHelpForCommand(string $cmd, CmdContext $context): Document {
 		$result = $this->get($cmd);
 		if (!isset($result)) {
-			return "Unknown command '{$cmd}'";
+			return B::document(B::formatError('Unknown command <kbd>{cmd}</kbd>', cmd: $cmd));
 		}
 
 		return $this->getCmdHelpFromCode($cmd, $context);
 	}
 
+	/** The help for a command from its code, in a window, or that there is none */
+	public function getCmdHelpFromCode(string $cmd, CmdContext $context): Document {
+		$help = $this->getCmdHelpContent($cmd, $context);
+		if (!isset($help)) {
+			return B::document(B::format('No help for <kbd>{cmd}</kbd>.', cmd: $cmd));
+		}
+		return B::window("Help ({$cmd})")->add($help)->asDocument();
+	}
+
 	/**
-	 * Get the help text for a command, purely from the code
+	 * The help for a command from its code, without a window
 	 *
-	 * @return string The help text or `"No help for $cmd"` if none found
+	 * Prologues, a section per (sub)command with its syntax and examples,
+	 * epilogues and the hint to the syntax explanation.
+	 *
+	 * @return ?Content The help, or `null` if there is none
 	 */
-	public function getCmdHelpFromCode(string $cmd, CmdContext $context): string {
+	public function getCmdHelpContent(string $cmd, CmdContext $context): ?Content {
 		$cmds = $this->db->table(CmdCfg::getTable())
 			->where('dependson', $cmd)
 			->orWhere('cmd', $cmd)
@@ -1015,7 +978,7 @@ class CommandManager implements MessageEmitter {
 			->pluckStrings('file')
 			->join(',');
 		if ($cmds === '' ||  !isset($context->permissionSet)) {
-			return "No help for {$cmd}.";
+			return null;
 		}
 		$parts = [];
 		$prologues = [];
@@ -1048,53 +1011,45 @@ class CommandManager implements MessageEmitter {
 
 		foreach ($groupedByCmd as $cmdName => $refGroups) {
 			/** @var Collection<int,list<ReflectionMethod>> $refGroups */
-			$header = "<header2>'{$cmdName}' command".
+			$title = "'{$cmdName}' command".
 				((count($refGroups) > 1 || count($refGroups[0]) > 1) ? 's' : '');
 			if ($showRights) {
 				$cmdCfg = $this->get((string)$cmdName); // @phpstan-ignore-line
 				if (isset($cmdCfg, $cmdCfg->permissions[$context->permissionSet])) {
 					$al = $cmdCfg->permissions[$context->permissionSet]->access_level;
-					$header .= " ({$al->displayName()})";
+					$title .= " ({$al->displayName()})";
 				}
 			}
-			$header .= '<end>';
-			$parts []= $header;
+			$section = B::section($title);
 			foreach ($refGroups as $refMethods) {
-				$parts []= $this->getHelpText($refMethods);
-				if (count($prologue = $refMethods[0]->getAttributes(NCA\Help\Prologue::class)) > 0) {
-					$prologue = $prologue[0]->newInstance();
-					$prologues []= $prologue->text;
+				$section->add($this->getHelpText($refMethods));
+				foreach ($refMethods[0]->getAttributes(NCA\Help\Prologue::class) as $prologue) {
+					$prologues []= $this->markup->parse($prologue->newInstance()->text);
 				}
-				if (count($epilogue = $refMethods[0]->getAttributes(NCA\Help\Epilogue::class)) > 0) {
-					$epilogue = $epilogue[0]->newInstance();
-					$epilogues []= $epilogue->text;
+				foreach ($refMethods[0]->getAttributes(NCA\Help\Epilogue::class) as $epilogue) {
+					$epilogues []= $this->markup->parse($epilogue->newInstance()->text);
 				}
 			}
+			$parts []= $section;
 		}
 		if (!count($parts)) {
-			return "No help for {$cmd}.";
+			return null;
 		}
-		$blob = implode("\n\n", $parts);
-		if (count($prologues)) {
-			$blob = implode("\n\n", $prologues) . "\n\n{$blob}";
-		}
-		if (count($epilogues)) {
-			$blob .= "\n\n" . implode("\n\n", $epilogues);
-		}
-		return Text::makeBlob("Help ({$cmd})", $blob . $this->getSyntaxExplanation($context));
+		return B::document(...$prologues, ...$parts, ...$epilogues, ...[$this->getSyntaxExplanation($context)]);
 	}
 
 	/**
-	 * Get a footer to display at the bottom of every help page that links to an
-	 * explanation, how to read the syntax definition.
+	 * A footer at the bottom of every help page that links to an
+	 * explanation how to read the syntax definition
+	 *
+	 * @return ?Content The footer, or `null` if the user turned it off
 	 */
-	public function getSyntaxExplanation(CmdContext $context, bool $ignorePrefs=false): string {
+	public function getSyntaxExplanation(CmdContext $context, bool $ignorePrefs=false): ?Content {
 		$showSyntax = $this->preferences->get($context->char->name, HelpController::LEGEND_PREF) ?? '1';
 		if ($showSyntax === '0' && !$ignorePrefs) {
-			return '';
+			return null;
 		}
-		return "\n\n<i>See " . Text::makeChatcmd('<symbol>help syntax', '/tell <myname> help syntax').
-			' for an explanation of the command syntax</i>';
+		return B::footer(B::format('See {help} for an explanation of the command syntax', help: B::cmd('help syntax')));
 	}
 
 	/**
@@ -1103,14 +1058,15 @@ class CommandManager implements MessageEmitter {
 	 * @param ReflectionParameter $param      The parameter of the command function
 	 * @param int                 $paramCount The absolute position of this parameter in the parameter list
 	 *
-	 * @return ?string `null` if we're unable to infer a text, otherwise the text
+	 * @return ?string `null` if we're unable to infer a text, otherwise the text as AoXml,
+	 *                 e.g. `<param>name</param>` or `add|rem`
 	 */
 	public function getParamText(ReflectionParameter $param, int $paramCount): ?string {
 		if (!$param->hasType()) {
 			return null;
 		}
 		$type = $param->getType();
-		if (!$this->isValidParamType($type)) {
+		if (!CommandArguments::isValidType($type)) {
 			return null;
 		}
 
@@ -1122,9 +1078,9 @@ class CommandManager implements MessageEmitter {
 			},
 			$param->getName(),
 		);
-		$niceName = "&lt;{$niceName}&gt;";
+		$niceName = "<param>{$niceName}</param>";
 		$class = $type->getName();
-		if ($type->isBuiltin()) {
+		if ($type->isBuiltin() || $class === InlineContent::class) {
 			$attrs = $param->getAttributes(ParamAttribute::class, ReflectionAttribute::IS_INSTANCEOF);
 			if (count($attrs) > 0) {
 				return implode(
@@ -1289,7 +1245,7 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Create a new set of permissions based on the default permissions of the bot
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function createPermissionSet(string $name, string $letter): void {
 		$allCmds = $this->getAll(true);
@@ -1310,29 +1266,28 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Change a permission set to the data given
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function changePermissionSet(string $name, CmdPermissionSet $data): void {
 		$old = $this->getPermissionSet($name);
 		if (!isset($old)) {
-			throw new InvalidArgumentException("The permission set <highlight>{$name}<end> does not exist.");
+			throw new UserException(B::format('The permission set <kbd>{name}</kbd> does not exist.', name: $name));
 		}
 		if ($data->name !== $old->name) {
 			$newNameExists = $this->db->table(CmdPermissionSet::getTable())
 				->where('name', $data->name)->exists();
 			if ($newNameExists) {
-				throw new InvalidArgumentException(
-					"A permission set <highlight>{$data->name}<end> already exists."
-				);
+				throw new UserException(B::format('A permission set <strong>{name}</strong> already exists.', name: $data->name));
 			}
 		}
 		if ($data->letter !== $old->letter) {
 			$newLetterExists = $this->db->table(CmdPermissionSet::getTable())
 				->where('letter', $data->letter)->exists();
 			if ($newLetterExists) {
-				throw new InvalidArgumentException(
-					"A permission set with the letter <highlight>{$data->letter}<end> already exists."
-				);
+				throw new UserException(B::format(
+					'A permission set with the letter <strong>{letter}</strong> already exists.',
+					letter: $data->letter,
+				));
 			}
 		}
 		$this->db->awaitBeginTransaction();
@@ -1364,7 +1319,7 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Create a new set of permissions based another set
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function clonePermissionSet(string $oldName, string $name, string $letter): void {
 		$perms = $this->db->table(CmdPermission::getTable())
@@ -1376,21 +1331,21 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Delete a permission set by its name
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
-	 * @throws SQLException             on database errors
+	 * @throws UserException when one of the parameters is invalid
+	 * @throws SQLException  on database errors
 	 */
 	public function deletePermissionSet(string $name): void {
 		$name = strtolower($name);
 		if (!$this->db->table(CmdPermissionSet::getTable())->where('name', $name)->exists()) {
-			throw new InvalidArgumentException("The permission set <highlight>{$name}<end> does not exist.");
+			throw new UserException(B::format('The permission set <kbd>{name}</kbd> does not exist.', name: $name));
 		}
 		$usedBy = new Collection($this->getSourcesForPermsetName($name));
 		if ($usedBy->count() > 0) {
-			throw new InvalidArgumentException(
-				"The permission set <highlight>{$name}<end> is still assigned to <highlight>".
-				$usedBy->join('<end>, <highlight>', '<end> and <highlight>').
-				'<end>.'
-			);
+			throw new UserException(B::format(
+				'The permission set <strong>{name}</strong> is still assigned to {sources}.',
+				name: $name,
+				sources: B::join($usedBy->map(B::strong(...))->toList(), last: ' and '),
+			));
 		}
 		$this->db->awaitBeginTransaction();
 		try {
@@ -1412,12 +1367,12 @@ class CommandManager implements MessageEmitter {
 	/**
 	 * Delete a permission set mapping
 	 *
-	 * @throws InvalidArgumentException when one of the parameters is invalid
+	 * @throws UserException when one of the parameters is invalid
 	 */
 	public function deletePermissionSetMapping(string $source): bool {
 		$numMappings = $this->getPermSetMappings()->count();
 		if ($numMappings < 2) {
-			throw new Exception('You cannot delete the last permission mapping.');
+			throw new UserException('You cannot delete the last permission mapping.');
 		}
 		$source = strtolower($source);
 		if ($this->getPermSetMappings()->where('source', $source)->isEmpty()) {
@@ -1489,6 +1444,7 @@ class CommandManager implements MessageEmitter {
 
 		$context->permissionSet = $cmdMap->permission_set;
 		$context->mapping = $cmdMap;
+		$context->markup = $this->markup;
 		if (!isset($context->char->id)) {
 			$this->processCmd($context);
 			return true;
@@ -1509,7 +1465,7 @@ class CommandManager implements MessageEmitter {
 	 *
 	 * @throws Exception on wrong function signature
 	 */
-	private function getHelpText(iterable $ms): string {
+	private function getHelpText(iterable $ms): Content {
 		$first = null;
 		foreach ($ms as $m) {
 			$first ??= $m;
@@ -1528,14 +1484,15 @@ class CommandManager implements MessageEmitter {
 				throw new Exception('Wrong command function signature');
 			}
 		}
+		$blocks = [];
 		$lines = [];
-		$extra = [];
+		$extra = null;
 		$comment = $first?->getDocComment() ?? false;
 		if ($comment !== false) {
 			$cleanComment = $this->cleanComment($comment);
-			$lines []= trim($cleanComment->headline);
+			$blocks []= $this->markup->parse(trim($cleanComment->headline));
 			if (isset($cleanComment->description)) {
-				$extra []= '<i>' . trim($cleanComment->description) . '</i>';
+				$extra = B::i($this->markup->inlineAoXml(trim($cleanComment->description)) ?? B::text(trim($cleanComment->description)));
 			}
 		}
 		$j = -1;
@@ -1546,17 +1503,17 @@ class CommandManager implements MessageEmitter {
 			for ($k = 0; $k < count($commandAttrs); $k++) {
 				$commandObj = $commandAttrs[$k]->newInstance();
 				$commandName = explode(' ', $commandObj->command)[0];
-				$paramText = ["<symbol>{$commandName}"];
+				$paramText = [htmlspecialchars($commandName, \ENT_QUOTES | \ENT_XML1)];
 				for ($i = 1; $i < count($params); $i++) {
 					$niceParam = $this->getParamText($params[$i], count($params));
 					if (!isset($niceParam)) {
 						throw new Exception('Wrong command function signature');
 					}
 					if ($params[$i]->allowsNull()) {
-						$niceParam = "[{$niceParam}]";
+						$niceParam = "<optional>{$niceParam}</optional>";
 					}
 					if ($params[$i]->isVariadic()) {
-						$parMask = str_replace('&gt;', '%d&gt;', Safe::pregReplace("/s\b/", '', Safe::pregReplace("/ies\b/", 'y', $niceParam)));
+						$parMask = str_replace('</param>', '%d</param>', Safe::pregReplace("/s\b/", '', Safe::pregReplace("/ies\b/", 'y', $niceParam)));
 						$ones = array_fill(0, substr_count($parMask, '%d'), 1);
 						$twos = array_fill(0, substr_count($parMask, '%d'), 2);
 						$niceParam = sprintf($parMask, ...$ones) . ' ' . sprintf($parMask, ...$twos) . ' ...';
@@ -1567,21 +1524,29 @@ class CommandManager implements MessageEmitter {
 					$paramText []= $niceParam;
 				}
 				if ($j > 0 && $k === 0) {
-					$lines []= 'or';
+					$lines []= B::text('or');
 				}
-				$lines []= '<tab><highlight>' . str_replace(" \x08", '', implode(' ', $paramText)) . '<end>';
+				$syntax = '<syntax>' . str_replace(" \x08", '', implode(' ', $paramText)) . '</syntax>';
+				$lines []= $this->markup->inlineAoXml($syntax) ?? B::text($syntax);
 			}
 			$examples = $m->getAttributes(NCA\Help\Example::class);
 			foreach ($examples as $exAttr) {
 				$example = $exAttr->newInstance();
-				$lines []= "<tab>-&gt; <highlight>{$example->command}<end>".
-					(isset($example->description) ? " - {$example->description}" : '');
+				$description = isset($example->description)
+					? ($this->markup->inlineAoXml($example->description) ?? B::text($example->description))
+					: null;
+				$lines []= B::format(
+					'-> {command}{description}',
+					command: B::syntax($example->command),
+					description: isset($description) ? B::text(' - ', $description) : null,
+				);
 			}
 		}
-		if (count($extra) > 0) {
-			$lines = array_merge($lines, $extra);
+		$blocks []= B::indent(B::join($lines, separator: B::br()));
+		if (isset($extra)) {
+			$blocks []= B::p($extra);
 		}
-		return implode("\n", $lines);
+		return B::document(...$blocks);
 	}
 
 	/**
@@ -1619,25 +1584,6 @@ class CommandManager implements MessageEmitter {
 			}
 			$this->activate($permission->permission_set, $command->file, $command->cmd, $permission->access_level);
 		}
-	}
-
-	/**
-	 * Check if a Command parameter has a valid type
-	 *
-	 * @psalm-assert-if-true ReflectionNamedType $type
-	 */
-	private function isValidParamType(ReflectionType $type): bool {
-		if (!($type instanceof ReflectionNamedType)) {
-			return false;
-		}
-		if ($type->isBuiltin()) {
-			return true;
-		}
-
-		if (is_subclass_of($type->getName(), Base::class)) {
-			return true;
-		}
-		return is_subclass_of($type->getName(), EnumParameterInterface::class);
 	}
 
 	/** Get the `ReflectionMethod` for a command call handler */
@@ -1791,13 +1737,13 @@ class CommandManager implements MessageEmitter {
 			return null;
 		}
 		$type = $param->getType();
-		if (!$this->isValidParamType($type)) {
+		if (!CommandArguments::isValidType($type)) {
 			return null;
 		}
 
 		$varName = $param->getName();
 		$new = null;
-		if ($type->isBuiltin()) {
+		if ($type->isBuiltin() || $type->getName() === InlineContent::class) {
 			$mask = null;
 			$attrs = $param->getAttributes(ParamAttribute::class, ReflectionAttribute::IS_INSTANCEOF);
 			if (count($attrs) > 0) {
@@ -1812,6 +1758,7 @@ class CommandManager implements MessageEmitter {
 			}
 			switch ($type->getName()) {
 				case 'string':
+				case InlineContent::class:
 					$mask ??= '.+';
 					$new = "(?<{$varName}>{$mask})";
 					break;
@@ -1866,13 +1813,16 @@ class CommandManager implements MessageEmitter {
 		$letter = strtoupper($letter);
 		$name = strtolower($name);
 		if (strlen($letter) !== 1) {
-			throw new InvalidArgumentException('The letter of a permission set must be exactly 1 character long.');
+			throw new UserException('The letter of a permission set must be exactly 1 character long.');
 		}
 		if ($this->db->table(CmdPermissionSet::getTable())->where('name', $name)->exists()) {
-			throw new InvalidArgumentException("The permission set <highlight>{$name}<end> already exists.");
+			throw new UserException(B::format('The permission set <strong>{name}</strong> already exists.', name: $name));
 		}
 		if ($this->db->table(CmdPermissionSet::getTable())->where('letter', $letter)->exists()) {
-			throw new InvalidArgumentException("A permission set with the letter <highlight>{$letter}<end> already exists.");
+			throw new UserException(B::format(
+				'A permission set with the letter <strong>{letter}</strong> already exists.',
+				letter: $letter,
+			));
 		}
 		$inserts = [];
 		foreach ($perms as $perm) {

@@ -7,6 +7,15 @@ export enum DatabaseType {
   mssql = "mssql",
 }
 
+export interface LinkTemplates {
+  // The URL of an item with {id} and {ql}, null to not link items
+  readonly item: string | null;
+  // The URL of a nano with {id}, null to not link nanos
+  readonly nano: string | null;
+  // The URL of the image of an icon with {icon}, null to not show icons
+  readonly icon: string | null;
+}
+
 export interface BasicSystemInformation {
   // Name of the bot character in AO
   readonly bot_name: string;
@@ -30,6 +39,12 @@ export interface BasicSystemInformation {
   readonly os: string;
   // Which endianness are we running?
   readonly endianness: string;
+  // The symbol in front of commands in the web chat, null if it takes none
+  readonly web_symbol: string | null;
+  // The configured colors of styles like on, off, omni, and clan
+  readonly colors: Record<string, string>;
+  // The configured websites of items and icons
+  readonly links: LinkTemplates;
   // Which database type (mysql/sqlite) are we using?
   readonly db_type: DatabaseType;
 }
@@ -125,6 +140,14 @@ const databaseTypeDecoder = JsonDecoder.enumeration<DatabaseType>(
   "DatabaseType"
 );
 
+const linkTemplatesDecoder = JsonDecoder.object<LinkTemplates>(
+  {
+    item: JsonDecoder.nullable(JsonDecoder.string),
+    nano: JsonDecoder.nullable(JsonDecoder.string),
+    icon: JsonDecoder.nullable(JsonDecoder.string),
+  },
+  "LinkTemplates"
+);
 const basicSystemInformationDecoderMapping = {
   bot_name: JsonDecoder.string,
   superadmins: JsonDecoder.array(JsonDecoder.string, "SuperAdminsArray"),
@@ -137,6 +160,9 @@ const basicSystemInformationDecoderMapping = {
   fs: JsonDecoder.string,
   os: JsonDecoder.string,
   endianness: JsonDecoder.string,
+  web_symbol: JsonDecoder.nullable(JsonDecoder.string),
+  colors: JsonDecoder.dictionary(JsonDecoder.string, "Colors"),
+  links: linkTemplatesDecoder,
   db_type: databaseTypeDecoder,
 };
 

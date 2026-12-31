@@ -5,6 +5,7 @@ namespace Nadybot\Modules\EXPORT_MODULE;
 use function Safe\json_encode;
 
 use Amp\File\FilesystemException;
+use AO\Markup\Build as B;
 use EventSauce\ObjectHydrator\UnableToSerializeObject;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -78,7 +79,7 @@ class ExportController extends ModuleInstance {
 	#[NCA\HandlesCommand('export')]
 	#[NCA\Untestable]
 	#[NCA\Help\Example(
-		command: '<symbol>export 2021-01-31',
+		command: 'export 2021-01-31',
 		description: "Export everything into 'data/export/2021-01-31.json'"
 	)]
 	#[NCA\Help\Prologue(
@@ -95,7 +96,7 @@ class ExportController extends ModuleInstance {
 		if (!$this->fs->exists("{$dataPath}/export")) {
 			$this->fs->createDirectory("{$dataPath}/export", 0o700);
 		}
-		$context->reply('Starting export...');
+		$context->reply(B::text('Starting export...'));
 		$exports = [];
 		foreach ($this->exporters as $key => $exporter) {
 			$exports[$key] = $exporter->export($this->db, $this->logger);
@@ -108,16 +109,16 @@ class ExportController extends ModuleInstance {
 			$cleaned = self::stripNull($serialized);
 			$output = json_encode($cleaned, \JSON_PRETTY_PRINT|\JSON_UNESCAPED_SLASHES);
 		} catch (JsonException | UnableToSerializeObject $e) {
-			$context->reply('There was an error exporting the data: ' . $e->getMessage());
+			$context->reply(B::error('There was an error exporting the data: ' . $e->getMessage()));
 			return;
 		}
 		try {
 			$this->fs->write($fileName, $output);
 		} catch (FilesystemException $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::error($e->getMessage()));
 			return;
 		}
-		$context->reply("The export was successfully saved in {$fileName}.");
+		$context->reply(B::formatSuccess('The export was successfully saved in <strong>{file}</strong>.', file: $fileName));
 	}
 
 	/**

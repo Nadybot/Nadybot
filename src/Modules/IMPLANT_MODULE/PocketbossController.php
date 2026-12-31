@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\IMPLANT_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -9,7 +10,6 @@ use Nadybot\Core\{
 	DB,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\ImplantSlot,
 };
@@ -51,63 +51,73 @@ class PocketbossController extends ModuleInstance {
 	public function pocketbossCommand(CmdContext $context, string $search): void {
 		$data = $this->pbSearchResults($search);
 		$numrows = count($data);
-		$blob = '';
 		if ($numrows === 0) {
-			$msg = 'Could not find any pocket bosses that matched your search criteria.';
-		} elseif ($numrows === 1) {
-			$name = $data[0]->pb;
-			$blob .= $this->singlePbBlob($name);
-			$msg = Text::makeBlob("Remains of {$name}", $blob);
-		} else {
-			$blob = '';
-			foreach ($data as $row) {
-				$pbLink = Text::makeChatcmd($row->pb, "/tell <myname> pocketboss {$row->pb}");
-				$blob .= $pbLink . "\n";
-			}
-			$msg = Text::makeBlob("Search results for {$search} ({$numrows})", $blob);
+			$context->reply(B::error('Could not find any pocket bosses that matched your search criteria.'));
+			return;
 		}
-		$context->reply($msg);
+		if ($numrows === 1) {
+			$name = $data[0]->pb;
+			$context->reply(
+				B::window("Remains of {$name}")
+					->add(...$this->singlePbBlocks($name))
+					->asDocument()
+			);
+			return;
+		}
+		$window = B::window("Search results for {$search} ({$numrows})")
+			->add(B::ul()->add(
+				...array_map(
+					static fn (Pocketboss $row): mixed => B::li(
+						B::cmd("pocketboss {$row->pb}", $row->pb)
+					),
+					$data
+				)
+			));
+		$context->reply($window->asDocument());
 	}
 
-	public function singlePbBlob(string $name): string {
+	/**
+	 * The blocks of the "Remains of {$name}" window
+	 *
+	 * @return list<\AO\Markup\Content>
+	 */
+	public function singlePbBlocks(string $name): array {
 		$data = $this->db->table(Pocketboss::getTable())
 			->where('pb', $name)
 			->orderBy('ql')
 			->asObj(Pocketboss::class);
 		if ($data->isEmpty()) {
-			return '';
+			return [];
 		}
-		$symbs = '';
 
-		/** @var ?Pocketboss */
-		$lastSymb = null;
+		$symbiants = B::ul();
 		foreach ($data as $symb) {
-			if ($symb->type === 'Special') {
-				$name = $this->itemsController->findById($symb->itemid)?->getName() ?? 'Unknown';
-			} elseif (in_array($symb->line, ['Alpha', 'Beta'], true)) {
-				$name = "Xan {$symb->slot} Symbiant, {$symb->type} Unit {$symb->line}";
-			} else {
-				$name = "{$symb->line} {$symb->slot} Symbiant, {$symb->type} Unit Aban";
-			}
-			$symbs .= '<tab>* ' . Text::makeItem($symb->itemid, $symb->itemid, $symb->ql, $name);
-			if ($symb->ql !== 1) {
-				$symbs .= " ({$symb->ql})";
-			}
-			$symbs .= "\n";
-			$lastSymb = $symb;
+			$symbiants->addItem(B::text(
+				B::item($symb->itemid, $symb->itemid, $symb->ql, $this->symbiantName($symb)),
+				$symb->ql !== 1 ? " ({$symb->ql})" : ''
+			));
 		}
+
+		/** @var ?Pocketboss $lastSymb */
+		$lastSymb = $data->last();
 		assert(isset($lastSymb));
-
-		$blob = "<header2>Basic info<end>\n";
-		$blob .= "<tab>Location: <highlight>{$lastSymb->pb_location}<end>";
+		$location = B::text(B::strong($lastSymb->pb_location));
 		if ($lastSymb->bp_location !== $lastSymb->pb_location) {
-			$blob .= ", <highlight>{$lastSymb->bp_location}<end>";
+			$location->add(', ', B::strong($lastSymb->bp_location));
 		}
-		$blob .= "\n<tab>Found on: <highlight>{$lastSymb->bp_mob}<end>, Level <highlight>{$lastSymb->bp_lvl}<end>\n\n";
-		$blob .= "<header2>Symbiants<end>\n".
-			$symbs;
 
-		return $blob;
+		return [
+			B::section('Basic info')->add(
+				B::dl()
+					->addField('Location', $location)
+					->addField('Found on', B::text(
+						B::strong($lastSymb->bp_mob),
+						', Level ',
+						B::strong($lastSymb->bp_lvl),
+					))
+			),
+			B::section('Symbiants')->add($symbiants),
+		];
 	}
 
 	/** @return list<Pocketboss> */
@@ -145,60 +155,63 @@ class PocketbossController extends ModuleInstance {
 	 * You can use 1, 2 or 3 of these arguments or their abbreviations in any order to search.
 	 */
 	#[NCA\HandlesCommand('symbiant')]
-	#[NCA\Help\Example('<symbol>symbiant brain alpha arti')]
-	#[NCA\Help\Example('<symbol>symbiant alpha rhand')]
-	#[NCA\Help\Example('<symbol>symbiant inf')]
-	#[NCA\Help\Example('<symbol>symbiant inf living')]
-	#[NCA\Help\Example('<symbol>symbiant beta control')]
+	#[NCA\Help\Example('symbiant brain alpha arti')]
+	#[NCA\Help\Example('symbiant alpha rhand')]
+	#[NCA\Help\Example('symbiant inf')]
+	#[NCA\Help\Example('symbiant inf living')]
+	#[NCA\Help\Example('symbiant beta control')]
 	#[NCA\Help\Epilogue(
-		"<header2>Slot names<end>\n\n".
-		"<tab>- eye\n".
-		"<tab>- head\n".
-		"<tab>- ear\n".
-		"<tab>- rarm\n".
-		"<tab>- chest\n".
-		"<tab>- larm\n".
-		"<tab>- rwrist\n".
-		"<tab>- waist\n".
-		"<tab>- lwrist\n".
-		"<tab>- rhand\n".
-		"<tab>- legs\n".
-		"<tab>- lhand\n".
-		"<tab>- feet\n\n".
-		"<header2>Types<end>\n\n".
-		"<tab>- support\n".
-		"<tab>- control\n".
-		"<tab>- infantry\n".
-		"<tab>- artillery\n".
-		"<tab>- extermination\n\n".
-		"<header2>Lines<end>\n\n".
-		"<tab>- Alert\n".
-		"<tab>- Cognizant\n".
-		"<tab>- Vital\n".
-		"<tab>- Excited\n".
-		"<tab>- Effective\n".
-		"<tab>- Vigorous\n".
-		"<tab>- Persisting\n".
-		"<tab>- Living\n".
-		"<tab>- Growing\n".
-		"<tab>- Enduring\n".
-		"<tab>- Awakened\n".
-		"<tab>- Active\n".
-		"<tab>- Working\n".
-		"<tab>- Surviving\n".
-		"<tab>- Running\n".
-		"<tab>- Residing\n".
-		"<tab>- Prevailing\n".
-		"<tab>- Operative\n".
-		"<tab>- Breathing\n".
-		"<tab>- Vibrating\n".
-		"<tab>- Moving\n".
-		"<tab>- Animated\n".
-		"<tab>- Lulled\n".
-		"<tab>- Sluggish\n".
-		"<tab>- Sleeping\n".
-		"<tab>- Neglectful\n".
-		"<tab>- Lethargic\n"
+		'<section title="Slot names"><ul>'.
+		'<li>eye</li>'.
+		'<li>head</li>'.
+		'<li>ear</li>'.
+		'<li>rarm</li>'.
+		'<li>chest</li>'.
+		'<li>larm</li>'.
+		'<li>rwrist</li>'.
+		'<li>waist</li>'.
+		'<li>lwrist</li>'.
+		'<li>rhand</li>'.
+		'<li>legs</li>'.
+		'<li>lhand</li>'.
+		'<li>feet</li>'.
+		'</ul></section>'.
+		'<section title="Types"><ul>'.
+		'<li>support</li>'.
+		'<li>control</li>'.
+		'<li>infantry</li>'.
+		'<li>artillery</li>'.
+		'<li>extermination</li>'.
+		'</ul></section>'.
+		'<section title="Lines"><ul>'.
+		'<li>Alert</li>'.
+		'<li>Cognizant</li>'.
+		'<li>Vital</li>'.
+		'<li>Excited</li>'.
+		'<li>Effective</li>'.
+		'<li>Vigorous</li>'.
+		'<li>Persisting</li>'.
+		'<li>Living</li>'.
+		'<li>Growing</li>'.
+		'<li>Enduring</li>'.
+		'<li>Awakened</li>'.
+		'<li>Active</li>'.
+		'<li>Working</li>'.
+		'<li>Surviving</li>'.
+		'<li>Running</li>'.
+		'<li>Residing</li>'.
+		'<li>Prevailing</li>'.
+		'<li>Operative</li>'.
+		'<li>Breathing</li>'.
+		'<li>Vibrating</li>'.
+		'<li>Moving</li>'.
+		'<li>Animated</li>'.
+		'<li>Lulled</li>'.
+		'<li>Sluggish</li>'.
+		'<li>Sleeping</li>'.
+		'<li>Neglectful</li>'.
+		'<li>Lethargic</li>'.
+		'</ul></section>'
 	)]
 	public function symbiantCommand(
 		CmdContext $context,
@@ -252,9 +265,10 @@ class PocketbossController extends ModuleInstance {
 				$line = $matchingLines->firstOrFail();
 				break;
 			}
-			$context->reply(
-				"I cannot find any symbiant line, location or type '<highlight>{$args[$i]}<end>'."
-			);
+			$context->reply(B::formatError(
+				'I cannot find any symbiant line, location or type <kbd>{typed}</kbd>.',
+				typed: $args[$i],
+			));
 			return;
 		}
 
@@ -272,43 +286,45 @@ class PocketbossController extends ModuleInstance {
 		$data = $query->asObj(Pocketboss::class);
 		$numrows = count($data);
 		if ($numrows === 0) {
-			$msg = 'Could not find any symbiants that matched your search criteria.';
-			$context->reply($msg);
+			$context->reply(B::error('Could not find any symbiants that matched your search criteria.'));
 			return;
 		}
-		$implantDesignerLink = Text::makeChatcmd('implant designer', '/tell <myname> implantdesigner');
-		$blob = "Click '[add]' to add symbiant to {$implantDesignerLink}.\n\n";
 
 		/** @var Collection<int,Collection<int,Pocketboss>> */
 		$groupedData = $data->groupByInt('itemid');
 
-		/** @param Collection<int,Pocketboss> $rows */
-		$blob = $groupedData->map(function (Collection $rows, int $itemid) use (&$impDesignSlot): string {
-			/** @var Pocketboss */
+		$window = B::window("Symbiant Search Results ({$numrows})");
+		foreach ($groupedData as $rows) {
 			$symbiant = $rows->firstOrFail();
-			if ($symbiant->type === 'Special') {
-				$name = $this->itemsController->findById($symbiant->itemid)?->getName() ?? 'Unknown';
-			} elseif (in_array($symbiant->line, ['Alpha', 'Beta'], true)) {
-				$name = "Xan {$symbiant->slot} Symbiant, {$symbiant->type} Unit {$symbiant->line}";
-			} else {
-				$name = "{$symbiant->line} {$symbiant->slot} Symbiant, {$symbiant->type} Unit Aban";
-			}
-			$blob = '<pagebreak>' . Text::makeItem($symbiant->itemid, $symbiant->itemid, $symbiant->ql, $name);
-			if ($symbiant->ql !== 1) {
-				$blob .= " ({$symbiant->ql})";
-			}
+			$name = $this->symbiantName($symbiant);
+			$addContent = [B::item($symbiant->itemid, $symbiant->itemid, $symbiant->ql, $name)];
+			$addContent []= " ({$symbiant->ql})";
 			if (isset($impDesignSlot)) {
-				$impDesignerAddLink = Text::makeChatcmd('add', "/tell <myname> implantdesigner {$impDesignSlot} symb {$name}");
-				$blob .= " [{$impDesignerAddLink}]";
+				$addContent []= ' ';
+				$addContent []= B::cmd("implantdesigner {$impDesignSlot} symb {$name}", 'add');
 			}
-			$blob .= "\n";
-			$blob .= 'Found on '.
-				$rows->map(static function (Pocketboss $boss): string {
-					return Text::makeChatcmd($boss->pb, "/tell <myname> pb {$boss->pb}");
-				})->join(', ', ', and ');
-			return $blob;
-		})->join("\n\n");
-		$msg = Text::makeBlob("Symbiant Search Results ({$numrows})", $blob);
-		$context->reply($msg);
+			$addContent []= B::br();
+			$addContent []= 'Found on ';
+			$addContent []= B::join($rows->map(
+				static fn (Pocketboss $boss): mixed => B::cmd("pocketboss {$boss->pb}", $boss->pb)
+			), last: ', and ');
+			$addContent []= B::br();
+			$window->add(
+				B::pagebreak(),
+				B::p(...$addContent)
+			);
+		}
+		$context->reply($window->asDocument());
+	}
+
+	/** The display name of a symbiant item row */
+	private function symbiantName(Pocketboss $symbiant): string {
+		if ($symbiant->type === 'Special') {
+			return $this->itemsController->findById($symbiant->itemid)?->getName() ?? 'Unknown';
+		}
+		if (in_array($symbiant->line, ['Alpha', 'Beta'], true)) {
+			return "Xan {$symbiant->slot} Symbiant, {$symbiant->type} Unit {$symbiant->line}";
+		}
+		return "{$symbiant->line} {$symbiant->slot} Symbiant, {$symbiant->type} Unit Aban";
 	}
 }

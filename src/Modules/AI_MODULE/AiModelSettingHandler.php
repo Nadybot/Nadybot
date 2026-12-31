@@ -3,8 +3,9 @@
 namespace Nadybot\Modules\AI_MODULE;
 
 use Amp\Http\Client\{HttpClientBuilder, Request};
-use Exception;
-use Nadybot\Core\{Attributes as NCA, Hydrator, Text};
+use AO\Markup\{Build as B, Content, InlineContent};
+use Nadybot\Core\{Attributes as NCA, Hydrator};
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\SettingHandlers\SettingHandler;
 use Nadybot\Modules\AI_MODULE\Attributes\AiModel;
 use Psr\Log\LoggerInterface;
@@ -26,22 +27,24 @@ class AiModelSettingHandler extends SettingHandler {
 	private LoggerInterface $logger;
 
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you need to enter the name of a supported model.\n\n".
-			"To change this setting:\n\n".
-			"<highlight>/tell <myname> settings save {$this->row->name} <i>model</i><end>\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you need to enter the name of a supported model.\n\n".
+			"To change this setting:\n\n{syntax}",
+			syntax: $this->saveSyntax('model'),
+		);
 	}
 
 	/** Get a displayable representation of the setting */
-	public function displayValue(string $sender): string {
+	public function displayValue(string $sender): InlineContent {
 		if (!isset($this->row->value) || $this->row->value === '') {
-			return '<grey>&lt;none selected&gt;<end>';
+			return self::emptyValue('<none selected>');
 		}
 		return parent::displayValue($sender);
 	}
 
-	public function getOptions(): string {
+	/** @throws UserException when the models cannot be listed */
+	public function getOptions(): Content {
 		$client = $this->builder->build();
 
 		$request = new Request($this->aiController->aiApiUrl . '/models');
@@ -50,14 +53,14 @@ class AiModelSettingHandler extends SettingHandler {
 		}
 		$response = $client->request($request);
 		if ($response->getStatus() === 401) {
-			throw new Exception('Your API token is invalid.');
+			throw new UserException('Your API token is invalid.');
 		}
 		if ($response->getStatus() !== 200) {
 			$this->logger->error('Error fetching model list from API. Status: {status}, Body: {body}', [
 				'status' => $response->getStatus(),
 				'body' => $response->getBody()->buffer(),
 			]);
-			throw new Exception('Please choose a valid API endpoint first');
+			throw new UserException('Please choose a valid API endpoint first.');
 		}
 		$body = $response->getBody()->buffer();
 		try {
@@ -67,14 +70,12 @@ class AiModelSettingHandler extends SettingHandler {
 				'body' => $body,
 				'exception' => $e,
 			]);
-			throw new Exception('Error sending request to the API. Please check your logs.', previous: $e);
+			throw new UserException('Error sending request to the API. Please check your logs.', previous: $e);
 		}
-		$msg = "<header2>Available Models<end>\n";
+		$labels = [];
 		foreach ($modelList->data as $model) {
-			$saveLink = Text::makeChatcmd('select', "/tell <myname> settings save {$this->row->name} {$model->id}");
-			$msg .= '<tab><highlight>' . htmlspecialchars($model->display_name ?? $model->id) . "<end> [{$saveLink}]\n";
+			$labels[$model->id] = $model->display_name ?? $model->id;
 		}
-
-		return $msg;
+		return B::section('Available Models')->add($this->choice($labels));
 	}
 }

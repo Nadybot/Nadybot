@@ -2,12 +2,12 @@
 
 namespace Nadybot\Modules\WHOMPAH_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	DB,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Faction,
 };
@@ -43,16 +43,18 @@ class WhompahController extends ModuleInstance {
 			->orderBy('city_name')
 			->asObj(WhompahCity::class);
 
-		$blob = "<header2>All known cities with Whom-Pahs<end>\n";
+		$list = B::ul();
 		foreach ($data as $row) {
-			$cityLink = Text::makeChatcmd($row->short_name, "/tell <myname> whompah {$row->short_name}");
-			$blob .= "<tab>{$row->city_name} ({$cityLink})\n";
+			$list->addItem($row->city_name, ' (', B::cmd("whompah {$row->short_name}", $row->short_name), ')');
 		}
-		$blob .= "\nWritten By Tyrence (RK2)\nDatabase from a Bebot module written by POD13";
-
-		$msg = Text::makeBlob('Whompah Cities', $blob);
-
-		$context->reply($msg);
+		$context->reply(
+			B::window('Whompah Cities')
+				->add(
+					B::section('All known cities with Whom-Pahs', $list),
+					B::footer('Written By Tyrence (RK2)', B::br(), 'Database from a Bebot module written by POD13'),
+				)
+				->asDocument()
+		);
 	}
 
 	/** Searches a whompah-route from one location to another */
@@ -66,13 +68,11 @@ class WhompahController extends ModuleInstance {
 		$endCity   = $this->findCity($end);
 
 		if ($startCity === null) {
-			$msg = "Error! Could not find city <highlight>{$start}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find city <kbd>{city}</kbd>.', city: $start));
 			return;
 		}
 		if ($endCity === null) {
-			$msg = "Error! Could not find city <highlight>{$end}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find city <kbd>{city}</kbd>.', city: $end));
 			return;
 		}
 
@@ -82,8 +82,7 @@ class WhompahController extends ModuleInstance {
 		$obj = $this->findWhompahPath([$whompah], $whompahs, $startCity->id);
 
 		if ($obj === null) {
-			$msg = 'There was an error while trying to find the whompah path.';
-			$context->reply($msg);
+			$context->reply(B::error('There was an error while trying to find the whompah path.'));
 			return;
 		}
 		$cities = [];
@@ -91,10 +90,7 @@ class WhompahController extends ModuleInstance {
 			$cities []= $obj->current;
 			$obj = $obj->previous;
 		}
-		$cityList = $this->getColoredNamelist($cities);
-		$msg = implode(' -> ', $cityList);
-
-		$context->reply($msg);
+		$context->reply(B::p(B::join(array_map(self::cityName(...), $cities), ' -> ')));
 	}
 
 	/** Show all whompah-connections of a city */
@@ -103,8 +99,7 @@ class WhompahController extends ModuleInstance {
 		$city = $this->findCity($cityName);
 
 		if ($city === null) {
-			$msg = "Error! Could not find city <highlight>{$cityName}<end>.";
-			$context->reply($msg);
+			$context->reply(B::formatError('Could not find city <kbd>{city}</kbd>.', city: $cityName));
 			return;
 		}
 
@@ -115,10 +110,18 @@ class WhompahController extends ModuleInstance {
 			->select('w2.*')
 			->asObjArr(WhompahCity::class);
 
-		$msg = "From <highlight>{$city->city_name}<end> ({$city->short_name}) you can get to\n- " .
-			implode("\n- ", $this->getColoredNamelist($cities, true));
-
-		$context->reply($msg);
+		$list = B::ul();
+		foreach ($cities as $destination) {
+			$list->addItem(self::cityName($destination), " ({$destination->short_name})");
+		}
+		$context->reply(B::document(
+			B::format(
+				'From <strong>{city}</strong> ({short}) you can get to',
+				city: $city->city_name,
+				short: $city->short_name,
+			),
+			$list,
+		));
 	}
 
 	/**
@@ -179,22 +182,11 @@ class WhompahController extends ModuleInstance {
 		return $network;
 	}
 
-	/**
-	 * @param list<WhompahCity> $cities
-	 *
-	 * @return list<string>
-	 */
-	protected function getColoredNamelist(array $cities, bool $addShort=false): array {
-		return array_map(static function (WhompahCity $city) use ($addShort): string {
-			$faction = strtolower($city->faction->value);
-			if ($city->faction === Faction::Neutral) {
-				$faction = 'green';
-			}
-			$coloredName = "<{$faction}>{$city->city_name}<end>";
-			if ($addShort) {
-				$coloredName .= " ({$city->short_name})";
-			}
-			return $coloredName;
-		}, $cities);
+	/** The name of a city in the colour of its faction, neutral ones in green */
+	public static function cityName(WhompahCity $city): InlineContent {
+		if ($city->faction === Faction::Neutral) {
+			return B::green($city->city_name);
+		}
+		return $city->faction->styled($city->city_name);
 	}
 }

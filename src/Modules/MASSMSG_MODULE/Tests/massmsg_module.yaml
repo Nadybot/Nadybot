@@ -1,5 +1,6 @@
 ---
 name: Mass-message Module
+format: aoxml
 groups:
 
   - name: Commands
@@ -9,19 +10,19 @@ groups:
         expect: Your current mass message preferences
       - command: massmsgs off
         name: Turn off mass messages
-        expect: no longer receive
+        expect: <off>no longer receive</off>
       - command: massmsgs on
         name: Turn mass messages back on
-        expect: again receive
+        expect: <on>again receive</on>
       - command: massinvites
         name: Check my mass invite preferences
         expect: Your current mass message preferences
       - command: massinvites off
         name: Turn off mass invites
-        expect: no longer receive
+        expect: <off>no longer receive</off>
       - command: massinvites on
         name: Turn mass invites back on
-        expect: again receive
+        expect: <on>again receive</on>
       - command: members add Regolus
         name: Add a dummy as member
         expect: has been added as a member
@@ -31,7 +32,7 @@ groups:
       - command: massmsg HEUREKA
         name: Send a mass message
         capture: aotell(Regolus)
-        expect: Your message was sent to <highlight>0<end> people
+        expect: Your message was sent to <strong>0</strong> people
         expect-captured: ^$
       - command: test logon Regolus
         name: Let our dummy logon
@@ -42,7 +43,7 @@ groups:
       - command: massmsg HEUREKA
         name: Send the mass message again
         capture: aotell(Regolus)
-        expect: Your message was sent to <highlight>1<end> person
+        expect: Your message was sent to <strong>1</strong> person
         expect-captured:
           - Message from <superadmin>
           - massmsgs on
@@ -54,7 +55,7 @@ groups:
       - command: massinv CATANIA
         name: Send the a mass invite
         capture: aotell(Regolus)
-        expect: Your message was sent to <highlight>1<end> person
+        expect: Your message was sent to <strong>1</strong> person
         expect-captured:
           - Invite from <superadmin>
           - massmsgs on

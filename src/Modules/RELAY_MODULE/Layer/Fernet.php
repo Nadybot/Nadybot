@@ -33,7 +33,7 @@ class Fernet implements RelayLayerInterface {
 	 * @psalm-param positive-int     $iterations
 	 */
 	public function __construct(
-		#[NCA\Param(type: ParamType::Secret)] string $password,
+		#[NCA\Param(type: ParamType::Secret), \SensitiveParameter] string $password,
 		#[NCA\Param(type: ParamType::Secret)] string $salt,
 		#[NCA\Param(name: 'hash')] string $hashAlgo='sha256',
 		#[NCA\Param] int $iterations=10_000,
@@ -61,10 +61,16 @@ class Fernet implements RelayLayerInterface {
 		return array_map([$this->fernet, 'encode'], $data);
 	}
 
-	public function receive(RelayMessage $msg): RelayMessage {
-		foreach ($msg->packages as &$text) {
-			$text = $this->fernet->decode($text);
+	public function receive(RelayMessage $msg): ?RelayMessage {
+		$decoded = [];
+		foreach ($msg->packages as $text) {
+			$plain = $this->fernet->decode($text);
+			if ($plain === null) {
+				return null;
+			}
+			$decoded[] = $plain;
 		}
+		$msg->packages = $decoded;
 		return $msg;
 	}
 }

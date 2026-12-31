@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\TRACKER_MODULE;
 
+use AO\Markup\Build as B;
 use Exception;
 use Nadybot\Core\Types\Profession;
 use ParserGenerator\Parser;
@@ -57,10 +58,7 @@ class TrackerOnlineParser {
 				$wordEnd = strlen($input) + 1;
 			}
 			$found = substr($input, $wordStart+1, $wordEnd - $wordStart - 1);
-			throw new TrackerOnlineParserException(
-				"'<highlight>{$found}<end>' ".
-				'is not a valid filter criteria.'
-			);
+			throw new TrackerOnlineParserException(B::format('<kbd>{found}</kbd> is not a valid filter criteria.', found: $found));
 		}
 		$layers = $expr->findAll('option');
 

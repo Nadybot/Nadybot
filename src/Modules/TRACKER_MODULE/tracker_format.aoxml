@@ -1,0 +1,70 @@
+This setting supports the use of conditionals and placeholders.
+You can use any of the defined placeholders with <strong>{token}</strong>.
+
+Tokens:
+
+<indent>
+	<strong>name</strong>: Name of the character
+	<strong>c-name</strong>: Name of the character, colored by its faction
+	<strong>first-name</strong>: First name of the character
+	<strong>last-name</strong>: Last name of the character
+	<strong>level</strong>: The level
+	<strong>c-level</strong>: The bold level
+	<strong>ai-level</strong>: The AI level
+	<strong>c-ai-level</strong>: The green AI level
+	<strong>tl</strong>: The title level (1-7)
+	<strong>profession</strong>:
+	<strong>prof</strong>: The long name of the profession (e.g. Enforcer)
+	<strong>c-profession</strong>:
+	<strong>c-prof</strong>: The bold name of the profession
+	<strong>short-prof</strong>: Short name of the profession (e.g. Enf)
+	<strong>c-short-prof</strong>: Bold short name
+	<strong>org</strong>: The name of the org (if any)
+	<strong>c-org</strong>: Org name, colored by its faction
+	<strong>org-rank</strong>: Rank of the character in the org (Member, Officer, ...)
+	<strong>breed</strong>: Breed of the character
+	<strong>c-breed</strong>: Bold breed of the character
+	<strong>faction</strong>: Name of the faction (Neutral, Clan, Omni)
+	<strong>c-faction</strong>: Colored name of the faction
+	<strong>gender</strong>: Gender
+	<strong>dimension</strong>: The number of the character's dimension
+	<strong>whois</strong>: Short whois information with name, level, ai-level, prof, org and rank
+</indent>
+
+If nothing is known about a character, only <strong>name</strong>, <strong>c-name</strong>, <strong>faction</strong>, <strong>c-faction</strong> and <strong>dimension</strong> are set.
+
+Conditions:
+
+<indent>
+	<strong>{?&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is set&gt;<strong>}</strong>
+	Example: <strong>{?org:, {c-org}}</strong>
+	Will only show '<strong>, {c-org}</strong>' if <strong>{org}</strong> is set.
+
+	<strong>{!&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is not set&gt;<strong>}</strong>
+	Example: <strong>{!org:Not in an org}</strong>
+	Will only show '<strong>Not in an org</strong>' if <strong>{org}</strong> is not set.
+</indent>
+
+You can add color to the text by using <strong>&lt;color&gt;text&lt;/color&gt;</strong>
+<strong>&lt;green&gt;online&lt;/green&gt;</strong> becomes <green>online</green>.
+
+Supported are:
+
+<indent>
+	&lt;strong&gt;: <strong>example</strong>
+	&lt;on&gt;: <on>example</on>
+	&lt;off&gt;: <off>example</off>
+	&lt;white&gt;: <white>example</white>
+	&lt;yellow&gt;: <yellow>example</yellow>
+	&lt;blue&gt;: <blue>example</blue>
+	&lt;green&gt;: <green>example</green>
+	&lt;red&gt;: <red>example</red>
+	&lt;orange&gt;: <orange>example</orange>
+	&lt;grey&gt;: <grey>example</grey>
+	&lt;cyan&gt;: <cyan>example</cyan>
+	&lt;violet&gt;: <violet>example</violet>
+	&lt;neutral&gt;: <neutral>example</neutral>
+	&lt;omni&gt;: <omni>example</omni>
+	&lt;clan&gt;: <clan>example</clan>
+	&lt;unknown&gt;: <unknown>example</unknown>
+</indent>

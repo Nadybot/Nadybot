@@ -13,6 +13,17 @@ class MigrateToTrackerFormat implements SchemaMigration {
 	private TrackerController $trackerController;
 
 	public function migrate(LoggerInterface $logger, DB $db): void {
+		$hasOldSettings = $db->table(Setting::getTable())
+			->whereIn('name', [
+				'tracker_layout',
+				'tracker_use_faction_color',
+				'tracker_show_level',
+				'tracker_show_prof',
+				'tracker_show_org',
+			])->exists();
+		if (!$hasOldSettings) {
+			return;
+		}
 		$trackerLayout = (int)($this->getSetting($db, 'tracker_layout') ?? 0);
 		if ($trackerLayout === 0) {
 			$trackerLayoutOn = 'TRACK: %s logged <on>on<end>.';
@@ -48,8 +59,11 @@ class MigrateToTrackerFormat implements SchemaMigration {
 		}
 		$formatOn = sprintf($trackerLayoutOn, $info);
 		$formatOff = sprintf($trackerLayoutOff, $info);
-		$this->trackerController->trackerLogon = $formatOn;
-		$this->trackerController->trackerLogoff = $formatOff;
+		// These are the defaults of settings that do not exist yet, so they have to be in today's format
+		$this->trackerController->trackerLogon = MigrateTrackerFormatToAoXml::convert($formatOn)
+			?? $this->trackerController->trackerLogon;
+		$this->trackerController->trackerLogoff = MigrateTrackerFormatToAoXml::convert($formatOff)
+			?? $this->trackerController->trackerLogoff;
 	}
 
 	protected function getSetting(DB $db, string $name): ?string {

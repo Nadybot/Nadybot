@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\ITEMS_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
+use AO\Markup\Node\{Image, ImageSource};
 use Nadybot\Core\Attributes\DB\{Shared, Table};
 use Nadybot\Core\DBTable;
 use Nadybot\Core\Types\{AOIcon, AOItemSpec, Bitfield, CarrySlot, EnumBitfield, ImplantSlot, ItemFlag, ItemProperty, WearSlot};
@@ -46,6 +48,12 @@ class AODBEntry extends DBTable implements AOItemSpec, AOIcon {
 		} else {
 			$this->slot = (new Bitfield())->setInt($slot);
 		}
+	}
+
+	/** The link names the item as the game does at that QL */
+	public function itemLink(?int $ql=null, null|string|InlineContent $label=null): InlineContent {
+		$ql ??= $this->lowql;
+		return B::item($this->lowid, $this->highid, $ql, $label ?? $this->getNameAtQL($ql));
 	}
 
 	public function getLink(?int $ql=null, ?string $text=null): string {
@@ -96,6 +104,10 @@ class AODBEntry extends DBTable implements AOItemSpec, AOIcon {
 
 	public function getIconID(): int {
 		return $this->icon;
+	}
+
+	public function iconImage(): Image {
+		return new Image(ImageSource::Rdb, (string)$this->icon);
 	}
 
 	public function getIcon(): string {

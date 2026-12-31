@@ -8,7 +8,7 @@ use Nadybot\Core\Attributes\Event;
 abstract class TopicEvent {
 	/**
 	 * @param string $player The names of the sender
-	 * @param string $topic  The topic that was set or unset if cleared
+	 * @param string $topic  The topic that was set or unset if cleared, as AoXML
 	 */
 	public function __construct(
 		public string $player,

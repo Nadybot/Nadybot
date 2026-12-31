@@ -5,8 +5,12 @@ namespace Nadybot\Modules\WORLDBOSS_MODULE;
 use function Amp\delay;
 use function Safe\json_encode;
 use Amp\Http\Client\{HttpClientBuilder, Request};
+use AO\Markup\{
+	Build as B,
+	Content,
+	InlineContent,
+};
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
-use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -15,21 +19,22 @@ use Nadybot\Core\{
 	Events\ConnectEvent,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Exceptions\UserException,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	MyOrg,
 	Nadybot,
 	ParamClass\PDuration,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Faction,
 	Types\MessageEmitter,
 	Util,
 };
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\TIMERS_MODULE\{
 	Alert,
 	Timer,
@@ -61,15 +66,15 @@ use ValueError;
 	),
 ]
 class GauntletBuffController extends ModuleInstance implements MessageEmitter {
-	public const SIDE_NONE = 'none';
+	public const string SIDE_NONE = 'none';
 
 	/** @var string */
-	public const GAUNTLET_API = 'https://timers.aobots.org/api/v1.1/gaubuffs';
+	public const string GAUNTLET_API = 'https://timers.aobots.org/api/v1.1/gaubuffs';
 
 	/** Times to display gaubuff timer alerts */
 	#[NCA\Setting\Text(
 		options: ['30m 10m'],
-		help: 'gau_times.txt',
+		help: 'gau_times.aoxml',
 	)]
 	public string $gaubuffTimes = '30m 10m';
 
@@ -83,52 +88,58 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 
 	/** Message to send when the Gauntlet buff is expiring soon */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{c-side} Gauntlet buff runs out in {c-duration}.',
 		],
-		help: 'gauntlet_expiry_warning.txt',
+		help: 'gauntlet_expiry_warning.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
-			'c-side' => '<clan>Clan<end>',
+			'c-side' => '<clan>Clan</clan>',
 			'duration' => '15 minutes',
-			'c-duration' => '<highlight>15 minutes<end>',
+			'c-duration' => '<strong>15 minutes</strong>',
 		],
 	)]
 	public string $gauntletExpiryWarning = '{c-side} Gauntlet buff runs out in {c-duration}.';
 
 	/** Message to send when the Gauntlet buff has expired */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
-			'{c-side} Gauntlet buff <highlight>expired<end>.',
+			'{c-side} Gauntlet buff <strong>expired</strong>.',
 		],
-		help: 'gauntlet_expired_notification.txt',
+		help: 'gauntlet_expired_notification.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
-			'c-side' => '<clan>Clan<end>',
+			'c-side' => '<clan>Clan</clan>',
 		],
 	)]
-	public string $gauntletExpiredNotification = '{c-side} Gauntlet buff <highlight>expired<end>.';
+	public string $gauntletExpiredNotification = '{c-side} Gauntlet buff <strong>expired</strong>.';
 
 	/** Message to send when the Gauntlet buff is set */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'Gauntletbuff timer for {c-side} has been set and expires at {c-expiry}.',
 			'Gauntletbuff timer for {c-side} has been set and expires in {c-duration}.',
 		],
-		help: 'gauntlet_set_notification.txt',
+		help: 'gauntlet_set_notification.aoxml',
 		exampleValues: [
 			'side' => 'Clan',
-			'c-side' => '<clan>Clan<end>',
+			'c-side' => '<clan>Clan</clan>',
 			'expiry' => 'Mon, 15:00 UTC (01-Jan-2023)',
-			'c-expiry' => '<highlight>Mon, 15:00 UTC (01-Jan-2023)<end>',
+			'c-expiry' => '<strong>Mon, 15:00 UTC (01-Jan-2023)</strong>',
 			'duration' => '30 minutes',
-			'c-duration' => '<highlight>30 minutes<end>',
+			'c-duration' => '<strong>30 minutes</strong>',
 		],
 	)]
 	public string $gauntletSetNotification = 'Gauntletbuff timer for {c-side} has been set and expires at {c-expiry}.';
 
 	#[NCA\Logger]
 	private LoggerInterface $logger;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private HttpClientBuilder $builder;
@@ -213,10 +224,10 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		foreach (explode(' ', $new) as $utime) {
 			$secs = Util::parseTime($utime);
 			if ($secs === 0) {
-				throw new Exception("<highlight>{$new}<end> is not a list of budatimes.");
+				throw new UserException(B::format('<kbd>{times}</kbd> is not a list of budatimes.', times: $new));
 			}
 			if (isset($lastTime) && $secs >= $lastTime) {
-				throw new Exception('You have to give notification times in descending order.');
+				throw new UserException('You have to give notification times in descending order.');
 			}
 			$lastTime = $secs;
 		}
@@ -232,20 +243,20 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		$alertTimes []= 0; // timer runs out
 		$tokens = [
 			'side' => $side->value,
-			'c-side' => $side->inColor(),
+			'c-side' => $side->styled(),
 		];
 		foreach ($alertTimes as $alertTime) {
 			if (($time - $alertTime) > time()) {
 				if ($alertTime === 0) {
-					$alertMessage = Text::renderPlaceholders($this->gauntletExpiredNotification, $tokens);
+					$alertMessage = $this->markup->renderTemplate($this->gauntletExpiredNotification, TemplateFormat::AoXml, $tokens);
 				} else {
 					$tokens['expiry'] = $this->tmTime($time);
 					$tokens['duration'] = Util::unixtimeToReadable($alertTime);
-					$tokens['c-expiry'] = '<highlight>' . $tokens['expiry'] . '<end>';
-					$tokens['c-duration'] = '<highlight>' . $tokens['duration'] . '<end>';
-					$alertMessage = Text::renderPlaceholders($this->gauntletExpiryWarning, $tokens);
+					$tokens['c-expiry'] = B::strong($tokens['expiry']);
+					$tokens['c-duration'] = B::strong($tokens['duration']);
+					$alertMessage = $this->markup->renderTemplate($this->gauntletExpiryWarning, TemplateFormat::AoXml, $tokens);
 				}
-				$alerts []= new Alert(message: $alertMessage, time: $time - $alertTime);
+				$alerts []= new Alert(message: $this->markup->aoxml($alertMessage), time: $time - $alertTime);
 			}
 		}
 		$data = [];
@@ -265,7 +276,7 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function gaubuffcallback(Timer $timer, Alert $alert): void {
-		$rMsg = new RoutableMessage($alert->message);
+		$rMsg = $this->markup->routableMessage($this->markup->parse($alert->message));
 		$rMsg->appendPath(new Source(
 			Source::SYSTEM,
 			'gauntlet-buff'
@@ -303,30 +314,31 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		#[NCA\Parameter\StrChoice('clan', 'omni')] ?string $buffSide
 	): void {
 		$sides = $this->getSidesToShowBuff($buffSide);
-		$msgs = [];
+		$lines = [];
 		foreach ($sides as $side) {
 			$timer = $this->timerController->get("Gaubuff_{$side->lower()}");
 			if ($timer !== null && isset($timer->endtime)) {
-				$gaubuff = $timer->endtime - time();
-				$msgs []= $side->inColor($side->value . ' Gauntlet buff') .' runs out '.
-					'in <highlight>'.Util::unixtimeToReadable($gaubuff).'<end>.';
+				$lines []= $this->gauntletBuffLine($side, $timer->endtime - time());
 			}
 		}
-		if (!count($msgs)) {
+		if (!count($lines)) {
 			if (count($sides) === 1) {
-				$context->reply('No ' . $sides[0]->inColor($sides[0]->value . ' Gauntlet buff') . ' available.');
+				$context->reply(B::formatError(
+					'No {side} available.',
+					side: $sides[0]->styled($sides[0]->value . ' Gauntlet buff'),
+				));
 			} else {
-				$context->reply('No Gauntlet buff available for either side.');
+				$context->reply(B::formatError('No Gauntlet buff available for either side.'));
 			}
 			return;
 		}
-		$context->reply(implode("\n", $msgs));
+		$context->reply(B::document(...array_map(static fn (InlineContent $line) => B::p($line), $lines)));
 	}
 
 	/** Set the Gauntlet buff timer for your default faction or the given one */
 	#[NCA\HandlesCommand('gaubuff set/update')]
-	#[NCA\Help\Example('<symbol>gaubuff 14h')]
-	#[NCA\Help\Example('<symbol>gaubuff clan 10h15m')]
+	#[NCA\Help\Example('gaubuff 14h')]
+	#[NCA\Help\Example('gaubuff clan 10h15m')]
 	public function gaubuffSetCommand(
 		CmdContext $context,
 		#[NCA\Parameter\StrChoice('clan', 'omni')] ?string $faction,
@@ -335,28 +347,29 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		$defaultSide = $this->gaubuffDefaultSide;
 		$faction ??= $defaultSide;
 		if ($faction === static::SIDE_NONE) {
-			$msg = 'You have to specify for which side the buff is: omni or clan';
-			$context->reply($msg);
+			$context->reply(B::formatError('You have to specify for which side the buff is: omni or clan'));
 			return;
 		}
 		$faction = Faction::from(ucfirst($faction));
 		$buffEnds = $duration->toSecs();
 		if ($buffEnds < 1) {
-			$msg = '<highlight>' . $duration() . '<end> is not a valid budatime string.';
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'{duration} is not a valid budatime string.',
+				duration: B::kbd($duration()),
+			));
 			return;
 		}
 		$buffEnds += time();
 		$this->setGaubuff($faction, $buffEnds, $context->char->name, time());
 		$tokens = [
 			'side' => $faction->value,
-			'c-side' => $faction->inColor(),
+			'c-side' => $faction->styled(),
 			'expiry' => $this->tmTime($buffEnds),
 			'duration' => Util::unixtimeToReadable($buffEnds - time()),
 		];
-		$tokens['c-expiry'] = '<highlight>' . $tokens['expiry'] . '<end>';
-		$tokens['c-duration'] = '<highlight>' . $tokens['duration'] . '<end>';
-		$msg = Text::renderPlaceholders($this->gauntletSetNotification, $tokens);
+		$tokens['c-expiry'] = B::strong($tokens['expiry']);
+		$tokens['c-duration'] = B::strong($tokens['duration']);
+		$msg = $this->markup->renderTemplate($this->gauntletSetNotification, TemplateFormat::AoXml, $tokens);
 		$context->reply($msg);
 		$event = new SyncGaubuffEvent(
 			expires: $buffEnds,
@@ -374,10 +387,11 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 			return;
 		}
 		$this->setGaubuff($event->faction, $event->expires, $event->sender, time());
-		$msg = 'Gauntletbuff timer for ' . $event->faction->inColor() . ' has '.
-			'been set and expires at <highlight>' . $this->tmTime($event->expires).
-			'<end>.';
-		$rMsg = new RoutableMessage($msg);
+		$rMsg = $this->markup->routableMessage(B::format(
+			'Gauntletbuff timer for {side} has been set and expires at {expiry}.',
+			side: $event->faction->styled(),
+			expiry: B::strong($this->tmTime($event->expires)),
+		));
 		$rMsg->appendPath(new Source(
 			Source::SYSTEM,
 			'gauntlet-buff'
@@ -389,39 +403,47 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 		NCA\NewsTile(
 			name: 'gauntlet-buff',
 			description: 'Show the remaining time of the currently popped Gauntlet buff(s) - if any',
-			example: "<header2>Gauntlet buff<end>\n".
-				'<tab><omni>Omni Gauntlet buff<end> runs out in <highlight>4 hrs 59 mins 31 secs<end>.'
+			example: '<section title="Gauntlet buff">'.
+				'<omni>Omni Gauntlet buff</omni> runs out in <strong>4 hrs 59 mins 31 secs</strong>.'.
+				'</section>'
 		)
 	]
-	public function gauntletBuffNewsTile(string $sender): ?string {
+	public function gauntletBuffNewsTile(string $sender): ?Content {
 		$buffLine = $this->getGauntletBuffLine();
-		if (isset($buffLine)) {
-			$buffLine = "<header2>Gauntlet buff<end>\n{$buffLine}";
+		if (!isset($buffLine)) {
+			return null;
 		}
-		return $buffLine;
+		return B::section('Gauntlet buff', B::p($buffLine));
 	}
 
-	public function getGauntletBuffLine(): ?string {
+	public function getGauntletBuffLine(): ?InlineContent {
 		$defaultSide = $this->gaubuffDefaultSide;
 		$sides = $this->getSidesToShowBuff(($defaultSide === 'none') ? null : $defaultSide);
-		$msgs = [];
+		$lines = [];
 		foreach ($sides as $side) {
 			$timer = $this->timerController->get("Gaubuff_{$side->lower()}");
 			if ($timer !== null && isset($timer->endtime)) {
-				$gaubuff = $timer->endtime - time();
-				$msgs []= '<tab>' . $side->inColor($side->value . ' Gauntlet buff') . ' runs out '.
-					'in <highlight>'.Util::unixtimeToReadable($gaubuff)."<end>.\n";
+				$lines []= $this->gauntletBuffLine($side, $timer->endtime - time());
 			}
 		}
-		if (!count($msgs)) {
+		if (!count($lines)) {
 			return null;
 		}
-		return implode('', $msgs);
+		return B::join($lines, B::br());
 	}
 
 	public function getIsActive(Faction $faction): bool {
 		$timer = $this->timerController->get("Gaubuff_{$faction->lower()}");
 		return $timer !== null && isset($timer->endtime);
+	}
+
+	/** The line telling that a Gauntlet buff runs out */
+	private function gauntletBuffLine(Faction $side, int $secsLeft): InlineContent {
+		return B::format(
+			'{side} runs out in {duration}.',
+			side: $side->styled($side->value . ' Gauntlet buff'),
+			duration: B::duration($secsLeft),
+		);
 	}
 
 	/** Check if the given Gauntlet buff is valid and set or update a timer for it */
@@ -458,21 +480,21 @@ class GauntletBuffController extends ModuleInstance implements MessageEmitter {
 
 	private function showGauntletBuff(string $sender): void {
 		$sides = $this->getSidesToShowBuff();
-		$msgs = [];
+		$lines = [];
 		foreach ($sides as $side) {
 			$timer = $this->timerController->get("Gaubuff_{$side->lower()}");
 			if ($timer === null || !isset($timer->endtime)) {
 				continue;
 			}
-			$msgs []= $side->inColor($side->value . ' Gauntlet buff') . ' '.
-					'runs out in <highlight>'.
-					Util::unixtimeToReadable($timer->endtime - time()).
-					'<end>.';
+			$lines []= $this->gauntletBuffLine($side, $timer->endtime - time());
 		}
-		if (!count($msgs)) {
+		if (!count($lines)) {
 			return;
 		}
-		$this->chatBot->sendMassTell(implode("\n", $msgs), $sender);
+		$this->chatBot->sendMassTell(
+			B::document(...array_map(static fn (InlineContent $line) => B::p($line), $lines)),
+			$sender
+		);
 	}
 
 	/**

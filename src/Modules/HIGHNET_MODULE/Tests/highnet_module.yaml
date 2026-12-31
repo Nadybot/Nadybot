@@ -1,12 +1,13 @@
 ---
 name: Highnet Module
+format: aoxml
 groups:
 
   - name: Commands
     tests:
       - command: highnet
         name: Get an overview of the current Highnet-connection
-        expect: Not connected to a any feed at all
+        expect: Not connected to any feed at all
       - command: highnet init
         name: Initialize the settings
         expect: Routing for Highnet initialized
@@ -24,7 +25,7 @@ groups:
         name: List the new filters
         expect:
           - Currently active filters
-          - highnet filter del (?<filter1_id>[0-9a-f-]{36}).* highnet filter del (?<filter2_id>[0-9a-f-]{36})
+          - highnet filter del (?<filter1_id>[0-9a-f-]{36})<[\s\S]*>highnet filter del (?<filter2_id>[0-9a-f-]{36})
       - command: highnet filter rem {filter1_id}
         name: Delete the first filter
         expect: Filter .* successfully deleted
@@ -32,12 +33,16 @@ groups:
         name: Delete the second filter
         expect: Filter .* successfully deleted
 
+      - command: highnet filter rem {filter2_id}
+        name: A filter can only be deleted once
+        expect: Highnet filter <kbd>{filter2_id}</kbd> does not exist
+
       - command: highnet filter permanent channel pvp
         name: Permanently block that annoying PvP-channel
-        expect: The channel pvp does not exist
+        expect: The channel <kbd>pvp</kbd> does not exist
       - command: highnet filter 1h channel pvm
         name: Permanently block that annoying PvM-channel
-        expect: The channel pvm does not exist
+        expect: The channel <kbd>pvm</kbd> does not exist
 
       - command: highnet filter 1d dimension 6
         name: Let's block RK19 for 1 day
@@ -50,7 +55,7 @@ groups:
         name: List the new filters
         expect:
           - Currently active filters
-          - highnet filter del (?<filter1_id>[0-9a-f-]{36}).* highnet filter del (?<filter2_id>[0-9a-f-]{36})
+          - highnet filter del (?<filter1_id>[0-9a-f-]{36})<[\s\S]*>highnet filter del (?<filter2_id>[0-9a-f-]{36})
       - command: highnet filter rem {filter1_id}
         name: Delete the first filter
         expect: Filter .* successfully deleted

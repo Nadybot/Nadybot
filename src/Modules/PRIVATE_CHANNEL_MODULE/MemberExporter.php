@@ -17,7 +17,9 @@ use Nadybot\Core\{
 	Types\ExporterInterface,
 	Types\ImporterInterface
 };
+use Nadybot\Core\Attributes\Hydrator\ParseBool;
 use Nadybot\Core\DBSchema\{Admin, Member};
+use Nadybot\Core\Markup\StoredText;
 use Nadybot\Core\Modules\PREFERENCES\Preferences;
 use Nadybot\Modules\GUILD_MODULE\OrgMember;
 use Nadybot\Modules\MASSMSG_MODULE\MassMsgController;
@@ -123,21 +125,21 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 		foreach ($result as &$datum) {
 			assert(isset($datum->character->name), 'Every member of the bot must have a name');
 			$datum->rank = $this->accessManager->getSingleAccessLevel($datum->character->name)->value;
-			$logonMessage = $this->preferences->get($datum->character->name, 'logon_msg');
-			$logoffMessage = $this->preferences->get($datum->character->name, 'logoff_msg');
+			$logonMessage = $this->preferences->get($datum->character->name, 'logon-msg');
+			$logoffMessage = $this->preferences->get($datum->character->name, 'logoff-msg');
 			$massMessages = $this->preferences->get($datum->character->name, MassMsgController::PREF_MSGS);
 			$massInvites = $this->preferences->get($datum->character->name, MassMsgController::PREF_INVITES);
 			if (isset($logonMessage) && strlen($logonMessage)) {
-				$datum->logonMessage ??= $logonMessage;
+				$datum->logonMessage ??= StoredText::toBbml($logonMessage);
 			}
 			if (isset($logoffMessage) && strlen($logoffMessage)) {
-				$datum->logoffMessage ??= $logoffMessage;
+				$datum->logoffMessage ??= StoredText::toBbml($logoffMessage);
 			}
 			if (isset($massMessages) && strlen($massMessages)) {
-				$datum->receiveMassMessages ??= $massMessages === 'on';
+				$datum->receiveMassMessages ??= ParseBool::parse($massMessages);
 			}
 			if (isset($massInvites) && strlen($massInvites)) {
-				$datum->receiveMassInvites ??= $massInvites === 'on';
+				$datum->receiveMassInvites ??= ParseBool::parse($massInvites);
 			}
 		}
 		return $result;
@@ -198,16 +200,16 @@ class MemberExporter extends ModuleInstance implements ExporterInterface, Import
 					));
 				}
 				if (isset($member->logonMessage)) {
-					$this->preferences->save($name, 'logon_msg', $member->logonMessage);
+					$this->preferences->save($name, 'logon-msg', StoredText::fromAomlWithTags($member->logonMessage));
 				}
 				if (isset($member->logoffMessage)) {
-					$this->preferences->save($name, 'logoff_msg', $member->logoffMessage);
+					$this->preferences->save($name, 'logoff-msg', StoredText::fromAomlWithTags($member->logoffMessage));
 				}
 				if (isset($member->receiveMassInvites)) {
-					$this->preferences->save($name, MassMsgController::PREF_INVITES, $member->receiveMassInvites ? 'on' : 'off');
+					$this->preferences->save($name, MassMsgController::PREF_INVITES, $member->receiveMassInvites ? 'yes' : 'no');
 				}
 				if (isset($member->receiveMassMessages)) {
-					$this->preferences->save($name, MassMsgController::PREF_MSGS, $member->receiveMassMessages ? 'on' : 'off');
+					$this->preferences->save($name, MassMsgController::PREF_MSGS, $member->receiveMassMessages ? 'yes' : 'no');
 				}
 			}
 			$this->raidRankController->uploadRaidRanks();

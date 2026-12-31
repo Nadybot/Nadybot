@@ -1,5 +1,6 @@
 ---
 name: News Module
+format: aoxml
 groups:
 
   - name: News-Command
@@ -18,6 +19,15 @@ groups:
         expect:
           - test1
           - (?<news_id>[a-f0-9-]{36})
+      - command: 'news add WTB <a href="itemref://246660/246661/250">Belt Component Platform</a> &lt;3'
+        name: News can have items and special characters
+        expect: News has been added
+      - command: news
+        name: The item is a link
+        expect: 'WTB <item id="246660/246661" ql="250">Belt Component Platform</item> &lt;3'
+      - command: executesql delete from news where news like '%WTB%'
+        name: Remove it again
+        expect: Query run successfully
       - command: news unpin {news_id}
         name: Try to unpin unpinned news
         expect: is not pinned
@@ -63,6 +73,8 @@ groups:
           - news
           - polls
           - popular-commands
+          - Your main is <strong>Nady</strong>
+        unexpected: '&lt;'
       - command: startpage pick 0 time
         name: 'Put a time-tile on slot #0'
         expect:
@@ -88,7 +100,15 @@ groups:
       - command: start
         name: Look at our welcome-page now
         expect: Time.*see more.*GSP.*(Currently playing|currently not playing any music)
-        unexpected: '[nN]ews'
+        unexpected: '<section title="News|<h2>News'
+      - command: settings save startpage_startmsg Hi &lt;green&gt;{name}&lt;/green&gt; of {myname}
+        name: The message can have markup and placeholders
+        expect: has been saved with new value
+      - command: start
+        name: The message is the link and the title
+        expect:
+          - '>Hi <green><superadmin></green> of <myname/></popup>'
+          - '<window [^>]*title="Hi <superadmin> of \w+">'
       - command: startpage rem gsp
         name: Remove the GSP tile
         expect: news.*time
@@ -97,4 +117,22 @@ groups:
         expect: news
       - command: startpage rem news
         name: Remove the News tile
+        expect: The current startpage is empty
+      - command: startpage pick 0 popular-commands
+        name: Show the popular commands on the startpage
+        expect: popular-commands
+      - command: start
+        name: The most used commands are listed
+        expect: <section title="Popular commands">\s*\w+
+      - command: startpage rem popular-commands
+        name: Remove the popular commands
+        expect: The current startpage is empty
+      - command: startpage pick 0 alts-info
+        name: Show the alts on the startpage
+        expect: alts-info
+      - command: start
+        name: The account tile shows the main character
+        expect: '<section title="Account">\s*Your main is <strong><superadmin></strong>'
+      - command: startpage rem alts-info
+        name: Remove the alts tile
         expect: The current startpage is empty

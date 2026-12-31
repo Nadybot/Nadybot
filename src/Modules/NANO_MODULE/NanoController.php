@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace Nadybot\Modules\NANO_MODULE;
 
+use AO\Markup\{
+	Build as B,
+	Builder\InlineBlockBuilder,
+	Builder\SectionBuilder,
+	Content,
+	Document,
+	InlineContent,
+};
 use Illuminate\Database\Query\Builder;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -15,8 +23,6 @@ use Nadybot\Core\{
 	Exceptions\UserException,
 	ModuleInstance,
 	Safe,
-	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\Profession,
 };
@@ -86,9 +92,6 @@ class NanoController extends ModuleInstance {
 	private DB $db;
 
 	#[NCA\Inject]
-	private SettingManager $settingManager;
-
-	#[NCA\Inject]
 	private PlayerManager $playerManager;
 
 	#[NCA\Inject]
@@ -111,9 +114,6 @@ class NanoController extends ModuleInstance {
 	#[NCA\HandlesCommand('nano')]
 	#[NCA\Help\Group('nano')]
 	public function nanoCommand(CmdContext $context, string $search): void {
-		$gmiLink = null;
-		$info = null;
-		$search = htmlspecialchars_decode($search);
 		$query = $this->db->table(Nano::getTable())
 			->orderBy('strain')
 			->orderBy('sub_strain')
@@ -122,57 +122,57 @@ class NanoController extends ModuleInstance {
 		$tmp = explode(' ', $search);
 		$this->db->addWhereFromParams($query, $tmp, 'nano_name');
 
-		$data = $query->asObj(Nano::class);
-
-		$count = $data->count();
-		if ($count === 0) {
-			$msg = 'No nanos found.';
-			$context->reply($msg);
+		$nanos = $query->asObj(Nano::class)->toList();
+		if (count($nanos) === 0) {
+			$context->reply(B::error('No nanos found.'));
 			return;
 		}
-		$blob = '';
-		$currentNanoline = -1;
-		$currentSubstrain = null;
-		foreach ($data as $row) {
-			/** @var Nano $row */
-			$defColor = $this->settingManager->getString('default_window_color');
-			if ($currentNanoline !== $row->strain || $currentSubstrain !== $row->sub_strain) {
-				if (strlen($row->strain) > 0) {
-					$nanolineLink = Text::makeChatcmd('see all nanos', "/tell <myname> nanolines {$row->strain}");
-					$blob .= "\n<pagebreak><header2>{$row->school} {$defColor}&gt;<end> {$row->strain}";
-					if ($row->sub_strain) {
-						$blob .= " {$defColor}&gt;<end> {$row->sub_strain}";
-					}
-					$blob .= "{$defColor} - [{$nanolineLink}]<end><end>\n";
-				} else {
-					$blob .= "\n<pagebreak><header2>Unknown/General<end>\n";
-				}
-				$currentNanoline = $row->strain;
-				$currentSubstrain = $row->sub_strain;
-			}
-			$nanoLink = $this->makeNanoLink($row);
-			$gmiLink = ($this->nanoAddGMI && isset($row->crystal_id))
-				? ' [' . Text::makeChatcmd('GMI', "/tell <myname> gmi {$row->crystal_id}") . ']'
-				: '';
-			$idLink = $this->nanoAddID
-				? ' ID ' . Text::alignNumber($row->nano_id, 6)
-				: '';
-			$crystalLink = $row->getCrystalLink() ?? 'Crystal';
-			$info = 'QL' . Text::alignNumber($row->ql, 3) . $gmiLink . $idLink . " [{$crystalLink}] {$nanoLink} ({$row->location})";
-			$info .= ' - ' . implode(', ', Text::arraySprintf('<highlight>%s<end>', ...$row->professions));
-			$blob .= "<tab>{$info}\n";
+		$context->reply($this->renderSearchResults($nanos));
+	}
+
+	/**
+	 * The nanos in a window, grouped by nanoline. A single one is shown in the message itself
+	 *
+	 * @param non-empty-list<Nano> $nanos Sorted by nanoline
+	 */
+	public function renderSearchResults(array $nanos): Document {
+		/** @var array<string,non-empty-list<Nano>> */
+		$nanolines = [];
+		foreach ($nanos as $nano) {
+			$nanolines["{$nano->strain}|{$nano->sub_strain}"] []= $nano;
 		}
-		$blob .= $this->getFooter();
-		$msg = Text::makeBlob("Nano Search Results ({$count})", $blob);
-		if (count($data) === 1) {
-			assert(isset($info, $gmiLink));
-
-			$popup = Text::makeBlob('details', $blob);
-
-			$msg = str_replace($gmiLink, '', $info) . " [{$popup}]";
+		$sections = [];
+		foreach ($nanolines as $lineNanos) {
+			$rows = array_map(
+				fn (Nano $nano): InlineContent => B::text(
+					$this->renderNano($nano, showID: $this->nanoAddID),
+					" ({$nano->location}) - ",
+					self::renderProfessions($nano),
+				),
+				$lineNanos,
+			);
+			array_push($sections, B::pagebreak(), B::section(self::nanolineTitle($lineNanos[0]), self::lines($rows)));
 		}
-
-		$context->reply($msg);
+		if (count($nanos) > 1) {
+			return B::window('Nano Search Results (' . count($nanos) . ')')
+				->add(...$sections)
+				->add(self::footer())
+				->asDocument();
+		}
+		$nano = $nanos[0];
+		return B::document(B::p(
+			"QL{$nano->ql}",
+			$this->nanoAddID ? " ID {$nano->nano_id}" : null,
+			' [',
+			$nano->crystalLink() ?? 'Crystal',
+			'] ',
+			$nano->nanoLink(),
+			" ({$nano->location}) - ",
+			self::renderProfessions($nano),
+			' [',
+			B::window('details')->add(...$sections)->add(self::footer())->link('details'),
+			']',
+		));
 	}
 
 	/** Show all professions that have nanolines */
@@ -206,16 +206,16 @@ class NanoController extends ModuleInstance {
 
 		$profs = $query->pluckStrings('professions');
 
-		$blob = "<header2>Choose a profession<end>\n";
 		$command = $froobOnly ? 'nanolinesfroob' : 'nanolines';
+		$list = B::ul();
 		foreach ($profs as $prof) {
-			$blob .= '<tab>' . Text::makeChatcmd($prof, "/tell <myname> {$command} {$prof}");
-			$blob .= "\n";
+			$list->addItem(B::cmd("{$command} {$prof}", $prof));
 		}
-		$blob .= $this->getFooter();
-		$msg = Text::makeBlob('Nanolines', $blob);
-
-		$context->reply($msg);
+		$context->reply(
+			B::window('Nanolines')
+				->add(B::section('Choose a profession', $list), self::footer())
+				->asDocument()
+		);
 	}
 
 	/** Show all nanos in a given nano line */
@@ -233,8 +233,6 @@ class NanoController extends ModuleInstance {
 	}
 
 	public function listNanolines(CmdContext $context, bool $froobOnly, string $arg): void {
-		$arg = html_entity_decode($arg);
-
 		/** @var non-empty-list<string> */
 		$nanoArgs = explode(' > ', $arg);
 		$profArg = array_shift($nanoArgs);
@@ -273,16 +271,15 @@ class NanoController extends ModuleInstance {
 
 		/** @var array<string,int> $nanoCount */
 
-		$blob = "<header2>All nano locations<end>\n";
+		$list = B::ul();
 		foreach ($nanoCount as $loc => $count) {
-			$blob .= '<tab>' . Text::makeChatcmd(
-				$loc,
-				"/tell <myname> nanoloc {$loc}"
-			) . " ({$count}) \n";
+			$list->addItem(B::cmd("nanoloc {$loc}", $loc), " ({$count})");
 		}
-		$blob .= $this->getFooter();
-		$msg = Text::makeBlob('Nano Locations', $blob);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Nano Locations')
+				->add(B::section('All nano locations', $list), self::footer())
+				->asDocument()
+		);
 	}
 
 	/** Search for a nano by location */
@@ -305,27 +302,20 @@ class NanoController extends ModuleInstance {
 			$count = $nanos->count();
 		}
 		if ($count === 0) {
-			$msg = 'No nanos found.';
-			$context->reply($msg);
+			$context->reply(B::error('No nanos found.'));
 			return;
 		}
 
-		$blob = '';
-		foreach ($nanos as $nano) {
-			$nanoLink = $this->makeNanoLink($nano);
-			$gmiLink = ($this->nanoAddGMI && isset($nano->crystal_id))
-				? ' [' . Text::makeChatcmd('GMI', "/tell <myname> gmi {$nano->crystal_id}") . ']'
-				: '';
-			$crystalLink = $nano->getCrystalLink() ?? 'Crystal';
-			$blob .= 'QL' . Text::alignNumber($nano->ql, 3) . $gmiLink . " [{$crystalLink}] {$nanoLink}";
-			if (count($nano->professions)) {
-				$blob .= ' - ' . implode(', ', Text::arraySprintf('<highlight>%s<end>', ...$nano->professions));
-			}
-			$blob .= "\n";
-		}
-
-		$msg = Text::makeBlob("Nanos for Location '{$location}' ({$count})", $blob);
-		$context->reply($msg);
+		$rows = $nanos->map(fn (Nano $nano): InlineContent => B::text(
+			$this->renderNano($nano),
+			' - ',
+			self::renderProfessions($nano),
+		))->toList();
+		$context->reply(
+			B::window("Nanos for Location '{$location}' ({$count})")
+				->add(self::lines($rows))
+				->asDocument()
+		);
 	}
 
 	/** Show a list of the best nanos and the requirements to cast them */
@@ -338,7 +328,7 @@ class NanoController extends ModuleInstance {
 	): void {
 		$whois = $this->playerManager->byName($context->char->name);
 		if (!isset($whois) || !isset($whois->profession) || !isset($whois->level)) {
-			$context->reply('Could not retrieve whois info for you.');
+			$context->reply(B::error('Could not retrieve whois info for you.'));
 			return;
 		}
 
@@ -389,11 +379,6 @@ class NanoController extends ModuleInstance {
 		);
 	}
 
-	/** Creates a link to a nano - not a crystal */
-	public function makeNanoLink(Nano $nano): string {
-		return "<a href='itemid://53019/{$nano->nano_id}'>{$nano->nano_name}</a>";
-	}
-
 	/** @return Collection<int,Nanoline> */
 	public function getNanoLinesByIds(int ...$ids): Collection {
 		return $this->db->table(Nanoline::getTable())
@@ -403,6 +388,62 @@ class NanoController extends ModuleInstance {
 
 	public function getNanoLineById(int $id): ?Nanoline {
 		return $this->nanolines[$id] ?? null;
+	}
+
+	/**
+	 * The nanoskills needed for the given nanos, and the nanos themselves
+	 *
+	 * @param Collection<int,Nano> $nanos
+	 * @param bool                 $compact Show one line per nano instead of all details
+	 *
+	 * @return list<Content>
+	 */
+	public function renderBestNanos(Collection $nanos, bool $compact): array {
+		$needed = $this->getNanoSkillsNeeded($nanos);
+		$blocks = [
+			B::section('Required Nanoskills', B::dl()
+				->addField('MM', number_format((int)$needed->mm))
+				->addField('BM', number_format((int)$needed->bm))
+				->addField('PM', number_format((int)$needed->pm))
+				->addField('SI', number_format((int)$needed->si))
+				->addField('TS', number_format((int)$needed->ts))
+				->addField('MC', number_format((int)$needed->mc))),
+		];
+		if ($compact) {
+			$rows = $nanos->map(static fn (Nano $nano): InlineContent => B::text(
+				B::join(array_map(B::strong(...), self::nanolinePath($nano)), ' > '),
+				' > ',
+				$nano->nanoLink(),
+			))->toList();
+			$blocks []= B::section('Best nanos in each line', self::lines($rows));
+			return $blocks;
+		}
+		foreach ($nanos as $nano) {
+			$blocks []= B::pagebreak();
+			$blocks []= B::section(self::nanolineTitle($nano), self::lines([
+				B::text($this->renderNano($nano), " ({$nano->location})"),
+				B::text(implode(', ', self::requirements($nano))),
+			]));
+		}
+		return $blocks;
+	}
+
+	/**
+	 * All nanos of a nanoline, with a section for each sub-strain
+	 *
+	 * @param non-empty-list<Nano> $nanos Sorted by sub-strain
+	 */
+	public function renderNanoline(array $nanos): SectionBuilder {
+		/** @var array<string,non-empty-list<InlineContent>> */
+		$subStrains = [];
+		foreach ($nanos as $nano) {
+			$subStrains[$nano->sub_strain] []= B::text($this->renderNano($nano), " ({$nano->location})");
+		}
+		$section = B::section($nanos[0]->strain);
+		foreach ($subStrains as $subStrain => $rows) {
+			$section->add($subStrain === '' ? self::lines($rows) : B::section($subStrain, self::lines($rows)));
+		}
+		return $section;
 	}
 
 	/** @return Collection<int,Nano> */
@@ -481,102 +522,21 @@ class NanoController extends ModuleInstance {
 		bool $froobOnly,
 		bool $compact,
 	): void {
-		if ($level < 1 || $level > 220) {
-			$context->reply('Level has to be between 1 and 220.');
-			return;
-		}
 		$nanos = $this->getBestNanos($profession, $level, $froobOnly);
-		$count = $nanos->count();
-		$blob = $this->renderBestNanos($nanos, $compact);
-		$froobPrefix = '';
-		if ($froobOnly) {
-			$froobPrefix = 'froob-';
-		}
+		$froobPrefix = $froobOnly ? 'froob-' : '';
+		$window = B::window(
+			"Best available nanos for a level {$level} {$froobPrefix}{$profession->value} ({$nanos->count()})"
+		);
 		if ($compact) {
-			$cmdName = 'bestnanos';
-			if ($froobOnly) {
-				$cmdName = 'bestnanosfroob';
-			}
-			$blob = Text::makeChatcmd(
-				'Show verbose list',
-				"/tell <myname> {$cmdName} long {$profession->short()} {$level}",
-			) . "\n\n{$blob}";
+			$cmdName = $froobOnly ? 'bestnanosfroob' : 'bestnanos';
+			$window->add(B::p(B::cmd("{$cmdName} long {$profession->short()} {$level}", 'Show verbose list')));
 		}
-		$msg = Text::makeBlob("Best available nanos for a level {$level} {$froobPrefix}{$profession->value} ({$count})", $blob);
-
-		$context->reply($msg);
-	}
-
-	/** @param Collection<int,Nano> $nanos */
-	private function renderBestNanos(Collection $nanos, bool $compact): string {
-		$nanoSkillsNeeded = $this->getNanoSkillsNeeded($nanos);
-		$blob = '<header2>Required Nanoskills<end>'.
-			"\n".
-			'<tab>MM: ' . Text::alignNumber($nanoSkillsNeeded->mm, 4, 'highlight', true).
-			'<tab>BM: ' . Text::alignNumber($nanoSkillsNeeded->bm, 4, 'highlight', true).
-			"\n".
-			'<tab>PM: ' . Text::alignNumber($nanoSkillsNeeded->pm, 4, 'highlight', true).
-			'<tab>SI: ' . Text::alignNumber($nanoSkillsNeeded->si, 4, 'highlight', true).
-			"\n".
-			'<tab>TS: ' . Text::alignNumber($nanoSkillsNeeded->ts, 4, 'highlight', true).
-			'<tab>MC: ' . Text::alignNumber($nanoSkillsNeeded->mc, 4, 'highlight', true).
-			"\n\n";
-		$defColor = $this->settingManager->getString('default_window_color');
-		if ($compact) {
-			$blob .= '<header2>Best nanos in each line<end>';
-		}
-		foreach ($nanos as $row) {
-			/** @var Nano $row */
-			$nanoLink = $this->makeNanoLink($row);
-			if ($compact) {
-				if (strlen($row->strain) > 0) {
-					$blob .= "\n<pagebreak><tab><highlight>{$row->school} <end>&gt;<highlight> {$row->strain}<end>";
-					if ($row->sub_strain) {
-						$blob .= " &gt; <highlight>{$row->sub_strain}<end>";
-					}
-				} else {
-					$blob .= "\n<pagebreak><tab><highlight>Unknown/General<end>";
-				}
-				$blob .= " &gt; {$nanoLink}";
-			} else {
-				$gmiLink = ($this->nanoAddGMI && isset($row->crystal_id))
-					? ' [' . Text::makeChatcmd('GMI', "/tell <myname> gmi {$row->crystal_id}") . ']'
-					: '';
-				$crystalLink = $row->getCrystalLink() ?? 'Crystal';
-				if (strlen($row->strain) > 0) {
-					$nanolineLink = Text::makeChatcmd('see all nanos', "/tell <myname> nanolines {$row->strain}");
-					$blob .= "\n<pagebreak><header2>{$row->school} {$defColor}&gt;<end> {$row->strain}";
-					if ($row->sub_strain) {
-						$blob .= " {$defColor}&gt;<end> {$row->sub_strain}";
-					}
-					$blob .= "{$defColor} - [{$nanolineLink}]<end><end>\n";
-				} else {
-					$blob .= "\n<pagebreak><header2>Unknown/General<end>\n";
-				}
-				$info = 'QL' . Text::alignNumber($row->ql, 3) . $gmiLink . " [{$crystalLink}] {$nanoLink} ({$row->location})";
-				$blob .= "<tab>{$info}\n";
-				$reqs = [];
-				foreach (NanoSkill::cases() as $skill) {
-					$requirement = $row->getRequirement($skill);
-					if (isset($requirement)) {
-						$reqs []= "{$skill->name}: {$requirement}";
-					}
-				}
-				if (isset($row->min_level)) {
-					$reqs []= "Level: {$row->min_level}";
-				}
-				if (isset($row->spec)) {
-					$reqs []= "Spec: {$row->spec}";
-				}
-				if ($row->nano_deck) {
-					$reqs []= 'Nanodeck';
-				}
-				$reqs []= "Nanocost: {$row->nano_cost}";
-				$blob .= '<tab>' . implode(', ', $reqs) . "\n";
-			}
-		}
-		$blob .= $this->getFooter();
-		return $blob;
+		$context->reply(
+			$window
+				->add(...$this->renderBestNanos($nanos, $compact))
+				->add(self::footer())
+				->asDocument()
+		);
 	}
 
 	/** Show all nanos of a nanoline grouped by sub-strain */
@@ -590,44 +550,30 @@ class NanoController extends ModuleInstance {
 		}
 		if ($froobOnly) {
 			if ($prof !== null && in_array($prof, ['Keeper', 'Shade'], true)) {
-				$msg = "<highlight>{$prof}<end> is not playable as froob.";
-				$context->reply($msg);
+				$context->reply(self::notPlayableAsFroob($prof));
 				return;
 			}
 			$query->where('froob_friendly', true);
 		}
 
-		$data = $query->asObj(Nano::class);
-		if ($data->isEmpty()) {
-			$msg = "No nanoline named <highlight>{$nanoline}<end> found.";
-			if ($prof !== null) {
-				$msg = "No nanoline named <highlight>{$nanoline}<end> found for <highlight>{$prof}<end>.";
-			}
-			$context->reply($msg);
+		$nanos = $query->asObj(Nano::class)->toList();
+		if (count($nanos) === 0) {
+			$context->reply(($prof === null)
+				? B::formatError('No nanoline named <kbd>{nanoline}</kbd> found.', nanoline: $nanoline)
+				: B::formatError(
+					'No nanoline named <kbd>{nanoline}</kbd> found for <strong>{prof}</strong>.',
+					nanoline: $nanoline,
+					prof: $prof,
+				));
 			return;
 		}
 
-		$lastSubStrain = null;
-		$blob = "<header2>{$data[0]->strain}<end>\n";
-		foreach ($data as $nano) {
-			if ($nano->sub_strain !== '' && $nano->sub_strain !== $lastSubStrain) {
-				$blob .= "\n<highlight>{$nano->sub_strain}<end>\n";
-				$lastSubStrain = $nano->sub_strain;
-			}
-			$nanoLink = $this->makeNanoLink($nano);
-			$gmiLink = ($this->nanoAddGMI && isset($nano->crystal_id))
-				? ' [' . Text::makeChatcmd('GMI', "/tell <myname> gmi {$nano->crystal_id}") . ']'
-				: '';
-			$crystalLink = $nano->getCrystalLink() ?? 'Crystal';
-			$blob .= '<tab>' . Text::alignNumber($nano->ql, 3) . $gmiLink . " [{$crystalLink}] {$nanoLink} ({$nano->location})\n";
-		}
-		$blob .= $this->getFooter();
-		$msg = Text::makeBlob("All {$data[0]->strain} Nanos", $blob);
-		if ($prof !== null) {
-			$msg = Text::makeBlob("All {$data[0]->strain} Nanos for {$prof}", $blob);
-		}
-
-		$context->reply($msg);
+		$title = "All {$nanos[0]->strain} Nanos" . (isset($prof) ? " for {$prof}" : '');
+		$context->reply(
+			B::window($title)
+				->add($this->renderNanoline($nanos), self::footer())
+				->asDocument()
+		);
 	}
 
 	/**
@@ -645,8 +591,7 @@ class NanoController extends ModuleInstance {
 			->select(['school', 'strain'])->distinct();
 		if ($froobOnly) {
 			if (in_array($profession, ['Keeper', 'Shade'], true)) {
-				$msg = "<highlight>{$profession}<end> is not playable as froob.";
-				$context->reply($msg);
+				$context->reply(self::notPlayableAsFroob($profession));
 				return;
 			}
 			$query->where('froob_friendly', true);
@@ -658,31 +603,99 @@ class NanoController extends ModuleInstance {
 		if ($profession !== 'General') {
 			$shortProf = Profession::from($profession)->short();
 		}
-		$blob = '';
-		$lastSchool = null;
-		$command = 'nanolines';
-		if ($froobOnly) {
-			$command = 'nanolinesfroob';
-		}
-		foreach ($data as $row) {
-			$strain = $row->strain;
-			if ($lastSchool === null || $lastSchool !== $row->school) {
-				if ($lastSchool !== null) {
-					$blob .="\n";
-				}
-				$blob .= "<pagebreak><header2>{$row->school}<end>\n";
-				$lastSchool = $row->school;
+		$command = $froobOnly ? 'nanolinesfroob' : 'nanolines';
+		$window = B::window("{$profession} Nanolines");
+		foreach ($data->groupByString('school') as $school => $nanolines) {
+			$list = B::ul();
+			foreach ($nanolines as $nanoline) {
+				$list->addItem(B::cmd("{$command} {$shortProf} > {$nanoline->strain}", $nanoline->strain));
 			}
-			$blob .= '<tab>' . Text::makeChatcmd($strain, "/tell <myname> {$command} {$shortProf} > {$row->strain}");
-			$blob .= "\n";
+			$window->add(B::pagebreak(), B::section($school, $list));
 		}
-		$blob .= $this->getFooter();
-		$msg = Text::makeBlob("{$profession} Nanolines", $blob);
-
-		$context->reply($msg);
+		$context->reply($window->add(self::footer())->asDocument());
 	}
 
-	private function getFooter(): string {
-		return "\n\nNanos DB originally provided by Saavick & Lucier, now enhanced with AOIA+ data";
+	private static function notPlayableAsFroob(string $profession): Content {
+		return B::formatError('<strong>{prof}</strong> is not playable as froob.', prof: $profession);
+	}
+
+	private static function footer(): InlineBlockBuilder {
+		return B::footer('Nanos DB originally provided by Saavick & Lucier, now enhanced with AOIA+ data');
+	}
+
+	/** @param list<InlineContent> $lines */
+	private static function lines(array $lines): InlineBlockBuilder {
+		return B::p(B::join($lines, B::br()));
+	}
+
+	/**
+	 * School, strain and sub-strain of a nano, as far as known
+	 *
+	 * @return non-empty-list<string>
+	 */
+	private static function nanolinePath(Nano $nano): array {
+		if ($nano->strain === '') {
+			return ['Unknown/General'];
+		}
+		$path = [$nano->school, $nano->strain];
+		if ($nano->sub_strain !== '') {
+			$path []= $nano->sub_strain;
+		}
+		return $path;
+	}
+
+	/** The nanoline of a nano as title of a section, with a link to all nanos in it */
+	private static function nanolineTitle(Nano $nano): InlineContent {
+		$title = B::text(implode(' > ', self::nanolinePath($nano)));
+		if ($nano->strain === '') {
+			return $title;
+		}
+		return B::text($title, ' - [', B::cmd("nanolines {$nano->strain}", 'see all nanos'), ']');
+	}
+
+	private static function renderProfessions(Nano $nano): InlineContent {
+		return B::join(array_map(B::strong(...), $nano->professions), ', ');
+	}
+
+	/** A row of a nano list: QL, links to GMI, crystal and nano, aligned with the other rows */
+	private function renderNano(Nano $nano, bool $showID=false): InlineContent {
+		return B::text(
+			'QL',
+			B::number($nano->ql, width: 3),
+			($this->nanoAddGMI && isset($nano->crystal_id))
+				? B::text(' [', B::cmd("gmi {$nano->crystal_id}", 'GMI'), ']')
+				: null,
+			$showID ? B::text(' ID ', B::number($nano->nano_id, width: 6)) : null,
+			' [',
+			$nano->crystalLink() ?? 'Crystal',
+			'] ',
+			$nano->nanoLink(),
+		);
+	}
+
+	/**
+	 * What is needed to cast a nano
+	 *
+	 * @return non-empty-list<string>
+	 */
+	private static function requirements(Nano $nano): array {
+		$reqs = [];
+		foreach (NanoSkill::cases() as $skill) {
+			$requirement = $nano->getRequirement($skill);
+			if (isset($requirement)) {
+				$reqs []= "{$skill->name}: {$requirement}";
+			}
+		}
+		if (isset($nano->min_level)) {
+			$reqs []= "Level: {$nano->min_level}";
+		}
+		if (isset($nano->spec)) {
+			$reqs []= "Spec: {$nano->spec}";
+		}
+		if ($nano->nano_deck) {
+			$reqs []= 'Nanodeck';
+		}
+		$reqs []= "Nanocost: {$nano->nano_cost}";
+		return $reqs;
 	}
 }

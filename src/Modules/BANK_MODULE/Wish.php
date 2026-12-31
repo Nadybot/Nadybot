@@ -15,6 +15,7 @@ class Wish extends DBTable {
 	#[DB\Ignore]
 	public Collection $fulfilments;
 
+	/** @param string $item The item as it was typed: text or pasted items, as AoXML */
 	public function __construct(
 		public string $created_by,
 		public string $item,

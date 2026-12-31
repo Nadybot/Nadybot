@@ -1,0 +1,16 @@
+<section title="Time units for Budatime">
+	years =&gt; 1y, 1yr, 1year, 1years
+	months =&gt; 1mo, 1month, 1months
+	days =&gt; 1d, 1day, 1days
+	hours =&gt; 1h, 1hr, 1hrs, 1hour, 1hours
+	minutes =&gt; 1m, 1min, 1mins
+	seconds =&gt; 1s, 1sec, 1secs
+</section>
+
+<section title="Examples">
+	2d9h5m43s <strong>-&gt; 2 days, 9 hours, 5 minutes, 43 seconds</strong>
+	4day8s <strong>-&gt; 4 days, 8 seconds</strong>
+	18hr20mins <strong>-&gt; 18 hours, 20 minutes</strong>
+	2h <strong>-&gt; 2 hours</strong>
+	120secs <strong>-&gt; 2 minutes</strong>
+</section>

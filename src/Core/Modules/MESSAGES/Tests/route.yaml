@@ -1,5 +1,6 @@
 ---
 name: Messages Module
+format: aoxml
 groups:
 
   - name: route-Command
@@ -37,6 +38,9 @@ groups:
           - remove-popups
           - remove all popups
           - try to remove the text of the link
+      - command: route list mod if-matches
+        name: Tags in the description of a modifier are shown as text
+        expect: "&lt;clan&gt;text&lt;/clan&gt; has the color"
 
       - command: route add aopruv -> aotell(Nady)
         name: aopruv is an invalid routing source
@@ -55,10 +59,34 @@ groups:
         expect: not a valid UUID
       - command: route list
         name: Grab the route UUID from the list
-        expect: "(?<route_id>[a-f0-9-]{36})[a-zA-Z0-9<>[\\]/:()=&; '-]+wejhfgwejf"
+        expect: "route del (?<route_id>[a-f0-9-]{36})[^\\n]+wejhfgwejf"
       - command: route del {route_id}
         name: We can delete routes by UUIDs
         expect: Route.*{route_id}.*deleted
+      - command: route add aopriv -> aotell(Nady) if-matches(text="<highlight>zyxxy<end>")
+        name: Filters with old formatting tags get a warning
+        expect:
+          - Route added from
+          - old formatting tags
+      - command: route list
+        name: Routes with old formatting tags are marked
+        expect:
+          - "route del (?<bbml_id>[a-f0-9-]{36})[^\\n]+zyxxy[^\\n]+check modifiers"
+          - old formatting tags
+      - command: route del {bbml_id}
+        name: Delete the route again
+        expect: deleted
+      - command: route add aopriv -> aotell(Nady) if-matches(text="<clan>zyxxy</clan>")
+        name: Filters with AoXML are fine
+        expect: Route added from
+        unexpected: old formatting tags
+      - command: route list
+        name: Routes with AoXML filters are not marked
+        expect: "route del (?<aoxml_id>[a-f0-9-]{36})[^\\n]+zyxxy"
+        unexpected: check modifiers
+      - command: route del {aoxml_id}
+        name: Delete this route, too
+        expect: deleted
 
   - name: Route Color Command
     tests:
@@ -106,13 +134,13 @@ groups:
         expect: Format saved
       - command: route format
         name: Check format
-        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [<]myname[>] route format rem aopriv'>clear</a>\\]\\s*<tab><tab>Render: <highlight>false<end>"
+        expect: '<strong>aopriv</strong> \[<cmd label="clear">route format rem aopriv</cmd>\]</td><td><strong>false</strong>'
       - command: route format render aopriv true
         name: Re-enable rendering of aopriv hop
         expect: Format saved
       - command: route format
         name: Check format
-        expect: "<highlight>aopriv<end> \\[<a href='chatcmd:///tell [<]myname[>] route format rem aopriv'>clear</a>\\]\\s*<tab><tab>Render: <highlight>true<end>"
+        expect: '<strong>aopriv</strong> \[<cmd label="clear">route format rem aopriv</cmd>\]</td><td><strong>true</strong>'
       - command: route format display aopriv PRIV:%s
         name: Change the display format of our private channel
         expect: Display format saved

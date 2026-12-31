@@ -1,0 +1,31 @@
+This setting supports the use of conditionals and placeholders.
+You can use any of the defined placeholders with <strong>{token}</strong>.
+
+Tokens:
+
+<indent>
+	<strong>char</strong>: Name of the character sending the message
+	<strong>main</strong>: Name of the main of the character. Only set if different from the char
+	<strong>nick</strong>: The nick name of the player (if set)
+</indent>
+
+Conditions:
+
+<indent>
+	<strong>{?&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is set&gt;<strong>}</strong>
+	Example: <strong>{?main:{main}}</strong>
+	Will only show '<strong>{main}</strong>' if <strong>{main}</strong> is set.
+
+	<strong>{!&lt;token&gt;:</strong>&lt;Text to display if &lt;token&gt; is not set&gt;<strong>}</strong>
+	Example: <strong>{!nick:No nickname}</strong>
+	Will only show '<strong>No nickname</strong>' if <strong>{nick}</strong> is not set.
+
+	Example: <strong>{char}{?nick: ({nick})}{!nick:{?main: ({main})}}</strong>
+	Will show
+
+	<indent>
+		'<strong>{char}</strong>' if neither {main} nor {nick} is set
+		'<strong>{char} ({nick})</strong>' if {nick} is set
+		'<strong>{char} ({main})</strong>' if {nick} is not set, but {main} is set
+	</indent>
+</indent>

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\MESSAGES;
 
+use Nadybot\Core\CommandText;
 use Nadybot\Core\ParamClass\Base;
 
 class PSource extends Base {
@@ -9,7 +10,7 @@ class PSource extends Base {
 	protected string $value;
 
 	public function __construct(string $value) {
-		$this->value = strtolower($value);
+		$this->value = strtolower(CommandText::toPlain($value));
 	}
 
 	public function __invoke(): string {

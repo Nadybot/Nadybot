@@ -2,6 +2,8 @@
 
 namespace Nadybot\Core\Modules\HELP;
 
+use AO\Markup\{Build as B, Document};
+use AO\Markup\Builder\ListBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\ExposeToAI,
@@ -16,11 +18,10 @@ use Nadybot\Core\{
 	DBSchema\HelpTopic,
 	Filesystem,
 	HelpManager,
+	Markup,
 	ModuleInstance,
 	Modules\CONFIG\ConfigController,
 	Modules\PREFERENCES\Preferences,
-	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -31,6 +32,7 @@ use Psr\Log\LoggerInterface;
  */
 #[
 	NCA\Instance,
+	NCA\Preference(name: HelpController::LEGEND_PREF, perCharacter: true),
 	NCA\HasTests,
 	NCA\DefineCommand(
 		command: 'help',
@@ -46,10 +48,13 @@ use Psr\Log\LoggerInterface;
 	),
 ]
 class HelpController extends ModuleInstance {
-	public const LEGEND_PREF = 'help_legend';
+	public const string LEGEND_PREF = 'help-legend';
 
 	/** Show mods the required access level for each command */
 	#[NCA\Setting\Boolean] public bool $helpShowAL = true;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private CommandManager $commandManager;
@@ -83,7 +88,7 @@ class HelpController extends ModuleInstance {
 		$this->helpManager->register(
 			$this->moduleName,
 			'about',
-			'about.txt',
+			'about.aoxml',
 			AccessLevel::All,
 			'Info about the development of Nadybot'
 		);
@@ -92,11 +97,11 @@ class HelpController extends ModuleInstance {
 		$this->commandAlias->register($this->moduleName, 'help modules', 'modules');
 	}
 
-	public function getAbout(): string {
-		$data = $this->fs->read(__DIR__ . '/about.txt');
+	public function getAbout(): Document {
 		$version = BotRunner::getVersion();
-		$data = str_replace('<version>', $version, $data);
-		return Text::makeBlob("About Nadybot {$version}", $data);
+		return B::window("About Nadybot {$version}")
+			->add(B::aoxml(trim($this->fs->read(__DIR__ . '/about.aoxml')), version: $version))
+			->asDocument();
 	}
 
 	/**
@@ -127,39 +132,43 @@ class HelpController extends ModuleInstance {
 		$data = new Collection($this->helpManager->getAllHelpTopics($context));
 
 		if (count($data) === 0) {
-			$msg = 'No help files found.';
-			$context->reply($msg);
+			$context->reply(B::format('No help files found.'));
 			return;
 		}
-		$blob = '';
-		$currentModule = '';
+
+		/** @var array<string,ListBuilder> */
+		$modules = [];
 		foreach ($data as $row) {
-			if ($currentModule !== $row->module) {
-				$blob .= "\n<pagebreak><header2>{$row->module}<end>\n";
-				$currentModule = $row->module;
-			}
-			$helpLink = Text::makeChatcmd($row->name, "/tell <myname> help {$row->name}");
-			$blob .= "<tab>{$helpLink}: {$row->description}\n";
+			$modules[$row->module] ??= B::ul();
+			$modules[$row->module]->addItem(
+				B::cmd("help {$row->name}", $row->name),
+				': ',
+				str_replace("\n", ' ', $row->description),
+			);
 		}
 
-		$msg = Text::makeBlob('Help (main)', $blob);
-
-		$context->reply($msg);
+		$window = B::window('Help (main)');
+		$first = true;
+		foreach ($modules as $module => $topics) {
+			if (!$first) {
+				$window->add(B::pagebreak());
+			}
+			$first = false;
+			$window->add(B::section($module)->add($topics));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Get the initial help overview */
 	#[NCA\HandlesCommand('help')]
 	public function helpCommand(CmdContext $context): void {
-		$data = $this->fs->read(__DIR__ . '/overview.txt');
-		$version = BotRunner::getVersion();
-		$database = $this->db->getVersion();
-		$data = str_replace(
-			['<version>', '<database>', '<php_version>'],
-			[$version, $database, \PHP_VERSION],
-			$data
+		$overview = B::aoxml(
+			trim($this->fs->read(__DIR__ . '/overview.aoxml')),
+			version: BotRunner::getVersion(),
+			database: $this->db->getVersion(),
+			php_version: \PHP_VERSION,
 		);
-		$msg = Text::makeBlob('Help', $data);
-		$context->reply($msg);
+		$context->reply(B::window('Help')->add($overview)->asDocument());
 	}
 
 	/** Get an explanation of the syntax used throughout the help */
@@ -168,9 +177,9 @@ class HelpController extends ModuleInstance {
 		CmdContext $context,
 		#[Str('syntax')] string $action
 	): void {
-		$data = $this->fs->read(__DIR__ . '/syntax.txt');
-		$msg = Text::makeBlob('Help', trim($data));
-		$context->reply($msg);
+		$context->reply(
+			B::window('Help')->add($this->helpManager->readHelpFile(__DIR__ . '/syntax.aoxml'))->asDocument()
+		);
 	}
 
 	/** Get a list of all modules with their short description */
@@ -181,42 +190,33 @@ class HelpController extends ModuleInstance {
 	): void {
 		$modules = $this->classLoader->getRegisteredModules();
 
-		/** @var array<string,string> */
+		/** @var array<string,Document|string> */
 		$data = [];
 		foreach ($modules as $module => $path) {
-			$data[$module] = $this->configController->getModuleDescription($module) ?? '&lt;no description&gt;';
-			$data[$module] = Safe::pregReplaceCallback(
-				"/(https?:\/\/[^\s\n<]+)/s",
-				static function (array $matches): string {
-					return Text::makeChatcmd($matches[1], "/start {$matches[1]}");
-				},
-				$data[$module]
-			);
+			$data[$module] = $this->configController->getModuleDescriptionDocument($module)
+				?? B::grey('<no description>');
 		}
 		ksort($data);
 
-		/** @var list<string> */
-		$blobs = [];
-		foreach ($data as $module => $description) {
-			$blobs []= "<pagebreak><header2>{$module}<end>\n<tab>".
-				implode("\n<tab>", explode("\n", $description));
-		}
-		$blob = '';
+		$window = B::window('Help');
 		if ($this->commandManager->couldRunCommand($context, 'config HELP')) {
-			$blob = 'Use <highlight><symbol>config &lt;module name&gt;<end> to configure '.
-				"a module's settings, events and commands.\n\n";
+			$window->add(B::format(
+				"Use {command} to configure a module's settings, events and commands.",
+				command: B::syntax('config <module name>'),
+			));
 		}
-		$blob .= implode("\n\n", $blobs);
-		$msg = Text::makeBlob('Help', $blob);
-		$context->reply($msg);
+		foreach ($data as $module => $description) {
+			$window->add(B::pagebreak(), B::section($module)->add($description));
+		}
+		$context->reply($window->asDocument());
 	}
 
 	/** Get the initial adminhelp overview */
 	#[NCA\HandlesCommand('adminhelp')]
 	public function adminhelpCommand(CmdContext $context): void {
-		$data = $this->fs->read(__DIR__ . '/adminhelp.txt');
-		$msg = Text::makeBlob('Help', $data);
-		$context->reply($msg);
+		$context->reply(
+			B::window('Help')->add($this->helpManager->readHelpFile(__DIR__ . '/adminhelp.aoxml'))->asDocument()
+		);
 	}
 
 	/** Enable or disable showing the syntax explanation on every help page */
@@ -231,11 +231,10 @@ class HelpController extends ModuleInstance {
 			self::LEGEND_PREF,
 			$enable ? '1' : '0'
 		);
-		if ($enable) {
-			$context->reply('Showing the syntax explanation is now <on>on<end>.');
-		} else {
-			$context->reply('Showing the syntax explanation is now <off>off<end>.');
-		}
+		$context->reply(B::format(
+			'Showing the syntax explanation is now {state}.',
+			state: $enable ? B::on('on') : B::off('off'),
+		));
 	}
 
 	/**
@@ -248,8 +247,7 @@ class HelpController extends ModuleInstance {
 		$topic = strtolower($topic);
 
 		if ($topic === 'about') {
-			$msg = $this->getAbout();
-			$context->reply($msg);
+			$context->reply($this->getAbout());
 			return;
 		}
 
@@ -259,14 +257,13 @@ class HelpController extends ModuleInstance {
 			$topic = explode(' ', $row->cmd)[0];
 		}
 
-		$blob = $this->helpManager->find($topic, $context->char->name);
-		if ($blob === null) {
+		$help = $this->helpManager->findDocument($topic, $context->char->name);
+		if ($help === null) {
 			$context->reply($this->commandManager->getCmdHelpFromCode($topic, $context));
 			return;
 		}
 		$topic = ucfirst($topic);
-		$msg = Text::makeBlob("Help ({$topic})", $blob);
-		$context->reply($msg);
+		$context->reply(B::window("Help ({$topic})")->add($help)->asDocument());
 	}
 
 	/**
@@ -288,11 +285,13 @@ class HelpController extends ModuleInstance {
 			$topic = explode(' ', $row->cmd)[0];
 		}
 
-		$blob = $this->helpManager->find($topic, $context->char->name);
-		if ($blob === null) {
-			return $this->commandManager->getCmdHelpFromCode($topic, $context);
+		$help = $this->helpManager->findDocument($topic, $context->char->name);
+		if ($help === null) {
+			return implode("\n", $this->markup->bbml($this->commandManager->getCmdHelpFromCode($topic, $context)));
 		}
 		$topic = ucfirst($topic);
-		return Text::makeBlob("Help ({$topic})", $blob);
+
+		// Like run_command: BBML, so the LLM can forward it and keep its links
+		return implode("\n", $this->markup->bbml(B::window("Help ({$topic})")->add($help)->asDocument()));
 	}
 }

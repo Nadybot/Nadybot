@@ -2,6 +2,8 @@
 
 namespace Nadybot\Modules\HELPBOT_MODULE;
 
+use AO\Markup\{Build as B, Document};
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
@@ -9,7 +11,6 @@ use Nadybot\Core\{
 	DB,
 	ModuleInstance,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\Playfield as CorePlayfield,
 };
@@ -44,15 +45,12 @@ class PlayfieldController extends ModuleInstance {
 	/** Show a list of playfields, including their id, short name, and long name */
 	#[NCA\HandlesCommand('playfields')]
 	public function playfieldListCommand(CmdContext $context): void {
-		$blob = $this->db->table(Playfield::getTable())
-			->orderBy('long_name')
-			->asObj(Playfield::class)
-			->reduce(static function (string $blob, Playfield $row): string {
-				return "{$blob}[<highlight>{$row->id}<end>] {$row->long_name} ({$row->short_name})\n";
-			}, '');
+		$table = B::table()->addHeaderRow(B::th('Id', align: Align::Right), 'Long name', 'Short name');
+		foreach ($this->db->table(Playfield::getTable())->orderBy('long_name')->asObj(Playfield::class) as $row) {
+			$table->addRow(B::strong((string)$row->id), $row->long_name, $row->short_name);
+		}
 
-		$msg = Text::makeBlob('Playfields', $blob);
-		$context->reply($msg);
+		$context->reply(B::window('Playfields')->add($table)->asDocument());
 	}
 
 	/** Search for a playfields by its short or long name */
@@ -68,31 +66,35 @@ class PlayfieldController extends ModuleInstance {
 		$count = count($data);
 
 		if ($count > 1) {
-			$blob = "<header2>Result of Playfield Search for \"{$search}\"<end>\n";
+			$table = B::table()->addHeaderRow('Id', 'Long name');
 			foreach ($data as $row) {
-				$blob .= "<tab>[<highlight>{$row->id}<end>] {$row->long_name}\n";
+				$table->addRow((string)$row->id, $row->long_name);
 			}
-
-			$msg = Text::makeBlob("Playfields ({$count})", $blob);
+			$msg = B::window("Playfields ({$count})")
+				->add(B::format(
+					'Result of Playfield Search for <kbd>{search}</kbd>',
+					search: $search,
+				), $table)
+				->asDocument();
 		} elseif ($count === 1) {
 			$row = $data[0];
-			$msg = "[<highlight>{$row->id}<end>] {$row->long_name}";
+			$msg = B::document('[', B::strong((string)$row->id), '] ', $row->long_name);
 		} else {
-			$msg = 'There were no matches for your search.';
+			$msg = B::format('There were no matches for your search.');
 		}
 		$context->reply($msg);
 	}
 
 	/** Create a waypoint link in the chat */
 	#[NCA\HandlesCommand('waypoint')]
-	#[NCA\Help\Example('<symbol>waypoint Pos: 17.5, 28.1, 100.2, Area: Perpetual Wastelands')]
+	#[NCA\Help\Example('waypoint Pos: 17.5, 28.1, 100.2, Area: Perpetual Wastelands')]
 	public function waypoint1Command(
 		CmdContext $context,
 		#[NCA\Parameter\Str('Pos:')] string $action,
 		string $posString
 	): void {
 		if (!count($args = Safe::pregMatch('/^([0-9\\.]+), ([0-9\\.]+), ([0-9\\.]+), Area: ([a-zA-Z ]+)$/i', $posString))) {
-			$context->reply('Wrong waypoint format.');
+			$context->reply(B::formatError('Wrong waypoint format.'));
 			return;
 		}
 		// Pos: ([0-9\\.]+), ([0-9\\.]+), ([0-9\\.]+), Area: (.+)
@@ -103,7 +105,10 @@ class PlayfieldController extends ModuleInstance {
 
 		$playfield = CorePlayfield::tryFromName($playfieldName);
 		if ($playfield === null) {
-			$context->reply("Could not find playfield '{$playfieldName}'.");
+			$context->reply(B::formatError(
+				'Could not find playfield <kbd>{playfield}</kbd>.',
+				playfield: $playfieldName,
+			));
 			return;
 		}
 		$context->reply($this->processWaypointCommand($xCoords, $yCoords, $playfield->short(), $playfield->value));
@@ -111,8 +116,8 @@ class PlayfieldController extends ModuleInstance {
 
 	/** Create a waypoint link in the chat */
 	#[NCA\HandlesCommand('waypoint')]
-	#[NCA\Help\Example('<symbol>waypoint 17 28 100 PW')]
-	#[NCA\Help\Example('<symbol>waypoint (10.9 30.0 y 20.1 550)')]
+	#[NCA\Help\Example('waypoint 17 28 100 PW')]
+	#[NCA\Help\Example('waypoint (10.9 30.0 y 20.1 550)')]
 	public function waypoint2Command(CmdContext $context, string $pasteFromF9): void {
 		$playfieldId = null;
 		$playfieldName = null;
@@ -129,7 +134,7 @@ class PlayfieldController extends ModuleInstance {
 			$yCoords = $args[3];
 			$playfieldName = $args[5];
 		} else {
-			$context->reply('Wrong waypoint format.');
+			$context->reply(B::formatError('Wrong waypoint format.'));
 			return;
 		}
 
@@ -144,13 +149,16 @@ class PlayfieldController extends ModuleInstance {
 		} elseif (isset($playfieldName)) {
 			$playfield = CorePlayfield::tryFromName($playfieldName);
 			if (!isset($playfield)) {
-				$context->reply("Unknown playfield {$playfieldName}");
+				$context->reply(B::formatError(
+					'Unknown playfield <kbd>{playfield}</kbd>',
+					playfield: $playfieldName,
+				));
 				return;
 			}
 			$playfieldId = $playfield->value;
 			$playfieldName = $playfield->short();
 		} else {
-			$context->reply('Wrong waypoint format.');
+			$context->reply(B::formatError('Wrong waypoint format.'));
 			return;
 		}
 
@@ -166,9 +174,15 @@ class PlayfieldController extends ModuleInstance {
 			->asObj(Playfield::class);
 	}
 
-	private function processWaypointCommand(string $xCoords, string $yCoords, string $playfieldName, int $playfieldId): string {
-		$link = Text::makeChatcmd("waypoint: {$xCoords}x{$yCoords} {$playfieldName}", "/waypoint {$xCoords} {$yCoords} {$playfieldId}");
-		$blob = "Click here to use waypoint: {$link}";
-		return Text::makeBlob("waypoint: {$xCoords}x{$yCoords} {$playfieldName}", $blob);
+	private function processWaypointCommand(string $xCoords, string $yCoords, string $playfieldName, int $playfieldId): Document {
+		return B::window("waypoint: {$xCoords}x{$yCoords} {$playfieldName}")
+			->add(B::text(
+				'Click here to use waypoint: ',
+				B::client(
+					"/waypoint {$xCoords} {$yCoords} {$playfieldId}",
+					"waypoint: {$xCoords}x{$yCoords} {$playfieldName}",
+				),
+			))
+			->asDocument();
 	}
 }

@@ -1,7 +1,7 @@
 import { JsonDecoder } from "ts.data.json";
 
 export interface NewsItem {
-  readonly id: number;
+  readonly id: string;
   readonly time: number;
   readonly name: string;
   news: string;
@@ -10,7 +10,7 @@ export interface NewsItem {
 }
 
 const newsItemDecoderMapping = {
-  id: JsonDecoder.number,
+  id: JsonDecoder.string,
   time: JsonDecoder.number,
   name: JsonDecoder.string,
   news: JsonDecoder.string,

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\SYSTEM;
 
+use AO\Markup\Build as B;
 use AO\SendPriority;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -12,6 +13,7 @@ use Nadybot\Core\{
 	ParamClass\PCharacter,
 	Types\AccessLevel,
 };
+use Nadybot\Core\ParamClass\PCommandLine;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,16 +36,16 @@ class SendTellController extends ModuleInstance {
 
 	/** Have the bot send a tell to a character */
 	#[NCA\HandlesCommand('sendtell')]
-	public function sendtellCommand(CmdContext $context, PCharacter $character, string $message): void {
+	public function sendtellCommand(CmdContext $context, PCharacter $character, PCommandLine $message): void {
 		$uid = $this->chatBot->getUid($character());
 		if (!isset($uid)) {
-			$context->reply("The character <highlight>{$character}<end> does not exist.");
+			$context->reply(B::formatError('The character <kbd>{name}</kbd> does not exist.', name: $character()));
 			return;
 		}
 		if ($this->logger instanceof LoggerWrapper) {
-			$this->logger->logChat('Out. Msg.', $character(), $message);
+			$this->logger->logChat('Out. Msg.', $character(), $message());
 		}
-		$this->chatBot->sendRawTell($uid, $message, SendPriority::Medium);
-		$context->reply("Message has been sent to <highlight>{$character}<end>.");
+		$this->chatBot->sendRawTell($uid, $message(), SendPriority::Medium);
+		$context->reply(B::formatSuccess('Message has been sent to <strong>{name}</strong>.', name: $character()));
 	}
 }

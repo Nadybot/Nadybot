@@ -34,7 +34,10 @@ class AddUuidsToTracking implements SchemaMigration {
 			$time = (new DateTimeImmutable())->setTimestamp((int)$entry->dt);
 			$uuid = Uuid::uuid7($time);
 			$entry->id = $uuid->toString();
-			return (array)$entry;
+
+			/** @var array<string,mixed> */
+			$row = (array)$entry;
+			return $row;
 		};
 
 		$entries = $entries->map($converter)->toList();

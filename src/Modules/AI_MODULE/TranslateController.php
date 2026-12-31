@@ -6,20 +6,20 @@ namespace Nadybot\Modules\AI_MODULE;
  * @author Nadyita (RK5) <nadyita@hodorraid.org>
  */
 
-use function Amp\delay;
 use Amp\Http\Client\{BufferedContent, HttpClientBuilder, Request};
+use AO\Markup\{Build as B, Content};
 use Error;
 use EventSauce\ObjectHydrator\UnableToHydrateObject;
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
+	BotRunner,
 	CmdContext,
 	Hydrator,
 	ModuleInstance,
 	Nadybot,
 	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 };
 use Nadybot\Core\Attributes\Parameter\{Regexp, SpaceOptional};
@@ -27,6 +27,7 @@ use Nadybot\Core\Events\{ConnectEvent, RecvMsgEvent};
 use Nadybot\Core\Exceptions\StopExecutionException;
 use Nadybot\Core\Types\SettingMode;
 use Psr\Log\LoggerInterface;
+use Revolt\EventLoop;
 
 #[
 	NCA\Instance,
@@ -38,9 +39,9 @@ use Psr\Log\LoggerInterface;
 	),
 ]
 class TranslateController extends ModuleInstance {
-	private const TRANSLATE_AI = 'https://translate.nadybot.org';
+	private const string TRANSLATE_AI = 'https://translate.nadybot.org';
 
-	private const TRANSLATE_BOT = 'Translatore';
+	private const string TRANSLATE_BOT = 'Translatore';
 
 	#[NCA\Inject]
 	private HttpClientBuilder $http;
@@ -93,7 +94,7 @@ class TranslateController extends ModuleInstance {
 
 	/** Translate between two arbitrary languages */
 	#[NCA\HandlesCommand('translate')]
-	#[NCA\Help\Example('<symbol>translate en..de This is not a great idea')]
+	#[NCA\Help\Example('translate en..de This is not a great idea')]
 	#[NCA\Untestable]
 	public function translate2Command(
 		CmdContext $context,
@@ -107,7 +108,7 @@ class TranslateController extends ModuleInstance {
 
 	/** Translate from the given language into English */
 	#[NCA\HandlesCommand('translate')]
-	#[NCA\Help\Example('<symbol>translate de Unbekannterweise')]
+	#[NCA\Help\Example('translate de Unbekannterweise')]
 	#[NCA\Untestable]
 	public function translate1Command(
 		CmdContext $context,
@@ -125,29 +126,30 @@ class TranslateController extends ModuleInstance {
 		#[NCA\Parameter\Str('languages')] string $command,
 	): void {
 		if (count($this->languages) === 0) {
-			$context->reply('No languages available for translation. Please check your logs.');
+			$context->reply(B::error('No languages available for translation. Please check your logs.'));
 			return;
 		}
-		$lines = ['<header2>Supported languages:<end>'];
+		$languages = B::dl();
 		foreach ($this->languages as $short => $long) {
-			$lines[] = "<tab><highlight>{$short}<end> - {$long}";
+			$languages->addField($short, $long);
 		}
-		$blob = implode("\n", $lines);
-		$msg = Text::makeBlob(
-			name: 'Supported languages (' . count($this->languages) . ')',
-			content: $blob
+		$context->reply(
+			B::window('Supported languages (' . count($this->languages) . ')')
+				->add(B::section('Supported languages', $languages))
+				->asDocument()
 		);
-		$context->reply($msg);
 	}
 
-	/** Request a Translation-Api-Token */
+	/**
+	 * Request a Translation-Api-Token, at a random time within 5 minutes so the bots do
+	 * not all ask at once; not in test runs, which cannot test translations anyway
+	 */
 	#[NCA\HandlesEvent]
 	public function onConnect(ConnectEvent $event): void {
-		if ($this->translateApiToken !== '') {
+		if ($this->translateApiToken !== '' || BotRunner::getArguments()->testRun) {
 			return;
 		}
-		delay(rand(0, 300));
-		$this->requestNewApiToken();
+		EventLoop::delay(rand(0, 300), $this->requestNewApiToken(...));
 	}
 
 	/** React to tells that give us the Translate Api-key */
@@ -213,17 +215,17 @@ class TranslateController extends ModuleInstance {
 	 * @param string  $toLanguage   The language to translate into
 	 * @param ?string $fromLanguage The language to translate from, or guess if unknown
 	 *
-	 * @return string The translated message
+	 * @return Content The translated message, or an error
 	 */
-	private function translate(string $message, string $toLanguage, ?string $fromLanguage=null): string {
+	private function translate(string $message, string $toLanguage, ?string $fromLanguage=null): Content {
 		if (strlen($this->translateApiToken) === 0) {
-			return 'No API token available for translation. Please wait until one was requested.';
+			return B::error('No API token available for translation. Please wait until one was requested.');
 		}
 		if (count($this->languages) === 0) {
-			return 'No languages available for translation. Please check your logs.';
+			return B::error('No languages available for translation. Please check your logs.');
 		}
 		if (!isset($this->languages[$toLanguage])) {
-			return "Unknown target language '<highlight>{$toLanguage}<end>'.";
+			return B::formatError('Unknown target language <kbd>{language}</kbd>.', language: $toLanguage);
 		}
 		if (isset($fromLanguage) && !isset($this->languages[$fromLanguage])) {
 			$message = $fromLanguage . ' ' . $message;
@@ -252,7 +254,7 @@ class TranslateController extends ModuleInstance {
 			$this->translateApiToken = '';
 			$this->settings->save('translate_api_token', '');
 			$this->requestNewApiToken();
-			return 'Translation API token is invalid. Requested a new token, please wait a moment and try again.';
+			return B::error('Translation API token is invalid. Requested a new token, please wait a moment and try again.');
 		}
 
 		if ($response->getStatus() !== 200) {
@@ -262,9 +264,9 @@ class TranslateController extends ModuleInstance {
 			]);
 			try {
 				$error = Hydrator::hydrateString(Models\TranslateError::class, $body);
-				return $error->error;
+				return B::error($error->error);
 			} catch (UnableToHydrateObject) {
-				return 'An error occurred during translation. Please check your logs for details.';
+				return B::error('An error occurred during translation. Please check your logs for details.');
 			}
 		}
 		try {
@@ -275,9 +277,9 @@ class TranslateController extends ModuleInstance {
 				'exception' => $e,
 				'error' => $e->getMessage(),
 			]);
-			return 'An error occurred during translation. Please check your logs for details.';
+			return B::error('An error occurred during translation. Please check your logs for details.');
 		}
 
-		return $translation->translated_text;
+		return B::text($translation->translated_text);
 	}
 }

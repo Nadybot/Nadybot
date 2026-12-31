@@ -1,0 +1,29 @@
+<h1>How to use the Chatfilter for Creditspammers</h1>
+
+There is also a <cmd label="Complete guide about chatfilters">guides chatfilter</cmd>.
+
+<section title="Filter Egpal">
+	<strong>/filter add [eE][- _.]*[gG][- _.]*[pP][- _.]*[aA][- _.]*[lL]</strong>    [<client command="/filter add [eE][- _.]*[gG][- _.]*[pP][- _.]*[aA][- _.]*[lL]">do it</client>]
+</section>
+
+<section title="Filter MMOOK creditspammers">
+	<strong>/filter add [Mm][Mm][Oo][Oo][Kk]</strong>    [<client command="/filter add [Mm][Mm][Oo][Oo][Kk]">do it</client>]
+</section>
+
+<section title="Enable the filter">
+	<strong>/filter enable</strong>    [<client command="/filter enable">do it</client>]
+</section>
+
+<section title="Checking the filters">
+	<strong>/filter list</strong>    [<client command="/filter list">do it</client>]
+</section>
+
+
+Now you can block all the annoying cred spammers, be aware that all are talking about "Egpal" or "MMOOK" will get blocked too!
+Same goes for this guide in all channels because it contain the filtered words. (but not for a separate private window with the bot)
+
+<section title="Credits">
+	Source: AO forum and AOU
+</section>
+
+<footer>by longsdale</footer>

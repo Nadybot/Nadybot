@@ -1,5 +1,6 @@
 ---
 name: Alien Module
+format: aoxml
 groups:
 
   - name: Generals
@@ -74,7 +75,7 @@ groups:
   - name: LE Procs
     tests:
       - command: leprocs
-        expect: Choose a profession<
+        expect: '<section title="Choose a profession">'
       - command: leprocs adv
         expect:
           - Offensive procs have a
@@ -175,7 +176,7 @@ groups:
     - command: "bioinfo error"
       expect: Unknown Bio-Material
     - command: "bioinfo 992 200"
-      expect: itemref://247681/247682/200
+      expect: '<item id="247681/247682" ql="200">'
     - command: "bioinfo 992 error"
       expect: Help \(bioinfo\)
     - command: bio <a href="itemref://247707/247707/1">Solid Clump of Kyr'Ozch Bio-Material</a>

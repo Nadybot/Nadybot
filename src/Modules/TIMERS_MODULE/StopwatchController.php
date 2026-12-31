@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\TIMERS_MODULE;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
@@ -36,14 +37,14 @@ class StopwatchController extends ModuleInstance {
 		#[Str('start')] string $action
 	): void {
 		if (array_key_exists($context->char->name, $this->stopwatches)) {
-			$msg = 'You already have a stopwatch running. '.
-				'Use <highlight><symbol>stopwatch stop<end> to stop it.';
-			$context->reply($msg);
+			$context->reply(B::formatError(
+				'You already have a stopwatch running. Use <strong>{command}</strong> to stop it.',
+				command: B::text(B::symbol(), 'stopwatch stop'),
+			));
 			return;
 		}
 		$this->stopwatches[$context->char->name] = new Stopwatch();
-		$msg = 'Stopwatch started.';
-		$context->reply($msg);
+		$context->reply(B::success('Stopwatch started.'));
 	}
 
 	/** Stop your stopwatch and show the time elapsed and the laps */
@@ -53,15 +54,13 @@ class StopwatchController extends ModuleInstance {
 		#[Str('stop')] string $action
 	): void {
 		if (!array_key_exists($context->char->name, $this->stopwatches)) {
-			$msg = "You don't have a stopwatch running.";
-			$context->reply($msg);
+			$context->reply(B::error("You don't have a stopwatch running."));
 			return;
 		}
 		$stopwatch = $this->stopwatches[$context->char->name];
 		$stopwatch->end = new DateTimeImmutable();
 		unset($this->stopwatches[$context->char->name]);
-		$msg = $stopwatch->toString();
-		$context->reply("Your stopwatch times:\n{$msg}");
+		$context->reply(B::document(B::p('Your stopwatch times:'), $stopwatch->render()));
 	}
 
 	/** Add a lap with an optional name to your stopwatch */
@@ -72,17 +71,16 @@ class StopwatchController extends ModuleInstance {
 		?string $lapName
 	): void {
 		if (!array_key_exists($context->char->name, $this->stopwatches)) {
-			$msg = "You don't have a stopwatch running.";
-			$context->reply($msg);
+			$context->reply(B::error("You don't have a stopwatch running."));
 			return;
 		}
 		$lapName ??= '';
 		$this->stopwatches[$context->char->name]->laps []= new StopwatchLap(trim($lapName));
-		$msg = 'Lap added.';
-		if (strlen($lapName)) {
-			$msg = "Lap <highlight>{$lapName}<end> added.";
-		}
-		$context->reply($msg);
+		$context->reply(
+			strlen($lapName)
+				? B::formatSuccess('Lap <strong>{name}</strong> added.', name: $lapName)
+				: B::success('Lap added.')
+		);
 	}
 
 	/** View the current times on your stopwatch without stopping it */
@@ -92,12 +90,10 @@ class StopwatchController extends ModuleInstance {
 		#[Str('view', 'show')] string $action
 	): void {
 		if (!array_key_exists($context->char->name, $this->stopwatches)) {
-			$msg = "You don't have a stopwatch running.";
-			$context->reply($msg);
+			$context->reply(B::error("You don't have a stopwatch running."));
 			return;
 		}
 		$stopwatch = $this->stopwatches[$context->char->name];
-		$msg = $stopwatch->toString();
-		$context->reply("Your stopwatch times:\n{$msg}");
+		$context->reply(B::document(B::p('Your stopwatch times:'), $stopwatch->render()));
 	}
 }

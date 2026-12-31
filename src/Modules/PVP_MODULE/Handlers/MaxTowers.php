@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE\Handlers;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Modules\PVP_MODULE\Attributes\Argument;
 use Nadybot\Modules\PVP_MODULE\FeedMessage\SiteUpdate;
@@ -24,7 +25,7 @@ class MaxTowers extends Base {
 
 	protected function validateValue(): void {
 		if (!ctype_digit($this->value)) {
-			throw new UserException("'<highlight>{$this->value}<end>' is not a valid number.");
+			throw new UserException(B::format('<kbd>{value}</kbd> is not a valid number.', value: $this->value));
 		}
 		if ($this->value === '0') {
 			throw new UserException('You cannot track sites with 0 towers.');

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\RELAY_MODULE;
 
+use AO\Markup\{Build as B, InlineContent};
 use EventSauce\ObjectHydrator\PropertyCasters\CastListToType;
 use Nadybot\Core\{Attributes as NCA, DBTable};
 use Ramsey\Uuid\{Uuid, UuidInterface};
@@ -32,20 +33,22 @@ class RelayLayer extends DBTable {
 		$this->id = $id ?? Uuid::uuid7();
 	}
 
-	/** @param string[] $secrets */
-	public function toString(?string $linkType=null, array $secrets=[]): string {
-		$arguments = array_map(
-			static function (RelayLayerArgument $argument) use ($secrets): string {
-				return $argument->toString(in_array($argument->name, $secrets, true));
-			},
-			$this->arguments
+	/** The layer as it is given to the command that creates the relay */
+	public function toString(): string {
+		return $this->layer . $this->argumentsToString([]);
+	}
+
+	/**
+	 * The layer with a link to its description
+	 *
+	 * @param string       $type    What it is: transport, layer or protocol
+	 * @param list<string> $secrets The names of the arguments whose value is hidden
+	 */
+	public function render(string $type, array $secrets): InlineContent {
+		return B::text(
+			B::cmd("relay list {$type} {$this->layer}", $this->layer),
+			$this->argumentsToString($secrets),
 		);
-		$argString = '(' . implode(', ', $arguments) . ')';
-		if (!isset($linkType)) {
-			return $this->layer . $argString;
-		}
-		return "<a href='chatcmd:///tell <myname> relay list {$linkType} {$this->layer}'>".
-			$this->layer . "</a>{$argString}";
 	}
 
 	/** @return array<string,string> */
@@ -65,5 +68,15 @@ class RelayLayer extends DBTable {
 			},
 			$result
 		);
+	}
+
+	/** @param list<string> $secrets */
+	private function argumentsToString(array $secrets): string {
+		$arguments = array_map(
+			static fn (RelayLayerArgument $argument): string =>
+				$argument->toString(in_array($argument->name, $secrets, true)),
+			$this->arguments
+		);
+		return '(' . implode(', ', $arguments) . ')';
 	}
 }

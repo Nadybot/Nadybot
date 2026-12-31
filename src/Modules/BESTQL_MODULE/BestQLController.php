@@ -2,13 +2,14 @@
 
 namespace Nadybot\Modules\BESTQL_MODULE;
 
+use AO\Markup\{Build as B, Content};
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	ModuleInstance,
 	ParamClass\PItem,
 	Safe,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -80,49 +81,58 @@ class BestQLController extends ModuleInstance {
 	/** General syntax, need at least 4 values for the specs. Paste item for links */
 	#[NCA\HandlesCommand('bestql')]
 	#[NCA\Help\Epilogue(
-		"<header2>Examples:<end>\n\n".
+		'<section title="Examples:">'.
 		"Platinum Filigree Ring set with a Perfectly Cut Amber. QL 1 bonus is 6, QL 400 bonus is 23:\n".
-		"<tab><highlight><symbol>bestql 1 6 400 23<end>\n\n".
-		"<tab>QL <highlight><black>__<end>1<end> has stat <highlight>6<end>.\n".
-		"<tab>QL <highlight><black>_<end>13<end> has stat <highlight>7<end>.\n".
-		"<tab>QL <highlight><black>_<end>37<end> has stat <highlight>8<end>.\n".
-		"<tab>QL <highlight><black>_<end>60<end> has stat <highlight>9<end>.\n".
-		"<tab>QL <highlight><black>_<end>84<end> has stat <highlight>10<end>.\n".
-		"<tab>QL <highlight>107<end> has stat <highlight>11<end>.\n".
-		"<tab>QL <highlight>131<end> has stat <highlight>12<end>.\n".
-		"<tab>QL <highlight>154<end> has stat <highlight>13<end>.\n".
-		"<tab>QL <highlight>178<end> has stat <highlight>14<end>.\n".
-		"<tab>QL <highlight>201<end> has stat <highlight>15<end>.\n".
-		"<tab>QL <highlight>224<end> has stat <highlight>16<end>.\n".
-		"<tab>QL <highlight>248<end> has stat <highlight>17<end>.\n".
-		"<tab>QL <highlight>271<end> has stat <highlight>18<end>.\n".
-		"<tab>QL <highlight>295<end> has stat <highlight>19<end>.\n".
-		"<tab>QL <highlight>318<end> has stat <highlight>20<end>.\n".
-		"<tab>QL <highlight>342<end> has stat <highlight>21<end>.\n".
-		"<tab>QL <highlight>366<end> has stat <highlight>22<end>.\n".
-		"<tab>QL <highlight>389<end> has stat <highlight>23<end>.\n\n".
+		'<indent><syntax>bestql 1 6 400 23</syntax></indent>'.
+		'<quote><table>'.
+		'<tr><td>QL</td><td align="right"><strong>1</strong></td><td>has stat <strong>6</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>13</strong></td><td>has stat <strong>7</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>37</strong></td><td>has stat <strong>8</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>60</strong></td><td>has stat <strong>9</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>84</strong></td><td>has stat <strong>10</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>107</strong></td><td>has stat <strong>11</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>131</strong></td><td>has stat <strong>12</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>154</strong></td><td>has stat <strong>13</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>178</strong></td><td>has stat <strong>14</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>201</strong></td><td>has stat <strong>15</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>224</strong></td><td>has stat <strong>16</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>248</strong></td><td>has stat <strong>17</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>271</strong></td><td>has stat <strong>18</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>295</strong></td><td>has stat <strong>19</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>318</strong></td><td>has stat <strong>20</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>342</strong></td><td>has stat <strong>21</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>366</strong></td><td>has stat <strong>22</strong>.</td></tr>'.
+		'<tr><td>QL</td><td align="right"><strong>389</strong></td><td>has stat <strong>23</strong>.</td></tr>'.
+		'</table></quote>'.
 		"Carbonum armor. Agility requirement at QL 1 is 8 at QL 200 it's 476. Our agility is 200:\n".
-		"<tab><highlight><symbol>bestql 1 8 200 476 200<end>\n\n".
-		"<tab>The highest QL is <highlight>82<end> with a requirement of <highlight>198<end>.\n\n".
+		'<indent><syntax>bestql 1 8 200 476 200</syntax></indent>'.
+		'<quote>The highest QL is <strong>82</strong> with a requirement of <strong>198</strong>.</quote>'.
+		'</section>'.
 		"Note: in order to get the best results, it's important to get the correct QLs of an item.\n".
-		'The <highlight><symbol>items<end> command should work in most cases, but '.
-		"<a href='chatcmd:///start https://aoitems.com/home/'>AOItems</a> might be better.\n"
+		"The <syntax>items</syntax> command should work in most cases.\n".
+		'<i>Thanks to AOItems, which was the best place to look them up for many years.</i>'
 	)]
 	public function bestqlCommand(
 		CmdContext $context,
 		#[NCA\Parameter\Regexp('[0-9 ]+')] string $specs,
 		?PItem $pastedItem
 	): void {
-		/** @var array<int,int> */
-		$itemSpecs = [];
-		$specPairs = Safe::pregSplit('/\s+/', $specs);
+		$context->reply($this->bestQL(Safe::pregSplit('/\s+/', trim($specs)), $pastedItem));
+	}
 
+	/**
+	 * The breakpoints of an item, or its highest QL for an attribute value
+	 *
+	 * @param list<string> $specPairs QL and value pairs, optionally followed by the attribute value
+	 * @param ?PItem       $item      The item to link at each breakpoint
+	 */
+	public function bestQL(array $specPairs, ?PItem $item=null): Content {
 		if (count($specPairs) < 4) {
-			$msg = 'You have to provide at least 2 bonuses at 2 different QLs.';
-			$context->reply($msg);
-			return;
+			return B::error('You have to provide at least 2 bonuses at 2 different QLs.');
 		}
 
+		/** @var array<int,int> */
+		$itemSpecs = [];
 		for ($i = 1; $i < count($specPairs); $i += 2) {
 			$itemSpecs[(int)$specPairs[$i-1]] = (int)$specPairs[$i];
 		}
@@ -131,55 +141,58 @@ class BestQLController extends ModuleInstance {
 
 		ksort($itemSpecs);
 
-		$msg = "<header2>Breakpoints<end>\n";
+		$findHighestQL = (count($specPairs) % 2) === 1;
+		$table = B::table();
 		$numFoundItems = 0;
 		$oldRequirement = 0;
-		$maxAttribute = $specPairs[count($specPairs)-1];
+		$maxAttribute = (int)$specPairs[count($specPairs)-1];
 		$oldValue = null;
 		$minQL = min(array_keys($itemSpecs));
 		$maxQL = max(array_keys($itemSpecs));
 		for ($searchedQL = $minQL; $searchedQL <= $maxQL; $searchedQL++) {
 			$value = $this->calcStatFromQL($itemSpecs, $searchedQL);
 			if ($value === null) {
-				$msg = 'I was unable to find any breakpoints for the given stats.';
-				$context->reply($msg);
-				return;
+				return B::error('I was unable to find any breakpoints for the given stats.');
 			}
 			$value = (int)round($value);
-			if (count($specPairs) % 2) {
+			if ($findHighestQL) {
 				if ($value > $maxAttribute) {
 					if ($searchedQL === 1) {
-						$msg = 'Your stats are too low to equip any QL of this item.';
-					} else {
-						$msg = 'The highest QL is <highlight>'.($searchedQL-1)."<end> with a requirement of <highlight>{$oldRequirement}<end>. QL {$searchedQL} already requires {$value}.";
+						return B::text('Your stats are too low to equip any QL of this item.');
 					}
-					$context->reply($msg);
-					return;
+					return B::format(
+						'The highest QL is <strong>{ql}</strong> with a requirement of <strong>{requirement}</strong>. '.
+							'QL {next} already requires {nextRequirement}.',
+						ql: $searchedQL - 1,
+						requirement: $oldRequirement,
+						next: $searchedQL,
+						nextRequirement: $value,
+					);
 				}
 				$oldRequirement = $value;
 			} elseif ($oldValue !== $value) {
-				$msg .= sprintf(
-					'<tab>QL %s has stat <highlight>%d<end>.',
-					Text::alignNumber($searchedQL, 3, 'highlight'),
-					$value
-				);
-				if ($pastedItem) {
-					$msg .= ' ' . $pastedItem->getLink(ql: $searchedQL);
+				$cells = ['QL', B::td(B::strong($searchedQL), align: Align::Right), B::text('has stat ', B::strong($value), '.')];
+				if (isset($item)) {
+					$cells []= $item->itemLink($searchedQL);
 				}
-				$msg .= "\n";
+				$table->addRow(...$cells);
 				$numFoundItems++;
 				$oldValue = $value;
 			}
 		}
-		if (count($specPairs) % 2) {
-			$maxQL = max(array_keys($itemSpecs));
-			$msg = "The highest QL is <highlight>{$maxQL}<end> with a requirement of <highlight>{$itemSpecs[$maxQL]}<end>.";
-			$context->reply($msg);
-			return;
+		if ($findHighestQL) {
+			return B::format(
+				'The highest QL is <strong>{ql}</strong> with a requirement of <strong>{requirement}</strong>.',
+				ql: $maxQL,
+				requirement: $itemSpecs[$maxQL],
+			);
 		}
 
-		$blob = Text::makeBlob('breakpoints', $msg, 'Calculated breakpoints for your item');
-		$msg = "Found <highlight>{$numFoundItems}<end> {$blob} with different stats.";
-		$context->reply($msg);
+		$window = B::window('Calculated breakpoints for your item')->add(B::section('Breakpoints', $table));
+		return B::format(
+			'Found <strong>{count}</strong> {breakpoints} with different stats.',
+			count: $numFoundItems,
+			breakpoints: $window->link('breakpoints'),
+		);
 	}
 }

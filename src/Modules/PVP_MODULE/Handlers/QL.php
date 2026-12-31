@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\PVP_MODULE\Handlers;
 
+use AO\Markup\Build as B;
 use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Modules\PVP_MODULE\Attributes\Argument;
 use Nadybot\Modules\PVP_MODULE\FeedMessage\SiteUpdate;
@@ -32,7 +33,7 @@ class QL extends Base {
 		}
 		foreach ($parts as $part) {
 			if (!ctype_digit($part)) {
-				throw new UserException("'<highlight>{$part}<end>' is not a valid QL.");
+				throw new UserException(B::format('<kbd>{value}</kbd> is not a valid QL.', value: $part));
 			}
 		}
 	}

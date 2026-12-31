@@ -9,6 +9,7 @@ use Amp\Http\Client\{HttpClientBuilder, Request as ClientRequest};
 use Amp\Http\{Client, HttpStatus};
 use Amp\Http\Server\{DefaultErrorHandler, HttpServer, Request, RequestHandler, Response, SocketHttpServer};
 use Amp\TimeoutCancellation;
+use AO\Markup\Build as B;
 use AO\Utils;
 use Closure;
 use Exception;
@@ -33,7 +34,6 @@ use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionFunction;
 use Revolt\EventLoop;
-use Safe\DateTimeImmutable;
 use Safe\Exceptions\{OpensslException, PcreException, UrlException};
 use Throwable;
 
@@ -47,11 +47,11 @@ use Throwable;
 	),
 ]
 class WebserverController extends ModuleInstance implements RequestHandler {
-	public const AUTH_AOAUTH = 'aoauth';
-	public const AUTH_BASIC = 'webauth';
+	public const string AUTH_AOAUTH = 'aoauth';
+	public const string AUTH_BASIC = 'webauth';
 
-	public const USER = __NAMESPACE__ . '::user';
-	public const BODY = __NAMESPACE__ . '::body';
+	public const string USER = __NAMESPACE__ . '::user';
+	public const string BODY = __NAMESPACE__ . '::body';
 
 	/** Enable webserver */
 	#[NCA\Setting\Boolean(accessLevel: AccessLevel::Superadmin)]
@@ -79,7 +79,7 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 	#[NCA\Setting\Text(
 		options: ['default'],
 		accessLevel: AccessLevel::Admin,
-		help: 'webserver_base_url.txt',
+		help: 'webserver_base_url.aoxml',
 	)]
 	public string $webserverBaseUrl = 'default';
 
@@ -231,9 +231,10 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 	#[NCA\HandlesCommand('webauth')]
 	public function webauthCommand(CmdContext $context): void {
 		$uuid = $this->authenticate($context->char->name, 3_600);
-		$msg = 'You can now authenticate to the Webserver for 1h with the '.
-			"credentials <highlight>{$uuid}<end>.";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'You can now authenticate to the Webserver for 1h with the credentials <strong>{uuid}</strong>.',
+			uuid: $uuid,
+		));
 	}
 
 	/** Check the signed request */
@@ -555,7 +556,7 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 	 *
 	 * @return null|string null if token is wrong, the username that was sent if correct
 	 */
-	private function checkJWTAuthentication(string $token): ?string {
+	private function checkJWTAuthentication(#[\SensitiveParameter] string $token): ?string {
 		$aoAuthPubKey = $this->aoAuthPubKey ?? null;
 		if (!isset($aoAuthPubKey)) {
 			$this->logger->error('No public key found to validate JWT');
@@ -628,7 +629,7 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 	 *
 	 * @return null|string null if password is wrong, the username that was sent if correct
 	 */
-	private function checkAuthentication(string $user, string $password): ?string {
+	private function checkAuthentication(string $user, #[\SensitiveParameter] string $password): ?string {
 		$user = Utils::normalizeCharacter($user);
 		if (!isset($this->authentications[$user])) {
 			return null;
@@ -696,9 +697,7 @@ class WebserverController extends ModuleInstance implements RequestHandler {
 		);
 		try {
 			$lastmodified = $this->fs->getModificationTime($realFile);
-			$modifiedDate = (new DateTimeImmutable())
-				->setTimestamp($lastmodified)
-				->format(DateTimeImmutable::RFC7231);
+			$modifiedDate = gmdate('D, d M Y H:i:s \G\M\T', $lastmodified);
 			$response->setHeader('Last-Modified', $modifiedDate);
 		} catch (Exception) {
 		}

@@ -12,7 +12,7 @@ class NewsTile {
 	 *
 	 * @param string $name        Name of the news tile
 	 * @param string $description Description of the news tile
-	 * @param string $example     Example output of the news tile
+	 * @param string $example     Example output of the news tile, as AoXML
 	 */
 	public function __construct(
 		public string $name,

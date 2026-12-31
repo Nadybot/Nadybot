@@ -4,6 +4,7 @@ namespace Nadybot\Modules\GUILD_MODULE;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\{Build as B, InlineContent};
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -14,9 +15,7 @@ use Nadybot\Core\{
 	ModuleInstance,
 	ParamClass\PCharacter,
 	Safe,
-	Text,
 	Types\AccessLevel,
-	Util,
 };
 use Nadybot\Modules\WEBSERVER_MODULE\ApiResponse;
 
@@ -44,68 +43,54 @@ class OrgHistoryController extends ModuleInstance {
 
 		$startingRecord = max(0, ($page - 1) * $pageSize);
 
-		$blob = '';
-
 		$data = $this->db->table(OrgHistory::getTable())
 			->orderByDesc('time')
 			->limit($pageSize)
 			->offset($startingRecord)
 			->asObj(OrgHistory::class);
 		if ($data->count() === 0) {
-			$msg = 'No org history has been recorded.';
-			$context->reply($msg);
+			$context->reply(B::text('No org history has been recorded.'));
 			return;
 		}
+		$list = B::ol($startingRecord + 1);
 		foreach ($data as $row) {
-			$blob .= $this->formatOrgAction($row);
+			$list->addItem($this->formatOrgAction($row));
 		}
 
-		$msg = Text::makeBlob('Org History', $blob);
-
-		$context->reply($msg);
+		$context->reply(B::window('Org History')->add($list)->asDocument());
 	}
 
 	/** Show all actions (invite, kick, leave) performed on or by a character */
 	#[NCA\HandlesCommand('orghistory')]
 	public function orgHistoryPlayerCommand(CmdContext $context, PCharacter $char): void {
 		$player = $char();
+		$window = B::window("Org History for {$player}");
 
-		$blob = '';
-
-		$data = $this->db->table(OrgHistory::getTable())
-			->whereIlike('actee', $player)
-			->orderByDesc('time')
-			->asObj(OrgHistory::class);
-		$count = $data->count();
-		$blob .= "\n<header2>Actions on {$player} ({$count})<end>\n";
-		foreach ($data as $row) {
-			$blob .= $this->formatOrgAction($row);
+		foreach (['actee' => 'Actions on', 'actor' => 'Actions by'] as $column => $title) {
+			$data = $this->db->table(OrgHistory::getTable())
+				->whereIlike($column, $player)
+				->orderByDesc('time')
+				->asObj(OrgHistory::class);
+			$list = B::ol();
+			foreach ($data as $row) {
+				$list->addItem($this->formatOrgAction($row));
+			}
+			$window->add(B::section("{$title} {$player} ({$data->count()})", $data->isEmpty() ? null : $list));
 		}
 
-		$data = $this->db->table(OrgHistory::getTable())
-			->whereIlike('actor', $player)
-			->orderByDesc('time')
-			->asObj(OrgHistory::class);
-		$count = $data->count();
-		$blob .= "\n<header2>Actions by {$player} ({$count})<end>\n";
-		foreach ($data as $row) {
-			$blob .= $this->formatOrgAction($row);
-		}
-
-		$msg = Text::makeBlob("Org History for {$player}", $blob);
-
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
-	public function formatOrgAction(OrgHistory $row): string {
-		$time = 'Unknown time';
-		if (isset($row->time)) {
-			$time = Util::date($row->time);
-		}
-		if ($row->action === 'left') {
-			return "<highlight>{$row->actor}<end> {$row->action}. [{$row->organization}] {$time}\n";
-		}
-		return "<highlight>{$row->actor}<end> {$row->action} <highlight>{$row->actee}<end>. [{$row->organization}] {$time}\n";
+	/** "Nady kicked Nadya. [Org] <date>" */
+	public function formatOrgAction(OrgHistory $row): InlineContent {
+		$time = isset($row->time) ? B::datetime($row->time) : 'Unknown time';
+		return B::text(
+			B::strong($row->actor),
+			" {$row->action}",
+			($row->action === 'left') ? null : B::text(' ', B::strong($row->actee)),
+			". [{$row->organization}] ",
+			$time,
+		);
 	}
 
 	/** Capture Org Invite/Kick/Leave messages for orghistory */

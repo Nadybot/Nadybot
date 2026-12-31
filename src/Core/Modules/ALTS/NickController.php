@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\ALTS;
 
+use AO\Markup\Build as B;
 use Illuminate\Database\QueryException;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -12,6 +13,7 @@ use Nadybot\Core\{
 	Exceptions\UserException,
 	ModuleInstance,
 	Types\AccessLevel,
+	Types\TemplateFormat,
 };
 
 /**
@@ -28,21 +30,22 @@ use Nadybot\Core\{
 class NickController extends ModuleInstance {
 	/** How to display nicknames */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'{nick}',
 			'[{nick}]',
 			'*{nick}',
 			'<i>{nick}</i>',
-			'<violet><i>{nick}</i><end>',
+			'<violet><i>{nick}</i></violet>',
 			'{main} ({nick})',
 			'{main} (<i>{nick}</i>)',
-			'{main} (<violet>{nick}<end>)',
+			'{main} (<violet>{nick}</violet>)',
 		],
 		exampleValues: [
 			'nick' => 'Nickname',
 			'main' => 'Mainname',
 		],
-		help: 'nick_format.txt',
+		help: 'nick_format.aoxml',
 	)]
 	public string $nickFormat = '<i>{nick}</i>';
 
@@ -102,7 +105,7 @@ class NickController extends ModuleInstance {
 		}
 		$main = $this->altsController->getMainOf($char);
 		if ($this->db->table(Nickname::getTable())->whereIlike('nick', $nick)->exists()) {
-			throw new UserException("The nickname '<highlight>{$nick}<end>' is already in use.");
+			throw new UserException(B::format('The nickname <kbd>{nick}</kbd> is already in use.', nick: $nick));
 		}
 		$changeSuccess = $this->db->table(Nickname::getTable())
 			->where('main', $main)
@@ -144,10 +147,10 @@ class NickController extends ModuleInstance {
 	public function nickCommand(CmdContext $context): void {
 		$nickname = $this->getNickname($context->char->name);
 		if (!isset($nickname)) {
-			$context->reply("You haven't set a nickname yet.");
+			$context->reply(B::text("You haven't set a nickname yet."));
 			return;
 		}
-		$context->reply("Your nickname is <highlight>{$nickname}<end>.");
+		$context->reply(B::format('Your nickname is <strong>{nick}</strong>.', nick: $nickname));
 	}
 
 	/**
@@ -160,7 +163,7 @@ class NickController extends ModuleInstance {
 		"whois, alts, online-list, logon/logoff-message, join/leave-message\n\n".
 		"In order to be able to distinguish between a real character name and a nickname,\n".
 		'you can force a style on nicknames in the '.
-		"<a href='chatcmd:///tell <myname> settings change nick_format'>settings</a>.\n".
+		"<cmd label=\"settings\">settings change nick_format</cmd>.\n".
 		"Keep in mind that nicknames can (and very likely will) collide with already\n".
 		'existing names, but nicknames themselves are unique on a bot.'
 	)]
@@ -171,23 +174,23 @@ class NickController extends ModuleInstance {
 		string $nick
 	): void {
 		if (!strlen($nick)) {
-			$context->reply("Use '<highlight><symbol>nick erase<end>' to delete your nickname.");
+			$context->reply(B::format('Use {command} to delete your nickname.', command: B::syntax('nick erase')));
 			return;
 		}
 		$oldNickname = $this->getNickname($context->char->name);
 		if (isset($oldNickname) && strcasecmp($oldNickname, $nick) === 0) {
-			$context->reply('Nickname unchanged.');
+			$context->reply(B::error('Nickname unchanged.'));
 			return;
 		}
 		if (!$this->setNickname($context->char->name, $nick)) {
-			$context->reply("Unknown error changing your nickname to '<highlight>{$nick}<end>'.");
+			$context->reply(B::formatError('Unknown error changing your nickname to <kbd>{nick}</kbd>.', nick: $nick));
 			return;
 		}
 		if (isset($oldNickname)) {
-			$context->reply("Your nickname was changed to <highlight>{$nick}<end>.");
+			$context->reply(B::formatSuccess('Your nickname was changed to <strong>{nick}</strong>.', nick: $nick));
 			return;
 		}
-		$context->reply("Your nickname was set to <highlight>{$nick}<end>.");
+		$context->reply(B::formatSuccess('Your nickname was set to <strong>{nick}</strong>.', nick: $nick));
 	}
 
 	/** Clear your nickname */
@@ -197,9 +200,9 @@ class NickController extends ModuleInstance {
 		#[Param\Remove] string $action,
 	): void {
 		if (!$this->clearNickname($context->char->name)) {
-			$context->reply("You don't have a nickname set.");
+			$context->reply(B::error("You don't have a nickname set."));
 			return;
 		}
-		$context->reply('Nickname cleared.');
+		$context->reply(B::success('Nickname cleared.'));
 	}
 }

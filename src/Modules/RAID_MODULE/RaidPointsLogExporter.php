@@ -7,6 +7,7 @@ use Nadybot\Core\{
 	Attributes as NCA,
 	DB,
 	ExportCharacter,
+	Markup\StoredText,
 	ModuleInstance,
 	Types\ExporterInterface,
 	Types\ImporterInterface
@@ -41,7 +42,7 @@ class RaidPointsLogExporter extends ModuleInstance implements ExporterInterface,
 					raidPoints: (float)$datum->delta,
 					time: $datum->time,
 					givenBy: new ExportCharacter(name: $datum->changed_by),
-					reason: $datum->reason,
+					reason: StoredText::toBbml($datum->reason),
 					givenByTick: $datum->ticker,
 					givenIndividually: $datum->individual,
 				);
@@ -75,7 +76,7 @@ class RaidPointsLogExporter extends ModuleInstance implements ExporterInterface,
 					changed_by: $point->givenBy?->tryGetName() ?? $this->config->main->character,
 					individual: $point->givenIndividually ?? true,
 					raid_id: isset($point->raidId) ? Uuid::fromString($point->raidId) : null,
-					reason: $point->reason ?? 'Raid participation',
+					reason: StoredText::fromBbml($point->reason ?? 'Raid participation'),
 					ticker: $point->givenByTick ?? false,
 				));
 			}

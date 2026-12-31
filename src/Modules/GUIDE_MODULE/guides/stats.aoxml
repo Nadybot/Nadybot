@@ -1,0 +1,109 @@
+<h1>Stats</h1>
+
+<section title="Offense / Defense">
+<skill id="276">Offense (AddAll-Off)</skill>
+<skill id="277">Defense (AddAll-Def)</skill>
+<skill id="51">Agg/Def-Slider</skill>
+<skill id="3">Attack Speed</skill>
+</section>
+
+<section title="Critical Strike">
+<skill id="379">Crit increase</skill>
+<skill id="391">Crit decrease</skill>
+</section>
+
+<section title="Heal">
+<skill id="342">Heal delta (interval)</skill> (tick in secs)
+<skill id="343">Heal delta (amount)</skill>
+<skill id="535">Heal modifier</skill>
+<skill id="689">Heal reactivity</skill>
+</section>
+
+<section title="Nano">
+<skill id="363">Nano delta (interval)</skill> (tick in secs)
+<skill id="364">Nano delta (amount)</skill>
+<skill id="318">Nano execution cost</skill>
+<skill id="536">Nano modifier</skill>
+<skill id="383">Interrupt modifier</skill>
+<skill id="381">Range Increase Nanoformula</skill>
+</section>
+
+<section title="Add Damage (Amount)">
+<skill id="279">+Damage - Melee</skill>
+<skill id="280">+Damage - Energy</skill>
+<skill id="281">+Damage - Chemical</skill>
+<skill id="282">+Damage - Radiation</skill>
+<skill id="278">+Damage - Projectile</skill>
+<skill id="311">+Damage - Cold</skill>
+<skill id="315">+Damage - Nano</skill>
+<skill id="316">+Damage - Fire</skill>
+<skill id="317">+Damage - Poison</skill>
+</section>
+
+<section title="Reflect Shield (Percentage)">
+<skill id="205">ReflectProjectileAC</skill>
+<skill id="206">ReflectMeleeAC</skill>
+<skill id="207">ReflectEnergyAC</skill>
+<skill id="208">ReflectChemicalAC</skill>
+<skill id="216">ReflectRadiationAC</skill>
+<skill id="217">ReflectColdAC</skill>
+<skill id="218">ReflectNanoAC</skill>
+<skill id="219">ReflectFireAC</skill>
+<skill id="225">ReflectPoisonAC</skill>
+</section>
+
+<section title="Reflect Shield (Amount)">
+<skill id="475">MaxReflectedProjectileDmg</skill>
+<skill id="476">MaxReflectedMeleeDmg</skill>
+<skill id="477">MaxReflectedEnergyDmg</skill>
+<skill id="278">MaxReflectedChemicalDmg</skill>
+<skill id="479">MaxReflectedRadiationDmg</skill>
+<skill id="480">MaxReflectedColdDmg</skill>
+<skill id="481">MaxReflectedNanoDmg</skill>
+<skill id="482">MaxReflectedFireDmg</skill>
+<skill id="483">MaxReflectedPoisonDmg</skill>
+</section>
+
+<section title="Damage Shield (Amount)">
+<skill id="226">ShieldProjectileAC</skill>
+<skill id="227">ShieldMeleeAC</skill>
+<skill id="228">ShieldEnergyAC</skill>
+<skill id="229">ShieldChemicalAC</skill>
+<skill id="230">ShieldRadiationAC</skill>
+<skill id="231">ShieldColdAC</skill>
+<skill id="232">ShieldNanoAC</skill>
+<skill id="233">ShieldFireAC</skill>
+<skill id="234">ShieldPoisonAC</skill>
+</section>
+
+<section title="Damage Absorb (Amount)">
+<skill id="238">AbsorbProjectileAC</skill>
+<skill id="239">AbsorbMeleeAC</skill>
+<skill id="240">AbsorbEnergyAC</skill>
+<skill id="241">AbsorbChemicalAC</skill>
+<skill id="242">AbsorbRadiationAC</skill>
+<skill id="243">AbsorbColdAC</skill>
+<skill id="244">AbsorbFireAC</skill>
+<skill id="245">AbsorbPoisonAC</skill>
+<skill id="246">AbsorbNanoAC</skill>
+</section>
+
+<section title="Misc">
+<skill id="319">XP Bonus</skill>
+<skill id="236">Insurance Percentage</skill>
+<skill id="382">SkillLockModifier</skill>
+<skill id="380">Weapon Range Increase</skill>
+<skill id="517">Special Attack Blockers</skill>
+<skill id="199">Reset Points</skill>
+<skill id="360">Scale</skill>
+<skill id="676">Profession Duel Kills</skill>
+<skill id="677">Profession Duel Deaths</skill>
+<skill id="679">Solo Deaths</skill>
+<skill id="681">Team Deaths</skill>
+<skill id="410">Number of fighting opponents</skill>
+<skill id="592">SK &amp; XP pool</skill>
+<skill id="47">Fatness</skill> (0=thin, 1=normal, 2=fat)
+</section>
+
+
+<footer>Compiled by Tyrence (RK2)</footer>

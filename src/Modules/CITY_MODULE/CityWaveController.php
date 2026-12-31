@@ -2,6 +2,7 @@
 
 namespace Nadybot\Modules\CITY_MODULE;
 
+use AO\Markup\{Build as B, Content};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -10,9 +11,9 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	EventManager,
 	Events\GuildChannelMsgEvent,
+	Markup,
 	MessageHub,
 	ModuleInstance,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	Types\AccessLevel,
@@ -40,17 +41,20 @@ use Nadybot\Modules\TIMERS_MODULE\{
 ]
 class CityWaveController extends ModuleInstance implements MessageEmitter {
 	/** @var string */
-	public const TIMER_NAME = 'City Raid';
+	public const string TIMER_NAME = 'City Raid';
 
 	/** @var string */
-	public const WAVE = 'wave';
+	public const string WAVE = 'wave';
 
 	/** Times to display timer alerts */
 	#[NCA\Setting\Text(
 		options: ['105s 150s 90s 120s 120s 120s 120s 120s 120s'],
-		help: 'city_wave_times.txt'
+		help: 'city_wave_times.aoxml'
 	)]
 	public string $cityWaveTimes = '105s 150s 90s 120s 120s 120s 120s 120s 120s';
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private CommandAlias $commandAlias;
@@ -79,8 +83,8 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 		return Source::SYSTEM . '(city-wave)';
 	}
 
-	public function sendWaveMessage(string $message): void {
-		$e = new RoutableMessage($message);
+	public function sendWaveMessage(string|Content $message): void {
+		$e = $this->markup->routableMessage($message);
 		$e->prependPath(new Source(
 			Source::SYSTEM,
 			'city-wave'
@@ -115,7 +119,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$wave = $this->getWave();
 		if ($wave !== null) {
-			$context->reply('A raid is already in progress.');
+			$context->reply(B::formatError('A raid is already in progress.'));
 		} else {
 			$this->startWaveCounter($context->char->name);
 		}
@@ -129,10 +133,10 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	): void {
 		$wave = $this->getWave();
 		if ($wave === null) {
-			$msg = 'There is no raid in progress at this time.';
+			$msg = B::formatError('There is no raid in progress at this time.');
 		} else {
 			$this->timerController->remove(self::TIMER_NAME);
-			$msg = "Wave counter stopped by {$context->char->name}.";
+			$msg = B::formatSuccess('Wave counter stopped by {name}.', name: $context->char->name);
 		}
 		$context->reply($msg);
 	}
@@ -142,11 +146,11 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	public function citywaveCommand(CmdContext $context): void {
 		$wave = $this->getWave();
 		if ($wave === null) {
-			$msg = 'There is no raid in progress at this time.';
+			$msg = B::text('There is no raid in progress at this time.');
 		} elseif ($wave === 9) {
-			$msg = 'Waiting for General.';
+			$msg = B::text('Waiting for General.');
 		} else {
-			$msg = "Waiting for wave {$wave}.";
+			$msg = B::text("Waiting for wave {$wave}.");
 		}
 		$context->reply($msg);
 	}
@@ -168,7 +172,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function sendAlertMessage(Timer $timer, Alert $alert): void {
-		$this->sendWaveMessage($alert->message);
+		$this->sendWaveMessage($this->markup->parse($alert->message));
 		$wave = $alert->extra[self::WAVE] ?? null;
 		if (!isset($wave)) {
 			return;
@@ -186,9 +190,9 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 		$this->eventManager->dispatch($event);
 
 		if ($name === null) {
-			$this->sendWaveMessage('Wave counter started.');
+			$this->sendWaveMessage(B::text('Wave counter started.'));
 		} else {
-			$this->sendWaveMessage("Wave counter started by {$name}.");
+			$this->sendWaveMessage(B::text("Wave counter started by {$name}."));
 		}
 		$lastTime = time();
 		$wave = 1;
@@ -199,9 +203,7 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 			$lastTime += $time;
 
 			$alerts []= new Alert(
-				message: ($wave === 9)
-					? 'General Incoming.'
-					: "Wave {$wave} incoming.",
+				message: $this->markup->aoxml(B::text(($wave === 9) ? 'General Incoming.' : "Wave {$wave} incoming.")),
 				time: $lastTime,
 				extra: [self::WAVE => $wave],
 			);
@@ -219,6 +221,6 @@ class CityWaveController extends ModuleInstance implements MessageEmitter {
 	}
 
 	public function timerCallback(Timer $timer, Alert $alert): void {
-		$this->sendWaveMessage($alert->message);
+		$this->sendWaveMessage($this->markup->parse($alert->message));
 	}
 }

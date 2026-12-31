@@ -2,9 +2,11 @@
 
 namespace Nadybot\Core;
 
+use AO\Markup\InlineContent;
 use Nadybot\Core\{
 	Attributes as NCA,
 	DBSchema\Route,
+	DBSchema\RouteModifier,
 	Routing\RoutableEvent,
 	Types\EventModifier,
 };
@@ -121,18 +123,29 @@ class MessageRoute {
 	}
 
 	/**
-	 * Render the modifiers so we can display them
+	 * Get the configuration of the event modifiers of this route
 	 *
-	 * @param bool $asLink Render the modifiers as clickable links for getting
-	 *                     their documentation
-	 *
-	 * @return list<string> A list of the rendered modifiers
+	 * @return list<RouteModifier>
 	 */
-	public function renderModifiers(bool $asLink=false): array {
-		$result = [];
-		foreach ($this->route->modifiers as $modifier) {
-			$result []= $modifier->toString($asLink);
-		}
-		return $result;
+	public function getRouteModifiers(): array {
+		return $this->route->modifiers;
+	}
+
+	/**
+	 * The modifiers as they are written in a route
+	 *
+	 * @return list<string>
+	 */
+	public function renderModifiers(): array {
+		return array_map(static fn (RouteModifier $modifier): string => $modifier->toString(), $this->route->modifiers);
+	}
+
+	/**
+	 * The modifiers with links to their descriptions
+	 *
+	 * @return list<InlineContent>
+	 */
+	public function renderModifierLinks(): array {
+		return array_map(static fn (RouteModifier $modifier): InlineContent => $modifier->render(), $this->route->modifiers);
 	}
 }

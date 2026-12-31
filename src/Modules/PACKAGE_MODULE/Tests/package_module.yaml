@@ -1,5 +1,6 @@
 ---
 name: Package Module
+format: aoxml
 groups:
 
   - name: package-Command
@@ -9,8 +10,13 @@ groups:
         expect: Available Packages \(\d+\)|The operation was cancelled
         skip-when:
           - "There was an error executing your command: Connection to"
+          - "error retrieving the list of available packages"
+          - "Empty response while retrieving the list of available packages"
       - command: package info SPAWNTIME_MODULE
         name: Get package details
-        expect: <header2>SPAWNTIME_MODULE<end>\s*A Nadybot module to query respawn-timers for mobs|The operation was cancelled
+        expect: Details for SPAWNTIME_MODULE|<section title="SPAWNTIME_MODULE">|The operation was cancelled
         skip-when:
           - "There was an error executing your command: Connection to"
+          - "No such module"
+          - "HTTP error retrieving the data for SPAWNTIME_MODULE"
+          - "Empty response received from HTTP server"

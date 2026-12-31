@@ -1,5 +1,6 @@
 ---
 name: Webserver Module
+format: aoxml
 groups:
 
   - name: Auth commands
@@ -12,7 +13,7 @@ groups:
         expect:
           - BEGIN PRIVATE KEY
           - END PRIVATE KEY
-          - <header2>Your API token<end>\s*(<tab>)+(?<token>[0-9a-f]{8})
+          - <section title="Your API token">\s*(?<token>[0-9a-f]{8})
       - command: apiauth list
         name: Our token should now show up
         expect:

@@ -2,6 +2,12 @@
 
 namespace Nadybot\Modules\ORGLIST_MODULE;
 
+use AO\Markup\{
+	Build as B,
+	Builder\SectionBuilder,
+	Document,
+	InlineContent,
+};
 use AO\Utils;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -14,7 +20,6 @@ use Nadybot\Core\{
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	Nadybot,
 	Registry,
-	Text,
 	Types\AccessLevel,
 };
 use Psr\Log\LoggerInterface;
@@ -34,6 +39,9 @@ use Psr\Log\LoggerInterface;
 	)
 ]
 class OrglistController extends ModuleInstance {
+	/** How many offline characters are shown on one line */
+	private const int OFFLINE_PER_LINE = 50;
+
 	/** Show offline org members by default */
 	#[NCA\Setting\Boolean]
 	public bool $orglistShowOffline = true;
@@ -73,8 +81,8 @@ class OrglistController extends ModuleInstance {
 	 * You can use '%' as a wildcard in the org name
 	 */
 	#[NCA\HandlesCommand('orglist')]
-	#[NCA\Help\Example('<symbol>orglist Team Rainbow')]
-	#[NCA\Help\Example('<symbol>orglist Nadyita')]
+	#[NCA\Help\Example('orglist Team Rainbow')]
+	#[NCA\Help\Example('orglist Nadyita')]
 	public function orglistCommand(
 		CmdContext $context,
 		#[NCA\Parameter\NonGreedy] string $search,
@@ -94,13 +102,17 @@ class OrglistController extends ModuleInstance {
 			$count = count($orgs);
 
 			if ($count === 0) {
-				$msg = "Could not find any orgs (or players in orgs) that match <highlight>{$search}<end>.";
-				$context->reply($msg);
+				$context->reply(B::formatError(
+					'Could not find any orgs (or players in orgs) that match <kbd>{search}</kbd>.',
+					search: $search,
+				));
 				return;
 			} elseif ($count !== 1) {
-				$blob = $this->findOrgController->formatResults($orgs);
-				$msg = Text::makeBlob("Org Search Results for '{$search}' ({$count})", $blob);
-				$context->reply($msg);
+				$context->reply(
+					B::window("Org Search Results for '{$search}' ({$count})")
+						->add($this->findOrgController->formatResults($orgs))
+						->asDocument()
+				);
 				return;
 			}
 			$orgId = $orgs[0]->id;
@@ -108,18 +120,20 @@ class OrglistController extends ModuleInstance {
 
 		$org = $this->guildManager->byId($orgId);
 		if (!isset($org)) {
-			$msg = "Error in getting the Org info. Either org does not exist or AO's server was too slow to respond.";
-			$context->reply($msg);
+			$context->reply(B::error(
+				"Error in getting the Org info. Either org does not exist or AO's server was too slow to respond."
+			));
 			return;
 		}
-		$context->reply(
-			'Checking online-status of <highlight>' . count($org->members) . '<end> '.
-			'members of ' . $org->getColorName() . '.'
-		);
+		$context->reply(B::format(
+			'Checking online-status of <strong>{count}</strong> members of {org}.',
+			count: count($org->members),
+			org: $org->orgside->styled($org->orgname),
+		));
 		$startTime = microtime(true);
 		$onlineStates = $this->getOnlineStates($org);
-		$msg = $this->renderOrglist($org, $onlineStates, $startTime, isset($all));
-		$context->reply($msg);
+		$lookupTime = microtime(true) - $startTime;
+		$context->reply($this->renderOrglist($org, $onlineStates, $lookupTime, isset($all)));
 	}
 
 	/**
@@ -174,11 +188,12 @@ class OrglistController extends ModuleInstance {
 	}
 
 	/**
-	 * Render the given org and list of online chars into a nice blob
+	 * Render the given org and list of online chars into a window
 	 *
 	 * @param array<string,bool> $onlineStates
+	 * @param float              $lookupTime   How many seconds it took to get the online states
 	 */
-	private function renderOrglist(Guild $org, array $onlineStates, float $startTime, bool $renderOffline): string {
+	public function renderOrglist(Guild $org, array $onlineStates, float $lookupTime, bool $renderOffline): Document {
 		$orgRankNames = $org->governing_form->getOrgRanks();
 
 		$totalOnline = count(array_filter($onlineStates, static fn (bool $online): bool => $online));
@@ -201,63 +216,52 @@ class OrglistController extends ModuleInstance {
 			}
 		}
 
-		$renderedGroups = [];
-		for ($rankid = 0; $rankid < count($orgRankNames); $rankid++) {
-			if (isset($rankGroups[$rankid])) {
-				$renderedGroups []= $this->renderOrglistRankGroup($orgRankNames[$rankid], $rankGroups[$rankid]);
+		$window = B::window("Orglist for '{$org->orgname}' ({$totalOnline} / {$totalCount})");
+		foreach ($orgRankNames as $rankId => $rankName) {
+			if (isset($rankGroups[$rankId])) {
+				$window->add(B::pagebreak(), $this->renderOrglistRankGroup($rankName, $rankGroups[$rankId]));
 			}
 		}
-
-		$blob = implode("\n\n", $renderedGroups);
-		$totalTime = round(microtime(true) - $startTime, 1);
-		$blob .= "\n\n<i>Lookup took {$totalTime} seconds.</i>";
-
-		return Text::makeBlob("Orglist for '{$org->orgname}' ({$totalOnline} / {$totalCount})", $blob);
+		return $window
+			->add(B::footer('Lookup took ' . round($lookupTime, 1) . ' seconds.'))
+			->asDocument();
 	}
 
 	/** Render the online/offline list for a single rank */
-	private function renderOrglistRankGroup(string $rankName, RankGroup $rankGroup): string {
-		$blob = "<pagebreak><header2>{$rankName}<end> (" . count($rankGroup->online) . "/{$rankGroup->total})";
+	private function renderOrglistRankGroup(string $rankName, RankGroup $rankGroup): SectionBuilder {
 		$sortFunc = static fn (Player $p1, Player $p2): int => strcmp($p1->name, $p2->name);
 		usort($rankGroup->online, $sortFunc);
 		usort($rankGroup->offline, $sortFunc);
-		foreach ($rankGroup->online as $member) {
-			$blob .= "\n<tab>" . $this->renderOnlineMember($member);
+		$lines = array_map($this->renderOnlineMember(...), $rankGroup->online);
+		// Pages can only be split between lines, so the offline characters must not all be on one
+		$chunks = array_chunk(array_column($rankGroup->offline, 'name'), self::OFFLINE_PER_LINE);
+		foreach ($chunks as $i => $names) {
+			$suffix = ($i === count($chunks) - 1) ? '' : ',';
+			$lines []= B::color('#555555', implode(',', $names) . $suffix);
 		}
-		if (count($rankGroup->offline) > 0) {
-			$names = array_column($rankGroup->offline, 'name');
-			$chunks = array_chunk($names, 50, false);
-			$blob .= "\n<tab>";
-			for ($i = 0; $i < count($chunks); $i++) {
-				$chunk = $chunks[$i];
-				$suffix = ',';
-				if ($i === count($chunks)-1) {
-					$suffix = '';
-				}
-				$blob .= '<pagebreak><font color=#555555>'.
-					implode(',', $chunk) . "{$suffix}</font>";
-			}
+		if (count($lines) === 0) {
+			$lines []= B::text('<none>');
 		}
-		if (!count($rankGroup->online) && !count($rankGroup->offline)) {
-			$blob .= "\n<tab>&lt;none&gt;";
-		}
-		return $blob;
+		return B::section(
+			"{$rankName} (" . count($rankGroup->online) . "/{$rankGroup->total})",
+			B::p(B::join($lines, B::br())),
+		);
 	}
 
 	/** Render a single, online player */
-	private function renderOnlineMember(Player $member): string {
-		$line  = "<highlight>{$member->name}<end>";
+	private function renderOnlineMember(Player $member): InlineContent {
+		$details = [];
 		if (isset($member->level)) {
-			$line .= " (Level <highlight>{$member->level}<end>";
+			$details []= B::text(
+				'Level ',
+				B::strong($member->level),
+				((int)$member->ai_level > 0) ? B::green("/{$member->ai_level}") : null,
+			);
 		}
-		if ((int)$member->ai_level > 0) {
-			$line .= "<green>/{$member->ai_level}<end>";
-		}
-		$line .= ', '.$member->gender;
-		$line .= ' '.$member->breed;
-		if (isset($member->profession)) {
-			$line .= ' ' . $member->profession->inColor() . ')';
-		}
-		return $line;
+		$details []= B::text(
+			"{$member->gender} {$member->breed}",
+			isset($member->profession) ? B::text(' ', B::strong($member->profession->value)) : null,
+		);
+		return B::text(B::strong($member->name), ' (', B::join($details, ', '), ')');
 	}
 }

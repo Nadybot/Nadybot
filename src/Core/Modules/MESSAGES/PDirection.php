@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\MESSAGES;
 
+use Nadybot\Core\CommandText;
 use Nadybot\Core\ParamClass\Base;
 
 class PDirection extends Base {
@@ -9,7 +10,7 @@ class PDirection extends Base {
 	protected string $value;
 
 	public function __construct(string $value) {
-		$this->value = strtolower($value);
+		$this->value = strtolower(CommandText::toPlain($value));
 	}
 
 	public function __invoke(): string {
@@ -21,7 +22,7 @@ class PDirection extends Base {
 	}
 
 	public function isTwoWay(): bool {
-		return in_array($this->value, ['<->', '&lt;-&gt;'], true);
+		return $this->value === '<->';
 	}
 
 	public static function getExample(): string {

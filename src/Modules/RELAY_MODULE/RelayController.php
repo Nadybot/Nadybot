@@ -3,9 +3,11 @@
 namespace Nadybot\Modules\RELAY_MODULE;
 
 use function Safe\{json_decode, json_encode};
-
 use Amp\Http\HttpStatus;
+
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\{DdBuilder, SectionBuilder};
 use Exception;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -19,21 +21,25 @@ use Nadybot\Core\{
 	EventManager,
 	EventType,
 	Events\ConnectEvent,
+	Exceptions\UserException,
 	Hydrator,
+	Markup,
 	MessageHub,
 	ModuleInstance,
 	Modules\PROFILE\ProfileCommandReply,
 	ParamClass\PUuid,
 	Registry,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\AccessLevelProvider,
 	Types\ParamType,
 	Util,
 };
 use Nadybot\Core\Attributes\Parameter\{NonNumberStr, NonNumberWord, Regexp, Remove, Str, WordStr};
-use Nadybot\Core\Routing\{Character, RoutableMessage, Source};
+use Nadybot\Core\DBSchema\RouteModifier;
+use Nadybot\Core\Markup\Widgets\Warning;
+use Nadybot\Core\ParamClass\PCommandLine;
+use Nadybot\Core\Routing\{BbmlFilters, Character, Source};
 use Nadybot\Modules\{
 	RELAY_MODULE\RelayProtocol\RelayProtocolInterface,
 	RELAY_MODULE\Transport\TransportInterface,
@@ -46,7 +52,6 @@ use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\{Uuid, UuidInterface};
 use ReflectionClass;
 
-use ReflectionException;
 use ReflectionMethod;
 use Safe\Exceptions\JsonException;
 
@@ -72,7 +77,7 @@ use Throwable;
 	),
 ]
 class RelayController extends ModuleInstance implements AccessLevelProvider {
-	private const NONE = 'none';
+	private const string NONE = 'none';
 
 	/** @var array<string,Relay> */
 	public array $relays = [];
@@ -98,6 +103,9 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	private LoggerInterface $logger;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private DB $db;
 
 	#[NCA\Inject]
@@ -108,9 +116,6 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 
 	#[NCA\Inject]
 	private MessageHub $messageHub;
-
-	#[NCA\Inject]
-	private Text $text;
 
 	#[NCA\Inject]
 	private StatsController $statsController;
@@ -259,13 +264,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		#[Str('list')] string $action,
 		#[Regexp('protocols?', example: 'protocols')] string $subAction
 	): void {
-		$context->reply(
-			$this->renderClassSpecOverview(
-				$this->relayProtocols,
-				'relay protocol',
-				'protocol'
-			)
-		);
+		$context->reply(RelayRenderer::components($this->relayProtocols, 'relay protocol', 'protocol')->asDocument());
 	}
 
 	/** Get detailed information about a specific relay protocol */
@@ -276,13 +275,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		#[Str('protocol')] string $subAction,
 		string $protocol
 	): void {
-		$context->reply(
-			$this->renderClassSpecDetails(
-				$this->relayProtocols,
-				$protocol,
-				'relay protocol',
-			)
-		);
+		$context->reply($this->renderComponent($this->relayProtocols, $protocol, 'relay protocol'));
 	}
 
 	/** Get a list of all available relay transports */
@@ -292,13 +285,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		#[Str('list')] string $action,
 		#[Regexp('transports?', example: 'transports')] string $subAction
 	): void {
-		$context->reply(
-			$this->renderClassSpecOverview(
-				$this->transports,
-				'relay transport',
-				'transport'
-			)
-		);
+		$context->reply(RelayRenderer::components($this->transports, 'relay transport', 'transport')->asDocument());
 	}
 
 	/** Get detailed information about a specific relay transport */
@@ -309,13 +296,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		#[Str('transport')] string $subAction,
 		string $transport
 	): void {
-		$context->reply(
-			$this->renderClassSpecDetails(
-				$this->transports,
-				$transport,
-				'relay transport',
-			)
-		);
+		$context->reply($this->renderComponent($this->transports, $transport, 'relay transport'));
 	}
 
 	/** Get a list of all available relay layers */
@@ -325,13 +306,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		#[Str('list')] string $action,
 		#[Regexp('layers?', example: 'layers')] string $subAction
 	): void {
-		$context->reply(
-			$this->renderClassSpecOverview(
-				$this->stackElements,
-				'relay layer',
-				'layer'
-			)
-		);
+		$context->reply(RelayRenderer::components($this->stackElements, 'relay layer', 'layer')->asDocument());
 	}
 
 	/** Get detailed information about a specific relay layer */
@@ -342,25 +317,19 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		#[Str('layer')] string $subAction,
 		string $layer
 	): void {
-		$context->reply(
-			$this->renderClassSpecDetails(
-				$this->stackElements,
-				$layer,
-				'relay layer'
-			)
-		);
+		$context->reply($this->renderComponent($this->stackElements, $layer, 'relay layer'));
 	}
 
 	/**
 	 * Add a new relay, specifying in the order of transport, layers and protocol.
 	 *
 	 * A relay consists of (at the very least) a transport and a protocol.
-	 * Use <highlight><symbol>quickrelay<end> to see examples of how to create a relay,
+	 * Use <cmd>quickrelay</cmd> to see examples of how to create a relay,
 	 * or jump directly to the wiki.
 	 */
 	#[NCA\HandlesCommand('relay')]
 	#[NCA\Help\Example(
-		command: '<symbol>relay add test private-channel(channel="Privchannel") grcv2()'
+		command: 'relay add test private-channel(channel="Privchannel") grcv2()'
 	)]
 	public function relayAddCommand(
 		CmdContext $context,
@@ -369,35 +338,26 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		string $spec
 	): void {
 		if (strlen($name) > 100) {
-			$context->reply('The name of the relay must be 100 characters max.');
+			$context->reply(B::formatError('The name of the relay must be 100 characters max.'));
 			return;
 		}
 		$relayConf = new RelayConfig(name: $name);
 		$parser = new RelayLayerExpressionParser();
-		try {
-			$relayConf->layers = $parser->parse($relayConf, $spec);
-		} catch (LayerParserException $e) {
-			$context->reply($e->getMessage());
-			return;
-		}
+		$relayConf->layers = $parser->parse($relayConf, $spec);
+		// Creating the relay takes the transport and the protocol out of the layers
+		$sharesOnline = count(array_filter(
+			$relayConf->layers,
+			static fn (RelayLayer $layer): bool => in_array($layer->layer, ['tyrbot', 'nadynative'], true)
+		)) > 0;
 		try {
 			$relay = $this->createRelay($relayConf);
+		} catch (UserException $e) {
+			throw $e;
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::formatError('{error}', error: $e->getMessage()));
 			return;
 		}
-		$layers = [];
-		$layer = null;
-		foreach ($relayConf->layers as $thisLayer) {
-			$layers []= $thisLayer->toString();
-			$layer = $thisLayer;
-		}
-
-		$blob = $this->quickRelayController->getRouteInformation(
-			$name,
-			isset($layer) && in_array($layer->layer, ['tyrbot', 'nadynative'], true)
-		);
-		$msg = "Relay <highlight>{$name}<end> added.";
+		$setupRouting = null;
 
 		/**
 		 * @mago-ignore analysis:redundant-logical-operation
@@ -405,19 +365,31 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		 * @phpstan-ignore-next-line
 		 */
 		if (!$this->messageHub->hasRouteFor($relay->getChannelName()) && !($context instanceof ProfileCommandReply)) {
-			$help = Text::makeBlob('setup your routing', $blob);
-			$msg .= " Make sure to {$help}, otherwise no messages will be exchanged.";
+			$window = B::window('setup your routing')->add($this->quickRelayController->getRouteInformation(
+				$name,
+				$sharesOnline,
+			));
+			$setupRouting = B::text(' Make sure to ', $window->link(), ', otherwise no messages will be exchanged.');
 		}
+		$configureEvents = null;
 		if ($relay->protocolSupportsFeature(RelayProtocolInterface::F_EVENT_SYNC)) {
-			$msg .= ' This protocol supports relaying certain events. Use '.
-				"<highlight><symbol>relay config {$relayConf->name}<end> to configure which ones.";
+			$configureEvents = B::text(
+				' This protocol supports relaying certain events. Use ',
+				B::strong(B::symbol(), "relay config {$relayConf->name}"),
+				' to configure which ones.',
+			);
 		}
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'Relay <strong>{name}</strong> added.{setupRouting}{configureEvents}',
+			name: $name,
+			setupRouting: $setupRouting,
+			configureEvents: $configureEvents,
+		));
 	}
 
 	public function createRelay(RelayConfig $relayConf): Relay {
 		if ($this->getRelayByName($relayConf->name)) {
-			throw new Exception("The relay <highlight>{$relayConf->name}<end> already exists.");
+			throw new UserException(B::format('The relay <strong>{name}</strong> already exists.', name: $relayConf->name));
 		}
 		$transactionActive = false;
 		try {
@@ -585,10 +557,10 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 
 	public function relayDescribeCommand(CmdContext $context, null|\Stringable|string $id, ?string $name): void {
 		if (!$context->isDM()) {
-			$context->reply(
+			$context->reply(B::formatError(
 				'Because the relay stack might contain passwords, '.
 				'this command works only in tells.'
-			);
+			));
 			return;
 		}
 		$relay = isset($id)
@@ -597,18 +569,16 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 
 		/** @var ?RelayConfig $relay */
 		if (!isset($relay)) {
-			$context->reply(
-				'Relay <highlight>'.
-				(isset($id) ? "{$id}" : ($name??'unknown')).
-				'<end> not found.'
-			);
+			$context->reply(B::formatError('Relay <kbd>{name}</kbd> not found.', name: (string)($id ?? $name ?? 'unknown')));
 			return;
 		}
-		$msg = "<symbol>relay add {$relay->name}";
-		foreach ($relay->layers as $layer) {
-			$msg .= ' ' . $layer->toString();
-		}
-		$context->reply($msg);
+		$context->reply(B::p(
+			B::symbol(),
+			implode(' ', [
+				"relay add {$relay->name}",
+				...array_map(static fn (RelayLayer $layer): string => $layer->toString(), $relay->layers),
+			]),
+		));
 	}
 
 	/** Get a list of all relays and their current status */
@@ -622,20 +592,16 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			$context->reply('There are no relays defined.');
 			return;
 		}
-		$blobs = [];
+		$window = B::window('Relays (' . count($relays) . ')');
 		foreach ($relays as $relay) {
-			$blobs []= $this->renderRelay($relay);
+			$window->add($this->renderRelay($relay));
 		}
-		$blob = implode("\n\n", $blobs);
-		$wikiLink = Text::makeChatcmd(
-			'Nadybot WIKI',
-			'/start https://github.com/Nadybot/Nadybot/wiki/Routing#colors'
-		);
-		$blob .= "\n\n\n".
-			'<i>For more information about how to color the individual tags and '.
-			"texts, see the {$wikiLink}.</i>";
-		$msg = Text::makeBlob('Relays (' . count($relays) . ')', $blob);
-		$context->reply($msg);
+		$window->add(B::footer(
+			'For more information about how to color the individual tags and texts, see the ',
+			B::url('https://github.com/Nadybot/Nadybot/wiki/Routing#colors', 'Nadybot WIKI'),
+			'.',
+		));
+		$context->reply($window->asDocument());
 	}
 
 	/** Delete a relay */
@@ -667,29 +633,27 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			? $this->getRelay($id)
 			: $this->getRelayByName($name??'');
 		if (!isset($relay)) {
-			$context->reply(
-				'Relay <highlight>'.
-				(isset($id) ? "#{$id}" : ($name??'unknown')).
-				'<end> not found.'
-			);
+			$context->reply(B::formatError('Relay <kbd>{name}</kbd> not found.', name: (string)($id ?? $name ?? 'unknown')));
 			return;
 		}
 		try {
 			$this->deleteRelay($relay);
 		} catch (Exception $e) {
-			$context->reply($e->getMessage());
+			$context->reply(B::formatError('{error}', error: $e->getMessage()));
 			return;
 		}
-		$context->reply(
-			"Relay #{$relay->id} (<highlight>{$relay->name}<end>) deleted."
-		);
+		$context->reply(B::formatSuccess(
+			'Relay #{id} (<strong>{name}</strong>) deleted.',
+			id: $relay->id->toString(),
+			name: $relay->name,
+		));
 	}
 
 	/** Delete all relays */
 	#[NCA\HandlesCommand('relay')]
 	public function relayRemAllCommand(CmdContext $context, #[Str('remall', 'delall')] string $action): void {
 		$numDeleted = $this->deleteAllRelays();
-		$context->reply("<highlight>{$numDeleted}<end> relays deleted.");
+		$context->reply(B::formatSuccess('{relays} deleted.', relays: B::text(B::strong($numDeleted), ($numDeleted === 1) ? ' relay' : ' relays')));
 	}
 
 	/** Set if players from other relay-bots are treated as guests by this bot */
@@ -698,18 +662,21 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		$id = $id();
 		$relay = $this->getRelay($id);
 		if (!isset($relay)) {
-			$context->reply("Relay <highlight>#{$id}<end> not found.");
+			$context->reply(B::formatError('Relay <kbd>{name}</kbd> not found.', name: $id));
 			return;
 		}
 		$oRelay = $this->relays[$relay->name]??null;
 		if (!isset($oRelay) || !$oRelay->protocolSupportsFeature(RelayProtocolInterface::F_ONLINE_SYNC)) {
-			$context->reply('This relay does not support sharing online lists.');
+			$context->reply(B::formatError('This relay does not support sharing online lists.'));
 			return;
 		}
 		$oRelay->treatOnlineAsGuest = $on;
 		$this->saveRelayProperties($relay);
-		$status = $on ? '<green>on<end>' : '<red>off<end>';
-		$context->reply("Treating online players from relay <highlight>{$oRelay->getName()}<end> as guests is now {$status}.");
+		$context->reply(B::formatSuccess(
+			'Treating online players from relay <strong>{name}</strong> as guests is now {status}.',
+			name: $oRelay->getName(),
+			status: $on ? B::on('on') : B::off('off'),
+		));
 	}
 
 	/** Configure a relay. Only supported for nadynative */
@@ -737,55 +704,15 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			? $this->getRelay($id)
 			: $this->getRelayByName($name??'');
 		if (!isset($relay)) {
-			$context->reply(
-				'Relay <highlight>'.
-				(isset($id) ? "{$id}" : ($name??'unknown')).
-				'<end> not found.'
-			);
+			$context->reply(B::formatError('Relay <kbd>{name}</kbd> not found.', name: (string)($id ?? $name ?? 'unknown')));
 			return;
 		}
 		$oRelay = $this->relays[$relay->name]??null;
 		if (!isset($oRelay) || !$oRelay->protocolSupportsFeature(RelayProtocolInterface::F_EVENT_SYNC)) {
-			$context->reply('This relay has nothing to configure.');
+			$context->reply(B::formatError('This relay has nothing to configure.'));
 			return;
 		}
-		$events = $this->getRegisteredSyncEvents();
-		$blob = "This relay protocol supports sending events between bots on the same relay.\n".
-			"For this to work, the bot sending the event must allow outgoing events of\n".
-			"that event type and the receiving bot(s) must allow incoming events of that\n".
-			"very type.\n\n".
-			"If bot 'Alice' allows outgoing sync(cd) and 'Bobby' allows incoming sync(cd),\n".
-			"then every time someone on 'Alice' starts a countdown, the same countdown will\n".
-			"be started on Bobby in sync.\n\n".
-			"If you only want to send these events selectively, you can prefix your commands\n".
-			"with 'sync' instead of enabling that outgoing sync-event, e.g. '<symbol>sync cd KILL!'.\n\n";
-		$blob .= '<header2>Syncable events<end>';
-		foreach ($events as $event) {
-			$eConf = $relay->getEvent($event->name) ?? new RelayEvent(relay_id: $relay->id, event: $event->name);
-			$line = "\n<tab><highlight>{$event->name}<end>:";
-			foreach (EventDirection::cases() as $type) {
-				if ($eConf->getEnabled($type)) {
-					$line .= " <on>{$type->name}<end> [".
-						Text::makeChatcmd(
-							'disable',
-							"/tell <myname> relay config {$relay->name} eventmod {$event->name} disable {$type->value}"
-						) . ']';
-				} else {
-					$line .= " <off>{$type->name}<end> [".
-						Text::makeChatcmd(
-							'enable',
-							"/tell <myname> relay config {$relay->name} eventmod {$event->name} enable {$type->value}"
-						) . ']';
-				}
-			}
-			$blob .= $line;
-			if (isset($event->description)) {
-				$blob .= "\n<tab><tab><i>{$event->description}</i>";
-			}
-			$blob .= "\n";
-		}
-		$msg = Text::makeBlob("Relay configuration for {$relay->name}", $blob);
-		$context->reply($msg);
+		$context->reply(RelayRenderer::eventConfig($relay, $this->getRegisteredSyncEvents())->asDocument());
 	}
 
 	/** Allow or forbid incoming or outgoing a syncable event for a relay */
@@ -801,51 +728,59 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	): void {
 		$relay = $this->getRelayByName($name);
 		if (!isset($relay)) {
-			$context->reply("Relay <highlight>{$name}<end> not found.");
+			$context->reply(B::formatError('Relay <kbd>{name}</kbd> not found.', name: $name));
 			return;
 		}
 		$oRelay = $this->relays[$relay->name]??null;
 		if (!isset($oRelay) || !$oRelay->protocolSupportsFeature(RelayProtocolInterface::F_EVENT_SYNC)) {
-			$context->reply(
-				"The relay <highlight>{$relay->name}<end> uses a protocol which ".
-				'does not support syncing events.'
-			);
+			$context->reply(B::formatError(
+				'The relay <strong>{name}</strong> uses a protocol which does not support syncing events.',
+				name: $relay->name,
+			));
 			return;
 		}
-		$statusMsg = $enable ? '<on>enabled<end>' : '<off>disabled<end>';
+		$status = $enable ? B::on('enabled') : B::off('disabled');
 		if ($this->changeRelayEventStatus($relay, $event, $direction, $enable)) {
-			$context->reply(
-				"Successfully {$statusMsg} {$direction->value} events of type ".
-				"<highlight>{$event}<end> for relay <highlight>{$relay->name}<end>."
-			);
+			$context->reply(B::formatSuccess(
+				'Successfully {status} {direction} events of type '.
+				'<strong>{event}</strong> for relay <strong>{relay}</strong>.',
+				status: $status,
+				direction: $direction->value,
+				event: $event,
+				relay: $relay->name,
+			));
 			return;
 		}
-		$context->reply(
-			"{$direction->name} events of type <highlight>{$event}<end> ".
-			"were already {$statusMsg} for relay <highlight>{$relay->name}<end>."
-		);
+		$context->reply(B::format(
+			'{direction} events of type <strong>{event}</strong> '.
+			'were already {status} for relay <strong>{relay}</strong>.',
+			direction: $direction->name,
+			event: $event,
+			status: $status,
+			relay: $relay->name,
+		));
 	}
 
-	/** Batch allow or forbid incoming or outgoing a syncable events for a relay */
+	/** Batch allow or forbid incoming or outgoing syncable events for a relay */
 	#[NCA\HandlesCommand('relay')]
 	public function relayConfigEventsetCommand(
 		CmdContext $context,
 		#[Str('config')] string $action,
 		#[WordStr] string $name,
 		#[Str('eventset')] string $subAction,
-		#[Regexp("[a-z()_-]+\s+(?:IO|O|I)", example: '&lt;event I|O|IO&gt;')] ?string ...$events
+		#[Regexp("[a-z()_-]+\s+(?:IO|O|I)", example: '<param>event I|O|IO</param>')] ?string ...$events
 	): void {
 		$relay = $this->getRelayByName($name);
 		if (!isset($relay)) {
-			$context->reply("Relay <highlight>{$name}<end> not found.");
+			$context->reply(B::formatError('Relay <kbd>{name}</kbd> not found.', name: $name));
 			return;
 		}
 		$oRelay = $this->relays[$relay->name]??null;
 		if (!isset($oRelay) || !$oRelay->protocolSupportsFeature(RelayProtocolInterface::F_EVENT_SYNC)) {
-			$context->reply(
-				"The relay <highlight>{$relay->name}<end> uses a protocol which ".
-				'does not support syncing events.'
-			);
+			$context->reply(B::formatError(
+				'The relay <strong>{name}</strong> uses a protocol which does not support syncing events.',
+				name: $relay->name,
+			));
 			return;
 		}
 		$eventConfigs = [];
@@ -868,7 +803,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			$relay->addEvent($event);
 		}
 		$this->relays[$relay->name]->setEvents($relay->events);
-		$context->reply("Relay events set for <highlight>{$relay->name}<end>.");
+		$context->reply(B::formatSuccess('Relay events set for <strong>{name}</strong>.', name: $relay->name));
 	}
 
 	/**
@@ -879,8 +814,8 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	 */
 	#[NCA\HandlesCommand('sync')]
 	#[NCA\Untestable]
-	public function syncCommand(CmdContext $context, string $command): void {
-		$context->message = $command;
+	public function syncCommand(CmdContext $context, PCommandLine $command): void {
+		$context->message = $command();
 		$context->forceSync = true;
 		$this->commandManager->syncProcessCmd($context);
 	}
@@ -980,22 +915,24 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 				switch ($parameter->type) {
 					case ParamType::Bool:
 						if (!in_array($value, ['true', 'false'], true)) {
-							throw new Exception(
-								"Argument <highlight>{$parameter->name}<end> to ".
-								"<highlight>{$name}<end> must be 'true' or 'false', ".
-								"<highlight>'{$value}'<end> given."
-							);
+							throw new UserException(B::format(
+								"Argument <strong>{argument}</strong> to <strong>{layer}</strong> must be 'true' or 'false', <kbd>{value}</kbd> given.",
+								argument: $parameter->name,
+								layer: $name,
+								value: $value,
+							));
 						}
 						$arguments []= $value === 'true';
 						unset($params[$parameter->name]);
 						break;
 					case ParamType::Int:
 						if (!Safe::pregMatches("/^[+-]?\d+/", $value)) {
-							throw new Exception(
-								"Argument <highlight>{$parameter->name}<end> to ".
-								"<highlight>{$name}<end> must be a number, ".
-								"<highlight>'{$value}'<end> given."
-							);
+							throw new UserException(B::format(
+								'Argument <strong>{argument}</strong> to <strong>{layer}</strong> must be a number, <kbd>{value}</kbd> given.',
+								argument: $parameter->name,
+								layer: $name,
+								value: $value,
+							));
 						}
 						$arguments []= (int)$value;
 						unset($params[$parameter->name]);
@@ -1009,10 +946,11 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 						unset($params[$parameter->name]);
 				}
 			} elseif ($parameter->required) {
-				throw new Exception(
-					"Missing required argument <highlight>{$parameter->name}<end> ".
-					"to <highlight>{$name}<end>."
-				);
+				throw new UserException(B::format(
+					'Missing required argument <strong>{argument}</strong> to <strong>{layer}</strong>.',
+					argument: $parameter->name,
+					layer: $name,
+				));
 			} else {
 				$ref = new ReflectionMethod($spec->class, '__construct');
 				$conParams = $ref->getParameters();
@@ -1026,13 +964,14 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			$paramPos++;
 		}
 		if (count($params) > 0) {
-			throw new Exception(
-				'Unknown parameter' . (count($params) > 1 ? 's' : '').
-				' <highlight>'.
-				(new Collection(array_keys($params)))
-					->join('<end>, <highlight>', '<end> and <highlight>').
-				"<end> to <highlight>{$name}<end>."
-			);
+			throw new UserException(B::format(
+				'Unknown {parameters} to <strong>{layer}</strong>.',
+				parameters: B::text(
+					(count($params) > 1) ? 'parameters ' : 'parameter ',
+					B::join(array_map(B::kbd(...), array_keys($params)), last: ' and '),
+				),
+				layer: $name,
+			));
 		}
 		$class = $spec->class;
 		try {
@@ -1045,7 +984,10 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			Registry::injectDependencies($result);
 			return $result;
 		} catch (Throwable $e) {
-			throw new Exception("There was an error setting up the {$name} layer: " . $e->getMessage(), 0, $e);
+			$error = ($e instanceof UserException && $e->markup instanceof InlineContent)
+				? $e->markup
+				: $e->getMessage();
+			throw new UserException(B::text("There was an error setting up the {$name} layer: ", $error), 0, $e);
 		}
 	}
 
@@ -1315,7 +1257,7 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		} catch (Exception $e) {
 			return new Response(
 				status: HttpStatus::INTERNAL_SERVER_ERROR,
-				body: $this->text->formatMessage($e->getMessage())
+				body: $e->getMessage()
 			);
 		}
 		return new Response(status: HttpStatus::NO_CONTENT);
@@ -1332,76 +1274,18 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		return ApiResponse::create($this->getRegisteredSyncEvents());
 	}
 
-	/** @param array<string,ClassSpec> $specs */
-	protected function renderClassSpecOverview(array $specs, string $name, string $subCommand): string {
-		$count = count($specs);
-		if (!$count) {
-			return "No {$name}s available.";
-		}
-		$blobs = [];
-		ksort($specs);
-		foreach ($specs as $spec) {
-			$description = $spec->description ?? 'Someone forgot to add a description';
-			$entry = "<header2>{$spec->name}<end>\n".
-				'<tab>'.
-				implode("\n<tab>", explode("\n", trim($description)));
-			if (count($spec->params)) {
-				$entry .= "\n<tab>[" . Text::makeChatcmd('details', "/tell <myname> relay list {$subCommand} {$spec->name}") . ']';
-			}
-			$blobs []= $entry;
-		}
-		$blob = implode("\n\n", $blobs);
-		return Text::makeBlob("Available {$name}s ({$count})", $blob);
-	}
-
-	/** @param array<string,ClassSpec> $specs */
-	protected function renderClassSpecDetails(array $specs, string $key, string $name): string {
+	/**
+	 * @param array<string,ClassSpec> $specs
+	 * @param string                  $name  What it is, e.g. "relay protocol"
+	 *
+	 * @throws UserException if there is none called $key
+	 */
+	protected function renderComponent(array $specs, string $key, string $name): Content {
 		$spec = $specs[$key] ?? null;
 		if (!isset($spec)) {
-			return "No {$name} <highlight>{$key}<end> found.";
+			throw new UserException(B::format('No {type} <kbd>{name}</kbd> found.', type: $name, name: $key));
 		}
-		$refClass = new ReflectionClass($spec->class);
-		try {
-			$refConstr = $refClass->getMethod('__construct');
-			$refParams = $refConstr->getParameters();
-		} catch (ReflectionException $e) {
-			$refParams = [];
-		}
-		$description = $spec->description ?? 'Someone forgot to add a description';
-		$blob = "<header2>Description<end>\n".
-			'<tab>' . implode("\n<tab>", explode("\n", trim($description))).
-			"\n";
-		if (count($spec->params)) {
-			$blob .= "\n<header2>Parameters<end>\n";
-			$parNum = 0;
-			foreach ($spec->params as $param) {
-				$type = ($param->type === ParamType::Secret) ? ParamType::String : $param->type;
-				$blob .= "<tab><green>{$type->value}<end> <highlight>{$param->name}<end>";
-				if (!$param->required) {
-					if (isset($refParams[$parNum]) && $refParams[$parNum]->isDefaultValueAvailable()) {
-						try {
-							$blob .= ' (optional, default='.
-								json_encode(
-									$refParams[$parNum]->getDefaultValue(),
-									\JSON_UNESCAPED_SLASHES|\JSON_THROW_ON_ERROR|\JSON_INVALID_UTF8_SUBSTITUTE
-								) . ')';
-						} catch (JsonException $e) {
-							$blob .= ' (optional)';
-						}
-					} else {
-						$blob .= ' (optional)';
-					}
-				}
-				$parNum++;
-				$blob .= "\n<tab><i>".
-					implode("</i>\n<tab><i>", explode("\n", $param->description ?? 'No description')).
-					"</i>\n\n";
-			}
-		}
-		return Text::makeBlob(
-			"Detailed description for {$spec->name}",
-			$blob
-		);
+		return RelayRenderer::component($spec)->asDocument();
 	}
 
 	protected function saveRelayProperties(RelayConfig $relay): bool {
@@ -1506,10 +1390,10 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		// @mago-ignore analysis:possibly-null-argument,possibly-null-property-access
 		$spec = $this->transports[strtolower($transport->layer)] ?? null;
 		if (!isset($spec)) {
-			throw new Exception(
-				"<highlight>{$transport->layer}<end> is not a ".
-				'known transport for relaying. Perhaps the order was wrong?'
-			);
+			throw new UserException(B::format(
+				'<kbd>{name}</kbd> is not a known transport for relaying. Perhaps the order was wrong?',
+				name: $transport->layer,
+			));
 		}
 
 		/** @var TransportInterface */
@@ -1525,10 +1409,10 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 			$layerName = strtolower($conf->layers[$i]->layer);
 			$spec = $this->stackElements[$layerName] ?? null;
 			if (!isset($spec)) {
-				throw new Exception(
-					"<highlight>{$layerName}<end> is not a ".
-					'known layer for relaying. Perhaps the order was wrong?'
-				);
+				throw new UserException(B::format(
+					'<kbd>{name}</kbd> is not a known layer for relaying. Perhaps the order was wrong?',
+					name: $layerName,
+				));
 			}
 			$rLayer = $this->getRelayLayer(
 				$layerName,
@@ -1544,10 +1428,10 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		assert(isset($proto));
 		$spec = $this->relayProtocols[strtolower($proto->layer)] ?? null;
 		if (!isset($spec)) {
-			throw new Exception(
-				"<highlight>{$proto->layer}<end> is not a ".
-				'known relay protocol. Perhaps the order was wrong?'
-			);
+			throw new UserException(B::format(
+				'<kbd>{name}</kbd> is not a known relay protocol. Perhaps the order was wrong?',
+				name: $proto->layer,
+			));
 		}
 
 		/** @var RelayProtocolInterface */
@@ -1612,75 +1496,102 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		));
 	}
 
-	/** Return the textual representation with status for a single relay */
-	private function renderRelay(RelayConfig $relay): string {
-		$blob = "<header2>{$relay->name}<end>\n";
-		if (count($relay->layers) === 0) {
-			return $blob . '<tab>- empty -';
+	/** A single relay with its layers, status and colors */
+	private function renderRelay(RelayConfig $relay): SectionBuilder {
+		$section = B::section($relay->name);
+		$numLayers = count($relay->layers);
+		if ($numLayers === 0) {
+			return $section->add(B::p('- empty -'));
 		}
-		$layer = $relay->layers[0];
-		if (isset($this->transports[$layer->layer])) {
-			$secrets = $this->transports[$layer->layer]->getSecrets();
-			$blob .= '<tab>Transport: <highlight>' . $layer->toString('transport', $secrets) . "<end>\n";
-		} else {
-			$blob .= "<tab>Transport: <highlight>{$relay->layers[0]->layer}(<red>error<end>)<end>\n";
-		}
-		for ($i = 1; $i < count($relay->layers)-1; $i++) {
-			$layer = $relay->layers[$i];
-			if (isset($this->stackElements[$layer->layer])) {
-				$secrets = $this->stackElements[$layer->layer]->getSecrets();
-				$blob .= '<tab>Layer: <highlight>' . $layer->toString('layer', $secrets) . "<end>\n";
-			} else {
-				$blob .= "<tab>Layer: <highlight>{$layer->layer}(<red>error<end>)<end>\n";
-			}
-		}
-		$layer = $relay->layers[count($relay->layers)-1];
-		$layerName = $layer->layer;
-		if (isset($this->relayProtocols[$layerName])) {
-			$secrets = $this->relayProtocols[$layerName]->getSecrets();
-			$blob .= '<tab>Protocol: <highlight>' . $layer->toString('protocol', $secrets) . "<end>\n";
-		} else {
-			$blob .= "<tab>Protocol: <highlight>{$layerName}(<red>error<end>)<end>\n";
+		$fields = B::dl();
+		foreach ($relay->layers as $i => $layer) {
+			[$label, $type, $specs] = match (true) {
+				$i === 0 => ['Transport', 'transport', $this->transports],
+				$i === $numLayers - 1 => ['Protocol', 'protocol', $this->relayProtocols],
+				default => ['Layer', 'layer', $this->stackElements],
+			};
+			$spec = $specs[$layer->layer] ?? null;
+			$fields->addField($label, isset($spec)
+				? $layer->render($type, $spec->getSecrets())
+				: B::text($layer->layer, '(', B::red('error'), ')'));
 		}
 		$live = $this->relays[$relay->name] ?? null;
-		if (isset($live)) {
-			$blob .= '<tab>Status: ' . $live->getStatus()->toString();
-		} else {
-			$blob .= '<tab>Status: <red>error<end>';
+		$fields->addField('Status', self::plainValue(
+			isset($live) ? $live->getStatus()->styled() : B::red('error'),
+			' [',
+			B::cmd("relay rem {$relay->id}", 'delete'),
+			'] [',
+			B::cmd("relay describe {$relay->id}", 'describe'),
+			']',
+		));
+		$version = $live?->describeProtocolVersion();
+		if (isset($version)) {
+			$fields->addField('Protocol version', self::plainValue($version));
 		}
-		$delLink = Text::makeChatcmd(
-			'delete',
-			"/tell <myname> relay rem {$relay->id}"
+		if (isset($live) && $live->protocolSupportsFeature(RelayProtocolInterface::F_ONLINE_SYNC)) {
+			$fields->addField('Treat online players as guests', self::plainValue(
+				B::strong($live->treatOnlineAsGuest ? 'yes' : 'no'),
+				' [',
+				$live->treatOnlineAsGuest
+					? B::cmd("relay guestmode {$relay->id} off", 'disable')
+					: B::cmd("relay guestmode {$relay->id} on", 'enable'),
+				']',
+			));
+		}
+		$org = new Source(Source::ORG, 'example', 'ORG', 5);
+		$guest = new Source(Source::PRIV, 'example', 'Guest', 5);
+		return $section->add(
+			$fields,
+			...$this->renderBbmlFilters($relay),
+			...[
+				B::p('Colors:'),
+				B::indent(B::p(
+					$this->getExampleMessage($relay, [$org]),
+					B::br(),
+					$this->getExampleMessage($relay, [$org, $guest]),
+				)),
+			],
 		);
-		$descrLink = Text::makeChatcmd(
-			'describe',
-			"/tell <myname> relay describe {$relay->id}"
-		);
-		$blob .= " [{$delLink}] [{$descrLink}]\n";
+	}
 
-		if (isset($live) && $live->protocolSupportsFeature(RelayProtocolInterface::F_ONLINE_SYNC) === true) {
-			$link = Text::makeChatcmd(
-				$live->treatOnlineAsGuest ? 'disable' : 'enable',
-				"/tell <myname> relay guestmode {$relay->id} ".
-					($live->treatOnlineAsGuest ? 'off' : 'on')
+	/** A value of a field that is not emphasised as a whole, because it has commands */
+	private static function plainValue(string|InlineContent ...$content): DdBuilder {
+		return B::dd(B::text(...array_values($content)), emphasised: false);
+	}
+
+	/**
+	 * Render the routes from or to this relay that depend on formatting tags
+	 *
+	 * @return list<Content> The rendered routes with a warning, or nothing
+	 */
+	private function renderBbmlFilters(RelayConfig $relay): array {
+		$relayName = Source::RELAY . "({$relay->name})";
+		$lines = [];
+		foreach ($this->messageHub->getRoutes() as $route) {
+			$touchesRelay = fnmatch($route->getSource(), $relayName, \FNM_CASEFOLD)
+				|| strcasecmp($route->getDest(), $relayName) === 0;
+			if (!$touchesRelay || !BbmlFilters::affects($route)) {
+				continue;
+			}
+			$modifiers = array_map(
+				static fn (RouteModifier $modifier): string => $modifier->toString(),
+				BbmlFilters::filter($route->getRouteModifiers())
 			);
-			$blob .= '<tab>Treat online players as guests: <highlight>'.
-				($live->treatOnlineAsGuest ? 'yes' : 'no') . "<end> [{$link}]\n";
+			$lines []= B::text(
+				B::strong($route->getSource()),
+				$route->getTwoWay() ? ' <-> ' : ' -> ',
+				B::strong($route->getDest()),
+				' ',
+				implode(' ', $modifiers),
+			);
 		}
-
-		$blob .= "<tab>Colors:\n";
-		$blob .= '<tab><tab>' . $this->getExampleMessage(
-			$relay,
-			[new Source(Source::ORG, 'example', 'ORG', 5)]
-		) . "\n";
-		$blob .= '<tab><tab>' . $this->getExampleMessage(
-			$relay,
-			[
-				new Source(Source::ORG, 'example', 'ORG', 5),
-				new Source(Source::PRIV, 'example', 'Guest', 5),
-			]
-		) . "\n";
-		return $blob;
+		if (!count($lines)) {
+			return [];
+		}
+		return [
+			B::p(Warning::of(BbmlFilters::WARNING)),
+			B::indent(B::p(B::join($lines, B::br()))),
+		];
 	}
 
 	/**
@@ -1688,8 +1599,8 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 	 *
 	 * @psalm-param non-empty-list<Source> $source
 	 */
-	private function getExampleMessage(RelayConfig $relay, array $source): string {
-		$rEvent = new RoutableMessage('xxx');
+	private function getExampleMessage(RelayConfig $relay, array $source): InlineContent {
+		$rEvent = $this->markup->routableMessage('xxx');
 		$rEvent->setCharacter(new Character('Nady'));
 		$rEvent->path = [
 			new Source(Source::RELAY, $relay->name),
@@ -1698,22 +1609,21 @@ class RelayController extends ModuleInstance implements AccessLevelProvider {
 		$lastHop = $source[count($source)-1];
 		$renderedPath = $this->messageHub->renderPath($rEvent, '*', true);
 		$msgColor = $this->messageHub->getTextColor($rEvent, Source::ORG);
-		if (strlen($msgColor)) {
-			$example = "{$msgColor}This is what text from the ".
-				strtolower($lastHop->label ?? 'test') . '-chat looks like.<end>';
+		$channel = strtolower($lastHop->label ?? 'test');
+		if (isset($msgColor)) {
+			$example = B::color($msgColor, "This is what text from the {$channel}-chat looks like.");
 		} else {
-			$example = 'Text from the ' . strtolower($lastHop->label ?? 'test').
-				'-chat has no color set.';
+			$example = "Text from the {$channel}-chat has no color set.";
 		}
-		$tagLink = Text::makeChatcmd(
-			"{$lastHop->label}-tag color",
-			"/tell <myname> route color tag pick {$lastHop->type} via relay({$relay->name})"
+		return B::text(
+			$renderedPath,
+			isset($renderedPath) ? ' ' : null,
+			$example,
+			' [',
+			B::cmd("route color tag pick {$lastHop->type} via relay({$relay->name})", "{$lastHop->label}-tag color"),
+			'] [',
+			B::cmd("route color text pick {$lastHop->type} via relay({$relay->name})", 'text color'),
+			']',
 		);
-		$textLink = Text::makeChatcmd(
-			'text color',
-			"/tell <myname> route color text pick {$lastHop->type} via relay({$relay->name})"
-		);
-		$blob = "{$renderedPath}{$example} [{$tagLink}] [{$textLink}]";
-		return $blob;
 	}
 }

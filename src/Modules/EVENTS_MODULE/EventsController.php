@@ -4,6 +4,13 @@ namespace Nadybot\Modules\EVENTS_MODULE;
 
 use function Safe\strtotime;
 
+use AO\Markup\{
+	Build as B,
+	Builder\SectionBuilder,
+	Content,
+	Document,
+	InlineContent,
+};
 use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -15,13 +22,14 @@ use Nadybot\Core\{
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
 	ExportCharacter,
+	Markup,
+	Markup\StoredText,
 	ModuleInstance,
 	Modules\ALTS\AltsController,
 	Modules\PLAYER_LOOKUP\PlayerManager,
 	MyOrg,
 	Nadybot,
 	ParamClass\PUuid,
-	Text,
 	Types\AccessLevel,
 	Types\ExporterInterface,
 	Types\ImporterInterface,
@@ -54,7 +62,7 @@ use Throwable;
 	),
 ]
 class EventsController extends ModuleInstance implements ImporterInterface, ExporterInterface {
-	public const CMD_EVENT_MANAGE = 'events add/change/delete';
+	public const string CMD_EVENT_MANAGE = 'events add/change/delete';
 
 	/** Maximum number of events shown */
 	#[NCA\Setting\Number(options: [5, 10, 15, 20])]
@@ -62,6 +70,9 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 
 	#[NCA\Inject]
 	private DB $db;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private Nadybot $chatBot;
@@ -81,11 +92,7 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 	/** Show the five closest past and upcoming events */
 	#[NCA\HandlesCommand('events')]
 	public function eventsCommand(CmdContext $context): void {
-		$msg = $this->getEvents();
-		if ($msg === null) {
-			$msg = 'No events entered yet.';
-		}
-		$context->reply($msg);
+		$context->reply($this->getEvents() ?? 'No events entered yet.');
 	}
 
 	/**
@@ -95,16 +102,19 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 	 * This is the ID you will use to change data regarding that event.
 	 */
 	#[NCA\HandlesCommand(self::CMD_EVENT_MANAGE)]
-	public function eventsAddCommand(CmdContext $context, #[Str('add')] string $action, string $eventName): void {
+	public function eventsAddCommand(CmdContext $context, #[Str('add')] string $action, InlineContent $eventName): void {
 		$event = new EventModel(
 			time_submitted: time(),
 			submitter_name: $context->char->name,
-			event_name: $eventName,
+			event_name: StoredText::fromContent($eventName),
 			event_date: null,
 		);
 		$this->db->insert($event);
-		$msg = "Event: '{$eventName}' was added [Event ID {$event->id}].";
-		$context->reply($msg);
+		$context->reply(B::formatSuccess(
+			'Event <kbd>{name}</kbd> was added [Event ID <strong>{id}</strong>].',
+			name: StoredText::display($this->markup, $event->event_name),
+			id: $event->id->toString(),
+		));
 	}
 
 	/** Delete an event */
@@ -117,12 +127,11 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		$id = $id();
 		$row = $this->getEvent($id);
 		if ($row === null) {
-			$msg = "Could not find an event with id {$id}.";
-		} else {
-			$this->db->table(EventModel::getTable())->where('id', $id)->delete();
-			$msg = "Event with id {$id} has been deleted.";
+			$context->reply(self::noSuchEvent($id));
+			return;
 		}
-		$context->reply($msg);
+		$this->db->table(EventModel::getTable())->where('id', $id)->delete();
+		$context->reply(B::formatSuccess('Event with id <strong>{id}</strong> has been deleted.', id: $id));
 	}
 
 	/** Change the description of an event */
@@ -131,19 +140,21 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		CmdContext $context,
 		#[Str('setdesc')] string $action,
 		PUuid $id,
-		string $description
+		InlineContent $description
 	): void {
 		$id = $id();
 		$row = $this->getEvent($id);
 		if ($row === null) {
-			$msg = "Could not find an event with id {$id}.";
-		} else {
-			$this->db->table(EventModel::getTable())
-				->where('id', $id)
-				->update(['event_desc' => $description]);
-			$msg = "Description for event with id {$id} has been updated.";
+			$context->reply(self::noSuchEvent($id));
+			return;
 		}
-		$context->reply($msg);
+		$this->db->table(EventModel::getTable())
+			->where('id', $id)
+			->update(['event_desc' => StoredText::fromContent($description)]);
+		$context->reply(B::formatSuccess(
+			'Description for event with id <strong>{id}</strong> has been updated.',
+			id: $id,
+		));
 	}
 
 	/** Change the date of an event */
@@ -157,20 +168,22 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		$id = $id();
 		$row = $this->getEvent($id);
 		if ($row === null) {
-			$msg = "Could not find an event with id {$id}.";
-		} else {
-			try {
-				$eventDate = strtotime($date);
-			} catch (DatetimeException) {
-				$context->reply("'<highlight>{$date}<end>' is not a valid date/time.");
-				return;
-			}
-			$this->db->table(EventModel::getTable())
-				->where('id', $id)
-				->update(['event_date' => $eventDate]);
-			$msg = "Date/Time for event with id {$id} has been updated.";
+			$context->reply(self::noSuchEvent($id));
+			return;
 		}
-		$context->reply($msg);
+		try {
+			$eventDate = strtotime($date);
+		} catch (DatetimeException) {
+			$context->reply(B::formatError('<kbd>{date}</kbd> is not a valid date/time.', date: $date));
+			return;
+		}
+		$this->db->table(EventModel::getTable())
+			->where('id', $id)
+			->update(['event_date' => $eventDate]);
+		$context->reply(B::formatSuccess(
+			'Date/Time for event with id <strong>{id}</strong> has been updated.',
+			id: $id,
+		));
 	}
 
 	public function getEvent(\Stringable|string $id): ?EventModel {
@@ -189,28 +202,24 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		$id = $id();
 		$row = $this->getEvent($id);
 		if ($row === null) {
-			$msg = "There is no event with id <highlight>{$id}<end>.";
-			$context->reply($msg);
+			$context->reply(self::noSuchEvent($id));
 			return;
 		}
 		if (isset($row->event_date) && time() >= ($row->event_date + (3_600 * 3))) {
-			$msg = 'You cannot join an event once it has already passed!';
-			$context->reply($msg);
+			$context->reply(B::error('You cannot join an event once it has already passed!'));
 			return;
 		}
 		// cannot join an event after 3 hours past its starttime
 		$attendees = $row->getAttendees();
 		if (in_array($context->char->name, $attendees, true)) {
-			$msg = 'You are already on the event list.';
-			$context->reply($msg);
+			$context->reply(B::error('You are already on the event list.'));
 			return;
 		}
 		$attendees []= $context->char->name;
 		$this->db->table(EventModel::getTable())
 			->where('id', $id)
 			->update(['event_attendees' => implode(',', $attendees)]);
-		$msg = 'You have been added to the event.';
-		$context->reply($msg);
+		$context->reply(B::success('You have been added to the event.'));
 	}
 
 	/** Leave event #id */
@@ -223,27 +232,23 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		$id = $id();
 		$row = $this->getEvent($id);
 		if ($row === null) {
-			$msg = "There is no event with id <highlight>{$id}<end>.";
-			$context->reply($msg);
+			$context->reply(self::noSuchEvent($id));
 			return;
 		}
 		if (isset($row->event_date) && time() >= ($row->event_date + (3_600 * 3))) {
-			$msg = 'You cannot leave an event once it has already passed!';
-			$context->reply($msg);
+			$context->reply(B::error('You cannot leave an event once it has already passed!'));
 			return;
 		}
 		$attendees = $row->getAttendees();
 		if (!in_array($context->char->name, $attendees, true)) {
-			$msg = 'You are not on the event list.';
-			$context->reply($msg);
+			$context->reply(B::error('You are not on the event list.'));
 			return;
 		}
 		$attendees = array_diff($attendees, [$context->char->name]);
 		$this->db->table(EventModel::getTable())
 			->where('id', $id)
 			->update(['event_attendees' => implode(',', $attendees)]);
-		$msg = 'You have been removed from the event.';
-		$context->reply($msg);
+		$context->reply(B::success('You have been removed from the event.'));
 	}
 
 	/** List all characters marked as joining event #id */
@@ -256,105 +261,72 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		$id = $id();
 		$row = $this->getEvent($id);
 		if ($row === null) {
-			$msg = "Could not find event with id <highlight>{$id}<end>.";
-			$context->reply($msg);
+			$context->reply(self::noSuchEvent($id));
 			return;
 		}
-		if (!isset($row->event_attendees) || !strlen($row->event_attendees)) {
-			$msg = 'No one has signed up to attend this event.';
-			$context->reply($msg);
+		$attendees = $row->getAttendees();
+		if (count($attendees) === 0) {
+			$context->reply('No one has signed up to attend this event.');
 			return;
 		}
-		$link = '[' . Text::makeChatcmd('join this event', "/tell <myname> events join {$id}").'] ';
-		$link .= '[' . Text::makeChatcmd('leave this event', "/tell <myname> events leave {$id}")."]\n\n";
-
-		$link .= "<header2>Currently planning to attend<end>\n";
-		$eventlist = explode(',', $row->event_attendees);
-		$numAttendees = count($eventlist);
-		sort($eventlist);
-		foreach ($eventlist as $key => $name) {
-			$row = $this->playerManager->findInDb($name, $this->db->getDim());
-			$info = '';
-			if ($row !== null) {
-				$info = ", <highlight>Lvl {$row->level} {$row->profession?->value}<end>";
-			}
-
-			$altInfo = $this->altsController->getAltInfo($name);
-			$alt = '';
-			if (count($altInfo->getAllValidatedAlts()) > 0) {
-				if ($altInfo->main === $name) {
-					$alt = Text::makeChatcmd('alts', "/tell <myname> alts {$name}");
-				} else {
-					$alt = Text::makeChatcmd("Alts of {$altInfo->main}", "/tell <myname> alts {$name}");
-				}
-			}
-
-			$link .= "<tab>- {$name}{$info} :: [{$alt}]\n";
+		sort($attendees);
+		$list = B::ul();
+		foreach ($attendees as $name) {
+			$list->addItem($this->renderAttendee($name));
 		}
-		$msg = Text::makeBlob("Players Attending Event {$id} ({$numAttendees})", $link);
+		$window = B::window("Players Attending Event {$id} (" . count($attendees) . ')')->add(
+			B::p(
+				'[',
+				B::cmd("events join {$id}", 'join this event'),
+				'] [',
+				B::cmd("events leave {$id}", 'leave this event'),
+				']',
+			),
+			B::section('Currently planning to attend', $list),
+		);
 
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
-	public function getEvents(): ?string {
-		$data = $this->db->table(EventModel::getTable())
+	/** The window with the closest upcoming and past events, null if there are none */
+	public function getEvents(): ?Document {
+		$events = $this->db->table(EventModel::getTable())
 			->orderByDesc('event_date')
 			->limit($this->numEventsShown)
-			->asObj(EventModel::class);
-		if ($data->count() === 0) {
+			->asObj(EventModel::class)
+			->toList();
+		if (count($events) === 0) {
 			return null;
 		}
-		$upcomingTitle = "<header2>Upcoming Events<end>\n";
-		$pastTitle = "<header2>Past Events<end>\n";
+		return $this->renderEvents($events, time());
+	}
+
+	/**
+	 * The window with the given events, upcoming ones first
+	 *
+	 * @param non-empty-list<EventModel> $events Sorted by date, the latest first
+	 */
+	public function renderEvents(array $events, int $now): Document {
 		$updated = 0;
-
-		$upcomingEvents = '';
-		$pastEvents = '';
-		foreach ($data as $row) {
-			if (!isset($row->event_attendees) || $row->event_attendees === '') {
-				$attendance = 0;
+		$upcoming = [];
+		$past = [];
+		foreach ($events as $event) {
+			$updated = max($updated, $event->time_submitted);
+			if (!isset($event->event_date) || $event->event_date > $now) {
+				// The next event comes first
+				array_unshift($upcoming, $this->renderEvent($event, true));
 			} else {
-				$attendance = count(explode(',', $row->event_attendees));
-			}
-			if ($updated < $row->time_submitted) {
-				$updated = $row->time_submitted;
-			}
-			if (!isset($row->event_date) || $row->event_date > time()) {
-				if (!isset($row->event_date)) {
-					$upcoming = "<tab>Event Date: <highlight>&lt;Not yet set&gt;<end>\n";
-				} else {
-					$upcoming = '<tab>Event Date: <highlight>' . Util::date($row->event_date) . "<end>\n";
-				}
-				$upcoming .= "<tab>Event Name: <highlight>{$row->event_name}<end>     [Event ID {$row->id}]\n";
-				$upcoming .= "<tab>Author: <highlight>{$row->submitter_name}<end>\n";
-				$upcoming .= '<tab>Attendance: <highlight>' . Text::makeChatcmd("{$attendance} signed up", "/tell <myname> events list {$row->id}") . '<end>' .
-					' [' . Text::makeChatcmd('join', "/tell <myname> events join {$row->id}") . '] [' .
-					Text::makeChatcmd('leave', "/tell <myname> events leave {$row->id}") . "]\n";
-				$upcoming .= '<tab>Description: <highlight>' . ($row->event_desc ?? '&lt;empty&gt;') . "<end>\n";
-				$upcoming .= '<tab>Date Submitted: <highlight>' . Util::date($row->time_submitted) . "<end>\n\n";
-				$upcomingEvents = $upcoming.$upcomingEvents;
-			} else {
-				$past =  '<tab>Event Date: <highlight>' . Util::date($row->event_date) . "<end>\n";
-				$past .= "<tab>Event Name: <highlight>{$row->event_name}<end>     [Event ID {$row->id}]\n";
-				$past .= "<tab>Author: <highlight>{$row->submitter_name}<end>\n";
-				$past .= '<tab>Attendance: <highlight>' . Text::makeChatcmd("{$attendance} signed up", "/tell <myname> events list {$row->id}") . "<end>\n";
-				$past .= '<tab>Description: <highlight>' . ($row->event_desc??'&lt;empty&gt;') . "<end>\n";
-				$past .= '<tab>Date Submitted: <highlight>' . Util::date($row->time_submitted) . "<end>\n\n";
-				$pastEvents .= $past;
+				$past []= $this->renderEvent($event, false);
 			}
 		}
-		$link = '';
-		if (strlen($upcomingEvents)) {
-			$link .= $upcomingTitle.$upcomingEvents;
+		$window = B::window('Events [Last updated ' . Util::date($updated) . ']');
+		if (count($upcoming) > 0) {
+			$window->add(B::section('Upcoming Events', ...$upcoming));
 		}
-		if (strlen($pastEvents)) {
-			$link .= $pastTitle.$pastEvents;
+		if (count($past) > 0) {
+			$window->add(B::section('Past Events', ...$past));
 		}
-		if (!strlen($link)) {
-			$link = "<i>More to come. Check back soon!</i>\n\n";
-		}
-
-		return Text::makeBlob('Events [Last updated ' . Util::date($updated).']', $link);
+		return $window->asDocument();
 	}
 
 	/** Show events to org members logging on */
@@ -400,11 +372,13 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		NCA\NewsTile(
 			name: 'events',
 			description: 'Shows upcoming events - if any',
-			example: "<header2>Events [<u>see more</u>]<end>\n".
-				'<tab>2021-10-31 <highlight>GSP Halloween Party<end>'
+			example: '<section>'.
+				'<h2>Events [<u>see more</u>]</h2>'.
+				'2021-10-31 <strong>GSP Halloween Party</strong>'.
+				'</section>'
 		)
 	]
-	public function eventsTile(string $sender): ?string {
+	public function eventsTile(string $sender): ?Content {
 		$data = $this->db->table(EventModel::getTable())
 			->whereNull('event_date')
 			->orWhere('event_date', '>', time())
@@ -414,15 +388,23 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		if ($data->count() === 0) {
 			return null;
 		}
-		$eventsLink = Text::makeChatcmd('see more', '/tell <myname> events');
-		$blob = "<header2>Events [{$eventsLink}]<end>\n";
-		$blob .= $data->map(static function (EventModel $event): string {
-			return '<tab>' . ((isset($event->event_date) && $event->event_date > 0)
-				? Util::date($event->event_date)
-				: 'soon').
-				": <highlight>{$event->event_name}<end>";
-		})->join("\n");
-		return $blob;
+		return $this->renderTile($data->toList());
+	}
+
+	/** @param list<EventModel> $events */
+	public function renderTile(array $events): Content {
+		$lines = array_map(
+			fn (EventModel $event): InlineContent => B::text(
+				(isset($event->event_date) && $event->event_date > 0) ? B::datetime($event->event_date) : 'soon',
+				': ',
+				B::strong(StoredText::display($this->markup, $event->event_name)),
+			),
+			$events,
+		);
+		return B::section(
+			B::text('Events [', B::cmd('events', 'see more'), ']'),
+			B::p(B::join($lines, B::br())),
+		);
 	}
 
 	/** @return list<ExportEvent> */
@@ -435,9 +417,9 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 				$data = new ExportEvent(
 					createdBy: new ExportCharacter(name: $event->submitter_name),
 					creationTime: $event->time_submitted,
-					name: $event->event_name,
+					name: StoredText::toBbml($event->event_name),
 					startTime: $event->event_date,
-					description: $event->event_desc,
+					description: isset($event->event_desc) ? StoredText::toBbml($event->event_desc) : null,
 					attendees: array_map(
 						static fn (string $name): ExportCharacter => new ExportCharacter(name: $name),
 						$attendees
@@ -470,9 +452,9 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 				$db->insert(new EventModel(
 					time_submitted: $event->creationTime ?? time(),
 					submitter_name: $event->createdBy?->tryGetName() ?? $this->config->main->character,
-					event_name: $event->name,
+					event_name: StoredText::fromBbml($event->name),
 					event_date: $event->startTime ?? null,
-					event_desc: $event->description ?? null,
+					event_desc: isset($event->description) ? StoredText::fromBbml($event->description) : null,
 					event_attendees: implode(',', $attendees),
 				));
 			}
@@ -485,5 +467,53 @@ class EventsController extends ModuleInstance implements ImporterInterface, Expo
 		}
 		$db->commit();
 		$logger->notice('All events imported');
+	}
+
+	private static function noSuchEvent(string $id): Content {
+		return B::formatError('Could not find an event with id <kbd>{id}</kbd>.', id: $id);
+	}
+
+	/** One event with its details, and the links to join or leave it if it is still to come */
+	private function renderEvent(EventModel $event, bool $upcoming): SectionBuilder {
+		$attendance = B::strong(B::cmd("events list {$event->id}", count($event->getAttendees()) . ' signed up'));
+		if ($upcoming) {
+			$attendance = B::text(
+				$attendance,
+				' [',
+				B::cmd("events join {$event->id}", 'join'),
+				'] [',
+				B::cmd("events leave {$event->id}", 'leave'),
+				']',
+			);
+		}
+		return B::section(
+			StoredText::display($this->markup, $event->event_name),
+			B::dl()
+				->addField('Event Date', B::datetime($event->event_date, '<Not yet set>'))
+				->addField('Event ID', $event->id->toString())
+				->addField('Author', $event->submitter_name)
+				->add(B::dt('Attendance')->add(B::dd($attendance, emphasised: false)))
+				->addField(
+					'Description',
+					isset($event->event_desc) ? StoredText::display($this->markup, $event->event_desc) : '<empty>',
+				)
+				->addField('Date Submitted', B::datetime($event->time_submitted)),
+		);
+	}
+
+	/** A character on the attendee list, with their level, profession and alts */
+	private function renderAttendee(string $name): InlineContent {
+		$line = [$name];
+		$player = $this->playerManager->findInDb($name, $this->db->getDim());
+		if ($player !== null) {
+			$line []= ', ';
+			$line []= B::strong("Lvl {$player->level} {$player->profession?->value}");
+		}
+		$altInfo = $this->altsController->getAltInfo($name);
+		if (count($altInfo->getAllValidatedAlts()) > 0) {
+			$label = ($altInfo->main === $name) ? 'alts' : "Alts of {$altInfo->main}";
+			array_push($line, ' :: [', B::cmd("alts {$name}", $label), ']');
+		}
+		return B::text(...$line);
 	}
 }

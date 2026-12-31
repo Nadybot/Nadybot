@@ -1,5 +1,6 @@
 ---
 name: Alts Module
+format: aoxml
 groups:
 
   - name: Alts management with confirmation
@@ -19,6 +20,28 @@ groups:
       - command: alts
         name: List my alts again, new alt should require confirmation
         expect: Nukeat5.*not validated
+      - command: settings change alts_profession_display
+        name: The options are named after what they show
+        expect:
+          - '<option value="3">icon\+short</option>'
+          - '<option value="4">full</option>'
+      - command: settings save alts_profession_display 3
+        name: Show the icon and the short name of the profession
+        expect: saved with new value.*icon\+short
+      - command: alts
+        name: There is an icon, but no full name
+        expect: GFX_GUI_ICON_PROFESSION
+        unexpected: ' - (Adventurer|Agent|Bureaucrat|Doctor|Enforcer|Engineer|Fixer|Keeper|Martial Artist|Meta-Physicist|Nano-Technician|Shade|Soldier|Trader)'
+      - command: settings save alts_profession_display 4
+        name: Show only the full name of the profession
+        expect: saved with new value.*full
+      - command: alts
+        name: There is the full name, but no icon
+        expect: ' - (Adventurer|Agent|Bureaucrat|Doctor|Enforcer|Engineer|Fixer|Keeper|Martial Artist|Meta-Physicist|Nano-Technician|Shade|Soldier|Trader)'
+        unexpected: GFX_GUI_ICON_PROFESSION
+      - command: settings save alts_profession_display 1
+        name: Show only the icon again
+        expect: saved with new value
       - command: alts Nukeat5
         name: List alts of the added alt
         expect: Nukeat5.*not validated
@@ -113,16 +136,16 @@ groups:
         expect: administrator
       - command: altsadmin Nukeat5 setmain
         name: Make the other dummy the main
-        expect: <highlight>Nukeat5<end> is now the new main character
+        expect: <strong>Nukeat5</strong> is now the new main character
       - command: checkaccess Nukeat5
         name: The admin level will have been transferred
         expect: administrator
       - command: admin rem Regolus
         name: Which means we won't be able to remove it from the dummy
-        expect: <highlight>Regolus<end> is not an administrator
+        expect: <strong>Regolus</strong> is not an administrator
       - command: runas Regolus alts setmain
         name: Swap alts again, not using !altsadmin
-        expect: Your main is now <highlight>Regolus<end>
+        expect: Your main is now <strong>Regolus</strong>
       - command: altsadmin Regolus rem Nukeat5
         name: Remove alt-coupling
         expect: Nukeat5 is no longer.*Regolus.*alt
@@ -167,13 +190,13 @@ groups:
         expect: You haven't set a nickname yet
       - command: nick set Ben
         name: Give ourself a nickt that is only 3 letters long
-        expect: Your nickname was set to <highlight>Ben<end>
+        expect: Your nickname was set to <strong>Ben</strong>
       - command: nick
         name: Check if it was set
-        expect: Your nickname is <highlight>Ben<end>
+        expect: Your nickname is <strong>Ben</strong>
       - command: whois <superadmin>
         name: Our nick name should show in the whois
-        expect: 'Nickname: <highlight>Ben<end>'
+        expect: <dt>Nickname</dt><dd>Ben</dd>
       - command: nick rem
         name: Clear our nick name
         expect: Nickname cleared
@@ -182,4 +205,4 @@ groups:
         expect: You don't have a nickname set
       - command: whois <superadmin>
         name: Our nick name should no longer show in the whois
-        unexpected: 'Nickname: <highlight>Ben<end>'
+        unexpected: <dt>Nickname</dt>

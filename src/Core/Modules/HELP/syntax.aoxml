@@ -1,0 +1,31 @@
+The command syntax is automatically created from the command definition in the bot.
+Therefore, it is always 100% correct and consistent, but maybe not 100% self-explanatory.
+To help you understand how to read the command syntax, read further.
+
+If you've already done so and feel like the reminder on each page is annoying you, use
+<cmd>help disable explanation</cmd> to turn it off.
+
+<section title="Syntax explanation">
+	<ul>
+		<li><strong>lorem ipsum</strong>: denotes a required, literal text 'lorem ipsum'</li>
+		<li><strong>one|two|three</strong>: denotes a required, literal choice out of 'one', 'two', or 'three'</li>
+		<li><strong>[lorem]</strong>: denotes an optional, literal text 'lorem'</li>
+		<li><strong>[one|two|three]</strong>: denotes an optional, literal choice out of 'one', 'two', or 'three'</li>
+		<li><strong>&lt;arg&gt;</strong>: denotes a required argument of the type 'arg'</li>
+		<li><strong>&lt;arg&gt;|all</strong>: denotes a required argument of the type 'arg' or the literal text 'all'</li>
+		<li><strong>&lt;arg1&gt; &lt;arg2&gt; ...</strong>: denotes one or more required arguments of the type 'arg'</li>
+		<li><strong>[&lt;arg&gt;]</strong>: denotes an optional argument of the type 'arg'</li>
+		<li><strong>[&lt;arg&gt;|all]</strong>: denotes an optional argument of the type 'arg' or the optional literal text 'all'</li>
+		<li><strong>[&lt;arg1&gt;] [&lt;arg2&gt;] ...</strong>: denotes zero or more optional arguments of the type 'arg'</li>
+	</ul>
+</section>
+
+<section title="Command argument types">
+	<ul>
+		<li><strong>&lt;duration&gt;</strong> / <strong>&lt;interval&gt;</strong>: denotes a "Budatime" duration like '5h10m'. See <cmd>help budatime</cmd> for a complete description.</li>
+		<li><strong>&lt;playfield&gt;</strong>: denotes a playfield in short form like 'PW' for Perpetual Wastelands. See <cmd>playfield</cmd> for a list.</li>
+		<li><strong>&lt;tower site&gt;</strong>: denotes a playfield followed by the site number, e.g. 'PW 12' or 'PW12' for site X12 in Perpetual Wastelands.</li>
+		<li><strong>&lt;char&gt;</strong>: denotes the name of a character, no matter if written in upper- or lowercase</li>
+		<li><strong>&lt;id&gt;</strong> / <strong>&lt;uid&gt;</strong>: denotes a non-negative number</li>
+	</ul>
+</section>

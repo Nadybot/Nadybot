@@ -7,6 +7,9 @@ use function Amp\Future\await;
 
 use Amp\Http\HttpStatus;
 use Amp\Http\Server\{Request, Response};
+use AO\Markup\{Build as B, Content, Document, InlineContent};
+use AO\Markup\Builder\TableBuilder;
+use AO\Markup\Node\Align;
 use Closure;
 use DateInterval;
 use DateTimeZone;
@@ -17,26 +20,24 @@ use Nadybot\Core\{
 	Attributes\Parameter\Remove,
 	Attributes\Parameter\Str,
 	Attributes\Parameter\StrChoice,
-	Blob,
 	CmdContext,
 	Collection,
 	Events\JoinMyPrivEvent,
 	Events\LogonEvent,
+	Markup,
 	ModuleInstance,
 	Modules\BAN\BanController,
 	MyOrg,
 	Nadybot,
 	Registry,
-	Safe,
 	SettingManager,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
 	Types\SettingMode,
+	Types\TemplateFormat,
 };
 use Nadybot\Modules\WEBSERVER_MODULE\{
 	ApiResponse,
-	WebChatConverter,
 	WebserverController
 };
 use ReflectionClass;
@@ -63,7 +64,17 @@ class StartpageController extends ModuleInstance {
 	public string $startpageLayout = '';
 
 	/** The message when sending the startpage to people */
-	#[NCA\Setting\Text(help: 'startpage_startmsg.txt')]
+	#[NCA\Setting\Template(
+		help: 'startpage_startmsg.aoxml',
+		exampleValues: [
+			'name' => 'Nady',
+			'myname' => '<myname/>',
+			'orgname' => '<myguild/>',
+			'date' => 'Tue, 19-Oct-2021',
+			'time' => '23:45:12',
+		],
+		format: TemplateFormat::AoXml,
+	)]
 	public string $startpageStartmsg = 'Welcome, {name}!';
 
 	/** When to show non-org-members the startpage */
@@ -90,10 +101,10 @@ class StartpageController extends ModuleInstance {
 	private SettingManager $settingManager;
 
 	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
+	private MyOrg $myOrg;
 
 	#[NCA\Inject]
-	private MyOrg $myOrg;
+	private Markup $markup;
 
 	#[NCA\Setup]
 	public function setup(): void {
@@ -152,18 +163,22 @@ class StartpageController extends ModuleInstance {
 		NCA\NewsTile(
 			name: 'time',
 			description: 'Shows the current date and time in UTC and game',
-			example: "<header2>Time<end>\n".
-				'<tab>Current time: <highlight>Mon, 18-Oct-2021 14:15:16<end> (RK year 29495)'
+			example: '<section title="Time">'.
+				'Current time: <strong>Mon, 18-Oct-2021 14:15:16</strong> (RK year 29495)'.
+				'</section>'
 		)
 	]
-	public function timeTile(string $sender): string {
-		$seeMoreLink = Text::makeChatcmd('see more', '/tell <myname> time');
+	public function timeTile(string $sender): Content {
 		$time = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$aoTime = $time->add(new DateInterval('P27474Y'));
-		$blob = "<header2>Time [{$seeMoreLink}]<end>\n".
-			'<tab>Current time: <highlight>' . $time->format('l, d-M-Y H:i:s T') . '<end> '.
-			'(RK year ' . $aoTime->format('Y') .')';
-		return $blob;
+		return B::section(
+			B::text('Time [', B::cmd('time', 'see more'), ']'),
+			B::text(
+				'Current time: ',
+				B::strong($time->format('l, d-M-Y H:i:s T')),
+				' (RK year ' . $aoTime->format('Y') . ')',
+			),
+		);
 	}
 
 	public function registerNewsTile(NewsTile $tile): bool {
@@ -217,23 +232,23 @@ class StartpageController extends ModuleInstance {
 		return $tiles;
 	}
 
-	public function getStartpageString(string $sender): string {
-		$msg = $this->startpageStartmsg;
-		$repl = [
-			'{name}' => $sender,
-			'{myname}' => '<myname>',
-			'{orgname}' => '<myguild>',
-			'{date}' => (new DateTimeImmutable())->format('l, d-M-Y'),
-			'{time}' => (new DateTimeImmutable())->format('H:i:s'),
-		];
-		return str_replace(array_keys($repl), array_values($repl), $msg);
+	/** The message that is sent with the startpage */
+	public function getStartpageMessage(string $sender): InlineContent {
+		$now = new DateTimeImmutable();
+		return $this->markup->renderTemplate($this->startpageStartmsg, TemplateFormat::AoXml, [
+			'name' => $sender,
+			'myname' => B::myname(),
+			'orgname' => B::myguild(),
+			'date' => $now->format('l, d-M-Y'),
+			'time' => $now->format('H:i:s'),
+		]);
 	}
 
 	public function showStartpage(string $sender, CommandReply $sendto, bool $showEmpty=false): void {
 		$tiles = $this->getActiveLayout();
 		if (!count($tiles)) {
 			if ($showEmpty) {
-				$sendto->reply('Your startpage is currently <highlight>empty<end>.');
+				$sendto->reply(B::format('Your startpage is currently <strong>empty</strong>.'));
 			}
 			return;
 		}
@@ -241,17 +256,32 @@ class StartpageController extends ModuleInstance {
 		foreach ($tiles as $name => $tile) {
 			$calls []= async($tile->call(...), $sender);
 		}
-		$callResults = await($calls);
-		$dataParts = Safe::removeNull(array_values($callResults));
-		if (!count($dataParts)) {
+
+		/** @var list<null|string|Content> */
+		$results = array_values(await($calls));
+
+		/** @var list<Content> */
+		$parts = [];
+		foreach ($results as $result) {
+			if (!isset($result)) {
+				continue;
+			}
+			$parts []= is_string($result)
+				? $this->markup->document($result)
+				: $result;
+		}
+		if (!count($parts)) {
 			if ($showEmpty) {
-				$sendto->reply('Your startpage is currently <highlight>empty<end>.');
+				$sendto->reply(B::format('Your startpage is currently <strong>empty</strong>.'));
 			}
 			return;
 		}
-		$blob = implode("\n\n", $dataParts);
-		$msg = Text::makeBlob($this->getStartpageString($sender), $blob);
-		$sendto->reply($msg);
+		$message = $this->getStartpageMessage($sender);
+		$window = B::window($this->markup->plain($message));
+		foreach ($parts as $part) {
+			$window->add($part);
+		}
+		$sendto->reply($window->asDocument(link: $message));
 	}
 
 	/** Show your personal startpage */
@@ -265,8 +295,8 @@ class StartpageController extends ModuleInstance {
 	#[NCA\HandlesCommand('startpage')]
 	#[NCA\Help\Group('start')]
 	#[NCA\Help\Epilogue(
-		"To customize the message that is sent with the startpage:\n".
-		"<tab><a href='chatcmd:///tell <myname> settings change startpage_startmsg'><symbol>settings change startpage_startmsg</a>"
+		'To customize the message that is sent with the startpage:'.
+		'<indent><cmd>settings change startpage_startmsg</cmd></indent>'
 	)]
 	public function startpageCommand(CmdContext $context): void {
 		$this->showStartpageLayout($context, false);
@@ -281,24 +311,24 @@ class StartpageController extends ModuleInstance {
 		foreach ($tiles as $name => $tile) {
 			unset($unusedTiles[$name]);
 		}
-		$blobLines = [];
 		ksort($unusedTiles);
+		$window = B::window('Pick a tile to insert');
+		$numSections = 0;
 		foreach ($unusedTiles as $name => $tile) {
-			$pickLink = Text::makeChatcmd('pick this', "/tell <myname> startpage pick {$pos} {$name}");
-			$line = "<header2>{$name} [{$pickLink}]<end>\n".
-				'<tab>' . implode("\n<tab>", explode("\n", $tile->description)) . "\n";
-			if (isset($tile->example)) {
-				$line .= "\n<tab>| " . implode("\n<tab>| ", explode("\n", $tile->example)) . "\n";
-			}
-			$blobLines []= $line;
+			$window->add(B::section(
+				B::text($name, ' [', B::cmd("startpage pick {$pos} {$name}", 'pick this'), ']'),
+				$tile->description,
+				isset($tile->example)
+					? B::quote($this->markup->parse($tile->example))
+					: null,
+			));
+			$numSections++;
 		}
-		if (!count($blobLines)) {
-			$context->reply("You already assigned positions to all tiles.\n");
+		if ($numSections === 0) {
+			$context->reply(B::error('You already assigned positions to all tiles.'));
 			return;
 		}
-		$blob = implode("\n", $blobLines);
-		$msg = Text::makeBlob('Pick a tile to insert', $blob);
-		$context->reply($msg);
+		$context->reply($window->asDocument());
 	}
 
 	/** Show the description of a tile */
@@ -308,11 +338,14 @@ class StartpageController extends ModuleInstance {
 		$allTiles = $this->getTiles();
 		$tile = $allTiles[$tileName] ?? null;
 		if (!isset($tile)) {
-			$context->reply("There is no tile <highlight>{$tileName}<end>.");
+			$context->reply(B::formatError('There is no tile <kbd>{tile}</kbd>.', tile: $tileName));
 			return;
 		}
-		$msg = "<highlight>{$tileName}<end>: " . str_replace("\n", ' ', $tile->description);
-		$context->reply($msg);
+		$context->reply(B::format(
+			'<strong>{tile}</strong>: {description}',
+			tile: $tileName,
+			description: str_replace("\n", ' ', $tile->description),
+		));
 	}
 
 	/** Assign &lt;tile name&gt; to position &lt;pos&gt; of the startpage */
@@ -326,12 +359,12 @@ class StartpageController extends ModuleInstance {
 	): void {
 		$currentTiles = $this->getActiveLayout();
 		if (isset($currentTiles[$tileName])) {
-			$context->reply('You already assigned a position to this tile.');
+			$context->reply(B::formatError('You already assigned a position to this tile.'));
 			return;
 		}
 		$allTiles = $this->getTiles();
 		if (!isset($allTiles[$tileName])) {
-			$context->reply("There is no tile <highlight>{$tileName}<end>.");
+			$context->reply(B::formatError('There is no tile <kbd>{tile}</kbd>.', tile: $tileName));
 			return;
 		}
 
@@ -352,19 +385,25 @@ class StartpageController extends ModuleInstance {
 	): void {
 		$currentTiles = $this->getActiveLayout();
 		if (!isset($currentTiles[$tileName])) {
-			$context->reply("<highlight>{$tileName}<end> is currently not on your startpage.");
+			$context->reply(B::formatError(
+				'<kbd>{tile}</kbd> is currently not on your startpage.',
+				tile: $tileName
+			));
 			return;
 		}
 		$delta = (strtolower($direction) === 'up') ? -1 : 1;
 		$tileKeys = array_keys($currentTiles);
 		$oldPos = array_search($tileName, $tileKeys, true);
 		if ($oldPos === false) {
-			$context->reply("<highlight>{$tileName}<end> is currently not on your startpage.");
+			$context->reply(B::formatError(
+				'<kbd>{tile}</kbd> is currently not on your startpage.',
+				tile: $tileName
+			));
 			return;
 		}
 		$newPos = $oldPos + $delta;
 		if ($newPos < 0 || $newPos >= count($tileKeys)) {
-			$context->reply("Cannot move <highlight>{$tileName}<end> further.");
+			$context->reply(B::formatError('Cannot move <kbd>{tile}</kbd> further.', tile: $tileName));
 			return;
 		}
 		$toMove = $tileKeys[$newPos];
@@ -385,7 +424,7 @@ class StartpageController extends ModuleInstance {
 	): void {
 		$currentTiles = $this->getActiveLayout();
 		if (!isset($currentTiles[$tileName])) {
-			$context->reply("<highlight>{$tileName}<end> is currently not used.");
+			$context->reply(B::formatError('<kbd>{tile}</kbd> is currently not used.', tile: $tileName));
 			return;
 		}
 		unset($currentTiles[$tileName]);
@@ -407,7 +446,7 @@ class StartpageController extends ModuleInstance {
 		foreach ($tiles as $tile) {
 			$newTile = clone $tile;
 			if (isset($tile->example)) {
-				$newTile->example = $this->webChatConverter->convertMessage($tile->example);
+				$newTile->example = $this->markup->webAoXml($this->markup->parse($tile->example));
 			}
 			$result []= $newTile;
 		}
@@ -489,9 +528,10 @@ class StartpageController extends ModuleInstance {
 			public string $receiver;
 
 			/** {@inheritDoc} */
-			public function reply(string|array $msg): void {
-				$msg = Blob::renderMulti(text: $msg, formatMessage: false);
-				$this->chatBot->sendMassTell($msg, $this->receiver);
+			public function reply(string|array|Content $msg): void {
+				foreach (is_array($msg) ? $msg : [$msg] as $part) {
+					$this->chatBot->sendMassTell($part, $this->receiver);
+				}
 			}
 		};
 		$sendto->chatBot = $this->chatBot;
@@ -508,54 +548,70 @@ class StartpageController extends ModuleInstance {
 	protected function showStartpageLayout(CmdContext $context, bool $changed): void {
 		$tiles = $this->getActiveLayout();
 		if (!count($tiles)) {
-			$context->reply('The current startpage is empty. Use <highlight><symbol>startpage pick 0<end> to get started.');
+			$getStarted = B::window('Startpage')
+				->add(B::text('Use ', B::cmd('startpage pick 0'), ' to get started.'));
+			$context->reply(B::format(
+				'The current startpage is empty. {link}',
+				link: $getStarted->link('[get started]'),
+			));
 			return;
 		}
-		$blob = $this->renderLayout($tiles);
-		if ($changed) {
-			$msg = Text::makeBlob('New startpage layout', $blob);
-		} else {
-			$msg = Text::makeBlob('Current startpage layout', $blob);
-		}
-		$context->reply($msg);
-	}
-
-	protected function getInsertLine(int $num): string {
-		return '<tab><black>0 - <end>['.
-			Text::makeChatcmd('insert new', "/tell <myname> startpage pick {$num}").
-			"]\n";
+		$window = B::window($changed ? 'New startpage layout' : 'Current startpage layout');
+		$window->add($this->renderLayout($tiles));
+		$context->reply($window->asDocument());
 	}
 
 	/** @param iterable<string,NewsTile> $tiles */
-	protected function renderLayout(iterable $tiles): string {
-		$blobLines = [];
+	protected function renderLayout(iterable $tiles): Document {
+		$table = B::table(border: false);
+		$this->addInsertRow($table, 0);
 		$i = 0;
 		$tiles = new Collection($tiles);
 		foreach ($tiles as $name => $tile) {
-			$blobLines []= $this->getInsertLine($i);
-			$descrLink = Text::makeChatcmd('details', "/tell <myname> startpage describe {$name}");
-			$remLink = Text::makeChatcmd('delete', "/tell <myname> startpage rem {$name}");
-			$moveUpLink = '<black>[up]<end>';
-			$moveDownLink = '<black>[down]<end>';
-			if ($i > 0) {
-				$moveUpLink = '[' . Text::makeChatcmd('up', "/tell <myname> startpage move {$name} up") . ']';
-			}
-			if ($i < count($tiles) - 1) {
-				$moveDownLink = '[' . Text::makeChatcmd('down', "/tell <myname> startpage move {$name} down") . ']';
-			}
-			$line = '<tab>' . Text::alignNumber($i+1, strlen((string)count($tiles))).
-				" - {$moveUpLink} {$moveDownLink}   <highlight>{$name}<end> [{$descrLink}] [{$remLink}]\n";
-			$blobLines []= $line;
+			$this->addLayoutRow($table, $i, $name, $tiles->count());
 			$i++;
 		}
-		$blobLines []= $this->getInsertLine($i);
-		$intro = "This is the order in which the individual tiles will be displayed.\n".
-			"You can move the tiles up and down to re-arrange them, or you can\n".
-			"delete those which you no longer want.\n".
-			'Use [insert new] to add a new tile at the chosen position.';
-		return "{$intro}\n\n".
-			"<header2>Your layout<end>\n\n".
-			implode("\n", $blobLines). "\n\n\n".
-			'[' . Text::makeChatcmd('preview', '/tell <myname> start') . ']';
+		$this->addInsertRow($table, $i);
+		return B::document(
+			B::p(
+				'This is the order in which the individual tiles will be displayed.',
+				B::br(),
+				'You can move the tiles up and down to re-arrange them, or you can',
+				B::br(),
+				'delete those which you no longer want.',
+				B::br(),
+				'Use [insert new] to add a new tile at the chosen position.',
+			),
+			B::section('Your layout', $table),
+			B::p('[', B::cmd('start', 'preview'), ']'),
+		);
+	}
+
+	/** A row of the layout editor to insert a new tile at position $num */
+	private function addInsertRow(TableBuilder $table, int $num): void {
+		$table->addRow(null, null, B::text('[', B::cmd("startpage pick {$num}", 'insert new'), ']'));
+	}
+
+	/** One row of the layout editor: position, move links and the tile with its actions */
+	private function addLayoutRow(TableBuilder $table, int $i, string $name, int $tileCount): void {
+		$upLink = ($i > 0)
+			? B::cmd("startpage move {$name} up", 'up')
+			: B::cmd(command: null, unavailable: true, label: '[up]');
+		$downLink = ($i < $tileCount - 1)
+			? B::cmd("startpage move {$name} down", 'down')
+			: B::cmd(command: null, unavailable: true, label: '[down]');
+		$table->addRow(B::td($i + 1, align: Align::Right), '-', B::text(
+			$upLink,
+			' ',
+			$downLink,
+			'   ',
+			B::strong($name),
+			' [',
+			B::cmd("startpage describe {$name}", 'details'),
+			']',
+			' [',
+			B::cmd("startpage rem {$name}", 'delete'),
+			']',
+		));
 	}
 }

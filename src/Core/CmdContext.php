@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core;
 
+use AO\Markup\{Content, Document};
 use Closure;
 use Nadybot\Core\{
 	DBSchema\CmdPermSetMapping,
@@ -23,6 +24,9 @@ class CmdContext implements CommandReply {
 	public static array $cmdStats = [];
 
 	public Character $char;
+
+	/** Set together with the mapping, to show commands with its symbol */
+	public ?Markup $markup = null;
 
 	private float $started;
 
@@ -85,14 +89,10 @@ class CmdContext implements CommandReply {
 	/**
 	 * Send a reply back to the source of this command
 	 *
-	 * @param string|list<string> $msg
+	 * @param string|Content|list<string|Content> $msg
 	 */
-	public function reply(string|array $msg): void {
-		if (isset($this->mapping)) {
-			/** @psalm-suppress PossiblyInvalidArgument */
-			$msg = str_replace('<symbol>', $this->mapping->symbol, $msg);
-		}
-		$this->sendto?->reply($msg);
+	public function reply(string|array|Content $msg): void {
+		$this->sendto?->reply($this->replaceSymbol($msg));
 	}
 
 	/** Check if we received this from a direct message of any form */
@@ -108,5 +108,27 @@ class CmdContext implements CommandReply {
 	/** Get the base command for this context */
 	public function getCommand(): string {
 		return strtolower(explode(' ', $this->message)[0]);
+	}
+
+	/**
+	 * Show commands with the symbol of the channel this command came from
+	 *
+	 * @param string|Content|list<string|Content> $msg
+	 *
+	 * @return string|Content|list<string|Content>
+	 */
+	private function replaceSymbol(string|array|Content $msg): string|array|Content {
+		$markup = $this->markup;
+		$symbol = $this->mapping->symbol ?? null;
+		if (!isset($markup, $symbol)) {
+			return $msg;
+		}
+		if (is_array($msg)) {
+			return array_map(
+				static fn (string|Content $part): Document => $markup->shown($part, $symbol),
+				$msg
+			);
+		}
+		return $markup->shown($msg, $symbol);
 	}
 }

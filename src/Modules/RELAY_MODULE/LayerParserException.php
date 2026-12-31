@@ -2,7 +2,7 @@
 
 namespace Nadybot\Modules\RELAY_MODULE;
 
-use Exception;
+use Nadybot\Core\Exceptions\UserException;
 
-class LayerParserException extends Exception {
+class LayerParserException extends UserException {
 }

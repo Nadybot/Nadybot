@@ -166,19 +166,19 @@ export async function getNews(): Promise<Array<NewsItem>> {
   return await newsDecoder.decodeToPromise(json);
 }
 
-export async function setSticky(newsId: number): Promise<void> {
+export async function setSticky(newsId: string): Promise<void> {
   await patchJson(`/api/news/${newsId}`, { sticky: true });
 }
 
-export async function setNotSticky(newsId: number): Promise<void> {
+export async function setNotSticky(newsId: string): Promise<void> {
   await patchJson(`/api/news/${newsId}`, { sticky: false });
 }
 
-export async function deleteNews(newsId: number): Promise<void> {
+export async function deleteNews(newsId: string): Promise<void> {
   await patchJson(`/api/news/${newsId}`, { deleted: true });
 }
 
-export async function editNews(newsId: number, news: string): Promise<void> {
+export async function editNews(newsId: string, news: string): Promise<void> {
   await patchJson(`/api/news/${newsId}`, { news: news });
 }
 

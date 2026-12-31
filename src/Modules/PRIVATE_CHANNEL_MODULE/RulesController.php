@@ -3,15 +3,16 @@
 namespace Nadybot\Modules\PRIVATE_CHANNEL_MODULE;
 
 use Amp\File\FilesystemException;
+use AO\Markup\{Build as B, Document};
+use AO\Markup\Builder\WindowBuilder;
 use Nadybot\Core\{
 	Attributes as NCA,
 	CmdContext,
 	Config\BotConfig,
 	Events\JoinMyPrivEvent,
-	Filesystem,
+	Markup\DocumentFiles,
 	ModuleInstance,
 	Nadybot,
-	Text,
 	Types\AccessLevel,
 };
 
@@ -36,7 +37,7 @@ class RulesController extends ModuleInstance {
 	private Nadybot $chatBot;
 
 	#[NCA\Inject]
-	private Filesystem $fs;
+	private DocumentFiles $files;
 
 	#[NCA\Inject]
 	private BotConfig $config;
@@ -45,61 +46,72 @@ class RulesController extends ModuleInstance {
 	#[NCA\HandlesCommand('rules')]
 	#[NCA\Untestable]
 	#[NCA\Help\Epilogue(
-		"To set up rules for this bot, put a file into\n".
-		'<tab><highlight>data/rules.txt<end>'
+		'To set up rules for this bot, put a file into'.
+		'<indent><strong>data/rules.aoxml</strong> or <strong>data/rules.txt</strong></indent>'.
+		'Files ending in .aoxml are written in AoXML.'
 	)]
 	public function rulesCommand(CmdContext $context): void {
-		$rulesPath = "{$this->config->paths->data}/rules.txt";
+		$rulesPath = "{$this->config->paths->data}/rules";
 		try {
-			if (!$this->fs->exists($rulesPath)) {
-				$context->reply('This bot does not have any rules defined yet.');
+			$file = $this->files->find($rulesPath);
+			if (!isset($file)) {
+				$context->reply(B::text('This bot does not have any rules defined yet.'));
 				return;
 			}
-			$content = $this->fs->read($rulesPath);
+			$content = $this->files->load($file);
 		} catch (FilesystemException) {
-			$context->reply('This bot has rules defined, but I was unable to read them.');
+			$context->reply(B::error('This bot has rules defined, but I was unable to read them.'));
 			return;
 		}
-		$msg = Text::makeBlob("<myname>'s rules", $content);
-		$context->reply($msg);
+		$context->reply($this->getRulesWindow($content, 'rules')->asDocument());
 	}
 
 	/** See the raid rules for this bot */
 	#[NCA\HandlesCommand('raidrules')]
 	#[NCA\Untestable]
 	#[NCA\Help\Epilogue(
-		"To set up raid rules for this bot, put a file into\n".
-		'<tab><highlight>data/raidrules.txt<end>'
+		'To set up raid rules for this bot, put a file into'.
+		'<indent><strong>data/raidrules.aoxml</strong> or <strong>data/raidrules.txt</strong></indent>'.
+		'Files ending in .aoxml are written in AoXML.'
 	)]
 	public function raidrulesCommand(CmdContext $context): void {
-		$rulesPath = "{$this->config->paths->data}/raidrules.txt";
+		$rulesPath = "{$this->config->paths->data}/raidrules";
 		try {
-			if (!$this->fs->exists($rulesPath)) {
-				$context->reply('This bot does not have any raid rules defined yet.');
+			$file = $this->files->find($rulesPath);
+			if (!isset($file)) {
+				$context->reply(B::text('This bot does not have any raid rules defined yet.'));
 				return;
 			}
-			$content = $this->fs->read($rulesPath);
+			$content = $this->files->load($file);
 		} catch (FilesystemException) {
-			$context->reply('This bot has raid rules defined, but I was unable to read them.');
+			$context->reply(B::error('This bot has raid rules defined, but I was unable to read them.'));
 			return;
 		}
-		$msg = Text::makeBlob("<myname>'s raid rules", $content);
-		$context->reply($msg);
+		$context->reply($this->getRulesWindow($content, 'raid rules')->asDocument());
 	}
 
 	/** If you defined rules, send them to people joining the private channel */
 	#[NCA\HandlesEvent]
 	public function joinPrivateChannelShowRulesEvent(JoinMyPrivEvent $eventObj): void {
-		$rulesPath = "{$this->config->paths->data}/rules.txt";
+		$rulesPath = "{$this->config->paths->data}/rules";
 		try {
-			if (!$this->fs->exists($rulesPath)) {
+			$file = $this->files->find($rulesPath);
+			if (!isset($file)) {
 				return;
 			}
-			$content = $this->fs->read($rulesPath);
+			$content = $this->files->load($file);
 		} catch (FilesystemException) {
 			return;
 		}
-		$msg = Text::makeBlob("<myname>'s rules", $content);
-		$this->chatBot->sendMassTell($msg, $eventObj->sender);
+		$this->chatBot->sendMassTell(
+			$this->getRulesWindow($content, 'rules')->asDocument(),
+			$eventObj->sender
+		);
+	}
+
+	/** The rules file as a popup window of this bot */
+	private function getRulesWindow(Document $content, string $what): WindowBuilder {
+		return B::window($this->config->main->character . "'s {$what}")
+			->add($content);
 	}
 }

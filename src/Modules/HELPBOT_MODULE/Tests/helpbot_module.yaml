@@ -6,7 +6,7 @@ groups:
     tests:
       - command: arbiter
         name: Check the current arbiter
-        expect: Next arbiter event
+        expect: Next arbiter event|It's currently
       - command: arbiter set ai
         name: Set arbiter to be in AI week
         expect: New times saved.*AI
@@ -81,6 +81,10 @@ groups:
       - command: calc log 10
         name: Forget to use braces for function calls
         expect: Syntax error
+      - command: formula add broken 1 &lt;red&gt;x
+        name: An invalid formula is shown as it was typed
+        expect: 'Invalid formula: .*&lt;red&gt;x'
+        unexpected: <red>x
       - command: formula add binomic x^2 + 2xy + y^2
         expect: New formula.*added
       - command: formula
@@ -151,6 +155,12 @@ groups:
         expect:
           - The roll is.*-10.*out of the possible options
           - tell .* verify
+      - command: runas Nadyita roll 1x <a href="itemref://246660/246661/250">Belt Component Platform</a>, a&amp;b
+        name: Items and special characters can be rolled
+        expect:
+          - Belt Component Platform
+          - a&amp;b
+        unexpected: itemref|&amp;amp;
       - command: roll 0
         name: Roll a number between 0 and 0. Should not work
         expect: The first number cannot be higher

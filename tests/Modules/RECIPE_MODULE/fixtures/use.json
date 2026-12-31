@@ -1,0 +1,25 @@
+{
+	"name": "Stellar Shade Nanodeck",
+	"items": {
+		"sealed": {"lowId": 302080, "highId": 302080, "ql": 1},
+		"deck": {"lowId": 270767, "highId": 270767, "ql": 1},
+		"device": {"lowId": 280785, "highId": 281157, "minQl": 1, "maxQl": 300},
+		"activated": {"lowId": 280767, "highId": 280767, "ql": 1}
+	},
+	"steps": [
+		{
+			"result": {"item": "deck", "ql": {"sameAs": "use"}},
+			"ways": [{
+				"use": {"item": "sealed", "consumed": true},
+				"skills": [{"skillId": 161, "factor": 2, "of": "use"}]
+			}]
+		},
+		{
+			"result": {"item": "activated"},
+			"ways": [{
+				"source": {"item": "device", "consumed": true},
+				"target": {"item": "deck", "consumed": true}
+			}]
+		}
+	]
+}

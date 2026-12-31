@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Routing;
 
+use AO\Markup\{Content};
 use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\Events\{Event, SyncEvent};
 use Nadybot\Core\Routing\Events\Base;
@@ -11,30 +12,42 @@ use stdClass;
 #[NCA\Event(mask: 'event')]
 class RoutableEvent extends Event {
 	/** @var 'message' */
-	public const TYPE_MESSAGE = 'message';
+	public const string TYPE_MESSAGE = 'message';
 
 	/** @var 'event' */
-	public const TYPE_EVENT = 'event';
+	public const string TYPE_EVENT = 'event';
 
 	/**
-	 * @param string                              $type          The type of the event
-	 * @param list<Source>                        $path          The path the event has already
-	 *                                                           travelled
-	 * @param bool                                $routeSilently Whether to route the event
-	 *                                                           without displaying anything
-	 * @param null|string|Base|SyncEvent|stdClass $data          The actual event data
-	 * @param null|Character                      $char          The character who triggered
-	 *                                                           the event, or `null` for
-	 *                                                           system events
+	 * @param string                                      $type          The type of the event
+	 * @param list<Source>                                $path          The path the event has already
+	 *                                                                   travelled
+	 * @param bool                                        $routeSilently Whether to route the event
+	 *                                                                   without displaying anything
+	 * @param null|string|Content|Base|SyncEvent|stdClass $data          The actual event data
+	 * @param null|Character                              $char          The character who triggered
+	 *                                                                   the event, or `null` for
+	 *                                                                   system events
 	 */
 	public function __construct(
 		string $type,
 		public array $path=[],
 		public bool $routeSilently=false,
-		public null|string|Base|SyncEvent|stdClass $data=null,
+		public null|string|Content|Base|SyncEvent|stdClass $data=null,
 		public ?Character $char=null,
 	) {
 		parent::__construct($type);
+	}
+
+	/**
+	 * Copy the event data as well, if it can be changed
+	 *
+	 * Event modifiers change the clone they get, e.g. the message of an
+	 * online event, and must not change the event for other routes.
+	 */
+	public function __clone() {
+		if ($this->data instanceof Base || $this->data instanceof SyncEvent || $this->data instanceof stdClass) {
+			$this->data = clone $this->data;
+		}
 	}
 
 	/** Set the character of the event */

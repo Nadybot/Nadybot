@@ -2,8 +2,9 @@
 
 namespace Nadybot\Core\SettingHandlers;
 
-use Exception;
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\Attributes as NCA;
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Core\Modules\CONFIG\ConfigController;
 use Nadybot\Core\Types\AccessLevel;
 
@@ -16,31 +17,32 @@ class AccessLevelSettingHandler extends SettingHandler {
 	private ConfigController $configController;
 
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = 'For this setting you need to choose one of the available '.
-			"access levels:\n\n";
-		$ranks = $this->configController->getValidAccessLevels();
-		foreach ($ranks as $rank) {
+	public function getDescription(): Content {
+		$labels = [];
+		foreach ($this->configController->getValidAccessLevels() as $rank) {
 			if ($rank->enabled) {
-				$msg .= "<tab><a href='chatcmd:///tell <myname> settings save {$this->row->name} {$rank->value}'>{$rank->name}</a>\n";
+				$labels[$rank->value] = $rank->name;
 			}
 		}
-		return $msg;
+		return B::document(
+			B::p('For this setting you need to choose one of the available access levels:'),
+			$this->choice($labels),
+		);
 	}
 
-	/** @throws \Exception when the rank is invalid */
+	/** @throws UserException when the rank is invalid */
 	public function save(string $newValue): string {
 		$accessLevel = AccessLevel::tryFromName($newValue);
 		if (!isset($accessLevel)) {
-			throw new Exception("<highlight>{$newValue}<end> is not a valid access level.");
+			throw new UserException(B::format('<kbd>{value}</kbd> is not a valid access level.', value: $newValue));
 		}
 		return $accessLevel->value;
 	}
 
 	/** {@inheritDoc} */
-	public function displayValue(string $sender): string {
+	public function displayValue(string $sender): InlineContent {
 		$value = $this->row->value ?? 'all';
 		$accessLevel = AccessLevel::fromName($value);
-		return "<highlight>{$accessLevel->displayNameUC()}<end>";
+		return B::strong($accessLevel->displayNameUC());
 	}
 }

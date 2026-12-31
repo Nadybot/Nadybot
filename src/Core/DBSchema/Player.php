@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\DBSchema;
 
+use AO\Markup\{Build as B, InlineContent};
 use Nadybot\Core\{
 	Attributes\JSON,
 	DBTable,
@@ -181,30 +182,36 @@ class Player extends DBTable {
 		return $text;
 	}
 
-	/** @return array<string,null|int|string> */
+	/**
+	 * The placeholders of templates that describe this character
+	 *
+	 * The ones starting with "c-" are markup, the others are text.
+	 *
+	 * @param string $prefix A prefix for the names, e.g. "att-" for {att-name} and {c-att-name}
+	 *
+	 * @return array<string,null|string|int|InlineContent>
+	 */
 	public function getTokens(string $prefix=''): array {
 		$tokens = [
 			"{$prefix}name" => $this->name,
-			"c-{$prefix}name" => "<highlight>{$this->name}<end>",
+			"c-{$prefix}name" => B::strong($this->name),
 			"{$prefix}first-name" => $this->firstname,
 			"{$prefix}last-name" => $this->lastname,
 			"{$prefix}level" => $this->level,
-			"c-{$prefix}level" => isset($this->level) ? "<highlight>{$this->level}<end>" : null,
+			"c-{$prefix}level" => isset($this->level) ? B::strong($this->level) : null,
 			"{$prefix}ai-level" => $this->ai_level,
-			"c-{$prefix}ai-level" => isset($this->ai_level) ? "<green>{$this->ai_level}<end>" : null,
+			"c-{$prefix}ai-level" => isset($this->ai_level) ? B::green($this->ai_level) : null,
 			"{$prefix}prof" => $this->profession?->value,
-			"c-{$prefix}prof" => $this->profession?->inColor(),
+			"c-{$prefix}prof" => isset($this->profession) ? B::strong($this->profession->value) : null,
 			"{$prefix}profession" => $this->profession?->value,
-			"c-{$prefix}profession" => $this->profession?->inColor(),
+			"c-{$prefix}profession" => isset($this->profession) ? B::strong($this->profession->value) : null,
 			"{$prefix}org" => $this->guild,
-			"c-{$prefix}org" => isset($this->guild)
-				? $this->faction->inColor($this->guild)
-				: null,
+			"c-{$prefix}org" => isset($this->guild) ? B::style($this->faction->lower(), $this->guild) : null,
 			"{$prefix}org-rank" => $this->guild_rank,
 			"{$prefix}breed" => $this->breed,
-			"c-{$prefix}breed" => "<highlight>{$this->breed}<end>",
+			"c-{$prefix}breed" => B::strong($this->breed),
 			"{$prefix}faction" => $this->faction->value,
-			"c-{$prefix}faction" => $this->faction->inColor(),
+			"c-{$prefix}faction" => B::style($this->faction->lower(), $this->faction->value),
 			"{$prefix}gender" => $this->gender,
 			"{$prefix}whois" => $this->getInfo(),
 			"{$prefix}short-prof" => null,
@@ -213,35 +220,29 @@ class Player extends DBTable {
 
 		if (isset($this->profession)) {
 			$abbr = $tokens["{$prefix}short-prof"] = $this->profession->short();
-			$tokens["c-{$prefix}short-prof"] = "<highlight>{$abbr}<end>";
+			$tokens["c-{$prefix}short-prof"] = B::strong($abbr);
 		}
 		return $tokens;
 	}
 
-	/** Get a one-liner with information about this character */
-	public function getInfo(bool $showFirstAndLastName=true): string {
-		$msg = '';
-
-		if ($showFirstAndLastName && strlen($this->firstname)) {
-			$msg = $this->firstname . ' ';
-		}
-
-		$msg .= "<highlight>\"{$this->name}\"<end> ";
-
-		if ($showFirstAndLastName && strlen($this->lastname)) {
-			$msg .= $this->lastname . ' ';
-		}
-
-		$msg .= "(<highlight>{$this->level}<end>/<green>{$this->ai_level}<end>";
-		$msg .= ", {$this->gender} {$this->breed} <highlight>{$this->profession?->value}<end>";
-		$msg .= ', ' . $this->faction->inColor();
-
-		if (isset($this->guild) && strlen($this->guild)) {
-			$msg .= ", {$this->guild_rank} of " . $this->faction->inColor($this->guild);
-		} else {
-			$msg .= ', Not in a guild)';
-		}
-
-		return $msg;
+	/** A one-liner with information about this character */
+	public function getInfo(bool $showFirstAndLastName=true): InlineContent {
+		$guild = (isset($this->guild) && strlen($this->guild))
+			? B::format(', {rank} of {org}', rank: $this->guild_rank, org: B::style($this->faction->lower(), $this->guild))
+			: ', Not in a guild';
+		return B::format(
+			'{first}<strong>"{name}"</strong> {last}(<strong>{level}</strong>/<green>{ai}</green>, '.
+			'{gender} {breed} <strong>{profession}</strong>, {faction}{guild})',
+			first: ($showFirstAndLastName && strlen($this->firstname)) ? "{$this->firstname} " : null,
+			name: $this->name,
+			last: ($showFirstAndLastName && strlen($this->lastname)) ? "{$this->lastname} " : null,
+			level: $this->level,
+			ai: $this->ai_level,
+			gender: $this->gender,
+			breed: $this->breed,
+			profession: $this->profession?->value,
+			faction: B::style($this->faction->lower(), $this->faction->value),
+			guild: $guild,
+		);
 	}
 }

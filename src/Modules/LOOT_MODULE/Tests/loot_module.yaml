@@ -1,5 +1,6 @@
 ---
 name: Loot Module
+format: aoxml
 groups:
 
   - name: loot commands
@@ -44,6 +45,25 @@ groups:
         name: Add 9x "test1" to the loot list
         capture: aopriv
         expect-captured: added.*test1.*x9.*Slot.*1
+      - command: loot add Nuts &amp; Bolts
+        name: Names can have special characters
+        capture: aopriv
+        expect-captured: added Nuts &amp; Bolts
+      - command: loot
+        name: The name is shown as it was typed
+        expect: '#2: Nuts &amp; Bolts'
+      - command: loot rem 2
+        name: Remove it again
+        capture: aopriv
+        expect-captured: Removing item
+      - command: loot add <a href="itemref://246660/246661/250">Belt Component Platform</a>
+        name: Pasted items keep the order of their IDs
+        capture: aopriv
+        expect-captured: added.*itemref://246660/246661/250
+      - command: loot rem 2
+        name: Remove the pasted item again
+        capture: aopriv
+        expect-captured: 'Removing item in slot .*#2'
       - command: loot addmulti 5 test2
         name: Add 5 "test2" to the loot list
         capture: aopriv
@@ -128,7 +148,7 @@ groups:
         name: Add Sector 13 loot to the loot table
         capture: aopriv
         expect-captured:
-          - Sector Sector 13 loot table was added
+          - Sector 13 loot table was added
           - Loot List
           - Dynamic Gas Redistribution Valves
       - command: loot
@@ -138,7 +158,7 @@ groups:
         name: Add Sector 28 loot to the loot table
         capture: aopriv
         expect-captured:
-          - Sector Sector 28 loot table was added
+          - Sector 28 loot table was added
           - Loot List
           - Inertial Adjustment Processing Unit
       - command: loot
@@ -148,7 +168,7 @@ groups:
         name: Add Sector 35 loot to the loot table
         capture: aopriv
         expect-captured:
-          - Sector Sector 35 loot table was added
+          - Sector 35 loot table was added
           - Loot List
           - Visible Light Remodulation Device
       - command: loot
@@ -189,8 +209,9 @@ groups:
       - command: apf 42 boss
         name: Show the loot of Sector 42 north
         expect:
-          - itemref://262656/262656/1
+          - '<item id="262656" ql="1"'
           - Kyr'Ozch Invasion Plan
+          - '\(makes <item id="267528" ql="300">Alien Combat Directive Controller</item>\)'
           - loot raffle 561
       - command: db1
         name: Show the DB1 loot
@@ -323,10 +344,10 @@ groups:
         name: Show the last loot rolls
         expect:
           - Last loot rolls \(1\)
-          - loot history (?<loot_roll>\d+)'>1 item</a>
+          - loot history (?<loot_roll>\d+)</cmd>
       - command: loot history {loot_roll}
         name: Show the history of the last loot roll
-        expect: '<header2>Slot #1:<end> 5x <highlight>test2<end>'
+        expect: '<section title="Slot #1: 5x test2">'
       - command: loot search last winner=<superadmin>
         name: Search for winners by name
         expect:

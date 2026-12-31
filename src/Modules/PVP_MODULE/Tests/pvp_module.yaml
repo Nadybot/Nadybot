@@ -1,5 +1,6 @@
 ---
 name: PVP Module
+format: aoxml
 groups:
 
   - name: Wait for the API
@@ -24,7 +25,7 @@ groups:
         expect:
           - Mountain of Fourtyone
           - 4HO 2
-          - 'Level range: <highlight>35<end>-<highlight>50<end>'
+          - '<dt>Level range</dt><dd><strong>35</strong>-<strong>50</strong>'
         unexpected: Jall Mountain
       - command: nw lc 4hp
         name: Non-existing playfields show the help page
@@ -41,7 +42,7 @@ groups:
         expect:
           - Tower Attacks
           - Page 1
-          - <header2>(?<field>[A-Z0-9]+ \d)<end> \(QL
+          - <h2>(?<field>[A-Z0-9]+ \d+) \(QL
       - command: nw attacks 2
         name: Get the second page of recent attacks
         expect:
@@ -54,17 +55,17 @@ groups:
         name: We can search for attacks on a tower field
         expect:
           - Tower Attacks on {field}
-          - 'Defender: <(omni|clan|neutral)>(?<def_org>[^<]+)<end>'
+          - '<dt>Defender</dt><dd><(omni|clan|neutral)>(?<def_org>[^<]+)</'
       - command: nw attacks org {def_org} 1
         name: We can search for attacks by/on a given org
         expect:
           - Tower Attacks on/by '{def_org}'
-          - 'Attacker: <(omni|clan|neutral)>(?<attacker>[^<]+)<end>'
+          - '<dt>Attacker</dt><dd><(omni|clan|neutral)>(?<attacker>[^<]+)</'
       - command: nw attacks org *a*
         name: We can search for attacks by/on a given org using wildcards
         expect:
           - Tower Attacks on/by '*a*'
-          - 'Attacker: <(omni|clan|neutral)>'
+          - '<dt>Attacker</dt><dd><(omni|clan|neutral)>'
       - command: nw attacks char {attacker}
         name: We can search for attacks by a given character
         expect: Tower Attacks by '{attacker}'
@@ -72,30 +73,30 @@ groups:
         name: We can search for attacks by a given character using wildcards
         expect:
           - Tower Attacks by '*a*'
-          - 'Attacker: <(omni|clan|neutral)>'
+          - '<dt>Attacker</dt><dd><(omni|clan|neutral)>'
 
       - command: nw victory
         name: We can get a list of last victories
         expect:
           - Page 1
-          - 'Time:'
-          - 'Winner:'
-          - 'Loser:'
-          - 'Site:'
+          - <dt>Time</dt>
+          - <dt>Winner</dt>
+          - <dt>Loser</dt>
+          - <dt>Site</dt>
       - command: nw victory 2
         name: We can page this
         expect:
           - Page 2
-          - 'Time:'
-          - 'Winner:'
-          - 'Loser:'
-          - 'Site:'
+          - <dt>Time</dt>
+          - <dt>Winner</dt>
+          - <dt>Loser</dt>
+          - <dt>Site</dt>
       - command: nw victory {field}
         name: We can search for victories by tower fields
         expect: Tower Victories on {field}|No tower victories found
       - command: nw victory org *a*
         name: We can search for victories by org name masks
-        expect: 'Winner: |No tower victories found'
+        expect: <dt>Winner</dt>|No tower victories found
 
   - name: Small helper commands
     tests:
@@ -116,11 +117,11 @@ groups:
       - command: nw towerqty
         name: List numbers of towers you can plant by level
         expect:
-          - <highlight>0<end>
-          - <highlight>1<end>
-          - <highlight>2<end>
-          - <highlight>3<end>
-          - <highlight>4<end>
+          - <strong>0</strong>
+          - <strong>1</strong>
+          - <strong>2</strong>
+          - <strong>3</strong>
+          - <strong>4</strong>
       - command: nw stats
         name: Get statistics about attacks, victories, and abandonments of towers
         expect:
@@ -131,7 +132,7 @@ groups:
         name: Get statistics for the last year
         expect:
           - Tower stats for the last 1 year
-          - have attacked <highlight>\d+ times<end>
+          - have attacked <strong>\d+ times</strong>
       - command: nw free
         name: Check if there are any unplanted sites
         expect: No unplanted sites|Unplanted sites \(\d+\)
@@ -141,7 +142,7 @@ groups:
       - command: nw lc pw
         name: Get a list of all sites in PW and grab the first org owning one
         expect:
-          - '<(omni|clan|neutral)>(?<org>.*?)<end>'
+          - '<(omni|clan|neutral)>(?<org>[^<]+)</'
           - 'nw sites (?<org_id>\d+)'
       - command: nw sites org {org}
         name: Get a list of all the sites of an org by their name
@@ -232,8 +233,8 @@ groups:
         name: Check if the tracker is now on our list
         expect:
           - '{tracker_id}'
-          - 'Created:'
-          - 'Matches:.*\d+.*site'
+          - <dt>Created</dt>
+          - <dt>Matches</dt><dd><strong>\d+</strong> sites
       - command: nw track show {tracker_id}
         name: Show all sites matching out tracker
         expect:
@@ -248,6 +249,11 @@ groups:
       - command: nw track rem {tracker_id}
         name: Delete our tracker again gives an error
         expect: No tracker.*found
+      - command: nw track add faction=omnix=
+        name: A tracker expression that can't be parsed shows where the error is
+        expect:
+          - <kbd>faction=omnix<red>=</red></kbd>
+          - 'expected: <strong>'
 
       - command: nw track add pf=PW
         name: Create a new tracker for tracking all sites in Perpetual Wastelands
@@ -255,18 +261,18 @@ groups:
       - command: nw track show {tracker2_id}
         name: Show if we get exactly 12 matches now
         expect:
-          - '>PW 1<'
-          - '>PW 2<'
-          - '>PW 3<'
-          - '>PW 4<'
-          - '>PW 5<'
-          - '>PW 6<'
-          - '>PW 7<'
-          - '>PW 8<'
-          - '>PW 9<'
-          - '>PW 10<'
-          - '>PW 11<'
-          - '>PW 12<'
+          - 'label="PW 1"'
+          - 'label="PW 2"'
+          - 'label="PW 3"'
+          - 'label="PW 4"'
+          - 'label="PW 5"'
+          - 'label="PW 6"'
+          - 'label="PW 7"'
+          - 'label="PW 8"'
+          - 'label="PW 9"'
+          - 'label="PW 10"'
+          - 'label="PW 11"'
+          - 'label="PW 12"'
       - command: nw track rem {tracker2_id}
         name: Delete our tracker again
         expect: successfully removed

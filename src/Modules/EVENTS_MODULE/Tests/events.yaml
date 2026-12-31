@@ -1,5 +1,6 @@
 ---
 name: Events Module
+format: aoxml
 groups:
 
   - name: Event manipulation
@@ -13,13 +14,16 @@ groups:
         expect: No events
       - command: events add foo bar
         name: Add a dummy event
-        expect: Event.*was added.*Event ID (?<event_id>[a-zA-Z0-9-]+)
+        expect: Event.*was added.*Event ID <strong>(?<event_id>[a-zA-Z0-9-]+)</strong>
       - command: events
         name: New event shows in event list
         expect:
           - Last updated
-          - foo bar
-          - '{event_id}'
+          - <section title="Upcoming Events">
+          - <section title="foo bar">
+          - <dt>Event ID</dt><dd>{event_id}</dd>
+          - <dt>Description</dt><dd>&lt;empty&gt;</dd>
+          - <cmd label="join">events join {event_id}</cmd>
       - command: events list {event_id}
         name: Attendee list is empty
         expect: No one has signed up
@@ -51,13 +55,25 @@ groups:
         expect: Description for event.*has been updated
       - command: events
         name: The new description shows in the event list
-        expect: A really concise description
+        expect: <dt>Description</dt><dd>A really concise description</dd>
+      - command: events setdesc {event_id} Tom &amp; Jerry bring <a href="itemref://246569/246569/300">Ofab Armor</a>
+        name: Descriptions can have pasted items and entities
+        expect: Description for event.*has been updated
+      - command: events
+        name: Pasted items and entities are kept in the description
+        expect: Tom &amp; Jerry bring <item id="246569" ql="300">Ofab Armor</item>
+      - command: events setdate {event_id} nonsense
+        name: An invalid date is refused
+        expect: <kbd>nonsense</kbd>.*is not a valid date/time
       - command: events setdate {event_id} 2020-05-05
         name: Setting a new date for an event works
         expect: Date/Time for event.*has been updated
       - command: events
         name: The new date and time shows in the event list
-        expect: '-May-2020'
+        expect:
+          - <section title="Past Events">
+          - <dt>Event Date</dt><dd><datetime value="2020-05-0
+        unexpected: events join {event_id}
       - command: events setdate {event_id} 2020-05-05 13:00
         name: Setting a new date and time for an event works
         expect: Date/Time for event.*has been updated

@@ -23,7 +23,7 @@ class OrgChannel extends AbstractChannel {
 	}
 
 	public function receive(RoutableEvent $event, string $destination): bool {
-		$message = $this->getEventMessage($event, $this->messageHub);
+		$message = $this->getEventDocument($event, $this->messageHub);
 		if (!isset($message)) {
 			return false;
 		}

@@ -1,5 +1,6 @@
 ---
 name: Worldboss Module
+format: aoxml
 groups:
 
   - name: Boss timer commands
@@ -29,7 +30,7 @@ groups:
         expect:
           - Spawntimes for Tarasque
           - Next spawntimes
-          - spawns in <highlight>(8 hrs 59 mins 59 secs|9 hrs)<end>
+          - spawns in <duration seconds="3\d{4}|32400"/>
       - command: tara update 1h
         name: Manually set the Tara spawn timer
         expect: The timer.*has been updated
@@ -38,7 +39,7 @@ groups:
         expect:
           - Spawntimes for Tarasque
           - Next spawntimes
-          - spawns in <highlight>(29 mins 59 secs|30 mins)<end>
+          - spawns in <duration seconds="17\d\d|1800"/>
       - command: tara rem
         name: Manually remove the Tara spawn timer
         expect: The timer.*has been deleted
@@ -56,10 +57,10 @@ groups:
     tests:
       - command: gaubuff omni 10h
         name: Manually set a gauntlet timer
-        expect: Gauntletbuff timer for <omni>Omni<end> has been set and expires
+        expect: Gauntletbuff timer for <omni>Omni</omni> has been set and expires
       - command: gaubuff omni
         name: Check the timer
-        expect: <omni>Omni Gauntlet buff<end> runs out in
+        expect: <omni>Omni Gauntlet buff</omni> runs out in <duration seconds="\d+"/>
       - command: gaubuff omni 1s
         name: Let the gauntlet buff expire in 1 s
         expect: Gauntletbuff timer.*has been set and expires
@@ -68,12 +69,16 @@ groups:
         capture: aopriv
         expect-captured: <omni>Omni<end> Gauntlet buff <highlight>expired<end>
 
+      - command: settings save gaubuff_times foo
+        name: Notification times must be budatimes
+        expect: <kbd>foo</kbd> is not a list of budatimes
+
       - command: gaulist
         name: Look at our current Gauntlet inventory
         expect:
           - Bastion inventory for <superadmin>
-          - <green>0<end>
-        unexpected: <green>[1-9]<end>
+          - <green>0</green>
+        unexpected: <green>[1-9]</green>
       - command: gaulist add <superadmin> 3
         name: 'Increase slot #3 by 1'
         expect: Item increased
@@ -81,9 +86,9 @@ groups:
         name: Look at our current Gauntlet inventory
         expect:
           - Bastion inventory for <superadmin>
-          - <green>0<end>
-          - <green>1<end>
-        unexpected: <green>[2-9]<end>
+          - <green>0</green>
+          - <green>1</green>
+        unexpected: <green>[2-9]</green>
       - command: gaulist rem <superadmin> 3
         name: 'Decrease slot #3 by 1'
         expect: Item decreased
@@ -94,8 +99,8 @@ groups:
         name: Look at our current Gauntlet inventory
         expect:
           - Bastion inventory for <superadmin>
-          - <green>0<end>
-        unexpected: <green>[1-9]<end>
+          - <green>0</green>
+        unexpected: <green>[1-9]</green>
       - command: gautrade
         name: Show the tradeskills needed to make the armor
         expect:
@@ -103,3 +108,4 @@ groups:
           - Bacteriophage M73
           - Bacteriophage Phi X 3957
           - Bacteriophage F9
+          - <item id="292536" ql="1" icon="292758" show="icon">Mandelbrot Upgrade Plate</item> \+ Fatou armor = Mandelbrot armor

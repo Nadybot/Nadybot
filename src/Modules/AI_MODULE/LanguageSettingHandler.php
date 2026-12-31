@@ -2,7 +2,8 @@
 
 namespace Nadybot\Modules\AI_MODULE;
 
-use Nadybot\Core\{Attributes as NCA, Text};
+use AO\Markup\{Build as B, Content};
+use Nadybot\Core\Attributes as NCA;
 use Nadybot\Core\SettingHandlers\SettingHandler;
 use Nadybot\Modules\AI_MODULE\Attributes\Language;
 
@@ -15,20 +16,19 @@ class LanguageSettingHandler extends SettingHandler {
 	private TranslateController $translateController;
 
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you need to enter the name of a supported language.\n\n".
-			"To change this setting:\n\n".
-			"<highlight>/tell <myname> settings save {$this->row->name} <i>model</i><end>\n\n";
-		return $msg;
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you need to enter the name of a supported language.\n\n".
+			"To change this setting:\n\n{syntax}",
+			syntax: $this->saveSyntax('language'),
+		);
 	}
 
-	public function getOptions(): string {
-		$msg = "<header2>Predefined Options<end>\n";
+	public function getOptions(): Content {
+		$labels = [];
 		foreach ($this->translateController->getLanguages() as $short => $long) {
-			$saveLink = Text::makeChatcmd('select', "/tell <myname> settings save {$this->row->name} {$short}");
-			$msg .= '<tab><highlight>' . htmlspecialchars($short) . "<end> ({$long}) [{$saveLink}]\n";
+			$labels[$short] = "{$short} ({$long})";
 		}
-
-		return $msg;
+		return B::section('Predefined Options')->add($this->choice($labels));
 	}
 }

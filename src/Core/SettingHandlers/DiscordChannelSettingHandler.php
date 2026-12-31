@@ -4,8 +4,9 @@ namespace Nadybot\Core\SettingHandlers;
 
 use Amp\Http\Client\{HttpClientBuilder, Request};
 use Amp\Http\Client\Interceptor\AddRequestHeader;
-use Exception;
+use AO\Markup\{Build as B, Content, InlineContent};
 use Nadybot\Core\{Attributes as NCA, Safe, SettingManager};
+use Nadybot\Core\Exceptions\UserException;
 use Nadybot\Modules\DISCORD_GATEWAY_MODULE\DiscordGatewayController;
 use Nadylib\Type;
 
@@ -26,35 +27,40 @@ class DiscordChannelSettingHandler extends SettingHandler {
 	private DiscordGatewayController $discordGatewayController;
 
 	/** {@inheritDoc} */
-	public function getDescription(): string {
-		$msg = "For this setting you need to enter a Discord channel ID (number up to 20 digits).\n".
+	public function getDescription(): Content {
+		return B::aoxml(
+			"For this setting you need to enter a Discord channel ID (number up to 20 digits).\n".
 			'You can get the ID of a channel by turning on Developer mode in Discord, '.
 			"right-clicking on a channel and choosing \"Copy ID\".\n".
 			"To turn on Developer Mode in Discord:\n".
-			"<tab>* press ctrl + , (opens User Settings)\n".
-			"<tab>* choose \"Appearance\"\n".
-			"<tab>* scroll down to \"Developer Mode\" and activate it\n\n";
-		$msg .= "To change this setting:\n\n";
-		$msg .= "<highlight>/tell <myname> settings save {$this->row->name} <i>channel id</i><end>\n\n";
-		return $msg;
+			'<ul><li>press <kbd>ctrl + ,</kbd> (opens User Settings)</li>'.
+			'<li>choose "Appearance"</li>'.
+			"<li>scroll down to \"Developer Mode\" and activate it</li></ul>\n".
+			"To change this setting:\n\n{syntax}",
+			syntax: $this->saveSyntax('channel id'),
+		);
 	}
 
-	/** {@inheritDoc} */
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @throws UserException when the channel cannot be used
+	 */
 	public function save(string $newValue): string {
 		if ($newValue === 'off') {
 			return $newValue;
 		}
 		if (!Safe::pregMatches("/^\d{1,20}$/", $newValue)) {
-			throw new Exception("<highlight>{$newValue}<end> is not a valid Channel ID.");
+			throw new UserException(B::format('<kbd>{value}</kbd> is not a valid Channel ID.', value: $newValue));
 		}
 		$discordBotToken = $this->settingManager->getString('discord_bot_token');
 		if (!isset($discordBotToken) || $discordBotToken === '' || $discordBotToken === 'off') {
-			throw new Exception('You cannot set any Discord channels before configuring your Discord Bot Token.');
+			throw new UserException('You cannot set any Discord channels before configuring your Discord Bot Token.');
 		}
 		$channel = $this->discordGatewayController->getChannel($newValue);
 		if ($channel !== null) {
 			if ($channel->type !== $channel::GUILD_TEXT) {
-				throw new Exception('Can only send message to text channels');
+				throw new UserException('Can only send messages to text channels.');
 			}
 			return $newValue;
 		}
@@ -70,25 +76,37 @@ class DiscordChannelSettingHandler extends SettingHandler {
 		try {
 			$reply = Safe::jsonDecode($body, Type\shape(['message' => Type\string()], true));
 		} catch (JsonException | Type\Exception\AssertException $e) {
-			throw new Exception("Cannot use <highlight>{$newValue}<end> as value.", 0, $e);
+			throw new UserException(B::format('Cannot use <kbd>{value}</kbd> as value.', value: $newValue), 0, $e);
 		}
-		throw new Exception("<highlight>{$newValue}<end>: {$reply['message']}.");
+		throw new UserException(B::format(
+			'<kbd>{value}</kbd>: {message}.',
+			value: $newValue,
+			message: $reply['message'],
+		));
 	}
 
 	/** {@inheritDoc} */
-	public function displayValue(string $sender): string {
+	public function displayValue(string $sender): InlineContent {
 		$newValue = $this->row->value;
-		if ($newValue === 'off' || !isset($newValue)) {
-			return "<highlight>{$newValue}<end>";
+		if (!isset($newValue)) {
+			return self::emptyValue();
+		}
+		if ($newValue === 'off') {
+			return B::strong($newValue);
 		}
 		$channel = $this->discordGatewayController->getChannel($newValue);
 		if ($channel !== null) {
 			$guild = $this->discordGatewayController->getGuilds()[$channel->guild_id]??null;
 			if (isset($guild)) {
-				return "<highlight>{$guild->name}<end> <img src=tdb://id:GFX_GUI_WINDOW_MAXIMIZE> #<highlight>{$channel->name}<end>";
+				return B::format(
+					'<strong>{guild}</strong> {icon} #<strong>{channel}</strong>',
+					guild: $guild->name,
+					icon: B::img('tdb:GFX_GUI_WINDOW_MAXIMIZE'),
+					channel: $channel->name,
+				);
 			}
-			return "#<highlight>{$channel->name}<end>";
+			return B::format('#<strong>{channel}</strong>', channel: $channel->name);
 		}
-		return "<highlight>{$newValue}<end>";
+		return B::strong($newValue);
 	}
 }

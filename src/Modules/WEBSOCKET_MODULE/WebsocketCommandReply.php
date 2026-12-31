@@ -2,13 +2,14 @@
 
 namespace Nadybot\Modules\WEBSOCKET_MODULE;
 
+use AO\Markup\Content;
 use Nadybot\Core\{
 	Attributes as NCA,
 	EventManager,
+	Markup,
 	MessageHub,
 	Nadybot,
 	Routing\Character,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
 	SettingManager,
@@ -19,17 +20,16 @@ use Nadybot\Core\Config\BotConfig;
 use Nadybot\Core\Types\HopColorType;
 use Nadybot\Modules\WEBSERVER_MODULE\{
 	AOWebChatEvent,
-	WebChatConverter,
 	WebSource,
 };
 
 class WebsocketCommandReply implements CommandReply, MessageEmitter {
 	protected string $type;
 	#[NCA\Inject]
-	private Nadybot $chatBot;
+	private Markup $markup;
 
 	#[NCA\Inject]
-	private WebChatConverter $webChatConverter;
+	private Nadybot $chatBot;
 
 	#[NCA\Inject]
 	private EventManager $eventManager;
@@ -48,15 +48,15 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 	}
 
 	/** {@inheritDoc} */
-	public function reply(string|array $msg): void {
+	public function reply(string|array|Content $msg): void {
 		$color = null;
-		$msg = (array)$msg;
+		$msg = is_array($msg) ? $msg : [$msg];
 		if (!count($msg)) {
 			return;
 		}
 
 		foreach ($msg as $text) {
-			$rMessage = new RoutableMessage($text);
+			$rMessage = $this->markup->routableMessage($text);
 			$rMessage->setCharacter(new Character(
 				$this->config->main->character,
 				$this->chatBot->char?->id
@@ -68,8 +68,7 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 		}
 
 		assert(isset($rMessage));
-		$xmlMsgs = $this->webChatConverter->convertMessages($msg);
-		foreach ($xmlMsgs as $xmlMsg) {
+		foreach ($msg as $text) {
 			$path = new WebSource(type: Source::WEB, name: 'Web', color: '');
 			$path->renderAs = $path->render(null);
 			$hopColor = $this->messageHub->getHopColor($rMessage->path, Source::WEB, new Source(Source::WEB, 'Web'), HopColorType::TagColor);
@@ -82,14 +81,14 @@ class WebsocketCommandReply implements CommandReply, MessageEmitter {
 			if (count($matches = Safe::pregMatch('/#([A-Fa-f0-9]{6})/', $this->settingManager->getString('default_routed_sys_color')??'<font>'))) {
 				$color = $matches[1];
 			}
-			$xmlMessage = new AOWebChatEvent(
-				message: $xmlMsg,
+			$event = new AOWebChatEvent(
+				message: $this->markup->webAoXml($text),
 				sender: $this->config->main->character,
 				channel: 'web',
 				path: [$path],
 				color: $color,
 			);
-			$this->eventManager->dispatch($xmlMessage);
+			$this->eventManager->dispatch($event);
 		}
 	}
 }

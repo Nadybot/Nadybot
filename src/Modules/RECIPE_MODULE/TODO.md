@@ -1,0 +1,15 @@
+- Remove link from Skillnames
+- Flag if target becomes no drop
+- Flag if target becomes yesdrop
+- Make real waypoints for things with locations
+- Say `Skill:` if only 1 skill
+- When showing the item family, use the item family's name
+- Per user settings for rendering:
+	- Show icons
+	- Steps below each other
+	- Show Skills needed under "Ingredients"
+- Force assumption of the result's QL if it only exists in that QL (!recipe 45)
+- Create separate `!discrecipe <instruction disc>` command?
+- When Ingredients say X or Y, then the location after X is in brackets, otherwise not
+- Recipe import memory: the split's map of recipes by ID could go with a generator split
+  and two passes, held until the item lookups need it for later

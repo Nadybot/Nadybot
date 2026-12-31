@@ -3,6 +3,8 @@
 namespace Nadybot\Modules\HELPBOT_MODULE;
 
 use function Safe\array_flip;
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Builder\{PopupBuilder, TextBuilder};
 use InvalidArgumentException;
 use Nadybot\Core\{
 	Attributes as NCA,
@@ -10,14 +12,16 @@ use Nadybot\Core\{
 	CommandAlias,
 	DB,
 	Exceptions\SQLException,
+	Markup,
 	ModuleInstance,
 	ParamClass\PItem,
 	ParamClass\PUuid,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Util,
 };
+use Nadybot\Core\CommandText;
+use Nadybot\Core\ParamClass\PCommandLine;
 
 /**
  * @author Tyrence (RK2)
@@ -49,6 +53,9 @@ class RandomController extends ModuleInstance {
 	private DB $db;
 
 	#[NCA\Inject]
+	private Markup $markup;
+
+	#[NCA\Inject]
 	private CommandAlias $commandAlias;
 
 	#[NCA\Setup]
@@ -65,9 +72,9 @@ class RandomController extends ModuleInstance {
 
 	/** Randomly order a list of elements, separated by comma or space */
 	#[NCA\HandlesCommand('random')]
-	#[NCA\Help\Example('<symbol>random one two three')]
-	#[NCA\Help\Example('<symbol>random one,two,three')]
-	#[NCA\Help\Example('<symbol>random one, two, three')]
+	#[NCA\Help\Example('random one two three')]
+	#[NCA\Help\Example('random one,two,three')]
+	#[NCA\Help\Example('random one, two, three')]
 	public function randomCommand(CmdContext $context, string $elements): void {
 		$items = Safe::pregSplit("/(,\s+|\s+|,)/", trim($elements));
 
@@ -79,18 +86,20 @@ class RandomController extends ModuleInstance {
 			$elem = array_splice($items, array_rand($items, 1), 1)[0];
 			$list []= $elem;
 		}
-		$msg = 'Randomized order: <highlight>' . implode('<end> -&gt; <highlight>', $list) . '<end>';
-		$blob = Text::makeChatcmd('Send to team chat', "/t {$msg}") . "\n".
-			Text::makeChatcmd('Send to raid chat', "/g raid {$msg}");
-		$context->reply(
-			"{$msg} [" . Text::makeBlob('announce', $blob, 'Announce result') . ']'
+		$msg = B::format(
+			'Randomized order: {order}',
+			order: B::join(
+				$this->highlighted($list, 'highlight'),
+				separator: ' -> ',
+			),
 		);
+		$context->reply(B::document($msg, ' ', $this->getAnnounceLink($msg)));
 	}
 
 	/** Roll a number between &lt;num1&gt; and &lt;num2&gt; or just 1 and &lt;num1&gt; */
 	#[NCA\HandlesCommand('roll')]
-	#[NCA\Help\Example('<symbol>roll 100')]
-	#[NCA\Help\Example('<symbol>roll 20 30')]
+	#[NCA\Help\Example('roll 100')]
+	#[NCA\Help\Example('roll 20 30')]
 	public function rollNumericCommand(CmdContext $context, int $num1, ?int $num2): void {
 		if (isset($num2)) {
 			$min = $num1;
@@ -101,13 +110,13 @@ class RandomController extends ModuleInstance {
 		}
 
 		if ($min >= $max) {
-			$msg = 'The first number cannot be higher than or equal to the second number.';
+			$msg = B::error('The first number cannot be higher than or equal to the second number.');
 			$context->reply($msg);
 			return;
 		}
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
-			$msg = "You can only roll once every {$timeBetweenRolls} seconds.";
+			$msg = B::formatError('You can only roll once every {seconds} seconds.', seconds: $timeBetweenRolls);
 			$context->reply($msg);
 			return;
 		}
@@ -117,32 +126,35 @@ class RandomController extends ModuleInstance {
 		}
 		$roll = $this->roll($context->char->name, $options);
 		assert(isset($roll->result));
-		$msg = "The roll is <highlight>{$roll->result}<end> between {$min} and {$max}. To verify do /tell <myname> verify {$roll->id}";
-		$blob = Text::makeChatcmd('Send to team chat', "/t {$msg}") . "\n".
-			Text::makeChatcmd('Send to raid chat', "/g raid {$msg}");
-
-		$context->reply(
-			"{$msg} [" . Text::makeBlob('announce', $blob, 'Announce result') . ']'
+		$msg = B::format(
+			'The roll is <strong>{result}</strong> between {min} and {max}. '.
+			'To verify do /tell <myname/> verify {id}',
+			result: $roll->result,
+			min: $min,
+			max: $max,
+			id: $roll->id,
 		);
+		$context->reply(B::document($msg, ' ', $this->getAnnounceLink($msg)));
 	}
 
 	/** Roll multiple random values from a list */
 	#[NCA\HandlesCommand('roll')]
-	#[NCA\Help\Example('<symbol>roll 2x Andy Tim Agnes Burkhard Zara Sam')]
+	#[NCA\Help\Example('roll 2x Andy Tim Agnes Burkhard Zara Sam')]
 	public function rollMultipleNamesCommand(
 		CmdContext $context,
-		#[NCA\Parameter\Regexp("(?:\d+)[x*]", example: '&lt;amount&gt;x')] string $amount,
-		string $listOfNames
+		#[NCA\Parameter\Regexp("(?:\d+)[x*]", example: '<param>amount</param>x')] string $amount,
+		PCommandLine $listOfNames
 	): void {
 		$amount = (int)$amount;
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
-			$msg = "You can only roll once every {$timeBetweenRolls} seconds.";
+			$msg = B::formatError('You can only roll once every {seconds} seconds.', seconds: $timeBetweenRolls);
 			$context->reply($msg);
 			return;
 		}
 
 		$options = [];
+		$listOfNames = $listOfNames();
 		$itemRegexp = PItem::getRegexp();
 		$matches = Safe::pregMatchAll(chr(1) . $itemRegexp . chr(1), $listOfNames);
 		if (count($matches) > 0) {
@@ -156,39 +168,57 @@ class RandomController extends ModuleInstance {
 			Safe::pregSplit("/(,\s+|\s+|,)/", $listOfNames)
 		);
 		if ($amount > count($options)) {
-			$msg = 'Cannot pick more items than are on the list.';
+			$msg = B::error('Cannot pick more items than are on the list.');
 			$context->reply($msg);
 			return;
 		}
+		$options = array_map(CommandText::toPlain(...), $options);
 		$roll = $this->roll($context->char->name, $options, $amount);
 		assert(isset($roll->result));
 		$winners = $this->joinOptions(explode('|', $roll->result), 'highlight');
 		if ($amount === 1) {
-			$msg = "The winner is {$winners} out of the possible options ".
-				$this->joinOptions($options, 'highlight') . ". To verify do /tell <myname> verify {$roll->id}";
+			/** @var list<string|\Stringable|InlineContent> */
+			$msg = [
+				'The winner is ',
+				$winners,
+				' out of the possible options ',
+				$this->joinOptions($options, 'highlight'),
+				'. To verify do /tell ',
+				B::myname(),
+				' verify ',
+				$roll->id,
+			];
 		} else {
-			$msg = "The winners are {$winners} out of the possible options ".
-				$this->joinOptions($options, 'highlight') . ". To verify do /tell <myname> verify {$roll->id}";
+			/** @var list<string|\Stringable|InlineContent> */
+			$msg = [
+				'The winners are ',
+				$winners,
+				' out of the possible options ',
+				$this->joinOptions($options, 'highlight'),
+				'. To verify do /tell ',
+				B::myname(),
+				' verify ',
+				$roll->id,
+			];
 		}
-		$blob = Text::makeChatcmd('Send to team chat', "/t {$msg}") . "\n".
-			Text::makeChatcmd('Send to raid chat', "/g raid {$msg}");
-
-		$context->reply(
-			"{$msg} [" . Text::makeBlob('announce', $blob, 'Announce result') . ']'
-		);
+		$announceMsg = B::text(...$msg);
+		$msg []= ' ';
+		$msg []= $this->getAnnounceLink($announceMsg);
+		$context->reply(B::document(...$msg));
 	}
 
 	/** Roll a random value from a list of names */
 	#[NCA\HandlesCommand('roll')]
-	public function rollNamesCommand(CmdContext $context, string $listOfNames): void {
+	public function rollNamesCommand(CmdContext $context, PCommandLine $listOfNames): void {
 		$timeBetweenRolls = $this->timeBetweenRolls;
 		if (!$this->canRoll($context->char->name, $timeBetweenRolls)) {
-			$msg = "You can only roll once every {$timeBetweenRolls} seconds.";
+			$msg = B::formatError('You can only roll once every {seconds} seconds.', seconds: $timeBetweenRolls);
 			$context->reply($msg);
 			return;
 		}
 		$itemRegexp = PItem::getRegexp();
 		$options = [];
+		$listOfNames = $listOfNames();
 		$matches = Safe::pregMatchAll(chr(1) . $itemRegexp . chr(1), $listOfNames);
 		if (count($matches) > 0) {
 			$options = $matches[0];
@@ -200,16 +230,25 @@ class RandomController extends ModuleInstance {
 			$options,
 			Safe::pregSplit("/(,\s+|\s+|,)/", $listOfNames)
 		);
+		$options = array_map(CommandText::toPlain(...), $options);
 		$roll = $this->roll($context->char->name, $options);
 		assert(isset($roll->result));
-		$msg = "The roll is <highlight>{$roll->result}<end> out of the possible options ".
-			$this->joinOptions($options, 'highlight') . ". To verify do /tell <myname> verify {$roll->id}";
-		$blob = Text::makeChatcmd('Send to team chat', "/t {$msg}") . "\n".
-			Text::makeChatcmd('Send to raid chat', "/g raid {$msg}");
 
-		$context->reply(
-			"{$msg} [" . Text::makeBlob('announce', $blob, 'Announce result') . ']'
-		);
+		/** @var list<string|\Stringable|InlineContent> */
+		$msg = [
+			'The roll is ',
+			B::strong($roll->result),
+			' out of the possible options ',
+			$this->joinOptions($options, 'highlight'),
+			'. To verify do /tell ',
+			B::myname(),
+			' verify ',
+			$roll->id,
+		];
+		$announceMsg = B::text(...$msg);
+		$msg []= ' ';
+		$msg []= $this->getAnnounceLink($announceMsg);
+		$context->reply(B::document(...$msg));
 	}
 
 	/** Verify a roll */
@@ -220,28 +259,32 @@ class RandomController extends ModuleInstance {
 			->where('id', $rollId)
 			->firstObj(Roll::class);
 		if ($roll === null) {
-			$msg = "Roll number <highlight>{$rollId}<end> does not exist.";
-		} else {
-			$msg = $this->renderRollVerify($roll);
-			$lines = $this->db->table(Roll::getTable())
-				->where('id', '<', $rollId)
-				->orderByDesc('id')
-				->limit(3)
-				->asObj(Roll::class)
-				->map(function (Roll $roll): string {
-					return $this->renderRollVerify($roll);
-				});
-			if ($lines->isNotEmpty()) {
-				$blob = Text::makeBlob(
-					'previous rolls',
-					$lines->join("\n\n"),
-					'Results of previous rolls'
-				);
-				$msg .= " [{$blob}]";
-			}
+			$context->reply(B::format(
+				'Roll number {id} does not exist.',
+				id: $rollId,
+			));
+			return;
 		}
 
-		$context->reply($msg);
+		/** @var list<string|\Stringable|InlineContent> */
+		$msg = [$this->renderRollVerify($roll)];
+		$lines = $this->db->table(Roll::getTable())
+			->where('id', '<', $rollId)
+			->orderByDesc('id')
+			->limit(3)
+			->asObj(Roll::class)
+			->map(function (Roll $roll): Content {
+				return $this->renderRollVerify($roll);
+			});
+		if ($lines->isNotEmpty()) {
+			$prevWindow = B::window('Results of previous rolls')
+				->add(...$lines->toList());
+			$msg []= ' [';
+			$msg []= $prevWindow->link('previous rolls');
+			$msg []= ']';
+		}
+
+		$context->reply(B::document(...$msg));
 	}
 
 	/**
@@ -272,37 +315,73 @@ class RandomController extends ModuleInstance {
 	}
 
 	/**
-	 * Join options in the style "A, B and C"
+	 * Join options in the style "A, B and C", optionally highlighted
 	 *
 	 * @param list<string> $options The options to join
-	 * @param null|string  $color   If set, highlight the values with that color
-	 *
-	 * @return string The joined string
+	 * @param null|string  $color   If set, wrap the values in that color
 	 */
-	protected function joinOptions(array $options, ?string $color=null): string {
-		$startTag = '';
-		$endTag = '';
-		if ($color !== null) {
-			$startTag = "<{$color}>";
-			$endTag = '<end>';
-		}
-		$lastOption = array_pop($options);
-		if (count($options)) {
-			$options = [implode("{$endTag}, {$startTag}", $options)];
-		}
-		return "{$startTag}" . implode("{$endTag} and {$startTag}", [...$options, $lastOption]) . "{$endTag}";
+	protected function joinOptions(array $options, ?string $color=null): TextBuilder {
+		return B::join($this->highlighted($options, $color), separator: ', ', last: ' and ');
 	}
 
-	private function renderRollVerify(Roll $roll): string {
-		$options = isset($roll->options) ? explode('|', $roll->options) : ['&lt;none&gt;'];
-		$result = isset($roll->result) ? explode('|', $roll->result) : ['&lt;none&gt;'];
+	/**
+	 * Wrap the options in the given color, or pass them through
+	 *
+	 * @param list<string> $options
+	 *
+	 * @return list<string|InlineContent>
+	 */
+	private function highlighted(array $options, ?string $color): array {
+		$styled = [];
+		foreach ($options as $option) {
+			if ($color === null) {
+				$styled []= $option;
+			} elseif ($color === 'highlight') {
+				$styled []= B::strong($option);
+			} else {
+				$styled []= B::style($color, $option);
+			}
+		}
+		return $styled;
+	}
+
+	/** Render the verification text for a roll */
+	private function renderRollVerify(Roll $roll): TextBuilder {
+		$options = isset($roll->options) ? explode('|', $roll->options) : ['<none>'];
+		$result = isset($roll->result) ? explode('|', $roll->result) : ['<none>'];
 		$time = 'an unknown time';
 		if (isset($roll->time)) {
 			$time = Util::unixtimeToReadable(time() - $roll->time);
 		}
-		return $this->joinOptions($result, 'highlight').
-			" rolled by <highlight>{$roll->name}<end> {$time} ago.\n".
-			'Possible options were: '.
-			$this->joinOptions($options, 'highlight') . '.';
+		return B::text(
+			$this->joinOptions($result, 'highlight'),
+			' rolled by ',
+			B::strong($roll->name),
+			' ',
+			$time,
+			" ago.\n",
+			'Possible options were: ',
+			$this->joinOptions($options, 'highlight'),
+			'.',
+		);
+	}
+
+	/**
+	 * Get the "[announce]" popup piece, containing commands to relay the message
+	 *
+	 * The message is embedded as its AOML rendering, as AOML is what the game
+	 * client understands in chat commands.
+	 *
+	 * @param string|Content $msg The message to relay
+	 */
+	private function getAnnounceLink(string|Content $msg): PopupBuilder {
+		$aoml = $this->markup->aoml($msg)[0];
+		return B::window('Announce result')
+			->add(B::text(
+				B::client("/t {$aoml}", 'Send to team chat'),
+				"\n",
+				B::client("/g raid {$aoml}", 'Send to raid chat'),
+			))
+			->link('announce');
 	}
 }

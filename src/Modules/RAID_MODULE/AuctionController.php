@@ -2,7 +2,8 @@
 
 namespace Nadybot\Modules\RAID_MODULE;
 
-use InvalidArgumentException;
+use AO\Markup\{Build as B, Content, InlineContent};
+use AO\Markup\Node\Align;
 use Nadybot\Core\{
 	Attributes as NCA,
 	Attributes\Parameter\Str,
@@ -11,21 +12,23 @@ use Nadybot\Core\{
 	Config\BotConfig,
 	DB,
 	EventManager,
+	Markup,
+	Markup\StoredText,
 	MessageHub,
 	ModuleInstance,
 	Nadybot,
 	ParamClass\PCharacter,
-	Routing\RoutableMessage,
 	Routing\Source,
 	Safe,
-	Text,
 	Types\AccessLevel,
 	Types\CommandReply,
-	Util,
 };
+use Nadybot\Core\CommandText;
+use Nadybot\Core\Markup\Widgets\{Frame, Gradient, GradientStyle};
+use Nadybot\Core\ParamClass\PCommandLine;
+use Nadybot\Core\Types\TemplateFormat;
 use Nadybot\Modules\RAFFLE_MODULE\RaffleItem;
 use Revolt\EventLoop;
-use Safe\DateTimeImmutable;
 
 /**
  * This class contains all functions necessary to deal with points in a raid
@@ -58,11 +61,11 @@ use Safe\DateTimeImmutable;
 	NCA\EmitsMessages('auction', 'reimburse'),
 ]
 class AuctionController extends ModuleInstance {
-	public const CMD_BID_AUCTION = 'bid auction';
-	public const CMD_BID_REIMBURSE = 'bid reimburse';
+	public const string CMD_BID_AUCTION = 'bid auction';
+	public const string CMD_BID_REIMBURSE = 'bid reimburse';
 
 	/** @var string */
-	public const ERR_NO_AUCTION = "There's currently nothing being auctioned.";
+	public const string ERR_NO_AUCTION = "There's currently nothing being auctioned.";
 
 	/** Allow auctions only for people in the raid */
 	#[NCA\Setting\Boolean(accessLevel: AccessLevel::RaidAdmin2)]
@@ -123,13 +126,14 @@ class AuctionController extends ModuleInstance {
 
 	/** Message to show when no one bid on an item */
 	#[NCA\Setting\Template(
+		format: TemplateFormat::AoXml,
 		options: [
 			'Auction is over. No one placed any bids. Do not loot it.',
-			'Auction is over. No one placed any bids. The item is <highlight>FFA<end>!',
-			'Auction is over. No one placed any bids. {item} is <highlight>FFA<end>!',
+			'Auction is over. No one placed any bids. The item is <strong>FFA</strong>!',
+			'Auction is over. No one placed any bids. {item} is <strong>FFA</strong>!',
 		],
 		exampleValues: [
-			'item' => "<a href='itemref://267528/267528/300'>Item</a>",
+			'item' => '<item id="267528" ql="300">Item</item>',
 		],
 	)]
 	public string $unauctionedItemMessage = 'Auction is over. No one placed any bids. Do not loot it.';
@@ -145,6 +149,9 @@ class AuctionController extends ModuleInstance {
 	public ?Auction $auction = null;
 	protected ?string $auctionTimer = null;
 	protected ?int $auctionEnds = null;
+
+	#[NCA\Inject]
+	private Markup $markup;
 
 	#[NCA\Inject]
 	private DB $db;
@@ -183,18 +190,18 @@ class AuctionController extends ModuleInstance {
 	public function bidStartCommand(
 		CmdContext $context,
 		#[Str('start')] string $action,
-		string $item
+		PCommandLine $item
 	): void {
 		if ($this->auctionsOnlyForRaid && !isset($this->raidController->raid)) {
-			$context->reply(RaidController::ERR_NO_RAID);
+			$context->reply(B::error(RaidController::ERR_NO_RAID));
 			return;
 		}
 		if (isset($this->auction)) {
-			$context->reply("There's already an auction running.");
+			$context->reply(B::error("There's already an auction running."));
 			return;
 		}
 		$auction = new Auction(
-			item: RaffleItem::fromString($item),
+			item: RaffleItem::fromString($item()),
 			auctioneer: $context->char->name,
 			end: time() + $this->auctionDuration,
 		);
@@ -209,7 +216,7 @@ class AuctionController extends ModuleInstance {
 		#[Str('cancel')] string $action
 	): void {
 		if (!isset($this->auction)) {
-			$context->reply(static::ERR_NO_AUCTION);
+			$context->reply(B::error(static::ERR_NO_AUCTION));
 			return;
 		}
 		if (isset($this->auctionTimer)) {
@@ -228,7 +235,7 @@ class AuctionController extends ModuleInstance {
 		#[Str('end')] string $action
 	): void {
 		if (!isset($this->auction)) {
-			$context->reply(static::ERR_NO_AUCTION);
+			$context->reply(B::error(static::ERR_NO_AUCTION));
 			return;
 		}
 		$this->endAuction($context->char->name);
@@ -259,26 +266,28 @@ class AuctionController extends ModuleInstance {
 			->orderByDesc('id')
 			->firstObj(DBAuction::class);
 		if ($lastAuction === null) {
-			$context->reply(
-				"<highlight>{$winner}<end> haven't won any auction ".
-				'that they could be reimbursed for.'
-			);
+			$context->reply(B::formatError(
+				"<strong>{winner}</strong> hasn't won any auction that they could be reimbursed for.",
+				winner: $winner,
+			));
 			return;
 		}
+		$item = $this->auctionItem($lastAuction->item);
 		$maxAge = $this->auctionRefundMaxTime;
 		if (time() - $lastAuction->end > $maxAge) {
-			$context->reply(
-				"<highlight>{$lastAuction->item}<end> was auctioned longer than ".
-				Util::unixtimeToReadable($maxAge) . ' '.
-				'ago and can no longer be reimbursed.'
-			);
+			$context->reply(B::formatError(
+				'<strong>{item}</strong> was auctioned longer than {age} ago and can no longer be reimbursed.',
+				item: $item,
+				age: B::duration($maxAge),
+			));
 			return;
 		}
 		if ($lastAuction->reimbursed) {
-			$context->reply(
-				"<highlight>{$lastAuction->winner}<end> was already ".
-				"reimbursed for {$lastAuction->item}."
-			);
+			$context->reply(B::formatError(
+				'<strong>{winner}</strong> was already reimbursed for {item}.',
+				winner: $lastAuction->winner,
+				item: $item,
+			));
 			return;
 		}
 		$minPenalty = $this->auctionRefundMinTax;
@@ -297,22 +306,25 @@ class AuctionController extends ModuleInstance {
 			);
 		}
 		if ($minPenalty > 0 && isset($lastAuction->cost) && $lastAuction->cost <= $minPenalty) {
-			$context->reply(
-				"The minimum penalty for a refund is {$minPenalty} points. ".
-				"So if the cost of {$lastAuction->item} is {$lastAuction->cost} points, ".
-				'0 points would be given back.'
-			);
+			$context->reply(B::formatError(
+				'The minimum penalty for a refund is {min} points. So if the cost of {item} is {cost} points, '.
+				'0 points would be given back.',
+				min: $minPenalty,
+				item: $item,
+				cost: $lastAuction->cost,
+			));
 			return;
 		}
 		if ($giveBack === 0) {
-			$context->reply(
-				"{$lastAuction->cost} point" . (($lastAuction->cost !== 1) ? 's' : '').
-				" minus the {$penalty}% penalty would result in 0 points given back."
-			);
+			$context->reply(B::formatError(
+				'{cost} minus the {penalty}% penalty would result in 0 points given back.',
+				cost: B::count($lastAuction->cost ?? 0, 'point'),
+				penalty: $penalty,
+			));
 			return;
 		}
 		if (!isset($lastAuction->winner)) {
-			$context->reply("Somehow, the last auction I found didn't have a winner.");
+			$context->reply(B::error("Somehow, the last auction I found didn't have a winner."));
 			return;
 		}
 		$raid = $this->raidController->raid ?? null;
@@ -320,35 +332,27 @@ class AuctionController extends ModuleInstance {
 			$lastAuction->winner,
 			$giveBack,
 			true,
-			'Refund for ' . $lastAuction->item,
+			"Refund for {$lastAuction->item}",
 			$context->char->name,
 			$raid
 		);
 		$this->db->table(DBAuction::getTable())
 			->where('id', $lastAuction->id)
 			->update(['reimbursed' => true]);
-		if ($minPenalty > $percentualPenalty) {
-			$this->routeMessage(
-				'reimburse',
-				"<highlight>{$lastAuction->winner}<end> was reimbursed <highlight>{$giveBack}<end> point".
-				(($giveBack > 1) ? 's' : '') . " ({$lastAuction->cost} - {$minPenalty} points min penalty) for ".
-				$lastAuction->item . '.'
-			);
-		} elseif ($maxPenalty > 0 && $maxPenalty < $percentualPenalty) {
-			$this->routeMessage(
-				'reimburse',
-				"<highlight>{$lastAuction->winner}<end> was reimbursed <highlight>{$giveBack}<end> point".
-				(($giveBack > 1) ? 's' : '') . " ({$lastAuction->cost} - {$maxPenalty} points max penalty) for ".
-				$lastAuction->item . '.'
-			);
-		} else {
-			$this->routeMessage(
-				'reimburse',
-				"<highlight>{$lastAuction->winner}<end> was reimbursed <highlight>{$giveBack}<end> point".
-				(($giveBack > 1) ? 's' : '') . " ({$lastAuction->cost} - {$penalty}% penalty) for ".
-				$lastAuction->item . '.'
-			);
-		}
+		$penaltyText = match (true) {
+			$minPenalty > $percentualPenalty => "{$minPenalty} points min penalty",
+			$maxPenalty > 0 && $maxPenalty < $percentualPenalty => "{$maxPenalty} points max penalty",
+			default => "{$penalty}% penalty",
+		};
+		$this->routeMessage('reimburse', B::format(
+			'<strong>{winner}</strong> was reimbursed <strong>{points}</strong> {pointWord} ({cost} - {penalty}) for {item}.',
+			winner: $lastAuction->winner,
+			points: $giveBack,
+			pointWord: ($giveBack > 1) ? 'points' : 'point',
+			cost: $lastAuction->cost,
+			penalty: $penaltyText,
+			item: $item,
+		));
 	}
 
 	/**
@@ -365,19 +369,18 @@ class AuctionController extends ModuleInstance {
 	#[NCA\HandlesCommand('bid')]
 	public function bidCommand(CmdContext $context, int $bid): void {
 		if (!$context->isDM()) {
-			$context->reply('<red>The <symbol>bid command only works in tells<end>.');
+			$context->reply(B::formatError('The <strong>{command}</strong> command only works in tells.', command: B::text(B::symbol(), 'bid')));
 			return;
 		}
 		if (!isset($this->auction)) {
-			$context->reply(static::ERR_NO_AUCTION);
+			$context->reply(B::error(static::ERR_NO_AUCTION));
 			return;
 		}
 		if ($this->raidBlockController->isBlocked($context->char->name, RaidBlockController::AUCTION_BIDS)) {
-			$context->reply(
-				'You are currently blocked from '.
-				$this->raidBlockController->blockToString(RaidBlockController::AUCTION_BIDS).
-				'.'
-			);
+			$context->reply(B::formatError(
+				'You are currently blocked from {activity}.',
+				activity: $this->raidBlockController->blockToString(RaidBlockController::AUCTION_BIDS),
+			));
 			return;
 		}
 		if (
@@ -387,16 +390,16 @@ class AuctionController extends ModuleInstance {
 				|| isset($this->raidController->raid->raiders[$context->char->name]->left)
 			)
 		) {
-			$context->reply('This auction is for the members of the current raid only.');
+			$context->reply(B::error('This auction is for the members of the current raid only.'));
 			return;
 		}
 		$myPoints = $this->raidPointsController->getRaidPoints($context->char->name);
 		if ($myPoints === null) {
-			$context->reply("You haven't earned any raid points yet.");
+			$context->reply(B::error("You haven't earned any raid points yet."));
 			return;
 		}
 		if ($myPoints < $bid) {
-			$context->reply("You only have <highlight>{$myPoints}<end> raid points.");
+			$context->reply(B::formatError('You only have <strong>{points}</strong> raid points.', points: $myPoints));
 			return;
 		}
 		$this->bid($context->char->name, $bid, $context);
@@ -413,14 +416,13 @@ class AuctionController extends ModuleInstance {
 			->limit(40)
 			->asObj(DBAuction::class);
 		if ($items->isEmpty()) {
-			$context->reply('No auctions have ever been started on this bot.');
+			$context->reply(B::text('No auctions have ever been started on this bot.'));
 			return;
 		}
 		$context->reply(
-			Text::makeBlob(
-				'Last auctions (' . count($items) . ')',
-				$this->renderAuctionList($items)
-			)
+			B::window('Last auctions (' . count($items) . ')')
+				->add($this->auctionTable($items))
+				->asDocument()
 		);
 	}
 
@@ -443,6 +445,7 @@ class AuctionController extends ModuleInstance {
 		];
 		$quickSearch = $shortcuts[strtolower($search)] ?? [];
 		$query = $this->db->table(DBAuction::getTable());
+		// @mago-expect analysis:unreachable-else-clause
 		if (count($quickSearch) > 0) {
 			foreach ($quickSearch as $searchTerm) {
 				$query->orWhereIlike('item', $searchTerm);
@@ -450,7 +453,8 @@ class AuctionController extends ModuleInstance {
 		} else {
 			$this->db->addWhereFromParams(
 				$query,
-				Safe::pregSplit('/\s+/', $search),
+				// Items are stored as AoXML, so "&" is "&amp;" in them
+				Safe::pregSplit('/\s+/', CommandText::fromPlain($search)),
 				'item'
 			);
 		}
@@ -460,7 +464,7 @@ class AuctionController extends ModuleInstance {
 			->limit(40)
 			->asObj(DBAuction::class);
 		if ($items->isEmpty()) {
-			$context->reply("Nothing matched <highlight>{$search}<end>.");
+			$context->reply(B::formatError('Nothing matched <kbd>{search}</kbd>.', search: $search));
 			return;
 		}
 
@@ -472,37 +476,42 @@ class AuctionController extends ModuleInstance {
 		$queryLastTen = (clone $query)->orderByDesc('id')->limit(10);
 		$avgCostLastTen = (int)$this->db->fromSub($queryLastTen, 'last_auctions')
 			->avg('cost');
-		$text = "<header2>Most expensive result<end>\n".
-			'<tab>On ' . DateTimeImmutable::createFromFormat('U', (string)$mostExpensiveItem->end)->format('Y-m-d').
-			", <highlight>{$mostExpensiveItem->winner}<end> paid ".
-			'<highlight>' . number_format($mostExpensiveItem->cost??0) . '<end> raid points '.
-			'for ' . Safe::pregReplace('|"(itemref://\d+/\d+/\d+)"|', '$1', $mostExpensiveItem->item) . "\n\n".
-		$text = "<header2>Average cost<end>\n".
-			'<tab>Total: <highlight>' . number_format($avgCost, 1) . "<end>\n".
-			'<tab>Last 10: <highlight>' . number_format($avgCostLastTen, 1) . "<end>\n\n".
-			$this->renderAuctionList($items);
-		$blob = Text::makeBlob("Auction history results for {$search}", $text);
-		$context->reply($blob);
+		$context->reply(
+			B::window("Auction history results for {$search}")->add(
+				B::section('Most expensive result', B::p(B::format(
+					'On {date}, <strong>{winner}</strong> paid <strong>{cost}</strong> raid points for {item}',
+					date: B::date($mostExpensiveItem->end),
+					winner: $mostExpensiveItem->winner,
+					cost: number_format($mostExpensiveItem->cost ?? 0),
+					item: $this->auctionItem($mostExpensiveItem->item),
+				))),
+				B::section(
+					'Average cost',
+					B::dl()
+						->addField('Total', B::strong(number_format($avgCost, 1)))
+						->addField('Last 10', B::strong(number_format($avgCostLastTen, 1))),
+				),
+				$this->auctionTable($items),
+			)->asDocument()
+		);
 	}
 
 	/** @param iterable<array-key,DBAuction> $items */
-	public function renderAuctionList(iterable $items): string {
-		$result = [];
+	public function auctionTable(iterable $items): Content {
+		$table = B::table()->addHeaderRow('Time', B::th('Cost', align: Align::Right), 'Winner');
 		foreach ($items as $item) {
-			$result []= $this->renderAuctionItem($item);
+			$table->addRow(
+				B::datetime($item->end),
+				B::td((isset($item->cost) && $item->cost > 0) ? $item->cost : '-', align: Align::Right),
+				B::text(B::strong($item->winner ?? 'nobody'), ' won ', $this->auctionItem($item->item)),
+			);
 		}
-		return "<header2><u>Time                              Cost     Winner                                                  </u><end>\n".
-			implode("\n", $result);
+		return $table;
 	}
 
-	public function renderAuctionItem(DBAuction $item): string {
-		return sprintf(
-			'%s     %s     %s',
-			DateTimeImmutable::createFromFormat('U', (string)$item->end)->format('Y-m-d H:i:s'),
-			(isset($item->cost) && $item->cost > 0) ? Text::alignNumber($item->cost, 5, null, true) : '      -',
-			'<highlight>' . ($item->winner ?? 'nobody') . '<end> won '.
-			Safe::pregReplace('|"(itemref://\d+/\d+/\d+)"|', '$1', $item->item)
-		);
+	/** An auctioned item as it is stored, usually with item links */
+	public function auctionItem(string $item): InlineContent {
+		return StoredText::display($this->markup, $item);
 	}
 
 	/**
@@ -514,20 +523,20 @@ class AuctionController extends ModuleInstance {
 	 */
 	public function bid(string $sender, int $offer, CommandReply $sendto): void {
 		if (!isset($this->auction)) {
-			$sendto->reply(self::ERR_NO_AUCTION);
+			$sendto->reply(B::error(self::ERR_NO_AUCTION));
 			return;
 		}
 		if ($offer <= $this->auction->bid) {
-			$sendto->reply("You have to bid more than the current offer of {$this->auction->bid}.");
+			$sendto->reply(B::formatError('You have to bid more than the current offer of {bid}.', bid: $this->auction->bid));
 			return;
 		}
 		if ($sender === $this->auction->top_bidder) {
 			if ($this->auction->max_bid >= $offer) {
-				$sendto->reply('You cannot reduce your maximum offer.');
+				$sendto->reply(B::error('You cannot reduce your maximum offer.'));
 				return;
 			}
 			$this->auction->max_bid = $offer;
-			$sendto->reply("Raised your maximum offer to <highlight>{$offer}<end>.");
+			$sendto->reply(B::formatSuccess('Raised your maximum offer to <strong>{offer}</strong>.', offer: $offer));
 			return;
 		}
 
@@ -535,18 +544,18 @@ class AuctionController extends ModuleInstance {
 			// If both bid the same, the oldest offer has priority
 			$this->auction->bid = $offer;
 			if ($this->auctionsShowRivalBidders) {
-				$this->routeMessage('bid-too-low', "{$sender}'s bid was not high enough.");
+				$this->routeMessage('bid-too-low', B::text("{$sender}'s bid was not high enough."));
 			}
 		} elseif ($offer < $this->auction->max_bid) {
 			// If the new bidder bid less, than old bidder bids one more than them
 			$this->auction->bid = $offer+1;
 			if ($this->auctionsShowRivalBidders) {
-				$this->routeMessage('bid-too-low', "{$sender}'s bid was not high enough.");
+				$this->routeMessage('bid-too-low', B::text("{$sender}'s bid was not high enough."));
 			}
 		} else {
 			if (!$this->auctionsShowMaxBidder && isset($this->auction->top_bidder)) {
 				$this->chatBot->sendMassTell(
-					'You are no longer the top bidder.',
+					B::text('You are no longer the top bidder.'),
 					$this->auction->top_bidder
 				);
 			}
@@ -554,7 +563,7 @@ class AuctionController extends ModuleInstance {
 			$this->auction->bid = $this->auction->max_bid+1;
 			$this->auction->max_bid = $offer;
 			$this->auction->top_bidder = $sender;
-			$sendto->reply('You are now the top bidder.');
+			$sendto->reply(B::success('You are now the top bidder.'));
 		}
 
 		$minTime = $this->auctionMinTimeAfterBid;
@@ -564,7 +573,7 @@ class AuctionController extends ModuleInstance {
 		if (isset($this->auctionTimer)) {
 			if ($this->auctionEnds - time() < $minTime) {
 				EventLoop::cancel($this->auctionTimer);
-				$this->auctionTimer = EventLoop::delay($minTime, function (string $token): void {
+				$this->auctionTimer = EventLoop::delay($minTime, function (string $callbackId): void {
 					$this->endAuction();
 				});
 				$this->auctionEnds = time() + $minTime;
@@ -584,7 +593,7 @@ class AuctionController extends ModuleInstance {
 		$this->auction = $auction;
 		$this->auctionTimer = EventLoop::delay(
 			$auction->end - time(),
-			function (string $token): void {
+			function (string $callbackId): void {
 				$this->endAuction();
 			}
 		);
@@ -612,7 +621,7 @@ class AuctionController extends ModuleInstance {
 				$auction->top_bidder,
 				$auction->bid * -1,
 				true,
-				$auction->item->toString(),
+				$auction->item->toAoXml(),
 				$sender ?? $this->config->main->character,
 				$this->raidController->raid ?? null
 			);
@@ -620,81 +629,90 @@ class AuctionController extends ModuleInstance {
 		$this->eventManager->dispatch($event);
 	}
 
-	public function getBiddingInfo(): string {
-		$info = "<header2>Placing a bid<end>\n".
-			"To place a bid, use\n".
-			'<tab><highlight>/tell ' . $this->config->main->character . " bid &lt;points&gt;<end>\n".
-			"<i>(Replace &lt;points&gt; with the number of points you would like to bid)</i>\n\n".
-			"The auction ends after {$this->auctionDuration}s, or ".
-			"{$this->auctionMinTimeAfterBid}s after the last bid was placed.\n\n".
-			"<header2>How it works<end>\n".
-			'Bidding works like ebay: You bid the maximum number of points you would like '.
-			"to spend on an item.\n".
-			"The actual number of points spent will be that of the second highest bidder plus one,\n".
-			"so you will only actually bid as many points as needed - not more.\n\n".
-			"<header2>Note<end>\n".
-			'When 2 people are bidding the same amount for an item, the first person '.
-			"placing the bid will get the item.\n".
-			'Slowly increasing your bid might cost you points!';
+	public function biddingInfo(): Content {
+		$info = B::document(
+			B::section(
+				'Placing a bid',
+				B::p('To place a bid, use'),
+				B::indent(B::p(B::strong('/tell ', B::myname(), ' bid <points>'))),
+				B::p(B::i('(Replace <points> with the number of points you would like to bid)')),
+				B::p("The auction ends after {$this->auctionDuration}s, or {$this->auctionMinTimeAfterBid}s after the last bid was placed."),
+			),
+			B::section(
+				'How it works',
+				B::p(
+					'Bidding works like ebay: You bid the maximum number of points you would like to spend on an item.',
+					B::br(),
+					'The actual number of points spent will be that of the second highest bidder plus one,',
+					B::br(),
+					'so you will only actually bid as many points as needed - not more.',
+				),
+			),
+			B::section(
+				'Note',
+				B::p(
+					'When 2 people are bidding the same amount for an item, the first person placing the bid will get the item.',
+					B::br(),
+					'Slowly increasing your bid might cost you points!',
+				),
+			),
+		);
 		if (count($this->bidPresets) > 0) {
-			$info .= "\n\nBid points: ";
 			$links = array_map(
-				static function (string $amount): string {
-					return '[' . Text::makeChatcmd($amount, "/tell <myname> bid {$amount}") . ']';
-				},
+				static fn (string $amount): InlineContent => B::text('[', B::cmd("bid {$amount}", $amount), ']'),
 				$this->bidPresets,
 			);
-			$info .= implode(' ', $links);
+			$info = B::document($info, B::p('Bid points: ', B::join($links, ' ')));
 		}
 		return $info;
 	}
 
-	/**
-	 * @return list<string>
-	 *
-	 * @psalm-return array{0:string, 1:string}
-	 */
-	public function getAnnouncementBorders(): array {
-		$layout = $this->auctionAnnouncementLayout;
-		$shortDash = str_repeat('-', 25);
-		$longDash = str_repeat('-', 65);
-		switch ($layout) {
-			case 5:
-				return [
-					$this->rainbow($longDash, 5) . "\n",
-					$this->rainbow($longDash, 5),
-				];
-			case 4:
-				return [
-					"<font color=#FF1493>{$longDash}</font>\n",
-					"<font color=#FF1493>{$longDash}</font>",
-				];
-			case 3:
-				return [
-					"<yellow>{$shortDash}[ AUCTION ]{$shortDash}<end>\n",
-					'',
-				];
-			case 2:
-				return [
-					"<yellow>{$longDash}<end>\n",
-					"<yellow>{$longDash}<end>",
-				];
-			default:
-				return ['', ''];
-		}
+	/** The link to the popup that explains how to bid */
+	public function biddingInfoLink(): InlineContent {
+		return B::window('Howto bid')->add($this->biddingInfo())->link('click for info');
 	}
 
-	public function getAuctionAnnouncement(Auction $auction): string {
-		[$top, $bottom] = $this->getAnnouncementBorders();
-		$item = $auction->item->toString();
-		$bidInfo = Text::makeBlob('click for info', $this->getBiddingInfo(), 'Howto bid');
-		$secondsLeft = $auction->end - time();
-		$msg = "\n{$top}".
-			"<highlight>{$auction->auctioneer}<end> started an auction for ".
-			"<highlight>{$item}<end>!\n".
-			"You have <highlight>{$secondsLeft} seconds<end> to place bids :: {$bidInfo}".
-			(strlen($bottom) ? "\n{$bottom}" : '');
-		return $msg;
+	/**
+	 * The lines of an announcement in the frame of a layout setting
+	 *
+	 * A frame starts on a line of its own, because the first line of a
+	 * message shares its line with the sender.
+	 */
+	public static function announcementLayout(int $layout, InlineContent ...$lines): InlineContent {
+		$frame = match ($layout) {
+			5 => new Frame(color: GradientStyle::Rainbow->value),
+			4 => new Frame(color: '#FF1493'),
+			3 => new Frame(title: 'AUCTION'),
+			2 => new Frame(),
+			default => null,
+		};
+		$content = [];
+		foreach ($lines as $i => $line) {
+			if ($i > 0) {
+				$content []= B::br();
+			}
+			$content []= $line;
+		}
+		if (!isset($frame)) {
+			return B::text(...$content);
+		}
+		return B::text(B::br(), B::widget($frame, ...$content));
+	}
+
+	public function getAuctionAnnouncement(Auction $auction): InlineContent {
+		return self::announcementLayout(
+			$this->auctionAnnouncementLayout,
+			B::format(
+				'<strong>{auctioneer}</strong> started an auction for <strong>{item}</strong>!',
+				auctioneer: $auction->auctioneer,
+				item: $auction->item->display(),
+			),
+			B::format(
+				'You have <strong>{seconds} seconds</strong> to place bids :: {info}',
+				seconds: $auction->end - time(),
+				info: $this->biddingInfoLink(),
+			),
+		);
 	}
 
 	/** Announce a new auction */
@@ -707,69 +725,55 @@ class AuctionController extends ModuleInstance {
 	#[NCA\HandlesEvent]
 	public function announceAuctionWinner(AuctionEndEvent $event): void {
 		if ($event->auction->top_bidder === null) {
-			$msg = Text::renderPlaceholders(
+			$msg = $this->markup->renderTemplate(
 				$this->unauctionedItemMessage,
-				[
-					'item' => $event->auction->item->item,
-				]
+				TemplateFormat::AoXml,
+				['item' => $event->auction->item->display()]
 			);
 			$this->routeMessage('end', $msg);
 			return;
 		}
-		$points = 'point' . (($event->auction->bid > 1) ? 's' : '');
-		$layout = $this->auctionWinnerAnnouncement;
-		$msg = sprintf(
-			$this->getAuctionWinnerLayout($layout),
-			$event->auction->top_bidder,
-			$event->auction->item->toString(),
-			$event->auction->bid,
-			$points
-		);
-		$this->routeMessage('end', $msg);
+		$this->routeMessage('end', $this->getAuctionWinnerLayout(
+			$this->auctionWinnerAnnouncement,
+			B::format(
+				'<strong>{winner}</strong> won <strong>{item}</strong> for <strong>{bid}</strong> {points}.',
+				winner: $event->auction->top_bidder,
+				item: $event->auction->item->display(),
+				bid: $event->auction->bid,
+				points: ($event->auction->bid > 1) ? 'points' : 'point',
+			),
+		));
 	}
 
-	public function getAuctionWinnerLayout(int $type): string {
-		$line1 = '<highlight>%s<end> won <highlight>%s<end> for <highlight>%d<end> %s.';
-		switch ($type) {
-			case 6:
-				return "\n".
-					$this->rainbow('CONGRATULATIONS!') . "  {$line1}";
-			case 5:
-				return "\n".
-					$this->rainbow(str_repeat('-', 65), 5) . "\n".
-					$line1 . "\n".
-					$this->rainbow(str_repeat('-', 65), 5);
-			case 4:
-				return "\n<font color=#FF1493>" . str_repeat('-', 65) . "</font>\n".
-					$line1 . "\n".
-					'<font color=#FF1493>' . str_repeat('-', 65) . '</font>';
-			case 3:
-				return "\n<yellow>" . str_repeat('-', 25) . '[ AUCTION ]' . str_repeat('-', 25) . "<end>\n".
-					$line1;
-			case 2:
-				return "\n<yellow>" . str_repeat('-', 65) . "<end>\n".
-					$line1 . "\n".
-					'<yellow>' . str_repeat('-', 65) . '<end>';
-			default:
-				return $line1;
+	public function getAuctionWinnerLayout(int $type, InlineContent $winner): InlineContent {
+		if ($type === 6) {
+			return B::text(
+				B::br(),
+				B::widget(new Gradient(style: GradientStyle::Rainbow), 'CONGRATULATIONS!'),
+				' ',
+				$winner,
+			);
 		}
+		return self::announcementLayout($type, $winner);
 	}
 
 	/** Announce the cancellation of an auction */
 	#[NCA\HandlesEvent]
 	public function announceAuctionCancellation(AuctionCancelEvent $event): void {
-		$this->routeMessage('cancel', 'The auction was cancelled.');
+		$this->routeMessage('cancel', B::text('The auction was cancelled.'));
 	}
 
-	public function getRunningAuctionInfo(Auction $auction): string {
-		$msg = 'The highest offer is currently ';
-		if ($this->auctionsShowMaxBidder) {
-			$msg = "<highlight>{$auction->top_bidder}<end> leads with ";
-		}
-		$msg .= "<highlight>{$auction->bid}<end> point" . ($auction->bid > 1 ? 's' : '') . '. '.
-			'Auction ends in <highlight>' . ($auction->end - time()) . ' seconds<end> :: '.
-			Text::makeBlob('click for info', $this->getBiddingInfo(), 'Howto bid');
-		return $msg;
+	public function getRunningAuctionInfo(Auction $auction): InlineContent {
+		return B::format(
+			'{leader} <strong>{bid}</strong> {points}. Auction ends in <strong>{seconds} seconds</strong> :: {info}',
+			leader: $this->auctionsShowMaxBidder
+				? B::format('<strong>{bidder}</strong> leads with', bidder: $auction->top_bidder)
+				: 'The highest offer is currently',
+			bid: $auction->bid,
+			points: ($auction->bid > 1) ? 'points' : 'point',
+			seconds: $auction->end - time(),
+			info: $this->biddingInfoLink(),
+		);
 	}
 
 	/** Announce a new bid */
@@ -778,8 +782,8 @@ class AuctionController extends ModuleInstance {
 		$this->routeMessage('bid', $this->getRunningAuctionInfo($event->auction));
 	}
 
-	protected function routeMessage(string $type, string $message): void {
-		$rMessage = new RoutableMessage($message);
+	protected function routeMessage(string $type, Content $message): void {
+		$rMessage = $this->markup->routableMessage($message);
 		$rMessage->prependPath(new Source('auction', $type));
 		$this->messageHub->handle($rMessage);
 	}
@@ -787,32 +791,12 @@ class AuctionController extends ModuleInstance {
 	/** Record a finished auction into the database so that it can be searched later on */
 	protected function recordAuctionInDB(Auction $auction): bool {
 		return $this->db->insert(new DBAuction(
-			item: $auction->item->toString(),
+			item: $auction->item->toAoXml(),
 			auctioneer: $auction->auctioneer,
 			cost: $auction->bid,
 			winner: $auction->top_bidder,
 			end: $auction->end,
 			reimbursed: false,
 		)) > 0;
-	}
-
-	protected function rainbow(string $text, int $length=1): string {
-		if ($length < 1) {
-			throw new InvalidArgumentException('Argument$length to ' . __FUNCTION__ . '() cannot be less than 1');
-		}
-		$colors = [
-			'FF0000',
-			'FFa500',
-			'FFFF00',
-			'00BB00',
-			'6666FF',
-			'EE82EE',
-		];
-		$chars = str_split($text, $length);
-		$result = '';
-		for ($i = 0; $i < count($chars); $i++) {
-			$result .= '<font color=#' . $colors[$i % count($colors)] . ">{$chars[$i]}</font>";
-		}
-		return $result;
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Nadybot\Core\Modules\CONFIG;
 
+use AO\Markup\{Build as B, Content};
 use Nadybot\Core\{
 	AccessManager,
 	Attributes as NCA,
@@ -13,7 +14,6 @@ use Nadybot\Core\{
 	DBSchema\CommandSearchResult,
 	Exceptions\SQLException,
 	ModuleInstance,
-	Text,
 	Types\AccessLevel,
 	Types\Status,
 };
@@ -98,27 +98,21 @@ class CommandSearchController extends ModuleInstance {
 	}
 
 	/** @param Collection<int,CommandSearchResult> $results */
-	public function render(Collection $results, bool $hasAccess, bool $exactMatch): string {
-		$blob = '';
-		foreach ($results as $row) {
-			$helpLink = ' [' . Text::makeChatcmd('help', "/tell <myname> help {$row->cmd}") . ']';
-			if ($hasAccess) {
-				$module = Text::makeChatcmd($row->module, "/tell <myname> config {$row->module}");
-			} else {
-				$module = "{$row->module}";
-			}
-
-			$blob .= "<header2>{$row->cmd}<end>\n<tab>{$module} - {$row->description}{$helpLink}\n";
-		}
-
-		$count = $results->count();
+	public function render(Collection $results, bool $hasAccess, bool $exactMatch): Content {
 		if ($results->isEmpty()) {
-			return 'No results found.';
+			return B::error('No results found.');
 		}
-		if ($exactMatch) {
-			return Text::makeBlob("Command Search Results ({$count})", $blob);
+		$count = $results->count();
+		$window = B::window($exactMatch ? "Command Search Results ({$count})" : "Possible Matches ({$count})");
+		foreach ($results as $row) {
+			$window->add(B::section($row->cmd)->add(B::p(B::format(
+				'{module} - {description} [{help}]',
+				module: $hasAccess ? B::cmd("config {$row->module}", $row->module) : $row->module,
+				description: $row->description,
+				help: B::cmd("help {$row->cmd}", 'help'),
+			))));
 		}
-		return Text::makeBlob("Possible Matches ({$count})", $blob);
+		return $window->asDocument();
 	}
 
 	/** @return Collection<int,CommandSearchResult> */

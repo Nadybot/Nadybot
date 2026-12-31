@@ -1,4 +1,5 @@
 ---
+format: aoxml
 name: Private Channel Module
 groups:
 
@@ -125,6 +126,12 @@ groups:
       - command: runas nadyita join
         name: Joining should now be prohibited
         expect: 'currently.*locked.*Fixing typos'
+      - command: 'lock Farming <a href="itemref://246660/246661/250">Belt Component Platform</a>'
+        name: The reason for locking can have item links
+        expect: Lock reason changed
+      - command: runas nadyita join
+        name: The item in the reason is a link
+        expect: 'currently.*locked.*Farming <item id="246660/246661" ql="250">Belt Component Platform</item>'
       - command: unlock
         name: We can unlock the private channel
         expect: You.*unlocked.*the private channel
@@ -147,6 +154,15 @@ groups:
       - command: members add Regolus
         name: Add Dummy 2 as bot member
         expect: has been added
+      - command: settings save welcome_msg_string Welcome! &lt;link&gt;Read &lt;red&gt;this&lt;/red&gt;&lt;/link&gt;
+        name: The welcome message can have a link and colors
+        expect: has been saved with new value
+      - command: settings save welcome_msg_string Welcome!
+        name: The welcome message needs a link
+        expect: must contain a block of
+      - command: settings save welcome_msg_string &lt;link&gt;Welcome&lt;/link&gt; &lt;red&gt;Nady
+        name: The welcome message has to be valid
+        expect: seems to be invalid AoXML
       - command: settings save alts_require_confirmation 0
         name: Disable alt confirmation
         expect: has been saved with new value
@@ -160,10 +176,10 @@ groups:
           - Nadyita.* has been removed.*Regolus.* has been removed
       - command: checkaccess Nadyita
         name: Check access level of Dummy 1
-        expect: <highlight>all<end>
+        expect: <strong>all</strong>
       - command: checkaccess Regolus
         name: Check access level of Dummy 2
-        expect: <highlight>all<end>
+        expect: <strong>all</strong>
 
       - command: test join <superadmin>
         name: Let's join the private channel outself

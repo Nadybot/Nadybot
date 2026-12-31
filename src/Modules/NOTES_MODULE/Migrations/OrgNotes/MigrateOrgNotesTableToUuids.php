@@ -26,6 +26,7 @@ class MigrateOrgNotesTableToUuids implements SchemaMigration {
 
 		/** @return array<string,mixed> */
 		$entries = $entries->map(static function (\stdClass $entry): array {
+			/** @var array<string,mixed> */
 			$new = (array)$entry;
 			$new['id'] = $new['uuid'];
 			unset($new['uuid']);

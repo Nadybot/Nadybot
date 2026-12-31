@@ -1,5 +1,6 @@
 ---
 name: Raffle Module
+format: aoxml
 groups:
 
   - name: raffle-Command
@@ -74,7 +75,9 @@ groups:
         expect-captured: <superadmin>.*joined.*the raffle
       - command: raffle show
         name: We should now see one person in the raffle
-        expect: 1.*person is in the raffle
+        expect:
+          - 1.*person is in the raffle
+          - ':: \[<popup window="window\d+">Join</popup>\]'
       - command: raffle leave
         name: Let's leave again
         capture: aopriv
@@ -94,7 +97,7 @@ groups:
         expect: has been saved with new value
       - command: raffle show
         name: The raffle info should show this
-        expect: Losers will get their bonus points increased by.*5.*points
+        expect: 'Losers will get their bonus points increased by <strong>5</strong> points for all'
       - command: runas Nady raffle join
         name: Let our dummy join the raffle
         capture: aopriv
@@ -105,11 +108,12 @@ groups:
         expect-captured:
           - The winner of <highlight>test1<end> is
           - This raffle used the bonus points system
+          - 'set to <highlight>0<end>, losers gained <highlight>5<end> bonus points'
           - Nady
           - <superadmin>
       - command: querysql select * from raffle_bonus_<myname>
         name: One person should have received that 5 point bonus
-        expect: 'bonus:.*5'
+        expect: '<dt>bonus</dt><dd>5</dd>'
 
       - command: raffle start A+B+C
         name: We can raffle off several items in the same slot
