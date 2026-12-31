@@ -17,8 +17,11 @@ class AOUConverter {
 	/** Tables with more characters in a line don't fit into a window of the game */
 	private const int MAX_TABLE_WIDTH = 120;
 
-	/** Characters between two columns of a table */
+	/** Characters between two columns of a table without spacing */
 	private const int COLUMN_GAP = 2;
+
+	/** Characters between two columns of a table with spacing="1" */
+	private const int SPACED_COLUMN_GAP = 6;
 
 	/** An icon is as wide as this many characters */
 	private const int ICON_WIDTH = 7;
@@ -215,13 +218,18 @@ class AOUConverter {
 		while ($numHeaders < count($rows) - 1 && $this->isHeader($rows[$numHeaders])) {
 			$numHeaders++;
 		}
-		if ($this->width($rows, $numColumns) > self::MAX_TABLE_WIDTH) {
+		$widths = $this->columnWidths($rows, $numColumns);
+		$numGaps = max(0, count($widths) - 1);
+		$width = array_sum($widths);
+		if ($width + self::COLUMN_GAP * $numGaps > self::MAX_TABLE_WIDTH) {
 			$this->stackedTable($rows, $style, $flow);
 			return;
 		}
 
 		$aligns = $this->columnAligns(array_slice($rows, $numHeaders));
-		$result = B::table();
+		// Cells often have several lines, so give them some space, unless the table only fits without
+		$isSpaced = $width + self::SPACED_COLUMN_GAP * $numGaps <= self::MAX_TABLE_WIDTH;
+		$result = B::table(spacing: $isSpaced ? 1 : 0);
 		foreach ($rows as $y => $row) {
 			$tr = B::tr();
 			$column = 0;
@@ -349,11 +357,13 @@ class AOUConverter {
 	}
 
 	/**
-	 * The number of characters in the widest line of a table
+	 * The number of characters in the widest line of every column of a table
 	 *
 	 * @param list<list<AOUCell>> $rows
+	 *
+	 * @return array<int,int>
 	 */
-	private function width(array $rows, int $numColumns): int {
+	private function columnWidths(array $rows, int $numColumns): array {
 		$context = new RenderContext(new ArrayPlaceholderProvider([]));
 		$exporter = new PlainExporter();
 		$columns = [];
@@ -372,7 +382,7 @@ class AOUConverter {
 				$column += $cell->colspan;
 			}
 		}
-		return array_sum($columns) + self::COLUMN_GAP * max(0, count($columns) - 1);
+		return $columns;
 	}
 
 	/**

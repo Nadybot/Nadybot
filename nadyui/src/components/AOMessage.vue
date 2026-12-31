@@ -228,9 +228,19 @@ export default defineComponent({
       const rows = Array.from(element.children);
       const alignments = alignmentsOf(rows);
       const border = element.getAttribute("border") == "true";
+      const spacing = element.getAttribute("spacing") ?? "0";
       return h(
         "table",
-        { class: ["aom-block", "aom-table", { "aom-border": border }] },
+        {
+          class: [
+            "aom-block",
+            "aom-table",
+            {
+              "aom-border": border,
+              [`aom-spacing-${spacing}`]: spacing != "0",
+            },
+          ],
+        },
         h(
           "tbody",
           rows.map((row, r) =>
@@ -458,6 +468,31 @@ section.aom-block > h6 {
     td {
       border: 1px solid #777;
       padding: 0 0.5rem;
+    }
+  }
+
+  @each $level in 1, 2 {
+    &.aom-spacing-#{$level} {
+      th,
+      td {
+        padding-right: 1rem + 1rem * $level;
+      }
+
+      // Like in the game, a header row stays with its data
+      td {
+        padding-bottom: 0.75rem * $level;
+      }
+
+      &:not(.aom-border) tr:last-child > td {
+        padding-bottom: 0;
+      }
+
+      &.aom-border {
+        th,
+        td {
+          padding: 0.375rem * $level (0.5rem + 0.5rem * $level);
+        }
+      }
     }
   }
 }

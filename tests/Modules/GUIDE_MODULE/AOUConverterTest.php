@@ -94,7 +94,7 @@ class AOUConverterTest extends TestCase {
 		];
 		yield 'tradeskill in a cell' => [
 			'[ct][item]1;5;A[/item][ts_ts][item]2;6;B[/item][cttd]b[/ct]',
-			"<table>\n\t<tr><td><icon id=\"5\"/> A + <icon id=\"6\"/> B</td><td>b</td></tr>\n</table>",
+			"<table spacing=\"1\">\n\t<tr><td><icon id=\"5\"/> A + <icon id=\"6\"/> B</td><td>b</td></tr>\n</table>",
 		];
 		yield 'tradeskill' => [
 			'[ts_t][item]1[/item][ts_ts][item]2[/item][ts_ts2][item]3[/item][/ts_t]',
@@ -147,7 +147,7 @@ class AOUConverterTest extends TestCase {
 	#[Test]
 	public function tablesHaveHeadersAndAlignedColumns(): void {
 		$this->assertSame(
-			"<table>\n".
+			"<table spacing=\"1\">\n".
 				"\t<tr><th colspan=\"2\">Armor</th></tr>\n".
 				"\t<tr><th>Name</th><th align=\"right\">AC</th></tr>\n".
 				"\t<tr><td>A</td><td>265</td></tr>\n".
@@ -163,16 +163,28 @@ class AOUConverterTest extends TestCase {
 	#[Test]
 	public function tablesWithoutHeadersKeepTheirAlignment(): void {
 		$this->assertSame(
-			"<table>\n\t<tr><td align=\"center\">a</td><td>b</td></tr>\n\t<tr><td>c</td><td></td></tr>\n</table>",
+			"<table spacing=\"1\">\n\t<tr><td align=\"center\">a</td><td>b</td></tr>\n\t<tr><td>c</td><td></td></tr>\n</table>",
 			str_replace('<td/>', '<td></td>', $this->convert('[ct=middle,center]a[cttd]b[cttr]c[cttd][/ct]')),
 		);
+	}
+
+	/** A table that fits only without space between its columns is still a table */
+	#[Test]
+	public function wideTablesHaveNoSpacing(): void {
+		// 2 columns and the gap between them: 6 characters with spacing, 2 without
+		$table = fn (int $length): string => $this->convert('[ct]' . str_repeat('a', $length) . '[cttd]b[/ct]');
+
+		$this->assertStringStartsWith('<table spacing="1">', $table(113));
+		$this->assertStringStartsWith("<table>\n", $table(114));
+		$this->assertStringStartsWith("<table>\n", $table(117));
+		$this->assertStringNotContainsString('<table', $table(118));
 	}
 
 	/** Bold rows everywhere are content, not only headers */
 	#[Test]
 	public function theLastRowIsNeverAHeader(): void {
 		$this->assertSame(
-			"<table>\n\t<tr><td><strong>a</strong></td><td><strong>b</strong></td></tr>\n</table>",
+			"<table spacing=\"1\">\n\t<tr><td><strong>a</strong></td><td><strong>b</strong></td></tr>\n</table>",
 			$this->convert('[ct][b]a[/b][cttd][b]b[/b][/ct]'),
 		);
 	}
