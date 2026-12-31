@@ -580,8 +580,14 @@ section.aom-block > h6 {
   }
 }
 
+// Always the size of an icon in the game, even while it loads or if it is missing:
+// without inline-block, some browsers show only the text of a missing image
 .aom-icon {
-  max-height: 48px;
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  overflow: hidden;
 }
 
 .aom-web-image {
