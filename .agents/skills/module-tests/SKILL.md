@@ -41,21 +41,19 @@ the test runner requires fresh state — after every test collection it aborts w
 counters. So derive one yourself, if in doubt on every run:
 
 1. `TMP=$(mktemp -d)`, `mkdir "$TMP/html"`, and put derived config, database and web UI into it.
-2. Copy a working config there, e.g. `cp conf/configtest.php "$TMP/test.php"`. Keep
+2. Copy a working config there, e.g. `cp conf/config.toml "$TMP/test.toml"`. Keep
    `[main]` (login/password/character), the super admins and the module paths from the
    base config: before testing, the bot really logs into the AO chat server and executes
    commands as `super_admins[0]` (must exist on that server).
-3. Point only the database into the temp dir, as sqlite:
-   PHP `$vars`: `$vars['DB Type'] = 'sqlite'; $vars['DB Host'] = "$TMP";`
-   and `$vars['DB Name'] = 'nadybot-test.db';`
-   TOML `[database]`: `type = "sqlite"`, `host = "$TMP"`, `name = "nadybot-test.db"`.
-   The database must always be fresh, that is what the temp dir is for.
+3. Point only the database into the temp dir, as sqlite, in `[database]`:
+   `type = "sqlite"`, `host = "$TMP"`, `name = "nadybot-test.db"` (write out the path, TOML
+   knows no variables). The database must always be fresh, that is what the temp dir is for.
 4. Point the directory of the web UI there, too: the tests of WEBSERVER_MODULE run
    `!webui uninstall`, which deletes the installed UI from the configured directory.
-   PHP: `$vars['htmlfolder'] = "$TMP/html/";`, TOML `[paths]`: `html = "$TMP/html/"`.
+   In `[paths]`: `html = "$TMP/html/"`.
 5. Run it: `ls <module>/Tests/*.yaml` to find the files, then
    `php main.php --test-run --test-show-errors-only \
-     --test-file=src/Modules/RAID_MODULE/Tests/raid_module.yaml "$TMP/test.php"`
+     --test-file=src/Modules/RAID_MODULE/Tests/raid_module.yaml "$TMP/test.toml"`
 
 ## Requirements and pitfalls
 

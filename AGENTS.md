@@ -4,28 +4,27 @@ Nadybot is a chat bot for Anarchy Online: PHP >= 8.3, namespace `Nadybot\`, asyn
 (Revolt event loop, amphp); no blocking I/O.
 
 ## Output: AOMarkup
-Output is moving from BBML strings to AOMarkup (`nadybot/aomarkup`, namespace `AO\Markup`),
-a separate, bot-agnostic library that parses AoXML into a document tree and exports it to
-the game (AOML), console (ANSI), web UI, Discord and relays.
+All output is built with AOMarkup (`nadybot/aomarkup`, namespace `AO\Markup`), a separate,
+bot-agnostic library that parses AoXML into a document tree and exports it to the game
+(AOML), console (ANSI), web UI, Discord and relays.
 
-- Read before touching output, in `vendor/nadybot/aomarkup/`: `docs/Nadybot.md` (how Nadybot
-  uses the library), `docs/Builder.md` (building documents in code), `docs/AoXML.md` (the
-  format); real examples in `tests/Samples/`.
+- Load the `aoxml-output` skill (`.agents/skills/aoxml-output/`) before touching output: it has
+  the rules of Nadybot. The format is described in
+  [AoXML.md](https://github.com/Nadybot/AOMarkup/blob/main/docs/AoXML.md), the builder in
+  [Builder.md](https://github.com/Nadybot/AOMarkup/blob/main/docs/Builder.md); the version the
+  bot uses is in `vendor/nadybot/aomarkup/docs/`.
 - The Nadybot side is `Nadybot\Core\Markup` (`src/Core/Markup.php`, `src/Core/Markup/`): it
   builds the `RenderContext` from settings and exports for each sink.
 - Modules build documents with the builder (`use AO\Markup\Build as B;`), or `B::format()`
-  for one-liners. BBML strings still work and are imported at the sink. Modules do not
-  paginate; they give `<pagebreak/>` hints, the sink splits by its own limits.
+  for one-liners. BBML strings of modules of others still work and are imported at the sink,
+  but never write new ones. Modules do not paginate; they give `<pagebreak/>` hints, the sink
+  splits by its own limits.
 - Something the core elements only imitate (a meaning of its own, decoration, a look per
   target) becomes a widget of our own: when and how is in the `aoxml-widgets` skill
   (`.agents/skills/aoxml-widgets/`).
 - What players type is escaped; the type of a command's parameter decides what the handler
   gets (`string` is readable text, `InlineContent` keeps items, `PCommandLine` is a command to run).
   Never decode it yourself, and never read it as markup: see the `command-parameters` skill.
-- Migration status (converted, in progress, deferred — the canonical list, replacing any
-  hand-written module lists) is tracked in `.agents/skills/aoxml-conversion/PROGRESS.md`.
-  Use a module from "Done" there as conversion reference, and update the file whenever a
-  conversion round finishes or something gets deferred.
 
 ## vendor/ is read-only
 - Never change anything under `vendor/`, not with edit tools and not from the shell.
@@ -51,6 +50,7 @@ the game (AOML), console (ANSI), web UI, Discord and relays.
   data anywhere in the code: it comes from an environment variable, and at runtime from
   the `recipe_data_url` setting.
 - Style: `vendor/bin/php-cs-fixer.phar fix` (`.php-cs-fixer.dist.php`, nadystyle); tabs.
+  Never run `mago fmt`: it formats with spaces, against nadystyle.
 
 ## Tool output
 Bash results are what fills the context of an agent: a session spent most of it on tool

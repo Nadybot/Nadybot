@@ -28,7 +28,7 @@ its counter by one per patch file; a patch with a `version` (or any key other th
 Patches only add. items-merger aborts, writing nothing, if a template is already in the
 export or another patch, an AOID is already in a family, a QL is outside 1..500, the low
 QL is above the high QL, or the patch adds nothing. Only add what is in the game — check
-it (in game, or ask Mark) before writing a family that the export does not have.
+it (in game, or ask the maintainer) before writing a family that the export does not have.
 
 ## Writing a patch
 
@@ -57,6 +57,6 @@ python3 -I .agents/skills/item-patches/patch.py --base $S/items/rk5-items.json \
 
 ## Handing it over
 
-Patches live on the server, not in a repository: hand Mark the file's path. Until the new
+Patches live on the server, not in a repository: give the maintainer the file's path. Until the new
 export is published and imported (`!itemsupdate`), the bot does not know the items, so a
 recipe that needs them still warns; keep such a recipe change apart until then, or say so.

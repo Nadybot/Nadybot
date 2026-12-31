@@ -36,8 +36,8 @@ Do **not** build one when:
   `vendor/` is read-only; describe the need to the aomarkup project instead (what is
   missing, how Nadybot would use it, the expected output), as AGENTS.md says.
 
-**Names and attributes are API design** (the user's CLAUDE.md): propose the element with
-its name, attributes and an AoXML example, with a recommendation, and wait for the answer
+**Names and attributes are API design**, which the maintainer decides: propose the element
+with its name, attributes and an AoXML example, with a recommendation, and wait for the answer
 before building it. Check that the name is free: AOMarkup already has `repeat`, `keep`,
 `choice`, `option`, `slider`, `param`, `datetime`, `date`, `time`, `duration`,
 `unavailable` (see `vendor/nadybot/aomarkup/docs/AoXML.md`).

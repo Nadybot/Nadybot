@@ -28,24 +28,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `!makeitem <low id> <high id> <ql>` takes the name from the item database when no name is given
 - The recipes are no longer part of the bot, but live in their own repository ([Nadybot/Recipes](https://github.com/Nadybot/Recipes)) with the item sources. One complete export per server is published on GitHub Pages, and the bot imports the one of its dimension (`recipe_data_url`): on the first start, once a day, and with the new `!recipeupdate [force]` (admins). A server whose recipes differ gets its own export, so deviations of a server need no change of the bot.
 - The steps of recipes show the icons above the items by default. `!recipecfg` changes this
+- New `!discrecipe`-command to show how to build the nano of an Instruction Disc, and `!filigree` to show how to make a Filigree Ring set with a Perfectly Cut gem
 - The list of all orgs is available for Lost Eden as well, so `!findorg`, searching orgs by name with `!orglist`, and `!track addorg <name>` work there
 - New `!npreq <grade> <ql> [jobe]`-command (alias `!clusterreq`) to show how much Nanoprogramming every cluster needs to be implanted into an implant of that QL, or with `jobe`, which tradeskill the Jobe clusters need instead
 
 ### Changed
 
+- **Breaking**: Nadybot needs PHP 8.3 or newer
+- Replies distinguish between errors and successes now, each with its own symbol and colour. How they look can be changed with the settings `error_format` and `success_format`
 - Emojis in messages from Discord are only replaced by smileys where they cannot be shown. On the console, in other Discord channels and on Lost Eden, they stay emojis
-- The settings `no_member_error_msg` and `access_denied_error_msg` are AoXml templates now. Existing messages are converted
-- For developers: the descriptions of commands, settings and events are plain text, so write `<name>`, not `&lt;name&gt;`
-- For developers: the description of a module is read from `README.aoxml`. A `README.txt` still works, and is read as BBML
-- For developers: a `string` parameter of a command is now readable text. `&lt;` is `<`, and an item in it is only its name. Modules that read items from a `string` must use `PItem` or `InlineContent` instead, and modules that run a `string` as a command must use `PCommandLine`. Remove your own `html_entity_decode()`. See `.agents/skills/command-parameters/SKILL.md`.
-- Route filters, and templates in settings, are read as AoXml from the game as well: write `&lt;` for a visible `<`.
 - What players type never becomes markup or a link, except simple tags like `<red>` in logon and logoff messages
 - The web UI shows AoXML: tables, lists and aligned values look like tables and lists, and clicking commands with items in them works
 - Clicking a command in the web chat uses the symbol of the web chat (`!cmdmap`), and no longer always `!`
 - The web UI uses the configured colors for enabled, disabled, and the factions
-- Items, nanos and icons in the web UI use the websites from the settings `item_website` (the same as on Discord) and `icon_website`, because aoitems.com no longer exists
-- Removed aoitems.com from the websites for items on Discord and the console. Bots that used it link to auno.org now
-- Added [TinkerItems](https://ao.tinkeringidiot.com) to the websites for items and icons
+- Items, nanos and icons in the web UI use the websites from the settings `item_website` (the same as on Discord) and `icon_website`. aoitems.com no longer exists and was removed from the websites, bots that used it link to auno.org now. [TinkerItems](https://ao.tinkeringidiot.com) was added
 - The web UI shows news with their colours and items, and can edit them again
 - **Breaking**: The API sends and expects AoXML instead of BBML and its own XML: messages of the web chat, replies to commands, news, help of settings, and examples of news tiles. Put it into a root element, and any XML parser can read it
 - Commands and messages from the web UI and the API are plain text, only links of items (`itemref://`) stay links
@@ -57,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `!implantdesigner` was reworked and modernized. It now supports special symbiants (TOTW drops, etc.), and also shows the bonus that adding a cluster would give you when choosing the cluster for a slot. It now recognizes cluster names as well as skill names and their shortcuts (`implantdesigner head shiny cl` works for example)
 - The `!calc`-command  now uses a proper calculator implementation that supports math-functions, as well as constants like `e`, and `pi`. `!calc INF^0`, or `!calc cot(2pi)` work now as well. And while I was at it, I added the possibility to store and solve formulas with the new `!formula`-command.
 - Events are now executed simultaneously. While this breaks some core concepts, it greatly speeds up a lot of things.
-- Before applying migrations to an SQLite database, Nadybot now takes a backup by default
+- Before applying migrations to an SQLite database, Nadybot now takes a backup by default. The migrations to this version cannot be undone, so back up MySQL and PostgreSQL databases yourself before the update
 - Server names are now the same everywhere: `RK5`, `RK19`, and `Lost Eden`. The long gone servers are called `RK1 (Atlantean)`, `RK2 (Rimor)`, and `RK3 (Die Neue Welt)`. Highnet now shows `RK5` instead of `Rubi-Ka`.
 - `!whois <name> <dimension>` no longer mixes in data from the bot's own dimension (chat ID, name history, alts, bans, comments), and only shows links that work for that dimension
 - Commands only offer what exists on the bot's dimension. There is no `!history` for Lost Eden, and no Tower-API (`!nw lc`, `!nw wait`) outside of RK5
@@ -69,8 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rules, raid rules, welcome message, and custom commands can be written in AoXML now: save them as `.aoxml` instead of `.txt`, e.g. `data/rules.aoxml`. Files ending in `.txt` still work, and if there are both, the `.aoxml` file is used. The title of a custom command in AoXML is the `<h1>` it starts with
 - Nadybots relay AoXML instead of BBML to each other with `nadynative()` as soon as all bots in the relay are new enough, so every bot shows messages in its own style. This is negotiated automatically with highway and tell relays, `nadynative(version=1)` or `nadynative(version=2)` fixes the version. `!relay` shows the version, and who is holding the relay back
 - `max_blob_size` is 16,000 by default for new bots on Lost Eden. Existing bots keep their value
-- The settings `welcome_msg_string` and `startpage_startmsg` are AoXML templates now, stored ones are converted. `<myname>` is written `<myname/>`, and `<highlight>text<end>` is `<strong>text</strong>`
-- The formats of messages, e.g. `tracker_logon`, `tracker_logoff`, `org_logon_message`, or `tower_attack_format`, are AoXML templates now. Formats changed with `!settings` are converted, but **not** the ones in the `[settings]` of your configuration file: change these yourself, e.g. `<highlight>{name}<end>` to `<strong>{name}</strong>`
+- Templates in settings are AoXML now: the formats of messages (e.g. `tracker_logon`, `org_logon_message`, or `tower_attack_format`), `welcome_msg_string`, `startpage_startmsg`, `no_member_error_msg`, and `access_denied_error_msg`. `<highlight>{name}<end>` is written `<strong>{name}</strong>`, `<myname>` is `<myname/>`, and a visible `<` is `&lt;`, also in route filters. Values changed with `!settings` are converted, but **not** the ones in the `[settings]` of your configuration file: change these yourself
 - The names of online characters in `!alts` link to the character instead of opening a `/tell`, because Lost Eden does not show `/tell` links without a message
 - Guides of AO-Universe (`!aou`) are shown with their tables, headings, lists, and quotes. Pictures can be opened in the browser, links to other guides open these in the game, and items the bot doesn't know are shown with their name instead of their id.
 
@@ -96,9 +91,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Character, org and history lookups now go through providers registered in the new `DirectoryRegistry`, so new servers or mirrors only need a new provider
 - New `Dimension` enum as the single source for server names, relay suffixes, and detecting Funcom servers
 - The http-client honors `Retry-After: <seconds>` and stops waiting when the request gets cancelled
-- The item CSV files (`aodb.csv`, `item_groups.csv`, `item_group_names.csv`, `item_buffs.csv`, `item_types.csv`, `weapon_attributes.csv`) are gone. The export format is described in `src/Modules/ITEMS_MODULE/FORMAT.md`, nano buffs and types stay in the bot.
+- The item CSV files (`aodb.csv`, `item_groups.csv`, `item_group_names.csv`, `item_buffs.csv`, `item_types.csv`, `weapon_attributes.csv`) are gone. The export format is described in `src/Modules/ITEMS_MODULE/docs/ItemDataFormat.md`, nano buffs and types stay in the bot.
 - New `ItemStat` enum for the stats of item templates that are not skills
 - A `--test-file` that doesn't exist is reported by name instead of failing with an unspecific error
+- The descriptions of commands, settings and events are plain text, so write `<name>`, not `&lt;name&gt;`
+- The description of a module is read from `README.aoxml`. A `README.txt` still works, and is read as BBML
+- A `string` parameter of a command is now readable text. `&lt;` is `<`, and an item in it is only its name. Modules that read items from a `string` must use `PItem` or `InlineContent` instead, and modules that run a `string` as a command must use `PCommandLine`. Remove your own `html_entity_decode()`. See `.agents/skills/command-parameters/SKILL.md`.
 - The `example` of `#[NCA\NewsTile]` is AoXML now, BBML is no longer supported there
 - The `message` of routed events (`Routing\Events\Base`, `Online`) is an AOMarkup `Document` instead of a BBML string, and `MessageHub::renderPath()` and `renderSource()` return inline content without a trailing space. `Markup::prependBbml()` is gone, use `B::prepend()`
 - `RoutableMessage::getData()` returns the message as AOMarkup `Content` instead of a BBML string (use `Markup::bbml()` if you need one), so `getMarkup()` is gone. `MessageHub::getTextColor()` returns a color like `#FF0000` or `null` instead of a font tag
@@ -107,8 +105,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `#[NCA\Setting\Template]` settings are AoXML by default now, and `TemplateFormat::Bbml` is gone. Templates of your own modules that use BBML must be converted, e.g. `<highlight>{name}<end>` to `<strong>{name}</strong>`. Migrations can convert stored values with `ConvertTemplatesToAoXml::convertSetting()`
 - `Text::getColors()` is gone, the colors are applied when `Markup` exports a message
 - The class `Blob` is gone. Use `Markup::aoml()` for the pages of a message for the game, and the new `Markup::bbmlPages()` for pages in BBML
-- Long popups sent to other bots via the AGCR, GCR, GRC, and Tyrbot relay protocols are split into pages of `max_blob_size` again
-- Long popups received from other Nadybots are split into pages of the bot's own `max_blob_size` again
 
 ### Fixed
 
@@ -116,7 +112,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `!ai`: when the AI passes on the output of a command, it looks exactly like the command itself, without quotes and `\n`
 - Messages from Discord: escaped characters (`\*`), animated emojis and `*` in calculations are shown like on Discord, and code keeps its characters
 - `!gautrade` shows the names of the items where icons cannot be shown, e.g. on Discord, and links them with their real QL
-- Replies show commands with the symbol of the channel they are sent to (`!cmdmap`), and clicking a command works as well if tells have another symbol than the default one
 - Don't cache chars from other dimensions, overwriting our own id
 - Some specials recharge times were off. While the calculations are probably still not 100% correct, the new formulas by Conci, Keex-1, Keltias, TinkeringIdiot, and Tradias should improve things a lot.
 - Unbeknown to many, Spain is not GMT/BST, but CET/CEST
@@ -127,15 +122,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bots not running on RK5 no longer process tower, mob, and worldboss feed events of RK5 as their own
 - The requirement to insert a cluster was wrong: for RK clusters, the Nanoprogramming needed depends on the implanted skill (1x / 1.5x / 2x multiplier x QL). Jobe clusters need no Nanoprogramming, but a tradeskill depending on the cluster (3.25x / 4.75x / 6.25x QL, Nano Delta 2.75x / 4x / 5.25x). Both scale linearly, also above QL 200. `!implant <ql>` now shows the min-max range and links each grade to `!npreq`, as the exact requirement varies by skill. The multipliers of Quantum Physics, Run Speed and Disease AC clusters were corrected as well
 - `if-matches(regexp=true)` had `case-sensitive` the wrong way round: it ignored the case with `case-sensitive=true`, and only then
-- Items pasted into the reason of a ban, an org ban, a raid block, or a lock of the private channel are shown as links again, and special characters like `<` are shown as they were typed
-- The item in the `!whereis` answer for The Outzone is a link again
-- The items in the comments of the Sector 42 loot are links again, and `!loot add` no longer shows `&amp;` instead of `&`
 - News created, pinned, or deleted on another bot are synced again. This did not work since news got their new IDs
 - Custom death messages with a condition like `counter<10` or `level>200` only match these deaths. The condition was shown as part of the message before
 - Items pasted into `!loot add` keep their low and high ID. They were swapped, so the link showed the wrong item stats
 - The placeholder `*counter*` in custom death messages is replaced with the number of deaths
 - Greetings with a condition like `prof=doc` are only used for matching characters when org members log on, too
-- The link to the alts in `!whois` is on the same line as the rest again
 - Typing `<link>` in the setting `welcome_msg_string` works without `!htmldecode`
 - The options `full` and `icon+short` of the setting `alts_profession_display` do what they say. They were mixed up
 
