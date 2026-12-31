@@ -11,7 +11,13 @@ export default defineConfig({
   plugins: [
     vue(),
     vuetify(),
-    compression({ deleteOriginalAssets: true, exclude: /\.html$/, filename: '[path][base]' })
+    compression({
+      // The bot always serves these files with "content-encoding: gzip"
+      algorithms: ['gzip'],
+      deleteOriginalAssets: true,
+      exclude: /\.html$/,
+      filename: '[path][base]',
+    }),
   ],
   resolve: {
     alias: {

@@ -20,6 +20,7 @@
     <v-text-field
       v-model="password.value.value"
       :append-icon="showPassword ? '$eye' : '$eyeOff'"
+      :icon-color="password.errorMessage.value ? 'error' : undefined"
       :type="showPassword ? 'text' : 'password'"
       class="mb-4"
       label="Password"

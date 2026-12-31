@@ -13,28 +13,27 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "vee-validate": "^4.15.0",
-    "vite-plugin-vuetify": "^2.0.4",
-    "vue": "^3.5.13",
-    "vuetify": "^3.7.7"
+    "vee-validate": "^4.15.1",
+    "vue": "^3.5.48",
+    "vuetify": "^4.4.3"
   },
   "devDependencies": {
-    "@mdi/font": "^7.4.47",
     "@mdi/js": "^7.4.47",
-    "@tsconfig/node22": "^22.0.0",
-    "@types/node": "^22.10.7",
-    "@vitejs/plugin-vue": "^5.2.1",
-    "@vue/eslint-config-prettier": "^10.1.0",
-    "@vue/eslint-config-typescript": "^14.3.0",
-    "@vue/tsconfig": "^0.7.0",
-    "eslint": "^9.18.0",
-    "eslint-plugin-vue": "^9.32.0",
-    "jiti": "^2.4.2",
-    "npm-run-all2": "^7.0.2",
-    "prettier": "^3.4.2",
-    "typescript": "~5.7.3",
-    "vite": "^6.0.11",
-    "vite-plugin-compression2": "^1.3.3",
-    "vue-tsc": "^2.2.0"
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "jiti": "^2.7.0",
+    "npm-run-all2": "^9.1.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vite-plugin-compression2": "^2.5.4",
+    "vite-plugin-vuetify": "^2.1.3",
+    "vue-tsc": "^3.4.5"
   }
 }

@@ -1,0 +1,66 @@
+/*
+ * Keep the look of Vuetify 3, whose typography, breakpoints, and buttons
+ * were changed in Vuetify 4
+ */
+
+/* Vuetify's own reset doesn't reset these anymore. It has to stay in Vuetify's
+   lowest layer, or it would override the spacing of all components */
+@layer vuetify-core.reset {
+  * {
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    overflow-y: scroll;
+  }
+}
+
+.text-h2 {
+  font-size: 3.75rem;
+  font-weight: 300;
+  letter-spacing: -0.0083333333em;
+  line-height: 1;
+}
+
+.text-h4 {
+  font-size: 2.125rem;
+  font-weight: 400;
+  letter-spacing: 0.0073529412em;
+  line-height: 1.175;
+}
+
+.v-btn {
+  font-size: 0.875rem;
+  letter-spacing: 0.0892857143em;
+  text-indent: 0.0892857143em;
+  text-transform: uppercase;
+}
+
+.v-container {
+  max-width: 100%;
+}
+
+@media (min-width: 960px) {
+  .v-container {
+    max-width: 900px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .v-container {
+    max-width: 1200px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .v-container {
+    max-width: 1800px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .v-container {
+    max-width: 2400px;
+  }
+}
