@@ -55,10 +55,10 @@ class ItemDataController extends ModuleInstance {
 	public const string DIMENSION_PLACEHOLDER = '{dimension}';
 
 	/** Default of the item data URL, replaced by the URL for the bot's dimension in the setup */
-	public const string DEFAULT_ITEM_DATA_URL = 'https://items.aobots.org/rk{dimension}-items.json';
+	public const string DEFAULT_ITEM_DATA_URL = 'https://nadybot.github.io/Items/rk{dimension}-items.json';
 
 	/** Default of the URL for the items not in the game, the same for all dimensions */
-	public const string DEFAULT_NOT_IN_GAME_URL = 'https://items.aobots.org/rk{dimension}-not-in-game.json';
+	public const string DEFAULT_NOT_IN_GAME_URL = 'https://nadybot.github.io/Items/rk{dimension}-not-in-game.json';
 
 	/** Item data of Lost Eden, provided by the server itself */
 	public const string LOST_EDEN_ITEM_DATA_URL = 'https://rubi-ka.org/api/items/export/lost-eden-items.json';

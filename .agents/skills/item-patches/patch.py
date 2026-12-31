@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Write a patch of templates and families for items-merger.
+"""Write a patch of templates and families for the Nadybot/Items repository.
 
-A patch adds what the item data export (https://items.aobots.org/rk{dim}-items.json)
+A patch adds what the item data export (https://nadybot.github.io/Items/rk{dim}-items.json)
 lacks: templates read from a client extraction (aoitems.db) and families joining
-templates into one item. It never has a "version": items-merger raises the version
-of the base itself, one step per patch file.
+templates into one item. It never has a "version": the build of the repository
+makes it from the git history.
 
     python3 -I patch.py --base rk5-items.json --aoitems aoitems.db --out patch.json \
         [--template AOID]... [--family LOWID:HIGHID[:NAME]]... [--chain AOID,AOID,...[:NAME]]...
 
-The checks are those items-merger aborts on, so a patch this script writes merges.
+The checks are those its merger aborts on, so a patch this script writes merges.
 """
 import argparse
 import json

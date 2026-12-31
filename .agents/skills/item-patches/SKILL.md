@@ -1,17 +1,20 @@
 ---
 name: item-patches
-description: Write patches of templates and families for items-merger, the tool that adds missing items to Nadybot's item data export (items.aobots.org/rk{dim}-items.json). Use when an item, a QL or a QL range is missing from the bot's item database (aodb, item_groups) — e.g. a recipe item reported as "Item not in game", a "high ID … is … not …" warning, or two items of one QL range that should be one family — and when asked to export templates or families.
+description: Write patches of templates and families for the Nadybot/Items repository, which adds missing items to Nadybot's item data export (nadybot.github.io/Items/rk{dim}-items.json). Use when an item, a QL or a QL range is missing from the bot's item database (aodb, item_groups) — e.g. a recipe item reported as "Item not in game", a "high ID … is … not …" warning, or two items of one QL range that should be one family — and when asked to export templates or families.
 ---
 
 # Item patches
 
-The bot's item tables come from the export at `https://items.aobots.org/rk{dim}-items.json`
-(format: `src/Modules/ITEMS_MODULE/docs/ItemDataFormat.md`). What the export lacks is added
-on the server by **items-merger** (`../ItemsMerger`, read its `AGENTS.md`), from patch
-files. A patch is the export format with only `templates` and/or `families`.
+The bot's item tables come from the export at
+`https://nadybot.github.io/Items/rk{dim}-items.json`
+(format: `src/Modules/ITEMS_MODULE/docs/ItemDataFormat.md`). It is built by the
+repository [Nadybot/Items](https://github.com/Nadybot/Items) (usually checked out at
+`../Items`, read its `AGENTS.md`): what the client's export lacks is added from the patch
+files there, by the merger in the same repository. A patch is the export format with only
+`templates` and/or `families`.
 
-**A patch never has a `version`.** items-merger takes the version of the base and raises
-its counter by one per patch file; a patch with a `version` (or any key other than
+**A patch never has a `version`.** The build makes the version from the git history of
+the Items repository; a patch with a `version` (or any key other than
 `templates` and `families`) aborts the whole merge.
 
 ## What goes in
@@ -25,7 +28,7 @@ its counter by one per patch file; a patch with a `version` (or any key other th
   ends as separate items, and a recipe item `{"lowId": 43552, "highId": 43551, …}` is
   "not in game".
 
-Patches only add. items-merger aborts, writing nothing, if a template is already in the
+Patches only add. The merger aborts, writing nothing, if a template is already in the
 export or another patch, an AOID is already in a family, a QL is outside 1..500, the low
 QL is above the high QL, or the patch adds nothing. Only add what is in the game — check
 it (in game, or ask the maintainer) before writing a family that the export does not have.
@@ -33,11 +36,11 @@ it (in game, or ask the maintainer) before writing a family that the export does
 ## Writing a patch
 
 Download the current export into the scratchpad and run `patch.py`; it does the checks
-items-merger does, so what it writes merges:
+the merger does, so what it writes merges:
 
 ```sh
 S=<scratchpad>; mkdir -p $S/items && curl -s --compressed -o $S/items/rk5-items.json \
-	https://items.aobots.org/rk5-items.json
+	https://nadybot.github.io/Items/rk5-items.json
 python3 -I .agents/skills/item-patches/patch.py --base $S/items/rk5-items.json \
 	--aoitems aoitems.db --out $S/items/surgery-clinic.json \
 	--family 43552:43551 --family 87810:87814
@@ -52,11 +55,12 @@ python3 -I .agents/skills/item-patches/patch.py --base $S/items/rk5-items.json \
   the Mass Relocating Robots of QL 1, 35, 70, …, 205 become
   `[[155545, 1], [155546, 34]], [[155546, 35], [155588, 69]], …` (like the Photon Particle
   Emitter in the export).
-- One patch per topic, named after it (`surgery-clinic.json`); every file raises the
-  version once.
+- One patch per topic, named after it (`surgery-clinic.json`).
 
 ## Handing it over
 
-Patches live on the server, not in a repository: give the maintainer the file's path. Until the new
-export is published and imported (`!itemsupdate`), the bot does not know the items, so a
-recipe that needs them still warns; keep such a recipe change apart until then, or say so.
+Put the patch into `patches/` of the Items repository, or into `patches/rk<n>/` if it is only
+for the server with the dimension number n, and check it there with
+`VERSION=test bin/build.sh`. Without a checkout, give the maintainer the file's path. The
+maintainer commits and pushes, which publishes the export. Until it is published and
+imported (`!itemsupdate`), the bot does not know the items, so a recipe that needs them still warns; keep such a recipe change apart until then, or say so.

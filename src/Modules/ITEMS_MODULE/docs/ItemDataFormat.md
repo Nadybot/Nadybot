@@ -3,7 +3,7 @@
 The item tables — `aodb`, plus `item_groups`, `item_group_names`, `item_buffs`,
 `item_types` and `weapon_attributes` — are filled by importing one JSON document per
 dimension. `ItemDataController` downloads it from the `item_data_url` setting (default
-[https://items.aobots.org/rk{dimension}-items.json](https://items.aobots.org/)), checks
+[https://nadybot.github.io/Items/rk{dimension}-items.json](https://nadybot.github.io/Items/)), checks
 the URL when the bot is ready, every 24 hours and on `!itemsupdate`, and replaces the
 tables with it in a single transaction. The importer (`Import\ItemImporter`) reads the
 document element by element through `Import\JsonElementSplitter`, so the size of the
@@ -170,12 +170,18 @@ be complete, not a patch on top of the old data.
 
 The list of templates that are not in the game comes from a second URL,
 `item_not_in_game_url` (default
-[https://items.aobots.org/rk{dimension}-not-in-game.json](https://items.aobots.org/)).
+[https://nadybot.github.io/Items/rk{dimension}-not-in-game.json](https://nadybot.github.io/Items/)).
 It is a JSON list of AOIDs with nothing else in it; an item whose low or high ID is on
 the list gets `in_game = 0` and the bot tells you it is not obtainable. The setting
 `none` turns the list off.
 
 It, too, is verified against a `SHA256SUMS` file next to it if one is served.
+
+## Where the data comes from
+
+The default exports of RK4, RK5 and RK6 are built and published by the repository
+[Nadybot/Items](https://github.com/Nadybot/Items): a base from the game client plus patches
+with what it lacks. Missing items are added there. Lost Eden provides its own export.
 
 ## Serving an export
 
