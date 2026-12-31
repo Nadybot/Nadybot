@@ -89,16 +89,14 @@ final class RecipeRenderer {
 	 * @param ?ResolvedQls $qls    The QLs of the items for the given QL of the result, see QlResolver
 	 * @param bool         $header Whether the window has the Header (B1); not for a recipe built from a template (B1.6)
 	 */
-	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null, bool $header=true): Content {
+	public function render(int $id, RecipeDefinition $recipe, ?Recipe $parent=null, ?ResolvedQls $qls=null, bool $header=true, ?InlineContent $results=null): Content {
 		$r = $this->for($id, $recipe, $qls);
-		if (isset($qls)) {
-			foreach ($recipe->resultQlItems() as $ref) {
-				if ($qls->ql < $ref->lowestQl() || $qls->ql > $ref->highestQl()) {
-					return $r->notInRange($ref);
-				}
-			}
+		$outside = isset($qls) ? $recipe->resultNotIn($qls->ql) : null;
+		if (isset($outside)) {
+			return $r->notInRange($outside);
 		}
-		return $r->window($parent, $header)->asDocument();
+		$window = $r->window($parent, $header);
+		return isset($results) ? B::document($window->link(), $results) : $window->asDocument();
 	}
 
 	/**
@@ -163,7 +161,7 @@ final class RecipeRenderer {
 	}
 
 	/** S6 RESULT-LINKS: " [result]" per result of the recipe in the game, at its highest QL */
-	public function resultLinks(RecipeDefinition $recipe): ?InlineContent {
+	public function resultLinks(RecipeDefinition $recipe, ?int $ql=null): ?InlineContent {
 		$results = [];
 		foreach ($recipe->itemRoles() as $alias => $role) {
 			$ref = $recipe->items[$alias];
@@ -177,9 +175,9 @@ final class RecipeRenderer {
 			if ($entry === null) {
 				continue;
 			}
-			$ql = $ref->highestQl();
+			$linkQl = (isset($ql) && $ref->existsIn($ql)) ? $ql : $ref->highestQl();
 			$label = (count($results) > 1) ? 'result ' . ($i + 1) : 'result';
-			$links[] = B::text(' [', ItemFamily::at($this->rows($ref, $entry), $ql)->itemLink($ql, $label), ']');
+			$links[] = B::text(' [', ItemFamily::at($this->rows($ref, $entry), $linkQl)->itemLink($linkQl, $label), ']');
 		}
 		return count($links) ? B::text(...$links) : null;
 	}
@@ -250,8 +248,7 @@ final class RecipeRenderer {
 
 	/** W5: "{result} only exists in QL {range}." */
 	private function notInRange(ItemRef $ref): Content {
-		$range = isset($ref->ql) ? (string)$ref->ql : "{$ref->lowestQl()}-{$ref->highestQl()}";
-		return B::document(B::p($this->link($ref, $ref->lowestQl()), " only exists in QL {$range}."));
+		return B::document(B::p($this->link($ref, $ref->lowestQl()), " only exists in QL {$ref->qlRange()}."));
 	}
 
 	/** B1 */

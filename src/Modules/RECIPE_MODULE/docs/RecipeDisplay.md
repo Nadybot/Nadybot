@@ -31,7 +31,7 @@ the formats the content of the blocks is written in.
 | step, way | As in the recipe format: a step has one or more ways that make the same results |
 | use | The source or the target of a way: an item of the recipe, with the QL limits it may have |
 | side | Source or target |
-| given QL | The QL of the result the user asked for: `!recipe 1484 255`; without one, the QL of the final results if they all have the same single QL (`ql`, or `minQl` equal to `maxQl`) |
+| given QL | The QL of the result the user asked for: `!recipe 1484 255`, or a search with a QL (S7) with one hit; without one, the QL of the final results if they all have the same single QL (`ql`, or `minQl` equal to `maxQl`) |
 | known QL | With a given QL, the QL an item or a side needs, computed back from the result (see RecipeData.md, "In the bot"); with or without a given QL, the `ql` of an item with a fixed QL |
 | final result | An item that is a result of a step and no use of a later step |
 | QL range | The QLs an item may have in the recipe: its `ql`, or `minQl` to `maxQl` |
@@ -758,8 +758,8 @@ Basic Tradeskill Store
 
 - **S1** A search with an item MUST find every recipe that has an item of the item's
   family (the item itself included), in any role.
-- **S2** A hit MUST be one line: the recipe's name as a command link to `recipe {id}`,
-  then its QL-NOTE (S3), then its RESULT-LINKS (S6).
+- **S2** A hit MUST be one line: the recipe's name as a command link to `recipe {id}`
+  (S9 with a QL), then its QL-NOTE (S3) or QL-LIMIT (S9), then its RESULT-LINKS (S6).
 - **S3** QL-NOTE: only in a search with an item. The rows of the hit that the family
   matched, without those with the role `result`, give the QL ranges. If there are none,
   or the item's QL lies within one of them, there MUST NOT be a QL-NOTE; otherwise it
@@ -775,6 +775,26 @@ Basic Tradeskill Store
   MUST get ` [{link}]`: a link to the item at the highest QL the recipe allows for it,
   with the id-pair of its family that QL falls in (F21), and the text `result`, or
   `result {n}` counting from 1 if the recipe has more than one. A meta recipe has none.
+  In a search with a QL, the link MUST be at that QL if the recipe allows it for the item.
+- **S7** The number at the end of a search with words is the QL of the result, and not
+  searched for, unless it belongs to a name: the name of a recipe, or of an item (with
+  its family), an object or an NPC of a recipe, has the last word before the number, as a
+  whole word, directly followed by exactly that number. Then it is a word like the
+  others. The full name of an Instruction Disc is never split.
+- **S8** With a QL and exactly one hit, the reply MUST be that of `!recipe {id} {ql}`,
+  a window followed by its RESULT-LINKS.
+- **S9** With a QL and several hits, the title of the window MUST be
+  `Recipes matching '{search}' in QL {ql} ({count})`, and a hit MUST link to
+  `recipe {id} {ql}`. If the QL is outside the QL range of a final result (W5), it MUST
+  link to `recipe {id}` instead, with the QL-LIMIT ` (only QL {range})`, `{range}` as in
+  W5. A meta recipe MUST link to `recipe {id}`, without a QL-LIMIT.
+
+| Search | Read as |
+|---|---|
+| `Jealousy Augmented 20` | `Jealousy Augmented` in QL 20 |
+| `mti aleph 99` | words only: the name is `MTI Aleph 99` |
+| `mti aleph 99 50` | `mti aleph 99` in QL 50 |
+| `bio-material type 76` | words only: an item is `Kyr'Ozch Bio-Material - Type 76` |
 
 ```
 Accelerated NCU Memory (needs QL 120+)

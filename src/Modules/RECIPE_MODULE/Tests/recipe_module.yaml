@@ -29,6 +29,34 @@ groups:
         expect:
           - Recipe for Glowing Biotech Rod Ring
           - Small Gold Ingot
+      - command: recipe Jealousy Augmented 20
+        name: A QL after the search shows the recipe for that QL
+        expect: Recipe for Aggression Multiplier \(Jealousy Augmented\) \(QL 20\)
+      - command: recipe bio-material type 76
+        name: A number that belongs to the name of an item is no QL
+        expect: Recipes matching 'bio-material type 76' \(
+        unexpected: in QL 76
+      - command: recipe mti aleph 99
+        name: A number that belongs to the name of a recipe is no QL
+        expect: Recipes matching 'mti aleph 99' \(
+        unexpected: in QL 99
+      - command: recipe mti aleph 99 50
+        name: Only the last number is the QL
+        expect: Recipes matching 'mti aleph 99' in QL 50 \(
+      - command: recipe sword dimach 150
+        name: The hits of a search with a QL are linked for that QL
+        expect:
+          - Recipes matching 'sword dimach' in QL 150
+          - '>recipe 854 150</cmd>'
+      - command: recipe sword dimach 301
+        name: A hit that cannot be made in the QL says so and is linked without it
+        expect: '>recipe 854</cmd> \(only QL \d+-300\)'
+      - command: recipe aaaaa 20
+        name: Searching for a non-existing recipe with a QL
+        expect: Could not find
+      - command: recipe &lt;red&gt;x&lt;/red&gt; 20
+        name: Typed tags are only text
+        expect: Could not find
       - command: recipe 779
         name: Recipes can be accessed by their ID
         expect: Perfected Diamondine Kick Pistol
@@ -700,6 +728,12 @@ groups:
         expect:
           - '>recipe 854</cmd> \[<item id="254765" ql="300">result</item>\]</li>'
           - '>recipe 874</cmd> \[<item id="254772" ql="300">result</item>\]</li>'
+      - command: recipe sword dimach 150
+        name: With a QL, every hit links its result in that QL
+        expect: '>recipe 854 150</cmd> \[<item id="[^"]+" ql="150">result</item>\]</li>'
+      - command: recipe nunchacko 150
+        name: A single hit with a QL links its result in that QL
+        expect: </popup> \[<item id="[^"]+" ql="150">result</item>\]
       - command: recipe nunchacko
         name: A single hit links its result after the link of its window
         expect: </popup> \[<item id="288671" ql="300">result</item>\]

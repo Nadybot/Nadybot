@@ -100,6 +100,16 @@ final class RecipeDefinition {
 		return $refs;
 	}
 
+	/** The first item that keeps the recipe from being made in $ql, null if it can be made in it */
+	public function resultNotIn(int $ql): ?ItemRef {
+		foreach ($this->resultQlItems() as $ref) {
+			if (!$ref->existsIn($ql)) {
+				return $ref;
+			}
+		}
+		return null;
+	}
+
 	/**
 	 * The one QL the recipe can be made in: the QL of its final results if they
 	 * all have the same single QL (a ql, or minQl equal to maxQl), otherwise null

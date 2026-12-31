@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloads of the item data are verified against the `SHA256SUMS` file served next to it in the format of `sha256sum(1)`. A checksum mismatch aborts the import with an error; hosts not serving a sums file, like the Lost Eden export, are logged as a warning.
 - `!makeitem <low id> <high id> <ql>` takes the name from the item database when no name is given
 - The recipes are no longer part of the bot, but live in their own repository ([Nadybot/Recipes](https://github.com/Nadybot/Recipes)) with the item sources. One complete export per server is published on GitHub Pages, and the bot imports the one of its dimension (`recipe_data_url`): on the first start, once a day, and with the new `!recipeupdate [force]` (admins). A server whose recipes differ gets its own export, so deviations of a server need no change of the bot.
+- `!recipe <search> <ql>` shows recipes for a QL of their result, like `!recipe <id> <ql>`: `!recipe Jealousy Augmented 20`
 - The steps of recipes show the icons above the items by default. `!recipecfg` changes this
 - New `!discrecipe`-command to show how to build the nano of an Instruction Disc, and `!filigree` to show how to make a Filigree Ring set with a Perfectly Cut gem
 - The list of all orgs is available for Lost Eden as well, so `!findorg`, searching orgs by name with `!orglist`, and `!track addorg <name>` work there

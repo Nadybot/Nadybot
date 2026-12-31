@@ -11,6 +11,35 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RecipeDefinition::class)]
 class RecipeIndexTest extends TestCase {
 	#[Test]
+	#[TestDox('S7 A number that follows the last word in a name belongs to the name')]
+	public function s7NumberOfAName(): void {
+		$this->assertTrue(RecipeController::isNumberOfName('mti aleph', 99, ['MTI Aleph 99']));
+		$this->assertTrue(RecipeController::isNumberOfName('carbine type', 12, ["Kyr'Ozch Carbine - Type 12"]));
+		$this->assertTrue(RecipeController::isNumberOfName('shell ql', 75, ['Source Excavator Shell (QL 75)']));
+	}
+
+	#[Test]
+	#[TestDox('S7 Any other number is a QL')]
+	public function s7NumberIsAQl(): void {
+		$this->assertFalse(RecipeController::isNumberOfName('jealousy augmented', 20, []));
+		$this->assertFalse(RecipeController::isNumberOfName('mti aleph 99', 50, ['MTI Aleph 99']));
+		$this->assertFalse(RecipeController::isNumberOfName('carbine', 12, ["Kyr'Ozch Carbine - Type 12"]));
+		$this->assertFalse(RecipeController::isNumberOfName('type', 1, ['Type 12']), 'only the whole number');
+		$this->assertFalse(RecipeController::isNumberOfName('ype', 12, ['Type 12']), 'only the whole word');
+		$this->assertFalse(RecipeController::isNumberOfName('a.b', 12, ['axb 12']), 'the word is no regular expression');
+	}
+
+	#[Test]
+	#[TestDox('S9 A hit that cannot be made in the QL has its range')]
+	public function s9QlLimit(): void {
+		$recipe = self::recipe('102.json');
+		$this->assertNull(RecipeController::qlLimit($recipe, 20));
+		$this->assertNull(RecipeController::qlLimit($recipe, 50));
+		$this->assertSame(' (only QL 20-50)', RecipeController::qlLimit($recipe, 19));
+		$this->assertSame(' (only QL 20-50)', RecipeController::qlLimit($recipe, 51));
+	}
+
+	#[Test]
 	public function itemsAreNeededIntermediateOrResult(): void {
 		$this->assertSame(
 			[

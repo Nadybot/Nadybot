@@ -1556,6 +1556,16 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	#[Test]
+	#[TestDox('S6 With a QL, the result is linked at that QL if it exists in it')]
+	public function s6ResultLinkAtQl(): void {
+		$recipe = self::recipe([
+			self::step('blaster', ['source' => self::use('glyph'), 'target' => self::use('pistol'), 'skills' => []]),
+		]);
+		$this->assertStringContainsString('ql="150">result</item>', self::resultLinks($recipe, 150));
+		$this->assertSame(self::resultLinks($recipe), self::resultLinks($recipe, 99), 'made in QL 100-300 only');
+	}
+
+	#[Test]
 	#[TestDox('S6 The result is linked with the part of its family that QL falls in')]
 	public function s6ResultLinkInFamily(): void {
 		$this->assertSame(
@@ -1738,8 +1748,8 @@ class RecipeDisplayTest extends TestCase {
 	}
 
 	/** The AoXML of the RESULT-LINKS of a recipe, empty if it has none */
-	private static function resultLinks(string $json): string {
-		$links = self::renderer()->resultLinks((new RecipeParser())->parseRecipe($json));
+	private static function resultLinks(string $json, ?int $ql=null): string {
+		$links = self::renderer()->resultLinks((new RecipeParser())->parseRecipe($json), $ql);
 		if ($links === null) {
 			return '';
 		}

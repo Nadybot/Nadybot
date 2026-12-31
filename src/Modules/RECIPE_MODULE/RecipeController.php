@@ -119,17 +119,7 @@ class RecipeController extends ModuleInstance {
 			$context->reply(B::format('Could not find recipe with id <strong>{id}</strong>.', id: $id));
 			return;
 		}
-		if ($row->meta) {
-			$context->reply(B::format('Recipe <strong>{id}</strong> cannot be shown for a QL.', id: $id));
-			return;
-		}
-		$recipe = $this->definition($id);
-		if (!($recipe instanceof RecipeDefinition)) {
-			$context->reply(self::unreadable($id));
-			return;
-		}
-		$qls = QlResolver::resolve($recipe, $ql);
-		$context->reply($this->renderer($context->char->name)->render($row->id, $recipe, $this->parentOf($row), $qls));
+		$context->reply($this->atQl($row, $ql, $context->char->name));
 	}
 
 	/** Search for recipes with a dragged item; an Instruction Disc shows what it turns into, like !disc */
@@ -138,10 +128,49 @@ class RecipeController extends ModuleInstance {
 		$this->searchRecipe($context, $item);
 	}
 
-	/** Search for a recipe; the full name of an Instruction Disc shows what it turns into, like !disc */
+	/**
+	 * Search for a recipe, optionally for a QL of its result; the full name of
+	 * an Instruction Disc shows what it turns into, like !disc
+	 */
 	#[NCA\HandlesCommand('recipe')]
-	public function recipeSearchCommand(CmdContext $context, string $search): void {
-		$this->searchRecipe($context, $search);
+	#[NCA\Help\Example('recipe Jealousy Augmented')]
+	#[NCA\Help\Example('recipe Jealousy Augmented 20')]
+	public function recipeSearchCommand(
+		CmdContext $context,
+		#[NCA\Parameter\NonGreedy] string $search,
+		?int $ql,
+	): void {
+		if (isset($ql)) {
+			$text = "{$search} {$ql}";
+			if ($this->discOf($text) !== null || self::isNumberOfName($search, $ql, $this->namesWithNumber($search, $ql))) {
+				$search = $text;
+				$ql = null;
+			}
+		}
+		$this->searchRecipe($context, $search, $ql);
+	}
+
+	/**
+	 * Whether the number at the end of a search is part of a name and not a QL
+	 * (S7): in one of the names, it directly follows the last word before it
+	 *
+	 * @param string       $search The search without the number
+	 * @param list<string> $names
+	 */
+	public static function isNumberOfName(string $search, int $number, array $names): bool {
+		$regexp = '/(?<![\pL\pN])' . preg_quote(self::lastWord($search), '/') . "\\s+{$number}(?![\\pL\\pN])/iu";
+		foreach ($names as $name) {
+			if (Safe::pregMatch($regexp, $name) !== []) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The QL-LIMIT of a hit of a search with a QL (S9): null if the recipe can be made in that QL */
+	public static function qlLimit(RecipeDefinition $recipe, int $ql): ?string {
+		$ref = $recipe->resultNotIn($ql);
+		return isset($ref) ? " (only QL {$ref->qlRange()})" : null;
 	}
 
 	/**
@@ -231,14 +260,16 @@ class RecipeController extends ModuleInstance {
 	/** The recipe as it is in its file now, null if the file cannot be read or parsed */
 	public function definition(int $id): null|RecipeDefinition|MetaRecipeDefinition {
 		$row = $this->find($id);
-		if ($row === null) {
-			return null;
-		}
+		return isset($row) ? $this->parse($row) : null;
+	}
+
+	/** The recipe of a row, null if it cannot be parsed */
+	private function parse(Recipe $row): null|RecipeDefinition|MetaRecipeDefinition {
 		try {
 			return (new RecipeParser())->parse($row->definition);
 		} catch (InvalidRecipeException $e) {
 			$this->logger->error('Recipe {id} could not be read: {error}', [
-				'id' => $id,
+				'id' => $row->id,
 				'error' => $e->getMessage(),
 				'exception' => $e,
 			]);
@@ -246,7 +277,46 @@ class RecipeController extends ModuleInstance {
 		}
 	}
 
-	private function searchRecipe(CmdContext $context, string|PItem $search): void {
+	/** The last word of a text */
+	private static function lastWord(string $text): string {
+		$words = Safe::pregSplitNonEmpty('/\s+/', $text);
+		return array_pop($words) ?? '';
+	}
+
+	/**
+	 * All names a word search looks at that have the last word of $search
+	 * followed by something that starts with $number
+	 *
+	 * @return list<string>
+	 */
+	private function namesWithNumber(string $search, int $number): array {
+		$pattern = '%' . self::lastWord($search) . " {$number}%";
+		$names = $this->db->table(Recipe::getTable())->whereIlike('name', $pattern)->pluckStrings('name')->toList();
+		$names = [...$names, ...$this->termMatches($pattern)->select('term')->pluckStrings('term')->toList()];
+		foreach (['a.name', 'a.high_name'] as $column) {
+			$names = [...$names, ...$this->itemNameMatches($pattern)->select($column)->distinct()->pluckStrings($column)->toList()];
+		}
+		foreach (['a.name', 'a.high_name', 'n.name'] as $column) {
+			$names = [...$names, ...$this->familyNameMatches($pattern)->select($column)->distinct()->pluckStrings($column)->toList()];
+		}
+		return array_values(array_unique($names));
+	}
+
+	/** The reply with a recipe for a QL of its result */
+	private function atQl(Recipe $row, int $ql, string $character, ?InlineContent $results=null): Content {
+		if ($row->meta) {
+			return B::format('Recipe <strong>{id}</strong> cannot be shown for a QL.', id: $row->id);
+		}
+		$recipe = $this->parse($row);
+		if (!($recipe instanceof RecipeDefinition)) {
+			return self::unreadable($row->id);
+		}
+		return $this->renderer($character)
+			->render($row->id, $recipe, $this->parentOf($row), QlResolver::resolve($recipe, $ql), results: $results);
+	}
+
+	/** @param ?int $ql The QL to show the recipes for, only for a search with words */
+	private function searchRecipe(CmdContext $context, string|PItem $search, ?int $ql=null): void {
 		$disc = $this->discOf($search);
 		if (isset($disc)) {
 			$this->discController->discCommand($context, $disc);
@@ -272,9 +342,13 @@ class RecipeController extends ModuleInstance {
 			$context->reply(B::text('Could not find any recipes matching your search criteria.'));
 			return;
 		}
-		$results = $this->resultLinks($data, $context->char->name);
+		$results = $this->resultLinks($data, $context->char->name, $ql);
 		if ($count === 1) {
 			$hit = $data[0];
+			if (isset($ql)) {
+				$context->reply($this->atQl($hit, $ql, $context->char->name, $results[$hit->id] ?? null));
+				return;
+			}
 			$window = $this->window($hit, $context->char->name);
 			$note = $notes[$hit->id] ?? null;
 			$context->reply(isset($window) ? B::document($window->link(), $note, $results[$hit->id] ?? null) : self::unreadable($hit->id));
@@ -282,16 +356,27 @@ class RecipeController extends ModuleInstance {
 		}
 		$list = B::ul();
 		foreach ($data as $row) {
+			$command = "recipe {$row->id}";
+			$recipe = (isset($ql) && !$row->meta) ? $this->parse($row) : null;
+			if (isset($ql) && ($recipe instanceof RecipeDefinition)) {
+				$limit = self::qlLimit($recipe, $ql);
+				if (isset($limit)) {
+					$notes[$row->id] = $limit;
+				} else {
+					$command .= " {$ql}";
+				}
+			}
 			$list->addItem(B::text(
-				B::cmd("recipe {$row->id}", $row->name),
+				B::cmd($command, $row->name),
 				$notes[$row->id] ?? null,
 				$results[$row->id] ?? null,
 				$this->isIncomplete($row) ? RecipeRenderer::incomplete() : null,
 			));
 		}
+		$atQl = isset($ql) ? " in QL {$ql}" : '';
 		$context->reply(
-			B::window("Recipes matching '{$search}' ({$count})")
-				->add(B::section("Recipes containing \"{$search}\"")->add($list))
+			B::window("Recipes matching '{$search}'{$atQl} ({$count})")
+				->add(B::section("Recipes containing \"{$search}\"{$atQl}")->add($list))
 				->asDocument()
 		);
 	}
@@ -403,18 +488,19 @@ class RecipeController extends ModuleInstance {
 	 * The RESULT-LINKS of the hits of a search (S6), if $character wants them
 	 *
 	 * @param list<Recipe> $hits
+	 * @param ?int         $ql   The QL of the search, if any
 	 *
 	 * @return array<int,InlineContent> by recipe ID
 	 */
-	private function resultLinks(array $hits, string $character): array {
+	private function resultLinks(array $hits, string $character, ?int $ql=null): array {
 		if (!$this->recipeConfigController->display($character)->searchResults) {
 			return [];
 		}
 		$renderer = $this->renderer($character);
 		$links = [];
 		foreach ($hits as $hit) {
-			$recipe = $hit->meta ? null : $this->definition($hit->id);
-			$link = ($recipe instanceof RecipeDefinition) ? $renderer->resultLinks($recipe) : null;
+			$recipe = $hit->meta ? null : $this->parse($hit);
+			$link = ($recipe instanceof RecipeDefinition) ? $renderer->resultLinks($recipe, $ql) : null;
 			if (isset($link)) {
 				$links[$hit->id] = $link;
 			}
@@ -428,7 +514,7 @@ class RecipeController extends ModuleInstance {
 
 	/** The window of a recipe or meta recipe as $character wants it, null if its file cannot be read */
 	private function window(Recipe $row, string $character): ?WindowBuilder {
-		$recipe = $this->definition($row->id);
+		$recipe = $this->parse($row);
 		if ($recipe instanceof RecipeDefinition) {
 			return $this->renderer($character)->renderWindow($row->id, $recipe, $this->parentOf($row));
 		}

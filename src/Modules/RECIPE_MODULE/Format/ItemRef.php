@@ -26,4 +26,14 @@ final class ItemRef {
 	public function highestQl(): int {
 		return $this->ql ?? $this->maxQl ?? $this->lowestQl();
 	}
+
+	/** Whether this reference allows $ql */
+	public function existsIn(int $ql): bool {
+		return $ql >= $this->lowestQl() && $ql <= $this->highestQl();
+	}
+
+	/** The QLs this reference allows: "{ql}" for a fixed QL, else "{min}-{max}" */
+	public function qlRange(): string {
+		return isset($this->ql) ? (string)$this->ql : "{$this->lowestQl()}-{$this->highestQl()}";
+	}
 }
