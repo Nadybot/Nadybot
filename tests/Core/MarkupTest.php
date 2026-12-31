@@ -433,16 +433,16 @@ class MarkupTest extends TestCase {
 	public function htmlShowsItemIconsFromTheIconWebsite(): void {
 		$this->assertSame(
 			'<div class="aom-message"><a class="aom-item" href="https://auno.org/ao/db.php?id=150922&amp;ql=10">'
-			. '<img class="aom-icon" src="https://u2.auno.org/res/aoicons/41157.gif" alt=""> Screwdriver</a></div>',
+			. '<img class="aom-icon" src="https://icons.aogalaxy.com/41157.png" alt=""> Screwdriver</a></div>',
 			$this->markup->html(B::item(150_922, 150_922, 10, 'Screwdriver', icon: 41_157)),
 		);
 	}
 
 	#[Test]
 	public function htmlTakesTheIconWebsiteFromTheSetting(): void {
-		$this->markup->iconWebsite = 'https://icons.aogalaxy.com/{icon}.png';
+		$this->markup->iconWebsite = 'https://u2.auno.org/res/aoicons/{icon}.gif';
 		$html = $this->markup->html(B::icon(41_157));
-		$this->assertStringContainsString('src="https://icons.aogalaxy.com/41157.png"', $html);
+		$this->assertStringContainsString('src="https://u2.auno.org/res/aoicons/41157.gif"', $html);
 	}
 
 	#[Test]

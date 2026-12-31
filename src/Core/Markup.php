@@ -67,7 +67,7 @@ final class Markup {
 			'tinkeritems' => 'https://cdn.tinkeringidiot.com/aoicons/{icon}.png',
 		]
 	)]
-	public string $iconWebsite = 'https://u2.auno.org/res/aoicons/{icon}.gif';
+	public string $iconWebsite = 'https://icons.aogalaxy.com/{icon}.png'; // auno.org lacks many icons
 
 	/** The widgets modules can extend with #[AsWidget] */
 	public WidgetRegistry $widgetRegistry;
